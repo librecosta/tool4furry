@@ -1,5 +1,5 @@
-import type { QrMatrixData } from '../../tools/qr-code-generator/matrix/qr-matrix';
-import type { QrErrorCorrectionLevel } from '../../tools/qr-code-generator/recipe/types';
+import { ModuleKind } from '../../tools/qr-code-generator/matrix/classification';
+import { qrInputLimit, type CreativeMatrix, type Ecc } from '../../tools/qr-code-generator/matrix/creative-matrix';
 
 export const methods = ['blend', 'halftone', 'hybrid'] as const;
 export const dithers = ['none', 'ordered', 'floyd'] as const;
@@ -12,7 +12,7 @@ export type Parameters = {
   contrast: number;
   dither: (typeof dithers)[number];
   adaptive: boolean;
-  ecc: QrErrorCorrectionLevel;
+  ecc: Ecc;
   size: number;
 };
 
@@ -22,19 +22,19 @@ export const defaultParameters: Parameters = {
 };
 
 export const limits = {
-  fileBytes: 20 * 1024 ** 2, imagePixels: 40_000_000, contentLength: 2000,
+  fileBytes: 20 * 1024 ** 2, imagePixels: 40_000_000, contentLength: qrInputLimit,
   anchor: [25, 100], strength: [0, 100], contrast: [0, 100],
 } as const;
 
 export type Raster = { size: number; data: Uint8ClampedArray<ArrayBuffer> };
 export type Layout = { size: number; modulePx: number; symbolPx: number; start: number; sub: number };
-export function makeLayout(size: number, matrix: QrMatrixData): Layout {
-  const total = matrix.size + matrix.quietZoneModules * 2;
+export function makeLayout(size: number, matrix: CreativeMatrix): Layout {
+  const total = matrix.size + matrix.quietZone * 2;
   const modulePx = Math.floor(size / total);
   if (modulePx < 2) throw new FusionError('density');
   return {
     size, modulePx, symbolPx: modulePx * matrix.size, sub: Math.min(4, modulePx),
-    start: Math.floor((size - total * modulePx) / 2) + matrix.quietZoneModules * modulePx,
+    start: Math.floor((size - total * modulePx) / 2) + matrix.quietZone * modulePx,
   };
 }
 
@@ -108,7 +108,7 @@ export function prepareTones(tiny: Raster, options: Parameters) {
   return { ...tiny, luminance, bits: quantize(luminance, tiny.size, options.dither) };
 }
 
-export function renderFusion(source: Raster, tones: ReturnType<typeof prepareTones>, matrix: QrMatrixData,
+export function renderFusion(source: Raster, tones: ReturnType<typeof prepareTones>, matrix: CreativeMatrix,
   layout: Layout, options: Parameters, method: Method) {
   const { size, symbolPx, start, modulePx, sub } = layout;
   const data = new Uint8ClampedArray(size ** 2 * 4).fill(255);
@@ -128,7 +128,7 @@ export function renderFusion(source: Raster, tones: ReturnType<typeof prepareTon
       const dark = matrix.cells[module] === 1;
       const pixel = ((y + start) * size + x + start) * 4;
       const original = (y * symbolPx + x) * 4;
-      if (matrix.functionalMask[module]) {
+      if (matrix.kinds[module] !== ModuleKind.Data) {
         data[pixel] = dark ? 15 : 255;
         data[pixel + 1] = dark ? 23 : 255;
         data[pixel + 2] = dark ? 28 : 255;

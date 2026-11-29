@@ -1,4 +1,5 @@
-import { createQrMatrix, QrMatrixError } from '../../tools/qr-code-generator/matrix/qr-matrix';
+import { QrMatrixError } from '../../tools/qr-code-generator/matrix/classification';
+import { encodeText } from '../../tools/qr-code-generator/matrix/creative-matrix';
 import { FusionError, limits, makeLayout, methods, outputSizes, prepareTones, renderFusion,
   type Issue, type Method, type Parameters } from './fusion';
 
@@ -100,7 +101,7 @@ async function run({ source, sourceName, options }: RunRequest): Promise<RunResu
   if (typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined') throw new FusionError('browser');
   if (!options.content.trim() || options.content.length > limits.contentLength) throw new FusionError('content');
   if (!outputSizes.some(size => size === options.size)) throw new FusionError('density');
-  const matrix = createQrMatrix({ content: options.content, qr: { errorCorrectionLevel: options.ecc } });
+  const { matrix } = encodeText(options.content, { ecc: options.ecc, version: 'auto', mask: 'auto' });
   const layout = makeLayout(options.size, matrix);
   const bitmap = await load(source);
   const image = { name: sourceName, width: bitmap.width, height: bitmap.height };
@@ -140,7 +141,7 @@ async function run({ source, sourceName, options }: RunRequest): Promise<RunResu
   }
   return {
     image, source, options,
-    matrix: { size: matrix.size, version: (matrix.size - 17) / 4, modulePx: layout.modulePx, quietZone: matrix.quietZoneModules },
+    matrix: { size: matrix.size, version: matrix.version, modulePx: layout.modulePx, quietZone: matrix.quietZone },
     detail: { start: detailStart, size: detailSize },
     results, processingMs: roundMs(performance.now() - start),
   };

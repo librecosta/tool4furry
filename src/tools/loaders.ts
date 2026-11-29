@@ -42,7 +42,7 @@ export const toolLoaders: Readonly<Partial<Record<string, ToolLoader>>> = {
   'timestamp-converter': import.meta.env.DEV || import.meta.env.T4F_TOOL_TIMESTAMP_CONVERTER_AVAILABLE
     ? () => import('./timestamp-converter/TimestampConverter') : undefined,
   'qr-code-generator': import.meta.env.DEV || import.meta.env.T4F_TOOL_QR_CODE_GENERATOR_AVAILABLE
-    ? () => import('./qr-code-generator/QrCodeGenerator') : undefined,
+    ? () => import('./qr-code-generator/QrFoundation') : undefined,
   'color-contrast': import.meta.env.DEV || import.meta.env.T4F_TOOL_COLOR_CONTRAST_AVAILABLE
     ? () => import('./color-contrast/ColorContrast') : undefined,
   'audio-trimmer': import.meta.env.DEV || import.meta.env.T4F_TOOL_AUDIO_TRIMMER_AVAILABLE

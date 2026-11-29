@@ -653,9 +653,9 @@ export const generalToolboxContent = {
       description: '将文本或网址生成 PNG 与 SVG 二维码。',
       h1: '二维码生成',
       intro: '将文本或网址生成 PNG 与 SVG 二维码。',
-      steps: ['输入内容', '设置尺寸与颜色', '生成并下载 PNG 或 SVG。'],
+      steps: ['输入文本或网址', '选择容错等级、输出尺寸与格式', '验证实际文件后下载 PNG、JPEG 或 SVG。'],
       limitations: [
-        '最多 2000 字符、128–2048px。需深色前景、浅色背景和足够对比度，内容越多需要越大尺寸。',
+        '最多 2,000 个 UTF-16 单元，输出 128–2048 px。实际容量取决于内容和容错等级，输出至少需要每格 2 px。',
         '所有文件与文本均在当前浏览器本地处理，不上传、不持久保存。',
       ],
     },
@@ -665,12 +665,12 @@ export const generalToolboxContent = {
       h1: 'QR Code Generator',
       intro: 'Create PNG and SVG QR codes from text or URLs.',
       steps: [
-        'Enter content',
-        'set size and colors',
-        'generate and download PNG or SVG.',
+        'Enter text or a URL',
+        'Choose error correction, output size and format',
+        'Verify the actual file and download PNG, JPEG or SVG.',
       ],
       limitations: [
-        'Up to 2,000 characters, 128–2048px. Requires a dark foreground, light background and sufficient contrast. Longer content needs larger output.',
+        'Up to 2,000 UTF-16 code units and output sizes from 128 to 2048 px. Capacity depends on content and error correction. Output requires at least two pixels per module.',
         'Files and text stay in your browser, without uploads or persistent storage.',
       ],
     },

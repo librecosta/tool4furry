@@ -5,13 +5,13 @@ import { Button } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
 import { TextAreaField } from '../../ui/TextField';
 import { saveBlob, useBlobUrl } from '../../tools/general/ui';
-import { errorCorrectionLevels } from '../../tools/qr-code-generator/recipe/types';
+import { eccLevels } from '../../tools/qr-code-generator/matrix/creative-matrix';
 import { defaultParameters, dithers, limits, outputSizes, type Issue, type Method, type Parameters } from './fusion';
 import type { FusionResult, RunMessage, RunResult, Scan } from './fusion.worker';
 import chromatic from './samples/source_chromatic.png?url&no-inline';
 import graphic from './samples/source_graphic.png?url&no-inline';
 import qrNotice from '../../tools/qr-code-generator/qrcode.NOTICE.txt?url';
-import decoderNotice from '../../tools/qr-code-generator/art/jsqr.NOTICE.txt?url&no-inline';
+import decoderNotice from '../../tools/qr-code-generator/verification/jsqr.NOTICE.txt?url&no-inline';
 import s from './image-fusion.module.scss';
 
 const samples = {
@@ -228,9 +228,9 @@ export default function ImageFusionLab({ locale }: { locale: Locale }) {
         onValueChange={dither => { if (dither === 'none' || dither === 'ordered' || dither === 'floyd') update({ dither }); }} />
       <div className={s.pair}>
         <SelectField label={t('纠错等级', 'Error correction')} value={options.ecc}
-          options={errorCorrectionLevels.map(value => ({ value, label: value }))}
+          options={eccLevels.map(value => ({ value, label: value }))}
           onValueChange={value => {
-            const ecc = errorCorrectionLevels.find(level => level === value);
+            const ecc = eccLevels.find(level => level === value);
             if (ecc) update({ ecc });
           }} />
         <SelectField label={t('输出尺寸', 'Output size')} value={String(options.size)}

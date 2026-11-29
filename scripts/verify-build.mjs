@@ -1394,7 +1394,7 @@ for (const file of files.filter((file) => file.endsWith('.js'))) {
   const js = await readFile(resolve(root, file), 'utf8');
   assert(!/data-qr-diorama-scene|WebGL2 context creation failed|dark matrix relief/.test(js), 'QR Draft scene code leaked: ' + file);
   if (!published.some(tool => tool.id === 'qr-code-generator'))
-    assert(!/data-qr-artwork|data-qr-license|Could not rasterize QR SVG/.test(js), 'Draft QR tool code leaked: ' + file);
+    assert(!/data-qr-foundation|data-qr-file-state|data-qr-preview-state|data-qr-license|data-qr-decoder-license|data-qr-artwork/.test(js), 'Draft QR tool code leaked: ' + file);
   if (!published.some(tool => tool.id === 'markdown-editor'))
     assert(!/data-markdown-workspace|KaTeX parse error|md-image-placeholder/.test(js), 'Draft Markdown tool code leaked: ' + file);
   if (!published.some(tool => tool.id === 'code-image-generator'))
@@ -1489,8 +1489,11 @@ if (!published.some(tool => tool.id === 'csv-json-converter')) {
   assert(!/\._?tabularPreview[_-]/.test(combinedCSS), 'Draft CSV / JSON preview CSS stays private');
 }
 assert(!files.some(file => /(?:DioramaScene|DioramaObjects|graphics\.NOTICE|scene-capture)[.-]/.test(file)), 'QR Draft 3D assets stay private');
-if (!published.some(tool => tool.id === 'qr-code-generator'))
-  assert(!files.some(file => /(?:QrCodeGenerator|qrcode\.NOTICE|jsqr(?:\.NOTICE)?|qr-workspace)[.-]/i.test(file)), 'Draft QR entry, styles and decoder stay private');
+if (!published.some(tool => tool.id === 'qr-code-generator')) {
+  assert(!files.some(file => /(?:QrFoundation|QrCodeGenerator|qr-scan\.worker|qrcode\.NOTICE|jsqr(?:\.NOTICE)?|qr-(?:foundation|workspace))[.-]/i.test(file)),
+    'Draft QR entry, scan worker, style and notices stay private');
+  assert(!/\._?qrFoundationPreview[_-]/.test(combinedCSS), 'Draft QR preview CSS stays private');
+}
 {
   const available = published.some(tool => tool.id === 'images-to-pdf');
   assert.equal(/\._?imagesPdfGallery[_-]/.test(combinedCSS), available,

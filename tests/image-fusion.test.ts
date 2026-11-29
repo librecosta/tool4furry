@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createQrMatrix } from '../src/tools/qr-code-generator/matrix/qr-matrix';
+import { encodeText } from '../src/tools/qr-code-generator/matrix/creative-matrix';
+import { ModuleKind } from '../src/tools/qr-code-generator/matrix/classification';
 import { defaultParameters, makeLayout, methods, prepareTones, quantize, renderFusion } from '../src/lab/image-fusion/fusion';
 
-const matrix = createQrMatrix({ content: ' https://example.com/雪?x=🦊#terrain ', qr: { errorCorrectionLevel: 'H' } });
+const { matrix } = encodeText(' https://example.com/雪?x=🦊#terrain ', { ecc: 'H', version: 'auto', mask: 'auto' });
 const layout = makeLayout(385, matrix);
 function sample(size: number) {
   return { size, data: Uint8ClampedArray.from({ length: size ** 2 * 4 }, (_, i) => i % 4 === 3 ? 255 : (i * 129 + (i >>> 5)) % 197 + 25) };
@@ -25,7 +26,7 @@ describe('image fusion', () => {
         const i = row * matrix.size + col;
         const p = (y * layout.size + x) * 4;
         const outside = Math.min(col, row) < 0 || Math.max(col, row) >= matrix.size;
-        if (!outside && !matrix.functionalMask[i]) continue;
+        if (!outside && matrix.kinds[i] === ModuleKind.Data) continue;
         const dark = !outside && matrix.cells[i] === 1;
         fits = data[p] === (dark ? 15 : 255) && data[p + 1] === (dark ? 23 : 255) &&
           data[p + 2] === (dark ? 28 : 255) && data[p + 3] === 255;
@@ -52,7 +53,7 @@ describe('image fusion', () => {
     expect(output('blend', low).data).toEqual(output('blend', high).data);
     expect(output('halftone', low).mae).not.toBe(output('halftone', high).mae);
     expect(output('hybrid', low).mae).not.toBe(output('hybrid', high).mae);
-    const module = matrix.functionalMask.findIndex((protectedCell, index) => !protectedCell && matrix.cells[index] === 1);
+    const module = matrix.kinds.findIndex((kind, index) => kind === ModuleKind.Data && matrix.cells[index] === 1);
     const x = layout.start + (module % matrix.size) * layout.modulePx + (layout.modulePx >> 1);
     const y = layout.start + Math.floor(module / matrix.size) * layout.modulePx + (layout.modulePx >> 1);
     expect(Math.max(...read(output('hybrid', low).data, x, y).slice(0, 3))).toBeLessThan(60);

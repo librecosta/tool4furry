@@ -1,0 +1,510 @@
+{
+  "chromium": "156.0.8078.4",
+  "independentDecoder": "ZXing-C++ 3.1.1",
+  "independentImageReader": "Pillow 13.0.0",
+  "files": [
+    {
+      "id": "cn-dark-png",
+      "size": 513,
+      "format": "png",
+      "bytes": 8917,
+      "downloadedName": "qr-20261129-154704-958.png",
+      "text": " https://example.test/雪?q=🦊%20\r\nA\rB\nC ",
+      "expectedUtf8": "2068747470733a2f2f6578616d706c652e746573742fe99baa3f713df09fa68a2532300d0a410d420a4320",
+      "decodedHex": "2068747470733a2f2f6578616d706c652e746573742fe99baa3f713df09fa68a2532300d0a410d420a4320",
+      "matched": true
+    },
+    {
+      "id": "cn-dark-svg",
+      "size": 513,
+      "format": "svg",
+      "bytes": 7479,
+      "downloadedName": "qr-20261129-154705-507.svg",
+      "text": " https://example.test/雪?q=🦊%20\r\nA\rB\nC ",
+      "expectedUtf8": "2068747470733a2f2f6578616d706c652e746573742fe99baa3f713df09fa68a2532300d0a410d420a4320",
+      "decodedHex": "2068747470733a2f2f6578616d706c652e746573742fe99baa3f713df09fa68a2532300d0a410d420a4320",
+      "matched": true
+    },
+    {
+      "id": "cn-dark-jpeg",
+      "size": 513,
+      "format": "jpeg",
+      "bytes": 42167,
+      "downloadedName": "qr-20261129-154705-874.jpg",
+      "text": " https://example.test/雪?q=🦊%20\r\nA\rB\nC ",
+      "expectedUtf8": "2068747470733a2f2f6578616d706c652e746573742fe99baa3f713df09fa68a2532300d0a410d420a4320",
+      "decodedHex": "2068747470733a2f2f6578616d706c652e746573742fe99baa3f713df09fa68a2532300d0a410d420a4320",
+      "matched": true
+    },
+    {
+      "id": "global-light-png",
+      "size": 513,
+      "format": "png",
+      "bytes": 8917,
+      "downloadedName": "qr-20261129-154723-500.png",
+      "text": " https://example.test/雪?q=🦊%20\r\nA\rB\nC ",
+      "expectedUtf8": "2068747470733a2f2f6578616d706c652e746573742fe99baa3f713df09fa68a2532300d0a410d420a4320",
+      "decodedHex": "2068747470733a2f2f6578616d706c652e746573742fe99baa3f713df09fa68a2532300d0a410d420a4320",
+      "matched": true
+    },
+    {
+      "id": "global-light-svg",
+      "size": 513,
+      "format": "svg",
+      "bytes": 7479,
+      "downloadedName": "qr-20261129-154723-857.svg",
+      "text": " https://example.test/雪?q=🦊%20\r\nA\rB\nC ",
+      "expectedUtf8": "2068747470733a2f2f6578616d706c652e746573742fe99baa3f713df09fa68a2532300d0a410d420a4320",
+      "decodedHex": "2068747470733a2f2f6578616d706c652e746573742fe99baa3f713df09fa68a2532300d0a410d420a4320",
+      "matched": true
+    },
+    {
+      "id": "global-light-jpeg",
+      "size": 513,
+      "format": "jpeg",
+      "bytes": 42167,
+      "downloadedName": "qr-20261129-154724-190.jpg",
+      "text": " https://example.test/雪?q=🦊%20\r\nA\rB\nC ",
+      "expectedUtf8": "2068747470733a2f2f6578616d706c652e746573742fe99baa3f713df09fa68a2532300d0a410d420a4320",
+      "decodedHex": "2068747470733a2f2f6578616d706c652e746573742fe99baa3f713df09fa68a2532300d0a410d420a4320",
+      "matched": true
+    },
+    {
+      "id": "v1-129-png",
+      "size": 129,
+      "format": "png",
+      "bytes": 1430,
+      "version": 1,
+      "ecc": "L",
+      "mask": 0,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v1-129-svg",
+      "size": 129,
+      "format": "svg",
+      "bytes": 2936,
+      "version": 1,
+      "ecc": "L",
+      "mask": 0,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v1-129-jpeg",
+      "size": 129,
+      "format": "jpeg",
+      "bytes": 5200,
+      "version": 1,
+      "ecc": "L",
+      "mask": 0,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v2-129-png",
+      "size": 129,
+      "format": "png",
+      "bytes": 1638,
+      "version": 2,
+      "ecc": "M",
+      "mask": 1,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v2-129-svg",
+      "size": 129,
+      "format": "svg",
+      "bytes": 3603,
+      "version": 2,
+      "ecc": "M",
+      "mask": 1,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v2-129-jpeg",
+      "size": 129,
+      "format": "jpeg",
+      "bytes": 5567,
+      "version": 2,
+      "ecc": "M",
+      "mask": 1,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v6-129-png",
+      "size": 129,
+      "format": "png",
+      "bytes": 2562,
+      "version": 6,
+      "ecc": "Q",
+      "mask": 2,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v6-129-svg",
+      "size": 129,
+      "format": "svg",
+      "bytes": 8073,
+      "version": 6,
+      "ecc": "Q",
+      "mask": 2,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v6-129-jpeg",
+      "size": 129,
+      "format": "jpeg",
+      "bytes": 7757,
+      "version": 6,
+      "ecc": "Q",
+      "mask": 2,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v7-129-png",
+      "size": 129,
+      "format": "png",
+      "bytes": 2867,
+      "version": 7,
+      "ecc": "H",
+      "mask": 3,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v7-129-svg",
+      "size": 129,
+      "format": "svg",
+      "bytes": 9874,
+      "version": 7,
+      "ecc": "H",
+      "mask": 3,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v7-129-jpeg",
+      "size": 129,
+      "format": "jpeg",
+      "bytes": 8412,
+      "version": 7,
+      "ecc": "H",
+      "mask": 3,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v14-162-png",
+      "size": 162,
+      "format": "png",
+      "bytes": 5978,
+      "version": 14,
+      "ecc": "L",
+      "mask": 4,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v14-162-svg",
+      "size": 162,
+      "format": "svg",
+      "bytes": 23999,
+      "version": 14,
+      "ecc": "L",
+      "mask": 4,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v14-162-jpeg",
+      "size": 162,
+      "format": "jpeg",
+      "bytes": 17023,
+      "version": 14,
+      "ecc": "L",
+      "mask": 4,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v32-307-png",
+      "size": 307,
+      "format": "png",
+      "bytes": 21467,
+      "version": 32,
+      "ecc": "Q",
+      "mask": 6,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v32-307-svg",
+      "size": 307,
+      "format": "svg",
+      "bytes": 89994,
+      "version": 32,
+      "ecc": "Q",
+      "mask": 6,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v32-307-jpeg",
+      "size": 307,
+      "format": "jpeg",
+      "bytes": 62741,
+      "version": 32,
+      "ecc": "Q",
+      "mask": 6,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v40-371-png",
+      "size": 371,
+      "format": "png",
+      "bytes": 32230,
+      "version": 40,
+      "ecc": "H",
+      "mask": 7,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v40-371-svg",
+      "size": 371,
+      "format": "svg",
+      "bytes": 132187,
+      "version": 40,
+      "ecc": "H",
+      "mask": 7,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v40-371-jpeg",
+      "size": 371,
+      "format": "jpeg",
+      "bytes": 92926,
+      "version": 40,
+      "ecc": "H",
+      "mask": 7,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v7-2048-png",
+      "size": 2048,
+      "format": "png",
+      "bytes": 93759,
+      "version": 7,
+      "ecc": "M",
+      "mask": 5,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v7-2048-svg",
+      "size": 2048,
+      "format": "svg",
+      "bytes": 13943,
+      "version": 7,
+      "ecc": "M",
+      "mask": 5,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "v7-2048-jpeg",
+      "size": 2048,
+      "format": "jpeg",
+      "bytes": 197876,
+      "version": 7,
+      "ecc": "M",
+      "mask": 5,
+      "text": "QR R2-B A1",
+      "expectedUtf8": "51522052322d42204131",
+      "decodedHex": "51522052322d42204131",
+      "matched": true
+    },
+    {
+      "id": "fusion-lab",
+      "size": 592,
+      "format": "png",
+      "bytes": 247999,
+      "text": "https://example.com",
+      "expectedUtf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "decodedHex": "68747470733a2f2f6578616d706c652e636f6d",
+      "matched": true
+    }
+  ],
+  "lab": {
+    "matrix": {
+      "size": 29,
+      "version": 3,
+      "modulePx": 16,
+      "quietZone": 4
+    },
+    "runs": [
+      {
+        "method": "blend",
+        "scans": [
+          {
+            "condition": "native",
+            "status": "pass",
+            "milliseconds": 29.5
+          },
+          {
+            "condition": "half",
+            "status": "pass",
+            "milliseconds": 9.5
+          },
+          {
+            "condition": "quarter",
+            "status": "pass",
+            "milliseconds": 3.2
+          },
+          {
+            "condition": "blur07",
+            "status": "pass",
+            "milliseconds": 20.2
+          },
+          {
+            "condition": "blur12",
+            "status": "pass",
+            "milliseconds": 17.9
+          },
+          {
+            "condition": "jpeg70",
+            "status": "pass",
+            "milliseconds": 17.2
+          }
+        ]
+      },
+      {
+        "method": "halftone",
+        "scans": [
+          {
+            "condition": "native",
+            "status": "pass",
+            "milliseconds": 19.2
+          },
+          {
+            "condition": "half",
+            "status": "pass",
+            "milliseconds": 12.9
+          },
+          {
+            "condition": "quarter",
+            "status": "pass",
+            "milliseconds": 5.3
+          },
+          {
+            "condition": "blur07",
+            "status": "pass",
+            "milliseconds": 21.1
+          },
+          {
+            "condition": "blur12",
+            "status": "pass",
+            "milliseconds": 24.5
+          },
+          {
+            "condition": "jpeg70",
+            "status": "pass",
+            "milliseconds": 23.6
+          }
+        ]
+      },
+      {
+        "method": "hybrid",
+        "scans": [
+          {
+            "condition": "native",
+            "status": "pass",
+            "milliseconds": 15.5
+          },
+          {
+            "condition": "half",
+            "status": "pass",
+            "milliseconds": 7.7
+          },
+          {
+            "condition": "quarter",
+            "status": "pass",
+            "milliseconds": 3.2
+          },
+          {
+            "condition": "blur07",
+            "status": "pass",
+            "milliseconds": 18.5
+          },
+          {
+            "condition": "blur12",
+            "status": "pass",
+            "milliseconds": 18.2
+          },
+          {
+            "condition": "jpeg70",
+            "status": "pass",
+            "milliseconds": 21.1
+          }
+        ]
+      }
+    ]
+  }
+}

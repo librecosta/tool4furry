@@ -1,6 +1,6 @@
 # B13-2D-R0 二维二维码图像融合实验
 
-`pnpm dev` 启动后，从开发预览菜单打开「二维码图像融合实验」，也可直接访问 [CN 中文](http://127.0.0.1:4321/lab/image-fusion) 或 [Global 英文](http://127.0.0.1:4322/lab/image-fusion)。实验与正式二维码工作区使用同一个编码矩阵，但界面、栅格算法、样图、Worker 和验收证据都由 Lab 独立承载。Recipe V1、正式风格、3D 和工具发布资格沿用原实现。
+`pnpm dev` 启动后，从开发预览菜单打开「二维码图像融合实验」，也可直接访问 [CN 中文](http://127.0.0.1:4321/lab/image-fusion) 或 [Global 英文](http://127.0.0.1:4322/lab/image-fusion)。实验与正式二维码工作区使用同一个编码矩阵，但界面、栅格算法、样图、Worker 和验收证据都由 Lab 独立承载。本页其余验收记录来自 R0；R2-B 后由共用 `encodeText` 与 `CreativeMatrix.kinds` 提供矩阵及功能分类，三种实验算法与独立 Worker 保持原实现。[R2-B 回归](../b13-creative-r2-b/README.md)
 
 ## 输入与算法
 

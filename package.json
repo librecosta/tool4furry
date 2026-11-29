@@ -43,7 +43,6 @@
     "@mediabunny/flac-encoder": "1.66.3",
     "@mediabunny/mp3-encoder": "1.66.3",
     "@phosphor-icons/react": "2.1.10",
-    "@react-three/fiber": "9.8.2",
     "@shikijs/core": "4.6.0",
     "@shikijs/engine-javascript": "4.6.0",
     "@shikijs/langs": "4.6.0",
@@ -71,7 +70,6 @@
     "react-colorful": "5.8.1",
     "react-dom": "19.3.0",
     "react-image-crop": "11.1.2",
-    "three": "0.187.0",
     "tm-grammars": "1.32.22",
     "uuid": "14.0.3",
     "wavesurfer.js": "8.1.0"
@@ -86,7 +84,6 @@
     "@types/qrcode": "1.5.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "@types/three": "0.187.0",
     "@webgpu/types": "0.1.74",
     "cross-env": "10.1.0",
     "jsdom": "30.1.2",

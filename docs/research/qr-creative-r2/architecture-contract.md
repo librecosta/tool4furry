@@ -85,6 +85,14 @@ type CreativeQrRecipeV1 = Readonly<{
 
 Seed 为 uint32，按独立算法版本对格坐标、子格和用途 salt 混合。栅格化差异不改变几何确定性，跨浏览器同像素仍需实测。Paint 的 `primitive` 归一空间对应单模块渐变，`symbol` 锚定编码矩阵原点与边长。功能格采用专用深浅色，限制 Alpha 和浅色变化，对整个渐变范围和输出样本检验对比。SP1 只定义本款固定色槽，无通用规则语言。
 
+## R2-B 已实现的基础
+
+- `matrix/` 提供行优先矩阵、独立分类及拓扑查询。每次编码都用同次 `reservedBit` 核对 8 类模块的功能区域并集。静区在矩阵外，Recipe 接受 4–16 格。
+- `recipe/` 按 Schema、Encoding、Engine、Style、Finder revision 和字段结构严格校验，分享串按 8192 字符限额处理。旧分享片段经显式迁移恢复文本及 ECC。Asset revision 留在图像资源引用契约，标准 Recipe 无需素材。
+- `engines/`、`styles/` 与 `finders/` 目前各有一个可运行项。Standard 应用注册表默认参数后，参数保存于 Recipe。示例缩略图和作品均走 `buildQrDesign` 与 `serializeArtwork`。
+- `rendering/` 目前使用实色及整模块矩形行段。上限为 31,329 个矩形图元、2 MiB SVG，输出画布最大 2048 × 2048。数据、功能格及 Finder 各自核对覆盖。线性及径向渐变空间已有类型定义，图像场处理与具体渲染器进入 R2-C。
+- `verification/` 和 `delivery/` 分别负责 Worker 验码、文件回读与交付。作品对象标识绑定当前 Artwork revision，规格同时绑定尺寸、格式与 JPEG 质量。扫描每任务上限 6 秒，完成、失败或取消均回收 Worker。[验收结果](../../evidence/b13-creative-r2-b/README.md)
+
 ## 图形、异步边界与资源
 
 ```ts

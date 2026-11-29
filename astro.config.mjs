@@ -127,7 +127,7 @@ export default defineConfig({
             const regexAvailable = toolDefines['import.meta.env.T4F_TOOL_REGEX_TESTER_AVAILABLE'] === 'true';
             const uuidAvailable = toolDefines['import.meta.env.T4F_TOOL_UUID_GENERATOR_AVAILABLE'] === 'true';
             const audioPrivate = /\/(?:src\/tools\/audio-trimmer\/(?!definition\.ts$)|node_modules\/(?:mediabunny|wavesurfer\.js|@mediabunny)\/)/;
-            const qrPrivate = /\/(?:src\/tools\/qr-code-generator\/(?!definition\.ts$)|node_modules\/(?:qrcode|jsqr)\/)/;
+            const qrPrivate = /(?:^|\/)(?:src\/tools\/qr-code-generator\/(?!definition\.ts$)|node_modules\/(?:qrcode|jsqr)\/)/;
             const markdownPrivate = /\/(?:src\/tools\/markdown-editor\/(?!definition\.ts$)|node_modules\/(?:@codemirror\/lang-markdown|@lezer\/markdown|dompurify|marked|katex)\/)/;
             const codeImagePrivate = /\/(?:src\/(?:tools\/code-image-generator\/(?!definition\.ts$)|assets\/code-image-presets\/)|node_modules\/(?:@shikijs|@fontsource\/(?:jetbrains-mono|fira-code|ibm-plex-mono)|tm-grammars|oniguruma-to-es|oniguruma-parser)\/)/;
             const svgConverterPrivate = /\/(?:src\/tools\/svg-converter\/(?!definition\.ts$)|node_modules\/(?:imagetracerjs|css-tree|@codemirror\/lang-xml|@lezer\/xml)\/)/;
@@ -152,9 +152,15 @@ export default defineConfig({
               if (item.type === 'asset' && item.originalFileNames?.some(path => creativePath.test(sourcePath(path))) && !creativeModules.length)
                 this.error('Creative collection asset without a published consumer: ' + item.fileName);
             for (const chunk of Object.values(bundle)) {
-              if (chunk.type !== 'chunk') continue;
+              if (chunk.type === 'asset') {
+                if (!qrAvailable && (/qr-scan\.worker[.-]/i.test(chunk.fileName) ||
+                    chunk.originalFileNames?.some(id => qrPrivate.test(sourcePath(id))))) {
+                  this.error('Draft QR asset in ' + chunk.fileName);
+                }
+                continue;
+              }
               for (const id of Object.keys(chunk.modules)) {
-                const source = id.replaceAll('\\', '/');
+                const source = sourcePath(id);
                 if (markdownPrivate.test(source) &&
                     (!markdownAvailable || !/(?:^|\/)(?:MarkdownEditor|math-preview|katex|highlight)\.[\w-]+\.js$/.test(chunk.fileName))) {
                   this.error('Markdown private module in ' + chunk.fileName + ': ' + source);
@@ -180,9 +186,11 @@ export default defineConfig({
                 if (!audioAvailable && audioPrivate.test(source)) {
                   this.error('Audio Trimmer Draft implementation in ' + chunk.fileName + ': ' + source);
                 }
-                if (/\/(?:node_modules\/(?:three|@react-three\/fiber)|src\/tools\/qr-code-generator\/graphics)\//.test(source) ||
-                    (!qrAvailable && qrPrivate.test(source))) {
-                  this.error('QR Draft implementation or graphics in ' + chunk.fileName + ': ' + source);
+                if (!qrAvailable && qrPrivate.test(source)) {
+                  this.error('QR Draft implementation in ' + chunk.fileName + ': ' + source);
+                }
+                if (/\/(?:node_modules\/(?:three|@react-three\/fiber)|src\/tools\/qr-code-generator\/graphics)\//.test(source)) {
+                  this.error('Retired QR graphics in ' + chunk.fileName + ': ' + source);
                 }
               }
             }

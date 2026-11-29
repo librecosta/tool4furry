@@ -20,6 +20,10 @@ R2-B 先稳定一条标准二维码路径，再删除无消费者的实现。整
 
 现有直接依赖候选只在 R2-B 中变更。本轮不替换编码器，不搬迁留白 QR 应用。旧研究内容可通过已有 Git 提交和证据追溯。保留 `qrcode` 与 `jsqr` 的完整 LICENSE/NOTICE。
 
+## R2-B 退出结果
+
+最小 DEV 标准工作区和真实文件验码接通后，Lab 迁移到中立矩阵，再退出 `graphics/`、旧 `art/`、旧工作区与 Terrain Recipe 生产路径及专属测试。保留有界旧分享片段迁移入口、qrcode 和 jsQR NOTICE、Lab 样图、Worker 与历史验收。Three.js、React Three Fiber、`@types/three` 已卸载，Wavefield 的 `@webgpu/types` 保留。构建守卫已切换到二维 QR 源码、Worker 和样式路径。[R2-B 验收](../../evidence/b13-creative-r2-b/README.md)
+
 ## 每阶段完成定义
 
 | 阶段 | 顺序及验收结果 |

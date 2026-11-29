@@ -1,0 +1,47 @@
+@layer t4f-tools {
+  .workspace {
+    width: 100%;
+    align-items: start;
+  }
+
+  .stage, .legacy {
+    min-width: 0;
+    display: grid;
+    gap: var(--t4f-space-12);
+  }
+
+  .qrFoundationPreview {
+    display: grid;
+    min-height: 200px;
+    place-items: center;
+    padding: var(--t4f-space-16);
+    background: var(--t4f-surface-panel);
+    border-radius: var(--t4f-radius-lg);
+
+    img {
+      display: block;
+      width: min(100%, 320px);
+      height: auto;
+      aspect-ratio: 1;
+    }
+  }
+
+  .actions button { width: 100%; }
+
+  .status {
+    margin: 0;
+    color: var(--t4f-text-secondary);
+    font-size: 13px;
+
+    &:empty { display: none; }
+  }
+
+  .legacy summary { cursor: pointer; }
+
+  .legacy p {
+    color: var(--t4f-text-secondary);
+    font-size: 13px;
+  }
+
+  .legacy button { margin-top: var(--t4f-space-12); }
+}

@@ -36,13 +36,21 @@
 - Color & Contrast 取得 CN/Global Published 源码资格。双语静态页面含专属像素图标、四项步骤、六项限制和四组 FAQ，由目录、Sitemap 和 llms.txt 收录。两地区正式产物各有 40 个工具详情页，另外九款 Draft 和 DEV 实验资源保持隔离。
 - 工作区 JS/CSS 按需交付，共享选色样式仅由 Color & Contrast、Palette Extractor 和 Image Watermark 的详情页预载，沿用 react-colorful MIT 通知。Chromium 两地区正式产物验证实际 HEX、RGB 和 HSL 剪贴板值，以及独立计算的修正比值。[验收记录与范围](evidence/b14-color-contrast/README.md#b14-d2-正式产物)
 
+## QR Code Generator — B13-2D-R2-B 二维生成骨架
+
+- DEV 工作区使用 `qrcode@1.5.4` 和独立功能分类，Creative QR Recipe、三个 Registry 与标准 Artwork 驱动预览、缩略图及文件渲染。内容保持原始空白和换行，支持四档 ECC，输出 128–2048 px，标准密度至少 2 px/模块。
+- SVG、PNG、JPEG 使用 `jsqr@1.4.0` 从实际文件重新读回。文本及完整 UTF-8 字节验证通过后开放下载。旧分享片段支持显式恢复原文及 ECC。3D Diorama 和旧地貌艺术已退出。
+- 工具仍为 Draft。每地区 56 个正式工具详情页，QR 私有资源及 Lab 独立隔离。下一阶段迁移风格及定位图案。[实现和文件证据](evidence/b13-creative-r2-b/README.md)
+
 ## QR Image Fusion Lab — B13-2D-R0
 
 - 通过 DEV 的 Lab 菜单进入 `/lab/image-fusion`。同一图像、二维码内容及实验参数下对照 Blend、Colored Halftone、Hybrid，查看原图、结果及中央 7 × 7 模块。可导出每种 PNG、参数 JSON 和解码结果 JSON。
-- 独立 Worker 使用 Canvas 2D 处理内置或本地图像，复用 QR Matrix 及编码器功能掩码，静区保持四个实色浅色模块。三维状态与镜头交互继续由 QR 工具本身负责。
+- 独立 Worker 使用 Canvas 2D 处理内置或本地图像。R2-B 后使用共用 `CreativeMatrix.kinds` 保护功能区域，静区保持四个实色浅色模块。
 - [实验方法、截图和解码证据](evidence/b13-image-fusion/README.md) 记录实际参数扫描、跨解码器分歧及下一轮研究方向。
 
 ## QR Code Generator — V0.8-B13-B0 地貌沙盘与双状态工作区
+
+以下 B0、A1、A0 段落为历史实现记录。
 
 - 工作区以实时地貌为主，默认显示 Dunes。左上切换 2D／3D，三维模式在右上切换世界和二维码。上方中央的单行输入停顿后自动编码，也可点击生成立即提交。各模式的下载图标都在左下，三维复位和全屏在同一区，右下是缩放，地貌选择在底部中央。二维在同一预览区显示风格、尺寸和纠错设置，标准样式用于自动扫码降级。英文示例和 M 级纠错沿用 A1。宽屏与窄屏复用同一 Canvas 和控制项。
 - Dunes 由有方向性的弯曲沙脊和偏斜迎风坡构成，Highlands 使用不对称的丘体、山脊与鞍部，Valley 由连续曲流、陡崖与可见沉积带构成。三者均按地貌 ID、修订号及种子生成带边缘、截面与底部的封闭模型。
@@ -58,7 +66,7 @@
 - A1 工作区默认加载英文示例与 M 级纠错。Recipe V1 保存原始输入和艺术风格，修改内容和纠错等级时更新矩阵。仅切换艺术风格、标准模式或输出尺寸时复用编码，地貌配置不参与二维渲染。保留标准样式的前景色和背景色配置、文本复制、PNG 与 SVG 下载。
 - Aeolian 使用方向性风纹、连续沙丘色带与种子微粒，Contour 从连续高度场求交生成地形等高线和高程色带，Strata 通过倾斜沉积岩层与错位断层形成峡谷剖面。三个风格用各自场函数给完整的深色数据模块分配低亮度色带，艺术相位只依赖原文、艺术 ID 和修订号。
 - `createQrMatrix()` 只在矩阵层读取同次 `qrcode@1.5.4` 编码的 `reservedBit`。保留位保护定位、分隔、时序、校正、格式、版本及固定深色模块。专属测试检查多版本的完整掩码。升级编码器须复核适配层，未知保留位结构会停止生成。四模块实色静区外多留一个模块的实色缓冲，外框不影响模块覆盖。[编码器保留位实现](https://github.com/soldair/node-qrcode/blob/v1.5.4/lib/core/bit-matrix.js) · [GS1 静区指南，第 4.6.4 节](https://ref.gs1.org/guidelines/2d-in-retail/)
-- `renderQrSvg()` 提供自包含 SVG，规范输出尺寸内按整数像素布置模块。`generateVerifiedQr()` 以同一 SVG 本地光栅化，按需调用 `jsqr@1.4.0` 比较文本和原始 UTF-8 字节。验证后才生成可下载 PNG。如艺术模块低于 4 px 或无法扫码，则用相同矩阵生成黑白标准样式并再验证。标准样式用 2 px 下限，仍无法精确读回时禁用下载。原有 2,000 个 UTF-16 代码单元的输入保护、128–2048 px 及独立的分享片段预算继续保留。[jsQR Apache-2.0 通知](../src/tools/qr-code-generator/art/jsqr.NOTICE.txt) · [SVG 图像约束](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_image)
+- `renderQrSvg()` 提供自包含 SVG，规范输出尺寸内按整数像素布置模块。`generateVerifiedQr()` 以同一 SVG 本地光栅化，按需调用 `jsqr@1.4.0` 比较文本和原始 UTF-8 字节。验证后才生成可下载 PNG。如艺术模块低于 4 px 或无法扫码，则用相同矩阵生成黑白标准样式并再验证。标准样式用 2 px 下限，仍无法精确读回时禁用下载。原有 2,000 个 UTF-16 代码单元的输入保护、128–2048 px 及独立的分享片段预算继续保留。[jsQR Apache-2.0 通知](../src/tools/qr-code-generator/verification/jsqr.NOTICE.txt) · [SVG 图像约束](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_image)
 - B0 可直接复用 `QrRecipeV1`、`createQrMatrix()`、`functionalMask` 与 `renderQrSvg()`。`graphics/` 继续拥有独立的 A0 高度场和 DEV WebGL2 探针，二维工作区无需开启图形上下文。两地区正式构建继续检查实际客户端模块和静态产物，排除 Draft 工作区、艺术模块、解码器与 3D 图形。
 - Windows Chromium 157 在 CN 中文深色 1440px 桌面与 Global 英文浅色 390px 手机模拟视口各验证 8 组实际下载。读回 PNG、在目标尺寸加载下载的 SVG 并再次扫码，比较原文和 UTF-8 字节，确认预览与 PNG 下载字节相同。覆盖 L/M/Q/H、QR v2–v40、129–2048 px、中文和 Emoji、URL 查询与片段、前后空格、CR/LF/CRLF。H 级 1,273 字节样本通过，增加 1 字节时明确容量错误。另在真实页面强制一次或两次扫码失败及验证器异常，确认只提供重新验证成功的标准输出。
 - `pnpm check`、113 项定向测试和 CN/Global 正式构建守卫通过。远程 CI 按 A1 提交在 [develop 工作流](https://github.com/librecosta/tool4furry/actions/workflows/ci.yml?query=branch%3Adevelop) 核对。

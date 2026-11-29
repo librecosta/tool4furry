@@ -32,7 +32,8 @@ import {
 import { renamePlan, defaultRules } from '../src/tools/batch-file-renamer/core';
 import { compareHash } from '../src/tools/file-hash/core';
 import { createHashEngine } from '../src/tools/file-hash/engine';
-import { qrMatrix, qrSvg } from '../src/tools/qr-code-generator/core';
+import { buildQrDesign, serializeArtwork } from '../src/tools/qr-code-generator/rendering/artwork';
+import { createStandardRecipe } from '../src/tools/qr-code-generator/recipe/creative';
 describe('general toolbox text and data', () => {
   it('cleans lines without destroying indentation and counts basic editor text', () => {
     expect(cleanText(' 你好 \r\n\r\n\r\n world \r\n', defaults)).toBe(
@@ -225,13 +226,13 @@ describe('actual document and archive contents', () => {
   });
   it('generates an independently decodable Unicode QR matrix and safe SVG', () => {
     const text = 'Tool4Furry 你好 https://tool4furry.com',
-      matrix = qrMatrix(text),
+      { matrix, artwork } = buildQrDesign(createStandardRecipe(text)),
       scale = 6,
       size = (matrix.size + 8) * scale,
       data = new Uint8ClampedArray(size * size * 4).fill(255);
     for (let y = 0; y < matrix.size; y++)
       for (let x = 0; x < matrix.size; x++)
-        if (matrix.get(y, x))
+        if (matrix.cells[y * matrix.size + x])
           for (let dy = 0; dy < scale; dy++)
             for (let dx = 0; dx < scale; dx++) {
               const at =
@@ -239,9 +240,9 @@ describe('actual document and archive contents', () => {
               data[at] = data[at + 1] = data[at + 2] = 0;
             }
     expect(jsQR(data, size, size)?.data).toBe(text);
-    expect(qrSvg(text, 512, '#000000', '#ffffff').svg).toContain(
+    expect(serializeArtwork(artwork, 512)).toContain(
       'shape-rendering="crispEdges"',
     );
-    expect(() => qrSvg(text, 10, '#000000', '#ffffff')).toThrow();
+    expect(() => serializeArtwork(artwork, 10)).toThrow();
   });
 });

@@ -1,6 +1,10 @@
 # 扫码、安全保护与交付
 
-## 已有能力与差距
+## R2-B 当前实现
+
+编辑预览使用当前 Artwork 及防抖工作尺寸，文件验码独立运行。PNG/JPEG 检查实际 Blob 的 MIME、签名及边长后重新解码，SVG 检查实际 Blob 的规范来源、XML 结构和目标视区后重新栅格化。三种文件均由独立 jsQR Worker 比较完整原文和 UTF-8 字节。用户编辑或改变输出规格即撤销旧文件资格。主动取消、超时或任务完成均终止扫描 Worker。解码失败时保留当前设计及调整提示。[实际文件及离线复检](../../evidence/b13-creative-r2-b/README.md)
+
+## R2-A 基线与差距
 
 Tool4Furry 的 `art/export.ts` 在原始 Canvas RGBA 上用 jsQR 1.4.0 解码，对比原文和 `TextEncoder` 字节，再编码 PNG。SVG 使用相同的自包含来源。密度或解码失败时艺术路径改发同矩阵的标准结果，工作区提示改用标准样式。旧 3D 查验的是正视帧，与直接捕获的 PNG 是不同工作流。[Tool4Furry 审计](source-audit.md)
 

@@ -1,95 +1,52 @@
-// @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
-import { contrast, parseColor } from '../src/tools/color-contrast/core';
-import { artStyles, QrDensityError, renderQrSvg } from '../src/tools/qr-code-generator/art/render';
-import { createQrMatrix } from '../src/tools/qr-code-generator/matrix/qr-matrix';
-import { createDefaultRecipe } from '../src/tools/qr-code-generator/recipe/defaults';
-import { artStyleIds } from '../src/tools/qr-code-generator/recipe/types';
+import { expect, it, vi } from 'vitest';
+import { engineRegistry } from '../src/tools/qr-code-generator/engines/module';
+import { buildQrDesign, layoutArtwork, maxSvgBytes, renderStyleThumbnail, serializeArtwork } from '../src/tools/qr-code-generator/rendering/artwork';
+import { createStandardRecipe } from '../src/tools/qr-code-generator/recipe/creative';
 import { displayQrText, editQrText, replaceQrText } from '../src/tools/qr-code-generator/qr-input';
 
-describe('canonical QR artwork', () => {
-  const recipe = createDefaultRecipe();
-  const content = ' 雪🦊 https://example.com/?q=%23&x=1#test <svg/onload=x> ';
-  const matrix = createQrMatrix({ ...recipe, content });
-
-  it.each(artStyleIds)('keeps every %s module and the full quiet zone intact', id => {
-    const config = { ...recipe, content, artwork: { ...recipe.artwork, id } };
-    const art = renderQrSvg(matrix, 513, { kind: 'artistic', recipe: config });
-    const svg = new DOMParser().parseFromString(art.svg, 'image/svg+xml');
-    expect(svg.querySelector('parsererror, image, script, foreignObject, style, link, a')).toBeNull();
-    expect(art.svg).not.toContain(content);
-    for (const node of svg.querySelectorAll('*')) {
-      for (const attribute of node.attributes)
-        expect(attribute.name).not.toMatch(/^(?:on|href|xlink)/i);
+it.each([1, 2, 6, 7, 14, 32, 40])('renders exact standard cells at version %i with a protected quiet zone', version => {
+  const recipe = createStandardRecipe('A1');
+  const { artwork, matrix } = buildQrDesign({ ...recipe, encoding: { ...recipe.encoding, version, mask: 0 } });
+  const minimum = Math.max(128, 2 * (matrix.size + 8));
+  const size = minimum + 1;
+  const { modulePixels, matrixStart } = layoutArtwork(artwork, size);
+  expect(matrixStart).toBeGreaterThanOrEqual(4 * modulePixels);
+  expect(size - matrixStart - matrix.size * modulePixels).toBeGreaterThanOrEqual(4 * modulePixels);
+  const paths = serializeArtwork(artwork, size);
+  const document = new DOMParser().parseFromString(paths, 'image/svg+xml');
+  expect(document.documentElement.getAttribute('viewBox')).toBe(`0 0 ${size} ${size}`);
+  const grid = new Uint8Array(matrix.cells.length);
+  for (const element of document.querySelectorAll('path')) {
+    const dark = element.getAttribute('fill') === '#000000';
+    for (const [, x, y, w, h] of element.getAttribute('d')!.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)h-\d+z/g)) {
+      const col = (Number(x) - matrixStart) / modulePixels;
+      const row = (Number(y) - matrixStart) / modulePixels;
+      expect(Number.isInteger(row) && Number.isInteger(col) && col >= 0 && row >= 0).toBe(true);
+      expect(Number(h)).toBe(modulePixels);
+      const start = row * matrix.size + col;
+      grid.fill(Number(dark), start, start + Number(w) / modulePixels);
     }
-    expect(art.svg).not.toMatch(/NaN|Infinity|url\((?!#)/);
-    expect(svg.documentElement.getAttribute('viewBox')).toBe('0 0 513 513');
-    expect(art.modulePixels).toBeGreaterThanOrEqual(4);
-    const group = svg.documentElement.lastElementChild!;
-    expect(group.getAttribute('shape-rendering')).toBe('crispEdges');
-    const [guard, zone, ...runs] = [...group.children];
-    expect(guard.getAttribute('x')).toBe(String(art.quietZoneStart - art.modulePixels));
-    expect(guard.getAttribute('width')).toBe(String((matrix.size + 10) * art.modulePixels));
-    expect(zone.getAttribute('x')).toBe(String(art.quietZoneStart));
-    expect(zone.getAttribute('width')).toBe(String((matrix.size + 8) * art.modulePixels));
-    expect(zone.getAttribute('fill')).toBe(artStyles[id].light);
-    const colors = Array<string | undefined>(matrix.cells.length).fill(undefined);
-    for (const run of runs) {
-      const chunks = [...run.getAttribute('d')!.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)h-(\d+)z/g)];
-      expect(chunks.map(chunk => chunk[0]).join('')).toBe(run.getAttribute('d'));
-      for (const [, x, y, width, height, back] of chunks) {
-        const col = (Number(x) - art.matrixStart) / art.modulePixels;
-        const row = (Number(y) - art.matrixStart) / art.modulePixels;
-        const length = Number(width) / art.modulePixels;
-        expect([col, row, length].every(Number.isInteger)).toBe(true);
-        expect(col >= 0 && row >= 0 && row < matrix.size && col + length <= matrix.size).toBe(true);
-        expect([Number(height), width]).toEqual([art.modulePixels, back]);
-        for (let i = col; i < col + length; i++) {
-          const index = row * matrix.size + i;
-          expect(colors[index]).toBeUndefined();
-          colors[index] = run.getAttribute('fill')!;
-        }
-      }
-    }
-    const style = artStyles[id];
-    colors.forEach((fill, i) => {
-      expect(!!fill).toBe(!!matrix.cells[i]);
-      if (matrix.cells[i] && matrix.functionalMask[i]) expect(fill).toBe(style.dark);
-    });
-    for (const dark of [style.dark, ...style.tints])
-      expect(contrast(parseColor(dark), parseColor(style.light))).toBeGreaterThan(5);
-  });
-
-  it('generates distinct frame geometry and data fills, independent of every terrain setting', () => {
-    const renders = artStyleIds.map(id => {
-      const config = { ...recipe, content, artwork: { ...recipe.artwork, id } };
-      const anotherTerrain = { ...config, terrain: { ...config.terrain, id: 'valley' as const, seed: 14 } };
-      expect(createQrMatrix(anotherTerrain)).toEqual(matrix);
-      const { svg } = renderQrSvg(matrix, 512, { kind: 'artistic', recipe: config });
-      expect(renderQrSvg(matrix, 512, { kind: 'artistic', recipe: anotherTerrain }).svg).toBe(svg);
-      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
-      return [...doc.documentElement.firstElementChild!.querySelectorAll('path')].map(node => node.getAttribute('d')).join('');
-    });
-    expect(new Set(renders).size).toBe(3);
-  });
-
-  it('uses integer output coordinates and reports the minimum export size for dense symbols', () => {
-    const denseContent = 'x'.repeat(1200);
-    const dense = createQrMatrix({ ...recipe, content: denseContent });
-    const mode = { kind: 'artistic' as const, recipe: { ...recipe, content: denseContent } };
-    expect(() => renderQrSvg(dense, 512, mode)).toThrow(QrDensityError);
-    expect(() => renderQrSvg(dense, 128, { kind: 'standard' })).toThrow(QrDensityError);
-    expect(renderQrSvg(dense, 513, { kind: 'standard' }).modulePixels).toBe(3);
-    expect(renderQrSvg(dense, 2048, mode).modulePixels).toBeGreaterThan(4);
-    expect(() => renderQrSvg(matrix, 2049, mode)).toThrow(RangeError);
-    expect(() => renderQrSvg(matrix, 512, { kind: 'standard', colors: { dark: '" onload="x', light: '#ffffff' } })).toThrow();
-  });
+  }
+  expect(grid).toEqual(matrix.cells);
+  expect(paths.length).toBeLessThan(maxSvgBytes);
+  if (minimum > 128) expect(() => layoutArtwork(artwork, minimum - 1)).toThrow(expect.objectContaining({ code: 'density', minimum }));
 });
 
-it('preserves pasted CRLF and CR through display normalization and subsequent edits', () => {
-  const text = replaceQrText('a\r\nb\rc', 2, 3, '多\r\n行');
-  expect(text).toBe('a\r\n多\r\n行\rc');
-  expect(displayQrText(text)).toBe('a 多 行 c');
-  expect(editQrText(text, 'a 多 行 🦊c')).toBe('a\r\n多\r\n行\r🦊c');
-  expect(editQrText('one\ntwo', 'one two!')).toBe('one\ntwo!');
+it('uses the same artwork pipeline for the Standard thumbnail and export', () => {
+  const recipe = createStandardRecipe();
+  expect(renderStyleThumbnail(recipe.style)).toBe(serializeArtwork(buildQrDesign(recipe).artwork, 128));
+});
+
+it('rejects body coverage that would cross into a protected function cell', () => {
+  vi.spyOn(engineRegistry.module, 'generate').mockImplementation(function* () {
+    yield { row: 0, col: 0, width: 1, height: 1 };
+  });
+  expect(() => buildQrDesign(createStandardRecipe())).toThrow('unsafeCoverage');
+});
+
+it('preserves mixed newlines through the single-line display and paste adapter', () => {
+  const original = ' x\r\ny\rz\n ';
+  expect(displayQrText(original)).toBe(' x y z  ');
+  expect(editQrText(original, ' x Y z  ')).toBe(' x\r\nY\rz\n ');
+  expect(replaceQrText(original, 3, 4, 'a\r\nb')).toBe(' x\r\na\r\nb\rz\n ');
 });

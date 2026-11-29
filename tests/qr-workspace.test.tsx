@@ -1,155 +1,86 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import QrCodeGenerator from '../src/tools/qr-code-generator/QrCodeGenerator';
-import type { VerifiedQr } from '../src/tools/qr-code-generator/art/export';
-import type { QrRenderMode } from '../src/tools/qr-code-generator/art/render';
-import type { QrMatrixData } from '../src/tools/qr-code-generator/matrix/qr-matrix';
-import { deriveSeed } from '../src/tools/qr-code-generator/recipe/seed';
+import QrFoundation from '../src/tools/qr-code-generator/QrFoundation';
+import type { VerifiedFile } from '../src/tools/qr-code-generator/delivery/files';
+import type { FileKey } from '../src/tools/qr-code-generator/delivery/spec';
 
-type Call = {
-  content: string; size: number; mode: QrRenderMode; matrix: QrMatrixData; signal: AbortSignal;
-  deliver: (result: VerifiedQr) => void;
-};
-const { calls, encode } = vi.hoisted(() => ({ calls: [] as Call[], encode: vi.fn() }));
-vi.mock('../src/tools/qr-code-generator/art/export', () => ({
-  generateVerifiedQr: (matrix: QrMatrixData, content: string, size: number, mode: QrRenderMode, signal: AbortSignal) =>
-    new Promise(resolve => { calls.push({ content, size, mode, matrix, signal, deliver: resolve }); }),
-}));
-vi.mock('../src/tools/qr-code-generator/graphics/DioramaScene', () => ({ default: () => null }));
-vi.mock('../src/tools/qr-code-generator/core', async importOriginal => {
-  const core = await importOriginal<typeof import('../src/tools/qr-code-generator/core')>();
-  return { ...core, createWorkspaceMatrix: (...args: Parameters<typeof core.createWorkspaceMatrix>) => {
-    encode(...args);
-    return core.createWorkspaceMatrix(...args);
-  } };
+type Job = { key: FileKey; signal: AbortSignal; resolve: (value: VerifiedFile) => void };
+const { files, previews } = vi.hoisted(() => ({ files: [] as Job[], previews: vi.fn() }));
+vi.mock('../src/tools/qr-code-generator/delivery/files', async importOriginal => {
+  const original = await importOriginal<typeof import('../src/tools/qr-code-generator/delivery/files')>();
+  return {
+    ...original,
+    verifyPreview: previews,
+    createVerifiedFile: (_: unknown, key: FileKey, signal: AbortSignal) =>
+      new Promise<VerifiedFile>(resolve => { files.push({ key, signal, resolve }); }),
+  };
 });
 
-const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
-const field = (name: string) => screen.getByRole('textbox', { name });
-const advance = (ms = 300) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
-const settle = (call: Call) => act(async () => {
-  call.deliver({
-    png: new Blob(['png'], { type: 'image/png' }),
-    svg: new Blob(['svg'], { type: 'image/svg+xml' }), size: call.size,
-  });
-});
-const releaseUrl = vi.fn();
+const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
+const field = (name: string) => screen.getByRole<HTMLInputElement>('textbox', { name });
+const change = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
+const settle = (job: Job) => act(async () => job.resolve({ key: job.key, blob: new Blob(['png'], { type: 'image/png' }) }));
+
 beforeEach(() => {
   vi.useFakeTimers();
-  calls.length = 0;
-  encode.mockClear();
-  releaseUrl.mockClear();
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal('URL', class extends URL {
     static createObjectURL = () => 'blob:preview';
-    static revokeObjectURL = releaseUrl;
+    static revokeObjectURL = vi.fn();
   });
+  files.length = 0;
+  previews.mockReset().mockResolvedValue(undefined);
 });
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+it('debounces the preview independently and invalidates a late or delivered file after edits', async () => {
+  render(<QrFoundation region="global" locale="en" />);
+  change('Text or URL', ' second ');
+  change('Text or URL', ' third ');
+  await act(async () => { await vi.advanceTimersByTimeAsync(275); });
+  expect(previews).toHaveBeenCalledTimes(1);
+  expect(previews.mock.calls[0][0].payload.text).toBe(' third ');
+  expect(screen.queryByRole('button', { name: 'Download file' })).toBeNull();
+  fireEvent.click(button('Verify file'));
+  expect(files[0].key.spec).toEqual({ size: 512, format: 'png' });
+  change('Output size (px)', '513');
+  expect(files[0].signal.aborted).toBe(true);
+  await settle(files[0]);
+  expect(screen.queryByRole('button', { name: 'Download file' })).toBeNull();
+  fireEvent.click(button('Verify file'));
+  expect(files[1].key.spec.size).toBe(513);
+  await settle(files[1]);
+  expect(button('Download file').disabled).toBe(false);
+  change('Text or URL', 'new QR');
+  expect(screen.queryByRole('button', { name: 'Download file' })).toBeNull();
 });
 
-it('debounces edits, invalidates in-flight scans, and reuses only the current encoding', async () => {
-  const view = render(<QrCodeGenerator region="global" locale="en" />);
-  fireEvent.click(screen.getByRole('tab', { name: '2D' }));
-  await advance();
-  expect(calls[0]).toMatchObject({ content: 'https://example.com', size: 512, matrix: { errorCorrectionLevel: 'M' } });
-  const content = ' https://example.com/雪?q=1#🦊 ';
-  fireEvent.change(field('Text or URL'), { target: { value: content } });
-  fireEvent.click(button('Contour'));
-  fireEvent.click(button('Strata'));
-  expect(calls[0].signal.aborted).toBe(true);
-  await settle(calls[0]);
-  expect(button('Download 2D PNG').disabled).toBe(true);
-  await advance(400);
-  await advance(0);
-  expect(calls).toHaveLength(2);
-  const second = calls[1];
-  expect(second).toMatchObject({ content, mode: { recipe: { artwork: { id: 'strata' } } } });
-  expect(second.matrix).not.toBe(calls[0].matrix);
-  await settle(second);
-  expect(button('Download 2D PNG').disabled).toBe(false);
-  fireEvent.change(field('Output size (pixels)'), { target: { value: '513' } });
-  fireEvent.click(button('Aeolian'));
-  expect(button('Download 2D SVG').disabled).toBe(true);
-  expect(releaseUrl).toHaveBeenCalledWith('blob:preview');
-  await advance();
-  expect(calls[2].matrix).toBe(second.matrix);
-  const terrain = { id: 'dunes', revision: 1, seed: deriveSeed(content, 'dunes') };
-  expect(second.mode).toMatchObject({ recipe: { terrain } });
-  expect(calls[2].mode).toMatchObject({ recipe: { terrain } });
-  await settle(calls[2]);
-  fireEvent.click(button('H'));
-  await advance();
-  expect(calls[3].matrix).not.toBe(second.matrix);
-  expect(calls[3].matrix.errorCorrectionLevel).toBe('H');
+it('lets the user cancel verification and retry without releasing the old result', async () => {
+  const view = render(<QrFoundation region="global" locale="en" />);
+  fireEvent.click(button('Verify file'));
+  fireEvent.click(button('Cancel verification'));
+  expect(files[0].signal.aborted).toBe(true);
+  await settle(files[0]);
+  expect(screen.getByText('File verification cancelled.')).toBeTruthy();
+  fireEvent.click(button('Verify file'));
+  expect(files).toHaveLength(2);
   view.unmount();
-  expect(calls[3].signal.aborted).toBe(true);
+  expect(files[1].signal.aborted).toBe(true);
 });
 
-it('waits for a typing pause before encoding and submits the single-line draft immediately on request', async () => {
-  render(<QrCodeGenerator region="global" locale="en" />);
-  fireEvent.click(screen.getByRole('tab', { name: '2D' }));
-  await advance();
-  await settle(calls[0]);
-  encode.mockClear();
-  const input = field('Text or URL') as HTMLInputElement;
-  expect(input.tagName).toBe('INPUT');
-  expect(button('Download 2D PNG').closest('[data-qr-artwork]')).not.toBeNull();
-  expect(screen.queryByRole('button', { name: 'Standard style' })).toBeNull();
-  fireEvent.change(input, { target: { value: 'https://example.net/' } });
-  await advance(399);
-  fireEvent.change(input, { target: { value: 'https://example.net/fox' } });
-  await advance(399);
-  expect(encode).not.toHaveBeenCalled();
-  expect(button('Download 2D SVG').disabled).toBe(true);
-  await advance(1);
-  await advance(0);
-  expect(encode).toHaveBeenCalledOnce();
-  expect(calls[1].content).toBe('https://example.net/fox');
-  await settle(calls[1]);
-  encode.mockClear();
-  input.select();
-  const pasted = 'hello\r\nfox\n🌿';
-  fireEvent.paste(input, { clipboardData: { getData: () => pasted } });
-  expect(input.value).toBe('hello fox 🌿');
-  fireEvent.click(button('Generate QR code'));
-  expect(encode).toHaveBeenCalledOnce();
-  await advance(0);
-  expect(calls[2].content).toBe(pasted);
-  await settle(calls[2]);
-  await advance(400);
-  expect(calls).toHaveLength(3);
-});
-
-it('keeps an explicitly canceled snapshot unavailable until the next action', async () => {
-  render(<QrCodeGenerator region="cn" locale="zh" />);
-  fireEvent.click(screen.getByRole('tab', { name: '2D' }));
-  await advance();
-  fireEvent.click(button('取消二维生成'));
-  expect(calls[0].signal.aborted).toBe(true);
-  await settle(calls[0]);
-  await advance();
-  expect(calls).toHaveLength(1);
-  expect(button('下载 2D PNG').disabled).toBe(true);
-  fireEvent.click(button('生成二维码'));
-  expect(calls).toHaveLength(2);
-  await settle(calls[1]);
-  expect(button('下载 2D SVG').disabled).toBe(false);
-});
-
-it('selects an output preset and moves the active artwork with arrow keys', async () => {
-  render(<QrCodeGenerator region="global" locale="en" />);
-  fireEvent.click(screen.getByRole('tab', { name: '2D' }));
-  const open = button('Show size presets');
-  fireEvent.click(open);
-  expect(open.getAttribute('aria-expanded')).toBe('true');
-  fireEvent.click(button('1024'));
-  expect((field('Output size (pixels)') as HTMLInputElement).value).toBe('1024');
-  expect(open.getAttribute('aria-expanded')).toBe('false');
-  fireEvent.keyDown(button('Aeolian'), { key: 'ArrowRight' });
-  expect(button('Contour').getAttribute('aria-pressed')).toBe('true');
-  await advance();
-  expect(calls[0]).toMatchObject({ size: 1024, mode: { recipe: { artwork: { id: 'contour' } } } });
+it('restores an old share only through the explicit action and keeps original newlines', async () => {
+  render(<QrFoundation region="global" locale="en" />);
+  const content = ' 雪\r\nA ';
+  const share = Buffer.from(JSON.stringify({
+    version: 1, content, terrain: { id: 'dunes', revision: 1, seed: 100 },
+    artwork: { id: 'aeolian', revision: 1 }, qr: { errorCorrectionLevel: 'Q' },
+  })).toString('base64url');
+  fireEvent.click(screen.getByText('Restore content from an older recipe'));
+  change('Older share fragment', share);
+  expect(field('Text or URL').value).toBe('https://example.com');
+  fireEvent.click(button('Restore text and error correction'));
+  expect(field('Text or URL').value).toBe(' 雪 A ');
+  await act(async () => { await vi.advanceTimersByTimeAsync(275); });
+  expect(previews.mock.calls[0][0].payload.text).toBe(content);
+  expect(previews.mock.calls[0][0].matrix.ecc).toBe('Q');
 });

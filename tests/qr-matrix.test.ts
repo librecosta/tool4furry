@@ -1,57 +1,65 @@
 import jsQR from 'jsqr';
+import QRCode from 'qrcode';
 import { expect, it } from 'vitest';
-import { createQrMatrix, type QrMatrixData } from '../src/tools/qr-code-generator/matrix/qr-matrix';
-import { createDefaultRecipe } from '../src/tools/qr-code-generator/recipe/defaults';
-import { errorCorrectionLevels, type QrRecipeV1 } from '../src/tools/qr-code-generator/recipe/types';
+import { encodeText, eccLevels, type CreativeMatrix } from '../src/tools/qr-code-generator/matrix/creative-matrix';
+import { ModuleKind } from '../src/tools/qr-code-generator/matrix/classification';
+import { dataWindow } from '../src/tools/qr-code-generator/matrix/topology';
 
-const sample = createDefaultRecipe();
+const automatic = { ecc: 'M', version: 'auto', mask: 'auto' } as const;
 
-function scan({ size, cells, quietZoneModules }: QrMatrixData) {
+function scan({ size, cells, quietZone }: CreativeMatrix) {
   const scale = 5;
-  const edge = (size + 2 * quietZoneModules) * scale;
-  const pad = quietZoneModules * scale;
-  const pixels = new Uint8ClampedArray(edge * edge * 4).fill(255);
-  for (let y = pad; y < edge - pad; y++) for (let x = pad; x < edge - pad; x++) {
-    const row = Math.floor((y - pad) / scale), col = Math.floor((x - pad) / scale);
-    if (!cells[row * size + col]) continue;
-    const offset = (y * edge + x) * 4;
-    pixels.fill(0, offset, offset + 3);
+  const edge = (size + 2 * quietZone) * scale;
+  const pad = quietZone * scale;
+  const rgba = new Uint8ClampedArray(edge * edge * 4).fill(255);
+  for (let y = pad; y < edge - pad; y++) {
+    for (let x = pad; x < edge - pad; x++) {
+      if (!cells[Math.floor((y - pad) / scale) * size + Math.floor((x - pad) / scale)]) continue;
+      const offset = (y * edge + x) * 4;
+      rgba.fill(0, offset, offset + 3);
+    }
   }
-  return jsQR(pixels, edge, edge, { inversionAttempts: 'dontInvert' });
+  return jsQR(rgba, edge, edge, { inversionAttempts: 'dontInvert' });
 }
 
-it('returns the expected dimensions, row-major finder pattern and quiet zone', () => {
-  const matrix = createQrMatrix(sample);
-  expect(matrix.size).toBe(25);
-  expect(matrix.cells).toBeInstanceOf(Uint8Array);
-  expect(matrix.cells).toHaveLength(625);
-  expect(new Set(matrix.cells)).toEqual(new Set([0, 1]));
-  expect(matrix.quietZoneModules).toBe(4);
-  expect(matrix.errorCorrectionLevel).toBe('M');
-  expect(Array.from(matrix.cells.slice(0, 8))).toEqual([1, 1, 1, 1, 1, 1, 1, 0]);
-  expect(Array.from(matrix.cells.slice(25, 33))).toEqual([1, 0, 0, 0, 0, 0, 1, 0]);
-  expect(scan(matrix)?.data).toBe(sample.content);
+it.each(eccLevels)('keeps original text and UTF-8 including CR/LF/CRLF at ECC %s', ecc => {
+  const content = ' https://例子.test/a%20b?q=🦊&e=e\u0301\r\n尾\r A\nB ';
+  const { matrix, payload } = encodeText(content, { ...automatic, ecc });
+  const upstream = QRCode.create(content, { errorCorrectionLevel: ecc });
+  expect([matrix.version, matrix.mask]).toEqual([upstream.version, upstream.maskPattern]);
+  expect(matrix.cells).toEqual(upstream.modules.data);
+  const result = scan(matrix);
+  expect(result?.data).toBe(content);
+  expect(result?.binaryData).toEqual([...payload.bytes]);
 });
 
-it.each(errorCorrectionLevels)('encodes original UTF-8 bytes at correction level %s', errorCorrectionLevel => {
-  const content = ' https://例子.test/a%20b?name=中文&emoji=🦊#片段 ';
-  const request = { ...sample, content, qr: { errorCorrectionLevel } };
-  const matrix = createQrMatrix(request);
-  expect(matrix.errorCorrectionLevel).toBe(errorCorrectionLevel);
-  expect(scan(matrix)?.data).toBe(content);
-  expect(scan(matrix)?.binaryData).toEqual(Array.from(new TextEncoder().encode(content)));
-  expect(createQrMatrix(request)).toEqual(matrix);
+it('reports input, schema, and capacity limits independently', () => {
+  expect(() => encodeText(' ', automatic)).toThrow('content');
+  expect(() => encodeText('\udfff', automatic)).toThrow('content');
+  expect(() => encodeText('0'.repeat(2001), automatic)).toThrow('inputLimit');
+  expect(encodeText('0'.repeat(2000), automatic).matrix.version).toBeGreaterThan(1);
+  expect(encodeText('a'.repeat(1273), { ...automatic, ecc: 'H' }).matrix.version).toBe(40);
+  expect(() => encodeText('a'.repeat(1274), { ...automatic, ecc: 'H' })).toThrow('capacity');
+  expect(() => encodeText('a'.repeat(100), { ...automatic, version: 1 })).toThrow('capacity');
+  expect(() => encodeText('A', { ...automatic, version: 41 })).toThrow('encoding');
+  expect(() => encodeText('A', automatic, 3)).toThrow('encoding');
 });
 
-it('keeps terrain and artwork independent of QR data, and follows correction-driven capacity', () => {
-  const other: QrRecipeV1 = {
-    ...sample, terrain: { id: 'valley', revision: 1, seed: 1 },
-    artwork: { id: 'strata', revision: 1 },
-  };
-  expect(createQrMatrix(other)).toEqual(createQrMatrix(sample));
-  expect(createQrMatrix({ ...sample, qr: { errorCorrectionLevel: 'H' } }).size).toBeGreaterThan(25);
-  expect(createQrMatrix({ ...sample, content: '7'.repeat(2500) }).size).toBeGreaterThan(25);
-  expect(() => createQrMatrix({ ...sample, content: '🦊'.repeat(1000) })).toThrow('capacity');
-  expect(() => createQrMatrix({ ...sample, content: '' })).toThrow('content');
-  expect(() => createQrMatrix({ ...sample, content: '\udfff' })).toThrow('content');
+it('finds bounded neighbors, runs and dense blocks using only available dark data cells', () => {
+  const cells = Uint8Array.from([1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1]);
+  const kinds = new Uint8Array(16);
+  kinds[2] = ModuleKind.Timing;
+  const window = dataWindow({ size: 4, version: 1, cells, kinds, ecc: 'M', mask: 0, quietZone: 4 });
+  expect(window.isDark(0, 2)).toBe(true);
+  expect(window.isDarkData(0, 2)).toBe(false);
+  expect(window.index(2, -1)).toBe(-1);
+  expect(window.neighbors(0, 0, 'orthogonal')).toEqual([{ row: 0, col: 1 }, { row: 1, col: 0 }]);
+  expect(window.neighbors(0, 0, 'diagonal')).toEqual([{ row: 1, col: 1 }]);
+  const occupancy = window.occupancy();
+  expect([...window.denseBlocks(2, occupancy)]).toEqual([{ row: 0, col: 0 }]);
+  occupancy[5] = 1;
+  expect([...window.denseBlocks(2, occupancy)]).toEqual([]);
+  expect([...window.runs([0, 1], occupancy)][0]).toEqual({ row: 0, col: 0, length: 2, end: { row: 0, col: 1 } });
+  expect([...window.runs([1, 0], occupancy)][0]).toEqual({ row: 0, col: 0, length: 3, end: { row: 2, col: 0 } });
+  expect([...window.runs([1, 1])][0]).toEqual({ row: 0, col: 0, length: 2, end: { row: 1, col: 1 } });
 });
