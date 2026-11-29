@@ -5,9 +5,8 @@ import { tr } from '../general/ui';
 import { compositionStrokeRange } from './engines/composition';
 import { lineTypes, lineWidthRange } from './engines/lines';
 import type { CreativeQrRecipe } from './recipe/creative';
-import type { HexColor } from './rendering/paint';
+import { QrColorPicker } from './QrColorPicker';
 import { QrCreativeControls } from './QrCreativeControls';
-import { QrImageControls, type useQrImageSource } from './QrImageControls';
 import styles from './qr-parameters.module.scss';
 
 const lineLabels = {
@@ -20,10 +19,9 @@ const lineLabels = {
   cross: ['交叉', 'Cross'],
 } as const;
 
-export function QrBodyControls({ locale, recipe, image, onChange }: {
+export function QrBodyControls({ locale, recipe, onChange }: {
   locale: Locale;
   recipe: CreativeQrRecipe;
-  image: ReturnType<typeof useQrImageSource>;
   onChange: (recipe: CreativeQrRecipe) => void;
 }) {
   const t = (zh: string, en: string) => tr(locale, zh, en);
@@ -31,15 +29,18 @@ export function QrBodyControls({ locale, recipe, image, onChange }: {
   const onBody = (body: CreativeQrRecipe['body']) => onChange({ ...recipe, body });
   const onAppearance = (appearance: CreativeQrRecipe['appearance']) => onChange({ ...recipe, appearance });
 
-  if (body.engine === 'module' && body.strategy === 'grid') return null;
+  if (body.engine === 'module' && body.strategy === 'grid') {
+    return <p className={styles.status}>{t('标准二维码使用固定的实心方格。', 'Standard QR uses solid square modules.')}</p>;
+  }
+  if (body.engine === 'halftone') {
+    return <p className={styles.status}>{t('半调图形由图像生成，可在下方「图像与半调」调整。', 'Adjust this style in Image and halftone below.')}</p>;
+  }
 
   const width = (label: string, value: number, [min, max]: readonly [number, number], change: (value: number) => void) =>
     <SliderField label={label} value={Math.round(value * 100)} min={min * 100} max={max * 100}
       unit="%" onValueChange={value => change(value / 100)} />;
 
-  return <section className={styles.group} data-qr-body={body.engine}>
-    <h3>{body.engine === 'halftone' ? t('图像与半调', 'Image and halftone')
-      : t('内容图形与颜色', 'Body geometry and color')}</h3>
+  return <div data-qr-body={body.engine}>
     {body.engine === 'module' && <QrCreativeControls key={recipe.style.id} locale={locale} body={body} appearance={appearance}
       onBody={onBody} onAppearance={onAppearance} />}
     {body.engine === 'line' && <div className={styles.creativeControls}>
@@ -51,10 +52,8 @@ export function QrBodyControls({ locale, recipe, image, onChange }: {
         }} />
       {width(t('线宽', 'Line width'), body.width, lineWidthRange, width => onBody({ ...body, width }))}
       {width(t('主体不透明度', 'Body opacity'), appearance.opacity, [0.05, 1], opacity => onAppearance({ ...appearance, opacity }))}
-      {appearance.body.kind === 'solid' && <label className={styles.paintColor}>{t('线条颜色', 'Line color')}
-        <input type="color" value={appearance.body.color}
-          onChange={event => onAppearance({ ...appearance, body: { kind: 'solid', color: event.target.value as HexColor } })} />
-      </label>}
+      {appearance.body.kind === 'solid' && <QrColorPicker locale={locale} label={t('线条颜色', 'Line color')} value={appearance.body.color}
+        onChange={color => onAppearance({ ...appearance, body: { kind: 'solid', color } })} />}
       {body.lineType === 'cross' && <p className={styles.status}>
         {t('研发线型，扫码表现以文件验码为准。', 'Research pattern. Check the exported file’s scan result.')}
       </p>}
@@ -64,8 +63,5 @@ export function QrBodyControls({ locale, recipe, image, onChange }: {
       {width(t('色块宽度', 'Color block width'), body.contentStroke, compositionStrokeRange, contentStroke => onBody({ ...body, contentStroke }))}
       {width(t('X 笔画宽度', 'X stroke width'), body.xStroke, compositionStrokeRange, xStroke => onBody({ ...body, xStroke }))}
     </div>}
-    {body.engine === 'halftone' && <div className={styles.creativeControls}>
-      <QrImageControls locale={locale} body={body} source={image} onBody={onBody} />
-    </div>}
-  </section>;
+  </div>;
 }

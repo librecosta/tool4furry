@@ -2,6 +2,7 @@ import { Button } from '../../ui/Button';
 import { SliderField } from '../../ui/SliderField';
 import type { ToolProps } from '../types';
 import { tr } from '../general/ui';
+import { QrColorPicker } from './QrColorPicker';
 import { applyFinderParameter, finderIds, finderRegistry, type FinderRef } from './finders/catalog';
 import { renderFinderThumbnail } from './rendering/artwork';
 import type { HexColor } from './rendering/paint';
@@ -52,10 +53,8 @@ export function QrFinderControls({ locale, styleId, finder, ink, onChange }: Pro
           {t('实验图案可能无法识读。请以当前作品的文件验码结果为准。', 'Experimental pattern. Check the current file verification result before use.')}
         </p>}
         <div className={styles.finderActions}>
-          <label className={styles.paintColor}>{t('定位颜色', 'Finder color')}
-            <input type="color" value={ink}
-              onChange={event => onChange(finder, event.target.value as HexColor)} />
-          </label>
+          <QrColorPicker locale={locale} label={t('定位颜色', 'Finder color')} value={ink}
+            onChange={color => onChange(finder, color)} />
           <Button onClick={() => onChange(definition.defaults, ink)}>{t('重置定位图案', 'Reset finder')}</Button>
         </div>
         {styleId === 'sp1' && <div className={styles.finderActions} role="group" aria-label={t('定位色相', 'Finder tone')}>

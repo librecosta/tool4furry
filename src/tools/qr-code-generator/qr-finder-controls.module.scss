@@ -50,7 +50,7 @@
     small { display: block; font-size: 10px; }
   }
 
-  .finderActions, .paintColor {
+  .finderActions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--t4f-space-8);
@@ -62,13 +62,4 @@
     color: var(--t4f-accent);
   }
 
-  .paintColor input {
-    width: 36px;
-    height: 32px;
-    padding: 2px;
-    border: 0;
-    border-radius: var(--t4f-radius-lg);
-    background: var(--t4f-surface-panel);
-    cursor: pointer;
-  }
 }

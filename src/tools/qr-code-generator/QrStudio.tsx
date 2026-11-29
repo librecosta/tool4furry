@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Popover } from '@base-ui/react/popover';
 import { Tabs } from '@base-ui/react/tabs';
-import { ArrowCounterClockwiseIcon, ArrowsInIcon, ArrowsOutIcon, FileImageIcon, FileJpgIcon, FileSvgIcon, XIcon } from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon, ArrowsInIcon, ArrowsOutIcon, FileImageIcon, FileJpgIcon, FileSvgIcon, ShapesIcon, XIcon } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
 import { Button, IconButton } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
@@ -17,18 +18,18 @@ import { eccLevels, isMask, isVersion, type Ecc } from './matrix/creative-matrix
 import { displayQrText, editQrText, replaceQrText } from './qr-input';
 import { applyStyle, createStandardRecipe, type CreativeQrRecipe } from './recipe/creative';
 import { sampleSeed, styleIds, styleRegistry, type StyleId } from './styles/catalog';
-import { type HexColor } from './rendering/paint';
 import { ArtworkCarousel, OutputSize, sizePresets } from './QrArtworkControls';
 import { QrBodyControls } from './QrBodyControls';
+import { QrColorPicker } from './QrColorPicker';
 import { SeedControls } from './QrCreativeControls';
 import { QrFinderControls } from './QrFinderControls';
-import { QrImageRecognition } from './QrImageRecognition';
-import { useQrImageSource } from './QrImageControls';
+import { QrImageControls, useQrImageSource } from './QrImageControls';
 import { composeQrDesign, prepareQrDesign, renderStyleThumbnail, layoutArtwork, QrOutputError, qrMaxPixels, qrMinPixels, serializeArtwork } from './rendering/artwork';
 import { artworkBlob, createVerifiedFile, requireCurrentFile, verifyPreview, type VerifiedFile } from './delivery/files';
 import { createQrNamer, matchesFileKey, qrFormats, type ExportSpec, type FileKey, type QrFormat } from './delivery/spec';
 import notice from './qrcode.NOTICE.txt?url';
 import decoderNotice from './verification/jsqr.NOTICE.txt?url&no-inline';
+import pickerNotice from '../palette-extractor/react-colorful.NOTICE.txt?url';
 
 function failure(error: unknown) {
   if (error instanceof QrMatrixError) {
@@ -103,7 +104,7 @@ export default function QrStudio({ locale }: ToolProps) {
     const root = document.documentElement;
     const overflow = root.style.overflow;
     const dismiss = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setExpanded(false);
+      if (event.key === 'Escape' && !event.defaultPrevented) setExpanded(false);
     };
     root.style.overflow = 'hidden';
     document.addEventListener('keydown', dismiss);
@@ -302,12 +303,13 @@ export default function QrStudio({ locale }: ToolProps) {
   const fullscreen = nativeFullscreen || expanded;
   const fullscreenLabel = fullscreen ? t('退出全屏', 'Exit fullscreen') : t('全屏', 'Fullscreen');
   const resetStyleLabel = t('重置整个风格', 'Reset style');
+  const bodyLabel = t('内容图形与颜色', 'Body geometry and color');
   const cancelPreview = !dirty && previewJob.busy && previewChecked === preview.blob;
   const activeStyle = styleRegistry[recipe.style.id];
 
   return <Frame locale={locale}>
     <div className={s.workspace} data-qr-studio data-qr-artwork data-qr-style={recipe.style.id}
-      data-qr-license={notice} data-qr-decoder-license={decoderNotice}>
+      data-qr-license={notice} data-qr-decoder-license={decoderNotice} data-qr-picker-license={pickerNotice}>
       <Tabs.Root className={s.scene} data-qr-expanded={expanded || undefined} ref={sceneElement}
         value={mode} onValueChange={value => {
           if (value === '2d' || value === 'ai') {
@@ -349,9 +351,27 @@ export default function QrStudio({ locale }: ToolProps) {
             </form>
             {inputError && <div className={s.composeError}><ErrorText error={inputError} /></div>}
           </div>}
-          {mode === '2d' && fileState !== 'idle' && <p className={s.notice} role="status" data-qr-scene-status>
-            {fileState === 'failed' ? t('文件验码失败', 'File verification failed') : fileMessage}
-          </p>}
+          {mode === '2d' && <div className={s.headerActions}>
+            <div className={s.cameraTop} role="group" aria-label={t('作品设置', 'Artwork settings')}>
+              <Popover.Root>
+                <Popover.Trigger render={<IconButton label={bodyLabel} title={bodyLabel} variant="ghost">
+                  <ShapesIcon size={20} aria-hidden />
+                </IconButton>} />
+                <Popover.Portal container={fullscreen ? sceneElement : undefined}>
+                  <Popover.Positioner className={parameters.bodyPositioner} side="bottom" align="end"
+                    sideOffset={8} collisionPadding={12}>
+                    <Popover.Popup className={parameters.bodyPopup}>
+                      <Popover.Title className={parameters.bodyTitle}>{bodyLabel}</Popover.Title>
+                      <QrBodyControls locale={locale} recipe={recipe} onChange={changeRecipe} />
+                    </Popover.Popup>
+                  </Popover.Positioner>
+                </Popover.Portal>
+              </Popover.Root>
+            </div>
+            {fileState !== 'idle' && <p className={s.notice} role="status" data-qr-scene-status>
+              {fileState === 'failed' ? t('文件验码失败', 'File verification failed') : fileMessage}
+            </p>}
+          </div>}
         </div>
         <Tabs.Panel value="ai" className={s.viewport}>
           <div className={s.sceneMessage}><p>{t('AI 创作尚未开放', 'AI Studio is coming later')}</p></div>
@@ -398,11 +418,12 @@ export default function QrStudio({ locale }: ToolProps) {
       </Tabs.Root>
     </div>
     {mode === '2d' && <div className={parameters.parameters} data-qr-parameters>
-      <QrImageRecognition locale={locale} contentRevision={draft} disabled={composing} onContent={value => {
-        setDraft(value);
-        commitContent(value);
-      }} />
-      <QrBodyControls locale={locale} recipe={recipe} image={image} onChange={changeRecipe} />
+      {recipe.body.engine === 'halftone' && <section className={parameters.group} data-qr-body="halftone">
+        <h3>{t('图像与半调', 'Image and halftone')}</h3>
+        <div className={parameters.creativeControls}>
+          <QrImageControls locale={locale} body={recipe.body} source={image} onBody={body => changeRecipe({ ...recipe, body })} />
+        </div>
+      </section>}
       <QrFinderControls locale={locale} styleId={recipe.style.id} finder={recipe.finder} ink={recipe.appearance.finder}
         onChange={(finder, ink) => changeRecipe({ ...recipe, finder, appearance: { ...recipe.appearance, finder: ink } })} />
       <section className={parameters.group} data-qr-patterns>
@@ -424,11 +445,8 @@ export default function QrStudio({ locale }: ToolProps) {
       <section className={parameters.group}>
         <h3>{t('背景与随机种子', 'Background and seed')}</h3>
         <div className={parameters.settingsGrid}>
-          <label className={parameters.paintColor}>{t('背景颜色', 'Background color')}
-            <input type="color" value={recipe.appearance.light} onChange={event => changeRecipe({
-              ...recipe, appearance: { ...recipe.appearance, light: event.target.value as HexColor },
-            })} />
-          </label>
+          <QrColorPicker locale={locale} label={t('背景颜色', 'Background color')} value={recipe.appearance.light}
+            onChange={light => changeRecipe({ ...recipe, appearance: { ...recipe.appearance, light } })} />
           <SeedControls locale={locale} value={recipe.seed} onChange={seed => {
             seedExplicit.current = true;
             changeRecipe({ ...recipe, seed });

@@ -143,7 +143,7 @@ export function ArtworkCarousel({ locale, selected, images, onSelect }: {
     if (!scrollToSlot(element, slot, easeScroll)) finishScroll(element);
   };
 
-  return <div className={s.artCarousel} ref={viewport} role="group" aria-label={tr(locale, '艺术风格', 'Art style')}
+  const carousel = <div className={s.artCarousel} ref={viewport} role="group" aria-label={tr(locale, '艺术风格', 'Art style')}
     onScrollEnd={event => finishScroll(event.currentTarget)}
     onScroll={event => {
       const element = event.currentTarget;
@@ -214,4 +214,6 @@ export function ArtworkCarousel({ locale, selected, images, onSelect }: {
       })}
     </div>
   </div>;
+
+  return <div className={s.carouselFrame}>{carousel}</div>;
 }

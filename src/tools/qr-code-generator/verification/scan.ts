@@ -1,9 +1,9 @@
 import type { Payload } from '../matrix/creative-matrix';
 import { QrOutputError } from '../rendering/artwork';
 
-export type ScanRequest = { pixels: ImageData; expected?: Payload };
+export type ScanRequest = { pixels: ImageData; expected: Payload };
 
-export class QrScannerError extends Error {
+class QrScannerError extends Error {
   constructor(readonly code: 'timeout' | 'worker') {
     super(code);
   }
@@ -51,14 +51,4 @@ export async function verifyPixels(pixels: ImageData, expected: Payload, signal:
     signal.throwIfAborted();
   }
   throw new QrOutputError('scanFailed');
-}
-
-export async function readPixels(pixels: ImageData, signal: AbortSignal): Promise<Payload | null> {
-  const result = await scan({ pixels }, signal);
-  if (result === null) return null;
-  if (typeof result === 'object' && result && 'text' in result && typeof result.text === 'string' &&
-      'bytes' in result && result.bytes instanceof Uint8Array) {
-    return { text: result.text, bytes: result.bytes };
-  }
-  throw new QrScannerError('worker');
 }
