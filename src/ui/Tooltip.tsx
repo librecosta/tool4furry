@@ -7,6 +7,7 @@ export function Tooltip({
   content,
   borderless,
   popupClassName,
+  container,
   open,
   onOpenChange,
 }: {
@@ -14,13 +15,14 @@ export function Tooltip({
   content: ReactNode;
   borderless?: boolean;
   popupClassName?: string;
+  container?: BaseTooltip.Portal.Props['container'];
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
   return (
     <BaseTooltip.Root open={open} onOpenChange={onOpenChange}>
       <BaseTooltip.Trigger render={children} delay={150} />
-      <BaseTooltip.Portal>
+      <BaseTooltip.Portal container={container}>
         <BaseTooltip.Positioner
           sideOffset={8}
           collisionPadding={12}

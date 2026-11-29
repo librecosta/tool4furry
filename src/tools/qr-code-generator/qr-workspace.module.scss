@@ -128,10 +128,29 @@
     button { width: 40px; height: 40px; min-height: 0; padding: 0; }
   }
 
-  .cameraLeft {
+  .viewActions {
+    position: relative;
     grid-column: 1;
     justify-self: start;
-    flex-direction: column;
+  }
+
+  .cameraLeft { flex-direction: column; }
+
+  .previewBadge {
+    position: absolute;
+    inset-block-end: calc(100% + var(--t4f-space-4));
+    inset-inline: 0;
+    margin-inline: auto;
+    width: 44px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--t4f-radius-sm);
+    color: var(--t4f-text-secondary);
+    pointer-events: auto;
+
+    &[data-state='passed'] { color: var(--t4f-positive); }
+    &[data-state='failed'] { color: var(--t4f-danger); }
   }
 
   .headerActions {

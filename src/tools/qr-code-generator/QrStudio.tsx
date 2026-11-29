@@ -1,12 +1,16 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { Tabs } from '@base-ui/react/tabs';
-import { ArrowCounterClockwiseIcon, ArrowsInIcon, ArrowsOutIcon, FileImageIcon, FileJpgIcon, FileSvgIcon, QrCodeIcon, ShapesIcon, XIcon } from '@phosphor-icons/react';
+import {
+  ArrowCounterClockwiseIcon, ArrowsInIcon, ArrowsOutIcon, CheckCircleIcon, CircleDashedIcon,
+  FileImageIcon, FileJpgIcon, FileSvgIcon, QrCodeIcon, ShapesIcon, XCircleIcon, XIcon,
+} from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
 import { Button, IconButton } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
 import { TextField } from '../../ui/TextField';
+import { Tooltip } from '../../ui/Tooltip';
 import { ErrorText, Frame, saveBlob, tr, useBlobUrl } from '../general/ui';
 import { useJob } from '../general/use-job';
 import { LocalError } from '../general/bounds';
@@ -65,6 +69,7 @@ const nameFile = createQrNamer();
 const thumbnails = Object.fromEntries(styleIds.map(id =>
   [id, 'data:image/svg+xml,' + encodeURIComponent(renderStyleThumbnail({ id, revision: styleRegistry[id].revision }))])) as Record<StyleId, string>;
 const formatIcons = { png: FileImageIcon, svg: FileSvgIcon, jpeg: FileJpgIcon } as const;
+const previewIcons = { passed: CheckCircleIcon, failed: XCircleIcon, pending: CircleDashedIcon };
 const contentDelay = 400;
 const versions = Array.from({ length: 40 }, (_, i) => String(i + 1));
 const masks = Array.from({ length: 8 }, (_, i) => String(i));
@@ -317,6 +322,11 @@ export default function QrStudio({ locale }: ToolProps) {
   const previewError = preview.error ? t(preview.error.zh, preview.error.en)
     : preview.blob === previewChecked ? previewJob.error : undefined;
   const previewState = currentPreview ? 'passed' : previewError ? 'failed' : 'pending';
+  const showPreviewBadge = preview.blob && (previewState !== 'pending' || preview.blob !== previewChecked || previewJob.busy);
+  const previewBadgeLabel = currentPreview ? t('当前二维码预览可以识读', 'QR preview can be scanned')
+    : previewError ? t('当前二维码预览未能识读', 'QR preview could not be read')
+      : t('正在验证二维码预览…', 'Checking QR preview…');
+  const PreviewIcon = previewIcons[previewState];
   const scanMessage = currentPreview ? t(`预览验码通过 · ${preview.workSize} px`, `Preview verified · ${preview.workSize} px`)
     : previewError ? t('预览验码失败', 'Preview scan failed') : preview.blob && previewJob.busy ? t('正在验证预览…', 'Checking preview…') : undefined;
   const fileState = fileJob.result ? 'passed' : cancelled ? 'cancelled' : fileJob.busy ? 'pending' : fileJob.error ? 'failed' : 'idle';
@@ -406,22 +416,29 @@ export default function QrStudio({ locale }: ToolProps) {
           </p>}
         </Tabs.Panel>
         <div className={s.sceneFooter}>
-          <div className={s.cameraLeft} role="group" aria-label={t('视图操作', 'View actions')}>
-            <IconButton label={fullscreenLabel} title={fullscreenLabel} variant="ghost" onClick={() => void toggleFullscreen()}>
-              {fullscreen ? <ArrowsInIcon size={20} aria-hidden /> : <ArrowsOutIcon size={20} aria-hidden />}
-            </IconButton>
-            {mode === '2d' && <IconButton label={resetStyleLabel} title={resetStyleLabel} variant="ghost"
-              onClick={() => selectStyle(recipe.style.id, true)}>
-              <ArrowCounterClockwiseIcon size={20} aria-hidden />
-            </IconButton>}
-            {mode === '2d' && qrFormats.map(format => {
-              const Icon = formatIcons[format];
-              const label = t(`下载 2D ${format.toUpperCase()}`, `Download 2D ${format.toUpperCase()}`);
-              return <IconButton key={format} variant="ghost" label={label} title={label}
-                disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}><Icon size={20} aria-hidden /></IconButton>;
-            })}
-            {mode === '2d' && fileJob.busy && !cancelled && <IconButton variant="ghost"
-              label={t('取消下载验证', 'Cancel download verification')} onClick={cancelDownload}><XIcon size={20} aria-hidden /></IconButton>}
+          <div className={s.viewActions}>
+            {mode === '2d' && showPreviewBadge && <Tooltip borderless content={previewBadgeLabel} container={settingsContainer}>
+              <span className={s.previewBadge} data-state={previewState} role="img" aria-label={previewBadgeLabel} tabIndex={0}>
+                <PreviewIcon size={23} weight="bold" aria-hidden />
+              </span>
+            </Tooltip>}
+            <div className={s.cameraLeft} role="group" aria-label={t('视图操作', 'View actions')}>
+              <IconButton label={fullscreenLabel} title={fullscreenLabel} variant="ghost" onClick={() => void toggleFullscreen()}>
+                {fullscreen ? <ArrowsInIcon size={20} aria-hidden /> : <ArrowsOutIcon size={20} aria-hidden />}
+              </IconButton>
+              {mode === '2d' && <IconButton label={resetStyleLabel} title={resetStyleLabel} variant="ghost"
+                onClick={() => selectStyle(recipe.style.id, true)}>
+                <ArrowCounterClockwiseIcon size={20} aria-hidden />
+              </IconButton>}
+              {mode === '2d' && qrFormats.map(format => {
+                const Icon = formatIcons[format];
+                const label = t(`下载 2D ${format.toUpperCase()}`, `Download 2D ${format.toUpperCase()}`);
+                return <IconButton key={format} variant="ghost" label={label} title={label}
+                  disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}><Icon size={20} aria-hidden /></IconButton>;
+              })}
+              {mode === '2d' && fileJob.busy && !cancelled && <IconButton variant="ghost"
+                label={t('取消下载验证', 'Cancel download verification')} onClick={cancelDownload}><XIcon size={20} aria-hidden /></IconButton>}
+            </div>
           </div>
           {mode === '2d' && <>
             <PresetCarousel label={t('艺术风格', 'Art style')} ids={styleIds} selected={recipe.style.id}

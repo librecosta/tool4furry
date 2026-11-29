@@ -1,8 +1,10 @@
+import { Tooltip } from '@base-ui/react/tooltip';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import QrStudio from '../src/tools/qr-code-generator/QrStudio';
 import type { VerifiedFile } from '../src/tools/qr-code-generator/delivery/files';
 import type { FileKey } from '../src/tools/qr-code-generator/delivery/spec';
+import { QrOutputError } from '../src/tools/qr-code-generator/rendering/artwork';
 
 type Job = { key: FileKey; signal: AbortSignal; resolve: (value: VerifiedFile) => void };
 const { files, previews } = vi.hoisted(() => ({ files: [] as Job[], previews: vi.fn() }));
@@ -17,6 +19,7 @@ vi.mock('../src/tools/qr-code-generator/delivery/files', async importOriginal =>
 });
 
 const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
+const renderStudio = () => render(<Tooltip.Provider><QrStudio region="global" locale="en" /></Tooltip.Provider>);
 const field = (name: string) => screen.getByRole<HTMLInputElement>('textbox', { name });
 const change = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
 const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
@@ -40,7 +43,7 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 it('debounces text, generates an exact multiline payload on request and keeps its preview current', async () => {
-  render(<QrStudio region="global" locale="en" />);
+  renderStudio();
   change('Text or URL', ' second ');
   await advance(399);
   expect(previews).not.toHaveBeenCalled();
@@ -55,8 +58,54 @@ it('debounces text, generates an exact multiline payload on request and keeps it
   expect(previews.mock.calls[0][0].payload.text).toBe(text);
 });
 
+it('shows the current preview verdict with focusable hover help and clears it as soon as the content changes', async () => {
+  const checking = 'Checking QR preview…';
+  const readable = 'QR preview can be scanned';
+  const unreadable = 'QR preview could not be read';
+  renderStudio();
+  expect(screen.getByRole('img', { name: checking })).toBeTruthy();
+
+  await advance(275);
+  expect(screen.queryByRole('img', { name: checking })).toBeNull();
+  const badge = screen.getByRole('img', { name: readable });
+  expect(badge.tabIndex).toBe(0);
+  expect(screen.queryByText(readable)).toBeNull();
+  fireEvent.mouseEnter(badge);
+  fireEvent.mouseMove(badge);
+  await advance(150);
+  expect(screen.getByText(readable)).toBeTruthy();
+
+  previews.mockRejectedValueOnce(new QrOutputError('scanFailed'));
+  change('Text or URL', 'Different content');
+  expect(screen.queryByRole('img', { name: readable })).toBeNull();
+  expect(screen.queryByRole('img', { name: checking })).toBeNull();
+  fireEvent.click(button('Generate QR code'));
+  expect(screen.getByRole('img', { name: checking })).toBeTruthy();
+  await advance(275);
+  expect(screen.getByRole('img', { name: unreadable })).toBeTruthy();
+  expect(screen.queryByRole('img', { name: checking })).toBeNull();
+});
+
+it('ignores a preview verification that completes after the artwork changes', async () => {
+  let finishOldCheck!: () => void;
+  previews.mockImplementationOnce(() => new Promise<void>(resolve => { finishOldCheck = resolve; }));
+  renderStudio();
+  await advance(275);
+  const oldSignal = previews.mock.calls[0][3];
+
+  change('Text or URL', 'New QR');
+  fireEvent.click(button('Generate QR code'));
+  expect(oldSignal.aborted).toBe(true);
+  await act(async () => finishOldCheck());
+  expect(screen.queryByRole('img', { name: 'QR preview can be scanned' })).toBeNull();
+
+  await advance(275);
+  expect(previews.mock.calls[1][0].payload.text).toBe('New QR');
+  expect(screen.getByRole('img', { name: 'QR preview can be scanned' })).toBeTruthy();
+});
+
 it('downloads in one action after verification and discards stale files after either size control changes', async () => {
-  render(<QrStudio region="global" locale="en" />);
+  renderStudio();
   fireEvent.click(button('Download 2D PNG'));
   expect(files[0].key.spec).toEqual({ size: 512, format: 'png' });
   expect(downloaded).toEqual([]);
@@ -75,7 +124,7 @@ it('downloads in one action after verification and discards stale files after ei
 });
 
 it('lets the user cancel verification and retry without saving the cancelled result', async () => {
-  const view = render(<QrStudio region="global" locale="en" />);
+  const view = renderStudio();
   fireEvent.click(button('Download 2D SVG'));
   fireEvent.click(button('Cancel verification'));
   expect(files[0].signal.aborted).toBe(true);
@@ -89,7 +138,7 @@ it('lets the user cancel verification and retry without saving the cancelled res
 });
 
 it('opens the finder catalog and selected parameters together from the settings toolbar', () => {
-  const { container } = render(<QrStudio region="global" locale="en" />);
+  const { container } = renderStudio();
   const toolbar = screen.getByRole('group', { name: 'Artwork settings' });
   const trigger = within(toolbar).getByRole('button', { name: 'Finder patterns' });
   expect(screen.queryByRole('group', { name: 'Finder patterns' })).toBeNull();
@@ -116,7 +165,7 @@ it('opens the finder catalog and selected parameters together from the settings 
 });
 
 it('uses one style carousel and resets the active style from the view toolbar', () => {
-  const view = render(<QrStudio region="global" locale="en" />);
+  const view = renderStudio();
   const carousel = screen.getByRole('group', { name: 'Art style' });
   expect(within(carousel).getAllByRole('button')).toHaveLength(11);
   expect(screen.queryByRole('heading', { name: 'All controls' })).toBeNull();

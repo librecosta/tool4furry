@@ -40,7 +40,7 @@
 
 - 沉浸式工作台提供悬浮输入栏、模式动画、风格轮播、图标条、容错、尺寸预设和全屏。默认进入 2D，AI 为占位。右上图标分别打开「内容图形与颜色」和「定位图案」。定位图案卡复用风格预设带，下方保留 C2 图像及其余参数，共用同一作品数据。
 - Standard、十款创意风格、七种 A2 线型、十一种 Finder 及 C2 素材共用 qrcode 分类矩阵和四种引擎。时序及校正可分别选择艺术化或标准黑白。C2 默认融入图像，静区与定位分隔带继续保护。
-- SVG、PNG、JPEG 可直接启动当前文件的生成和验证，读回原文与 UTF-8 字节后自动下载。输出为 128–2400 px。二维码继续为 Draft，正式构建隔离工具及 Lab 私有资源。[功能对照、交互和截图](evidence/b13-creative-r2-e0/README.md) · [质量清单](research/qr-creative-r2/quality-backlog.md)
+- 工作台左侧图标显示当前预览验码结果，悬停或聚焦可查看提示。SVG、PNG、JPEG 可直接启动当前文件的生成和验证，读回原文与 UTF-8 字节后自动下载。输出为 128–2400 px。二维码继续为 Draft，正式构建隔离工具及 Lab 私有资源。[功能对照、交互和截图](evidence/b13-creative-r2-e0/README.md) · [质量清单](research/qr-creative-r2/quality-backlog.md)
 
 ## QR Image Fusion Lab — B13-2D-R0
 
