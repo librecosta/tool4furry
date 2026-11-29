@@ -5,19 +5,20 @@ import { tr } from '../general/ui';
 import { applyFinderParameter, finderIds, finderRegistry, type FinderRef } from './finders/catalog';
 import { renderFinderThumbnail } from './rendering/artwork';
 import type { HexColor } from './rendering/paint';
-import styles from './qr-foundation.module.scss';
+import styles from './qr-studio.module.scss';
 
 type Props = {
   locale: ToolProps['locale'];
   finder: FinderRef;
   ink: HexColor;
+  defaultInk: HexColor;
   onChange: (finder: FinderRef, ink: HexColor) => void;
 };
 
 const thumbnails = Object.fromEntries(finderIds.map(id =>
   [id, 'data:image/svg+xml,' + encodeURIComponent(renderFinderThumbnail(id))]));
 
-export function QrFinderControls({ locale, finder, ink, onChange }: Props) {
+export function QrFinderControls({ locale, finder, ink, defaultInk, onChange }: Props) {
   const t = (zh: string, en: string) => tr(locale, zh, en);
   const definition = finderRegistry[finder.id];
   const title = definition.title[locale];
@@ -48,7 +49,7 @@ export function QrFinderControls({ locale, finder, ink, onChange }: Props) {
             <input type="color" value={ink}
               onChange={event => onChange(finder, event.target.value as HexColor)} />
           </label>
-          <Button onClick={() => onChange(definition.defaults, '#000000')}>{t('重置定位图案', 'Reset finder')}</Button>
+          <Button onClick={() => onChange(definition.defaults, defaultInk)}>{t('重置定位图案', 'Reset finder')}</Button>
         </div>
         {Object.entries(definition.controls).map(([key, control]) => (
           <SliderField key={finder.id + ':' + key} label={control.label[locale]}

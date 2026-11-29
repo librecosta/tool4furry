@@ -1393,7 +1393,7 @@ for (const [filename, dependency] of [
 for (const file of files.filter((file) => file.endsWith('.js'))) {
   const js = await readFile(resolve(root, file), 'utf8');
   if (!published.some(tool => tool.id === 'qr-code-generator'))
-    assert(!/data-qr-foundation|data-qr-file-state|data-qr-preview-state|data-qr-license|data-qr-decoder-license|data-qr-finder|data-qr-artwork/.test(js), 'Draft QR tool code leaked: ' + file);
+    assert(!/data-qr-studio|data-qr-file-state|data-qr-preview-state|data-qr-license|data-qr-decoder-license|data-qr-finder|data-qr-artwork|data-qr-body|data-qr-recognition-input/.test(js), 'Draft QR tool code leaked: ' + file);
   if (!published.some(tool => tool.id === 'markdown-editor'))
     assert(!/data-markdown-workspace|KaTeX parse error|md-image-placeholder/.test(js), 'Draft Markdown tool code leaked: ' + file);
   if (!published.some(tool => tool.id === 'code-image-generator'))
@@ -1488,9 +1488,9 @@ if (!published.some(tool => tool.id === 'csv-json-converter')) {
   assert(!/\._?tabularPreview[_-]/.test(combinedCSS), 'Draft CSV / JSON preview CSS stays private');
 }
 if (!published.some(tool => tool.id === 'qr-code-generator')) {
-  assert(!files.some(file => /(?:QrFoundation|QrFinderControls|qr-scan\.worker|qrcode\.NOTICE|jsqr(?:\.NOTICE)?|qr-foundation)[.-]/i.test(file)),
+  assert(!files.some(file => /(?:QrStudio|QrBodyControls|QrFinderControls|QrImage(?:Controls|Recognition)|qr-image-controls|qr-scan\.worker|qrcode\.NOTICE|jsqr(?:\.NOTICE)?|qr-studio)[.-]/i.test(file)),
     'Draft QR entry, scan worker, style and notices stay private');
-  assert(!/\._?qrFoundationPreview[_-]/.test(combinedCSS), 'Draft QR preview CSS stays private');
+  assert(!/\._?qrStudioPreview[_-]/.test(combinedCSS), 'Draft QR preview CSS stays private');
 }
 {
   const available = published.some(tool => tool.id === 'images-to-pdf');

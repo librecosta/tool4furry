@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import { engineRegistry } from '../src/tools/qr-code-generator/engines/module';
+import { engineRegistry } from '../src/tools/qr-code-generator/engines/catalog';
 import { finderRegistry } from '../src/tools/qr-code-generator/finders/catalog';
 import { applyStyle, createStandardRecipe, createStyleSample, validateCreativeRecipe } from '../src/tools/qr-code-generator/recipe/creative';
-import { styleRegistry } from '../src/tools/qr-code-generator/styles/catalog';
+import { styleIds, styleRegistry } from '../src/tools/qr-code-generator/styles/catalog';
 
 it('round-trips the current Recipe and lossless input through JSON', () => {
   const base = createStandardRecipe(' e\u0301雪🦊\r\nA\rB\nC ', 'Q');
@@ -13,8 +13,8 @@ it('round-trips the current Recipe and lossless input through JSON', () => {
 it('applies registered Standard defaults without replacing the payload or encoding', () => {
   const base = createStandardRecipe(' https://example.com ', 'H');
   const changed = { ...base, protection: { ...base.protection, quietZone: 7 } };
-  expect(Object.keys(engineRegistry)).toEqual(['module']);
-  expect(Object.keys(styleRegistry)).toEqual(['standard', 'a1', 'a1c', 'a1p', 'r1', 'c1', 'h1', 'g1']);
+  expect(Object.keys(engineRegistry)).toEqual(['module', 'line', 'composition', 'halftone']);
+  expect(Object.keys(styleRegistry)).toEqual(['standard', 'a1', 'a1c', 'a1p', 'r1', 'c1', 'h1', 'a2', 'sp1', 'c2', 'g1']);
   expect(Object.keys(finderRegistry)).toHaveLength(14);
   const next = applyStyle(changed, base.style);
   expect(next).toEqual(base);
@@ -25,7 +25,7 @@ it('rejects unknown fields, revisions, style, unsafe runtime values and obsolete
   const recipe = createStandardRecipe();
   expect(() => validateCreativeRecipe({ ...recipe, schemaVersion: 1 })).toThrow('version');
   expect(() => validateCreativeRecipe({ ...recipe, encoding: { ...recipe.encoding, revision: 2 } })).toThrow('revision');
-  expect(() => validateCreativeRecipe({ ...recipe, style: { id: 'a2', revision: 1 } })).toThrow('revision');
+  expect(() => validateCreativeRecipe({ ...recipe, style: { id: 'absent', revision: 1 } })).toThrow('revision');
   expect(() => validateCreativeRecipe({ ...recipe, body: { ...recipe.body, revision: 1 } })).toThrow('revision');
   expect(() => validateCreativeRecipe({ ...recipe, finder: { ...recipe.finder, params: { radius: 1 } } })).toThrow('structure');
   expect(() => validateCreativeRecipe({ ...recipe, body: { ...recipe.body, source: new Blob() } })).toThrow('structure');
@@ -36,7 +36,7 @@ it('rejects unknown fields, revisions, style, unsafe runtime values and obsolete
   expect(() => validateCreativeRecipe({ version: 1, content: 'text' })).toThrow('structure');
 });
 
-it.each(['a1', 'a1c', 'a1p', 'r1', 'c1', 'h1', 'g1'] as const)('round-trips candidate %s and keeps explicit encoding on style change', id => {
+it.each(styleIds.filter(id => id !== 'standard'))('round-trips candidate %s and keeps explicit encoding on style change', id => {
   const def = styleRegistry[id];
   const preset = createStyleSample(id);
   const base = createStandardRecipe(' 雪\r\n ', 'Q');
@@ -48,7 +48,7 @@ it.each(['a1', 'a1c', 'a1p', 'r1', 'c1', 'h1', 'g1'] as const)('round-trips cand
   expect(recipe.encoding).toEqual(original.encoding);
   expect(recipe.seed).toBe(42);
   expect(recipe.finder).toEqual(finderRegistry[def.recommendedFinder].defaults);
-  expect(recipe.body.revision).toBe(engineRegistry.module.revision);
+  expect(recipe.body.revision).toBe(engineRegistry[def.engine].revision);
   expect(validateCreativeRecipe(JSON.parse(JSON.stringify(recipe)))).toEqual(recipe);
 });
 

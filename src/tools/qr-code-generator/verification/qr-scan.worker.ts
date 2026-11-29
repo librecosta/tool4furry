@@ -1,13 +1,13 @@
 import jsQR from 'jsqr';
-import type { Payload } from '../matrix/creative-matrix';
+import type { ScanRequest } from './scan';
 
-self.onmessage = (event: MessageEvent<{ pixels: ImageData; expected: Payload }>) => {
+self.onmessage = (event: MessageEvent<ScanRequest>) => {
   const { pixels: { width, height, data }, expected } = event.data;
-  try {
-    const result = jsQR(data, width, height, { inversionAttempts: 'dontInvert' });
+  const result = jsQR(data, width, height, { inversionAttempts: expected ? 'dontInvert' : 'attemptBoth' });
+  if (expected) {
     self.postMessage(result?.data === expected.text && result.binaryData.length === expected.bytes.length &&
       result.binaryData.every((byte, index) => byte === expected.bytes[index]));
-  } catch {
-    self.postMessage(false);
+    return;
   }
+  self.postMessage(result ? { text: result.data, bytes: Uint8Array.from(result.binaryData) } : null);
 };

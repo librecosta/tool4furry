@@ -36,10 +36,10 @@
 - Color & Contrast 取得 CN/Global Published 源码资格。双语静态页面含专属像素图标、四项步骤、六项限制和四组 FAQ，由目录、Sitemap 和 llms.txt 收录。两地区正式产物各有 40 个工具详情页，另外九款 Draft 和 DEV 实验资源保持隔离。
 - 工作区 JS/CSS 按需交付，共享选色样式仅由 Color & Contrast、Palette Extractor 和 Image Watermark 的详情页预载，沿用 react-colorful MIT 通知。Chromium 两地区正式产物验证实际 HEX、RGB 和 HSL 剪贴板值，以及独立计算的修正比值。[验收记录与范围](evidence/b14-color-contrast/README.md#b14-d2-正式产物)
 
-## QR Code Generator — B13-2D-R2-C2
+## QR Code Generator — B13-2D-R2-C3/D
 
-- DEV 工作区使用 `qrcode@1.5.4` 和 Version 1–40 分类矩阵。当前 Creative QR Recipe、三个 Registry、七款几何预设及十三款可调定位图案共用 Artwork。Standard 保留整数行段与严格功能覆盖。文本保持原始空白和换行。
-- SVG、PNG、JPEG 交付前由 `jsqr@1.4.0` 对实际文件读回原文和完整 UTF-8 字节，输出为 128–2048 px。二维码继续为 Draft，正式构建隔离工具和 Lab 私有资源。[当前实现与作品](evidence/b13-creative-r2-c2/README.md)
+- Draft 工作区包含 2D 创作与 AI 占位。2D 支持 Standard、十款创意风格、七种 A2 线型、十三款创意定位图案，以及 C2 的内置山景、共享创意素材和本地图片。原文输入保持空白和换行，可本地导入含二维码的图片并读取内容。
+- `qrcode@1.5.4` 和 Version 1–40 的分类矩阵供四个引擎及三个 Registry 共用。图形与真实预览、缩略图和输出共用 Artwork。SVG、PNG、JPEG 为 128–2048 px，每个实际文件由 `jsqr@1.4.0` 读回原文和完整 UTF-8 字节，通过后才能下载。实验质量问题归入 R2-E，正式产物仍隔离 QR 私有资源和 Image Fusion Lab。[本轮验收](evidence/b13-creative-r2-c3-d/README.md) · [质量清单](research/qr-creative-r2/quality-backlog.md)
 
 ## QR Image Fusion Lab — B13-2D-R0
 

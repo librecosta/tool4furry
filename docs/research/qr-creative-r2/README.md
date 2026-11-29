@@ -16,6 +16,8 @@ R2-B 建议沿用 `qrcode@1.5.4`，以同次编码的保留位掩码核对独立
 
 R2-B 已落地标准二维生成、实际文件验码和 Lab 共用矩阵，并完成退休代码和依赖退出。[R2-B 实现及验收记录](../../evidence/b13-creative-r2-b/README.md)
 
-R2-C2 完成十三款 Finder 和七组预设默认搭配。Schema 2 与 Module revision 3 是唯一有效契约，QR 保持 Draft。[R2-C2 作品与实测](../../evidence/b13-creative-r2-c2/README.md)
+R2-C2 完成十三款 Finder 和七组预设默认搭配。[R2-C2 作品与实测](../../evidence/b13-creative-r2-c2/README.md)
+
+R2-C3/D 完成 A2 七种线型、SP1 构成、C2 半调及双语 Studio。当前唯一 Recipe 为 Schema 3，QR 保持 Draft。下一阶段集中精修视觉及扫码质量。[本轮验收](../../evidence/b13-creative-r2-c3-d/README.md) · [质量清单](quality-backlog.md)
 
 R2-A 运行当时的 QR 和 Image Fusion 定向测试，10 个文件共 92 项通过。额外执行 [编码器对照探针](probe-encoders.mjs) 及留白 QR 现有构建的 Chromium 导出复跑。样本、浏览器记录和未覆盖范围详见对应文档。当前工作区及 29 款工具的发布资格维持基线，28 Published、1 Draft。

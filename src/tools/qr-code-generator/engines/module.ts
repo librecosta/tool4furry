@@ -1,3 +1,4 @@
+import { sampleCoordinate } from './seed';
 import { dataWindow } from '../matrix/topology';
 import type { CreativeMatrix } from '../matrix/creative-matrix';
 import { QrRecipeError, readFields, readNumber, readTag } from '../recipe/fields';
@@ -36,12 +37,7 @@ function readSize(value: unknown, shape: ModuleShape): ModuleSize {
 /** Coordinate mixer with the reference point-size salt (1). */
 function sampleScale(seed: number, row: number, col: number, size: ModuleSize) {
   if (size.kind === 'fixed') return size.value;
-  let bits = seed ^ Math.imul(row + 1, 0x9e3779b1) ^ Math.imul(col + 1, 0x85ebca6b) ^ Math.imul(2, 0xc2b2ae35);
-  bits = Math.imul(bits ^ (bits >>> 15), 0x2c1b3c6d);
-  bits ^= bits >>> 12;
-  bits = Math.imul(bits, 0x297a2d39);
-  bits ^= bits >>> 15;
-  return size.min + (size.max - size.min) * ((bits >>> 0) / 0xffffffff);
+  return size.min + (size.max - size.min) * sampleCoordinate(seed, row, col, 1);
 }
 
 const hexVertices = Array.from({ length: 6 }, (_, i) => [Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3)] as const);
@@ -76,7 +72,7 @@ function moduleShape(shape: ModuleShape, row: number, col: number, scale: number
   }
 }
 
-const moduleEngine = {
+export const moduleEngine = {
   id: 'module',
   revision: moduleRevision,
   title: { zh: '模块几何', en: 'Module geometry' },
@@ -111,5 +107,3 @@ const moduleEngine = {
     }
   },
 } as const;
-
-export const engineRegistry = { module: moduleEngine };

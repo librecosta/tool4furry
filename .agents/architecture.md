@@ -37,7 +37,7 @@ Astro 工具路由 + 静态 Intro / Guide
 
 ## 创意二维码图形
 
-- `src/tools/qr-code-generator/recipe/` 负责版本化作品数据、校验、种子与分享编码。`matrix/` 分类全部功能模块，使用同次编码的 `reservedBit` 核对，并将静区置于编码矩阵外。升级 qrcode 时须重新核对 40 个 Version 及 `reservedBit` 契约。
+- `src/tools/qr-code-generator/recipe/` 负责当前唯一版本的作品数据与严格校验。`matrix/` 分类全部功能模块，使用同次编码的 `reservedBit` 核对，并将静区置于编码矩阵外。升级 qrcode 时须重新核对 40 个 Version 及 `reservedBit` 契约。
 - `engines/` 和 `styles/` 定义几何与预设，`rendering/` 负责独立 Paint、功能区覆盖和同源预览/导出。`verification/` 对实际 SVG、PNG、JPEG 比对原文和 UTF-8 字节，通过后才开放当前作品下载。Standard 是用户可选的独立配方。[二维契约](../docs/research/qr-creative-r2/architecture-contract.md)
 - QR 工作区、验码 Worker 与样式由 Draft 入口按需加载，正式构建检查实际依赖和静态产物。Image Fusion Lab 继续使用同一分类矩阵。旧 3D 沙盘及地貌实现保留在历史记录中。[R2-B 退出清单](../docs/research/qr-creative-r2/migration-plan.md#r2-b-退出结果)
 

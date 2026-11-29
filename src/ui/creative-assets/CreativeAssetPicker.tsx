@@ -16,6 +16,7 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   locale: Locale;
   target: 'canvas' | 'window';
+  purpose?: 'source';
   currentId?: string;
   onSelect: (asset: CreativeAsset) => void;
   onImport: (file: File) => void;
@@ -39,7 +40,7 @@ export default function CreativeAssetPicker({ open, onOpenChange, container, fin
   );
 }
 
-function Gallery({ locale, target, currentId, onSelect, onImport, accept, close }: Omit<Props, 'open' | 'onOpenChange' | 'container' | 'finalFocus'> & {
+function Gallery({ locale, target, purpose, currentId, onSelect, onImport, accept, close }: Omit<Props, 'open' | 'onOpenChange' | 'container' | 'finalFocus'> & {
   close: () => void;
 }) {
   const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
@@ -51,11 +52,13 @@ function Gallery({ locale, target, currentId, onSelect, onImport, accept, close 
   const filters = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const closeLabel = t('关闭素材选择器', 'Close asset picker');
+  const title = purpose === 'source' ? t('选择图像素材', 'Choose an image asset') : t('选择背景图片', 'Choose background image');
+  const catalogLabel = purpose === 'source' ? t('图像素材', 'Image assets') : t('背景素材', 'Background assets');
 
   return <>
     <header className={s.header}>
       <div className={s.heading}>
-        <Dialog.Title className={s.title}>{t('选择背景图片', 'Choose background image')}</Dialog.Title>
+        <Dialog.Title className={s.title}>{title}</Dialog.Title>
         <Dialog.Description className={s.subtitle}>Creative Collection · Vol. 01</Dialog.Description>
       </div>
       <Tooltip borderless content={closeLabel}>
@@ -89,7 +92,7 @@ function Gallery({ locale, target, currentId, onSelect, onImport, accept, close 
       </RadioGroup>
     </div>
     <div ref={viewport} className={s.viewport}>
-      <RadioGroup className={s.grid} aria-label={t('背景素材', 'Background assets')} value={selection} onValueChange={setSelection}>
+      <RadioGroup className={s.grid} aria-label={catalogLabel} value={selection} onValueChange={setSelection}>
         {matches.map(item => <Radio.Root key={item.id} value={item.id} className={s.item}>
           <span className={s.art}>
             <img src={creativeThumbnailUrl(item)} alt="" width={item.thumbnailWidth} height={item.thumbnailHeight} loading="lazy" decoding="async" />

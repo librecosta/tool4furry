@@ -8,7 +8,7 @@ import { tr } from '../general/ui';
 import { moduleShapes, moduleSizeRanges, type ModuleBody, type ModuleSize } from './engines/module';
 import type { CreativeQrRecipe } from './recipe/creative';
 import { defaultGradient, type HexColor, type Paint } from './rendering/paint';
-import styles from './qr-foundation.module.scss';
+import styles from './qr-studio.module.scss';
 
 type Props = {
   locale: ToolProps['locale'];
@@ -65,10 +65,7 @@ export function QrCreativeControls({ locale, body, appearance, seed, onBody, onA
       {size.kind === 'fixed' ? sizeSlider(t('模块尺寸', 'Module size'), size.value, value => setSize({ ...size, value })) : <>
         {sizeSlider(t('最小尺寸', 'Minimum size'), size.min, min => setSize({ ...size, min, max: Math.max(min, size.max) }))}
         {sizeSlider(t('最大尺寸', 'Maximum size'), size.max, max => setSize({ ...size, max, min: Math.min(max, size.min) }))}
-        <div className={styles.seedRow}>
-          <SeedField locale={locale} value={seed} onChange={onSeed} />
-          <Button onClick={() => onSeed(crypto.getRandomValues(new Uint32Array(1))[0])}>{t('换一个种子', 'New seed')}</Button>
-        </div>
+        <SeedControls locale={locale} value={seed} onChange={onSeed} />
       </>}
       <SliderField label={t('主体不透明度', 'Body opacity')} value={Math.round(appearance.opacity * 100)}
         min={5} max={100} unit="%" onValueChange={value => onAppearance({ ...appearance, opacity: value / 100 })} />
@@ -104,6 +101,13 @@ export function QrCreativeControls({ locale, body, appearance, seed, onBody, onA
       </>}
     </div>
   );
+}
+
+export function SeedControls({ locale, value, onChange }: Pick<Props, 'locale'> & { value: number; onChange: (value: number) => void }) {
+  return <div className={styles.seedRow}>
+    <SeedField locale={locale} value={value} onChange={onChange} />
+    <Button onClick={() => onChange(crypto.getRandomValues(new Uint32Array(1))[0])}>{tr(locale, '换一个种子', 'New seed')}</Button>
+  </div>;
 }
 
 function SeedField({ locale, value, onChange }: Pick<Props, 'locale'> & { value: number; onChange: (value: number) => void }) {

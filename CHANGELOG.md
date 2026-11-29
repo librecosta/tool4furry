@@ -8,6 +8,8 @@
 
 ### Added
 
+- QR Code Generator（Draft）完成十款创意风格、七种 A2 线型及 2D Studio，接入半调素材和本地二维码识别。工作区保留 AI 占位，实际文件继续验码后开放下载。[R2-C3/D 样本与验收](docs/evidence/b13-creative-r2-c3-d/README.md)
+
 - QR Code Generator（Draft）新增十三款 Finder 图案，恢复七款几何风格的原型搭配。当前 Recipe 与 ModuleBody 收敛为单一契约，旧配方及恢复入口已移除。[R2-C2 作品与验收](docs/evidence/b13-creative-r2-c2/README.md)
 
 - QR Code Generator（Draft）加入七款基础几何候选，支持可重复种子、实色及逐图元或全码线性/径向渐变。现有标准二维码、静区和功能格保护继续生效，实际 SVG、PNG、JPEG 验码后开放下载。[R2-C1 样本与验收](docs/evidence/b13-creative-r2-c1/README.md)

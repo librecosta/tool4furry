@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import QrFoundation from '../src/tools/qr-code-generator/QrFoundation';
+import QrStudio from '../src/tools/qr-code-generator/QrStudio';
 import type { VerifiedFile } from '../src/tools/qr-code-generator/delivery/files';
 import type { FileKey } from '../src/tools/qr-code-generator/delivery/spec';
 
@@ -34,7 +34,7 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 it('debounces the preview independently and invalidates a late or delivered file after edits', async () => {
-  render(<QrFoundation region="global" locale="en" />);
+  render(<QrStudio region="global" locale="en" />);
   change('Text or URL', ' second ');
   change('Text or URL', ' third ');
   await act(async () => { await vi.advanceTimersByTimeAsync(275); });
@@ -56,7 +56,7 @@ it('debounces the preview independently and invalidates a late or delivered file
 });
 
 it('lets the user cancel verification and retry without releasing the old result', async () => {
-  const view = render(<QrFoundation region="global" locale="en" />);
+  const view = render(<QrStudio region="global" locale="en" />);
   fireEvent.click(button('Verify file'));
   fireEvent.click(button('Cancel verification'));
   expect(files[0].signal.aborted).toBe(true);

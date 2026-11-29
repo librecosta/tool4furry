@@ -155,3 +155,15 @@ it('reuses timestamp naming and handles successive and rolled-back clock values'
   expect(name('jpeg', time)).toBe('qr-20261129-135601-007-2.jpg');
   expect(name('svg', new Date(+time - 1))).toBe('qr-20261129-135601-007-3.svg');
 });
+
+it.each(['a2', 'sp1', 'c2'] as const)('validates the shared SVG file for the %s engine', async style => {
+  const recipe = createStyleSample(style);
+  const artwork = buildQrDesign(recipe).artwork;
+  const svg = serializeArtwork(artwork, 257);
+  await expect(verifySvgStructure(artworkBlob(svg), svg, 257)).resolves.toBeUndefined();
+  const damage = style === 'c2'
+    ? svg.replace('h0.88v0.88h-0.88', 'h9.88v0.88h-0.88')
+    : svg.replace('stroke-linecap="round"', 'stroke-linecap="square"');
+  expect(damage).not.toBe(svg);
+  await expect(verifySvgStructure(artworkBlob(damage), damage, 257)).rejects.toThrow('deliveryFailed');
+});

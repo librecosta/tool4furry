@@ -1,3 +1,5 @@
+import type { HexColor } from './paint';
+
 export type ModuleRect = Readonly<{ row: number; col: number; width: number; height: number }>;
 export type Point = readonly [x: number, y: number];
 type Rect = Readonly<{ x: number; y: number; width: number; height: number }>;
@@ -6,7 +8,9 @@ export type Primitive =
   | Readonly<{ kind: 'rect' | 'rounded'; box: Rect; radius: number }>
   | Readonly<{ kind: 'circle'; x: number; y: number; radius: number }>
   | Readonly<{ kind: 'polygon'; points: readonly Point[] }>
-  | Readonly<{ kind: 'connected'; box: Rect; corners: Corners }>;
+  | Readonly<{ kind: 'connected'; box: Rect; corners: Corners }>
+  | Readonly<{ kind: 'line'; from: Point; to: Point; width: number }>;
+export type BodyMark = Readonly<{ shape: Primitive; color?: HexColor; opacity?: number }>;
 export type ModulePrimitive = Readonly<{ row: number; col: number; shape: Primitive }>;
 
 export function* rowRects(size: number, includes: (row: number, col: number) => boolean): Generator<ModuleRect> {
@@ -34,6 +38,12 @@ export function primitiveBounds(shape: Primitive): Rect {
     const y = Math.min(...ys);
     return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
   }
+  if (shape.kind === 'line') {
+    const [x1, y1] = shape.from;
+    const [x2, y2] = shape.to;
+    return { x: Math.min(x1, x2) - shape.width / 2, y: Math.min(y1, y2) - shape.width / 2,
+      width: Math.abs(x1 - x2) + shape.width, height: Math.abs(y1 - y2) + shape.width };
+  }
   return shape.box;
 }
 
@@ -49,6 +59,7 @@ export function coversModuleCenter({ row, col, shape }: ModulePrimitive, bounds:
     });
     return area.length === 6 && (area.every(value => value > 0) || area.every(value => value < 0));
   }
+  if (shape.kind === 'line') return false;
   const radius = shape.kind === 'connected' ? Math.max(...shape.corners) : shape.radius;
   if (!Number.isFinite(radius) || radius < 0 || radius * 2 > Math.min(bounds.width, bounds.height)) return false;
   // The union of the straight interior strips is contained even with asymmetric quadratic corners.

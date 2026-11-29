@@ -2,7 +2,7 @@ import { inspectImage } from '../../image/inspect-image';
 import { mime } from '../../image/types';
 import type { ExportSpec } from '../delivery/spec';
 import type { Payload } from '../matrix/creative-matrix';
-import { maxSvgBytes, qrMaxPixels, QrOutputError } from '../rendering/artwork';
+import { maxHalftoneSvgBytes, qrMaxPixels, QrOutputError } from '../rendering/artwork';
 import { bodyClipId, bodyPaintId } from '../rendering/paint';
 import { verifyPixels } from './scan';
 
@@ -146,7 +146,50 @@ function checkCreative(defs: Element | undefined, body: Element, size: number) {
     (gradient ? fill === 'url(#' + bodyPaintId + ')' : solid(fill)) &&
     (!clip || valueOf(body, 'clip-path') === 'url(#' + bodyClipId + ')') &&
     numberIn(valueOf(body, 'opacity'), 1, 0.05) && body.children.length <= 177 * 177 &&
-    Array.from(body.children).every(element => checkPrimitive(element, size));
+    Array.from(body.children).every(element => checkBodyMark(element, size));
+}
+
+function checkBodyMark(element: Element, size: number) {
+  const extras: string[] = [];
+  if (element.hasAttribute('opacity')) {
+    if (!numberIn(valueOf(element, 'opacity'), 1, 0.000001)) return false;
+    extras.push('opacity');
+  }
+  if (element.localName === 'line') {
+    const coords = ['x1', 'y1', 'x2', 'y2'];
+    return allows(element, 'line', [...coords, 'stroke', 'stroke-width', 'stroke-linecap', ...extras], true) &&
+      attributesIn(element, coords, size) && solid(valueOf(element, 'stroke')) &&
+      numberIn(valueOf(element, 'stroke-width'), size, 0.001) && valueOf(element, 'stroke-linecap') === 'round';
+  }
+  if (element.hasAttribute('fill')) {
+    if (!solid(valueOf(element, 'fill'))) return false;
+    extras.push('fill');
+  }
+  return checkPrimitive(element, size, extras);
+}
+
+function checkHalftone(element: Element, size: number) {
+  if (!allows(element, 'g', ['fill', 'transform']) || !solid(valueOf(element, 'fill')) || element.children.length !== 2) return false;
+  const match = /^translate\((\d{1,4}) (\d{1,4})\) scale\((\d{1,3}(?:\.\d{1,9})?)\)$/.exec(valueOf(element, 'transform'));
+  if (!match || match[1] !== match[2] || +match[1] >= size / 2 || +match[3] < 0.66 || +match[3] > size / 3) return false;
+  return [0.88, 1.02].every((width, index) => {
+    const path = element.children[index];
+    if (!allows(path, 'path', ['d'], true)) return false;
+    const exact = String(width).replace('.', '\\.');
+    const pattern = new RegExp('M(\\d{1,3}) (\\d{1,3})h' + exact + 'v' + exact + 'h-' + exact + 'z', 'y');
+    const source = valueOf(path, 'd');
+    let end = 0;
+    let previous = -1;
+    for (let run = pattern.exec(source); run; run = pattern.exec(source)) {
+      const x = +run[1], y = +run[2];
+      const center = x % 3 === 1 && y % 3 === 1;
+      const order = y * 531 + x;
+      if (x >= 531 || y >= 531 || (index === 1) !== center || order <= previous) return false;
+      previous = order;
+      end = pattern.lastIndex;
+    }
+    return end === source.length;
+  });
 }
 
 function checkFinderViewport(viewport: Element, size: number, ink: string, paper: string) {
@@ -201,7 +244,7 @@ function checkFinderLayer(layer: Element, size: number, paper: string) {
 }
 
 export async function verifySvgStructure(blob: Blob, expectedSvg: string, size: number) {
-  if (blob.type !== svgMime || blob.size > maxSvgBytes || blob.size !== expectedSvg.length) {
+  if (blob.type !== svgMime || blob.size > maxHalftoneSvgBytes || blob.size !== expectedSvg.length) {
     throw new QrOutputError('deliveryFailed');
   }
   const source = await blob.text();
@@ -215,12 +258,13 @@ export async function verifySvgStructure(blob: Blob, expectedSvg: string, size: 
   const defs = children[0]?.localName === 'defs' ? children.shift() : undefined;
   const body = children.shift();
   const dimension = String(size);
+  const halftone = body?.hasAttribute('transform');
   if (xml.childNodes.length !== 1 || !allows(root, 'svg', ['xmlns', 'width', 'height', 'viewBox']) ||
       root.getAttribute('width') !== dimension || root.getAttribute('height') !== dimension ||
       root.getAttribute('viewBox') !== `0 0 ${size} ${size}` || children.length !== 0 ||
       !allows(background, 'rect', ['width', 'height', 'fill'], true) ||
       background.getAttribute('width') !== dimension || background.getAttribute('height') !== dimension || !solid(valueOf(background, 'fill')) ||
-      (body ? !checkCreative(defs, body, size) : !!defs) ||
+      (body ? (halftone ? !!defs || !checkHalftone(body, size) : !checkCreative(defs, body, size)) : !!defs) ||
       (finders && !checkFinderLayer(finders, size, valueOf(background, 'fill'))) ||
       !allows(layers, 'g', ['shape-rendering']) || layers.getAttribute('shape-rendering') !== 'crispEdges' ||
       layers.children.length > 5 || Array.from(layers.children).some(path =>

@@ -1,0 +1,37 @@
+.controls {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+}
+
+.source {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.sourceName {
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.sliders {
+  display: grid;
+  gap: 0.65rem 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+}
+
+.experimental summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.options {
+  display: grid;
+  gap: 0.6rem;
+  padding-top: 0.65rem;
+}

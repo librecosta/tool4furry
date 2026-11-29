@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { expect, it, vi } from 'vitest';
-import { engineRegistry, moduleShapes, moduleSizeRanges } from '../src/tools/qr-code-generator/engines/module';
+import { moduleShapes, moduleSizeRanges } from '../src/tools/qr-code-generator/engines/module';
+import { engineRegistry } from '../src/tools/qr-code-generator/engines/catalog';
 import { buildQrDesign, layoutArtwork, maxSvgBytes, renderStyleThumbnail, serializeArtwork } from '../src/tools/qr-code-generator/rendering/artwork';
 import { createStandardRecipe, createStyleSample } from '../src/tools/qr-code-generator/recipe/creative';
 import { primitiveBounds } from '../src/tools/qr-code-generator/rendering/geometry';
@@ -96,7 +97,7 @@ it.each(['c1', 'h1'] as const)('bounds overflow to a union of dark Data cells fo
 
 it.each(moduleShapes)('keeps valid center coverage at both size endpoints for %s', shape => {
   const recipe = createStyleSample('a1');
-  if (recipe.body.strategy !== 'shape') throw new Error('Expected a creative body');
+  if (recipe.body.engine !== 'module' || recipe.body.strategy !== 'shape') throw new Error('Expected a creative body');
   for (const value of moduleSizeRanges[shape]) {
     const body = { ...recipe.body, shape, size: { kind: 'fixed', value } as const, pointExpansion: 1 } as const;
     expect(() => serializeArtwork(buildQrDesign({ ...recipe, body }).artwork, 513)).not.toThrow();

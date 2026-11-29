@@ -1,4 +1,4 @@
-import { engineRegistry, type ModuleBody } from '../engines/module';
+import { readEngineBody, type EngineBody } from '../engines/catalog';
 import { readFinder, type FinderRef } from '../finders/catalog';
 import { qrQuietZone } from '../matrix/classification';
 import { eccLevels, isMask, isVersion, readPayload, type Ecc, type EncodingOptions } from '../matrix/creative-matrix';
@@ -7,11 +7,11 @@ import { readStyle, sampleSeed, styleRegistry, type StyleId, type StyleRef } fro
 import { QrRecipeError, readFields, readNumber } from './fields';
 
 export type CreativeQrRecipe = Readonly<{
-  schemaVersion: 2;
+  schemaVersion: 3;
   content: Readonly<{ kind: 'text'; value: string }>;
   encoding: EncodingOptions & { readonly revision: 1 };
   style: StyleRef;
-  body: ModuleBody;
+  body: EngineBody;
   finder: FinderRef;
   protection: Readonly<{ policy: 'strict-v1'; quietZone: number }>;
   appearance: Readonly<{ body: Paint; finder: HexColor; light: HexColor; opacity: number }>;
@@ -27,7 +27,7 @@ function styleDefaults(id: StyleId) {
   const defaults = styleRegistry[id].defaults();
   return {
     ...defaults,
-    body: engineRegistry.module.validate(defaults.body),
+    body: readEngineBody(defaults.body),
     finder: readFinder(defaults.finder),
     protection: { ...defaults.protection },
     appearance: { ...defaults.appearance, body: readPaint(defaults.appearance.body) },
@@ -36,7 +36,7 @@ function styleDefaults(id: StyleId) {
 
 export function createStandardRecipe(content: string = styleRegistry.standard.sample, ecc: Ecc = 'M'): CreativeQrRecipe {
   return {
-    schemaVersion: 2, content: { kind: 'text', value: content },
+    schemaVersion: 3, content: { kind: 'text', value: content },
     encoding: { revision: 1, ecc, version: 'auto', mask: 'auto' },
     ...styleDefaults('standard'),
     seed: 0,
@@ -51,9 +51,9 @@ export function createStyleSample(id: StyleId): CreativeQrRecipe {
 
 export function validateCreativeRecipe(input: unknown): CreativeQrRecipe {
   const versionField = typeof input === 'object' && input !== null && Object.getOwnPropertyDescriptor(input, 'schemaVersion');
-  if (versionField && Object.hasOwn(versionField, 'value') && versionField.value !== 2) throw new QrRecipeError('version');
+  if (versionField && Object.hasOwn(versionField, 'value') && versionField.value !== 3) throw new QrRecipeError('version');
   const value = readFields(input, ['schemaVersion', 'content', 'encoding', 'style', 'body', 'finder', 'protection', 'appearance', 'seed']);
-  if (value.schemaVersion !== 2) throw new QrRecipeError('version');
+  if (value.schemaVersion !== 3) throw new QrRecipeError('version');
 
   const content = readFields(value.content, ['kind', 'value']);
   if (content.kind !== 'text' || typeof content.value !== 'string') throw new QrRecipeError('parameters');
@@ -76,15 +76,18 @@ export function validateCreativeRecipe(input: unknown): CreativeQrRecipe {
   }
 
   const style = readStyle(value.style);
-  const body = engineRegistry.module.validate(value.body);
+  const body = readEngineBody(value.body);
   const selected = styleRegistry[style.id];
   if (body.engine !== selected.engine) throw new QrRecipeError('revision');
   const paint = readPaint(appearance.body);
   const opacity = readNumber(appearance.opacity, 0.05, 1);
-  if (body.strategy === 'grid' && (paint.kind !== 'solid' || opacity !== 1)) throw new QrRecipeError('parameters');
+  if (((body.engine === 'module' && body.strategy === 'grid') || body.engine === 'line') && paint.kind !== 'solid') {
+    throw new QrRecipeError('parameters');
+  }
+  if (body.engine === 'module' && body.strategy === 'grid' && opacity !== 1) throw new QrRecipeError('parameters');
 
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     content: { kind: 'text', value: content.value },
     encoding: { revision, ecc: level, version, mask },
     style,

@@ -1,27 +1,34 @@
 import type { Payload } from '../matrix/creative-matrix';
 import { QrOutputError } from '../rendering/artwork';
 
-export async function verifyPixels(pixels: ImageData, expected: Payload, signal: AbortSignal) {
+export type ScanRequest = { pixels: ImageData; expected?: Payload };
+
+export class QrScannerError extends Error {
+  constructor(readonly code: 'timeout' | 'worker') {
+    super(code);
+  }
+}
+
+async function scan({ pixels, expected }: ScanRequest, signal: AbortSignal) {
   signal.throwIfAborted();
   let worker: Worker;
   try {
     worker = new Worker(new URL('./qr-scan.worker.ts', import.meta.url), { type: 'module' });
   } catch {
-    throw new QrOutputError('scanFailed');
+    throw new QrScannerError('worker');
   }
   try {
-    await new Promise<void>((resolve, reject) => {
-      const abort = () => finish(signal.reason);
-      const failure = () => finish(new QrOutputError('scanFailed'));
-      const finish = (error?: unknown) => {
+    const result = await new Promise<unknown>((resolve, reject) => {
+      const abort = () => finish(() => reject(signal.reason));
+      const failure = () => finish(() => reject(new QrScannerError('worker')));
+      const finish = (settle: () => void) => {
         clearTimeout(timer);
         signal.removeEventListener('abort', abort);
-        if (error) reject(error);
-        else resolve();
+        settle();
       };
-      const timer = setTimeout(failure, 6000);
+      const timer = setTimeout(() => finish(() => reject(new QrScannerError('timeout'))), 6000);
       signal.addEventListener('abort', abort, { once: true });
-      worker.onmessage = event => event.data === true ? finish() : failure();
+      worker.onmessage = event => finish(() => resolve(event.data));
       worker.onerror = failure;
       worker.onmessageerror = failure;
       try {
@@ -31,7 +38,27 @@ export async function verifyPixels(pixels: ImageData, expected: Payload, signal:
       }
     });
     signal.throwIfAborted();
+    return result;
   } finally {
     worker.terminate();
   }
+}
+
+export async function verifyPixels(pixels: ImageData, expected: Payload, signal: AbortSignal) {
+  try {
+    if (await scan({ pixels, expected }, signal) === true) return;
+  } catch {
+    signal.throwIfAborted();
+  }
+  throw new QrOutputError('scanFailed');
+}
+
+export async function readPixels(pixels: ImageData, signal: AbortSignal): Promise<Payload | null> {
+  const result = await scan({ pixels }, signal);
+  if (result === null) return null;
+  if (typeof result === 'object' && result && 'text' in result && typeof result.text === 'string' &&
+      'bytes' in result && result.bytes instanceof Uint8Array) {
+    return { text: result.text, bytes: result.bytes };
+  }
+  throw new QrScannerError('worker');
 }

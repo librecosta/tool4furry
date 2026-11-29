@@ -1,4 +1,5 @@
-import { engineRegistry, type ModuleBody, type ModuleShape, type ModuleSize } from '../engines/module';
+import { engineRegistry, type EngineId } from '../engines/catalog';
+import type { ModuleBody, ModuleShape, ModuleSize } from '../engines/module';
 import { finderRegistry, type FinderId } from '../finders/catalog';
 import { qrQuietZone } from '../matrix/classification';
 import type { Ecc } from '../matrix/creative-matrix';
@@ -31,6 +32,19 @@ function candidate<const Id extends string>(id: Id, title: { zh: string; en: str
   } as const;
 }
 
+function enginePreset<const Id extends string>(id: Id, title: { zh: string; en: string },
+  engine: Exclude<EngineId, 'module'>, recommendedEcc: Ecc, recommendedFinder: FinderId, finderColor: typeof appearance.finder | '#0B2D97' = '#000000') {
+  return {
+    id, revision: 1, title, sample, recommendedEcc, recommendedFinder, status: 'candidate', engine,
+    defaults() {
+      return {
+        ...common, style: { id, revision: 1 }, finder: finderRegistry[recommendedFinder].defaults,
+        body: engineRegistry[engine].defaults, appearance: { ...appearance, finder: finderColor },
+      } as const;
+    },
+  } as const;
+}
+
 const fixed = (value: number) => ({ kind: 'fixed', value } as const);
 const a1Point = { pointExpansion: 1.01 } as const;
 
@@ -49,6 +63,9 @@ export const styleRegistry = {
   r1: candidate('r1', { zh: '柔方', en: 'Soft squares' }, 'rounded', fixed(0.88), 'M', 'soft'),
   c1: candidate('c1', { zh: '流线', en: 'Flow' }, 'connected', fixed(1), 'M', 'soft'),
   h1: candidate('h1', { zh: '六角', en: 'Hexagons' }, 'hexagon', fixed(1), 'H', 'cut'),
+  a2: enginePreset('a2', { zh: '交错线', en: 'Lines' }, 'line', 'M', 'soft'),
+  sp1: enginePreset('sp1', { zh: '构成派', en: 'Composition' }, 'composition', 'M', 'dsj', '#0B2D97'),
+  c2: enginePreset('c2', { zh: '图像半调', en: 'Image halftone' }, 'halftone', 'H', 'pixel'),
   g1: candidate('g1', { zh: '渐变', en: 'Gradient' }, 'circle', fixed(0.86), 'H', 'soft', { paint: defaultGradient }),
 } as const;
 
