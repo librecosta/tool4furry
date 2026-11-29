@@ -1,0 +1,17 @@
+# B13-2D-R2-A 二维创意 QR 源码审计
+
+审计日期 2026-11-29。Tool4Furry 源码基线为 `c56237785a81`。留白 QR 使用维护者提供的本地副本，项目版本 0.1.0，无 Git 元数据。其源码、锁文件与现有构建均按只读处理。两个项目的现状与下阶段建议分别记录。
+
+| 文档 | 内容 |
+| --- | --- |
+| [产品决策](product-reset.md) | 2D Studio、AI Studio 占位和 3D 退出 |
+| [双项目源码审计](source-audit.md) | 当前运行路径、可复用能力、差异和风险 |
+| [编码器评估](encoder-evaluation.md) | 两个编码器、40 个 QR Version、资源开销、选型 |
+| [十款风格与十三款定位图案](style-finder-inventory.md) | 绘制规则、参数、七种线型及复跑记录 |
+| [二维架构契约](architecture-contract.md) | 矩阵、Recipe、Registry、材料、图像场和渲染 |
+| [验证与文件交付](verification-contract.md) | 编辑、实际文件、独立复检三层验码 |
+| [迁移计划](migration-plan.md) | 旧代码退出清单及 R2-B 至 D2 验收边界 |
+
+R2-B 建议沿用 `qrcode@1.5.4`，以同次编码的保留位掩码核对独立的精确分类。优先实现标准基线与统一交付，再进入风格及定位图案迁移。风格预设与几何/材料能力分离，风格或定位图案的历史解码记录不继承为产品资格。
+
+本轮运行现有 QR 和 Image Fusion 定向测试，10 个文件共 92 项通过。额外执行 [编码器对照探针](probe-encoders.mjs) 及留白 QR 现有构建的 Chromium 导出复跑。样本、浏览器记录和未覆盖范围详见对应文档。当前工作区及 29 款工具的发布资格维持基线，28 Published、1 Draft。
