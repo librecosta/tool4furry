@@ -189,9 +189,6 @@ export default defineConfig({
                 if (!qrAvailable && qrPrivate.test(source)) {
                   this.error('QR Draft implementation in ' + chunk.fileName + ': ' + source);
                 }
-                if (/\/(?:node_modules\/(?:three|@react-three\/fiber)|src\/tools\/qr-code-generator\/graphics)\//.test(source)) {
-                  this.error('Retired QR graphics in ' + chunk.fileName + ': ' + source);
-                }
               }
             }
           },

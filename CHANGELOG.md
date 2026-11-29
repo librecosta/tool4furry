@@ -8,6 +8,8 @@
 
 ### Added
 
+- QR Code Generator（Draft）新增十三款 Finder 图案，恢复七款几何风格的原型搭配。当前 Recipe 与 ModuleBody 收敛为单一契约，旧配方及恢复入口已移除。[R2-C2 作品与验收](docs/evidence/b13-creative-r2-c2/README.md)
+
 - QR Code Generator（Draft）加入七款基础几何候选，支持可重复种子、实色及逐图元或全码线性/径向渐变。现有标准二维码、静区和功能格保护继续生效，实际 SVG、PNG、JPEG 验码后开放下载。[R2-C1 样本与验收](docs/evidence/b13-creative-r2-c1/README.md)
 
 - Video Frame Extractor（Draft）新增精确帧定位、四种提取模式、原始分辨率图片、帧画廊和联系表。支持分块读取 2 GiB 视频和可取消的流式 ZIP 导出。[视频取帧说明](docs/general-toolbox-v0.8.md#video-frame-extractor--v08-b17-d1)

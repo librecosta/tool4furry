@@ -67,20 +67,3 @@ it('lets the user cancel verification and retry without releasing the old result
   view.unmount();
   expect(files[1].signal.aborted).toBe(true);
 });
-
-it('restores an old share only through the explicit action and keeps original newlines', async () => {
-  render(<QrFoundation region="global" locale="en" />);
-  const content = ' 雪\r\nA ';
-  const share = Buffer.from(JSON.stringify({
-    version: 1, content, terrain: { id: 'dunes', revision: 1, seed: 100 },
-    artwork: { id: 'aeolian', revision: 1 }, qr: { errorCorrectionLevel: 'Q' },
-  })).toString('base64url');
-  fireEvent.click(screen.getByText('Restore content from an older recipe'));
-  change('Older share fragment', share);
-  expect(field('Text or URL').value).toBe('https://example.com');
-  fireEvent.click(button('Restore text and error correction'));
-  expect(field('Text or URL').value).toBe(' 雪 A ');
-  await act(async () => { await vi.advanceTimersByTimeAsync(275); });
-  expect(previews.mock.calls[0][0].payload.text).toBe(content);
-  expect(previews.mock.calls[0][0].matrix.ecc).toBe('Q');
-});

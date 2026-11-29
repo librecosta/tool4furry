@@ -36,54 +36,16 @@
 - Color & Contrast 取得 CN/Global Published 源码资格。双语静态页面含专属像素图标、四项步骤、六项限制和四组 FAQ，由目录、Sitemap 和 llms.txt 收录。两地区正式产物各有 40 个工具详情页，另外九款 Draft 和 DEV 实验资源保持隔离。
 - 工作区 JS/CSS 按需交付，共享选色样式仅由 Color & Contrast、Palette Extractor 和 Image Watermark 的详情页预载，沿用 react-colorful MIT 通知。Chromium 两地区正式产物验证实际 HEX、RGB 和 HSL 剪贴板值，以及独立计算的修正比值。[验收记录与范围](evidence/b14-color-contrast/README.md#b14-d2-正式产物)
 
-## QR Code Generator — B13-2D-R2-B 二维生成骨架
+## QR Code Generator — B13-2D-R2-C2
 
-- DEV 工作区使用 `qrcode@1.5.4` 和独立功能分类，Creative QR Recipe、三个 Registry 与标准 Artwork 驱动预览、缩略图及文件渲染。内容保持原始空白和换行，支持四档 ECC，输出 128–2048 px，标准密度至少 2 px/模块。
-- SVG、PNG、JPEG 使用 `jsqr@1.4.0` 从实际文件重新读回。文本及完整 UTF-8 字节验证通过后开放下载。旧分享片段支持显式恢复原文及 ECC。3D Diorama 和旧地貌艺术已退出。
-- 工具仍为 Draft。每地区 56 个正式工具详情页，QR 私有资源及 Lab 独立隔离。下一阶段迁移风格及定位图案。[实现和文件证据](evidence/b13-creative-r2-b/README.md)
+- DEV 工作区使用 `qrcode@1.5.4` 和 Version 1–40 分类矩阵。当前 Creative QR Recipe、三个 Registry、七款几何预设及十三款可调定位图案共用 Artwork。Standard 保留整数行段与严格功能覆盖。文本保持原始空白和换行。
+- SVG、PNG、JPEG 交付前由 `jsqr@1.4.0` 对实际文件读回原文和完整 UTF-8 字节，输出为 128–2048 px。二维码继续为 Draft，正式构建隔离工具和 Lab 私有资源。[当前实现与作品](evidence/b13-creative-r2-c2/README.md)
 
 ## QR Image Fusion Lab — B13-2D-R0
 
 - 通过 DEV 的 Lab 菜单进入 `/lab/image-fusion`。同一图像、二维码内容及实验参数下对照 Blend、Colored Halftone、Hybrid，查看原图、结果及中央 7 × 7 模块。可导出每种 PNG、参数 JSON 和解码结果 JSON。
 - 独立 Worker 使用 Canvas 2D 处理内置或本地图像。R2-B 后使用共用 `CreativeMatrix.kinds` 保护功能区域，静区保持四个实色浅色模块。
 - [实验方法、截图和解码证据](evidence/b13-image-fusion/README.md) 记录实际参数扫描、跨解码器分歧及下一轮研究方向。
-
-## QR Code Generator — V0.8-B13-B0 地貌沙盘与双状态工作区
-
-以下 B0、A1、A0 段落为历史实现记录。
-
-- 工作区以实时地貌为主，默认显示 Dunes。左上切换 2D／3D，三维模式在右上切换世界和二维码。上方中央的单行输入停顿后自动编码，也可点击生成立即提交。各模式的下载图标都在左下，三维复位和全屏在同一区，右下是缩放，地貌选择在底部中央。二维在同一预览区显示风格、尺寸和纠错设置，标准样式用于自动扫码降级。英文示例和 M 级纠错沿用 A1。宽屏与窄屏复用同一 Canvas 和控制项。
-- Dunes 由有方向性的弯曲沙脊和偏斜迎风坡构成，Highlands 使用不对称的丘体、山脊与鞍部，Valley 由连续曲流、陡崖与可见沉积带构成。三者均按地貌 ID、修订号及种子生成带边缘、截面与底部的封闭模型。
-- 二维和三维共用原文及纠错等级产生的 QR Matrix；3D 二维码由完整方形暗模块实例与有实体厚度的浅色基板构成，使用同一矩阵的保留位及四模块静区。切换地貌不会改变二维风格，切换二维风格也不改变三维地貌。Recipe 仍为 V1。
-- 世界视角可拖动、触控、缩放和复位。二维码默认停在适合识读的正视角，也可倾斜以观察模块厚度；返回世界会恢复先前视角。切换可中途反转，并遵循减少动态效果设置。场景在可见且确有更新时绘制。
-- 3D PNG 来自当前 WebGL 帧，不含编辑控件。正视帧经 jsQR 对比原文及 UTF-8 字节；无法识读时可使用独立验证的 A1 2D SVG/PNG。WebGL2 启动失败或运行时丢失时，二维输入、预览及下载仍可用。
-- Three.js 和 React Three Fiber 版本及许可证沿用 A0。图形入口仅在 Draft 工具进入可视范围后加载。正式构建从客户端模块图与实际产物核查 QR、独立解码器和三维库的 Draft 隔离。二维码工具仍为 Draft。
-- 定向测试覆盖闭合边界、网格法线、扫码模块与静区、配方共享、缩放和视角切换。Chromium 使用 WebGL2 软件渲染，覆盖 CN 中文深色桌面、Global 英文浅色桌面及 390px 触控模拟。三种地貌均截图。三个视口中的二维码正视截图均能读回英文示例，以及包含中文、Emoji、查询参数、Fragment 和前后空格的 Q 级样本。实际下载的 A1 PNG 和浏览器栅格化的 SVG 像素一致。关闭 WebGL2 或模拟上下文丢失后仍可使用二维成品。
-- 当前沙盘使用顶点色和简化接触阴影。丘陵表面过渡较平滑，沙脊和谷壁的细节、截面材质和光照仍需打磨。世界下沉与二维码升起是基础过渡。维护者视觉验收、实体相机、印刷尺寸与材料、极端照明、非 Chromium 浏览器和真实移动 GPU 尚待验证。
-
-## QR Code Generator — V0.8-B13-A1 艺术二维码
-
-- A1 工作区默认加载英文示例与 M 级纠错。Recipe V1 保存原始输入和艺术风格，修改内容和纠错等级时更新矩阵。仅切换艺术风格、标准模式或输出尺寸时复用编码，地貌配置不参与二维渲染。保留标准样式的前景色和背景色配置、文本复制、PNG 与 SVG 下载。
-- Aeolian 使用方向性风纹、连续沙丘色带与种子微粒，Contour 从连续高度场求交生成地形等高线和高程色带，Strata 通过倾斜沉积岩层与错位断层形成峡谷剖面。三个风格用各自场函数给完整的深色数据模块分配低亮度色带，艺术相位只依赖原文、艺术 ID 和修订号。
-- `createQrMatrix()` 只在矩阵层读取同次 `qrcode@1.5.4` 编码的 `reservedBit`。保留位保护定位、分隔、时序、校正、格式、版本及固定深色模块。专属测试检查多版本的完整掩码。升级编码器须复核适配层，未知保留位结构会停止生成。四模块实色静区外多留一个模块的实色缓冲，外框不影响模块覆盖。[编码器保留位实现](https://github.com/soldair/node-qrcode/blob/v1.5.4/lib/core/bit-matrix.js) · [GS1 静区指南，第 4.6.4 节](https://ref.gs1.org/guidelines/2d-in-retail/)
-- `renderQrSvg()` 提供自包含 SVG，规范输出尺寸内按整数像素布置模块。`generateVerifiedQr()` 以同一 SVG 本地光栅化，按需调用 `jsqr@1.4.0` 比较文本和原始 UTF-8 字节。验证后才生成可下载 PNG。如艺术模块低于 4 px 或无法扫码，则用相同矩阵生成黑白标准样式并再验证。标准样式用 2 px 下限，仍无法精确读回时禁用下载。原有 2,000 个 UTF-16 代码单元的输入保护、128–2048 px 及独立的分享片段预算继续保留。[jsQR Apache-2.0 通知](../src/tools/qr-code-generator/verification/jsqr.NOTICE.txt) · [SVG 图像约束](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_image)
-- B0 可直接复用 `QrRecipeV1`、`createQrMatrix()`、`functionalMask` 与 `renderQrSvg()`。`graphics/` 继续拥有独立的 A0 高度场和 DEV WebGL2 探针，二维工作区无需开启图形上下文。两地区正式构建继续检查实际客户端模块和静态产物，排除 Draft 工作区、艺术模块、解码器与 3D 图形。
-- Windows Chromium 157 在 CN 中文深色 1440px 桌面与 Global 英文浅色 390px 手机模拟视口各验证 8 组实际下载。读回 PNG、在目标尺寸加载下载的 SVG 并再次扫码，比较原文和 UTF-8 字节，确认预览与 PNG 下载字节相同。覆盖 L/M/Q/H、QR v2–v40、129–2048 px、中文和 Emoji、URL 查询与片段、前后空格、CR/LF/CRLF。H 级 1,273 字节样本通过，增加 1 字节时明确容量错误。另在真实页面强制一次或两次扫码失败及验证器异常，确认只提供重新验证成功的标准输出。
-- `pnpm check`、113 项定向测试和 CN/Global 正式构建守卫通过。远程 CI 按 A1 提交在 [develop 工作流](https://github.com/librecosta/tool4furry/actions/workflows/ci.yml?query=branch%3Adevelop) 核对。
-- 维护者视觉确认、实体手机摄像头、印刷材料与尺寸、光照变化和 Firefox/Safari 兼容性尚待验证。
-
-## QR Code Generator — V0.8-B13-A0 图形基础与作品配方
-
-- 产品方向包括可扫码的 2D 创意二维码、3D 地貌沙盘和静态作品分享。当前能力规划均免费，3D 地貌长期免费。未来可以单独立项评估部分 2D 精品风格的 Pro 资格。扫码直接读取原始内容，A0 配方只保存创作和编码数据。
-- `QrRecipeV1` 保存 `version: 1`、原始 `content`、`terrain: { id, revision: 1, seed }`、`artwork: { id, revision: 1 }` 与 `qr: { errorCorrectionLevel }`。地貌 ID 为 `dunes`、`highlands`、`valley`，2D 风格 ID 为 `aeolian`、`contour`、`strata`。两组选项可独立组合。默认 `https://example.com`、`dunes`、`aeolian`、`M`，种子为 `1428536480`。算法出现不兼容变更时提升对应渲染版本并保留旧版重建或明确迁移。
-- `deriveSeed` 对含有作品版本、地貌 ID 和修订号的 UTF-8 输入使用 32 位 FNV-1a。它用于确定性布局，分享载荷存储派生后的无符号种子。网格使用坐标整数混合与平滑双线性值噪声，在 CPU 上生成 33 × 33 个顶点。参考了 Website 的高度场组织与按需绘制，数学实现独立编写。[Website Expanse 源码](https://github.com/librecosta/website/tree/5005f84ce655ef3854e59c5bde1e4f01a329f074/src/components/expanse) · [Website BSD-3-Clause 许可](https://github.com/librecosta/website/blob/5005f84ce655ef3854e59c5bde1e4f01a329f074/LICENSE)
-- `createQrMatrix` 使用 `qrcode@1.5.4`，返回 `size`、按行排列的 0/1 `Uint8Array cells`、`quietZoneModules: 4` 和纠错等级。容量依赖实际编码，原有 UI 的输入限制沿用。A1 可使用该矩阵构建纯 2D 渲染，需要保护定位、时序、校正、格式和版本模块及静区。功能模块分类和艺术绘制由 A1 实现。
-- `validateRecipe` 严格验证 V1 的自有字段、版本、ID、有效 Unicode、种子和纠错等级。`encodeRecipe` / `decodeRecipe` 使用紧凑 JSON、UTF-8 与规范无补齐 Base64URL。载荷上限为 8,192 个 ASCII 字符，独立于 QR 矩阵容量。C0 可将载荷放在 `#r=` 片段。浏览器发送 HTTP 请求时省略片段，收件人仍可解码收到的完整链接。
-- Three.js `0.187.0`、R3F `9.8.2` 和开发类型 `@types/three@0.187.0` 已锁定。DEV 主动打开探针时才请求图形代码。场景采用 WebGL2 按需绘制，离开视口暂停，关闭时释放几何、控件、渲染器和上下文。图形失败时仍可生成与下载基础 QR。[图形依赖许可](../src/tools/qr-code-generator/graphics/graphics.NOTICE.txt) · [qrcode 许可](../src/tools/qr-code-generator/qrcode.NOTICE.txt)
-- QR Code Generator 保持 Draft。CN/Global 正式构建从 client chunk 模块来源和静态产物两处验证 QR 与图形资源隔离。A0 阶段 Registry 共 29 款（19 Published / 10 Draft）。
-- Windows Chromium 157 使用软件 WebGL2 验证了 CN 中文深色 1280px 桌面与 Global 英文浅色 390px 手机模拟视口。下载的 512px PNG 由 `jsqr` 独立解码并逐字节核对原文。首次打开时实际绘制网格，鼠标及模拟触摸可旋转，静止及移出视口不继续绘制，缩放视口会更新绘图缓冲。关闭时观测到缓冲释放及上下文销毁。强制丢失上下文和禁用 WebGL2 时，基础 QR 仍可生成、下载与解码。
-- 两地区首次开启探针均新增 8 个脚本响应，DEV 未压缩内容约 7.73 MiB，含 Vite 的开发转换和内联源码映射。开启前没有图形请求。Firefox、Safari、真实手机、硬件 GPU 及完整设备资源矩阵留待后续阶段验证。
-- `pnpm check`、90 项定向测试、CN/Global 正式构建及产物守卫均通过。远程 CI 按 A0 的提交在 [develop 工作流](https://github.com/librecosta/tool4furry/actions/workflows/ci.yml?query=branch%3Adevelop) 核对。
 
 ## Timestamp Converter — V0.8-B12-D2 SEO 与 Beta 资格
 

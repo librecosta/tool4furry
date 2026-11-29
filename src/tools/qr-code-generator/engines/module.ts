@@ -6,16 +6,15 @@ import { rowRects, type ModulePrimitive, type Primitive } from '../rendering/geo
 export const moduleShapes = ['square', 'circle', 'rounded', 'connected', 'hexagon'] as const;
 export type ModuleShape = typeof moduleShapes[number];
 export type ModuleSize = Readonly<{ kind: 'fixed'; value: number } | { kind: 'seeded'; min: number; max: number }>;
-type StandardBody = Readonly<{ engine: 'module'; revision: 1; shape: 'square'; size: { kind: 'fixed'; value: 1 } }>;
-export type CreativeBody = Readonly<{ engine: 'module'; revision: 2; shape: ModuleShape; size: ModuleSize; pointExpansion: 1 | 1.01 }>;
-export type ModuleBody = StandardBody | CreativeBody;
-
-export type ImageSourceRef =
-  | Readonly<{ kind: 'procedural' | 'collection'; asset: { id: string; revision: number } }>
-  | Readonly<{ kind: 'local'; slot: 'halftone'; sha256?: string }>;
-
-/** Future image engines consume a resolved 3n × 3n field outside the serialized recipe. */
-export type ImageField = Readonly<{ side: number; darkness: Uint8Array }>;
+const moduleRevision = 3;
+export type ModuleBody = Readonly<{
+  engine: 'module';
+  revision: typeof moduleRevision;
+  strategy: 'grid' | 'shape';
+  shape: ModuleShape;
+  size: ModuleSize;
+  pointExpansion: 1 | 1.01;
+}>;
 
 export const moduleSizeRanges = {
   square: [0.2, 1], circle: [0.2, 1], rounded: [0.2, 1],
@@ -34,7 +33,7 @@ function readSize(value: unknown, shape: ModuleShape): ModuleSize {
   return { kind, value: readNumber(scale, lower, upper) };
 }
 
-/** Revision 2 fixes the coordinate mixer and uses the reference A1 point-size salt (1). */
+/** Coordinate mixer with the reference point-size salt (1). */
 function sampleScale(seed: number, row: number, col: number, size: ModuleSize) {
   if (size.kind === 'fixed') return size.value;
   let bits = seed ^ Math.imul(row + 1, 0x9e3779b1) ^ Math.imul(col + 1, 0x85ebca6b) ^ Math.imul(2, 0xc2b2ae35);
@@ -79,33 +78,29 @@ function moduleShape(shape: ModuleShape, row: number, col: number, scale: number
 
 const moduleEngine = {
   id: 'module',
-  revisions: [1, 2],
+  revision: moduleRevision,
   title: { zh: '模块几何', en: 'Module geometry' },
   status: 'foundation',
-  defaults: { engine: 'module', revision: 1, shape: 'square', size: { kind: 'fixed', value: 1 } } satisfies StandardBody,
+  defaults: { engine: 'module', revision: moduleRevision, strategy: 'grid', shape: 'square', size: { kind: 'fixed', value: 1 }, pointExpansion: 1 } satisfies ModuleBody,
   validate(value: unknown): ModuleBody {
-    const revision = readTag(value, 'revision');
-    if (revision !== 1 && revision !== 2) throw new QrRecipeError('revision');
-    const keys = ['engine', 'revision', 'shape', 'size'] as const;
-    const { engine, shape, size } = readFields(value, revision === 2 ? [...keys, 'pointExpansion'] : keys);
-    if (engine !== 'module') throw new QrRecipeError('revision');
+    const { engine, revision, strategy, shape, size, pointExpansion } =
+      readFields(value, ['engine', 'revision', 'strategy', 'shape', 'size', 'pointExpansion']);
+    if (engine !== 'module' || revision !== moduleRevision) throw new QrRecipeError('revision');
     const selected = moduleShapes.find(candidate => candidate === shape);
-    if (!selected) throw new QrRecipeError('parameters');
+    if (!selected || (strategy !== 'shape' && strategy !== 'grid')) throw new QrRecipeError('parameters');
     const parsed = readSize(size, selected);
-    if (revision === 2) {
-      const pointExpansion = readTag(value, 'pointExpansion');
-      if (pointExpansion !== 1 && !(pointExpansion === 1.01 && (selected === 'square' || selected === 'circle'))) {
-        throw new QrRecipeError('parameters');
-      }
-      return { engine, revision, shape: selected, size: parsed, pointExpansion };
+    if (pointExpansion !== 1 && !(pointExpansion === 1.01 && (selected === 'square' || selected === 'circle'))) {
+      throw new QrRecipeError('parameters');
     }
-    if (selected !== 'square' || parsed.kind !== 'fixed' || parsed.value !== 1) throw new QrRecipeError('parameters');
-    return { engine, revision, shape: selected, size: { kind: 'fixed', value: 1 } };
+    if (strategy === 'grid' && (selected !== 'square' || parsed.kind !== 'fixed' || parsed.value !== 1 || pointExpansion !== 1)) {
+      throw new QrRecipeError('parameters');
+    }
+    return { engine, revision, strategy, shape: selected, size: parsed, pointExpansion };
   },
-  generate(matrix: CreativeMatrix) {
+  generateGrid(matrix: CreativeMatrix) {
     return rowRects(matrix.size, dataWindow(matrix).isDarkData);
   },
-  *generateCreative(matrix: CreativeMatrix, body: CreativeBody, seed: number): Generator<ModulePrimitive> {
+  *generateShapes(matrix: CreativeMatrix, body: ModuleBody, seed: number): Generator<ModulePrimitive> {
     const { isDarkData } = dataWindow(matrix);
     for (let row = 0; row < matrix.size; row++) {
       for (let col = 0; col < matrix.size; col++) {

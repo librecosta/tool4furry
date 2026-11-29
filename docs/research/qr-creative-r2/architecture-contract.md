@@ -31,74 +31,38 @@ type CreativeMatrix = Readonly<{
 
 共享 `dataWindow` 提供坐标有效性、Data 暗格邻域、连续段的起止和长度、方形密块枚举及可选占用表。A2 与 SP1 可共享遍历工具，各自规定方向、顺序、最大段长和消耗策略。实现维护有界的图元生成及验证，覆盖数据中心是验收约束，不能仅用 `used` 代替像素覆盖检测。
 
-## 版本化 Recipe 与目录
+## 当前 Recipe 与目录
 
-```ts
-type RevisionRef<Id extends string> = Readonly<{ id: Id; revision: number }>;
-type Hex = `#${string}`; // Runtime validation accepts six hex digits.
-type Paint =
-  | { kind: 'solid'; color: Hex }
-  | { kind: 'linear' | 'radial'; space: 'symbol' | 'primitive'; from: Hex; to: Hex };
-type Size = { kind: 'fixed'; value: number } | { kind: 'seeded'; min: number; max: number };
-type LineType = 'horizontal' | 'vertical' | 'interlock' | 'radial' | 'tl-br' | 'tr-bl' | 'cross';
-type ImageRef =
-  | { kind: 'procedural'; asset: RevisionRef<'mountain'> }
-  | { kind: 'collection'; asset: RevisionRef<string> }
-  | { kind: 'local'; slot: 'halftone'; sha256?: string };
-
-type Body =
-  | { engine: 'module'; revision: number; shape: 'square' | 'circle' | 'rounded' | 'connected' | 'hexagon'; size: Size }
-  | { engine: 'line'; revision: number; line: LineType; width: number }
-  | { engine: 'halftone'; revision: number; source: ImageRef; fit: 'cover' | 'contain';
-      crop: { x: number; y: number; zoom: number }; brightness: number; contrast: number }
-  | { engine: 'composition'; revision: number; stroke: number; xStroke: number };
-
-type FinderParams = {
-  square: { ringWeight: number; coreScale: number };
-  planet: { orbitRadius: number; dashGap: number; satelliteSize: number; coreRadius: number; underlay: number };
-  // The remaining 11 keys derive from the migration inventory.
-};
-type FinderChoice = {
-  [Id in keyof FinderParams]: { id: Id; revision: number; params: FinderParams[Id] }
-}[keyof FinderParams];
-
-type CreativeQrRecipeV1 = Readonly<{
-  schemaVersion: 1;
+\x60\x60\x60ts
+type CreativeQrRecipe = Readonly<{
+  schemaVersion: 2;
   content: { kind: 'text'; value: string };
-  encoding: { revision: 1; ecc: Ecc; version: 'auto' | number; mask: 'auto' | Mask };
-  style: RevisionRef<string>;
-  body: Body;
-  finder: FinderChoice;
+  encoding: EncodingOptions & { revision: 1 };
+  style: StyleRef;
+  body: ModuleBody;
+  finder: FinderRef;
   protection: { policy: 'strict-v1'; quietZone: number };
-  appearance: { body: Paint; finder: Hex; light: Hex; opacity: number };
+  appearance: { body: Paint; finder: HexColor; light: HexColor; opacity: number };
   seed: number;
 }>;
-```
+\x60\x60\x60
 
-`schemaVersion` 标识载荷形状，`encoding.revision` 锁定编码器及选版/分段/Mask 规则，Body 的 revision 锁定几何与种子映射，Style 的 revision 锁定预设默认参数，Finder 的 revision 锁定自身参数及绘制，Asset 的 revision 锁定已确认素材字节。选择 Style 时一次性写入默认值，编辑会更新相应字段。保持现有 Recipe 的严格对象、尺寸、有限数字、枚举及新旧版本检查语义。外部数据通过检查再使用，未知 revision 报可恢复失败，不自动选最新版本。SVG 输出尺寸和文件格式由独立 ExportSpec 记录。保留原始文本与 UTF-8 字节、先报告空白/孤立代理项/容量。旧片段的兼容入口只提取原文和 ECC，明确提示失去旧地貌、种子解释及色带。
+仓库只接受当前 Schema 与各模块的当前 revision。校验拒绝未知字段、未知 revision、非数据属性、非有限数值和旧格式。Recipe 持有作品数据，输出尺寸、格式和 JPEG 质量由独立的 ExportSpec 管理。文本保留原始内容与 UTF-8 字节。Seed 是 uint32，按坐标和用途 salt 派生几何尺寸。
 
-| Registry | 输入和输出 |
+| Registry | 当前契约 |
 | --- | --- |
-| Engine | `(id,revision)`、参数验证器、共享数据窗及稳定种子、图元生成方法、预算。引擎只接收通过校验的业务参数和所需 ImageField。 |
-| Style | `(id,revision)`、双语名称、已知引擎引用、Recipe 默认值、实际图形生成的缩略图与验收证据、资格状态。G1 组合 Circle 和 Paint，不增加第五个引擎。 |
-| Finder | `(id,revision)`、双语名称、每款独立参数和范围、默认、控件描述、7×7 内生成函数、同逻辑的缩略图及资格状态。参数使用判别联合。 |
+| Engine | \x60module\x60 revision 3 采用统一 \x60ModuleBody\x60。显式 \x60grid\x60 策略使用整数方格、完整暗格覆盖、合并行段。 \x60shape\x60 策略提供 Square、Circle、Rounded、Connected 和 Hexagon，使用 Fixed 或 Seeded 尺寸。 |
+| Style | Standard 与七款候选保存独立默认值、推荐 ECC、样例和资格。应用 Style 时写入注册的 Finder 参数，并保留原文、编码和 Seed。G1 由 Circle 与 Paint 组成。 |
+| Finder | 严格基线及十三款候选采用分 ID 的参数联合。每款注册当前 revision、双语名称、参数范围、默认值、受限几何、缩略图及研发状态。所有参数在 Recipe 边界严格验证，几何生成应用必要的组合上限。 |
 
-Seed 为 uint32，按独立算法版本对格坐标、子格和用途 salt 混合。栅格化差异不改变几何确定性，跨浏览器同像素仍需实测。Paint 的 `primitive` 归一空间对应单模块渐变，`symbol` 锚定编码矩阵原点与边长。功能格采用专用深浅色，限制 Alpha 和浅色变化，对整个渐变范围和输出样本检验对比。SP1 只定义本款固定色槽，无通用规则语言。
+Paint 独立管理实色和线性、径向渐变。Primitive 使用图元包围盒，Symbol 使用编码矩阵区域。功能模块深浅色独立绘制，Finder 颜色只作用于 Finder。Body 透明度只在 Body 组应用。连通几何使用正交暗 Data 邻居，C1 和 H1 的越界部分通过暗 Data 区域裁剪。
 
-## R2-B 已实现的基础
+## Finder 局部几何
 
-- `matrix/` 提供行优先矩阵、独立分类及拓扑查询。每次编码都用同次 `reservedBit` 核对 8 类模块的功能区域并集。静区在矩阵外，Recipe 接受 4–16 格。
-- `recipe/` 按 Schema、Encoding、Engine、Style、Finder revision 和字段结构严格校验，分享串按 8192 字符限额处理。旧分享片段经显式迁移恢复文本及 ECC。Asset revision 留在图像资源引用契约，标准 Recipe 无需素材。
-- `engines/`、`styles/` 与 `finders/` 目前各有一个可运行项。Standard 应用注册表默认参数后，参数保存于 Recipe。示例缩略图和作品均走 `buildQrDesign` 与 `serializeArtwork`。
-- `rendering/` 目前使用实色及整模块矩形行段。上限为 31,329 个矩形图元、2 MiB SVG，输出画布最大 2048 × 2048。数据、功能格及 Finder 各自核对覆盖。线性及径向渐变空间已有类型定义，图像场处理与具体渲染器进入 R2-C。
-- `verification/` 和 `delivery/` 分别负责 Worker 验码、文件回读与交付。作品对象标识绑定当前 Artwork revision，规格同时绑定尺寸、格式与 JPEG 质量。扫描每任务上限 6 秒，完成、失败或取消均回收 Worker。[验收结果](../../evidence/b13-creative-r2-b/README.md)
-
-## R2-C1 几何与材料扩展
-
-- Creative QR Recipe 保持 `schemaVersion: 1`。Module Geometry revision 1 保留 Standard 的原字段和整格 SVG 字节。revision 2 以 `shape`、`size` 和点径扩展参数定义创意 Body，`fixed` 与 `seeded` 均采用模块单位。切换 Style 保留原文、Seed 及编码选择。研发工作区在 ECC 未主动选择时使用预设推荐值。
-- Style Registry 注册七个候选，记录来源预设、双语名称、推荐 ECC 及原型 Finder 名称。实际 Recipe 使用现有 `standard-square`。G1 是 Circle 和 Paint 的组合。
-- `rendering/geometry.ts` 描述矩形、圆形、圆角矩形、六边形及结构化流线。Standard 仍逐格核对行段。创意路径校验各暗 Data 中心、局部几何边界和格归属。C1 仅接受正交暗 Data 邻居；C1、H1 的越界区域通过暗 Data 行段并集裁剪。整格功能、Finder 和浅色静区独立绘制。
-- Paint 负责六位色值、实色与两色渐变，线性角度及径向中心和半径进入 Recipe。Primitive 用图元包围盒，Symbol 用编码矩阵区域，不含静区。Body 透明度只在图形组应用，功能格用稳定实色。三种格式以同一序列化结果作为来源。详细参数和实测见 [C1 验收](../../evidence/b13-creative-r2-c1/README.md)。
+- Finder Registry 唯一的几何来源以 7×7 模块为坐标。在三个标准原点放置同一几何，预览、缩略图和文件共用图元序列化。Standard Finder 使用同一标准行段规则生成，并逐格核对到矩阵。
+- 创意 Finder 核对实测外接边界，包括描边外缘、虚线、卫星和轨道。序列化使用对齐到整数像素的 7×7 SVG 子视区及 \x60overflow="hidden"\x60，将 Chromium 在精确边缘产生的抗锯齿限制在自身区域。
+- 矩阵独立绘制 Separator 和其他功能区。Finder 结构、颜色及参数变化会使当前文件资格失效。读取失败时保留当前作品供调整。
+- 上限仍为 31,329 图元、2 MiB SVG、128–2048 px。Finder 每个原点最多 25 图元。独立 Worker 每次验码最多 6 秒。参见 [R2-C2 样本与扫验结果](../../evidence/b13-creative-r2-c2/README.md)。
 
 ## 图形、异步边界与资源
 

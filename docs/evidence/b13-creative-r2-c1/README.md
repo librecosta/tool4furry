@@ -1,5 +1,7 @@
 # B13-2D-R2-C1 几何候选与 Paint 验收
 
+本页记录提交 `321167f4bcdd` 的阶段结果。复跑请使用对应提交。现行契约与验收见 [R2-C2](../b13-creative-r2-c2/README.md)。
+
 基线 `cb0bab8df673`。QR Code Generator 保持 Draft，工具总数 29，其中 28 Published。七款候选共用 Module Geometry、Paint、Artwork 与实际文件验码。本轮所有作品使用 `standard-square` Finder。
 
 ![Standard 及七款候选的 513 px 作品联系表](contact-sheet.png)

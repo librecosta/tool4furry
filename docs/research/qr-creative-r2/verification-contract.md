@@ -1,18 +1,16 @@
 # 扫码、安全保护与交付
 
+## R2-C2 定位图案与文件复核
+
+严格 Standard Finder 仍逐格检查。创意布局在三个 7×7 局部区域绘制，检查几何的填充与实际描边外缘，整数子视区硬裁剪抗锯齿边缘。文件检查器只接受序列化器生成的有限透明度、两段虚线、受控描边及 3 个封闭定位视区。与移除定位层的版本动态对比，核对 Finder 外的 Canvas RGBA 一致、相邻数据及功能格和静区像素完整。[R2-C2 实际文件与失败记录](../../evidence/b13-creative-r2-c2/README.md)
+
 ## R2-C1 几何与文件复核
 
-现有实际文件验码支持受控几何、同文档渐变与裁剪。SVG 同时核对期望字节、XML 树、封闭节点和属性、数值以及精准的本地引用。生产路径没有透传 SVG/CSS 或未识别定义。失败保留当前 Artwork，继续由验码结果决定当前文件能否下载。研发验收单独读取同一真实栅格结果，检查逐像素功能区及静区、Data 中心、两个解码器及缩放和压缩条件。[逐文件结果](../../evidence/b13-creative-r2-c1/results.json)
+C1 的实际文件验码支持受控几何、同文档渐变与裁剪。SVG 同时核对期望字节、XML 树、封闭节点和属性、数值以及精准的本地引用。生产路径没有透传 SVG/CSS 或未识别定义。失败保留当前 Artwork，继续由验码结果决定当前文件能否下载。研发验收单独读取同一真实栅格结果，检查逐像素功能区及静区、Data 中心、两个解码器及缩放和压缩条件。[逐文件结果](../../evidence/b13-creative-r2-c1/results.json)
 
 ## R2-B 基线实现
 
 编辑预览使用当前 Artwork 及防抖工作尺寸，文件验码独立运行。PNG/JPEG 检查实际 Blob 的 MIME、签名及边长后重新解码，SVG 检查实际 Blob 的规范来源、XML 结构和目标视区后重新栅格化。三种文件均由独立 jsQR Worker 比较完整原文和 UTF-8 字节。用户编辑或改变输出规格即撤销旧文件资格。主动取消、超时或任务完成均终止扫描 Worker。解码失败时保留当前设计及调整提示。[实际文件及离线复检](../../evidence/b13-creative-r2-b/README.md)
-
-## R2-A 基线与差距
-
-Tool4Furry 的 `art/export.ts` 在原始 Canvas RGBA 上用 jsQR 1.4.0 解码，对比原文和 `TextEncoder` 字节，再编码 PNG。SVG 使用相同的自包含来源。密度或解码失败时艺术路径改发同矩阵的标准结果，工作区提示改用标准样式。旧 3D 查验的是正视帧，与直接捕获的 PNG 是不同工作流。[Tool4Furry 审计](source-audit.md)
-
-留白 QR 的 jsQR 路径用于用户上传图片后识别，最大工作边长 1600 px，仅向 App 返回字符。固定 2400 px 导出读取当前 SVG DOM，在内存生成 PNG/JPEG，无后置验码。历史和本轮 ZXing-C++ 试验通过独立读取实际输出增加可核查性。Tool4Furry Image Fusion Lab 的历史 OpenCV、jsQR、ZXing-C++ 结果存在可重复的跨解码器分歧，说明单一输出或单个解码器不足以定性创意风格。[原型复跑](style-finder-inventory.md#独立复跑与历史证据) · [融合实验](../../evidence/b13-image-fusion/README.md)
 
 ## 三层验证
 

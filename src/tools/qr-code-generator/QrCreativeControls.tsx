@@ -5,18 +5,18 @@ import { SliderField } from '../../ui/SliderField';
 import { TextField } from '../../ui/TextField';
 import type { ToolProps } from '../types';
 import { tr } from '../general/ui';
-import { moduleShapes, moduleSizeRanges, type CreativeBody, type ModuleSize } from './engines/module';
-import type { CreativeQrRecipeV1 } from './recipe/creative';
+import { moduleShapes, moduleSizeRanges, type ModuleBody, type ModuleSize } from './engines/module';
+import type { CreativeQrRecipe } from './recipe/creative';
 import { defaultGradient, type HexColor, type Paint } from './rendering/paint';
 import styles from './qr-foundation.module.scss';
 
 type Props = {
   locale: ToolProps['locale'];
-  body: CreativeBody;
-  appearance: CreativeQrRecipeV1['appearance'];
+  body: ModuleBody;
+  appearance: CreativeQrRecipe['appearance'];
   seed: number;
-  onBody: (body: CreativeBody) => void;
-  onAppearance: (value: CreativeQrRecipeV1['appearance']) => void;
+  onBody: (body: ModuleBody) => void;
+  onAppearance: (value: CreativeQrRecipe['appearance']) => void;
   onSeed: (value: number) => void;
 };
 

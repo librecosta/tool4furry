@@ -109,26 +109,26 @@ const curve = '(?:Q' + pair + ' ' + pair + ')?';
 const connected = new RegExp('^M' + pair + 'H' + coord + curve + 'V' + coord + curve +
   'H' + coord + curve + 'V' + coord + curve + 'Z$');
 
-function checkPrimitive(element: Element, size: number) {
+function checkPrimitive(element: Element, size: number, extras: readonly string[] = [], finder = false) {
   if (element.localName === 'circle') {
-    return allows(element, 'circle', ['cx', 'cy', 'r'], true) && attributesIn(element, ['cx', 'cy'], size) &&
+    return allows(element, 'circle', ['cx', 'cy', 'r', ...extras], true) && attributesIn(element, ['cx', 'cy'], size) &&
       attributesIn(element, ['r'], size, 0.001);
   }
   if (element.localName === 'rect') {
     const rounded = element.hasAttribute('rx');
-    return allows(element, 'rect', ['x', 'y', 'width', 'height', ...(rounded ? ['rx'] : [])], true) &&
+    return allows(element, 'rect', ['x', 'y', 'width', 'height', ...(rounded ? ['rx'] : []), ...extras], true) &&
       attributesIn(element, ['x', 'y'], size) && attributesIn(element, ['width', 'height'], size, 0.001) &&
       (!rounded || numberIn(valueOf(element, 'rx'), Math.min(Number(valueOf(element, 'width')), Number(valueOf(element, 'height'))) / 2, 0.001));
   }
   if (element.localName === 'polygon') {
     const points = valueOf(element, 'points').split(' ');
-    return allows(element, 'polygon', ['points'], true) && points.length === 6 && points.every(point => {
+    return allows(element, 'polygon', ['points', ...extras], true) && (points.length === 6 || (finder && points.length === 8)) && points.every(point => {
       const xy = point.split(',');
       return xy.length === 2 && xy.every(value => numberIn(value, size));
     });
   }
   const path = valueOf(element, 'd');
-  return allows(element, 'path', ['d'], true) && path.length < 200 && connected.test(path) &&
+  return !finder && allows(element, 'path', ['d'], true) && path.length < 200 && connected.test(path) &&
     (path.match(/[\d.]+/g) ?? []).every(value => numberIn(value, size));
 }
 
@@ -149,6 +149,57 @@ function checkCreative(defs: Element | undefined, body: Element, size: number) {
     Array.from(body.children).every(element => checkPrimitive(element, size));
 }
 
+function checkFinderViewport(viewport: Element, size: number, ink: string, paper: string) {
+  if (!allows(viewport, 'svg', ['x', 'y', 'width', 'height', 'overflow']) ||
+      valueOf(viewport, 'overflow') !== 'hidden' || viewport.children.length < 1 || viewport.children.length > 25 ||
+      !['x', 'y', 'width', 'height'].every(name => /^\d{1,4}$/.test(valueOf(viewport, name)))) return false;
+  const edge = Number(valueOf(viewport, 'width'));
+  const x = Number(valueOf(viewport, 'x'));
+  const y = Number(valueOf(viewport, 'y'));
+  if (edge < 14 || edge % 7 !== 0 || valueOf(viewport, 'width') !== valueOf(viewport, 'height') ||
+      x + edge > size || y + edge > size) return false;
+  return Array.from(viewport.children).every(element => {
+    const fill = element.getAttribute('fill');
+    const pen = element.getAttribute('stroke');
+    const dash = element.getAttribute('stroke-dasharray');
+    const opacity = element.getAttribute('opacity');
+    const extras: string[] = [];
+    if (fill !== null) {
+      if (fill !== paper && fill !== 'none') return false;
+      extras.push('fill');
+    }
+    if (pen !== null) {
+      if (pen !== ink || fill !== 'none' || !['rect', 'circle'].includes(element.localName) ||
+          !numberIn(valueOf(element, 'stroke-width'), edge, 0.001)) return false;
+      extras.push('stroke', 'stroke-width');
+    } else if (fill === 'none') return false;
+    if (dash !== null) {
+      const lengths = dash.split(' ');
+      if (!pen || element.localName !== 'circle' || lengths.length !== 2 ||
+          !lengths.every(length => numberIn(length, edge, 0.001))) return false;
+      extras.push('stroke-dasharray');
+    }
+    if (opacity !== null) {
+      if (!pen || !numberIn(opacity, 1, 0.000001)) return false;
+      extras.push('opacity');
+    }
+    return checkPrimitive(element, edge, extras, true);
+  });
+}
+
+function checkFinderLayer(layer: Element, size: number, paper: string) {
+  const ink = valueOf(layer, 'fill');
+  if (!allows(layer, 'g', ['fill']) || !solid(ink) || layer.children.length !== 3) return false;
+  const [topLeft, topRight, bottomLeft] = layer.children;
+  const start = valueOf(topLeft, 'x');
+  const far = valueOf(topRight, 'x');
+  return start === valueOf(topLeft, 'y') && start === valueOf(topRight, 'y') &&
+    start === valueOf(bottomLeft, 'x') && far === valueOf(bottomLeft, 'y') &&
+    Number(far) >= Number(start) + Number(valueOf(topLeft, 'width')) &&
+    Array.from(layer.children).every(viewport => valueOf(viewport, 'width') === valueOf(topLeft, 'width') &&
+      checkFinderViewport(viewport, size, ink, paper));
+}
+
 export async function verifySvgStructure(blob: Blob, expectedSvg: string, size: number) {
   if (blob.type !== svgMime || blob.size > maxSvgBytes || blob.size !== expectedSvg.length) {
     throw new QrOutputError('deliveryFailed');
@@ -159,6 +210,7 @@ export async function verifySvgStructure(blob: Blob, expectedSvg: string, size: 
   const xml = new DOMParser().parseFromString(source, svgMime);
   const root = xml.documentElement;
   const [background, ...children] = root.children;
+  const finders = children.at(-1)?.hasAttribute('fill') ? children.pop() : undefined;
   const layers = children.pop();
   const defs = children[0]?.localName === 'defs' ? children.shift() : undefined;
   const body = children.shift();
@@ -169,6 +221,7 @@ export async function verifySvgStructure(blob: Blob, expectedSvg: string, size: 
       !allows(background, 'rect', ['width', 'height', 'fill'], true) ||
       background.getAttribute('width') !== dimension || background.getAttribute('height') !== dimension || !solid(valueOf(background, 'fill')) ||
       (body ? !checkCreative(defs, body, size) : !!defs) ||
+      (finders && !checkFinderLayer(finders, size, valueOf(background, 'fill'))) ||
       !allows(layers, 'g', ['shape-rendering']) || layers.getAttribute('shape-rendering') !== 'crispEdges' ||
       layers.children.length > 5 || Array.from(layers.children).some(path =>
         !allows(path, 'path', ['fill', 'd'], true) || !solid(valueOf(path, 'fill')) || !runPath(path, size))) {

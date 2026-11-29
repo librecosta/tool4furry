@@ -4,7 +4,7 @@
     align-items: start;
   }
 
-  .stage, .legacy {
+  .stage {
     min-width: 0;
     display: grid;
     gap: var(--t4f-space-12);
@@ -36,15 +36,6 @@
     &:empty { display: none; }
   }
 
-  .legacy summary { cursor: pointer; }
-
-  .legacy p {
-    color: var(--t4f-text-secondary);
-    font-size: 13px;
-  }
-
-  .legacy button { margin-top: var(--t4f-space-12); }
-
   .creativeDetails summary { cursor: pointer; }
 
   .creativeControls {
@@ -74,5 +65,44 @@
     border-radius: var(--t4f-radius-lg);
     background: var(--t4f-surface-panel);
     cursor: pointer;
+  }
+
+  .finderOptions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--t4f-space-4);
+  }
+
+  .finderOption {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--t4f-space-4);
+    min-height: 72px;
+    min-width: 0;
+    padding: var(--t4f-space-4);
+    border: 0;
+    border-radius: var(--t4f-radius-lg);
+    color: var(--t4f-text-secondary);
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &:hover, &[aria-pressed='true'] { background: var(--t4f-surface-panel); }
+    &[aria-pressed='true'] { color: var(--t4f-text-primary); font-weight: 650; }
+    &:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+    img { border-radius: 4px; }
+    small { display: block; font-size: 10px; }
+  }
+
+  .finderActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--t4f-space-4) var(--t4f-space-8);
+    align-items: center;
+    justify-content: space-between;
   }
 }

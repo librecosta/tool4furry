@@ -1,5 +1,5 @@
-import { engineRegistry, type CreativeBody, type ModuleShape, type ModuleSize } from '../engines/module';
-import { finderRegistry } from '../finders/standard';
+import { engineRegistry, type ModuleBody, type ModuleShape, type ModuleSize } from '../engines/module';
+import { finderRegistry, type FinderId } from '../finders/catalog';
 import { qrQuietZone } from '../matrix/classification';
 import type { Ecc } from '../matrix/creative-matrix';
 import { QrRecipeError, readFields } from '../recipe/fields';
@@ -14,16 +14,17 @@ const appearance = { body: ink, finder: '#000000', light: '#ffffff', opacity: 1 
 const sample = 'https://example.com';
 
 function candidate<const Id extends string>(id: Id, title: { zh: string; en: string },
-  shape: ModuleShape, size: ModuleSize, recommendedEcc: Ecc, recommendedFinder: string,
+  shape: ModuleShape, size: ModuleSize, recommendedEcc: Ecc, recommendedFinder: FinderId,
   { opacity = 1, paint = ink, pointExpansion = 1 }: { opacity?: number; paint?: Paint; pointExpansion?: 1 | 1.01 } = {}) {
   return {
     id, revision: 1, title, sample, recommendedEcc, recommendedFinder, status: 'candidate',
-    engine: { id: 'module', revision: 2 },
+    engine: engineRegistry.module.id,
     defaults() {
       return {
         ...common,
         style: { id, revision: 1 },
-        body: { engine: 'module', revision: 2, shape, size, pointExpansion } satisfies CreativeBody,
+        finder: finderRegistry[recommendedFinder].defaults,
+        body: { engine: 'module', revision: engineRegistry.module.revision, strategy: 'shape', shape, size, pointExpansion } satisfies ModuleBody,
         appearance: { ...appearance, body: paint, opacity },
       } as const;
     },
@@ -37,7 +38,7 @@ export const styleRegistry = {
   standard: {
     id: 'standard', revision: 1, title: { zh: '标准二维码', en: 'Standard QR' },
     sample, recommendedEcc: 'M', recommendedFinder: 'standard-square', status: 'foundation',
-    engine: { id: 'module', revision: 1 },
+    engine: engineRegistry.module.id,
     defaults() {
       return { ...common, style: { id: 'standard', revision: 1 }, body: engineRegistry.module.defaults, appearance } as const;
     },

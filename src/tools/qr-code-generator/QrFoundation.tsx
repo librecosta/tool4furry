@@ -9,9 +9,9 @@ import form from '../../workbench/form-tool-layout.module.scss';
 import { QrMatrixError } from './matrix/classification';
 import { eccLevels, type Ecc } from './matrix/creative-matrix';
 import { displayQrText, editQrText, replaceQrText } from './qr-input';
-import { applyStyle, createStandardRecipe, type CreativeQrRecipeV1 } from './recipe/creative';
-import { maxEncodedRecipeLength, migrateLegacyShare } from './recipe/share';
+import { applyStyle, createStandardRecipe, type CreativeQrRecipe } from './recipe/creative';
 import { isStyleId, sampleSeed, styleIds, styleRegistry } from './styles/catalog';
+import { QrFinderControls } from './QrFinderControls';
 import { QrCreativeControls } from './QrCreativeControls';
 import { buildQrDesign, layoutArtwork, QrOutputError, qrMaxPixels, qrMinPixels, serializeArtwork } from './rendering/artwork';
 import { artworkBlob, createVerifiedFile, requireCurrentFile, verifyPreview, type VerifiedFile } from './delivery/files';
@@ -39,7 +39,7 @@ function failure(error: unknown) {
       case 'unsafeCoverage':
         return new LocalError('图形未满足模块保护要求。', 'The artwork did not meet module coverage requirements.');
       case 'scanFailed':
-        return new LocalError('未能读回完整原文与字节。可增大输出或模块尺寸、提高不透明度，或提高 JPEG 质量。', 'The scan could not recover the full text and bytes. Try a larger output or module size, higher opacity, or higher JPEG quality.');
+        return new LocalError('未能读回完整原文与字节。可增大输出尺寸、调整定位图案、提高模块不透明度，或提高 JPEG 质量。', 'The scan could not recover the full text and bytes. Try a larger output size, a different finder, higher module opacity, or higher JPEG quality.');
       case 'stale':
         return new LocalError('作品已更改，请重新验证文件。', 'The design changed. Verify the current file again.');
       case 'deliveryFailed':
@@ -62,8 +62,6 @@ export default function QrFoundation({ locale }: ToolProps) {
   const [sizeText, setSizeText] = useState('512');
   const [format, setFormat] = useState<QrFormat>('png');
   const [qualityText, setQualityText] = useState('90');
-  const [legacy, setLegacy] = useState('');
-  const [legacyStatus, setLegacyStatus] = useState<'error' | 'restored'>();
   const [cancelled, setCancelled] = useState(false);
   const [previewChecked, setPreviewChecked] = useState<Blob>();
   const input = useRef<HTMLInputElement>(null);
@@ -113,7 +111,7 @@ export default function QrFoundation({ locale }: ToolProps) {
     setCancelled(false);
   }
 
-  function changeRecipe(next: CreativeQrRecipeV1) {
+  function changeRecipe(next: CreativeQrRecipe) {
     previewJob.invalidate();
     setPreviewChecked(undefined);
     invalidateFile();
@@ -160,18 +158,6 @@ export default function QrFoundation({ locale }: ToolProps) {
     });
   }
 
-  function restoreLegacy() {
-    try {
-      const recovered = migrateLegacyShare(legacy);
-      eccExplicit.current = true;
-      changeRecipe(recovered);
-      setLegacy('');
-      setLegacyStatus('restored');
-    } catch {
-      setLegacyStatus('error');
-    }
-  }
-
   const inputError = prepared.error ? t(prepared.error.zh, prepared.error.en) : undefined;
   const currentPreview = previewJob.result === preview.blob && !!preview.blob;
   const previewError = preview.error ? t(preview.error.zh, preview.error.en)
@@ -199,7 +185,7 @@ export default function QrFoundation({ locale }: ToolProps) {
           }}
         />
         <div className={styles.qrFoundationPreview}>
-          {preview.blob && url && <img src={url} alt={t('标准二维码预览', 'Standard QR preview')} />}
+          {preview.blob && url && <img src={url} alt={t('二维码预览', 'QR preview')} />}
         </div>
         <p className={styles.status} role="status" data-qr-preview-state={currentPreview ? 'passed' : previewError ? 'failed' : 'pending'}>
           {currentPreview ? t(`预览验码通过 · ${preview.workSize} px`, `Preview verified · ${preview.workSize} px`)
@@ -221,7 +207,7 @@ export default function QrFoundation({ locale }: ToolProps) {
             value, label: value === 'standard' ? styleRegistry[value].title[locale] : `${value.toUpperCase()} · ${styleRegistry[value].title[locale]}`,
           }))} />
         {currentStyle.status === 'candidate' && <p className={styles.status}>
-          {t('研发候选 · 保留标准定位图案', 'Research candidate · standard finder')}
+          {t('研发候选', 'Research candidate')}
         </p>}
         <SelectField label={t('容错等级', 'Error correction')} value={recipe.encoding.ecc}
           hint={currentStyle.status === 'candidate' ? t(`本风格推荐 ${currentStyle.recommendedEcc}`, `Recommended for this style: ${currentStyle.recommendedEcc}`) : undefined}
@@ -231,13 +217,15 @@ export default function QrFoundation({ locale }: ToolProps) {
             changeRecipe({ ...recipe, encoding: { ...recipe.encoding, ecc: value as Ecc } });
           }}
           options={eccLevels.map(value => ({ value, label: value }))} />
-        {recipe.body.revision === 2 && <details className={styles.creativeDetails}>
+        {recipe.body.strategy === 'shape' && <details className={styles.creativeDetails}>
           <summary>{t('几何与材料', 'Geometry and paint')}</summary>
           <QrCreativeControls key={recipe.style.id} locale={locale} body={recipe.body} appearance={recipe.appearance}
             seed={recipe.seed} onBody={body => changeRecipe({ ...recipe, body })}
             onAppearance={appearance => changeRecipe({ ...recipe, appearance })}
             onSeed={seed => changeRecipe({ ...recipe, seed })} />
         </details>}
+        <QrFinderControls locale={locale} finder={recipe.finder} ink={recipe.appearance.finder}
+          onChange={(finder, ink) => changeRecipe({ ...recipe, finder, appearance: { ...recipe.appearance, finder: ink } })} />
         <TextField label={t('输出尺寸 (px)', 'Output size (px)')} value={sizeText} inputMode="numeric"
           error={sizeError}
           onChange={value => { previewJob.invalidate(); setPreviewChecked(undefined); invalidateFile(); setSizeText(value); }} />
@@ -263,16 +251,6 @@ export default function QrFoundation({ locale }: ToolProps) {
         </p>
         <ErrorText error={fileJob.error} />
       </section>
-      <details className={styles.legacy}>
-        <summary>{t('恢复旧版配方的内容', 'Restore content from an older recipe')}</summary>
-        <p>{t('仅恢复原始文本和容错等级。旧地貌、艺术预设及种子效果已退役。',
-          'This restores the original text and error correction level. The old terrain, artwork presets and seed effects have been retired.')}</p>
-        <TextField label={t('旧版分享片段', 'Older share fragment')} value={legacy} maxLength={maxEncodedRecipeLength}
-          onChange={value => { setLegacy(value); setLegacyStatus(undefined); }} />
-        <Button disabled={!legacy} onClick={restoreLegacy}>{t('恢复文本和容错等级', 'Restore text and error correction')}</Button>
-        {legacyStatus === 'restored' && <p role="status">{t('已恢复文本和容错等级。', 'Text and error correction restored.')}</p>}
-        {legacyStatus === 'error' && <ErrorText error={t('无法读取旧版分享片段。', 'The older share fragment could not be read.')} />}
-      </details>
     </div>
   </Frame>;
 }

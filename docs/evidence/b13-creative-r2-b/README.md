@@ -1,5 +1,7 @@
 # B13-2D-R2-B 标准二维 QR 验收
 
+本页记录提交 `cb0bab8df673` 的阶段结果。复跑请使用对应提交。现行契约与验收见 [R2-C2](../b13-creative-r2-c2/README.md)。
+
 基线 `964804f30944`。QR Code Generator 继续提供 DEV 预览。工具总数 29，其中 28 Published、1 Draft。现阶段可选样式为 Standard。
 
 ## 实现
@@ -7,7 +9,7 @@
 | 目录 | 职责 |
 | --- | --- |
 | `matrix/` | `qrcode@1.5.4` 编码，行优先 `Uint8Array`，独立功能分类，邻域、连续段、密块与占用表。 |
-| `recipe/` | Creative QR Recipe V1、严格字段与版本校验、有界序列化、显式迁移旧分享片段。迁移恢复原文与 ECC。 |
+| `recipe/` | 当时的 Creative QR Recipe V1 与严格字段校验。当前契约见 R2-C2。 |
 | `engines/`、`styles/`、`finders/` | Module Geometry 标准方格、Standard 默认配方、独立 7 × 7 标准 Finder。三项均为有 revision、参数检验与实际生成能力的基础项。 |
 | `rendering/` | 实色标准 Artwork，行段合并及覆盖校验。同一 Artwork 契约驱动预览、样例缩略图、SVG 与目标尺寸位图。 |
 | `verification/`、`delivery/` | 实际 Blob 结构检查、重新栅格化或解码、私有 jsQR Worker、过期保护及时间戳下载。 |

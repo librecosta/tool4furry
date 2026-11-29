@@ -1,5 +1,5 @@
 export class QrRecipeError extends Error {
-  constructor(readonly code: 'structure' | 'version' | 'revision' | 'parameters' | 'shareLength' | 'base64url' | 'utf8' | 'json') {
+  constructor(readonly code: 'structure' | 'version' | 'revision' | 'parameters') {
     super(code);
     this.name = 'QrRecipeError';
   }

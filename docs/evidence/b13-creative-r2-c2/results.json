@@ -1,0 +1,5258 @@
+{
+  "chromium": "156.0.8078.4",
+  "cases": [
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-standard-square.png",
+      "fileBytes": 8352,
+      "finder": "standard-square",
+      "params": {},
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 59850,
+        "adjacentDataPixels": 0,
+        "finderInkPixels": [
+          0,
+          0,
+          0
+        ]
+      },
+      "primitives": 318,
+      "svgBytes": 11070,
+      "elapsed": 2.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-standard-square.svg",
+      "raster": "finder-standard-square-svg.png",
+      "fileBytes": 11070,
+      "finder": "standard-square",
+      "params": {},
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 318,
+      "svgBytes": 11070,
+      "elapsed": 2,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-standard-square.jpg",
+      "fileBytes": 24567,
+      "finder": "standard-square",
+      "params": {},
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 318,
+      "svgBytes": 11070,
+      "elapsed": 2.9,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-standard-square.png",
+      "fileBytes": 5467,
+      "finder": "standard-square",
+      "params": {},
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 32186,
+        "adjacentDataPixels": 0,
+        "finderInkPixels": [
+          0,
+          0,
+          0
+        ]
+      },
+      "primitives": 318,
+      "svgBytes": 11010,
+      "elapsed": 1.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-standard-square.png",
+      "fileBytes": 5467,
+      "finder": "standard-square",
+      "params": {},
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 32186,
+        "adjacentDataPixels": 0,
+        "finderInkPixels": [
+          0,
+          0,
+          0
+        ]
+      },
+      "primitives": 318,
+      "svgBytes": 11010,
+      "elapsed": 1.5,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-standard-square.png",
+      "fileBytes": 1631,
+      "finder": "standard-square",
+      "params": {},
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 2394,
+        "adjacentDataPixels": 0,
+        "finderInkPixels": [
+          0,
+          0,
+          0
+        ]
+      },
+      "primitives": 318,
+      "svgBytes": 9764,
+      "elapsed": 1.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-standard-square.jpg",
+      "fileBytes": 91731,
+      "finder": "standard-square",
+      "params": {},
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "pass",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2692,
+      "svgBytes": 107683,
+      "elapsed": 4.7,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-square.png",
+      "fileBytes": 8352,
+      "finder": "square",
+      "params": {
+        "ringWeight": 1,
+        "coreScale": 3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          7425,
+          7425,
+          7425
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10410,
+      "elapsed": 1.2,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-square.svg",
+      "raster": "finder-square-svg.png",
+      "fileBytes": 10410,
+      "finder": "square",
+      "params": {
+        "ringWeight": 1,
+        "coreScale": 3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10410,
+      "elapsed": 1.3,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-square.jpg",
+      "fileBytes": 24567,
+      "finder": "square",
+      "params": {
+        "ringWeight": 1,
+        "coreScale": 3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10410,
+      "elapsed": 1,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-square.png",
+      "fileBytes": 5734,
+      "finder": "square",
+      "params": {
+        "ringWeight": 0.4,
+        "coreScale": 1.4
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          1729,
+          1729,
+          1729
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10412,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-square.png",
+      "fileBytes": 5710,
+      "finder": "square",
+      "params": {
+        "ringWeight": 1.5,
+        "coreScale": 3.4
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          5601,
+          5601,
+          5601
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10406,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-square.png",
+      "fileBytes": 1631,
+      "finder": "square",
+      "params": {
+        "ringWeight": 1,
+        "coreScale": 3
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          297,
+          297,
+          297
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 9357,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-square.jpg",
+      "fileBytes": 91731,
+      "finder": "square",
+      "params": {
+        "ringWeight": 1,
+        "coreScale": 3
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "pass",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2632,
+      "svgBytes": 107214,
+      "elapsed": 4,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-soft.png",
+      "fileBytes": 11977,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          7198,
+          7198,
+          7198
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10503,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-soft.svg",
+      "raster": "finder-soft-svg.png",
+      "fileBytes": 10503,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10503,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-soft.jpg",
+      "fileBytes": 26346,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10503,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-soft.png",
+      "fileBytes": 5738,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 0,
+        "ringWeight": 0.4,
+        "coreScale": 1.2,
+        "coreRadius": 0
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          1665,
+          1665,
+          1665
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10412,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-soft.png",
+      "fileBytes": 10860,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 2.2,
+        "ringWeight": 1.6,
+        "coreScale": 3.4,
+        "coreRadius": 1.6
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          5055,
+          5055,
+          5055
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10505,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-soft.png",
+      "fileBytes": 2072,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          301,
+          301,
+          301
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 9447,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-soft.jpg",
+      "fileBytes": 91928,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "pass",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2632,
+      "svgBytes": 107304,
+      "elapsed": 2.6,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-cut.png",
+      "fileBytes": 10652,
+      "finder": "cut",
+      "params": {
+        "cut": 1.1,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreCut": 0.48
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          6973,
+          6973,
+          6973
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10785,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-cut.svg",
+      "raster": "finder-cut-svg.png",
+      "fileBytes": 10785,
+      "finder": "cut",
+      "params": {
+        "cut": 1.1,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreCut": 0.48
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10785,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-cut.jpg",
+      "fileBytes": 27166,
+      "finder": "cut",
+      "params": {
+        "cut": 1.1,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreCut": 0.48
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10785,
+      "elapsed": 1,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-cut.png",
+      "fileBytes": 6014,
+      "finder": "cut",
+      "params": {
+        "cut": 0.2,
+        "ringWeight": 0.4,
+        "coreScale": 1.2,
+        "coreCut": 0
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          1661,
+          1661,
+          1661
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10658,
+      "elapsed": 1.1,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-cut.png",
+      "fileBytes": 8751,
+      "finder": "cut",
+      "params": {
+        "cut": 2.4,
+        "ringWeight": 1.6,
+        "coreScale": 3.4,
+        "coreCut": 0.9
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          4578,
+          4578,
+          4578
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10835,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-cut.png",
+      "fileBytes": 2317,
+      "finder": "cut",
+      "params": {
+        "cut": 1.1,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreCut": 0.48
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          297,
+          297,
+          297
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 9708,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-cut.jpg",
+      "fileBytes": 92255,
+      "finder": "cut",
+      "params": {
+        "cut": 1.1,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreCut": 0.48
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "pass",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2632,
+      "svgBytes": 107589,
+      "elapsed": 2.9,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-ring.png",
+      "fileBytes": 20137,
+      "finder": "ring",
+      "params": {
+        "ringWeight": 1,
+        "coreRadius": 1.5
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          6214,
+          6214,
+          6214
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10356,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-ring.svg",
+      "raster": "finder-ring-svg.png",
+      "fileBytes": 10356,
+      "finder": "ring",
+      "params": {
+        "ringWeight": 1,
+        "coreRadius": 1.5
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10356,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-ring.jpg",
+      "fileBytes": 31336,
+      "finder": "ring",
+      "params": {
+        "ringWeight": 1,
+        "coreRadius": 1.5
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10356,
+      "elapsed": 1,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-ring.png",
+      "fileBytes": 12854,
+      "finder": "ring",
+      "params": {
+        "ringWeight": 0.4,
+        "coreRadius": 0.5
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          1366,
+          1366,
+          1366
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10319,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-ring.png",
+      "fileBytes": 9428,
+      "finder": "ring",
+      "params": {
+        "ringWeight": 1.5,
+        "coreRadius": 2.3
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          4765,
+          4765,
+          4765
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10316,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-ring.png",
+      "fileBytes": 2794,
+      "finder": "ring",
+      "params": {
+        "ringWeight": 1,
+        "coreRadius": 1.5
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          309,
+          309,
+          309
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 9321,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-ring.jpg",
+      "fileBytes": 92898,
+      "finder": "ring",
+      "params": {
+        "ringWeight": 1,
+        "coreRadius": 1.5
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "pass",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2632,
+      "svgBytes": 107172,
+      "elapsed": 4.5,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-dsj.png",
+      "fileBytes": 9347,
+      "finder": "dsj",
+      "params": {
+        "barLength": 4.2,
+        "coreScale": 2.7,
+        "coreCut": 0.34,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          7041,
+          7041,
+          7041
+        ]
+      },
+      "primitives": 267,
+      "svgBytes": 11160,
+      "elapsed": 0.9,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-dsj.svg",
+      "raster": "finder-dsj-svg.png",
+      "fileBytes": 11160,
+      "finder": "dsj",
+      "params": {
+        "barLength": 4.2,
+        "coreScale": 2.7,
+        "coreCut": 0.34,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 267,
+      "svgBytes": 11160,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-dsj.jpg",
+      "fileBytes": 26265,
+      "finder": "dsj",
+      "params": {
+        "barLength": 4.2,
+        "coreScale": 2.7,
+        "coreCut": 0.34,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 267,
+      "svgBytes": 11160,
+      "elapsed": 1,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-dsj.png",
+      "fileBytes": 5895,
+      "finder": "dsj",
+      "params": {
+        "barLength": 2.6,
+        "coreScale": 1.2,
+        "coreCut": 0,
+        "underlay": 0
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          1501,
+          1501,
+          1501
+        ]
+      },
+      "primitives": 264,
+      "svgBytes": 10661,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-dsj.png",
+      "fileBytes": 6445,
+      "finder": "dsj",
+      "params": {
+        "barLength": 6.2,
+        "coreScale": 3.4,
+        "coreCut": 0.9,
+        "underlay": 1
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          4205,
+          4205,
+          4205
+        ]
+      },
+      "primitives": 267,
+      "svgBytes": 11069,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-dsj.png",
+      "fileBytes": 2029,
+      "finder": "dsj",
+      "params": {
+        "barLength": 4.2,
+        "coreScale": 2.7,
+        "coreCut": 0.34,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          293,
+          293,
+          293
+        ]
+      },
+      "primitives": 267,
+      "svgBytes": 10128,
+      "elapsed": 0.9,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-dsj.jpg",
+      "fileBytes": 92003,
+      "finder": "dsj",
+      "params": {
+        "barLength": 4.2,
+        "coreScale": 2.7,
+        "coreCut": 0.34,
+        "underlay": 0.65
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "pass",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2641,
+      "svgBytes": 107997,
+      "elapsed": 2.9,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-pixel.png",
+      "fileBytes": 9122,
+      "finder": "pixel",
+      "params": {
+        "pixelGap": 0.06,
+        "coreScale": 3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "scanFailed",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          7425,
+          7425,
+          7425
+        ]
+      },
+      "primitives": 324,
+      "svgBytes": 14595,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-pixel.svg",
+      "raster": "finder-pixel-svg.png",
+      "fileBytes": 14595,
+      "finder": "pixel",
+      "params": {
+        "pixelGap": 0.06,
+        "coreScale": 3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 324,
+      "svgBytes": 14595,
+      "elapsed": 0.9,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-pixel.jpg",
+      "fileBytes": 28803,
+      "finder": "pixel",
+      "params": {
+        "pixelGap": 0.06,
+        "coreScale": 3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 324,
+      "svgBytes": 14595,
+      "elapsed": 0.9,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-pixel.png",
+      "fileBytes": 6142,
+      "finder": "pixel",
+      "params": {
+        "pixelGap": 0.01,
+        "coreScale": 1.4
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          3193,
+          3193,
+          3193
+        ]
+      },
+      "primitives": 324,
+      "svgBytes": 14945,
+      "elapsed": 0.9,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-pixel.png",
+      "fileBytes": 6059,
+      "finder": "pixel",
+      "params": {
+        "pixelGap": 0.25,
+        "coreScale": 3.4
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          3465,
+          3465,
+          3465
+        ]
+      },
+      "primitives": 324,
+      "svgBytes": 14801,
+      "elapsed": 1,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-pixel.png",
+      "fileBytes": 2092,
+      "finder": "pixel",
+      "params": {
+        "pixelGap": 0.06,
+        "coreScale": 3
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          297,
+          297,
+          297
+        ]
+      },
+      "primitives": 324,
+      "svgBytes": 13590,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-pixel.jpg",
+      "fileBytes": 92402,
+      "finder": "pixel",
+      "params": {
+        "pixelGap": 0.06,
+        "coreScale": 3
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "pass",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2698,
+      "svgBytes": 111471,
+      "elapsed": 2.4,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-planet.png",
+      "fileBytes": 24098,
+      "finder": "planet",
+      "params": {
+        "orbitRadius": 3,
+        "dashGap": 0.9,
+        "satelliteSize": 0.48,
+        "coreRadius": 1.5,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          6214,
+          6214,
+          6214
+        ]
+      },
+      "primitives": 270,
+      "svgBytes": 11163,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-planet.svg",
+      "raster": "finder-planet-svg.png",
+      "fileBytes": 11163,
+      "finder": "planet",
+      "params": {
+        "orbitRadius": 3,
+        "dashGap": 0.9,
+        "satelliteSize": 0.48,
+        "coreRadius": 1.5,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 270,
+      "svgBytes": 11163,
+      "elapsed": 0.9,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-planet.jpg",
+      "fileBytes": 32572,
+      "finder": "planet",
+      "params": {
+        "orbitRadius": 3,
+        "dashGap": 0.9,
+        "satelliteSize": 0.48,
+        "coreRadius": 1.5,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 270,
+      "svgBytes": 11163,
+      "elapsed": 1.2,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-planet.png",
+      "fileBytes": 9988,
+      "finder": "planet",
+      "params": {
+        "orbitRadius": 2.1,
+        "dashGap": 0.2,
+        "satelliteSize": 0.1,
+        "coreRadius": 0.5,
+        "underlay": 0
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          446,
+          446,
+          446
+        ]
+      },
+      "primitives": 267,
+      "svgBytes": 10832,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-planet.png",
+      "fileBytes": 14441,
+      "finder": "planet",
+      "params": {
+        "orbitRadius": 3.2,
+        "dashGap": 1.3,
+        "satelliteSize": 0.8,
+        "coreRadius": 2,
+        "underlay": 1
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          3294,
+          3294,
+          3294
+        ]
+      },
+      "primitives": 270,
+      "svgBytes": 11096,
+      "elapsed": 1,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-planet.png",
+      "fileBytes": 2947,
+      "finder": "planet",
+      "params": {
+        "orbitRadius": 3,
+        "dashGap": 0.9,
+        "satelliteSize": 0.48,
+        "coreRadius": 1.5,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          309,
+          309,
+          309
+        ]
+      },
+      "primitives": 270,
+      "svgBytes": 10122,
+      "elapsed": 1.1,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-planet.jpg",
+      "fileBytes": 92687,
+      "finder": "planet",
+      "params": {
+        "orbitRadius": 3,
+        "dashGap": 0.9,
+        "satelliteSize": 0.48,
+        "coreRadius": 1.5,
+        "underlay": 0.65
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "pass",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2644,
+      "svgBytes": 107976,
+      "elapsed": 2.9,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-dsj-soft.png",
+      "fileBytes": 15420,
+      "finder": "dsj-soft",
+      "params": {
+        "barLength": 4.2,
+        "barRadius": 0.5,
+        "coreRadius": 1.4,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "scanFailed",
+      "preview": "scanFailed",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          6708,
+          6708,
+          6708
+        ]
+      },
+      "primitives": 267,
+      "svgBytes": 11058,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-dsj-soft.svg",
+      "raster": "finder-dsj-soft-svg.png",
+      "fileBytes": 11058,
+      "finder": "dsj-soft",
+      "params": {
+        "barLength": 4.2,
+        "barRadius": 0.5,
+        "coreRadius": 1.4,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 267,
+      "svgBytes": 11058,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-dsj-soft.jpg",
+      "fileBytes": 28739,
+      "finder": "dsj-soft",
+      "params": {
+        "barLength": 4.2,
+        "barRadius": 0.5,
+        "coreRadius": 1.4,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 267,
+      "svgBytes": 11058,
+      "elapsed": 0.9,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-dsj-soft.png",
+      "fileBytes": 6392,
+      "finder": "dsj-soft",
+      "params": {
+        "barLength": 2.6,
+        "barRadius": 0.05,
+        "coreRadius": 0.4,
+        "underlay": 0
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          1347,
+          1347,
+          1347
+        ]
+      },
+      "primitives": 264,
+      "svgBytes": 10736,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-dsj-soft.png",
+      "fileBytes": 9427,
+      "finder": "dsj-soft",
+      "params": {
+        "barLength": 6.2,
+        "barRadius": 0.9,
+        "coreRadius": 1.9,
+        "underlay": 1
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          4279,
+          4279,
+          4279
+        ]
+      },
+      "primitives": 267,
+      "svgBytes": 11021,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-dsj-soft.png",
+      "fileBytes": 2551,
+      "finder": "dsj-soft",
+      "params": {
+        "barLength": 4.2,
+        "barRadius": 0.5,
+        "coreRadius": 1.4,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          287,
+          287,
+          287
+        ]
+      },
+      "primitives": 267,
+      "svgBytes": 10053,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-dsj-soft.jpg",
+      "fileBytes": 92364,
+      "finder": "dsj-soft",
+      "params": {
+        "barLength": 4.2,
+        "barRadius": 0.5,
+        "coreRadius": 1.4,
+        "underlay": 0.65
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "scanFailed",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2641,
+      "svgBytes": 107898,
+      "elapsed": 2.4,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-twin.png",
+      "fileBytes": 11841,
+      "finder": "twin",
+      "params": {
+        "outerWeight": 0.6,
+        "innerWeight": 0.65,
+        "gap": 0.6,
+        "coreScale": 2.3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "scanFailed",
+      "preview": "scanFailed",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          6036,
+          6036,
+          6036
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10764,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-twin.svg",
+      "raster": "finder-twin-svg.png",
+      "fileBytes": 10764,
+      "finder": "twin",
+      "params": {
+        "outerWeight": 0.6,
+        "innerWeight": 0.65,
+        "gap": 0.6,
+        "coreScale": 2.3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10764,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-twin.jpg",
+      "fileBytes": 26521,
+      "finder": "twin",
+      "params": {
+        "outerWeight": 0.6,
+        "innerWeight": 0.65,
+        "gap": 0.6,
+        "coreScale": 2.3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10764,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-twin.png",
+      "fileBytes": 9086,
+      "finder": "twin",
+      "params": {
+        "outerWeight": 0.15,
+        "innerWeight": 0.15,
+        "gap": 0.45,
+        "coreScale": 1.2
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          1340,
+          1340,
+          1338
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10799,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-twin.png",
+      "fileBytes": 9330,
+      "finder": "twin",
+      "params": {
+        "outerWeight": 0.8,
+        "innerWeight": 0.8,
+        "gap": 1.6,
+        "coreScale": 3.2
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          4856,
+          4856,
+          4856
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10775,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-twin.png",
+      "fileBytes": 2062,
+      "finder": "twin",
+      "params": {
+        "outerWeight": 0.6,
+        "innerWeight": 0.65,
+        "gap": 0.6,
+        "coreScale": 2.3
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          261,
+          261,
+          261
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 9768,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-twin.jpg",
+      "fileBytes": 91761,
+      "finder": "twin",
+      "params": {
+        "outerWeight": 0.6,
+        "innerWeight": 0.65,
+        "gap": 0.6,
+        "coreScale": 2.3
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "pass",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2632,
+      "svgBytes": 107625,
+      "elapsed": 4.2,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-bracket.png",
+      "fileBytes": 9246,
+      "finder": "bracket",
+      "params": {
+        "armLength": 2.4,
+        "armWeight": 1.08,
+        "coreScale": 2.6
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "scanFailed",
+      "preview": "scanFailed",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          7507,
+          7507,
+          7507
+        ]
+      },
+      "primitives": 264,
+      "svgBytes": 10980,
+      "elapsed": 1,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-bracket.svg",
+      "raster": "finder-bracket-svg.png",
+      "fileBytes": 10980,
+      "finder": "bracket",
+      "params": {
+        "armLength": 2.4,
+        "armWeight": 1.08,
+        "coreScale": 2.6
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 264,
+      "svgBytes": 10980,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-bracket.jpg",
+      "fileBytes": 26052,
+      "finder": "bracket",
+      "params": {
+        "armLength": 2.4,
+        "armWeight": 1.08,
+        "coreScale": 2.6
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 264,
+      "svgBytes": 10980,
+      "elapsed": 1,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-bracket.png",
+      "fileBytes": 6184,
+      "finder": "bracket",
+      "params": {
+        "armLength": 1.6,
+        "armWeight": 0.4,
+        "coreScale": 1.2
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          967,
+          967,
+          967
+        ]
+      },
+      "primitives": 264,
+      "svgBytes": 10829,
+      "elapsed": 1,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-bracket.png",
+      "fileBytes": 6361,
+      "finder": "bracket",
+      "params": {
+        "armLength": 3.2,
+        "armWeight": 1.6,
+        "coreScale": 3.4
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          5755,
+          5755,
+          5755
+        ]
+      },
+      "primitives": 264,
+      "svgBytes": 10949,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-bracket.png",
+      "fileBytes": 1978,
+      "finder": "bracket",
+      "params": {
+        "armLength": 2.4,
+        "armWeight": 1.08,
+        "coreScale": 2.6
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          353,
+          353,
+          353
+        ]
+      },
+      "primitives": 264,
+      "svgBytes": 10014,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-bracket.jpg",
+      "fileBytes": 91914,
+      "finder": "bracket",
+      "params": {
+        "armLength": 2.4,
+        "armWeight": 1.08,
+        "coreScale": 2.6
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "scanFailed",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2638,
+      "svgBytes": 107871,
+      "elapsed": 2.7,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-stamp.png",
+      "fileBytes": 13371,
+      "finder": "stamp",
+      "params": {
+        "frameWeight": 1.18,
+        "frameRadius": 1.38,
+        "coreScale": 2.7,
+        "coreCut": 0.3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          7693,
+          7693,
+          7693
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10977,
+      "elapsed": 1.1,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-stamp.svg",
+      "raster": "finder-stamp-svg.png",
+      "fileBytes": 10977,
+      "finder": "stamp",
+      "params": {
+        "frameWeight": 1.18,
+        "frameRadius": 1.38,
+        "coreScale": 2.7,
+        "coreCut": 0.3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10977,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-stamp.jpg",
+      "fileBytes": 27360,
+      "finder": "stamp",
+      "params": {
+        "frameWeight": 1.18,
+        "frameRadius": 1.38,
+        "coreScale": 2.7,
+        "coreCut": 0.3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10977,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-stamp.png",
+      "fileBytes": 7667,
+      "finder": "stamp",
+      "params": {
+        "frameWeight": 0.5,
+        "frameRadius": 0.2,
+        "coreScale": 1.4,
+        "coreCut": 0
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          2485,
+          2485,
+          2485
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10763,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-stamp.png",
+      "fileBytes": 10282,
+      "finder": "stamp",
+      "params": {
+        "frameWeight": 1.8,
+        "frameRadius": 2.4,
+        "coreScale": 3.4,
+        "coreCut": 0.9
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          4888,
+          4888,
+          4888
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10904,
+      "elapsed": 1.2,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-stamp.png",
+      "fileBytes": 2327,
+      "finder": "stamp",
+      "params": {
+        "frameWeight": 1.18,
+        "frameRadius": 1.38,
+        "coreScale": 2.7,
+        "coreCut": 0.3
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          383,
+          383,
+          383
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 9939,
+      "elapsed": 1.3,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-stamp.jpg",
+      "fileBytes": 92057,
+      "finder": "stamp",
+      "params": {
+        "frameWeight": 1.18,
+        "frameRadius": 1.38,
+        "coreScale": 2.7,
+        "coreCut": 0.3
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "pass",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2632,
+      "svgBytes": 107808,
+      "elapsed": 2.3,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-bullseye.png",
+      "fileBytes": 27546,
+      "finder": "bullseye",
+      "params": {
+        "ringCount": 3,
+        "ringWeight": 0.55,
+        "ringGap": 0.35,
+        "coreRadius": 0.48
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "scanFailed",
+      "preview": "scanFailed",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          6296,
+          6296,
+          6296
+        ]
+      },
+      "primitives": 261,
+      "svgBytes": 10881,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-bullseye.svg",
+      "raster": "finder-bullseye-svg.png",
+      "fileBytes": 10881,
+      "finder": "bullseye",
+      "params": {
+        "ringCount": 3,
+        "ringWeight": 0.55,
+        "ringGap": 0.35,
+        "coreRadius": 0.48
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 261,
+      "svgBytes": 10881,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-bullseye.jpg",
+      "fileBytes": 37700,
+      "finder": "bullseye",
+      "params": {
+        "ringCount": 3,
+        "ringWeight": 0.55,
+        "ringGap": 0.35,
+        "coreRadius": 0.48
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 261,
+      "svgBytes": 10881,
+      "elapsed": 1,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-bullseye.png",
+      "fileBytes": 16345,
+      "finder": "bullseye",
+      "params": {
+        "ringCount": 2,
+        "ringWeight": 0.25,
+        "ringGap": 0.15,
+        "coreRadius": 0.15
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          1708,
+          1708,
+          1708
+        ]
+      },
+      "primitives": 258,
+      "svgBytes": 10583,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-bullseye.png",
+      "fileBytes": 14155,
+      "finder": "bullseye",
+      "params": {
+        "ringCount": 4,
+        "ringWeight": 0.85,
+        "ringGap": 0.7,
+        "coreRadius": 1
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          4774,
+          4774,
+          4774
+        ]
+      },
+      "primitives": 264,
+      "svgBytes": 11108,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-bullseye.png",
+      "fileBytes": 3236,
+      "finder": "bullseye",
+      "params": {
+        "ringCount": 3,
+        "ringWeight": 0.55,
+        "ringGap": 0.35,
+        "coreRadius": 0.48
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          359,
+          359,
+          359
+        ]
+      },
+      "primitives": 261,
+      "svgBytes": 9846,
+      "elapsed": 0.4,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-bullseye.jpg",
+      "fileBytes": 93272,
+      "finder": "bullseye",
+      "params": {
+        "ringCount": 3,
+        "ringWeight": 0.55,
+        "ringGap": 0.35,
+        "coreRadius": 0.48
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "scanFailed",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2635,
+      "svgBytes": 107697,
+      "elapsed": 2.3,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-orbit.png",
+      "fileBytes": 24379,
+      "finder": "orbit",
+      "params": {
+        "orbitRadius": 2.55,
+        "dashGap": 0.8,
+        "satelliteSize": 0.32,
+        "ringWeight": 0.78,
+        "coreRadius": 1.1,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 122544,
+        "protectedPixels": 26775,
+        "adjacentDataPixels": 15525,
+        "finderInkPixels": [
+          6586,
+          6586,
+          6586
+        ]
+      },
+      "primitives": 273,
+      "svgBytes": 11442,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-orbit.svg",
+      "raster": "finder-orbit-svg.png",
+      "fileBytes": 11442,
+      "finder": "orbit",
+      "params": {
+        "orbitRadius": 2.55,
+        "dashGap": 0.8,
+        "satelliteSize": 0.32,
+        "ringWeight": 0.78,
+        "coreRadius": 1.1,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 273,
+      "svgBytes": 11442,
+      "elapsed": 0.5,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "finder",
+      "style": "a1",
+      "file": "finder-orbit.jpg",
+      "fileBytes": 32913,
+      "finder": "orbit",
+      "params": {
+        "orbitRadius": 2.55,
+        "dashGap": 0.8,
+        "satelliteSize": 0.32,
+        "ringWeight": 0.78,
+        "coreRadius": 1.1,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 273,
+      "svgBytes": 11442,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "min",
+      "style": "a1",
+      "file": "min-orbit.png",
+      "fileBytes": 15259,
+      "finder": "orbit",
+      "params": {
+        "orbitRadius": 1.8,
+        "dashGap": 0.2,
+        "satelliteSize": 0.1,
+        "ringWeight": 0.25,
+        "coreRadius": 0.2,
+        "underlay": 0
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          1188,
+          1188,
+          1188
+        ]
+      },
+      "primitives": 270,
+      "svgBytes": 11099,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "max",
+      "style": "a1",
+      "file": "max-orbit.png",
+      "fileBytes": 13133,
+      "finder": "orbit",
+      "params": {
+        "orbitRadius": 3.1,
+        "dashGap": 1.3,
+        "satelliteSize": 0.8,
+        "ringWeight": 1.4,
+        "coreRadius": 1.9,
+        "underlay": 1
+      },
+      "content": "https://example.com",
+      "size": 384,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 11,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 71831,
+        "protectedPixels": 14399,
+        "adjacentDataPixels": 8349,
+        "finderInkPixels": [
+          4629,
+          4629,
+          4629
+        ]
+      },
+      "primitives": 273,
+      "svgBytes": 11351,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "small",
+      "style": "a1",
+      "file": "small-orbit.png",
+      "fileBytes": 3000,
+      "finder": "orbit",
+      "params": {
+        "orbitRadius": 2.55,
+        "dashGap": 0.8,
+        "satelliteSize": 0.32,
+        "ringWeight": 0.78,
+        "coreRadius": 1.1,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 128,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 3,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "protection": {
+        "quiet": 10759,
+        "protectedPixels": 1071,
+        "adjacentDataPixels": 621,
+        "finderInkPixels": [
+          319,
+          319,
+          319
+        ]
+      },
+      "primitives": 273,
+      "svgBytes": 10419,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "v14",
+      "style": "a1",
+      "file": "v14-orbit.jpg",
+      "fileBytes": 92876,
+      "finder": "orbit",
+      "params": {
+        "orbitRadius": 2.55,
+        "dashGap": 0.8,
+        "satelliteSize": 0.32,
+        "ringWeight": 0.78,
+        "coreRadius": 1.1,
+        "underlay": 0.65
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 640,
+      "format": "jpeg",
+      "quality": 0.7,
+      "scan": "pass",
+      "version": 14,
+      "mask": 5,
+      "ecc": "M",
+      "modulePixels": 7,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "primitives": 2647,
+      "svgBytes": 108273,
+      "elapsed": 2.8,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "standard",
+      "file": "preset-standard.png",
+      "fileBytes": 8352,
+      "finder": "standard-square",
+      "params": {},
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 238,
+      "svgBytes": 4779,
+      "elapsed": 1.2,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "standard",
+      "file": "preset-standard.svg",
+      "raster": "preset-standard-svg.png",
+      "fileBytes": 4779,
+      "finder": "standard-square",
+      "params": {},
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 238,
+      "svgBytes": 4779,
+      "elapsed": 0.4,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "standard",
+      "file": "preset-standard.jpg",
+      "fileBytes": 24567,
+      "finder": "standard-square",
+      "params": {},
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 238,
+      "svgBytes": 4779,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "a1",
+      "file": "preset-a1.png",
+      "fileBytes": 8352,
+      "finder": "square",
+      "params": {
+        "ringWeight": 1,
+        "coreScale": 3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10410,
+      "elapsed": 0.9,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "a1",
+      "file": "preset-a1.svg",
+      "raster": "preset-a1-svg.png",
+      "fileBytes": 10410,
+      "finder": "square",
+      "params": {
+        "ringWeight": 1,
+        "coreScale": 3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10410,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "a1",
+      "file": "preset-a1.jpg",
+      "fileBytes": 24567,
+      "finder": "square",
+      "params": {
+        "ringWeight": 1,
+        "coreScale": 3
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 10410,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "a1c",
+      "file": "preset-a1c.png",
+      "fileBytes": 25720,
+      "finder": "ring",
+      "params": {
+        "ringWeight": 1,
+        "coreRadius": 1.5
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "scanFailed",
+      "preview": "scanFailed",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 9480,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "a1c",
+      "file": "preset-a1c.svg",
+      "raster": "preset-a1c-svg.png",
+      "fileBytes": 9480,
+      "finder": "ring",
+      "params": {
+        "ringWeight": 1,
+        "coreRadius": 1.5
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 9480,
+      "elapsed": 0.9,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "a1c",
+      "file": "preset-a1c.jpg",
+      "fileBytes": 33943,
+      "finder": "ring",
+      "params": {
+        "ringWeight": 1,
+        "coreRadius": 1.5
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "scanFailed",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 9480,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "a1p",
+      "file": "preset-a1p.png",
+      "fileBytes": 52602,
+      "finder": "planet",
+      "params": {
+        "orbitRadius": 3,
+        "dashGap": 0.9,
+        "satelliteSize": 0.48,
+        "coreRadius": 1.5,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 270,
+      "svgBytes": 10261,
+      "elapsed": 0.9,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "a1p",
+      "file": "preset-a1p.svg",
+      "raster": "preset-a1p-svg.png",
+      "fileBytes": 10261,
+      "finder": "planet",
+      "params": {
+        "orbitRadius": 3,
+        "dashGap": 0.9,
+        "satelliteSize": 0.48,
+        "coreRadius": 1.5,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 270,
+      "svgBytes": 10261,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "a1p",
+      "file": "preset-a1p.jpg",
+      "fileBytes": 49057,
+      "finder": "planet",
+      "params": {
+        "orbitRadius": 3,
+        "dashGap": 0.9,
+        "satelliteSize": 0.48,
+        "coreRadius": 1.5,
+        "underlay": 0.65
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 270,
+      "svgBytes": 10261,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "r1",
+      "file": "preset-r1.png",
+      "fileBytes": 20486,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 13866,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "r1",
+      "file": "preset-r1.svg",
+      "raster": "preset-r1-svg.png",
+      "fileBytes": 13866,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 13866,
+      "elapsed": 0.7,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "r1",
+      "file": "preset-r1.jpg",
+      "fileBytes": 46505,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 13866,
+      "elapsed": 0.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "c1",
+      "file": "preset-c1.png",
+      "fileBytes": 19905,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 16883,
+      "elapsed": 1.7,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "c1",
+      "file": "preset-c1.svg",
+      "raster": "preset-c1-svg.png",
+      "fileBytes": 16883,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 16883,
+      "elapsed": 1.3,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "c1",
+      "file": "preset-c1.jpg",
+      "fileBytes": 33539,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 16883,
+      "elapsed": 1.6,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "h1",
+      "file": "preset-h1.png",
+      "fileBytes": 25231,
+      "finder": "cut",
+      "params": {
+        "cut": 1.1,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreCut": 0.48
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 3,
+      "mask": 3,
+      "ecc": "H",
+      "modulePixels": 13,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 378,
+      "svgBytes": 34519,
+      "elapsed": 2.9,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "h1",
+      "file": "preset-h1.svg",
+      "raster": "preset-h1-svg.png",
+      "fileBytes": 34519,
+      "finder": "cut",
+      "params": {
+        "cut": 1.1,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreCut": 0.48
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 3,
+      "mask": 3,
+      "ecc": "H",
+      "modulePixels": 13,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 378,
+      "svgBytes": 34519,
+      "elapsed": 2.2,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "h1",
+      "file": "preset-h1.jpg",
+      "fileBytes": 55583,
+      "finder": "cut",
+      "params": {
+        "cut": 1.1,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreCut": 0.48
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 3,
+      "mask": 3,
+      "ecc": "H",
+      "modulePixels": 13,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 378,
+      "svgBytes": 34519,
+      "elapsed": 1.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "g1",
+      "file": "preset-g1.png",
+      "fileBytes": 51212,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "preview": "pass",
+      "previewSize": 512,
+      "version": 3,
+      "mask": 3,
+      "ecc": "H",
+      "modulePixels": 13,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 378,
+      "svgBytes": 14363,
+      "elapsed": 1.2,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "g1",
+      "file": "preset-g1.svg",
+      "raster": "preset-g1-svg.png",
+      "fileBytes": 14363,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "svg",
+      "scan": "pass",
+      "version": 3,
+      "mask": 3,
+      "ecc": "H",
+      "modulePixels": 13,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 378,
+      "svgBytes": 14363,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "preset",
+      "style": "g1",
+      "file": "preset-g1.jpg",
+      "fileBytes": 60400,
+      "finder": "soft",
+      "params": {
+        "frameRadius": 1.15,
+        "ringWeight": 1,
+        "coreScale": 3,
+        "coreRadius": 0.55
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "jpeg",
+      "quality": 0.9,
+      "scan": "pass",
+      "version": 3,
+      "mask": 3,
+      "ecc": "H",
+      "modulePixels": 13,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 378,
+      "svgBytes": 14363,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "group": "v40-max",
+      "style": "h1",
+      "file": "v40-max-planet.svg",
+      "raster": "v40-max-planet-svg.png",
+      "fileBytes": 1707200,
+      "finder": "planet",
+      "params": {
+        "orbitRadius": 3.2,
+        "dashGap": 1.3,
+        "satelliteSize": 0.8,
+        "coreRadius": 2,
+        "underlay": 1
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 2048,
+      "format": "svg",
+      "scan": "scanFailed",
+      "version": 40,
+      "mask": 7,
+      "ecc": "H",
+      "modulePixels": 11,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "protection": {
+        "quiet": 403495,
+        "protectedPixels": 185614,
+        "adjacentDataPixels": 5445,
+        "finderInkPixels": [
+          3294,
+          3294,
+          3294
+        ]
+      },
+      "primitives": 15579,
+      "svgBytes": 1707200,
+      "elapsed": 59.1,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "v40",
+      "style": "a1",
+      "file": "v40-planet.png",
+      "fileBytes": 50200,
+      "finder": "planet",
+      "params": {
+        "orbitRadius": 3,
+        "dashGap": 0.9,
+        "satelliteSize": 0.48,
+        "coreRadius": 1.5,
+        "underlay": 0.65
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 768,
+      "format": "png",
+      "scan": "pass",
+      "version": 40,
+      "mask": 0,
+      "ecc": "M",
+      "modulePixels": 4,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "protection": {
+        "quiet": 88560,
+        "protectedPixels": 24544,
+        "adjacentDataPixels": 720,
+        "finderInkPixels": [
+          518,
+          518,
+          518
+        ]
+      },
+      "primitives": 15666,
+      "svgBytes": 660874,
+      "elapsed": 19.1,
+      "zxing": {
+        "status": "pass",
+        "text": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+        "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020"
+      }
+    },
+    {
+      "group": "v40-max",
+      "style": "h1",
+      "file": "v40-max-bullseye.svg",
+      "raster": "v40-max-bullseye-svg.png",
+      "fileBytes": 1707212,
+      "finder": "bullseye",
+      "params": {
+        "ringCount": 4,
+        "ringWeight": 0.85,
+        "ringGap": 0.7,
+        "coreRadius": 1
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 2048,
+      "format": "svg",
+      "scan": "scanFailed",
+      "version": 40,
+      "mask": 7,
+      "ecc": "H",
+      "modulePixels": 11,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "protection": {
+        "quiet": 403495,
+        "protectedPixels": 185614,
+        "adjacentDataPixels": 5445,
+        "finderInkPixels": [
+          4774,
+          4774,
+          4774
+        ]
+      },
+      "primitives": 15573,
+      "svgBytes": 1707212,
+      "elapsed": 70.3,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "v40",
+      "style": "a1",
+      "file": "v40-bullseye.png",
+      "fileBytes": 51038,
+      "finder": "bullseye",
+      "params": {
+        "ringCount": 3,
+        "ringWeight": 0.55,
+        "ringGap": 0.35,
+        "coreRadius": 0.48
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 768,
+      "format": "png",
+      "scan": "scanFailed",
+      "version": 40,
+      "mask": 0,
+      "ecc": "M",
+      "modulePixels": 4,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "protection": {
+        "quiet": 88560,
+        "protectedPixels": 24544,
+        "adjacentDataPixels": 720,
+        "finderInkPixels": [
+          594,
+          594,
+          594
+        ]
+      },
+      "primitives": 15657,
+      "svgBytes": 660628,
+      "elapsed": 14.1,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "v40-max",
+      "style": "h1",
+      "file": "v40-max-orbit.svg",
+      "raster": "v40-max-orbit-svg.png",
+      "fileBytes": 1707455,
+      "finder": "orbit",
+      "params": {
+        "orbitRadius": 3.1,
+        "dashGap": 1.3,
+        "satelliteSize": 0.8,
+        "ringWeight": 1.4,
+        "coreRadius": 1.9,
+        "underlay": 1
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 2048,
+      "format": "svg",
+      "scan": "scanFailed",
+      "version": 40,
+      "mask": 7,
+      "ecc": "H",
+      "modulePixels": 11,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "protection": {
+        "quiet": 403495,
+        "protectedPixels": 185614,
+        "adjacentDataPixels": 5445,
+        "finderInkPixels": [
+          4629,
+          4629,
+          4629
+        ]
+      },
+      "primitives": 15582,
+      "svgBytes": 1707455,
+      "elapsed": 132.4,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "v40",
+      "style": "a1",
+      "file": "v40-orbit.png",
+      "fileBytes": 49218,
+      "finder": "orbit",
+      "params": {
+        "orbitRadius": 2.55,
+        "dashGap": 0.8,
+        "satelliteSize": 0.32,
+        "ringWeight": 0.78,
+        "coreRadius": 1.1,
+        "underlay": 0.65
+      },
+      "content": " https://example.com/雪/🦊?sample=01234567890123456789012345678901234567890123456789012345678901234567890123456789%20 ",
+      "size": 768,
+      "format": "png",
+      "scan": "pass",
+      "version": 40,
+      "mask": 0,
+      "ecc": "M",
+      "modulePixels": 4,
+      "utf8": "2068747470733a2f2f6578616d706c652e636f6d2fe99baa2ff09fa68a3f73616d706c653d303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383925323020",
+      "protection": {
+        "quiet": 88560,
+        "protectedPixels": 24544,
+        "adjacentDataPixels": 720,
+        "finderInkPixels": [
+          544,
+          544,
+          544
+        ]
+      },
+      "primitives": 15669,
+      "svgBytes": 661189,
+      "elapsed": 14.7,
+      "zxing": {
+        "status": "notFound"
+      }
+    },
+    {
+      "group": "boosted",
+      "style": "a1c",
+      "file": "boosted-a1c.png",
+      "fileBytes": 28517,
+      "finder": "ring",
+      "params": {
+        "ringWeight": 1,
+        "coreRadius": 1.5
+      },
+      "content": "https://example.com",
+      "size": 513,
+      "format": "png",
+      "scan": "pass",
+      "version": 2,
+      "mask": 2,
+      "ecc": "M",
+      "modulePixels": 15,
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d",
+      "primitives": 258,
+      "svgBytes": 9480,
+      "elapsed": 0.8,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    }
+  ],
+  "parameters": {
+    "standard-square": {
+      "status": "foundation",
+      "revision": 1,
+      "controls": {}
+    },
+    "square": {
+      "status": "candidate",
+      "revision": 1,
+      "controls": {
+        "ringWeight": {
+          "label": {
+            "zh": "外框笔画",
+            "en": "Frame weight"
+          },
+          "initial": 1,
+          "min": 0.4,
+          "max": 1.5,
+          "step": 0.01
+        },
+        "coreScale": {
+          "label": {
+            "zh": "内核大小",
+            "en": "Core size"
+          },
+          "initial": 3,
+          "min": 1.4,
+          "max": 3.4,
+          "step": 0.01
+        }
+      }
+    },
+    "soft": {
+      "status": "candidate",
+      "revision": 1,
+      "controls": {
+        "frameRadius": {
+          "label": {
+            "zh": "外框柔角",
+            "en": "Frame radius"
+          },
+          "initial": 1.15,
+          "min": 0,
+          "max": 2.2,
+          "step": 0.01
+        },
+        "ringWeight": {
+          "label": {
+            "zh": "外框笔画",
+            "en": "Frame weight"
+          },
+          "initial": 1,
+          "min": 0.4,
+          "max": 1.6,
+          "step": 0.01
+        },
+        "coreScale": {
+          "label": {
+            "zh": "内核大小",
+            "en": "Core size"
+          },
+          "initial": 3,
+          "min": 1.2,
+          "max": 3.4,
+          "step": 0.01
+        },
+        "coreRadius": {
+          "label": {
+            "zh": "内核柔角",
+            "en": "Core corner radius"
+          },
+          "initial": 0.55,
+          "min": 0,
+          "max": 1.6,
+          "step": 0.01
+        }
+      }
+    },
+    "cut": {
+      "status": "candidate",
+      "revision": 1,
+      "controls": {
+        "cut": {
+          "label": {
+            "zh": "外框切角",
+            "en": "Frame cut"
+          },
+          "initial": 1.1,
+          "min": 0.2,
+          "max": 2.4,
+          "step": 0.01
+        },
+        "ringWeight": {
+          "label": {
+            "zh": "外框笔画",
+            "en": "Frame weight"
+          },
+          "initial": 1,
+          "min": 0.4,
+          "max": 1.6,
+          "step": 0.01
+        },
+        "coreScale": {
+          "label": {
+            "zh": "内核大小",
+            "en": "Core size"
+          },
+          "initial": 3,
+          "min": 1.2,
+          "max": 3.4,
+          "step": 0.01
+        },
+        "coreCut": {
+          "label": {
+            "zh": "内核切角",
+            "en": "Core cut"
+          },
+          "initial": 0.48,
+          "min": 0,
+          "max": 0.9,
+          "step": 0.01
+        }
+      }
+    },
+    "ring": {
+      "status": "candidate",
+      "revision": 1,
+      "controls": {
+        "ringWeight": {
+          "label": {
+            "zh": "外框笔画",
+            "en": "Frame weight"
+          },
+          "initial": 1,
+          "min": 0.4,
+          "max": 1.5,
+          "step": 0.01
+        },
+        "coreRadius": {
+          "label": {
+            "zh": "内核半径",
+            "en": "Core radius"
+          },
+          "initial": 1.5,
+          "min": 0.5,
+          "max": 2.3,
+          "step": 0.01
+        }
+      }
+    },
+    "dsj": {
+      "status": "candidate",
+      "revision": 1,
+      "controls": {
+        "barLength": {
+          "label": {
+            "zh": "断框长度",
+            "en": "Bar length"
+          },
+          "initial": 4.2,
+          "min": 2.6,
+          "max": 6.2,
+          "step": 0.01
+        },
+        "coreScale": {
+          "label": {
+            "zh": "内核大小",
+            "en": "Core size"
+          },
+          "initial": 2.7,
+          "min": 1.2,
+          "max": 3.4,
+          "step": 0.01
+        },
+        "coreCut": {
+          "label": {
+            "zh": "内核切角",
+            "en": "Core cut"
+          },
+          "initial": 0.34,
+          "min": 0,
+          "max": 0.9,
+          "step": 0.01
+        },
+        "underlay": {
+          "label": {
+            "zh": "闭合底环不透明度",
+            "en": "Underlay opacity"
+          },
+          "initial": 0.65,
+          "min": 0,
+          "max": 1,
+          "step": 0.01
+        }
+      }
+    },
+    "pixel": {
+      "status": "candidate",
+      "revision": 1,
+      "controls": {
+        "pixelGap": {
+          "label": {
+            "zh": "像素缝",
+            "en": "Pixel gap"
+          },
+          "initial": 0.06,
+          "min": 0.01,
+          "max": 0.25,
+          "step": 0.01
+        },
+        "coreScale": {
+          "label": {
+            "zh": "内核大小",
+            "en": "Core size"
+          },
+          "initial": 3,
+          "min": 1.4,
+          "max": 3.4,
+          "step": 0.01
+        }
+      }
+    },
+    "planet": {
+      "status": "candidate",
+      "revision": 1,
+      "controls": {
+        "orbitRadius": {
+          "label": {
+            "zh": "轨道半径",
+            "en": "Orbit radius"
+          },
+          "initial": 3,
+          "min": 2.1,
+          "max": 3.2,
+          "step": 0.01
+        },
+        "dashGap": {
+          "label": {
+            "zh": "虚线间隔",
+            "en": "Dash gap"
+          },
+          "initial": 0.9,
+          "min": 0.2,
+          "max": 1.3,
+          "step": 0.01
+        },
+        "satelliteSize": {
+          "label": {
+            "zh": "卫星半径",
+            "en": "Satellite radius"
+          },
+          "initial": 0.48,
+          "min": 0.1,
+          "max": 0.8,
+          "step": 0.01
+        },
+        "coreRadius": {
+          "label": {
+            "zh": "内核半径",
+            "en": "Core radius"
+          },
+          "initial": 1.5,
+          "min": 0.5,
+          "max": 2,
+          "step": 0.01
+        },
+        "underlay": {
+          "label": {
+            "zh": "闭合底环不透明度",
+            "en": "Underlay opacity"
+          },
+          "initial": 0.65,
+          "min": 0,
+          "max": 1,
+          "step": 0.01
+        }
+      }
+    },
+    "dsj-soft": {
+      "status": "candidate",
+      "revision": 1,
+      "controls": {
+        "barLength": {
+          "label": {
+            "zh": "断框长度",
+            "en": "Bar length"
+          },
+          "initial": 4.2,
+          "min": 2.6,
+          "max": 6.2,
+          "step": 0.01
+        },
+        "barRadius": {
+          "label": {
+            "zh": "端头柔角",
+            "en": "Bar radius"
+          },
+          "initial": 0.5,
+          "min": 0.05,
+          "max": 0.9,
+          "step": 0.01
+        },
+        "coreRadius": {
+          "label": {
+            "zh": "内核半径",
+            "en": "Core radius"
+          },
+          "initial": 1.4,
+          "min": 0.4,
+          "max": 1.9,
+          "step": 0.01
+        },
+        "underlay": {
+          "label": {
+            "zh": "闭合底环不透明度",
+            "en": "Underlay opacity"
+          },
+          "initial": 0.65,
+          "min": 0,
+          "max": 1,
+          "step": 0.01
+        }
+      }
+    },
+    "twin": {
+      "status": "candidate",
+      "revision": 1,
+      "controls": {
+        "outerWeight": {
+          "label": {
+            "zh": "外圈笔画",
+            "en": "Outer weight"
+          },
+          "initial": 0.6,
+          "min": 0.15,
+          "max": 0.8,
+          "step": 0.01
+        },
+        "innerWeight": {
+          "label": {
+            "zh": "内圈笔画",
+            "en": "Inner weight"
+          },
+          "initial": 0.65,
+          "min": 0.15,
+          "max": 0.8,
+          "step": 0.01
+        },
+        "gap": {
+          "label": {
+            "zh": "内框偏移",
+            "en": "Inner inset"
+          },
+          "initial": 0.6,
+          "min": 0.45,
+          "max": 1.6,
+          "step": 0.01
+        },
+        "coreScale": {
+          "label": {
+            "zh": "内核大小",
+            "en": "Core size"
+          },
+          "initial": 2.3,
+          "min": 1.2,
+          "max": 3.2,
+          "step": 0.01
+        }
+      }
+    },
+    "bracket": {
+      "status": "candidate",
+      "revision": 1,
+      "controls": {
+        "armLength": {
+          "label": {
+            "zh": "括号长度",
+            "en": "Arm length"
+          },
+          "initial": 2.4,
+          "min": 1.6,
+          "max": 3.2,
+          "step": 0.01
+        },
+        "armWeight": {
+          "label": {
+            "zh": "括号笔画",
+            "en": "Arm weight"
+          },
+          "initial": 1.08,
+          "min": 0.4,
+          "max": 1.6,
+          "step": 0.01
+        },
+        "coreScale": {
+          "label": {
+            "zh": "内核大小",
+            "en": "Core size"
+          },
+          "initial": 2.6,
+          "min": 1.2,
+          "max": 3.4,
+          "step": 0.01
+        }
+      }
+    },
+    "stamp": {
+      "status": "candidate",
+      "revision": 1,
+      "controls": {
+        "frameWeight": {
+          "label": {
+            "zh": "印章边宽",
+            "en": "Stamp weight"
+          },
+          "initial": 1.18,
+          "min": 0.5,
+          "max": 1.8,
+          "step": 0.01
+        },
+        "frameRadius": {
+          "label": {
+            "zh": "印章柔角",
+            "en": "Stamp radius"
+          },
+          "initial": 1.38,
+          "min": 0.2,
+          "max": 2.4,
+          "step": 0.01
+        },
+        "coreScale": {
+          "label": {
+            "zh": "内核大小",
+            "en": "Core size"
+          },
+          "initial": 2.7,
+          "min": 1.4,
+          "max": 3.4,
+          "step": 0.01
+        },
+        "coreCut": {
+          "label": {
+            "zh": "内核切角",
+            "en": "Core cut"
+          },
+          "initial": 0.3,
+          "min": 0,
+          "max": 0.9,
+          "step": 0.01
+        }
+      }
+    },
+    "bullseye": {
+      "status": "experimental",
+      "revision": 1,
+      "controls": {
+        "ringCount": {
+          "label": {
+            "zh": "环数",
+            "en": "Ring count"
+          },
+          "initial": 3,
+          "min": 2,
+          "max": 4,
+          "step": 1
+        },
+        "ringWeight": {
+          "label": {
+            "zh": "外框笔画",
+            "en": "Frame weight"
+          },
+          "initial": 0.55,
+          "min": 0.25,
+          "max": 0.85,
+          "step": 0.01
+        },
+        "ringGap": {
+          "label": {
+            "zh": "环间距",
+            "en": "Ring gap"
+          },
+          "initial": 0.35,
+          "min": 0.15,
+          "max": 0.7,
+          "step": 0.01
+        },
+        "coreRadius": {
+          "label": {
+            "zh": "内核半径",
+            "en": "Core radius"
+          },
+          "initial": 0.48,
+          "min": 0.15,
+          "max": 1,
+          "step": 0.01
+        }
+      }
+    },
+    "orbit": {
+      "status": "experimental",
+      "revision": 1,
+      "controls": {
+        "orbitRadius": {
+          "label": {
+            "zh": "轨道半径",
+            "en": "Orbit radius"
+          },
+          "initial": 2.55,
+          "min": 1.8,
+          "max": 3.1,
+          "step": 0.01
+        },
+        "dashGap": {
+          "label": {
+            "zh": "虚线间隔",
+            "en": "Dash gap"
+          },
+          "initial": 0.8,
+          "min": 0.2,
+          "max": 1.3,
+          "step": 0.01
+        },
+        "satelliteSize": {
+          "label": {
+            "zh": "卫星半径",
+            "en": "Satellite radius"
+          },
+          "initial": 0.32,
+          "min": 0.1,
+          "max": 0.8,
+          "step": 0.01
+        },
+        "ringWeight": {
+          "label": {
+            "zh": "外框笔画",
+            "en": "Frame weight"
+          },
+          "initial": 0.78,
+          "min": 0.25,
+          "max": 1.4,
+          "step": 0.01
+        },
+        "coreRadius": {
+          "label": {
+            "zh": "内核半径",
+            "en": "Core radius"
+          },
+          "initial": 1.1,
+          "min": 0.2,
+          "max": 1.9,
+          "step": 0.01
+        },
+        "underlay": {
+          "label": {
+            "zh": "闭合底环不透明度",
+            "en": "Underlay opacity"
+          },
+          "initial": 0.65,
+          "min": 0,
+          "max": 1,
+          "step": 0.01
+        }
+      }
+    }
+  },
+  "decoders": {
+    "jsQR": "1.4.0",
+    "ZXing-C++": "3.1.1",
+    "Pillow": "13.0.0"
+  },
+  "downloads": [
+    {
+      "region": "cn",
+      "name": "qr-20261129-171123-589.png",
+      "file": "cn-verified-png.png",
+      "finder": "soft",
+      "content": "https://example.com",
+      "size": 512,
+      "format": "png",
+      "fileBytes": 11879,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "region": "cn",
+      "name": "qr-20261129-171123-989.svg",
+      "file": "cn-verified.svg",
+      "raster": "cn-verified.png",
+      "finder": "soft",
+      "content": "https://example.com",
+      "size": 512,
+      "format": "svg",
+      "fileBytes": 10856,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    },
+    {
+      "region": "global",
+      "name": "qr-20261129-171129-370.jpg",
+      "file": "global-verified.jpg",
+      "finder": "soft",
+      "content": "https://example.com",
+      "size": 512,
+      "format": "jpeg",
+      "fileBytes": 25705,
+      "zxing": {
+        "status": "pass",
+        "text": "https://example.com",
+        "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+      }
+    }
+  ],
+  "reference": [
+    {
+      "style": "a1",
+      "size": 2400,
+      "status": "pass",
+      "text": "https://example.com",
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+    },
+    {
+      "style": "a1c",
+      "size": 2400,
+      "status": "pass",
+      "text": "https://example.com",
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+    },
+    {
+      "style": "a1p",
+      "size": 2400,
+      "status": "pass",
+      "text": "https://example.com",
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+    },
+    {
+      "style": "r1",
+      "size": 2400,
+      "status": "pass",
+      "text": "https://example.com",
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+    },
+    {
+      "style": "c1",
+      "size": 2400,
+      "status": "pass",
+      "text": "https://example.com",
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+    },
+    {
+      "style": "h1",
+      "size": 2400,
+      "status": "pass",
+      "text": "https://example.com",
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+    },
+    {
+      "style": "g1",
+      "size": 2400,
+      "status": "pass",
+      "text": "https://example.com",
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+    }
+  ],
+  "lab": {
+    "formatVersion": 1,
+    "source": {
+      "name": "source_chromatic.png",
+      "width": 592,
+      "height": 592
+    },
+    "parameters": {
+      "content": "https://example.com",
+      "anchor": 72,
+      "strength": 100,
+      "contrast": 100,
+      "dither": "floyd",
+      "adaptive": false,
+      "ecc": "H",
+      "size": 592
+    },
+    "decoder": "jsQR 1.4.0",
+    "matrix": {
+      "size": 29,
+      "version": 3,
+      "modulePx": 16,
+      "quietZone": 4
+    },
+    "detail": {
+      "start": 240,
+      "size": 112
+    },
+    "processingMs": 361.5,
+    "results": [
+      {
+        "method": "blend",
+        "scans": [
+          {
+            "condition": "native",
+            "status": "pass",
+            "milliseconds": 27
+          },
+          {
+            "condition": "half",
+            "status": "pass",
+            "milliseconds": 7.8
+          },
+          {
+            "condition": "quarter",
+            "status": "pass",
+            "milliseconds": 4
+          },
+          {
+            "condition": "blur07",
+            "status": "pass",
+            "milliseconds": 15.7
+          },
+          {
+            "condition": "blur12",
+            "status": "pass",
+            "milliseconds": 17.5
+          },
+          {
+            "condition": "jpeg70",
+            "status": "pass",
+            "milliseconds": 16.3
+          }
+        ],
+        "renderMs": 11.3,
+        "mae": 100.7
+      },
+      {
+        "method": "halftone",
+        "scans": [
+          {
+            "condition": "native",
+            "status": "pass",
+            "milliseconds": 18.1
+          },
+          {
+            "condition": "half",
+            "status": "pass",
+            "milliseconds": 11.5
+          },
+          {
+            "condition": "quarter",
+            "status": "pass",
+            "milliseconds": 5.4
+          },
+          {
+            "condition": "blur07",
+            "status": "pass",
+            "milliseconds": 19.3
+          },
+          {
+            "condition": "blur12",
+            "status": "pass",
+            "milliseconds": 22.8
+          },
+          {
+            "condition": "jpeg70",
+            "status": "pass",
+            "milliseconds": 23.9
+          }
+        ],
+        "renderMs": 13,
+        "mae": 97.55
+      },
+      {
+        "method": "hybrid",
+        "scans": [
+          {
+            "condition": "native",
+            "status": "pass",
+            "milliseconds": 15.3
+          },
+          {
+            "condition": "half",
+            "status": "pass",
+            "milliseconds": 7.4
+          },
+          {
+            "condition": "quarter",
+            "status": "pass",
+            "milliseconds": 3.5
+          },
+          {
+            "condition": "blur07",
+            "status": "pass",
+            "milliseconds": 17.5
+          },
+          {
+            "condition": "blur12",
+            "status": "pass",
+            "milliseconds": 19.6
+          },
+          {
+            "condition": "jpeg70",
+            "status": "pass",
+            "milliseconds": 22.5
+          }
+        ],
+        "renderMs": 17.8,
+        "mae": 87.14
+      }
+    ],
+    "downloadedPng": {
+      "status": "pass",
+      "text": "https://example.com",
+      "utf8": "68747470733a2f2f6578616d706c652e636f6d"
+    }
+  }
+}
