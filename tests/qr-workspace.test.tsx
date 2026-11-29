@@ -74,6 +74,7 @@ it('shows the current preview verdict with focusable hover help and clears it as
   fireEvent.mouseMove(badge);
   await advance(150);
   expect(screen.getByText(readable)).toBeTruthy();
+  expect(screen.getByText('For reference only. Scan with your phone to confirm.')).toBeTruthy();
 
   previews.mockRejectedValueOnce(new QrOutputError('scanFailed'));
   change('Text or URL', 'Different content');
@@ -159,9 +160,59 @@ it('opens the finder catalog and selected parameters together from the settings 
 
   fireEvent.click(trigger);
   expect(screen.getByRole('button', { name: 'Planet' }).getAttribute('aria-pressed')).toBe('true');
-  expect(screen.getByRole('heading', { name: 'Timing and alignment patterns' })).toBeTruthy();
-  expect(screen.getByRole('heading', { name: 'Background and seed' })).toBeTruthy();
+  expect(within(toolbar).getAllByRole('button')).toHaveLength(3);
+  expect(within(toolbar).getByRole('button', { name: 'Background and patterns' })).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'Encoding' })).toBeTruthy();
+});
+
+it('uses inline pattern and body choices and exposes a seed only for randomized drawing', () => {
+  renderStudio();
+  const patterns = button('Background and patterns');
+  const body = button('Body geometry and color');
+  const patternCard = () => within(screen.getByRole('dialog', { name: 'Background and patterns' }));
+  const patternRow = (name: string) => patternCard()
+    .getByRole('group', { name });
+  const bodyRow = (name: string) => within(screen.getByRole('dialog', { name: 'Body geometry and color' }))
+    .getByRole('group', { name });
+  const choice = (row: HTMLElement, name: string) => within(row).getByRole<HTMLButtonElement>('button', { name });
+  expect(screen.queryByRole('textbox', { name: 'Seed' })).toBeNull();
+  fireEvent.click(patterns);
+  expect(patternCard().getByRole('group', { name: 'Background presets' })).toBeTruthy();
+  expect(choice(patternRow('Timing pattern'), 'Artistic').disabled).toBe(true);
+  fireEvent.click(patterns);
+
+  fireEvent.click(button('Basic square'));
+  fireEvent.click(patterns);
+  fireEvent.click(choice(patternRow('Timing pattern'), 'Standard'));
+  expect(choice(patternRow('Timing pattern'), 'Standard').getAttribute('aria-pressed')).toBe('true');
+  expect(choice(patternRow('Alignment pattern'), 'Artistic').getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(patterns);
+
+  fireEvent.click(body);
+  fireEvent.click(choice(bodyRow('Module shape'), 'Circle'));
+  expect(choice(bodyRow('Module shape'), 'Circle').getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(choice(bodyRow('Fill material'), 'Linear gradient'));
+  expect(screen.getByRole('slider', { name: 'Gradient angle' })).toBeTruthy();
+  fireEvent.click(choice(bodyRow('Size strategy'), 'Seeded range'));
+  expect(screen.getByRole('slider', { name: 'Minimum size' })).toBeTruthy();
+  fireEvent.click(body);
+  change('Seed', '1024');
+  expect(field('Seed').value).toBe('1024');
+  change('Seed', '4294967296');
+  expect(field('Seed').getAttribute('aria-invalid')).toBe('true');
+  fireEvent.blur(field('Seed'));
+  expect(field('Seed').value).toBe('1024');
+  fireEvent.click(button('New seed'));
+  expect(field('Seed').value).not.toBe('1024');
+
+  fireEvent.click(body);
+  fireEvent.click(choice(bodyRow('Size strategy'), 'Fixed'));
+  expect(screen.queryByRole('textbox', { name: 'Seed' })).toBeNull();
+  fireEvent.click(body);
+  fireEvent.click(button('Image halftone'));
+  expect(field('Seed')).toBeTruthy();
+  fireEvent.click(patterns);
+  expect(choice(patternRow('Alignment pattern'), 'Blend with image').getAttribute('aria-pressed')).toBe('true');
 });
 
 it('uses one style carousel and resets the active style from the view toolbar', () => {
@@ -182,10 +233,11 @@ it('uses one style carousel and resets the active style from the view toolbar', 
   const popup = screen.getByRole('dialog', { name: 'Body geometry and color' });
   expect(within(popup).getByRole('slider', { name: 'X stroke width' })).toBeTruthy();
   fireEvent.click(settings);
-  const background = button('Background color');
-  const color = () => within(screen.getByRole('dialog', { name: 'Background color' }))
+  const background = button('Background and patterns');
+  const color = () => within(screen.getByRole('dialog', { name: 'Custom color' }))
     .getByRole<HTMLInputElement>('textbox', { name: 'HEX' });
   fireEvent.click(background);
+  fireEvent.click(button('Custom color'));
   const defaultColor = color().value;
   fireEvent.change(color(), { target: { value: '#ffcc33' } });
   expect(color().value.toLowerCase()).toBe('#ffcc33');
@@ -193,6 +245,7 @@ it('uses one style carousel and resets the active style from the view toolbar', 
   const toolbar = screen.getByRole('group', { name: 'View actions' });
   fireEvent.click(within(toolbar).getByRole('button', { name: 'Reset style' }));
   fireEvent.click(background);
+  fireEvent.click(button('Custom color'));
   expect(color().value).toBe(defaultColor);
   fireEvent.click(background);
   expect(within(carousel).getByRole('button', { name: 'Composition' }).getAttribute('aria-pressed')).toBe('true');

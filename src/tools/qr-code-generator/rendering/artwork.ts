@@ -8,7 +8,7 @@ import type { ModuleFilter } from '../matrix/topology';
 import { createStyleSample, validateCreativeRecipe, type CreativeQrRecipe } from '../recipe/creative';
 import { readStyle, type StyleRef } from '../styles/catalog';
 import { coversModuleCenter, primitiveBounds, rowRects, type BodyMark, type ModulePrimitive, type ModuleRect, type Primitive } from './geometry';
-import { bodyClipId, lightness, paintColors, readColor, serializePaint, type HexColor, type Paint } from './paint';
+import { bodyClipId, readColor, serializePaint, type HexColor, type Paint } from './paint';
 
 export const qrMinPixels = 128;
 export const qrMaxPixels = 2400;
@@ -139,10 +139,6 @@ function makeArtwork(matrix: CreativeMatrix, recipe: CreativeQrRecipe, field?: I
   const { light, body, finder } = recipe.appearance;
   const settings = recipe.body;
   const standard = settings.engine === 'module' && settings.strategy === 'grid';
-  const background = lightness(light);
-  if (background < 128 || (standard && (paintColors(body).some(color => lightness(color) >= background) || lightness(finder) >= background))) {
-    throw new QrOutputError('unsafeCoverage');
-  }
   const includes: ModuleFilter = kind => {
     if (standard || kind === ModuleKind.Data) return kind === ModuleKind.Data;
     if (kind === ModuleKind.Timing) return recipe.protection.timing === 'artistic';

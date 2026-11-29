@@ -12,11 +12,6 @@ export function readColor(value: unknown): HexColor {
   return value as HexColor;
 }
 
-export function lightness(color: HexColor) {
-  return 0.2126 * parseInt(color.slice(1, 3), 16) +
-    0.7152 * parseInt(color.slice(3, 5), 16) + 0.0722 * parseInt(color.slice(5, 7), 16);
-}
-
 export function readSolidPaint(value: unknown): SolidPaint {
   const { kind, color } = readFields(value, ['kind', 'color']);
   if (kind !== 'solid') throw new QrRecipeError('parameters');
@@ -36,10 +31,6 @@ export function readPaint(value: unknown): Paint {
     ...colors, kind, x: readNumber(readTag(value, 'x'), 0, 1), y: readNumber(readTag(value, 'y'), 0, 1),
     radius: readNumber(readTag(value, 'radius'), 0.01, 1.5),
   };
-}
-
-export function paintColors(paint: Paint) {
-  return paint.kind === 'solid' ? [paint.color] : [paint.from, paint.to];
 }
 
 export const defaultGradient = { kind: 'linear', space: 'primitive', from: '#0B2D97', to: '#9A3412', angle: 45 } as const;

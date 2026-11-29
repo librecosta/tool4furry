@@ -1,14 +1,12 @@
-import { useState } from 'react';
-import { Button } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
-import { TextField } from '../../ui/TextField';
 import type { ToolProps } from '../types';
 import { tr } from '../general/ui';
 import { moduleShapes, moduleSizeRange, type ModuleBody, type ModuleSize } from './engines/module';
 import type { CreativeQrRecipe } from './recipe/creative';
 import { defaultGradient, type Paint } from './rendering/paint';
 import { QrColorPicker } from './QrColorPicker';
+import { QrOptionRow } from './QrOptionRow';
 import styles from './qr-parameters.module.scss';
 
 type Props = {
@@ -39,21 +37,19 @@ export function QrCreativeControls({ locale, body, appearance, onBody, onAppeara
 
   return (
     <div className={styles.creativeControls}>
-      <SelectField label={t('模块形状', 'Module shape')} value={body.shape}
+      <QrOptionRow label={t('模块形状', 'Module shape')} value={body.shape}
         options={moduleShapes.map(value => {
           const [zh, en] = shapeTitles[value];
           return { value, label: t(zh, en) };
         })}
-        onValueChange={value => {
-          const shape = moduleShapes.find(candidate => candidate === value);
-          if (!shape || body.shape === shape) return;
+        onValueChange={shape => {
           const pointExpansion = shape === 'square' || shape === 'circle' ? body.pointExpansion : 1;
           const [lower, upper] = moduleSizeRange(shape, pointExpansion);
           const fit = (value: number) => Math.min(upper, Math.max(lower, value));
           onBody({ ...body, shape, pointExpansion,
             size: size.kind === 'fixed' ? { kind: 'fixed', value: fit(size.value) } : { kind: 'seeded', min: fit(size.min), max: fit(size.max) } });
         }} />
-      <SelectField label={t('尺寸策略', 'Size strategy')} value={size.kind}
+      <QrOptionRow label={t('尺寸策略', 'Size strategy')} value={size.kind}
         options={[{ value: 'fixed', label: t('固定', 'Fixed') }, { value: 'seeded', label: t('随机区间', 'Seeded range') }]}
         onValueChange={kind => {
           if (kind === 'seeded' && size.kind === 'fixed') setSize({ kind, min: Math.max(min, 0.3), max: Math.min(max, 1) });
@@ -65,11 +61,10 @@ export function QrCreativeControls({ locale, body, appearance, onBody, onAppeara
       </>}
       <SliderField label={t('主体不透明度', 'Body opacity')} value={Math.round(appearance.opacity * 100)}
         min={5} max={100} unit="%" onValueChange={value => onAppearance({ ...appearance, opacity: value / 100 })} />
-      <SelectField label={t('填充材料', 'Fill material')} value={paint.kind}
+      <QrOptionRow label={t('填充材料', 'Fill material')} value={paint.kind}
         options={[{ value: 'solid', label: t('纯色', 'Solid') }, { value: 'linear', label: t('线性渐变', 'Linear gradient') },
           { value: 'radial', label: t('径向渐变', 'Radial gradient') }]}
         onValueChange={kind => {
-          if (kind === paint.kind) return;
           const colors = paint.kind === 'solid' ? { from: defaultGradient.from, to: defaultGradient.to, space: 'primitive' as const }
             : { from: paint.from, to: paint.to, space: paint.space };
           if (kind === 'solid') setPaint({ kind, color: colors.from });
@@ -108,22 +103,4 @@ export function QrCreativeControls({ locale, body, appearance, onBody, onAppeara
       </>}
     </div>
   );
-}
-
-export function SeedControls({ locale, value, onChange }: Pick<Props, 'locale'> & { value: number; onChange: (value: number) => void }) {
-  return <div className={styles.seedRow}>
-    <SeedField locale={locale} value={value} onChange={onChange} />
-    <Button onClick={() => onChange(crypto.getRandomValues(new Uint32Array(1))[0])}>{tr(locale, '换一个种子', 'New seed')}</Button>
-  </div>;
-}
-
-function SeedField({ locale, value, onChange }: Pick<Props, 'locale'> & { value: number; onChange: (value: number) => void }) {
-  const [draft, setDraft] = useState<string>();
-  const valid = draft === undefined || (/^\d{1,10}$/.test(draft) && Number(draft) <= 0xffffffff);
-  return <TextField label={tr(locale, '随机种子', 'Seed')} value={draft ?? String(value)} inputMode="numeric" maxLength={10}
-    error={!valid ? tr(locale, '请输入 0–4294967295 的整数。', 'Use an integer from 0 to 4294967295.') : undefined}
-    onBlur={() => setDraft(undefined)} onChange={input => {
-      setDraft(input);
-      if (/^\d{1,10}$/.test(input) && Number(input) <= 0xffffffff) onChange(Number(input));
-    }} />;
 }

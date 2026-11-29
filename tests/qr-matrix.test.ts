@@ -1,13 +1,14 @@
 import jsQR from 'jsqr';
 import QRCode from 'qrcode';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { encodeText, eccLevels, type CreativeMatrix } from '../src/tools/qr-code-generator/matrix/creative-matrix';
 import { ModuleKind } from '../src/tools/qr-code-generator/matrix/classification';
 import { moduleWindow } from '../src/tools/qr-code-generator/matrix/topology';
+import type { ScanRequest } from '../src/tools/qr-code-generator/verification/scan';
 
 const automatic = { ecc: 'M', version: 'auto', mask: 'auto' } as const;
 
-function scan({ size, cells, quietZone }: CreativeMatrix) {
+function rasterize({ size, cells, quietZone }: CreativeMatrix, inverted = false) {
   const scale = 5;
   const edge = (size + 2 * quietZone) * scale;
   const pad = quietZone * scale;
@@ -19,7 +20,12 @@ function scan({ size, cells, quietZone }: CreativeMatrix) {
       rgba.fill(0, offset, offset + 3);
     }
   }
-  return jsQR(rgba, edge, edge, { inversionAttempts: 'dontInvert' });
+  if (inverted) {
+    for (let offset = 0; offset < rgba.length; offset += 4) {
+      rgba.fill(255 - rgba[offset], offset, offset + 3);
+    }
+  }
+  return { data: rgba, width: edge, height: edge, colorSpace: 'srgb' } satisfies ImageData;
 }
 
 it.each(eccLevels)('keeps original text and UTF-8 including CR/LF/CRLF at ECC %s', ecc => {
@@ -28,9 +34,26 @@ it.each(eccLevels)('keeps original text and UTF-8 including CR/LF/CRLF at ECC %s
   const upstream = QRCode.create(content, { errorCorrectionLevel: ecc });
   expect([matrix.version, matrix.mask]).toEqual([upstream.version, upstream.maskPattern]);
   expect(matrix.cells).toEqual(upstream.modules.data);
-  const result = scan(matrix);
+  const { data, width, height } = rasterize(matrix);
+  const result = jsQR(data, width, height, { inversionAttempts: 'dontInvert' });
   expect(result?.data).toBe(content);
   expect(result?.binaryData).toEqual([...payload.bytes]);
+});
+
+it('lets the real scanner read both polarities while requiring exact bytes', async () => {
+  const postMessage = vi.fn();
+  const scope: { postMessage: typeof postMessage; onmessage?: (event: { data: ScanRequest }) => void } = { postMessage };
+  vi.stubGlobal('self', scope);
+  try {
+    await import('../src/tools/qr-code-generator/verification/qr-scan.worker');
+    const { matrix, payload } = encodeText('Inverse QR 🦊', automatic);
+    scope.onmessage?.({ data: { pixels: rasterize(matrix), expected: payload } });
+    scope.onmessage?.({ data: { pixels: rasterize(matrix, true), expected: payload } });
+    scope.onmessage?.({ data: { pixels: rasterize(matrix, true), expected: { ...payload, bytes: new Uint8Array(payload.bytes.length) } } });
+    expect(postMessage.mock.calls).toEqual([[true], [true], [false]]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 it('reports input, schema, and capacity limits independently', () => {

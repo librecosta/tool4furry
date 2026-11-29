@@ -81,15 +81,17 @@ export function OutputSize({ locale, value, onChange }: { locale: Locale; value:
 export function PresetCarousel<Id extends string>({ label, ids, selected, images, titleOf, onSelect }: {
   label: string;
   ids: readonly Id[];
-  selected: Id;
+  selected: Id | undefined;
   images: Readonly<Record<Id, string>>;
   titleOf: (id: Id) => string;
   onSelect: (id: Id) => void;
 }) {
   const count = ids.length;
   const slots = [...ids, ...ids, ...ids];
+  const focusable = selected ?? ids[0];
   const viewport = useRef<HTMLDivElement>(null);
   const current = useRef(selected);
+  const centered = useRef(focusable);
   const pointer = useRef<{ id: number; x: number; left: number } | null>(null);
   const dragged = useRef(false);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -99,7 +101,7 @@ export function PresetCarousel<Id extends string>({ label, ids, selected, images
   useLayoutEffect(() => {
     const element = viewport.current;
     if (!element) return;
-    const align = () => scrollToSlot(element, middleSlot(ids, current.current), false);
+    const align = () => scrollToSlot(element, middleSlot(ids, centered.current), false);
     align();
     if (typeof ResizeObserver === 'undefined') return;
     const resize = new ResizeObserver(align);
@@ -110,12 +112,14 @@ export function PresetCarousel<Id extends string>({ label, ids, selected, images
   useLayoutEffect(() => {
     if (current.current === selected) return;
     current.current = selected;
-    if (viewport.current) scrollToSlot(viewport.current, middleSlot(ids, selected), easeScroll);
-  }, [ids, selected, easeScroll]);
+    centered.current = focusable;
+    if (viewport.current) scrollToSlot(viewport.current, middleSlot(ids, focusable), easeScroll);
+  }, [ids, selected, focusable, easeScroll]);
 
   useEffect(() => () => clearTimeout(settleTimer.current), []);
 
   const choose = (id: Id) => {
+    centered.current = id;
     if (current.current === id) return;
     current.current = id;
     onSelect(id);
@@ -123,7 +127,7 @@ export function PresetCarousel<Id extends string>({ label, ids, selected, images
 
   const finishScroll = (element: HTMLDivElement) => {
     if (pointer.current && dragged.current) return;
-    const slot = centeredSlot(element, middleSlot(ids, current.current));
+    const slot = centeredSlot(element, middleSlot(ids, centered.current));
     delete element.dataset.dragging;
     const id = slots[slot];
     if (!id) return;
@@ -132,7 +136,7 @@ export function PresetCarousel<Id extends string>({ label, ids, selected, images
       // The matching cards are already in place, so moving back into the middle copy is invisible.
       scrollToSlot(element, middle, false);
     }
-    choose(id);
+    if (id !== centered.current) choose(id);
   };
 
   const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -140,7 +144,7 @@ export function PresetCarousel<Id extends string>({ label, ids, selected, images
     pointer.current = null;
     if (!dragged.current) return;
     const element = event.currentTarget;
-    const slot = centeredSlot(element, middleSlot(ids, current.current));
+    const slot = centeredSlot(element, middleSlot(ids, centered.current));
     if (!scrollToSlot(element, slot, easeScroll)) finishScroll(element);
   };
 
@@ -183,10 +187,10 @@ export function PresetCarousel<Id extends string>({ label, ids, selected, images
       event.preventDefault();
       const element = event.currentTarget;
       const direction = event.key === 'ArrowLeft' ? -1 : 1;
-      const index = (ids.indexOf(current.current) + direction + count) % count;
+      const index = (ids.indexOf(centered.current) + direction + count) % count;
       const id = ids[index];
       const middle = middleSlot(ids, id);
-      const center = centeredSlot(element, middleSlot(ids, current.current));
+      const center = centeredSlot(element, middleSlot(ids, centered.current));
       const slot = middle + Math.round((center - middle) / count) * count;
       (element.firstElementChild?.children[middle] as HTMLButtonElement | undefined)?.focus({ preventScroll: true });
       choose(id);
@@ -209,7 +213,7 @@ export function PresetCarousel<Id extends string>({ label, ids, selected, images
             aria-hidden="true" onClick={pick}>{thumbnail}</div>;
         }
         return <button key={slot} type="button" className={s.artThumb} data-selected={active || undefined} title={title}
-          tabIndex={active ? 0 : -1} aria-pressed={active} onClick={pick}>
+          tabIndex={id === focusable ? 0 : -1} aria-pressed={active} onClick={pick}>
           {thumbnail}
         </button>;
       })}

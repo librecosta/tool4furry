@@ -3,7 +3,7 @@ import { Popover } from '@base-ui/react/popover';
 import { Tabs } from '@base-ui/react/tabs';
 import {
   ArrowCounterClockwiseIcon, ArrowsInIcon, ArrowsOutIcon, CheckCircleIcon, CircleDashedIcon,
-  FileImageIcon, FileJpgIcon, FileSvgIcon, QrCodeIcon, ShapesIcon, XCircleIcon, XIcon,
+  FileImageIcon, FileJpgIcon, FileSvgIcon, PaintBucketIcon, QrCodeIcon, ShapesIcon, XCircleIcon, XIcon,
 } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
 import { Button, IconButton } from '../../ui/Button';
@@ -20,14 +20,15 @@ import parameters from './qr-parameters.module.scss';
 import { QrMatrixError } from './matrix/classification';
 import { eccLevels, isMask, isVersion, type Ecc } from './matrix/creative-matrix';
 import { displayQrText, editQrText, replaceQrText } from './qr-input';
-import { applyStyle, createStandardRecipe, type CreativeQrRecipe } from './recipe/creative';
+import { applyStyle, createStandardRecipe, type CreativeQrRecipe, type FunctionalPattern } from './recipe/creative';
 import { sampleSeed, styleIds, styleRegistry, type StyleId } from './styles/catalog';
 import { OutputSize, PresetCarousel, sizePresets } from './QrArtworkControls';
+import { QrBackgroundControls } from './QrBackgroundControls';
 import { QrBodyControls } from './QrBodyControls';
-import { QrColorPicker } from './QrColorPicker';
-import { SeedControls } from './QrCreativeControls';
 import { QrFinderControls } from './QrFinderControls';
 import { QrImageControls, useQrImageSource } from './QrImageControls';
+import { QrOptionRow } from './QrOptionRow';
+import { QrSeedControl } from './QrSeedControl';
 import { composeQrDesign, prepareQrDesign, renderStyleThumbnail, layoutArtwork, QrOutputError, qrMaxPixels, qrMinPixels, serializeArtwork } from './rendering/artwork';
 import { artworkBlob, createVerifiedFile, requireCurrentFile, verifyPreview, type VerifiedFile } from './delivery/files';
 import { createQrNamer, matchesFileKey, qrFormats, type ExportSpec, type FileKey, type QrFormat } from './delivery/spec';
@@ -326,6 +327,8 @@ export default function QrStudio({ locale }: ToolProps) {
   const previewBadgeLabel = currentPreview ? t('当前二维码预览可以识读', 'QR preview can be scanned')
     : previewError ? t('当前二维码预览未能识读', 'QR preview could not be read')
       : t('正在验证二维码预览…', 'Checking QR preview…');
+  const previewHint = previewState === 'pending' ? undefined
+    : t('仅供参考，建议用手机实际扫码确认。', 'For reference only. Scan with your phone to confirm.');
   const PreviewIcon = previewIcons[previewState];
   const scanMessage = currentPreview ? t(`预览验码通过 · ${preview.workSize} px`, `Preview verified · ${preview.workSize} px`)
     : previewError ? t('预览验码失败', 'Preview scan failed') : preview.blob && previewJob.busy ? t('正在验证预览…', 'Checking preview…') : undefined;
@@ -338,9 +341,18 @@ export default function QrStudio({ locale }: ToolProps) {
   const resetStyleLabel = t('重置整个风格', 'Reset style');
   const bodyLabel = t('内容图形与颜色', 'Body geometry and color');
   const finderLabel = t('定位图案', 'Finder patterns');
+  const backgroundLabel = t('背景与图案', 'Background and patterns');
   const settingsContainer = fullscreen ? sceneElement : undefined;
   const cancelPreview = !dirty && previewJob.busy && previewChecked === preview.blob;
   const activeStyle = styleRegistry[recipe.style.id];
+  const { body } = recipe;
+  const standardBody = body.engine === 'module' && body.strategy === 'grid';
+  const showSeed = body.engine === 'halftone' || (body.engine === 'line' && body.lineType === 'cross')
+    || (body.engine === 'module' && body.strategy === 'shape' && body.size.kind === 'seeded' && body.size.min < body.size.max);
+  const patternOptions = [
+    { value: 'artistic', label: body.engine === 'halftone' ? t('融入图像', 'Blend with image') : t('艺术化', 'Artistic') },
+    { value: 'standard', label: t('标准', 'Standard') },
+  ] as const;
 
   return <Frame locale={locale}>
     <div className={s.workspace} data-qr-studio data-qr-artwork data-qr-style={recipe.style.id}
@@ -397,16 +409,25 @@ export default function QrStudio({ locale }: ToolProps) {
                 <QrFinderControls locale={locale} styleId={recipe.style.id} finder={recipe.finder} ink={recipe.appearance.finder}
                   onChange={(finder, ink) => changeRecipe({ ...recipe, finder, appearance: { ...recipe.appearance, finder: ink } })} />
               </ArtworkSettingsCard>
+              <ArtworkSettingsCard label={backgroundLabel} icon={<PaintBucketIcon size={20} aria-hidden />}
+                anchor={settingsBar} container={settingsContainer} wide>
+                <QrBackgroundControls locale={locale} color={recipe.appearance.light}
+                  onChange={light => changeRecipe({ ...recipe, appearance: { ...recipe.appearance, light } })} />
+                {(['timing', 'alignment'] as const).map(kind => <QrOptionRow<FunctionalPattern> key={kind}
+                  label={kind === 'timing' ? t('时序图案', 'Timing pattern') : t('校正图案', 'Alignment pattern')}
+                  value={recipe.protection[kind]} options={patternOptions} disabled={standardBody}
+                  onValueChange={value => changeRecipe({ ...recipe, protection: { ...recipe.protection, [kind]: value } })} />)}
+              </ArtworkSettingsCard>
             </div>
-            {fileState !== 'idle' && <p className={s.notice} role="status" data-qr-scene-status>
-              {fileState === 'failed' ? t('文件验码失败', 'File verification failed') : fileMessage}
-            </p>}
           </div>}
+          {mode === '2d' && fileState !== 'idle' && <p className={s.notice} role="status" data-qr-scene-status>
+            {fileState === 'failed' ? t('文件验码失败', 'File verification failed') : fileMessage}
+          </p>}
         </div>
         <Tabs.Panel value="ai" className={s.viewport}>
           <div className={s.sceneMessage}><p>{t('AI 创作尚未开放', 'AI Studio is coming later')}</p></div>
         </Tabs.Panel>
-        <Tabs.Panel value="2d" className={s.artPreview}>
+        <Tabs.Panel value="2d" className={s.artPreview} data-seed={showSeed || undefined}>
           {preview.blob && url ? <img src={url} width={preview.workSize} height={preview.workSize}
             alt={t('二维码预览', 'QR preview')} /> : <p className={s.hint} role="status">
             {dirty || composing ? t('正在等待输入完成…', 'Waiting for input…')
@@ -417,8 +438,12 @@ export default function QrStudio({ locale }: ToolProps) {
         </Tabs.Panel>
         <div className={s.sceneFooter}>
           <div className={s.viewActions}>
-            {mode === '2d' && showPreviewBadge && <Tooltip borderless content={previewBadgeLabel} container={settingsContainer}>
-              <span className={s.previewBadge} data-state={previewState} role="img" aria-label={previewBadgeLabel} tabIndex={0}>
+            {mode === '2d' && showPreviewBadge && <Tooltip borderless container={settingsContainer} content={<>
+              {previewBadgeLabel}
+              {previewHint && <span className={s.previewHint}>{previewHint}</span>}
+            </>}>
+              <span className={s.previewBadge} data-state={previewState} role="img" aria-label={previewBadgeLabel}
+                aria-description={previewHint} tabIndex={0}>
                 <PreviewIcon size={23} weight="bold" aria-hidden />
               </span>
             </Tooltip>}
@@ -441,8 +466,14 @@ export default function QrStudio({ locale }: ToolProps) {
             </div>
           </div>
           {mode === '2d' && <>
-            <PresetCarousel label={t('艺术风格', 'Art style')} ids={styleIds} selected={recipe.style.id}
-              images={thumbnails} titleOf={id => styleRegistry[id].title[locale]} onSelect={selectStyle} />
+            <div className={s.presetControls}>
+              {showSeed && <QrSeedControl locale={locale} value={recipe.seed} container={settingsContainer} onChange={seed => {
+                seedExplicit.current = true;
+                if (seed !== recipe.seed) changeRecipe({ ...recipe, seed });
+              }} />}
+              <PresetCarousel label={t('艺术风格', 'Art style')} ids={styleIds} selected={recipe.style.id}
+                images={thumbnails} titleOf={id => styleRegistry[id].title[locale]} onSelect={selectStyle} />
+            </div>
             <div className={s.artOptions}>
               <div className={s.correction} role="group" aria-label={t('纠错等级', 'Error correction')}>
                 {eccLevels.map(level => <button key={level} type="button" aria-label={level}
@@ -462,33 +493,6 @@ export default function QrStudio({ locale }: ToolProps) {
           <QrImageControls locale={locale} body={recipe.body} source={image} onBody={body => changeRecipe({ ...recipe, body })} />
         </div>
       </section>}
-      <section className={parameters.group} data-qr-patterns>
-        <h3>{t('时序与校正图案', 'Timing and alignment patterns')}</h3>
-        <div className={parameters.settingsGrid}>
-          {(['timing', 'alignment'] as const).map(kind => <SelectField key={kind}
-            label={kind === 'timing' ? t('时序图案', 'Timing pattern') : t('校正图案', 'Alignment pattern')}
-            value={recipe.protection[kind]}
-            disabled={recipe.body.engine === 'module' && recipe.body.strategy === 'grid'}
-            options={[
-              { value: 'artistic', label: recipe.body.engine === 'halftone' ? t('融入图像', 'Blend with image') : t('艺术化', 'Artistic') },
-              { value: 'standard', label: t('标准黑白结构', 'Standard black and white') },
-            ]}
-            onValueChange={value => {
-              if (value === 'artistic' || value === 'standard') changeRecipe({ ...recipe, protection: { ...recipe.protection, [kind]: value } });
-            }} />)}
-        </div>
-      </section>
-      <section className={parameters.group}>
-        <h3>{t('背景与随机种子', 'Background and seed')}</h3>
-        <div className={parameters.settingsGrid}>
-          <QrColorPicker locale={locale} label={t('背景颜色', 'Background color')} value={recipe.appearance.light}
-            onChange={light => changeRecipe({ ...recipe, appearance: { ...recipe.appearance, light } })} />
-          <SeedControls locale={locale} value={recipe.seed} onChange={seed => {
-            seedExplicit.current = true;
-            changeRecipe({ ...recipe, seed });
-          }} />
-        </div>
-      </section>
       <section className={parameters.group}>
         <h3>{t('编码参数', 'Encoding')}</h3>
         <div className={parameters.settingsGrid}>

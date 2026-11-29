@@ -187,10 +187,19 @@ it.each(['a1c', 'a2', 'sp1', 'c2'] as const)('independently draws Timing and Ali
   expect(serializeArtwork(standardAlignment.artwork, 513)).not.toEqual(original);
 });
 
-it('renders artistic paint below the scan gate even with zero contrast', () => {
-  const recipe = createStyleSample('a1');
-  const appearance = { ...recipe.appearance, finder: '#ffffff', body: { kind: 'solid', color: '#ffffff' } } as const;
-  expect(serializeArtwork(buildQrDesign({ ...recipe, appearance }).artwork, 513)).toContain('fill="#ffffff"');
+it.each([
+  ['standard', '#181520', '#FFFFFF'],
+  ['standard', '#FFFFFF', '#FFFFFF'],
+  ['a1', '#242A31', '#242A31'],
+] as const)('renders %s with the exact background %s and ink %s', (style, light, ink) => {
+  const recipe = createStyleSample(style);
+  const appearance = { ...recipe.appearance, light, finder: ink, body: { kind: 'solid', color: ink } } as const;
+  const design = buildQrDesign({ ...recipe, appearance });
+  expect(design.matrix).toEqual(buildQrDesign(recipe).matrix);
+  const svg = serializeArtwork(design.artwork, 513);
+  const background = `<rect width="513" height="513" fill="${light}"/>`;
+  expect(svg).toContain(background);
+  expect(svg.replace(background, '')).toContain(`fill="${ink}"`);
 });
 
 it('preserves the centered C1 envelope and quadratic corners at the smallest reference scale', () => {

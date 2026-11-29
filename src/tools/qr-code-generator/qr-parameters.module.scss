@@ -64,13 +64,6 @@
     gap: var(--t4f-space-8);
   }
 
-  .seedRow {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
-    align-items: end;
-    gap: var(--t4f-space-8);
-  }
-
   .paintColors {
     grid-column: 1 / -1;
     display: grid;
