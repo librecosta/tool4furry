@@ -4,13 +4,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent 
 import type { Locale } from '../../i18n/locale';
 import { IconButton } from '../../ui/Button';
 import { tr } from '../general/ui';
-import { styleIds, styleRegistry, type StyleId } from './styles/catalog';
 import s from './qr-workspace.module.scss';
 
 export const sizePresets = ['128', '256', '512', '1024', '2048'];
-const styleCount = styleIds.length;
-const carouselStyles = [...styleIds, ...styleIds, ...styleIds];
-const middleSlot = (id: StyleId) => styleCount + styleIds.indexOf(id);
+const middleSlot = <Id extends string>(ids: readonly Id[], id: Id) => ids.length + ids.indexOf(id);
 
 function trackGeometry(viewport: HTMLDivElement) {
   const first = viewport.firstElementChild?.firstElementChild;
@@ -21,9 +18,9 @@ function trackGeometry(viewport: HTMLDivElement) {
   return { step, start };
 }
 
-function centeredSlot(viewport: HTMLDivElement) {
+function centeredSlot(viewport: HTMLDivElement, fallback: number) {
   const { step, start } = trackGeometry(viewport);
-  return step > 0 ? Math.round((viewport.scrollLeft - start) / step) : styleCount;
+  return step > 0 ? Math.round((viewport.scrollLeft - start) / step) : fallback;
 }
 
 function scrollToSlot(viewport: HTMLDivElement, slot: number, smooth: boolean) {
@@ -81,12 +78,16 @@ export function OutputSize({ locale, value, onChange }: { locale: Locale; value:
   </div>;
 }
 
-export function ArtworkCarousel({ locale, selected, images, onSelect }: {
-  locale: Locale;
-  selected: StyleId;
-  images: Readonly<Record<StyleId, string>>;
-  onSelect: (id: StyleId) => void;
+export function PresetCarousel<Id extends string>({ label, ids, selected, images, titleOf, onSelect }: {
+  label: string;
+  ids: readonly Id[];
+  selected: Id;
+  images: Readonly<Record<Id, string>>;
+  titleOf: (id: Id) => string;
+  onSelect: (id: Id) => void;
 }) {
+  const count = ids.length;
+  const slots = [...ids, ...ids, ...ids];
   const viewport = useRef<HTMLDivElement>(null);
   const current = useRef(selected);
   const pointer = useRef<{ id: number; x: number; left: number } | null>(null);
@@ -98,23 +99,23 @@ export function ArtworkCarousel({ locale, selected, images, onSelect }: {
   useLayoutEffect(() => {
     const element = viewport.current;
     if (!element) return;
-    const align = () => scrollToSlot(element, middleSlot(current.current), false);
+    const align = () => scrollToSlot(element, middleSlot(ids, current.current), false);
     align();
     if (typeof ResizeObserver === 'undefined') return;
     const resize = new ResizeObserver(align);
     resize.observe(element);
     return () => resize.disconnect();
-  }, []);
+  }, [ids]);
 
   useLayoutEffect(() => {
     if (current.current === selected) return;
     current.current = selected;
-    if (viewport.current) scrollToSlot(viewport.current, middleSlot(selected), easeScroll);
-  }, [selected, easeScroll]);
+    if (viewport.current) scrollToSlot(viewport.current, middleSlot(ids, selected), easeScroll);
+  }, [ids, selected, easeScroll]);
 
   useEffect(() => () => clearTimeout(settleTimer.current), []);
 
-  const choose = (id: StyleId) => {
+  const choose = (id: Id) => {
     if (current.current === id) return;
     current.current = id;
     onSelect(id);
@@ -122,11 +123,11 @@ export function ArtworkCarousel({ locale, selected, images, onSelect }: {
 
   const finishScroll = (element: HTMLDivElement) => {
     if (pointer.current && dragged.current) return;
-    const slot = centeredSlot(element);
+    const slot = centeredSlot(element, middleSlot(ids, current.current));
     delete element.dataset.dragging;
-    const id = carouselStyles[slot];
+    const id = slots[slot];
     if (!id) return;
-    const middle = middleSlot(id);
+    const middle = middleSlot(ids, id);
     if (slot !== middle) {
       // The matching cards are already in place, so moving back into the middle copy is invisible.
       scrollToSlot(element, middle, false);
@@ -139,11 +140,11 @@ export function ArtworkCarousel({ locale, selected, images, onSelect }: {
     pointer.current = null;
     if (!dragged.current) return;
     const element = event.currentTarget;
-    const slot = centeredSlot(element);
+    const slot = centeredSlot(element, middleSlot(ids, current.current));
     if (!scrollToSlot(element, slot, easeScroll)) finishScroll(element);
   };
 
-  const carousel = <div className={s.artCarousel} ref={viewport} role="group" aria-label={tr(locale, '艺术风格', 'Art style')}
+  const carousel = <div className={s.artCarousel} ref={viewport} role="group" aria-label={label}
     onScrollEnd={event => finishScroll(event.currentTarget)}
     onScroll={event => {
       const element = event.currentTarget;
@@ -182,18 +183,18 @@ export function ArtworkCarousel({ locale, selected, images, onSelect }: {
       event.preventDefault();
       const element = event.currentTarget;
       const direction = event.key === 'ArrowLeft' ? -1 : 1;
-      const index = (styleIds.indexOf(current.current) + direction + styleCount) % styleCount;
-      const id = styleIds[index];
-      const middle = middleSlot(id);
-      const center = centeredSlot(element);
-      const slot = middle + Math.round((center - middle) / styleCount) * styleCount;
+      const index = (ids.indexOf(current.current) + direction + count) % count;
+      const id = ids[index];
+      const middle = middleSlot(ids, id);
+      const center = centeredSlot(element, middleSlot(ids, current.current));
+      const slot = middle + Math.round((center - middle) / count) * count;
       (element.firstElementChild?.children[middle] as HTMLButtonElement | undefined)?.focus({ preventScroll: true });
       choose(id);
       scrollToSlot(element, slot, easeScroll);
     }}>
     <div className={s.carouselTrack}>
-      {carouselStyles.map((id, slot) => {
-        const label = styleRegistry[id].title[locale];
+      {slots.map((id, slot) => {
+        const title = titleOf(id);
         const active = id === selected;
         const pick = () => {
           if (viewport.current) scrollToSlot(viewport.current, slot, easeScroll);
@@ -201,13 +202,13 @@ export function ArtworkCarousel({ locale, selected, images, onSelect }: {
         };
         const thumbnail = <>
           <img src={images[id]} alt="" draggable={false} width={288} height={288} />
-          <span>{label}</span>
+          <span>{title}</span>
         </>;
-        if (slot !== middleSlot(id)) {
-          return <div key={slot} className={s.artThumb} data-selected={active || undefined} title={label}
+        if (slot !== middleSlot(ids, id)) {
+          return <div key={slot} className={s.artThumb} data-selected={active || undefined} title={title}
             aria-hidden="true" onClick={pick}>{thumbnail}</div>;
         }
-        return <button key={slot} type="button" className={s.artThumb} data-selected={active || undefined} title={label}
+        return <button key={slot} type="button" className={s.artThumb} data-selected={active || undefined} title={title}
           tabIndex={active ? 0 : -1} aria-pressed={active} onClick={pick}>
           {thumbnail}
         </button>;

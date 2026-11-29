@@ -298,7 +298,7 @@ export function renderFinderThumbnail(id: FinderId) {
   checkFinderMarks(marks);
   const ink = '#000000';
   const paper = '#ffffff';
-  return svgImage(64, paper, `<g fill="${ink}">${renderFinderMarks(marks, ink, paper, 4, 4, 8)}</g>`);
+  return svgImage(64, paper, `<g fill="${ink}">${renderFinderMarks(marks, ink, paper, 11, 11, 6)}</g>`);
 }
 
 function serializeHalftone(layer: HalftoneLayer, side: number, matrixStart: number, scale: number) {

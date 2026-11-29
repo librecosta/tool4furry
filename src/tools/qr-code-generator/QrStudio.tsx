@@ -18,7 +18,7 @@ import { eccLevels, isMask, isVersion, type Ecc } from './matrix/creative-matrix
 import { displayQrText, editQrText, replaceQrText } from './qr-input';
 import { applyStyle, createStandardRecipe, type CreativeQrRecipe } from './recipe/creative';
 import { sampleSeed, styleIds, styleRegistry, type StyleId } from './styles/catalog';
-import { ArtworkCarousel, OutputSize, sizePresets } from './QrArtworkControls';
+import { OutputSize, PresetCarousel, sizePresets } from './QrArtworkControls';
 import { QrBodyControls } from './QrBodyControls';
 import { QrColorPicker } from './QrColorPicker';
 import { SeedControls } from './QrCreativeControls';
@@ -424,7 +424,8 @@ export default function QrStudio({ locale }: ToolProps) {
               label={t('取消下载验证', 'Cancel download verification')} onClick={cancelDownload}><XIcon size={20} aria-hidden /></IconButton>}
           </div>
           {mode === '2d' && <>
-            <ArtworkCarousel locale={locale} selected={recipe.style.id} images={thumbnails} onSelect={selectStyle} />
+            <PresetCarousel label={t('艺术风格', 'Art style')} ids={styleIds} selected={recipe.style.id}
+              images={thumbnails} titleOf={id => styleRegistry[id].title[locale]} onSelect={selectStyle} />
             <div className={s.artOptions}>
               <div className={s.correction} role="group" aria-label={t('纠错等级', 'Error correction')}>
                 {eccLevels.map(level => <button key={level} type="button" aria-label={level}

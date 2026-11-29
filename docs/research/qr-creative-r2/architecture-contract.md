@@ -53,7 +53,7 @@ type CreativeQrRecipe = Readonly<{
 | --- | --- |
 | Engine | `module` rev 3 包含整数行段 `grid` 及 5 种 `shape`，支持 Fixed 和 Seeded。 `line` rev 1 使用线型和线宽。 `composition` rev 1 使用色块和 X 笔画宽度。 `halftone` rev 1 使用源引用、构图及色调。 |
 | Style | Standard 和十款候选保存独立默认值、推荐 ECC、真实样例和资格。应用 Style 时写入 Finder 默认值，保留原文、编码和 Seed。界面仅在未显式选择 ECC 时应用推荐等级。 |
-| Finder | 严格基线及十三款候选采用分 ID 的参数联合。每款注册当前 revision、双语名称、参数范围、默认值、受限几何、缩略图及研发状态。所有参数在 Recipe 边界严格验证，几何生成应用必要的组合上限。 |
+| Finder | 严格基线及十款候选采用分 ID 的参数联合。每款注册当前 revision、双语名称、参数范围、默认值、受限几何及缩略图。所有参数在 Recipe 边界严格验证，几何生成应用必要的组合上限。 |
 
 Paint 独立管理实色和线性、径向渐变。Primitive 使用图元包围盒，Symbol 使用编码矩阵区域。选择标准绘制的功能模块按整格绘制，Finder 颜色只作用于 Finder。Body 不透明度应用于各图元。连通几何使用正交可绘制暗格邻居，C1、H1 和 A2/SP1 的越界部分裁剪在可艺术化模块的联合区域内。A2/SP1 的跨格笔画与色块保留连续图形。C2 使用两份紧凑子格数组，使用共同序列化器输出路径。
 

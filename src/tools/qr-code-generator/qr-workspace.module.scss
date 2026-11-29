@@ -108,6 +108,8 @@
     z-index: 1;
     pointer-events: none;
 
+    > .carouselFrame { grid-column: 2; }
+
     @media (max-width: 590px) {
       inset-inline: 8px;
       grid-template-columns: max-content minmax(0, 1fr) max-content;
@@ -247,7 +249,6 @@
     --art-edge-line: color-mix(in srgb, var(--t4f-border) 80%, transparent);
     --art-edge-shadow: color-mix(in srgb, var(--t4f-overlay) 22%, transparent);
     position: relative;
-    grid-column: 2;
     justify-self: center;
     width: calc(var(--art-thumb) * var(--visible-styles) + var(--art-gap) * (var(--visible-styles) - 1));
     max-width: 100%;

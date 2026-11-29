@@ -46,31 +46,19 @@ it('preserves the Planet ring’s original stroke and clips its painted edge ins
   await expect(verifySvgStructure(artworkBlob(svg), svg, 513)).resolves.toBeUndefined();
 });
 
-it('keeps Bullseye ring spacing exact until the next circle reaches the center', () => {
-  const { defaults, generate } = finderRegistry.bullseye;
-  const finder = { ...defaults, params: { ...defaults.params, ringCount: 4, ringWeight: 0.85, ringGap: 0.7 } };
-  const marks = generate(finder);
-  expect(marks).toHaveLength(3);
-  const radii = marks.map(mark => mark.shape.kind === 'circle' && mark.shape.radius);
-  expect(radii[0]).toBeCloseTo(3.075);
-  expect(radii[1]).toBeCloseTo(1.525);
-  expect(radii[2]).toBeCloseTo(defaults.params.coreRadius);
-});
-
-it('rejects unknown fields, revisions, numeric coercion and fractional ring counts', () => {
+it('rejects unknown fields, revisions, numeric coercion and out-of-range values', () => {
   const planet = finderRegistry.planet.defaults;
   expect(() => readFinder({ ...planet, revision: 2 })).toThrow('revision');
   expect(() => readFinder({ ...planet, params: { ...planet.params, orbitRadius: '3' } })).toThrow('parameters');
   expect(() => applyFinderParameter(planet, 'satelliteSize', 9)).toThrow('parameters');
   expect(() => applyFinderParameter(planet, 'ringCount', 3)).toThrow('structure');
-  expect(() => applyFinderParameter(finderRegistry.bullseye.defaults, 'ringCount', 2.5)).toThrow('parameters');
 });
 
 it('rejects a finder whose centerline fits but whose stroke crosses its local edge', () => {
-  vi.spyOn(finderRegistry.orbit, 'generate').mockReturnValue([
+  vi.spyOn(finderRegistry.planet, 'generate').mockReturnValueOnce([
     { shape: { kind: 'circle', x: 3.5, y: 3.5, radius: 3.2 }, fill: 'none', stroke: { width: 0.8 } },
   ]);
-  expect(() => buildQrDesign({ ...createStyleSample('a1'), finder: finderRegistry.orbit.defaults }))
+  expect(() => buildQrDesign({ ...createStyleSample('a1'), finder: finderRegistry.planet.defaults }))
     .toThrow('unsafeCoverage');
 });
 

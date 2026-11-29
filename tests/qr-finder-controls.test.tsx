@@ -14,13 +14,16 @@ it('shows every finder and every selected finder parameter without opening a pan
 
   const { container } = render(<FinderSettings />);
   const gallery = screen.getByRole('group', { name: 'Finder patterns' });
-  expect(within(gallery).getAllByRole('button')).toHaveLength(14);
+  expect(within(gallery).getAllByRole('button')).toHaveLength(11);
+  for (const name of ['Twin', 'Bullseye', 'Orbit']) {
+    expect(within(gallery).queryByRole('button', { name })).toBeNull();
+  }
   expect(container.querySelector('details')).toBeNull();
 
   for (const id of finderIds) {
-    const option = gallery.querySelector<HTMLButtonElement>(`[data-qr-finder-option="${id}"]`);
-    expect(option).not.toBeNull();
-    fireEvent.click(option!);
+    const option = within(gallery).getByRole('button', { name: finderRegistry[id].title.en });
+    fireEvent.click(option);
+    expect(option.getAttribute('aria-pressed')).toBe('true');
     const controls = Object.values(finderRegistry[id].controls);
     expect(screen.queryAllByRole('slider')).toHaveLength(controls.length);
     for (const control of controls) {

@@ -98,7 +98,10 @@ it('opens the finder catalog and selected parameters together from the settings 
   fireEvent.click(trigger);
   const panel = screen.getByRole('dialog', { name: 'Finder patterns' });
   const catalog = within(panel).getByRole('group', { name: 'Finder patterns' });
-  expect(within(catalog).getAllByRole('button')).toHaveLength(14);
+  expect(within(catalog).getAllByRole('button')).toHaveLength(11);
+  expect(within(panel).queryByRole('heading', { name: /Finder parameters/ })).toBeNull();
+  fireEvent.keyDown(within(catalog).getByRole('button', { name: 'Standard finder' }), { key: 'ArrowRight' });
+  expect(within(catalog).getByRole('button', { name: 'Square' }).getAttribute('aria-pressed')).toBe('true');
   fireEvent.click(within(catalog).getByRole('button', { name: 'Planet' }));
   expect(within(panel).getByRole('slider', { name: 'Orbit radius' })).toBeTruthy();
   expect(within(panel).getByRole('button', { name: 'Finder color' })).toBeTruthy();

@@ -15,7 +15,7 @@ it('applies registered Standard defaults without replacing the payload or encodi
   const changed = { ...base, protection: { ...base.protection, quietZone: 7 } };
   expect(Object.keys(engineRegistry)).toEqual(['module', 'line', 'composition', 'halftone']);
   expect(Object.keys(styleRegistry)).toEqual(['standard', 'a1', 'a1c', 'a1p', 'r1', 'c1', 'h1', 'a2', 'sp1', 'c2', 'g1']);
-  expect(Object.keys(finderRegistry)).toHaveLength(14);
+  expect(Object.keys(finderRegistry)).toHaveLength(11);
   const next = applyStyle(changed, base.style);
   expect(next).toEqual(base);
   expect(next.body).not.toBe(engineRegistry.module.defaults);
@@ -36,6 +36,11 @@ it('rejects unknown fields, revisions, style, unsafe runtime values and obsolete
   expect(() => validateCreativeRecipe({ ...recipe, seed: Infinity })).toThrow('parameters');
   expect(() => validateCreativeRecipe({ ...recipe, get seed() { throw new Error('getter invoked'); } })).toThrow('structure');
   expect(() => validateCreativeRecipe({ version: 1, content: 'text' })).toThrow('structure');
+});
+
+it.each(['twin', 'bullseye', 'orbit'])('rejects recipes referencing the removed %s finder', id => {
+  const recipe = createStandardRecipe();
+  expect(() => validateCreativeRecipe({ ...recipe, finder: { ...recipe.finder, id } })).toThrow('revision');
 });
 
 it.each(styleIds.filter(id => id !== 'standard'))('round-trips candidate %s and keeps explicit encoding on style change', id => {
