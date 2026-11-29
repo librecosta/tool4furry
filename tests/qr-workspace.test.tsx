@@ -88,16 +88,27 @@ it('lets the user cancel verification and retry without saving the cancelled res
   expect(files[1].signal.aborted).toBe(true);
 });
 
-it('keeps the carousel, flat catalog, preset and AI tab on one studio state', () => {
+it('uses one style carousel and resets the active style from the view toolbar', () => {
   const view = render(<QrStudio region="global" locale="en" />);
   const carousel = screen.getByRole('group', { name: 'Art style' });
-  const gallery = screen.getByRole('group', { name: 'All styles' });
-  expect(within(gallery).getAllByRole('button')).toHaveLength(11);
+  expect(within(carousel).getAllByRole('button')).toHaveLength(11);
+  expect(screen.queryByRole('heading', { name: 'All controls' })).toBeNull();
+  expect(screen.queryByRole('group', { name: 'All styles' })).toBeNull();
+  expect(button('Scan image')).toBeTruthy();
   fireEvent.keyDown(within(carousel).getByRole('button', { name: 'Standard QR' }), { key: 'ArrowRight' });
-  expect(within(gallery).getByRole('button', { name: 'Basic square' }).getAttribute('aria-pressed')).toBe('true');
-  fireEvent.click(within(gallery).getByRole('button', { name: 'Composition' }));
-  expect(within(carousel).getByRole('button', { name: 'Composition' }).getAttribute('aria-pressed')).toBe('true');
+  expect(within(carousel).getByRole('button', { name: 'Basic square' }).getAttribute('aria-pressed')).toBe('true');
+  const composition = within(carousel).getByRole('button', { name: 'Composition' });
+  fireEvent.click(composition);
+  expect(composition.getAttribute('aria-pressed')).toBe('true');
   expect(screen.getByRole('slider', { name: 'X stroke width' })).toBeTruthy();
+  const color = screen.getByLabelText<HTMLInputElement>('Background color');
+  const defaultColor = color.value;
+  fireEvent.change(color, { target: { value: '#ffcc33' } });
+  expect(color.value).toBe('#ffcc33');
+  const toolbar = screen.getByRole('group', { name: 'View actions' });
+  fireEvent.click(within(toolbar).getByRole('button', { name: 'Reset style' }));
+  expect(color.value).toBe(defaultColor);
+  expect(within(carousel).getByRole('button', { name: 'Composition' }).getAttribute('aria-pressed')).toBe('true');
   expect(view.container.querySelector('[data-qr-parameters] details')).toBeNull();
   fireEvent.click(button('Show size presets'));
   fireEvent.click(button('1024'));

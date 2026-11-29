@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Tabs } from '@base-ui/react/tabs';
-import { ArrowsInIcon, ArrowsOutIcon, FileImageIcon, FileJpgIcon, FileSvgIcon, XIcon } from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon, ArrowsInIcon, ArrowsOutIcon, FileImageIcon, FileJpgIcon, FileSvgIcon, XIcon } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
 import { Button, IconButton } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
@@ -301,6 +301,7 @@ export default function QrStudio({ locale }: ToolProps) {
       : fileJob.busy ? t('正在重新读取并验证文件…', 'Reading back and verifying the file…') : fileJob.error;
   const fullscreen = nativeFullscreen || expanded;
   const fullscreenLabel = fullscreen ? t('退出全屏', 'Exit fullscreen') : t('全屏', 'Fullscreen');
+  const resetStyleLabel = t('重置整个风格', 'Reset style');
   const cancelPreview = !dirty && previewJob.busy && previewChecked === preview.blob;
   const activeStyle = styleRegistry[recipe.style.id];
 
@@ -369,6 +370,10 @@ export default function QrStudio({ locale }: ToolProps) {
             <IconButton label={fullscreenLabel} title={fullscreenLabel} variant="ghost" onClick={() => void toggleFullscreen()}>
               {fullscreen ? <ArrowsInIcon size={20} aria-hidden /> : <ArrowsOutIcon size={20} aria-hidden />}
             </IconButton>
+            {mode === '2d' && <IconButton label={resetStyleLabel} title={resetStyleLabel} variant="ghost"
+              onClick={() => selectStyle(recipe.style.id, true)}>
+              <ArrowCounterClockwiseIcon size={20} aria-hidden />
+            </IconButton>}
             {mode === '2d' && qrFormats.map(format => {
               const Icon = formatIcons[format];
               const label = t(`下载 2D ${format.toUpperCase()}`, `Download 2D ${format.toUpperCase()}`);
@@ -393,23 +398,10 @@ export default function QrStudio({ locale }: ToolProps) {
       </Tabs.Root>
     </div>
     {mode === '2d' && <div className={parameters.parameters} data-qr-parameters>
-      <h2 className={parameters.heading}>{t('完整能力展示区', 'All controls')}</h2>
-      <section className={parameters.group}>
-        <h3>{t('全部风格', 'All styles')}</h3>
-        <div className={parameters.styleOptions} role="group" aria-label={t('全部风格', 'All styles')}>
-          {styleIds.map(id => <button key={id} type="button" className={parameters.styleOption} aria-pressed={id === recipe.style.id}
-            data-qr-style-option={id} onClick={() => selectStyle(id)}>
-            <img src={thumbnails[id]} width={56} height={56} alt="" /><span>{styleRegistry[id].title[locale]}</span>
-          </button>)}
-        </div>
-        <div className={parameters.row}>
-          <Button onClick={() => selectStyle(recipe.style.id, true)}>{t('重置整个风格', 'Reset style')}</Button>
-          <QrImageRecognition locale={locale} contentRevision={draft} disabled={composing} onContent={value => {
-            setDraft(value);
-            commitContent(value);
-          }} />
-        </div>
-      </section>
+      <QrImageRecognition locale={locale} contentRevision={draft} disabled={composing} onContent={value => {
+        setDraft(value);
+        commitContent(value);
+      }} />
       <QrBodyControls locale={locale} recipe={recipe} image={image} onChange={changeRecipe} />
       <QrFinderControls locale={locale} styleId={recipe.style.id} finder={recipe.finder} ink={recipe.appearance.finder}
         onChange={(finder, ink) => changeRecipe({ ...recipe, finder, appearance: { ...recipe.appearance, finder: ink } })} />
