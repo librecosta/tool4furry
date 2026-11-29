@@ -60,9 +60,19 @@ export function coversModuleCenter({ row, col, shape }: ModulePrimitive, bounds:
     return area.length === 6 && (area.every(value => value > 0) || area.every(value => value < 0));
   }
   if (shape.kind === 'line') return false;
-  const radius = shape.kind === 'connected' ? Math.max(...shape.corners) : shape.radius;
+  if (shape.kind === 'connected') {
+    const left = x - bounds.x;
+    const top = y - bounds.y;
+    const right = bounds.width - left;
+    const bottom = bounds.height - top;
+    const cornerDistances = [left + top, right + top, right + bottom, left + bottom];
+    // Each quadratic corner is inside its corner triangle, even where two
+    // adjacent radii overlap. Replacing the original corner cannot cross the center.
+    return shape.corners.every((radius, index) => Number.isFinite(radius) && radius >= 0 &&
+      radius <= Math.min(bounds.width, bounds.height) && radius < cornerDistances[index]);
+  }
+  const { radius } = shape;
   if (!Number.isFinite(radius) || radius < 0 || radius * 2 > Math.min(bounds.width, bounds.height)) return false;
-  // The union of the straight interior strips is contained even with asymmetric quadratic corners.
   const epsilon = 1e-9;
   return (x >= bounds.x + radius - epsilon && x <= bounds.x + bounds.width - radius + epsilon) ||
     (y >= bounds.y + radius - epsilon && y <= bounds.y + bounds.height - radius + epsilon);

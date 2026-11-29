@@ -5,20 +5,25 @@ import { tr } from '../general/ui';
 import { applyFinderParameter, finderIds, finderRegistry, type FinderRef } from './finders/catalog';
 import { renderFinderThumbnail } from './rendering/artwork';
 import type { HexColor } from './rendering/paint';
-import styles from './qr-studio.module.scss';
+import type { StyleId } from './styles/catalog';
+import styles from './qr-finder-controls.module.scss';
 
 type Props = {
   locale: ToolProps['locale'];
+  styleId: StyleId;
   finder: FinderRef;
   ink: HexColor;
-  defaultInk: HexColor;
   onChange: (finder: FinderRef, ink: HexColor) => void;
 };
 
 const thumbnails = Object.fromEntries(finderIds.map(id =>
   [id, 'data:image/svg+xml,' + encodeURIComponent(renderFinderThumbnail(id))]));
+const compositionTones = [
+  { color: '#0b2d97', title: { zh: '风格蓝', en: 'Style blue' } },
+  { color: '#171a17', title: { zh: '无色相', en: 'Ink tone' } },
+] as const;
 
-export function QrFinderControls({ locale, finder, ink, defaultInk, onChange }: Props) {
+export function QrFinderControls({ locale, styleId, finder, ink, onChange }: Props) {
   const t = (zh: string, en: string) => tr(locale, zh, en);
   const definition = finderRegistry[finder.id];
   const title = definition.title[locale];
@@ -26,21 +31,23 @@ export function QrFinderControls({ locale, finder, ink, defaultInk, onChange }: 
   const experimental = (id: FinderRef['id']) => finderRegistry[id].status === 'experimental';
 
   return (
-    <details className={styles.creativeDetails} data-qr-finder={finder.id}>
-      <summary>{t('定位图案', 'Finder pattern')} · {title}</summary>
-      <div className={styles.creativeControls}>
-        <div className={styles.finderOptions} role="group" aria-label={t('定位图案', 'Finder patterns')}>
-          {finderIds.map(id => {
-            const option = finderRegistry[id];
-            const name = option.title[locale];
-            return <button key={id} type="button" aria-pressed={id === finder.id} className={styles.finderOption}
-              aria-label={experimental(id) ? t(name + '（实验）', name + ' (experimental)') : name}
-              onClick={() => { if (id !== finder.id) onChange(option.defaults, ink); }}>
-              <img src={thumbnails[id]} width={36} height={36} alt="" />
-              <span>{name}{experimental(id) && <small>{t('实验', 'Experimental')}</small>}</span>
-            </button>;
-          })}
-        </div>
+    <section className={styles.catalog} data-qr-finder={finder.id}>
+      <h3>{t('定位图案目录', 'Finder patterns')}</h3>
+      <div className={styles.finderOptions} role="group" aria-label={t('定位图案', 'Finder patterns')}>
+        {finderIds.map(id => {
+          const option = finderRegistry[id];
+          const name = option.title[locale];
+          return <Button key={id} variant="ghost" aria-pressed={id === finder.id} className={styles.finderOption}
+            data-qr-finder-option={id}
+            aria-label={experimental(id) ? t(name + '（实验）', name + ' (experimental)') : name}
+            onClick={() => onChange(option.defaults, ink)}>
+            <img src={thumbnails[id]} width={36} height={36} alt="" />
+            <span>{name}{experimental(id) && <small>{t('实验', 'Experimental')}</small>}</span>
+          </Button>;
+        })}
+      </div>
+      <div className={styles.parameters} data-qr-finder-parameters>
+        <h3>{t('定位参数', 'Finder parameters')} · {title}</h3>
         {definition.status === 'experimental' && <p className={styles.status}>
           {t('实验图案可能无法识读。请以当前作品的文件验码结果为准。', 'Experimental pattern. Check the current file verification result before use.')}
         </p>}
@@ -49,14 +56,21 @@ export function QrFinderControls({ locale, finder, ink, defaultInk, onChange }: 
             <input type="color" value={ink}
               onChange={event => onChange(finder, event.target.value as HexColor)} />
           </label>
-          <Button onClick={() => onChange(definition.defaults, defaultInk)}>{t('重置定位图案', 'Reset finder')}</Button>
+          <Button onClick={() => onChange(definition.defaults, ink)}>{t('重置定位图案', 'Reset finder')}</Button>
         </div>
-        {Object.entries(definition.controls).map(([key, control]) => (
-          <SliderField key={finder.id + ':' + key} label={control.label[locale]}
-            min={control.min} max={control.max} step={control.step} value={params[key]}
-            onValueChange={value => onChange(applyFinderParameter(finder, key, value), ink)} />
-        ))}
+        {styleId === 'sp1' && <div className={styles.finderActions} role="group" aria-label={t('定位色相', 'Finder tone')}>
+          {compositionTones.map(({ color, title }) => <Button key={color} variant="ghost" aria-pressed={ink.toLowerCase() === color}
+            onClick={() => onChange(finder, color)}>{title[locale]}</Button>)}
+        </div>}
+        <div className={styles.sliderGrid}>
+          {Object.entries(definition.controls).map(([key, control]) => (
+            <SliderField key={finder.id + ':' + key} label={control.label[locale]}
+              min={control.min} max={control.max} step={control.step} value={params[key]}
+              valueControl={key === 'underlay' ? <span aria-hidden="true">{Math.round(params[key] * 100)}%</span> : undefined}
+              onValueChange={value => onChange(applyFinderParameter(finder, key, value), ink)} />
+          ))}
+        </div>
       </div>
-    </details>
+    </section>
   );
 }

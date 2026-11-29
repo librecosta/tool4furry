@@ -7,15 +7,20 @@ export type Direction = readonly [row: -1 | 1, col: Step] | readonly [row: 0, co
 const orthogonal: readonly Direction[] = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 const diagonal: readonly Direction[] = [[-1, -1], [-1, 1], [1, 1], [1, -1]];
 
-export function dataWindow(matrix: CreativeMatrix) {
+export type ModuleFilter = (kind: ModuleKind) => boolean;
+
+export function moduleWindow(matrix: CreativeMatrix, includes: ModuleFilter = kind => kind === ModuleKind.Data) {
   const { size, cells, kinds } = matrix;
   const index = (row: number, col: number) => Number.isInteger(row) && Number.isInteger(col) &&
     row >= 0 && col >= 0 && row < size && col < size ? row * size + col : -1;
-  const isData = (row: number, col: number) => kinds[index(row, col)] === ModuleKind.Data;
+  const isIncluded = (row: number, col: number) => {
+    const at = index(row, col);
+    return at >= 0 && includes(kinds[at]);
+  };
   const isDark = (row: number, col: number) => cells[index(row, col)] === 1;
-  const isDarkData = (row: number, col: number) => isData(row, col) && isDark(row, col);
+  const isDarkIncluded = (row: number, col: number) => isIncluded(row, col) && isDark(row, col);
   const available = (row: number, col: number, occupancy?: Uint8Array) =>
-    isDarkData(row, col) && !occupancy?.[index(row, col)];
+    isDarkIncluded(row, col) && !occupancy?.[index(row, col)];
 
   function* runs(direction: Direction, occupancy?: Uint8Array) {
     const [dy, dx] = direction;
@@ -54,7 +59,7 @@ export function dataWindow(matrix: CreativeMatrix) {
   }
 
   return {
-    index, isData, isDark, isDarkData,
+    index, isDark, isDarkIncluded,
     neighbors(row: number, col: number, mode: 'orthogonal' | 'diagonal') {
       return (mode === 'orthogonal' ? orthogonal : diagonal).flatMap(([dy, dx]) =>
         index(row + dy, col + dx) >= 0 ? [{ row: row + dy, col: col + dx }] : []);

@@ -30,6 +30,8 @@ it('rejects unknown fields, revisions, style, unsafe runtime values and obsolete
   expect(() => validateCreativeRecipe({ ...recipe, finder: { ...recipe.finder, params: { radius: 1 } } })).toThrow('structure');
   expect(() => validateCreativeRecipe({ ...recipe, body: { ...recipe.body, source: new Blob() } })).toThrow('structure');
   expect(() => validateCreativeRecipe({ ...recipe, protection: { ...recipe.protection, quietZone: 3 } })).toThrow('parameters');
+  expect(() => validateCreativeRecipe({ ...recipe, protection: { ...recipe.protection, timing: 'artistic' } })).toThrow('parameters');
+  expect(() => validateCreativeRecipe({ ...recipe, protection: { ...recipe.protection, alignment: 'hidden' } })).toThrow('parameters');
   expect(() => validateCreativeRecipe({ ...recipe, artwork: new Blob() })).toThrow('structure');
   expect(() => validateCreativeRecipe({ ...recipe, seed: Infinity })).toThrow('parameters');
   expect(() => validateCreativeRecipe({ ...recipe, get seed() { throw new Error('getter invoked'); } })).toThrow('structure');

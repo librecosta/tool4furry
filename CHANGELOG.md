@@ -8,6 +8,8 @@
 
 ### Added
 
+- QR Code Generator（Draft）恢复原沉浸式工作台及 Motion 轮播，下方平铺完整参数。时序、校正和 C2 恢复原型绘制选项，PNG、SVG、JPEG 一次点击即可验码并下载。[R2-E0 验收](docs/evidence/b13-creative-r2-e0/README.md)
+
 - QR Code Generator（Draft）完成十款创意风格、七种 A2 线型及 2D Studio，接入半调素材和本地二维码识别。工作区保留 AI 占位，实际文件继续验码后开放下载。[R2-C3/D 样本与验收](docs/evidence/b13-creative-r2-c3-d/README.md)
 
 - QR Code Generator（Draft）新增十三款 Finder 图案，恢复七款几何风格的原型搭配。当前 Recipe 与 ModuleBody 收敛为单一契约，旧配方及恢复入口已移除。[R2-C2 作品与验收](docs/evidence/b13-creative-r2-c2/README.md)

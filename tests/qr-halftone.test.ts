@@ -25,11 +25,9 @@ describe('C2 image halftone', () => {
     }
   });
 
-  it.each([
-    [ModuleKind.Timing, { timing: true }],
-    [ModuleKind.Alignment, { alignment: true }],
-  ])('integrates only the chosen experimental functional pattern (%s)', (pattern, settings) => {
-    const { dots, centers } = halftoneEngine.generate(matrix, { ...local, ...settings }, 42, blackField);
+  it.each([ModuleKind.Timing, ModuleKind.Alignment])('integrates each selected functional pattern (%s)', pattern => {
+    const { dots, centers } = halftoneEngine.generate(matrix, local, 42, blackField,
+      kind => kind === ModuleKind.Data || kind === pattern);
     for (let row = 0; row < matrix.size; row++) {
       for (let col = 0; col < matrix.size; col++) {
         const index = row * matrix.size + col;
@@ -58,7 +56,6 @@ describe('C2 image halftone', () => {
     expect(halftoneEngine.validate(asset)).toEqual(asset);
     expect(() => halftoneEngine.validate({ ...asset, source: { ...asset.source, url: 'data:image/png' } })).toThrow();
     expect(() => halftoneEngine.validate({ ...defaults, source: { kind: 'asset', id: '../bad', revision: 1 } })).toThrow();
-    expect(() => halftoneEngine.validate({ ...defaults, timing: 'true' })).toThrow();
     expect(() => halftoneEngine.validate({ ...defaults, contrast: Number.NaN })).toThrow();
     expect(() => halftoneEngine.validate({ ...defaults, zoom: 9 })).toThrow();
     expect(() => halftoneEngine.generate(matrix, local, 42)).toThrow();

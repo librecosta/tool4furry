@@ -167,3 +167,13 @@ it.each(['a2', 'sp1', 'c2'] as const)('validates the shared SVG file for the %s 
   expect(damage).not.toBe(svg);
   await expect(verifySvgStructure(artworkBlob(damage), damage, 257)).rejects.toThrow('deliveryFailed');
 });
+
+it('accepts the opacity of connected geometry and rejects invalid values', async () => {
+  const recipe = createStyleSample('c1');
+  const artwork = buildQrDesign({ ...recipe, appearance: { ...recipe.appearance, opacity: 0.35 } }).artwork;
+  const svg = serializeArtwork(artwork, size);
+  expect(svg).toMatch(/<path d="[^"]+" opacity="0.35"/);
+  await expect(verifySvgStructure(artworkBlob(svg), svg, size)).resolves.toBeUndefined();
+  const invalid = svg.replace('opacity="0.35"', 'opacity="1.4"');
+  await expect(verifySvgStructure(artworkBlob(invalid), invalid, size)).rejects.toThrow('deliveryFailed');
+});

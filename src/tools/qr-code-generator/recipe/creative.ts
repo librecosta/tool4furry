@@ -6,6 +6,8 @@ import { readColor, readPaint, type HexColor, type Paint } from '../rendering/pa
 import { readStyle, sampleSeed, styleRegistry, type StyleId, type StyleRef } from '../styles/catalog';
 import { QrRecipeError, readFields, readNumber } from './fields';
 
+export type FunctionalPattern = 'artistic' | 'standard';
+
 export type CreativeQrRecipe = Readonly<{
   schemaVersion: 3;
   content: Readonly<{ kind: 'text'; value: string }>;
@@ -13,7 +15,7 @@ export type CreativeQrRecipe = Readonly<{
   style: StyleRef;
   body: EngineBody;
   finder: FinderRef;
-  protection: Readonly<{ policy: 'strict-v1'; quietZone: number }>;
+  protection: Readonly<{ policy: 'strict-v1'; quietZone: number; timing: FunctionalPattern; alignment: FunctionalPattern }>;
   appearance: Readonly<{ body: Paint; finder: HexColor; light: HexColor; opacity: number }>;
   seed: number;
 }>;
@@ -66,11 +68,12 @@ export function validateCreativeRecipe(input: unknown): CreativeQrRecipe {
     throw new QrRecipeError('parameters');
   }
 
-  const { policy, quietZone } = readFields(value.protection, ['policy', 'quietZone']);
+  const { policy, quietZone, timing, alignment } = readFields(value.protection, ['policy', 'quietZone', 'timing', 'alignment']);
   const { seed } = value;
   const appearance = readFields(value.appearance, ['body', 'finder', 'light', 'opacity']);
   if (policy !== 'strict-v1' || typeof quietZone !== 'number' || !Number.isInteger(quietZone) ||
-      quietZone < qrQuietZone || quietZone > 16 || typeof seed !== 'number' ||
+      quietZone < qrQuietZone || quietZone > 16 || (timing !== 'artistic' && timing !== 'standard') ||
+      (alignment !== 'artistic' && alignment !== 'standard') || typeof seed !== 'number' ||
       !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
     throw new QrRecipeError('parameters');
   }
@@ -84,7 +87,9 @@ export function validateCreativeRecipe(input: unknown): CreativeQrRecipe {
   if (((body.engine === 'module' && body.strategy === 'grid') || body.engine === 'line') && paint.kind !== 'solid') {
     throw new QrRecipeError('parameters');
   }
-  if (body.engine === 'module' && body.strategy === 'grid' && opacity !== 1) throw new QrRecipeError('parameters');
+  if (body.engine === 'module' && body.strategy === 'grid' && (opacity !== 1 || timing !== 'standard' || alignment !== 'standard')) {
+    throw new QrRecipeError('parameters');
+  }
 
   return {
     schemaVersion: 3,
@@ -93,7 +98,7 @@ export function validateCreativeRecipe(input: unknown): CreativeQrRecipe {
     style,
     body,
     finder: readFinder(value.finder),
-    protection: { policy, quietZone },
+    protection: { policy, quietZone, timing, alignment },
     appearance: { body: paint, finder: readColor(appearance.finder), light: readColor(appearance.light), opacity },
     seed,
   };

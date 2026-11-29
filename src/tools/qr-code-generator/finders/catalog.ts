@@ -44,7 +44,9 @@ function defineFinder<const Id extends string, const C extends Controls>(
   return {
     id, revision: finderRevision, title, status, controls, defaults, validate,
     generate: (input: unknown) => draw(validate(input).params),
-    thumbnail: () => draw(defaults.params),
+    thumbnail: () => draw(Object.hasOwn(controls, 'underlay')
+      ? { ...defaults.params, underlay: Math.min(controls.underlay.initial, 0.18) }
+      : defaults.params),
   } as const;
 }
 
@@ -97,7 +99,7 @@ export const finderRegistry = {
     orbitRadius: field(3, 2.1, 3.2, '轨道半径', 'Orbit radius'), dashGap: dashGap(0.9),
     satelliteSize: satellite(0.48), coreRadius: coreRadius(1.5, 0.5, 2), underlay,
   }, p => [
-    ...(p.underlay > 0 ? [stroke(circle(p.orbitRadius), Math.min(1, 2 * (3.5 - p.orbitRadius)), p.underlay)] : []),
+    ...(p.underlay > 0 ? [{ ...stroke(circle(p.orbitRadius), 1, p.underlay), clipToFinder: true as const }] : []),
     stroke(circle(p.orbitRadius), 0.16, 1, [0.5, p.dashGap]),
     ink(circle(p.coreRadius)), ...satellites(p.orbitRadius, Math.min(p.satelliteSize, 3.45 - p.orbitRadius)),
   ]),
@@ -116,7 +118,7 @@ export const finderRegistry = {
   ]),
   bracket: defineFinder('bracket', { zh: '括号', en: 'Bracket' }, 'candidate', {
     armLength: field(2.4, 1.6, 3.2, '括号长度', 'Arm length'),
-    armWeight: field(1.08, 0.4, 1.6, '括号笔画', 'Arm weight'), coreScale: core(2.6),
+    armWeight: field(1.08, 0.4, 1.6, '括号笔画', 'Arm weight'), coreScale: core(2.6, 1.2, 3.2),
   }, p => {
     const w = p.armWeight;
     const length = p.armLength + w;
@@ -141,12 +143,13 @@ export const finderRegistry = {
     ringCount: field(3, 2, 4, '环数', 'Ring count', 1), ringWeight: ring(0.55, 0.25, 0.85),
     ringGap: field(0.35, 0.15, 0.7, '环间距', 'Ring gap'), coreRadius: coreRadius(0.48, 0.15, 1),
   }, p => {
-    // Fit the requested number of rings, even at the combined maximum weight and gap.
-    const spacing = Math.min(p.ringWeight + p.ringGap, (3.5 - p.ringWeight - 0.05) / (p.ringCount - 1));
-    return [
-      ...Array.from({ length: p.ringCount }, (_, i) => stroke(circle(3.5 - i * spacing - p.ringWeight / 2), p.ringWeight)),
-      ink(circle(p.coreRadius)),
-    ];
+    const rings: FinderMark[] = [];
+    for (let index = 0; index < p.ringCount; index++) {
+      const radius = 3.5 - index * (p.ringWeight + p.ringGap) - p.ringWeight / 2;
+      if (radius <= 0.1) break;
+      rings.push(stroke(circle(radius), p.ringWeight));
+    }
+    return [...rings, ink(circle(p.coreRadius))];
   }),
   orbit: defineFinder('orbit', { zh: '轨道', en: 'Orbit' }, 'experimental', {
     orbitRadius: field(2.55, 1.8, 3.1, '轨道半径', 'Orbit radius'), dashGap: dashGap(0.8),

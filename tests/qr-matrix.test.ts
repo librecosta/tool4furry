@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import { expect, it } from 'vitest';
 import { encodeText, eccLevels, type CreativeMatrix } from '../src/tools/qr-code-generator/matrix/creative-matrix';
 import { ModuleKind } from '../src/tools/qr-code-generator/matrix/classification';
-import { dataWindow } from '../src/tools/qr-code-generator/matrix/topology';
+import { moduleWindow } from '../src/tools/qr-code-generator/matrix/topology';
 
 const automatic = { ecc: 'M', version: 'auto', mask: 'auto' } as const;
 
@@ -49,9 +49,9 @@ it('finds bounded neighbors, runs and dense blocks using only available dark dat
   const cells = Uint8Array.from([1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1]);
   const kinds = new Uint8Array(16);
   kinds[2] = ModuleKind.Timing;
-  const window = dataWindow({ size: 4, version: 1, cells, kinds, ecc: 'M', mask: 0, quietZone: 4 });
+  const window = moduleWindow({ size: 4, version: 1, cells, kinds, ecc: 'M', mask: 0, quietZone: 4 });
   expect(window.isDark(0, 2)).toBe(true);
-  expect(window.isDarkData(0, 2)).toBe(false);
+  expect(window.isDarkIncluded(0, 2)).toBe(false);
   expect(window.index(2, -1)).toBe(-1);
   expect(window.neighbors(0, 0, 'orthogonal')).toEqual([{ row: 0, col: 1 }, { row: 1, col: 0 }]);
   expect(window.neighbors(0, 0, 'diagonal')).toEqual([{ row: 1, col: 1 }]);

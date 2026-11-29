@@ -1,0 +1,74 @@
+@layer t4f-tools {
+  .catalog, .parameters {
+    display: grid;
+    gap: var(--t4f-space-12);
+    min-width: 0;
+  }
+
+  .parameters {
+    padding-block-start: var(--t4f-space-12);
+  }
+
+  .catalog h3, .status {
+    margin: 0;
+  }
+
+  .status {
+    color: var(--t4f-text-secondary);
+    font-size: 13px;
+  }
+
+  .finderOptions, .sliderGrid {
+    display: grid;
+    gap: var(--t4f-space-8);
+  }
+
+  .finderOptions {
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  }
+
+  .sliderGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+
+  .finderOption {
+    flex-direction: column;
+    gap: var(--t4f-space-4);
+    min-height: 72px;
+    min-width: 0;
+    padding: var(--t4f-space-4);
+    align-self: stretch;
+    font-size: 12px;
+    white-space: normal;
+
+    &[aria-pressed='true'] {
+      background: var(--t4f-action-tint);
+      color: var(--t4f-accent);
+    }
+
+    img { border-radius: 4px; }
+    small { display: block; font-size: 10px; }
+  }
+
+  .finderActions, .paintColor {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--t4f-space-8);
+    align-items: center;
+  }
+
+  .finderActions [aria-pressed='true'] {
+    background: var(--t4f-action-tint);
+    color: var(--t4f-accent);
+  }
+
+  .paintColor input {
+    width: 36px;
+    height: 32px;
+    padding: 2px;
+    border: 0;
+    border-radius: var(--t4f-radius-lg);
+    background: var(--t4f-surface-panel);
+    cursor: pointer;
+  }
+}

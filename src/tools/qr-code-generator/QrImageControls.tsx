@@ -3,7 +3,6 @@ import { lazy, Suspense, useRef, useState } from 'react';
 import type { CreativeAsset } from '../../assets/creative';
 import type { Locale } from '../../i18n/locale';
 import { Button } from '../../ui/Button';
-import { CheckboxField } from '../../ui/CheckboxField';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
 import { tr } from '../general/ui';
@@ -54,8 +53,8 @@ export function QrImageControls({ locale, body, source, onBody }: Props) {
     { key: 'zoom', label: t('缩放', 'Zoom'), range: halftoneLimits.zoom, unit: '×', step: 0.1 },
     { key: 'x', label: t('水平位置', 'Horizontal position'), range: halftoneLimits.offset, unit: '', step: 0.05 },
     { key: 'y', label: t('垂直位置', 'Vertical position'), range: halftoneLimits.offset, unit: '', step: 0.05 },
-    { key: 'brightness', label: t('亮度', 'Brightness'), range: halftoneLimits.tone, unit: '', step: 0.05 },
-    { key: 'contrast', label: t('对比度', 'Contrast'), range: halftoneLimits.tone, unit: '', step: 0.05 },
+    { key: 'brightness', label: t('亮度', 'Brightness'), range: halftoneLimits.tone, unit: '', step: 0.01 },
+    { key: 'contrast', label: t('对比度', 'Contrast'), range: halftoneLimits.tone, unit: '', step: 0.01 },
   ] as const;
 
   return <div className={styles.controls}>
@@ -63,11 +62,16 @@ export function QrImageControls({ locale, body, source, onBody }: Props) {
       <span>{t('图像来源', 'Image source')}</span>
       <strong className={styles.sourceName}>{source.name ?? (body.source.kind === 'mountains'
         ? t('内置山景', 'Built-in mountains') : t('未加载图片', 'No image loaded'))}</strong>
+      <span role="status">
+        {source.status === 'pending' ? t('正在准备图片…', 'Preparing image…')
+          : source.status === 'error' ? source.error
+            : t('图像已就绪', 'Image ready')}
+      </span>
     </div>
     <div className={styles.actions}>
-      {body.source.kind !== 'mountains' && <Button size="sm" variant="ghost" onClick={useMountains}>
+      <Button size="sm" variant="ghost" disabled={body.source.kind === 'mountains'} onClick={useMountains}>
         <MountainsIcon size={16} aria-hidden /> {t('使用山景', 'Use mountains')}
-      </Button>}
+      </Button>
       <Button ref={pickerButton} size="sm" variant="ghost" onClick={() => {
         setPickerRequested(true);
         setPickerOpen(true);
@@ -75,7 +79,8 @@ export function QrImageControls({ locale, body, source, onBody }: Props) {
         <ImagesIcon size={16} aria-hidden /> {t('选择素材', 'Browse creative assets')}
       </Button>
       <Button variant="ghost" size="sm" onClick={() => input.current?.click()}>
-        <FolderOpenIcon size={16} aria-hidden /> {t('导入图片', 'Import image')}
+        <FolderOpenIcon size={16} aria-hidden /> {body.source.kind === 'mountains'
+          ? t('导入图片', 'Import image') : t('更换图片', 'Replace image')}
       </Button>
       <input ref={input} type="file" hidden accept={qrImageAccept} aria-label={t('导入半调图像文件', 'Import a halftone image file')} onChange={event => {
         const file = event.currentTarget.files?.[0];
@@ -86,27 +91,21 @@ export function QrImageControls({ locale, body, source, onBody }: Props) {
         {t('重试', 'Retry')}
       </Button>}
     </div>
-    {body.source.kind !== 'mountains' && <SelectField
-      label={t('图片适应', 'Image fit')} value={body.fit} onValueChange={value => {
+    <SelectField label={t('图片适应', 'Image fit')} value={body.fit} disabled={body.source.kind === 'mountains'}
+      hint={body.source.kind === 'mountains' ? t('选择素材或导入图片后可调整适应方式。', 'Choose an asset or import an image to adjust the fit.') : undefined}
+      onValueChange={value => {
         if (value === 'cover' || value === 'contain') set('fit', value);
       }}
       options={[
         { value: 'cover', label: t('填满画布', 'Cover') },
         { value: 'contain', label: t('完整显示', 'Contain') },
       ]}
-    />}
+    />
     <div className={styles.sliders}>
       {sliders.map(({ key, label, range, step, unit }) =>
         <SliderField key={key} label={label} value={body[key]} min={range[0]} max={range[1]}
           step={step} unit={unit} onValueChange={value => set(key, value)} />)}
     </div>
-    <details className={styles.experimental}>
-      <summary>{t('实验性功能区半调', 'Experimental functional halftone')}</summary>
-      <div className={styles.options}>
-        <CheckboxField label={t('融合时序图案', 'Blend timing patterns')} checked={body.timing} onCheckedChange={value => set('timing', value)} />
-        <CheckboxField label={t('融合校正图案', 'Blend alignment patterns')} checked={body.alignment} onCheckedChange={value => set('alignment', value)} />
-      </div>
-    </details>
     {pickerRequested && <Suspense fallback={null}>
       <CreativeAssetPicker open={pickerOpen} onOpenChange={setPickerOpen} locale={locale} target="canvas" purpose="source"
         currentId={source.asset?.id} onSelect={selectAsset} onImport={selectLocal}

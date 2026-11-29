@@ -1,5 +1,6 @@
 import { ModuleKind } from '../../matrix/classification';
 import type { CreativeMatrix } from '../../matrix/creative-matrix';
+import type { ModuleFilter } from '../../matrix/topology';
 import { QrRecipeError, readFields, readNumber, readTag } from '../../recipe/fields';
 import { sampleCoordinate } from '../seed';
 
@@ -24,8 +25,6 @@ export type HalftoneBody = Readonly<{
   y: number;
   contrast: number;
   brightness: number;
-  timing: boolean;
-  alignment: boolean;
 }>;
 export type ImageField = Readonly<{ size: number; darkness: Float32Array }>;
 export type HalftoneScene = Readonly<{ dots: Uint8Array; centers: Uint8Array }>;
@@ -45,14 +44,14 @@ function validateSource(value: unknown): HalftoneSource {
 }
 
 function validate(value: unknown): HalftoneBody {
-  const input = readFields(value, ['engine', 'revision', 'source', 'fit', 'zoom', 'x', 'y', 'contrast', 'brightness', 'timing', 'alignment']);
-  const { engine, fit, timing, alignment } = input;
+  const input = readFields(value, ['engine', 'revision', 'source', 'fit', 'zoom', 'x', 'y', 'contrast', 'brightness']);
+  const { engine, fit } = input;
   if (engine !== 'halftone' || input.revision !== revision) throw new QrRecipeError('revision');
-  if ((fit !== 'cover' && fit !== 'contain') || typeof timing !== 'boolean' || typeof alignment !== 'boolean') {
+  if (fit !== 'cover' && fit !== 'contain') {
     throw new QrRecipeError('parameters');
   }
   return {
-    engine, revision, fit, timing, alignment, source: validateSource(input.source),
+    engine, revision, fit, source: validateSource(input.source),
     zoom: readNumber(input.zoom, ...halftoneLimits.zoom),
     x: readNumber(input.x, ...halftoneLimits.offset),
     y: readNumber(input.y, ...halftoneLimits.offset),
@@ -81,7 +80,8 @@ export function mountainDarkness(x: number, y: number, size: number) {
   return clampUnit(darkness);
 }
 
-function generate(matrix: CreativeMatrix, body: HalftoneBody, seed: number, field?: ImageField): HalftoneScene {
+function generate(matrix: CreativeMatrix, body: HalftoneBody, seed: number, field?: ImageField,
+  includes: ModuleFilter = kind => kind === ModuleKind.Data): HalftoneScene {
   const size = matrix.size * halftoneSubdivisions;
   if (body.source.kind === 'mountains') {
     if (field) throw new QrRecipeError('parameters');
@@ -98,9 +98,7 @@ function generate(matrix: CreativeMatrix, body: HalftoneBody, seed: number, fiel
   for (let row = 0; row < matrix.size; row++) {
     for (let col = 0; col < matrix.size; col++) {
       const cell = row * matrix.size + col;
-      const kind = matrix.kinds[cell];
-      if (kind !== ModuleKind.Data && !(kind === ModuleKind.Timing && body.timing) &&
-          !(kind === ModuleKind.Alignment && body.alignment)) continue;
+      if (!includes(matrix.kinds[cell])) continue;
       const startY = row * halftoneSubdivisions;
       const startX = col * halftoneSubdivisions;
       for (let dy = 0; dy < halftoneSubdivisions; dy++) {
@@ -126,6 +124,6 @@ export const halftoneEngine = {
   id: 'halftone', revision, validate, generate,
   defaults: {
     engine: 'halftone', revision, source: { kind: 'mountains' }, fit: 'cover', zoom: 1, x: 0, y: 0,
-    contrast: 0, brightness: 0, timing: false, alignment: false,
+    contrast: 0, brightness: 0,
   } satisfies HalftoneBody,
 } as const;

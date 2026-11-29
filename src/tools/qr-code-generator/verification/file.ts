@@ -128,7 +128,7 @@ function checkPrimitive(element: Element, size: number, extras: readonly string[
     });
   }
   const path = valueOf(element, 'd');
-  return !finder && allows(element, 'path', ['d'], true) && path.length < 200 && connected.test(path) &&
+  return !finder && allows(element, 'path', ['d', ...extras], true) && path.length < 200 && connected.test(path) &&
     (path.match(/[\d.]+/g) ?? []).every(value => numberIn(value, size));
 }
 

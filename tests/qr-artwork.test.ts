@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, it, vi } from 'vitest';
-import { moduleShapes, moduleSizeRanges } from '../src/tools/qr-code-generator/engines/module';
+import { moduleShapes, moduleSizeRange } from '../src/tools/qr-code-generator/engines/module';
 import { engineRegistry } from '../src/tools/qr-code-generator/engines/catalog';
 import { buildQrDesign, layoutArtwork, maxSvgBytes, renderStyleThumbnail, serializeArtwork } from '../src/tools/qr-code-generator/rendering/artwork';
 import { createStandardRecipe, createStyleSample } from '../src/tools/qr-code-generator/recipe/creative';
@@ -64,6 +64,27 @@ it('keeps original point expansion, rounded radius and the non-expanded G1 diame
   expect(gradient).toMatchObject({ kind: 'circle', radius: 0.43 });
 });
 
+it('keeps the A1 circle limit and restores the full G1 and R1 size endpoints', () => {
+  const basic = createStyleSample('a1c');
+  const gradient = createStyleSample('g1');
+  const rounded = createStyleSample('r1');
+  if (basic.body.engine !== 'module' || gradient.body.engine !== 'module' || rounded.body.engine !== 'module') {
+    throw new Error('Expected module engines');
+  }
+  const fixed = (value: number) => ({ kind: 'fixed', value } as const);
+  const small = buildQrDesign({ ...basic, body: { ...basic.body, size: fixed(0.01) } });
+  expect(small.artwork.creative!.shapes[0].shape).toMatchObject({ kind: 'circle', radius: 0.00505 });
+  const basicBody = basic.body;
+  expect(() => buildQrDesign({ ...basic, body: { ...basicBody, size: fixed(1.1) } })).toThrow('parameters');
+  const enlarged = buildQrDesign({ ...gradient, body: { ...gradient.body, size: fixed(1.1) } });
+  expect(enlarged.artwork.creative!.shapes[0].shape).toMatchObject({ kind: 'circle', radius: 0.55 });
+  const softened = buildQrDesign({ ...rounded, body: { ...rounded.body, size: fixed(1.1) } });
+  expect(softened.artwork.creative!.shapes[0].shape).toMatchObject({
+    kind: 'rounded',
+    box: { width: 1.1, height: 1.1 },
+  });
+});
+
 it('makes seeded geometry reproducible without recoding the payload', () => {
   const recipe = createStyleSample('a1p');
   const a = buildQrDesign(recipe);
@@ -78,7 +99,7 @@ it('makes seeded geometry reproducible without recoding the payload', () => {
   })).toBe(true);
 });
 
-it.each(['c1', 'h1'] as const)('bounds overflow to a union of dark Data cells for %s', id => {
+it.each(['c1', 'h1'] as const)('lets %s overflow into artistic cells while protecting Finder and separators', id => {
   const { artwork, matrix } = buildQrDesign(createStyleSample(id));
   const { shapes, clip } = artwork.creative!;
   expect(shapes.some(({ shape, col }) => primitiveBounds(shape).x < col)).toBe(true);
@@ -86,10 +107,14 @@ it.each(['c1', 'h1'] as const)('bounds overflow to a union of dark Data cells fo
   for (const { row, col, width } of clip!) {
     for (let x = col; x < col + width; x++) {
       const index = row * matrix.size + x;
-      expect(matrix.kinds[index]).toBe(ModuleKind.Data);
-      expect(matrix.cells[index]).toBe(1);
+      expect(matrix.kinds[index]).not.toBe(ModuleKind.Finder);
+      expect(matrix.kinds[index]).not.toBe(ModuleKind.FinderSeparator);
     }
   }
+  expect(clip?.some(({ row, col, width }) => {
+    const start = row * matrix.size + col;
+    return matrix.cells.subarray(start, start + width).includes(0);
+  })).toBe(true);
   const svg = serializeArtwork(artwork, 513);
   expect(svg).toContain('clip-path="url(#body-clip)"');
   expect(svg).toContain(id === 'c1' ? '<path d="M' : '<polygon ');
@@ -98,13 +123,13 @@ it.each(['c1', 'h1'] as const)('bounds overflow to a union of dark Data cells fo
 it.each(moduleShapes)('keeps valid center coverage at both size endpoints for %s', shape => {
   const recipe = createStyleSample('a1');
   if (recipe.body.engine !== 'module' || recipe.body.strategy !== 'shape') throw new Error('Expected a creative body');
-  for (const value of moduleSizeRanges[shape]) {
+  for (const value of moduleSizeRange(shape, 1)) {
     const body = { ...recipe.body, shape, size: { kind: 'fixed', value } as const, pointExpansion: 1 } as const;
     expect(() => serializeArtwork(buildQrDesign({ ...recipe, body }).artwork, 513)).not.toThrow();
   }
 });
 
-it('rejects a creative primitive that misses its dark Data center despite claiming the cell', () => {
+it('rejects a creative primitive that misses its artistic cell center', () => {
   const recipe = createStyleSample('a1c');
   const { artwork } = buildQrDesign(recipe);
   const [first, ...rest] = artwork.creative!.shapes;
@@ -120,4 +145,68 @@ it('preserves mixed newlines through the single-line display and paste adapter',
   expect(displayQrText(original)).toBe(' x y z  ');
   expect(editQrText(original, ' x Y z  ')).toBe(' x\r\nY\rz\n ');
   expect(replaceQrText(original, 3, 4, 'a\r\nb')).toBe(' x\r\na\r\nb\rz\n ');
+});
+
+it.each(['a1c', 'a2', 'sp1', 'c2'] as const)('independently draws Timing and Alignment for %s', id => {
+  const base = createStyleSample(id);
+  const recipe = { ...base, encoding: { ...base.encoding, version: 7, mask: 0 as const } };
+  const artistic = buildQrDesign(recipe);
+  const standardTiming = buildQrDesign({ ...recipe, protection: { ...recipe.protection, timing: 'standard' } });
+  const standardAlignment = buildQrDesign({ ...recipe, protection: { ...recipe.protection, alignment: 'standard' } });
+  expect(standardTiming.matrix).toEqual(artistic.matrix);
+  expect(standardAlignment.matrix).toEqual(artistic.matrix);
+  const { size, kinds, cells } = artistic.matrix;
+  const coveredByStandard = (artwork: typeof artistic.artwork) => {
+    const colors = new Map<number, string>();
+    for (const { rects, fill } of artwork.layers) {
+      for (const { row, col, width } of rects) {
+        for (let x = col; x < col + width; x++) colors.set(row * size + x, fill);
+      }
+    }
+    return colors;
+  };
+  const coverage = [artistic, standardTiming, standardAlignment].map(({ artwork }) => coveredByStandard(artwork));
+  for (const [index, kind] of kinds.entries()) {
+    const light = artistic.artwork.light;
+    if (kind === ModuleKind.FinderSeparator) {
+      expect(coverage.every(layer => layer.get(index) === light)).toBe(true);
+    }
+    if (kind === ModuleKind.Timing || kind === ModuleKind.Alignment) {
+      const color = cells[index] ? '#000000' : light;
+      expect(coverage.map(layer => layer.get(index))).toEqual([
+        undefined, kind === ModuleKind.Timing ? color : undefined,
+        kind === ModuleKind.Alignment ? color : undefined,
+      ]);
+    }
+    if ([ModuleKind.FormatInfo, ModuleKind.VersionInfo, ModuleKind.FixedDark].includes(kind)) {
+      expect(coverage.every(layer => !layer.has(index))).toBe(true);
+    }
+  }
+  const original = serializeArtwork(artistic.artwork, 513);
+  expect(serializeArtwork(standardTiming.artwork, 513)).not.toEqual(original);
+  expect(serializeArtwork(standardAlignment.artwork, 513)).not.toEqual(original);
+});
+
+it('renders artistic paint below the scan gate even with zero contrast', () => {
+  const recipe = createStyleSample('a1');
+  const appearance = { ...recipe.appearance, finder: '#ffffff', body: { kind: 'solid', color: '#ffffff' } } as const;
+  expect(serializeArtwork(buildQrDesign({ ...recipe, appearance }).artwork, 513)).toContain('fill="#ffffff"');
+});
+
+it('preserves the centered C1 envelope and quadratic corners at the smallest reference scale', () => {
+  const recipe = createStyleSample('c1');
+  if (recipe.body.engine !== 'module') throw new Error('Expected C1 module geometry');
+  const body = { ...recipe.body, size: { kind: 'fixed', value: 0.55 } as const };
+  const { artwork } = buildQrDesign({ ...recipe, body });
+  const isolated = artwork.creative!.shapes.find(({ shape }) =>
+    shape.kind === 'connected' && shape.corners.every(radius => radius === 0.42));
+  if (!isolated) throw new Error('Expected an isolated connected module');
+  expect(isolated.shape).toMatchObject({
+    kind: 'connected',
+    box: {
+      x: expect.closeTo(isolated.col + 0.215), y: expect.closeTo(isolated.row + 0.215),
+      width: expect.closeTo(0.57), height: expect.closeTo(0.57),
+    },
+    corners: [0.42, 0.42, 0.42, 0.42],
+  });
 });

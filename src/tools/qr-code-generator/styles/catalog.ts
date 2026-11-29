@@ -8,8 +8,9 @@ import { defaultGradient, type Paint } from '../rendering/paint';
 
 const common = {
   finder: finderRegistry['standard-square'].defaults,
-  protection: { policy: 'strict-v1', quietZone: qrQuietZone },
+  protection: { policy: 'strict-v1', quietZone: qrQuietZone, timing: 'standard', alignment: 'standard' },
 } as const;
+const creativeProtection = { ...common.protection, timing: 'artistic', alignment: 'artistic' } as const;
 const ink = { kind: 'solid', color: '#000000' } as const;
 const appearance = { body: ink, finder: '#000000', light: '#ffffff', opacity: 1 } as const;
 const sample = 'https://example.com';
@@ -23,6 +24,7 @@ function candidate<const Id extends string>(id: Id, title: { zh: string; en: str
     defaults() {
       return {
         ...common,
+        protection: creativeProtection,
         style: { id, revision: 1 },
         finder: finderRegistry[recommendedFinder].defaults,
         body: { engine: 'module', revision: engineRegistry.module.revision, strategy: 'shape', shape, size, pointExpansion } satisfies ModuleBody,
@@ -38,7 +40,7 @@ function enginePreset<const Id extends string>(id: Id, title: { zh: string; en: 
     id, revision: 1, title, sample, recommendedEcc, recommendedFinder, status: 'candidate', engine,
     defaults() {
       return {
-        ...common, style: { id, revision: 1 }, finder: finderRegistry[recommendedFinder].defaults,
+        ...common, protection: creativeProtection, style: { id, revision: 1 }, finder: finderRegistry[recommendedFinder].defaults,
         body: engineRegistry[engine].defaults, appearance: { ...appearance, finder: finderColor },
       } as const;
     },

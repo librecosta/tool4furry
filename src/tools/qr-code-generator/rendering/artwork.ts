@@ -1,16 +1,17 @@
 import { finderRegistry, standardFinderRuns, type FinderId } from '../finders/catalog';
 import { finderSide, isBoundedFinderMark, type FinderMark } from '../finders/geometry';
 import { engineRegistry } from '../engines/catalog';
-import type { HalftoneBody, HalftoneScene, ImageField } from '../engines/halftone/index';
+import type { HalftoneScene, ImageField } from '../engines/halftone/index';
 import { finderOrigins, ModuleKind } from '../matrix/classification';
 import { encodeText, type CreativeMatrix } from '../matrix/creative-matrix';
+import type { ModuleFilter } from '../matrix/topology';
 import { createStyleSample, validateCreativeRecipe, type CreativeQrRecipe } from '../recipe/creative';
 import { readStyle, type StyleRef } from '../styles/catalog';
 import { coversModuleCenter, primitiveBounds, rowRects, type BodyMark, type ModulePrimitive, type ModuleRect, type Primitive } from './geometry';
 import { bodyClipId, lightness, paintColors, readColor, serializePaint, type HexColor, type Paint } from './paint';
 
 export const qrMinPixels = 128;
-export const qrMaxPixels = 2048;
+export const qrMaxPixels = 2400;
 const maxPrimitives = 177 * 177;
 export const maxSvgBytes = 2 * 1024 * 1024;
 export const maxHalftoneSvgBytes = 8 * 1024 * 1024;
@@ -71,7 +72,7 @@ function requireCoverage(matrix: CreativeMatrix, rects: readonly ModuleRect[], k
   }
 }
 
-function protectCreative(matrix: CreativeMatrix, shapes: readonly ModulePrimitive[]) {
+function protectCreative(matrix: CreativeMatrix, shapes: readonly ModulePrimitive[], includes: ModuleFilter) {
   if (shapes.length > maxPrimitives) throw new QrOutputError('complexity');
   const { size, cells, kinds } = matrix;
   const centers = new Uint8Array(cells.length);
@@ -85,7 +86,7 @@ function protectCreative(matrix: CreativeMatrix, shapes: readonly ModulePrimitiv
     const box = primitiveBounds(primitive.shape);
     const right = box.x + box.width;
     const bottom = box.y + box.height;
-    if (centers[index] || kinds[index] !== ModuleKind.Data || cells[index] !== 1 ||
+    if (centers[index] || !includes(kinds[index]) || cells[index] !== 1 ||
         ![box.x, box.y, right, bottom].every(Number.isFinite) || box.x < col - 0.3 || box.y < row - 0.3 ||
         right > col + 1.3 || bottom > row + 1.3 || !coversModuleCenter(primitive, box)) {
       throw new QrOutputError('unsafeCoverage');
@@ -94,20 +95,15 @@ function protectCreative(matrix: CreativeMatrix, shapes: readonly ModulePrimitiv
     const epsilon = 1e-9;
     overflow ||= box.x < col - epsilon || box.y < row - epsilon || right > col + 1 + epsilon || bottom > row + 1 + epsilon;
   }
-  if (cells.some((cell, index) => cell === 1 && kinds[index] === ModuleKind.Data && centers[index] !== 1)) {
+  if (cells.some((cell, index) => cell === 1 && includes(kinds[index]) && centers[index] !== 1)) {
     throw new QrOutputError('unsafeCoverage');
   }
-  // Overflow can contribute only to the union of dark Data cells. This also protects
-  // diagonal boundaries where a C1 corner or H1 lobe may touch a functional cell.
-  return overflow ? [...rowRects(size, (row, col) => centers[row * size + col] === 1)] : undefined;
+  // Reference shapes can extend into neighboring artistic cells. Finder areas,
+  // separators and independently selected standard patterns are never drawable.
+  return overflow ? [...rowRects(size, (row, col) => includes(kinds[row * size + col]))] : undefined;
 }
 
-function isHalftoneModule(kind: ModuleKind, body: HalftoneBody) {
-  return kind === ModuleKind.Data || (kind === ModuleKind.Timing && body.timing) ||
-    (kind === ModuleKind.Alignment && body.alignment);
-}
-
-function validateHalftone(scene: HalftoneScene, matrix: CreativeMatrix, body: HalftoneBody) {
+function validateHalftone(scene: HalftoneScene, matrix: CreativeMatrix, includes: ModuleFilter) {
   const side = matrix.size * 3;
   if (scene.dots.length !== side * side || scene.centers.length !== side * side) throw new QrOutputError('unsafeCoverage');
   let count = 0;
@@ -115,7 +111,7 @@ function validateHalftone(scene: HalftoneScene, matrix: CreativeMatrix, body: Ha
     for (let x = 0; x < side; x++) {
       const index = y * side + x;
       const cell = Math.floor(y / 3) * matrix.size + Math.floor(x / 3);
-      const allowed = isHalftoneModule(matrix.kinds[cell], body);
+      const allowed = includes(matrix.kinds[cell]);
       const center = x % 3 === 1 && y % 3 === 1;
       if (scene.centers[index] !== Number(allowed && center && matrix.cells[cell] === 1) ||
           (scene.dots[index] !== 0 && (scene.dots[index] !== 1 || center || !allowed))) {
@@ -127,7 +123,7 @@ function validateHalftone(scene: HalftoneScene, matrix: CreativeMatrix, body: Ha
   return count;
 }
 
-function markLayer(matrix: CreativeMatrix, marks: readonly BodyMark[], ink: HexColor, opacity: number): MarkLayer {
+function markLayer(matrix: CreativeMatrix, marks: readonly BodyMark[], ink: HexColor, opacity: number, includes: ModuleFilter): MarkLayer {
   if (marks.length > maxPrimitives) throw new QrOutputError('complexity');
   for (const { shape } of marks) {
     const { x, y, width, height } = primitiveBounds(shape);
@@ -136,19 +132,23 @@ function markLayer(matrix: CreativeMatrix, marks: readonly BodyMark[], ink: HexC
       throw new QrOutputError('unsafeCoverage');
     }
   }
-  return { marks, ink, opacity, clip: [...rowRects(matrix.size, (row, col) => {
-    const index = row * matrix.size + col;
-    return matrix.cells[index] === 1 && matrix.kinds[index] === ModuleKind.Data;
-  })] };
+  return { marks, ink, opacity, clip: [...rowRects(matrix.size, (row, col) => includes(matrix.kinds[row * matrix.size + col]))] };
 }
 
 function makeArtwork(matrix: CreativeMatrix, recipe: CreativeQrRecipe, field?: ImageField): Artwork {
   const { light, body, finder } = recipe.appearance;
+  const settings = recipe.body;
+  const standard = settings.engine === 'module' && settings.strategy === 'grid';
   const background = lightness(light);
-  if (background < 128 || paintColors(body).some(color => lightness(color) >= background) || lightness(finder) >= background) {
+  if (background < 128 || (standard && (paintColors(body).some(color => lightness(color) >= background) || lightness(finder) >= background))) {
     throw new QrOutputError('unsafeCoverage');
   }
-  const settings = recipe.body;
+  const includes: ModuleFilter = kind => {
+    if (standard || kind === ModuleKind.Data) return kind === ModuleKind.Data;
+    if (kind === ModuleKind.Timing) return recipe.protection.timing === 'artistic';
+    if (kind === ModuleKind.Alignment) return recipe.protection.alignment === 'artistic';
+    return kind !== ModuleKind.Finder && kind !== ModuleKind.FinderSeparator;
+  };
   const layers: Layer[] = [];
   let creative: CreativeLayer | undefined;
   let multiModule: MarkLayer | undefined;
@@ -165,20 +165,20 @@ function makeArtwork(matrix: CreativeMatrix, recipe: CreativeQrRecipe, field?: I
         layers.push({ fill: solidInk, rects: data });
         functionalInk = solidInk;
       } else {
-        const shapes = [...engineRegistry.module.generateShapes(matrix, settings, recipe.seed)];
-        creative = { shapes, paint: body, opacity: recipe.appearance.opacity, clip: protectCreative(matrix, shapes) };
+        const shapes = [...engineRegistry.module.generateShapes(matrix, settings, recipe.seed, includes)];
+        creative = { shapes, paint: body, opacity: recipe.appearance.opacity, clip: protectCreative(matrix, shapes, includes) };
       }
       break;
     case 'line':
-      multiModule = markLayer(matrix, engineRegistry.line.generate(matrix, settings, recipe.seed), solidInk, recipe.appearance.opacity);
+      multiModule = markLayer(matrix, engineRegistry.line.generate(matrix, settings, recipe.seed, includes), solidInk, recipe.appearance.opacity, includes);
       break;
     case 'composition':
-      multiModule = markLayer(matrix, engineRegistry.composition.generate(matrix, settings, recipe.seed), solidInk, 1);
+      multiModule = markLayer(matrix, engineRegistry.composition.generate(matrix, settings, recipe.seed, includes), solidInk, 1, includes);
       break;
     case 'halftone': {
       if (settings.source.kind !== 'mountains' && !field) throw new QrOutputError('imageSource');
-      const scene = engineRegistry.halftone.generate(matrix, settings, recipe.seed, field);
-      halftoneElements = validateHalftone(scene, matrix, settings);
+      const scene = engineRegistry.halftone.generate(matrix, settings, recipe.seed, field, includes);
+      halftoneElements = validateHalftone(scene, matrix, includes);
       halftone = { ...scene, ink: solidInk };
       break;
     }
@@ -187,9 +187,7 @@ function makeArtwork(matrix: CreativeMatrix, recipe: CreativeQrRecipe, field?: I
   const functions = (dark: boolean) => [...rowRects(matrix.size, (row, col) => {
     const index = row * matrix.size + col;
     const kind = matrix.kinds[index];
-    return kind !== ModuleKind.Finder && kind !== ModuleKind.Data &&
-      (settings.engine !== 'halftone' || !isHalftoneModule(kind, settings)) &&
-      (matrix.cells[index] === 1) === dark;
+    return kind !== ModuleKind.Finder && !includes(kind) && (matrix.cells[index] === 1) === dark;
   })];
 
   layers.push({ fill: light, rects: functions(false) }, { fill: functionalInk, rects: functions(true) });
@@ -338,7 +336,8 @@ export function serializeArtwork(artwork: Artwork, size: number) {
     const clipping = clip ? `<clipPath id="${bodyClipId}"><path d="${runPath(clip)}"/></clipPath>` : '';
     if (definition || clipping) definitions = `<defs>${definition}${clipping}</defs>`;
     const mask = clip ? ` clip-path="url(#${bodyClipId})"` : '';
-    body = `<g fill="${fill}" opacity="${+opacity.toFixed(6)}"${mask}>${shapes.map(({ shape }) => renderPrimitive(shape, matrixStart, matrixStart, modulePixels)).join('')}</g>`;
+    const alpha = opacity < 1 ? ` opacity="${+opacity.toFixed(6)}"` : '';
+    body = `<g fill="${fill}" opacity="1"${mask}>${shapes.map(({ shape }) => renderPrimitive(shape, matrixStart, matrixStart, modulePixels, alpha)).join('')}</g>`;
   }
   if (artwork.multiModule) {
     const { marks, ink, opacity, clip } = artwork.multiModule;

@@ -1,5 +1,5 @@
 import { sampleCoordinate } from './seed';
-import { dataWindow } from '../matrix/topology';
+import { moduleWindow, type ModuleFilter } from '../matrix/topology';
 import type { CreativeMatrix } from '../matrix/creative-matrix';
 import { QrRecipeError, readFields, readNumber, readTag } from '../recipe/fields';
 import { rowRects, type ModulePrimitive, type Primitive } from '../rendering/geometry';
@@ -17,13 +17,17 @@ export type ModuleBody = Readonly<{
   pointExpansion: 1 | 1.01;
 }>;
 
-export const moduleSizeRanges = {
-  square: [0.2, 1], circle: [0.2, 1], rounded: [0.2, 1],
+const moduleSizeRanges = {
+  square: [0.01, 1], circle: [0.01, 1.1], rounded: [0.2, 1.12],
   connected: [0.55, 1.06], hexagon: [0.65, 1.3],
 } as const satisfies Record<ModuleShape, readonly [number, number]>;
 
-function readSize(value: unknown, shape: ModuleShape): ModuleSize {
-  const [lower, upper] = moduleSizeRanges[shape];
+export function moduleSizeRange(shape: ModuleShape, pointExpansion: ModuleBody['pointExpansion']) {
+  return shape === 'circle' && pointExpansion === 1.01 ? moduleSizeRanges.square : moduleSizeRanges[shape];
+}
+
+function readSize(value: unknown, shape: ModuleShape, pointExpansion: ModuleBody['pointExpansion']): ModuleSize {
+  const [lower, upper] = moduleSizeRange(shape, pointExpansion);
   if (readTag(value, 'kind') === 'seeded') {
     const { min, max } = readFields(value, ['kind', 'min', 'max']);
     const low = readNumber(min, lower, upper);
@@ -48,24 +52,20 @@ function moduleShape(shape: ModuleShape, row: number, col: number, scale: number
   const box = (size: number) => ({ x: x - size / 2, y: y - size / 2, width: size, height: size });
   switch (shape) {
     case 'square': return { kind: 'rect', box: box(Math.min(1, scale * pointExpansion)), radius: 0 };
-    case 'circle': return { kind: 'circle', x, y, radius: Math.min(1, scale * pointExpansion) / 2 };
+    case 'circle':
+      return { kind: 'circle', x, y, radius: (pointExpansion === 1.01 ? Math.min(1, scale * pointExpansion) : scale) / 2 };
     case 'rounded': return { kind: 'rounded', box: box(scale), radius: scale * 0.34 };
     case 'hexagon':
       return { kind: 'polygon', points: hexVertices.map(([dx, dy]) => [x + dx * 0.6 * scale, y + dy * 0.6 * scale]) };
     case 'connected': {
       const size = Math.min(1.04, scale + 0.02);
-      const half = size / 2;
       const up = adjacent(row - 1, col);
       const right = adjacent(row, col + 1);
       const down = adjacent(row + 1, col);
       const left = adjacent(row, col - 1);
-      const top = y - (up ? half : Math.min(0.5, half));
-      const bottom = y + (down ? half : Math.min(0.5, half));
-      const start = x - (left ? half : Math.min(0.5, half));
-      const end = x + (right ? half : Math.min(0.5, half));
-      const radius = Math.min(0.42, (end - start) / 2, (bottom - top) / 2);
+      const radius = 0.42;
       return {
-        kind: 'connected', box: { x: start, y: top, width: end - start, height: bottom - top },
+        kind: 'connected', box: box(size),
         corners: [up || left ? 0 : radius, up || right ? 0 : radius, down || right ? 0 : radius, down || left ? 0 : radius],
       };
     }
@@ -84,25 +84,25 @@ export const moduleEngine = {
     if (engine !== 'module' || revision !== moduleRevision) throw new QrRecipeError('revision');
     const selected = moduleShapes.find(candidate => candidate === shape);
     if (!selected || (strategy !== 'shape' && strategy !== 'grid')) throw new QrRecipeError('parameters');
-    const parsed = readSize(size, selected);
     if (pointExpansion !== 1 && !(pointExpansion === 1.01 && (selected === 'square' || selected === 'circle'))) {
       throw new QrRecipeError('parameters');
     }
+    const parsed = readSize(size, selected, pointExpansion);
     if (strategy === 'grid' && (selected !== 'square' || parsed.kind !== 'fixed' || parsed.value !== 1 || pointExpansion !== 1)) {
       throw new QrRecipeError('parameters');
     }
     return { engine, revision, strategy, shape: selected, size: parsed, pointExpansion };
   },
   generateGrid(matrix: CreativeMatrix) {
-    return rowRects(matrix.size, dataWindow(matrix).isDarkData);
+    return rowRects(matrix.size, moduleWindow(matrix).isDarkIncluded);
   },
-  *generateShapes(matrix: CreativeMatrix, body: ModuleBody, seed: number): Generator<ModulePrimitive> {
-    const { isDarkData } = dataWindow(matrix);
+  *generateShapes(matrix: CreativeMatrix, body: ModuleBody, seed: number, includes?: ModuleFilter): Generator<ModulePrimitive> {
+    const { isDarkIncluded } = moduleWindow(matrix, includes);
     for (let row = 0; row < matrix.size; row++) {
       for (let col = 0; col < matrix.size; col++) {
-        if (!isDarkData(row, col)) continue;
+        if (!isDarkIncluded(row, col)) continue;
         const scale = sampleScale(seed, row, col, body.size);
-        yield { row, col, shape: moduleShape(body.shape, row, col, scale, body.pointExpansion, isDarkData) };
+        yield { row, col, shape: moduleShape(body.shape, row, col, scale, body.pointExpansion, isDarkIncluded) };
       }
     }
   },

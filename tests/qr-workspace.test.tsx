@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import QrStudio from '../src/tools/qr-code-generator/QrStudio';
 import type { VerifiedFile } from '../src/tools/qr-code-generator/delivery/files';
@@ -19,7 +19,9 @@ vi.mock('../src/tools/qr-code-generator/delivery/files', async importOriginal =>
 const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
 const field = (name: string) => screen.getByRole<HTMLInputElement>('textbox', { name });
 const change = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
-const settle = (job: Job) => act(async () => job.resolve({ key: job.key, blob: new Blob(['png'], { type: 'image/png' }) }));
+const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+const settle = (job: Job) => act(async () => job.resolve({ key: job.key, blob: new Blob(['qr'], { type: 'image/png' }) }));
+const downloaded: string[] = [];
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -28,42 +30,81 @@ beforeEach(() => {
     static createObjectURL = () => 'blob:preview';
     static revokeObjectURL = vi.fn();
   });
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    downloaded.push(this.download);
+  });
   files.length = 0;
+  downloaded.length = 0;
   previews.mockReset().mockResolvedValue(undefined);
 });
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-it('debounces the preview independently and invalidates a late or delivered file after edits', async () => {
+it('debounces text, generates an exact multiline payload on request and keeps its preview current', async () => {
   render(<QrStudio region="global" locale="en" />);
   change('Text or URL', ' second ');
-  change('Text or URL', ' third ');
-  await act(async () => { await vi.advanceTimersByTimeAsync(275); });
+  await advance(399);
+  expect(previews).not.toHaveBeenCalled();
+  const input = field('Text or URL');
+  input.select();
+  const text = ' 雪🦊\r\nA ';
+  fireEvent.paste(input, { clipboardData: { getData: () => text } });
+  expect(input.value).toBe(' 雪🦊 A ');
+  fireEvent.click(button('Generate QR code'));
+  await advance(275);
   expect(previews).toHaveBeenCalledTimes(1);
-  expect(previews.mock.calls[0][0].payload.text).toBe(' third ');
-  expect(screen.queryByRole('button', { name: 'Download file' })).toBeNull();
-  fireEvent.click(button('Verify file'));
-  expect(files[0].key.spec).toEqual({ size: 512, format: 'png' });
-  change('Output size (px)', '513');
-  expect(files[0].signal.aborted).toBe(true);
-  await settle(files[0]);
-  expect(screen.queryByRole('button', { name: 'Download file' })).toBeNull();
-  fireEvent.click(button('Verify file'));
-  expect(files[1].key.spec.size).toBe(513);
-  await settle(files[1]);
-  expect(button('Download file').disabled).toBe(false);
-  change('Text or URL', 'new QR');
-  expect(screen.queryByRole('button', { name: 'Download file' })).toBeNull();
+  expect(previews.mock.calls[0][0].payload.text).toBe(text);
 });
 
-it('lets the user cancel verification and retry without releasing the old result', async () => {
+it('downloads in one action after verification and discards stale files after either size control changes', async () => {
+  render(<QrStudio region="global" locale="en" />);
+  fireEvent.click(button('Download 2D PNG'));
+  expect(files[0].key.spec).toEqual({ size: 512, format: 'png' });
+  expect(downloaded).toEqual([]);
+  change('Output size (pixels)', '513');
+  expect(field('Output size (px)').value).toBe('513');
+  expect(files[0].signal.aborted).toBe(true);
+  await settle(files[0]);
+  expect(downloaded).toEqual([]);
+  fireEvent.click(button('Download PNG'));
+  expect(files[1].key.spec).toEqual({ size: 513, format: 'png' });
+  await settle(files[1]);
+  expect(downloaded).toHaveLength(1);
+  expect(downloaded[0]).toMatch(/^qr-\d{8}-\d{6}-\d{3}\.png$/);
+  change('Text or URL', 'new QR');
+  expect(button('Download 2D PNG').disabled).toBe(true);
+});
+
+it('lets the user cancel verification and retry without saving the cancelled result', async () => {
   const view = render(<QrStudio region="global" locale="en" />);
-  fireEvent.click(button('Verify file'));
+  fireEvent.click(button('Download 2D SVG'));
   fireEvent.click(button('Cancel verification'));
   expect(files[0].signal.aborted).toBe(true);
   await settle(files[0]);
-  expect(screen.getByText('File verification cancelled.')).toBeTruthy();
-  fireEvent.click(button('Verify file'));
+  expect(screen.getAllByText('File verification cancelled.').length).toBeGreaterThan(0);
+  expect(downloaded).toEqual([]);
+  fireEvent.click(button('Download 2D SVG'));
   expect(files).toHaveLength(2);
   view.unmount();
   expect(files[1].signal.aborted).toBe(true);
+});
+
+it('keeps the carousel, flat catalog, preset and AI tab on one studio state', () => {
+  const view = render(<QrStudio region="global" locale="en" />);
+  const carousel = screen.getByRole('group', { name: 'Art style' });
+  const gallery = screen.getByRole('group', { name: 'All styles' });
+  expect(within(gallery).getAllByRole('button')).toHaveLength(11);
+  fireEvent.keyDown(within(carousel).getByRole('button', { name: 'Standard QR' }), { key: 'ArrowRight' });
+  expect(within(gallery).getByRole('button', { name: 'Basic square' }).getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(within(gallery).getByRole('button', { name: 'Composition' }));
+  expect(within(carousel).getByRole('button', { name: 'Composition' }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('slider', { name: 'X stroke width' })).toBeTruthy();
+  expect(view.container.querySelector('[data-qr-parameters] details')).toBeNull();
+  fireEvent.click(button('Show size presets'));
+  fireEvent.click(button('1024'));
+  expect(field('Output size (px)').value).toBe('1024');
+  fireEvent.click(screen.getByRole('tab', { name: 'AI' }));
+  expect(screen.getByText('AI Studio is coming later')).toBeTruthy();
+  fireEvent.click(screen.getByRole('tab', { name: '2D' }));
+  expect(field('Output size (pixels)').value).toBe('1024');
+  expect(screen.getByRole('slider', { name: 'X stroke width' })).toBeTruthy();
 });

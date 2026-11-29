@@ -1,6 +1,6 @@
 # 二维生成架构契约
 
-R2-C3/D 的工作区使用下述矩阵与版本化作品契约。视觉及扫码资格留到 R2-E。
+R2-E0 的工作区使用下述矩阵与版本化作品契约。扫码资格继续依实际文件复核。
 
 ## 矩阵与保护
 
@@ -27,9 +27,9 @@ type CreativeMatrix = Readonly<{
 - Timing 位于 r6 或 c6，两端扣去 Finder 和 Separator。Alignment 从 v2 起，以标准中心坐标表布置 5×5，跳过三处 Finder 角。Alignment 覆盖相交的 Timing 格。位置生成或表必须核对 40 版，包括 v7 与 v32 特例。
 - 第一份 Format 有 r0–5/c8、r7/c8、r8/c8、r8/c7 和 r8/c0–5。第二份为 r8/c(n−8)–(n−1) 和 c8/r(n−7)–(n−1)。两份共 30 格。固定暗格为 `(n−8,8)`。v7–40 的 Version 两份区域各 18 格，r0–5 × c(n−11)–(n−9) 及转置。
 - 分类顺序先 Timing 后 Alignment。Finder、分隔带、Format、Version、固定暗格各有明确位置，意外交叠视为实现错误。全 40 版核对功能/数据并集与编码器保留位，另对覆盖关系、坐标边界、浅格及暗格逐类断言。分类错误停止生成。
-- 标准与创意基础对全部非 Data 深浅格作整格保护。自定义 Finder 只能替换自身 7×7，边界覆盖通过参数验证或裁剪约束，Separator 单独画。数据浅格中心、静区与任意功能整格不得被图片点、跨格形状、描边或装饰覆盖。C2 默认在 Data 外围子格置图像点，保留 Data 中心明暗。实验开关可以单独融合 Timing 或 Alignment，其余保护继续生效。
+- Standard 对所有功能模块按整格绘制。创意预设按原型的 Body 规则处理 Format、Version 和固定暗格。Timing 与 Alignment 独立选择艺术化或标准整格，两项在创意预设默认艺术化。自定义 Finder 只能替换自己的 7×7 区域，Separator 和静区受保护。C2 在可艺术化格的外围子格放置图像点，保留中心位明暗。
 
-共享 `dataWindow` 提供坐标有效性、Data 暗格邻域、连续段的起止和长度、方形密块枚举及可选占用表。A2 与 SP1 可共享遍历工具，各自规定方向、顺序、最大段长和消耗策略。实现维护有界的图元生成及验证，覆盖数据中心是验收约束，不能仅用 `used` 代替像素覆盖检测。
+共享 `moduleWindow` 提供坐标有效性、可绘制暗格邻域、连续段的起止和长度、方形密块枚举及可选占用表。A2 与 SP1 可共享遍历工具，各自规定方向、顺序、最大段长和消耗策略。实现维护有界的图元生成及验证，覆盖数据中心是验收约束，不能仅用 `used` 代替像素覆盖检测。
 
 ## 当前 Recipe 与目录
 
@@ -41,7 +41,7 @@ type CreativeQrRecipe = Readonly<{
   style: StyleRef;
   body: ModuleBody | LineBody | CompositionBody | HalftoneBody;
   finder: FinderRef;
-  protection: { policy: 'strict-v1'; quietZone: number };
+  protection: { policy: 'strict-v1'; quietZone: number; timing: FunctionalPattern; alignment: FunctionalPattern };
   appearance: { body: Paint; finder: HexColor; light: HexColor; opacity: number };
   seed: number;
 }>;
@@ -51,18 +51,18 @@ type CreativeQrRecipe = Readonly<{
 
 | Registry | 当前契约 |
 | --- | --- |
-| Engine | `module` rev 3 包含整数行段 `grid` 及 5 种 `shape`，支持 Fixed 和 Seeded。 `line` rev 1 使用线型和线宽。 `composition` rev 1 使用色块和 X 笔画宽度。 `halftone` rev 1 使用源引用、构图、色调及两个实验功能区开关。 |
+| Engine | `module` rev 3 包含整数行段 `grid` 及 5 种 `shape`，支持 Fixed 和 Seeded。 `line` rev 1 使用线型和线宽。 `composition` rev 1 使用色块和 X 笔画宽度。 `halftone` rev 1 使用源引用、构图及色调。 |
 | Style | Standard 和十款候选保存独立默认值、推荐 ECC、真实样例和资格。应用 Style 时写入 Finder 默认值，保留原文、编码和 Seed。界面仅在未显式选择 ECC 时应用推荐等级。 |
 | Finder | 严格基线及十三款候选采用分 ID 的参数联合。每款注册当前 revision、双语名称、参数范围、默认值、受限几何、缩略图及研发状态。所有参数在 Recipe 边界严格验证，几何生成应用必要的组合上限。 |
 
-Paint 独立管理实色和线性、径向渐变。Primitive 使用图元包围盒，Symbol 使用编码矩阵区域。功能模块深浅色独立绘制，Finder 颜色只作用于 Finder。Body 透明度只在 Body 组应用。连通几何使用正交暗 Data 邻居，C1、H1 和 A2/SP1 的越界部分通过暗 Data 联合区域裁剪。A2/SP1 的跨格笔画与色块保留连续图形，只在序列化时应用裁剪。C2 使用两份紧凑子格数组，使用共同序列化器输出路径。
+Paint 独立管理实色和线性、径向渐变。Primitive 使用图元包围盒，Symbol 使用编码矩阵区域。选择标准绘制的功能模块按整格绘制，Finder 颜色只作用于 Finder。Body 不透明度应用于各图元。连通几何使用正交可绘制暗格邻居，C1、H1 和 A2/SP1 的越界部分裁剪在可艺术化模块的联合区域内。A2/SP1 的跨格笔画与色块保留连续图形。C2 使用两份紧凑子格数组，使用共同序列化器输出路径。
 
 ## Finder 局部几何
 
 - Finder Registry 唯一的几何来源以 7×7 模块为坐标。在三个标准原点放置同一几何，预览、缩略图和文件共用图元序列化。Standard Finder 使用同一标准行段规则生成，并逐格核对到矩阵。
 - 创意 Finder 核对实测外接边界，包括描边外缘、虚线、卫星和轨道。序列化使用对齐到整数像素的 7×7 SVG 子视区及 `overflow="hidden"`，将 Chromium 在精确边缘产生的抗锯齿限制在自身区域。
-- 矩阵独立绘制 Separator 和其他功能区。Finder 结构、颜色及参数变化会使当前文件资格失效。读取失败时保留当前作品供调整。
-- 普通图元最多 31,329 个，SVG 最多 2 MiB。C2 的子格网格最多 531 × 531，紧凑 SVG 私有上限为 8 MiB。输出为 128–2048 px。Finder 每个原点最多 25 图元。独立 Worker 每次验码最多 6 秒。参见 [R2-C2 样本与扫验结果](../../evidence/b13-creative-r2-c2/README.md)。
+- 矩阵独立绘制 Separator 和选择标准模式的功能区。Finder 结构、颜色及参数变化会使当前文件资格失效。读取失败时保留当前作品供调整。
+- 普通图元最多 31,329 个，SVG 最多 2 MiB。C2 的子格网格最多 531 × 531，紧凑 SVG 私有上限为 8 MiB。输出为 128–2400 px。Finder 每个原点最多 25 图元。独立 Worker 每次验码最多 6 秒。参见 [R2-C2 样本与扫验结果](../../evidence/b13-creative-r2-c2/README.md)。
 
 ## 图形、异步边界与资源
 
@@ -79,10 +79,10 @@ type Artwork = Readonly<{
 // encodeText -> classify -> buildArtwork -> serialize or rasterize -> verify -> deliver
 ```
 
-`encodeText` 只依赖载荷和编码参数，输出预期 UTF-8 字节与实际符号信息。矩阵分类、邻域、几何、定位和材料均为纯计算。Artwork 的层使用受限 rect/run、circle、line、polygon、结构化 path 和 group，坐标有限，受控颜色、渐变及裁剪，不接收任意 XML 和用户 CSS。绘制顺序为浅底及静区、限定在 Data 的图像和图形、功能格深浅保护、自定义 Finder。渲染使用同一场景和输出几何规则，普通预览可以用较低分辨率。风格缩略图使用固定样例 Recipe 并走同一渲染。标准路径整格正交、在目标像素对齐。SVG 保持自包含，PNG/JPEG 从同一图形在目标尺寸重新生成。
+`encodeText` 只依赖载荷和编码参数，输出预期 UTF-8 字节与实际符号信息。矩阵分类、邻域、几何、定位和材料均为纯计算。Artwork 的层使用受限 rect/run、circle、line、polygon、结构化 path 和 group，坐标有限，受控颜色、渐变及裁剪，不接收任意 XML 和用户 CSS。绘制顺序为浅底及静区、限于可艺术化模块的图像和图形、标准功能格、自定义 Finder。渲染使用同一场景和输出几何规则，普通预览可以用较低分辨率。风格缩略图使用固定样例 Recipe 并走同一渲染。标准路径整格正交、在目标像素对齐。SVG 保持自包含，PNG/JPEG 从同一图形在目标尺寸重新生成。
 
 - 本地 File、目录 Asset、程序图像是三种源。Recipe 只记录本地来源类型，运行时持有 File 或 ImageBitmap。缺失本地图像或目录版本不匹配时提示重新选择。
 - 复用共享 CreativeAssetPicker 的缩略图和 `creativeImageUrl()`。目录以稳定 ID 加 Asset Revision 解析，未记录字节版本前不得声称可复现。只请求当前确认的高清图。内置共用 Code Image Generator 已交付素材，保持现有许可证记录。上传沿用同源加载状态、文件签名、尺寸、方向和 EXIF 处理，外部 URL 不进入 Recipe。
 - 资源层解码后持有当前位图，替换、取消及卸载关闭旧资源和 URL。构图按 fit、焦点和缩放转到规范裁切及背景合成，透明像素铺在确定的浅底上，再以加权 sRGB 得到 `3n × 3n` 灰度场。参考原型的亮度/对比度与 1.25 指数、salt 17 周围点及保留中心。缓存键为来源版本、构图和矩阵边长。Seed、颜色、亮度和对比度只影响后续计算。
 - 分离 `SourcePending`、`SourceMissing`、`DecodeFailed`、`Capacity`、`Density`、`Complexity`、`UnsafeCoverage`、`Stale`、`ScanFailed` 与 `DeliveryFailed`。资源与渲染任务绑定 revision 和 AbortSignal。Worker 有实际取消能力时终止当前任务，否则忽略迟到结果并释放临时对象。离开当前版本即停止开放旧文件。
-- R2-B 沿用现有工具 2,000 UTF-16 单元、输出 128–2048 px 的已知边界，标准密度至少 2 px/模块，仍须通过实际软件扫码。几何算法按矩阵/子格面积给出硬上界（v40 为 31,329 格、281,961 子格），并量测 SVG 路径字节、图元计数、采样和测试延迟。R2-E 将根据实测冻结创意参数和最低有效密度。不得让多分辨率 Canvas、RGBA、位图、SVG 及文件 Blob 无限制并存。
+- R2-B 沿用现有工具 2,000 UTF-16 单元、输出 128–2400 px 的已知边界，标准密度至少 2 px/模块，仍须通过实际软件扫码。几何算法按矩阵/子格面积给出硬上界（v40 为 31,329 格、281,961 子格），并量测 SVG 路径字节、图元计数、采样和测试延迟。R2-E 将根据实测冻结创意参数和最低有效密度。不得让多分辨率 Canvas、RGBA、位图、SVG 及文件 Blob 无限制并存。

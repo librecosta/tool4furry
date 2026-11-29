@@ -31,7 +31,7 @@
 - Video Frame Extractor 完成 B17-D2 双语静态 SEO 与正式产物验收，取得 CN/Global Published 源码资格。使用真实帧 PTS 导航，逐帧提取排除范围起点之前及终点上的帧。视频 Worker、样式及 NOTICE 随工具按需交付。[视频取帧说明](docs/general-toolbox-v0.8.md#video-frame-extractor--v08-b17-d1)
 - Audio Trimmer 完成 B15-D2 双语 SEO 和 CN/Global Published 源码资格审计。试听与导出共用样本裁切计划，媒体 Worker、编码 Worker、WASM 与许可证按需交付。MP3 默认 192 kbps，浏览器不支持时回退至可用格式。完整 LAME 对应源码、Bridge、构建及替换材料随工具交付。[音频实现和验收](docs/general-toolbox-v0.8.md#audio-trimmer--v08-b15-波形与-beta-资格)
 
-- QR Code Generator 保持 Draft。B13-2D-R2-C3/D 接通十款创意风格、标准基线、十三款创意定位图案、半调素材和本地二维码识别。四种引擎共用当前 Recipe 和实际 SVG、PNG、JPEG 验码管线。Image Fusion DEV Lab 共用分类矩阵，CN/Global 正式构建隔离工具和实验私有资源。[实现与验收](docs/evidence/b13-creative-r2-c3-d/README.md)
+- QR Code Generator 保持 Draft。B13-2D-R2-E0 恢复沉浸式工作台，并在下方直接展示引擎、定位与图像参数。作品共用当前 Recipe、独立时序/校正选项及 SVG、PNG、JPEG 实际文件验证。Image Fusion DEV Lab 共用分类矩阵，正式构建隔离工具及 Lab 私有资源。[实现与验收](docs/evidence/b13-creative-r2-e0/README.md)
 
 ## Start Here
 

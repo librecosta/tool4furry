@@ -17,7 +17,10 @@ it.each(finderIds)('bounds and serializes all endpoint geometries for %s', async
       .map(value => applyFinderParameter(definition.defaults, key, value)))];
 
   expect(renderFinderThumbnail(id)).toMatch(/^<svg .*viewBox="0 0 64 64"/);
-  expect(definition.thumbnail()).toEqual(definition.generate(definition.defaults));
+  const preview = 'underlay' in definition.controls
+    ? applyFinderParameter(definition.defaults, 'underlay', 0.18)
+    : definition.defaults;
+  expect(definition.thumbnail()).toEqual(definition.generate(preview));
   const recipe = createStyleSample('a1');
   const baseline = buildQrDesign(recipe);
   for (const preset of variants) {
@@ -31,6 +34,27 @@ it.each(finderIds)('bounds and serializes all endpoint geometries for %s', async
     const svg = serializeArtwork(result.artwork, 128);
     await expect(verifySvgStructure(artworkBlob(svg), svg, 128)).resolves.toBeUndefined();
   }
+});
+
+it('preserves the Planet ring’s original stroke and clips its painted edge inside the finder viewport', async () => {
+  const finder = applyFinderParameter(finderRegistry.planet.defaults, 'orbitRadius', 3.2);
+  const [underlay] = finderRegistry.planet.generate(finder);
+  expect(underlay).toMatchObject({ shape: { kind: 'circle', radius: 3.2 }, stroke: { width: 1 }, clipToFinder: true });
+  expect(isBoundedFinderMark({ ...underlay, clipToFinder: undefined })).toBe(false);
+  const svg = serializeArtwork(buildQrDesign({ ...createStyleSample('a1'), finder }).artwork, 513);
+  expect(svg.match(/overflow="hidden"/g)).toHaveLength(3);
+  await expect(verifySvgStructure(artworkBlob(svg), svg, 513)).resolves.toBeUndefined();
+});
+
+it('keeps Bullseye ring spacing exact until the next circle reaches the center', () => {
+  const { defaults, generate } = finderRegistry.bullseye;
+  const finder = { ...defaults, params: { ...defaults.params, ringCount: 4, ringWeight: 0.85, ringGap: 0.7 } };
+  const marks = generate(finder);
+  expect(marks).toHaveLength(3);
+  const radii = marks.map(mark => mark.shape.kind === 'circle' && mark.shape.radius);
+  expect(radii[0]).toBeCloseTo(3.075);
+  expect(radii[1]).toBeCloseTo(1.525);
+  expect(radii[2]).toBeCloseTo(defaults.params.coreRadius);
 });
 
 it('rejects unknown fields, revisions, numeric coercion and fractional ring counts', () => {

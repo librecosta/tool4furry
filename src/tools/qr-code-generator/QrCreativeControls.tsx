@@ -5,19 +5,17 @@ import { SliderField } from '../../ui/SliderField';
 import { TextField } from '../../ui/TextField';
 import type { ToolProps } from '../types';
 import { tr } from '../general/ui';
-import { moduleShapes, moduleSizeRanges, type ModuleBody, type ModuleSize } from './engines/module';
+import { moduleShapes, moduleSizeRange, type ModuleBody, type ModuleSize } from './engines/module';
 import type { CreativeQrRecipe } from './recipe/creative';
 import { defaultGradient, type HexColor, type Paint } from './rendering/paint';
-import styles from './qr-studio.module.scss';
+import styles from './qr-parameters.module.scss';
 
 type Props = {
   locale: ToolProps['locale'];
   body: ModuleBody;
   appearance: CreativeQrRecipe['appearance'];
-  seed: number;
   onBody: (body: ModuleBody) => void;
   onAppearance: (value: CreativeQrRecipe['appearance']) => void;
-  onSeed: (value: number) => void;
 };
 
 const shapeTitles = {
@@ -25,9 +23,9 @@ const shapeTitles = {
   connected: ['流线', 'Connected'], hexagon: ['六边形', 'Hexagon'],
 } as const;
 
-export function QrCreativeControls({ locale, body, appearance, seed, onBody, onAppearance, onSeed }: Props) {
+export function QrCreativeControls({ locale, body, appearance, onBody, onAppearance }: Props) {
   const t = (zh: string, en: string) => tr(locale, zh, en);
-  const [min, max] = moduleSizeRanges[body.shape];
+  const [min, max] = moduleSizeRange(body.shape, body.pointExpansion);
   const { size } = body;
   const paint = appearance.body;
   const setSize = (next: ModuleSize) => onBody({ ...body, size: next });
@@ -51,21 +49,21 @@ export function QrCreativeControls({ locale, body, appearance, seed, onBody, onA
         onValueChange={value => {
           const shape = moduleShapes.find(candidate => candidate === value);
           if (!shape || body.shape === shape) return;
-          const [lower, upper] = moduleSizeRanges[shape];
+          const pointExpansion = shape === 'square' || shape === 'circle' ? body.pointExpansion : 1;
+          const [lower, upper] = moduleSizeRange(shape, pointExpansion);
           const fit = (value: number) => Math.min(upper, Math.max(lower, value));
-          onBody({ ...body, shape, pointExpansion: shape === 'square' || shape === 'circle' ? body.pointExpansion : 1,
+          onBody({ ...body, shape, pointExpansion,
             size: size.kind === 'fixed' ? { kind: 'fixed', value: fit(size.value) } : { kind: 'seeded', min: fit(size.min), max: fit(size.max) } });
         }} />
       <SelectField label={t('尺寸策略', 'Size strategy')} value={size.kind}
         options={[{ value: 'fixed', label: t('固定', 'Fixed') }, { value: 'seeded', label: t('随机区间', 'Seeded range') }]}
         onValueChange={kind => {
-          if (kind === 'seeded' && size.kind === 'fixed') setSize({ kind, min: Math.max(min, size.value * 0.6), max: size.value });
+          if (kind === 'seeded' && size.kind === 'fixed') setSize({ kind, min: Math.max(min, 0.3), max: Math.min(max, 1) });
           if (kind === 'fixed' && size.kind === 'seeded') setSize({ kind, value: size.max });
         }} />
       {size.kind === 'fixed' ? sizeSlider(t('模块尺寸', 'Module size'), size.value, value => setSize({ ...size, value })) : <>
         {sizeSlider(t('最小尺寸', 'Minimum size'), size.min, min => setSize({ ...size, min, max: Math.max(min, size.max) }))}
         {sizeSlider(t('最大尺寸', 'Maximum size'), size.max, max => setSize({ ...size, max, min: Math.min(max, size.min) }))}
-        <SeedControls locale={locale} value={seed} onChange={onSeed} />
       </>}
       <SliderField label={t('主体不透明度', 'Body opacity')} value={Math.round(appearance.opacity * 100)}
         min={5} max={100} unit="%" onValueChange={value => onAppearance({ ...appearance, opacity: value / 100 })} />

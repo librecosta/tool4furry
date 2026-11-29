@@ -6,9 +6,9 @@ import { compositionStrokeRange } from './engines/composition';
 import { lineTypes, lineWidthRange } from './engines/lines';
 import type { CreativeQrRecipe } from './recipe/creative';
 import type { HexColor } from './rendering/paint';
-import { QrCreativeControls, SeedControls } from './QrCreativeControls';
+import { QrCreativeControls } from './QrCreativeControls';
 import { QrImageControls, type useQrImageSource } from './QrImageControls';
-import styles from './qr-studio.module.scss';
+import styles from './qr-parameters.module.scss';
 
 const lineLabels = {
   horizontal: ['横线', 'Horizontal'],
@@ -27,10 +27,9 @@ export function QrBodyControls({ locale, recipe, image, onChange }: {
   onChange: (recipe: CreativeQrRecipe) => void;
 }) {
   const t = (zh: string, en: string) => tr(locale, zh, en);
-  const { body, appearance, seed } = recipe;
+  const { body, appearance } = recipe;
   const onBody = (body: CreativeQrRecipe['body']) => onChange({ ...recipe, body });
   const onAppearance = (appearance: CreativeQrRecipe['appearance']) => onChange({ ...recipe, appearance });
-  const onSeed = (seed: number) => onChange({ ...recipe, seed });
 
   if (body.engine === 'module' && body.strategy === 'grid') return null;
 
@@ -38,11 +37,11 @@ export function QrBodyControls({ locale, recipe, image, onChange }: {
     <SliderField label={label} value={Math.round(value * 100)} min={min * 100} max={max * 100}
       unit="%" onValueChange={value => change(value / 100)} />;
 
-  return <details className={styles.creativeDetails} data-qr-body={body.engine} open>
-    <summary>{body.engine === 'halftone' ? t('图像与半调', 'Image and halftone')
-      : t('内容图形与颜色', 'Body geometry and color')}</summary>
+  return <section className={styles.group} data-qr-body={body.engine}>
+    <h3>{body.engine === 'halftone' ? t('图像与半调', 'Image and halftone')
+      : t('内容图形与颜色', 'Body geometry and color')}</h3>
     {body.engine === 'module' && <QrCreativeControls key={recipe.style.id} locale={locale} body={body} appearance={appearance}
-      seed={seed} onBody={onBody} onAppearance={onAppearance} onSeed={onSeed} />}
+      onBody={onBody} onAppearance={onAppearance} />}
     {body.engine === 'line' && <div className={styles.creativeControls}>
       <SelectField label={t('线型', 'Line pattern')} value={body.lineType}
         options={lineTypes.map(value => ({ value, label: t(lineLabels[value][0], lineLabels[value][1]) }))}
@@ -56,18 +55,17 @@ export function QrBodyControls({ locale, recipe, image, onChange }: {
         <input type="color" value={appearance.body.color}
           onChange={event => onAppearance({ ...appearance, body: { kind: 'solid', color: event.target.value as HexColor } })} />
       </label>}
-      {body.lineType === 'cross' && <>
-        <p className={styles.status}>{t('研发线型，扫码表现以文件验码为准。', 'Research pattern. Check the exported file’s scan result.')}</p>
-        <SeedControls locale={locale} value={seed} onChange={onSeed} />
-      </>}
+      {body.lineType === 'cross' && <p className={styles.status}>
+        {t('研发线型，扫码表现以文件验码为准。', 'Research pattern. Check the exported file’s scan result.')}
+      </p>}
     </div>}
     {body.engine === 'composition' && <div className={styles.creativeControls}>
+      <p className={styles.status}>{t('蓝色 X、红色纵条、黄色横条与方块。', 'Blue X marks, red vertical bars, and yellow horizontal bars and squares.')}</p>
       {width(t('色块宽度', 'Color block width'), body.contentStroke, compositionStrokeRange, contentStroke => onBody({ ...body, contentStroke }))}
       {width(t('X 笔画宽度', 'X stroke width'), body.xStroke, compositionStrokeRange, xStroke => onBody({ ...body, xStroke }))}
     </div>}
     {body.engine === 'halftone' && <div className={styles.creativeControls}>
       <QrImageControls locale={locale} body={body} source={image} onBody={onBody} />
-      <SeedControls locale={locale} value={seed} onChange={onSeed} />
     </div>}
-  </details>;
+  </section>;
 }

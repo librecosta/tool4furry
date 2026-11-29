@@ -1,5 +1,5 @@
 import type { CreativeMatrix } from '../matrix/creative-matrix';
-import { dataWindow, type Cell, type Direction } from '../matrix/topology';
+import { moduleWindow, type Cell, type Direction, type ModuleFilter } from '../matrix/topology';
 import { QrRecipeError, readFields, readNumber } from '../recipe/fields';
 import type { BodyMark } from '../rendering/geometry';
 import { sampleCoordinate } from './seed';
@@ -17,13 +17,13 @@ const descending = [1, 1] as const;
 const ascending = [1, -1] as const;
 const directDirections = { horizontal, vertical, 'tl-br': descending, 'tr-bl': ascending } as const;
 
-function generateLines(matrix: CreativeMatrix, { lineType, width }: LineBody, seed: number): readonly BodyMark[] {
-  const window = dataWindow(matrix);
+function generateLines(matrix: CreativeMatrix, { lineType, width }: LineBody, seed: number, includes?: ModuleFilter): readonly BodyMark[] {
+  const window = moduleWindow(matrix, includes);
   const used = window.occupancy();
   const { size } = matrix;
   const lines: BodyMark[] = [];
   const dots: BodyMark[] = [];
-  const available = (row: number, col: number) => window.isDarkData(row, col) && !used[window.index(row, col)];
+  const available = (row: number, col: number) => window.isDarkIncluded(row, col) && !used[window.index(row, col)];
   const addStroke = ({ row, col }: Cell, end: Cell, thickness = width) => {
     lines.push({ shape: { kind: 'line', from: [col + 0.5, row + 0.5], to: [end.col + 0.5, end.row + 0.5], width: thickness } });
   };
@@ -41,7 +41,7 @@ function generateLines(matrix: CreativeMatrix, { lineType, width }: LineBody, se
     ].sort((a, b) => a.row - b.row || a.col - b.col || a.salt - b.salt);
     for (const run of runs) {
       if (run.length < 2) continue;
-      // The second reference pass ends one column past its last dark cell. Artwork clips the stroke to dark Data.
+      // The second reference pass ends one column past its last dark cell. Artwork clips the stroke at protected regions.
       const end = run.salt === 4 ? { ...run.end, col: run.end.col - 1 } : run.end;
       addStroke(run, end, width * (0.3 + sampleCoordinate(seed, run.row, run.col, run.salt) * 0.7) / 2);
     }

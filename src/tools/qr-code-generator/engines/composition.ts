@@ -1,5 +1,5 @@
 import type { CreativeMatrix } from '../matrix/creative-matrix';
-import { dataWindow, type Cell, type Direction } from '../matrix/topology';
+import { moduleWindow, type Cell, type Direction, type ModuleFilter } from '../matrix/topology';
 import { QrRecipeError, readFields, readNumber } from '../recipe/fields';
 import type { BodyMark } from '../rendering/geometry';
 import type { HexColor } from '../rendering/paint';
@@ -12,8 +12,8 @@ export const compositionColors = { blue: '#0B2D97', red: '#E02020', yellow: '#F6
 const vertical = [1, 0] as const;
 const horizontal = [0, 1] as const;
 
-function generateComposition(matrix: CreativeMatrix, { contentStroke, xStroke }: CompositionBody, _seed: number): readonly BodyMark[] {
-  const window = dataWindow(matrix);
+function generateComposition(matrix: CreativeMatrix, { contentStroke, xStroke }: CompositionBody, _seed: number, includes?: ModuleFilter): readonly BodyMark[] {
+  const window = moduleWindow(matrix, includes);
   const used = window.occupancy();
   const crosses: BodyMark[] = [];
   const bars: BodyMark[] = [];
@@ -62,7 +62,7 @@ function generateComposition(matrix: CreativeMatrix, { contentStroke, xStroke }:
 
   for (let row = 0; row < matrix.size; row++) {
     for (let col = 0; col < matrix.size; col++) {
-      if (window.isDarkData(row, col) && !used[window.index(row, col)]) {
+      if (window.isDarkIncluded(row, col) && !used[window.index(row, col)]) {
         points.push(block({ row, col }, contentStroke, contentStroke, compositionColors.yellow));
       }
     }

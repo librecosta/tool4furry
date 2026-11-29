@@ -1,25 +1,32 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Button } from '../../ui/Button';
-import { SelectField } from '../../ui/SelectField';
-import { TextField } from '../../ui/TextField';
+import { Tabs } from '@base-ui/react/tabs';
+import { ArrowsInIcon, ArrowsOutIcon, FileImageIcon, FileJpgIcon, FileSvgIcon, XIcon } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
+import { Button, IconButton } from '../../ui/Button';
+import { SelectField } from '../../ui/SelectField';
+import { SliderField } from '../../ui/SliderField';
+import { TextField } from '../../ui/TextField';
 import { ErrorText, Frame, saveBlob, tr, useBlobUrl } from '../general/ui';
 import { useJob } from '../general/use-job';
-import { ArrowsOutIcon } from '@phosphor-icons/react';
+import { LocalError } from '../general/bounds';
+import form from '../../workbench/form-tool-layout.module.scss';
+import s from './qr-workspace.module.scss';
+import parameters from './qr-parameters.module.scss';
 import { QrMatrixError } from './matrix/classification';
-import { eccLevels, isMask, isVersion } from './matrix/creative-matrix';
+import { eccLevels, isMask, isVersion, type Ecc } from './matrix/creative-matrix';
 import { displayQrText, editQrText, replaceQrText } from './qr-input';
 import { applyStyle, createStandardRecipe, type CreativeQrRecipe } from './recipe/creative';
 import { sampleSeed, styleIds, styleRegistry, type StyleId } from './styles/catalog';
+import { type HexColor } from './rendering/paint';
+import { ArtworkCarousel, OutputSize, sizePresets } from './QrArtworkControls';
+import { QrBodyControls } from './QrBodyControls';
+import { SeedControls } from './QrCreativeControls';
 import { QrFinderControls } from './QrFinderControls';
 import { QrImageRecognition } from './QrImageRecognition';
 import { useQrImageSource } from './QrImageControls';
-import { QrBodyControls } from './QrBodyControls';
 import { composeQrDesign, prepareQrDesign, renderStyleThumbnail, layoutArtwork, QrOutputError, qrMaxPixels, qrMinPixels, serializeArtwork } from './rendering/artwork';
 import { artworkBlob, createVerifiedFile, requireCurrentFile, verifyPreview, type VerifiedFile } from './delivery/files';
 import { createQrNamer, matchesFileKey, qrFormats, type ExportSpec, type FileKey, type QrFormat } from './delivery/spec';
-import { LocalError } from '../general/bounds';
-import styles from './qr-studio.module.scss';
 import notice from './qrcode.NOTICE.txt?url';
 import decoderNotice from './verification/jsqr.NOTICE.txt?url&no-inline';
 
@@ -55,7 +62,9 @@ function failure(error: unknown) {
 
 const nameFile = createQrNamer();
 const thumbnails = Object.fromEntries(styleIds.map(id =>
-  [id, 'data:image/svg+xml,' + encodeURIComponent(renderStyleThumbnail({ id, revision: styleRegistry[id].revision }))]));
+  [id, 'data:image/svg+xml,' + encodeURIComponent(renderStyleThumbnail({ id, revision: styleRegistry[id].revision }))])) as Record<StyleId, string>;
+const formatIcons = { png: FileImageIcon, svg: FileSvgIcon, jpeg: FileJpgIcon } as const;
+const contentDelay = 400;
 const versions = Array.from({ length: 40 }, (_, i) => String(i + 1));
 const masks = Array.from({ length: 8 }, (_, i) => String(i));
 
@@ -65,43 +74,75 @@ export default function QrStudio({ locale }: ToolProps) {
     const initial = createStandardRecipe();
     return { ...initial, seed: sampleSeed(initial.content.value) };
   });
+  const [draft, setDraft] = useState(recipe.content.value);
   const [mode, setMode] = useState<'2d' | 'ai'>('2d');
-  const [largePreview, setLargePreview] = useState(false);
-  const eccExplicit = useRef(false);
   const [composing, setComposing] = useState(false);
   const [sizeText, setSizeText] = useState('512');
-  const [format, setFormat] = useState<QrFormat>('png');
   const [qualityText, setQualityText] = useState('90');
   const [cancelled, setCancelled] = useState(false);
   const [previewChecked, setPreviewChecked] = useState<Blob>();
+  const [nativeFullscreen, setNativeFullscreen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const eccExplicit = useRef(false);
+  const seedExplicit = useRef(false);
+  const sceneElement = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const pasteCaret = useRef<number>(null);
+  const delivered = useRef<VerifiedFile>(undefined);
   const previewJob = useJob<Blob>(locale);
   const fileJob = useJob<VerifiedFile>(locale);
+  const dirty = draft !== recipe.content.value;
+
+  useEffect(() => {
+    const syncFullscreen = () => setNativeFullscreen(document.fullscreenElement === sceneElement.current);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
+  useEffect(() => {
+    if (!expanded) return;
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExpanded(false);
+    };
+    root.style.overflow = 'hidden';
+    document.addEventListener('keydown', dismiss);
+    return () => {
+      root.style.overflow = overflow;
+      document.removeEventListener('keydown', dismiss);
+    };
+  }, [expanded]);
+
+  async function toggleFullscreen() {
+    const stage = sceneElement.current;
+    if (!stage) return;
+    if (expanded) setExpanded(false);
+    else if (document.fullscreenElement === stage) await document.exitFullscreen().catch(() => {});
+    else if (document.fullscreenEnabled && stage.requestFullscreen) await stage.requestFullscreen().catch(() => setExpanded(true));
+    else setExpanded(true);
+  }
 
   const encoded = useMemo(() => {
-    if (composing) return {};
     try {
       return { input: prepareQrDesign(recipe) };
     } catch (error) {
       return { error: failure(error) };
     }
-  }, [recipe, composing]);
+  }, [recipe]);
   const image = useQrImageSource(recipe.body.engine === 'halftone' ? recipe.body : undefined, encoded.input?.matrix.size, locale);
   const prepared = useMemo(() => {
-    if (!encoded.input || image.status !== 'ready') return {};
+    if (!encoded.input || image.status !== 'ready' || dirty || composing) return {};
     try {
       return { design: composeQrDesign(encoded.input, image.field) };
     } catch (error) {
       return { error: failure(error) };
     }
-  }, [encoded, image.field, image.status]);
+  }, [encoded, image.field, image.status, dirty, composing]);
   const size = /^\d+$/.test(sizeText) ? Number(sizeText) : NaN;
   const quality = /^\d+$/.test(qualityText) ? Number(qualityText) / 100 : NaN;
   const preview = useMemo(() => {
     if (!prepared.design) return {};
     const { artwork } = prepared.design;
-    // Keep a readable design even when the requested export size is invalid.
     const workSize = Math.max(256, Math.min(512, size || 512), 2 * (artwork.matrixSize + 2 * artwork.quietZone));
     try {
       return { blob: artworkBlob(serializeArtwork(artwork, workSize)), workSize };
@@ -110,10 +151,9 @@ export default function QrStudio({ locale }: ToolProps) {
     }
   }, [prepared.design, size]);
   const url = useBlobUrl(preview.blob);
-  const spec: ExportSpec = format === 'jpeg' ? { format, size, quality } : { format, size };
-  let sizeError: string | undefined;
-  const qualityError = format === 'jpeg' && (!Number.isFinite(quality) || quality < 0 || quality > 1)
+  const qualityError = !Number.isFinite(quality) || quality < 0 || quality > 1
     ? t('JPEG 质量须为 0–100 的整数。', 'JPEG quality must be a whole number from 0 to 100.') : undefined;
+  let sizeError: string | undefined;
   if (prepared.design) {
     try {
       layoutArtwork(prepared.design.artwork, size);
@@ -122,23 +162,53 @@ export default function QrStudio({ locale }: ToolProps) {
       sizeError = t(message.zh, message.en);
     }
   }
-  const key: FileKey | undefined = prepared.design && !sizeError && !qualityError ? { artwork: prepared.design.artwork, spec } : undefined;
-  const ready = !!(key && fileJob.result && matchesFileKey(fileJob.result.key, key));
+
+  function fileKey(format: QrFormat): FileKey | undefined {
+    if (!prepared.design || sizeError || (format === 'jpeg' && qualityError)) return;
+    const spec: ExportSpec = format === 'jpeg' ? { format, size, quality } : { format, size };
+    return { artwork: prepared.design.artwork, spec };
+  }
 
   function invalidateFile() {
     fileJob.invalidate();
     setCancelled(false);
   }
 
-  function changeRecipe(next: CreativeQrRecipe) {
+  function invalidateDesign() {
     previewJob.invalidate();
     setPreviewChecked(undefined);
     invalidateFile();
+  }
+
+  function changeRecipe(next: CreativeQrRecipe) {
+    invalidateDesign();
     setRecipe(next);
   }
 
-  const verifyCurrentPreview = useEffectEvent(() => {
-    if (!prepared.design || !preview.blob || !preview.workSize) return;
+  function commitContent(value: string) {
+    if (value !== recipe.content.value) {
+      changeRecipe({ ...recipe, content: { kind: 'text', value }, seed: seedExplicit.current ? recipe.seed : sampleSeed(value) });
+    }
+  }
+  function editContent(value: string) {
+    if (value === draft) return;
+    invalidateDesign();
+    setDraft(value);
+  }
+  const commitDraft = useEffectEvent(() => commitContent(draft));
+  useEffect(() => {
+    if (!dirty || composing) return;
+    const timer = window.setTimeout(commitDraft, contentDelay);
+    return () => window.clearTimeout(timer);
+  }, [dirty, draft, composing]);
+  useLayoutEffect(() => {
+    if (pasteCaret.current === null) return;
+    input.current?.setSelectionRange(pasteCaret.current, pasteCaret.current);
+    pasteCaret.current = null;
+  }, [draft]);
+
+  function startPreviewCheck() {
+    if (!prepared.design || !preview.blob || !preview.workSize || previewJob.busy) return;
     const { design } = prepared;
     const { blob, workSize } = preview;
     setPreviewChecked(blob);
@@ -150,22 +220,24 @@ export default function QrStudio({ locale }: ToolProps) {
         throw failure(error);
       }
     });
-  });
-
+  }
+  const verifyCurrentPreview = useEffectEvent(startPreviewCheck);
   useEffect(() => {
-    if (!preview.blob || preview.blob === previewChecked || previewJob.busy) return;
+    if (mode !== '2d' || !preview.blob || preview.blob === previewChecked || previewJob.busy) return;
     const delay = setTimeout(verifyCurrentPreview, 275);
     return () => clearTimeout(delay);
-  }, [preview.blob, previewChecked, previewJob.busy]);
+  }, [mode, preview.blob, previewChecked, previewJob.busy]);
 
-  useLayoutEffect(() => {
-    if (pasteCaret.current === null) return;
-    input.current?.setSelectionRange(pasteCaret.current, pasteCaret.current);
-    pasteCaret.current = null;
-  });
+  function submit() {
+    if (composing) return;
+    if (dirty) commitContent(draft);
+    else if (previewJob.busy && previewChecked === preview.blob) previewJob.invalidate();
+    else startPreviewCheck();
+  }
 
-  function verifyFile() {
-    if (!key || !prepared.design) return;
+  function download(format: QrFormat) {
+    const key = fileKey(format);
+    if (!key || !prepared.design || fileJob.busy) return;
     setCancelled(false);
     const { design } = prepared;
     void fileJob.run(async signal => {
@@ -176,149 +248,254 @@ export default function QrStudio({ locale }: ToolProps) {
       }
     });
   }
+  const deliverFile = useEffectEvent((result: VerifiedFile) => {
+    const key = fileKey(result.key.spec.format);
+    if (mode !== '2d' || !key || !matchesFileKey(result.key, key) || delivered.current === result) return;
+    delivered.current = result;
+    saveBlob(requireCurrentFile(result, key), nameFile(key.spec.format));
+  });
+  useEffect(() => {
+    if (fileJob.result) deliverFile(fileJob.result);
+  }, [fileJob.result]);
 
-  const inputError = encoded.error ? t(encoded.error.zh, encoded.error.en) : undefined;
-  const currentPreview = previewJob.result === preview.blob && !!preview.blob;
-  const previewError = preview.error ? t(preview.error.zh, preview.error.en)
-    : preview.blob === previewChecked ? previewJob.error : undefined;
-  const currentStyle = styleRegistry[recipe.style.id];
+  function cancelDownload() {
+    fileJob.invalidate();
+    setCancelled(true);
+  }
 
-  function selectStyle(id: StyleId) {
-    if (id === recipe.style.id) return;
+  function setEcc(ecc: Ecc) {
+    eccExplicit.current = true;
+    if (ecc !== recipe.encoding.ecc) changeRecipe({ ...recipe, encoding: { ...recipe.encoding, ecc } });
+  }
+
+  function setOutputSize(value: string) {
+    if (value === sizeText) return;
+    invalidateDesign();
+    setSizeText(value);
+  }
+
+  function selectStyle(id: StyleId, reset = false) {
+    if (id === recipe.style.id && !reset) return;
     if (recipe.body.engine === 'halftone') image.setLocalFile(undefined);
     const { revision, recommendedEcc } = styleRegistry[id];
     const next = applyStyle(recipe, { id, revision });
-    changeRecipe(eccExplicit.current ? next : { ...next, encoding: { ...next.encoding, ecc: recommendedEcc } });
+    if (reset) seedExplicit.current = false;
+    changeRecipe({
+      ...next,
+      seed: reset ? sampleSeed(recipe.content.value) : recipe.seed,
+      encoding: { ...next.encoding, ecc: eccExplicit.current ? next.encoding.ecc : recommendedEcc },
+      protection: { ...next.protection, quietZone: recipe.protection.quietZone },
+    });
   }
 
+  const inputError = !dirty && !composing && encoded.error ? t(encoded.error.zh, encoded.error.en) : undefined;
+  const currentPreview = previewJob.result === preview.blob && !!preview.blob;
+  const previewError = preview.error ? t(preview.error.zh, preview.error.en)
+    : preview.blob === previewChecked ? previewJob.error : undefined;
+  const previewState = currentPreview ? 'passed' : previewError ? 'failed' : 'pending';
+  const scanMessage = currentPreview ? t(`预览验码通过 · ${preview.workSize} px`, `Preview verified · ${preview.workSize} px`)
+    : previewError ? t('预览验码失败', 'Preview scan failed') : preview.blob && previewJob.busy ? t('正在验证预览…', 'Checking preview…') : undefined;
+  const fileState = fileJob.result ? 'passed' : cancelled ? 'cancelled' : fileJob.busy ? 'pending' : fileJob.error ? 'failed' : 'idle';
+  const fileMessage = fileJob.result ? t('实际文件验码通过。', 'Actual file verified.')
+    : cancelled ? t('已取消文件验证。', 'File verification cancelled.')
+      : fileJob.busy ? t('正在重新读取并验证文件…', 'Reading back and verifying the file…') : fileJob.error;
+  const fullscreen = nativeFullscreen || expanded;
+  const fullscreenLabel = fullscreen ? t('退出全屏', 'Exit fullscreen') : t('全屏', 'Fullscreen');
+  const cancelPreview = !dirty && previewJob.busy && previewChecked === preview.blob;
+  const activeStyle = styleRegistry[recipe.style.id];
+
   return <Frame locale={locale}>
-    <div className={styles.workspace} data-qr-studio data-qr-style={recipe.style.id}
+    <div className={s.workspace} data-qr-studio data-qr-artwork data-qr-style={recipe.style.id}
       data-qr-license={notice} data-qr-decoder-license={decoderNotice}>
-      <div className={styles.studioModes} role="group" aria-label={t('创作模式', 'Studio mode')}>
-        <Button size="sm" variant={mode === '2d' ? 'secondary' : 'ghost'} aria-pressed={mode === '2d'}
-          onClick={() => setMode('2d')}>{t('2D 创作', '2D Studio')}</Button>
-        <Button size="sm" variant={mode === 'ai' ? 'secondary' : 'ghost'} aria-pressed={mode === 'ai'}
-          onClick={() => setMode('ai')}>{t('AI 创作', 'AI Studio')}</Button>
-      </div>
-      {mode === 'ai' ? <section className={styles.aiStage}>
-        <h2>{t('AI 创作尚未开放', 'AI Studio is coming later')}</h2>
-        <Button variant="secondary" onClick={() => setMode('2d')}>{t('返回 2D 创作', 'Back to 2D Studio')}</Button>
-      </section> : <>
-        <div className={styles.contentRow}>
-          <TextField label={t('文本或网址', 'Text or URL')} ref={input}
-            value={displayQrText(recipe.content.value)} error={inputError} autoComplete="off" autoCapitalize="off" spellCheck={false}
-            onChange={value => changeRecipe({ ...recipe, content: { kind: 'text', value: editQrText(recipe.content.value, value) } })}
-            onCompositionStart={() => { setComposing(true); previewJob.invalidate(); invalidateFile(); }}
-            onCompositionEnd={() => setComposing(false)}
-            onPaste={event => {
-              const text = event.clipboardData.getData('text/plain');
-              if (!/[\r\n]/.test(text)) return;
-              event.preventDefault();
-              const start = event.currentTarget.selectionStart ?? 0;
-              const end = event.currentTarget.selectionEnd ?? start;
-              pasteCaret.current = start + displayQrText(text).length;
-              const value = replaceQrText(recipe.content.value, start, end, text);
-              changeRecipe({ ...recipe, content: { kind: 'text', value } });
-            }}
-          />
-          <QrImageRecognition locale={locale} contentRevision={recipe.content.value} disabled={composing}
-            onContent={value => changeRecipe({ ...recipe, content: { kind: 'text', value } })} />
-        </div>
-        <section className={styles.gallery}>
-          <h2>{t('创意风格', 'Creative styles')}</h2>
-          <div className={styles.styleOptions} role="group" aria-label={t('创意风格', 'Creative styles')}>
-            {styleIds.map(id => <button key={id} type="button" className={styles.styleOption} aria-pressed={id === recipe.style.id}
-              data-qr-style-option={id} onClick={() => selectStyle(id)}>
-              <img src={thumbnails[id]} width={84} height={84} alt="" />
-              <span>{styleRegistry[id].title[locale]}</span>
-            </button>)}
-          </div>
-        </section>
-        <div className={styles.panels}>
-          <section className={styles.settings} aria-label={t('参数设置', 'Design settings')}>
-            <h2>{t('参数设置', 'Design settings')}</h2>
-            <QrBodyControls locale={locale} recipe={recipe} image={image} onChange={changeRecipe} />
-            <QrFinderControls locale={locale} finder={recipe.finder} ink={recipe.appearance.finder}
-              defaultInk={currentStyle.defaults().appearance.finder}
-              onChange={(finder, ink) => changeRecipe({ ...recipe, finder, appearance: { ...recipe.appearance, finder: ink } })} />
-            <details className={styles.creativeDetails}>
-              <summary>{t('高级设置', 'Advanced settings')}</summary>
-              <div className={styles.creativeControls}>
-                <SelectField label={t('容错等级', 'Error correction')} value={recipe.encoding.ecc}
-                  hint={currentStyle.status === 'candidate' ? t(`本风格推荐 ${currentStyle.recommendedEcc}`, `Recommended for this style: ${currentStyle.recommendedEcc}`) : undefined}
-                  onValueChange={value => {
-                    const ecc = eccLevels.find(candidate => candidate === value);
-                    if (!ecc) return;
-                    eccExplicit.current = true;
-                    changeRecipe({ ...recipe, encoding: { ...recipe.encoding, ecc } });
-                  }}
-                  options={eccLevels.map(value => ({ value, label: value }))} />
-                <SelectField label={t('编码版本', 'QR version')} value={String(recipe.encoding.version)}
-                  options={[{ value: 'auto', label: t('自动', 'Auto') }, ...versions.map(value => ({ value, label: value }))]}
-                  onValueChange={value => {
-                    const version = value === 'auto' ? value : Number(value);
-                    if (version === 'auto' || isVersion(version)) changeRecipe({ ...recipe, encoding: { ...recipe.encoding, version } });
-                  }} />
-                <SelectField label={t('掩模', 'Mask')} value={String(recipe.encoding.mask)}
-                  options={[{ value: 'auto', label: t('自动', 'Auto') }, ...masks.map(value => ({ value, label: value }))]}
-                  onValueChange={value => {
-                    const mask = value === 'auto' ? value : Number(value);
-                    if (mask === 'auto' || isMask(mask)) changeRecipe({ ...recipe, encoding: { ...recipe.encoding, mask } });
-                  }} />
-              </div>
-            </details>
-          </section>
-          <section className={styles.stage} aria-label={t('预览与导出', 'Preview and export')}>
-            <div className={styles.stageHeading}>
-              <h2>{t('实时预览', 'Live preview')}</h2>
-              <Button size="sm" variant="ghost" disabled={!url} aria-pressed={largePreview}
-                onClick={() => setLargePreview(!largePreview)}>
-                <ArrowsOutIcon size={16} aria-hidden="true" />
-                {largePreview ? t('恢复尺寸', 'Reset zoom') : t('放大预览', 'Enlarge preview')}
+      <Tabs.Root className={s.scene} data-qr-expanded={expanded || undefined} ref={sceneElement}
+        value={mode} onValueChange={value => {
+          if (value === '2d' || value === 'ai') {
+            if (value === 'ai') invalidateFile();
+            setMode(value);
+          }
+        }}>
+        <div className={s.sceneHeader}>
+          <Tabs.List className={`${form.segmented} ${s.sceneControls} ${s.modeList}`}
+            aria-label={t('二维码类型', 'QR type')} activateOnFocus>
+            <Tabs.Indicator className={s.modeIndicator} />
+            <Tabs.Tab value="2d" className={form.segment}>2D</Tabs.Tab>
+            <Tabs.Tab value="ai" className={form.segment}>AI</Tabs.Tab>
+          </Tabs.List>
+          {mode === '2d' && <div className={s.composer}>
+            <form className={s.compose} onSubmit={event => { event.preventDefault(); submit(); }}>
+              <input ref={input} type="text" aria-label={t('文本或网址', 'Text or URL')}
+                placeholder={t('输入文本或网址', 'Enter text or a URL')} value={displayQrText(draft)}
+                autoComplete="off" autoCapitalize="off" spellCheck={false} aria-invalid={!!inputError}
+                onCompositionStart={() => { setComposing(true); invalidateDesign(); }}
+                onCompositionEnd={() => setComposing(false)}
+                onChange={event => editContent(editQrText(draft, event.currentTarget.value))}
+                onPaste={event => {
+                  const pasted = event.clipboardData.getData('text/plain');
+                  if (!/[\r\n]/.test(pasted)) return;
+                  const { selectionStart, selectionEnd } = event.currentTarget;
+                  if (selectionStart === null || selectionEnd === null) return;
+                  event.preventDefault();
+                  const next = replaceQrText(draft, selectionStart, selectionEnd, pasted);
+                  const caret = selectionStart + displayQrText(pasted).length;
+                  if (next === draft) event.currentTarget.setSelectionRange(caret, caret);
+                  else { pasteCaret.current = caret; editContent(next); }
+                }} />
+              <Button type="submit" size="sm" variant="primary"
+                aria-label={cancelPreview ? t('取消二维生成', 'Cancel 2D generation') : t('生成二维码', 'Generate QR code')}
+                disabled={!draft.trim() || composing || (!dirty && !prepared.design)}>
+                {cancelPreview ? t('取消', 'Cancel') : t('生成', 'Generate')}
               </Button>
-            </div>
-            <div className={styles.qrStudioPreview} data-enlarged={largePreview}>
-              {preview.blob && url && <img src={url} alt={t('二维码预览', 'QR preview')} />}
-              {image.status === 'pending' && <p role="status">{t('正在处理图像…', 'Preparing image…')}</p>}
-              {image.error && <ErrorText error={image.error} />}
-              {prepared.error && <ErrorText error={t(prepared.error.zh, prepared.error.en)} />}
-            </div>
-            <p className={styles.status} role="status" data-qr-preview-state={currentPreview ? 'passed' : previewError ? 'failed' : 'pending'}>
-              {currentPreview ? t(`预览验码通过 · ${preview.workSize} px`, `Preview verified · ${preview.workSize} px`)
-                : previewError ? previewError : preview.blob ? t('正在验证预览…', 'Checking preview…') : null}
-            </p>
-            {encoded.input && <p className={styles.status}>
-              QR v{encoded.input.matrix.version} · {encoded.input.matrix.size} × {encoded.input.matrix.size} · Mask {encoded.input.matrix.mask}
-            </p>}
-            <div className={styles.exportSettings}>
-              <TextField label={t('输出尺寸 (px)', 'Output size (px)')} value={sizeText} inputMode="numeric"
-                error={sizeError}
-                onChange={value => { previewJob.invalidate(); setPreviewChecked(undefined); invalidateFile(); setSizeText(value); }} />
-              <SelectField label={t('文件格式', 'File format')} value={format}
-                onValueChange={value => { if (qrFormats.includes(value as QrFormat)) { invalidateFile(); setFormat(value as QrFormat); } }}
-                options={qrFormats.map(value => ({ value, label: value.toUpperCase() }))} />
-              {format === 'jpeg' && <TextField label={t('JPEG 质量 (%)', 'JPEG quality (%)')} value={qualityText} inputMode="numeric"
-                error={qualityError}
-                onChange={value => { invalidateFile(); setQualityText(value); }} />}
-            </div>
-            <div className={styles.actions}>
-              {fileJob.busy ? <Button onClick={() => { fileJob.invalidate(); setCancelled(true); }}>
-                {t('取消验证', 'Cancel verification')}
-              </Button> : ready && key && fileJob.result ? <Button variant="primary" onClick={() => {
-                const result = fileJob.result;
-                if (result) saveBlob(requireCurrentFile(result, key), nameFile(key.spec.format));
-              }}>{t('下载文件', 'Download file')}</Button> :
-                <Button variant="primary" disabled={!key} onClick={verifyFile}>{t('验证文件', 'Verify file')}</Button>}
-            </div>
-            <p className={styles.status} role="status" data-qr-file-state={ready ? 'passed' : fileJob.busy ? 'pending' : fileJob.error ? 'failed' : cancelled ? 'cancelled' : 'idle'}>
-              {ready ? t('实际文件验码通过。', 'Actual file verified.') :
-                cancelled ? t('已取消文件验证。', 'File verification cancelled.') :
-                fileJob.busy ? t('正在重新读取并验证文件…', 'Reading back and verifying the file…') : null}
-            </p>
-            <ErrorText error={fileJob.error} />
-          </section>
+            </form>
+            {inputError && <div className={s.composeError}><ErrorText error={inputError} /></div>}
+          </div>}
+          {mode === '2d' && fileState !== 'idle' && <p className={s.notice} role="status" data-qr-scene-status>
+            {fileState === 'failed' ? t('文件验码失败', 'File verification failed') : fileMessage}
+          </p>}
         </div>
-      </>}
+        <Tabs.Panel value="ai" className={s.viewport}>
+          <div className={s.sceneMessage}><p>{t('AI 创作尚未开放', 'AI Studio is coming later')}</p></div>
+        </Tabs.Panel>
+        <Tabs.Panel value="2d" className={s.artPreview}>
+          {preview.blob && url ? <img src={url} width={preview.workSize} height={preview.workSize}
+            alt={t('二维码预览', 'QR preview')} /> : <p className={s.hint} role="status">
+            {dirty || composing ? t('正在等待输入完成…', 'Waiting for input…')
+              : image.status === 'pending' ? t('正在处理图像…', 'Preparing image…')
+                : image.error ?? (prepared.error ? t(prepared.error.zh, prepared.error.en)
+                  : t('输入有效内容后显示二维码。', 'Enter valid content to show the QR code.'))}
+          </p>}
+        </Tabs.Panel>
+        <div className={s.sceneFooter}>
+          <div className={s.cameraLeft} role="group" aria-label={t('视图操作', 'View actions')}>
+            <IconButton label={fullscreenLabel} title={fullscreenLabel} variant="ghost" onClick={() => void toggleFullscreen()}>
+              {fullscreen ? <ArrowsInIcon size={20} aria-hidden /> : <ArrowsOutIcon size={20} aria-hidden />}
+            </IconButton>
+            {mode === '2d' && qrFormats.map(format => {
+              const Icon = formatIcons[format];
+              const label = t(`下载 2D ${format.toUpperCase()}`, `Download 2D ${format.toUpperCase()}`);
+              return <IconButton key={format} variant="ghost" label={label} title={label}
+                disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}><Icon size={20} aria-hidden /></IconButton>;
+            })}
+            {mode === '2d' && fileJob.busy && !cancelled && <IconButton variant="ghost"
+              label={t('取消下载验证', 'Cancel download verification')} onClick={cancelDownload}><XIcon size={20} aria-hidden /></IconButton>}
+          </div>
+          {mode === '2d' && <>
+            <ArtworkCarousel locale={locale} selected={recipe.style.id} images={thumbnails} onSelect={selectStyle} />
+            <div className={s.artOptions}>
+              <div className={s.correction} role="group" aria-label={t('纠错等级', 'Error correction')}>
+                {eccLevels.map(level => <button key={level} type="button" aria-label={level}
+                  title={t(`纠错等级 ${level}`, `Error correction ${level}`)} aria-pressed={recipe.encoding.ecc === level}
+                  onClick={() => setEcc(level)}>{level}</button>)}
+              </div>
+              <OutputSize locale={locale} value={sizeText} onChange={setOutputSize} />
+            </div>
+          </>}
+        </div>
+      </Tabs.Root>
     </div>
+    {mode === '2d' && <div className={parameters.parameters} data-qr-parameters>
+      <h2 className={parameters.heading}>{t('完整能力展示区', 'All controls')}</h2>
+      <section className={parameters.group}>
+        <h3>{t('全部风格', 'All styles')}</h3>
+        <div className={parameters.styleOptions} role="group" aria-label={t('全部风格', 'All styles')}>
+          {styleIds.map(id => <button key={id} type="button" className={parameters.styleOption} aria-pressed={id === recipe.style.id}
+            data-qr-style-option={id} onClick={() => selectStyle(id)}>
+            <img src={thumbnails[id]} width={56} height={56} alt="" /><span>{styleRegistry[id].title[locale]}</span>
+          </button>)}
+        </div>
+        <div className={parameters.row}>
+          <Button onClick={() => selectStyle(recipe.style.id, true)}>{t('重置整个风格', 'Reset style')}</Button>
+          <QrImageRecognition locale={locale} contentRevision={draft} disabled={composing} onContent={value => {
+            setDraft(value);
+            commitContent(value);
+          }} />
+        </div>
+      </section>
+      <QrBodyControls locale={locale} recipe={recipe} image={image} onChange={changeRecipe} />
+      <QrFinderControls locale={locale} styleId={recipe.style.id} finder={recipe.finder} ink={recipe.appearance.finder}
+        onChange={(finder, ink) => changeRecipe({ ...recipe, finder, appearance: { ...recipe.appearance, finder: ink } })} />
+      <section className={parameters.group} data-qr-patterns>
+        <h3>{t('时序与校正图案', 'Timing and alignment patterns')}</h3>
+        <div className={parameters.settingsGrid}>
+          {(['timing', 'alignment'] as const).map(kind => <SelectField key={kind}
+            label={kind === 'timing' ? t('时序图案', 'Timing pattern') : t('校正图案', 'Alignment pattern')}
+            value={recipe.protection[kind]}
+            disabled={recipe.body.engine === 'module' && recipe.body.strategy === 'grid'}
+            options={[
+              { value: 'artistic', label: recipe.body.engine === 'halftone' ? t('融入图像', 'Blend with image') : t('艺术化', 'Artistic') },
+              { value: 'standard', label: t('标准黑白结构', 'Standard black and white') },
+            ]}
+            onValueChange={value => {
+              if (value === 'artistic' || value === 'standard') changeRecipe({ ...recipe, protection: { ...recipe.protection, [kind]: value } });
+            }} />)}
+        </div>
+      </section>
+      <section className={parameters.group}>
+        <h3>{t('背景与随机种子', 'Background and seed')}</h3>
+        <div className={parameters.settingsGrid}>
+          <label className={parameters.paintColor}>{t('背景颜色', 'Background color')}
+            <input type="color" value={recipe.appearance.light} onChange={event => changeRecipe({
+              ...recipe, appearance: { ...recipe.appearance, light: event.target.value as HexColor },
+            })} />
+          </label>
+          <SeedControls locale={locale} value={recipe.seed} onChange={seed => {
+            seedExplicit.current = true;
+            changeRecipe({ ...recipe, seed });
+          }} />
+        </div>
+      </section>
+      <section className={parameters.group}>
+        <h3>{t('编码参数', 'Encoding')}</h3>
+        <div className={parameters.settingsGrid}>
+          <SelectField label={t('容错等级', 'Error correction')} value={recipe.encoding.ecc}
+            hint={activeStyle.status === 'candidate' ? t(`本风格推荐 ${activeStyle.recommendedEcc}`, `Recommended for this style: ${activeStyle.recommendedEcc}`) : undefined}
+            options={eccLevels.map(value => ({ value, label: value }))}
+            onValueChange={value => {
+              const ecc = eccLevels.find(candidate => candidate === value);
+              if (ecc) setEcc(ecc);
+            }} />
+          <SelectField label={t('编码版本', 'QR version')} value={String(recipe.encoding.version)}
+            options={[{ value: 'auto', label: t('自动', 'Auto') }, ...versions.map(value => ({ value, label: value }))]}
+            onValueChange={value => {
+              const version = value === 'auto' ? value : Number(value);
+              if (version === 'auto' || isVersion(version)) changeRecipe({ ...recipe, encoding: { ...recipe.encoding, version } });
+            }} />
+          <SelectField label={t('掩模', 'Mask')} value={String(recipe.encoding.mask)}
+            options={[{ value: 'auto', label: t('自动', 'Auto') }, ...masks.map(value => ({ value, label: value }))]}
+            onValueChange={value => {
+              const mask = value === 'auto' ? value : Number(value);
+              if (mask === 'auto' || isMask(mask)) changeRecipe({ ...recipe, encoding: { ...recipe.encoding, mask } });
+            }} />
+          <SliderField label={t('静区', 'Quiet zone')} value={recipe.protection.quietZone} min={4} max={16}
+            unit={t(' 格', ' modules')} onValueChange={quietZone => changeRecipe({ ...recipe, protection: { ...recipe.protection, quietZone } })} />
+        </div>
+        {encoded.input && <p className={parameters.status}>
+          QR v{encoded.input.matrix.version} · {encoded.input.matrix.size} × {encoded.input.matrix.size} · Mask {encoded.input.matrix.mask}
+        </p>}
+      </section>
+      <section className={parameters.group} data-qr-exports>
+        <h3>{t('导出参数', 'Export')}</h3>
+        <div className={parameters.settingsGrid}>
+          <TextField label={t('输出尺寸 (px)', 'Output size (px)')} value={sizeText} inputMode="numeric" error={sizeError} onChange={setOutputSize} />
+          <TextField label={t('JPEG 质量 (%)', 'JPEG quality (%)')} value={qualityText} inputMode="numeric" error={qualityError}
+            onChange={value => { invalidateFile(); setQualityText(value); }} />
+        </div>
+        <div className={parameters.row} role="group" aria-label={t('尺寸预设', 'Size presets')}>
+          {[...sizePresets, String(qrMaxPixels)].map(value => <Button key={value} aria-pressed={sizeText === value} size="sm"
+            variant={sizeText === value ? 'secondary' : 'ghost'} onClick={() => setOutputSize(value)}>{value} px</Button>)}
+        </div>
+        <div className={parameters.row}>
+          {qrFormats.map(format => <Button key={format} disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}>
+            {t(`下载 ${format.toUpperCase()}`, `Download ${format.toUpperCase()}`)}
+          </Button>)}
+          {fileJob.busy && !cancelled && <Button onClick={cancelDownload}>{t('取消验证', 'Cancel verification')}</Button>}
+        </div>
+        <p className={parameters.status} role="status" data-qr-preview-state={previewState}>
+          {previewError ?? scanMessage ?? t('等待预览验码。', 'Waiting for preview verification.')}
+        </p>
+        <p className={parameters.status} role="status" data-qr-file-state={fileState}>
+          {fileMessage ?? t('等待文件验码。', 'Waiting for file verification.')}
+        </p>
+      </section>
+    </div>}
   </Frame>;
 }
