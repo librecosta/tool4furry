@@ -44,4 +44,35 @@
   }
 
   .legacy button { margin-top: var(--t4f-space-12); }
+
+  .creativeDetails summary { cursor: pointer; }
+
+  .creativeControls {
+    display: grid;
+    gap: var(--t4f-space-12);
+    margin-top: var(--t4f-space-12);
+  }
+
+  .seedRow, .paintColors {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    align-items: end;
+    gap: var(--t4f-space-8);
+  }
+
+  .paintColor {
+    display: flex;
+    align-items: center;
+    gap: var(--t4f-space-8);
+  }
+
+  .paintColor input {
+    width: 36px;
+    height: 32px;
+    padding: 2px;
+    border: 0;
+    border-radius: var(--t4f-radius-lg);
+    background: var(--t4f-surface-panel);
+    cursor: pointer;
+  }
 }

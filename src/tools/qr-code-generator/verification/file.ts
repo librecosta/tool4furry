@@ -3,6 +3,7 @@ import { mime } from '../../image/types';
 import type { ExportSpec } from '../delivery/spec';
 import type { Payload } from '../matrix/creative-matrix';
 import { maxSvgBytes, qrMaxPixels, QrOutputError } from '../rendering/artwork';
+import { bodyClipId, bodyPaintId } from '../rendering/paint';
 import { verifyPixels } from './scan';
 
 const svgMime = 'image/svg+xml';
@@ -62,6 +63,92 @@ export function withSvgCanvas<T>(blob: Blob, size: number, signal: AbortSignal,
   }));
 }
 
+function allows(element: Element | undefined, name: string, attributes: readonly string[], empty = false): element is Element {
+  return element?.namespaceURI === svgNamespace && element.localName === name &&
+    element.attributes.length === attributes.length && attributes.every(attribute => element.hasAttribute(attribute)) &&
+    element.childNodes.length === (empty ? 0 : element.children.length);
+}
+
+const valueOf = (element: Element, attribute: string) => element.getAttribute(attribute) ?? '';
+const solid = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
+const decimal = /^(?:0|[1-9]\d{0,3})(?:\.\d{1,6})?$/;
+const numberIn = (value: string, limit: number, minimum = 0) =>
+  decimal.test(value) && Number(value) >= minimum && Number(value) <= limit;
+const attributesIn = (element: Element, names: readonly string[], limit: number, minimum = 0) =>
+  names.every(name => numberIn(valueOf(element, name), limit, minimum));
+
+function runPath(path: Element, size: number) {
+  const data = valueOf(path, 'd');
+  const run = /M(\d{1,4}) (\d{1,4})h(\d{1,4})v(\d{1,4})h-(\d{1,4})z/y;
+  let end = 0;
+  for (let match = run.exec(data); match; match = run.exec(data)) {
+    const [x, y, width, height, back] = match.slice(1).map(Number);
+    if (width < 1 || height < 1 || back !== width || x + width > size || y + height > size) return false;
+    end = run.lastIndex;
+  }
+  return end > 0 && end === data.length;
+}
+
+function checkGradient(element: Element, size: number) {
+  const linear = element.localName === 'linearGradient';
+  const coords = linear ? ['x1', 'y1', 'x2', 'y2'] : ['cx', 'cy'];
+  const units = valueOf(element, 'gradientUnits');
+  const limit = units === 'objectBoundingBox' ? 1 : size;
+  const checkRadius = linear || numberIn(valueOf(element, 'r'), limit * 1.5, 0.000001);
+  return (units === 'objectBoundingBox' || units === 'userSpaceOnUse') &&
+    allows(element, linear ? 'linearGradient' : 'radialGradient', ['id', 'gradientUnits', ...coords, ...(linear ? [] : ['r'])]) &&
+    valueOf(element, 'id') === bodyPaintId && attributesIn(element, coords, limit) && checkRadius &&
+    element.children.length === 2 && Array.from(element.children).every((stop, index) =>
+      allows(stop, 'stop', ['offset', 'stop-color'], true) && valueOf(stop, 'offset') === String(index) &&
+      solid(valueOf(stop, 'stop-color')));
+}
+
+const coord = '\\d{1,4}(?:\\.\\d{1,3})?';
+const pair = coord + ' ' + coord;
+const curve = '(?:Q' + pair + ' ' + pair + ')?';
+const connected = new RegExp('^M' + pair + 'H' + coord + curve + 'V' + coord + curve +
+  'H' + coord + curve + 'V' + coord + curve + 'Z$');
+
+function checkPrimitive(element: Element, size: number) {
+  if (element.localName === 'circle') {
+    return allows(element, 'circle', ['cx', 'cy', 'r'], true) && attributesIn(element, ['cx', 'cy'], size) &&
+      attributesIn(element, ['r'], size, 0.001);
+  }
+  if (element.localName === 'rect') {
+    const rounded = element.hasAttribute('rx');
+    return allows(element, 'rect', ['x', 'y', 'width', 'height', ...(rounded ? ['rx'] : [])], true) &&
+      attributesIn(element, ['x', 'y'], size) && attributesIn(element, ['width', 'height'], size, 0.001) &&
+      (!rounded || numberIn(valueOf(element, 'rx'), Math.min(Number(valueOf(element, 'width')), Number(valueOf(element, 'height'))) / 2, 0.001));
+  }
+  if (element.localName === 'polygon') {
+    const points = valueOf(element, 'points').split(' ');
+    return allows(element, 'polygon', ['points'], true) && points.length === 6 && points.every(point => {
+      const xy = point.split(',');
+      return xy.length === 2 && xy.every(value => numberIn(value, size));
+    });
+  }
+  const path = valueOf(element, 'd');
+  return allows(element, 'path', ['d'], true) && path.length < 200 && connected.test(path) &&
+    (path.match(/[\d.]+/g) ?? []).every(value => numberIn(value, size));
+}
+
+function checkCreative(defs: Element | undefined, body: Element, size: number) {
+  const definitions = defs ? Array.from(defs.children) : [];
+  if (defs && (!allows(defs, 'defs', []) || !definitions.length || definitions.length > 2)) return false;
+  const gradient = definitions[0]?.localName.endsWith('Gradient') ? definitions.shift() : undefined;
+  const clip = definitions.shift();
+  if (gradient && !checkGradient(gradient, size)) return false;
+  if (clip && (!allows(clip, 'clipPath', ['id']) || valueOf(clip, 'id') !== bodyClipId ||
+      clip.children.length !== 1 || !allows(clip.children[0], 'path', ['d'], true) || !runPath(clip.children[0], size))) return false;
+
+  const fill = valueOf(body, 'fill');
+  return definitions.length === 0 && allows(body, 'g', ['fill', 'opacity', ...(clip ? ['clip-path'] : [])]) &&
+    (gradient ? fill === 'url(#' + bodyPaintId + ')' : solid(fill)) &&
+    (!clip || valueOf(body, 'clip-path') === 'url(#' + bodyClipId + ')') &&
+    numberIn(valueOf(body, 'opacity'), 1, 0.05) && body.children.length <= 177 * 177 &&
+    Array.from(body.children).every(element => checkPrimitive(element, size));
+}
+
 export async function verifySvgStructure(blob: Blob, expectedSvg: string, size: number) {
   if (blob.type !== svgMime || blob.size > maxSvgBytes || blob.size !== expectedSvg.length) {
     throw new QrOutputError('deliveryFailed');
@@ -71,20 +158,20 @@ export async function verifySvgStructure(blob: Blob, expectedSvg: string, size: 
   if (source !== expectedSvg) throw new QrOutputError('deliveryFailed');
   const xml = new DOMParser().parseFromString(source, svgMime);
   const root = xml.documentElement;
-  const [background, paths] = root.children;
-  const allows = (element: Element | undefined, name: string, attributes: readonly string[]) =>
-    element?.namespaceURI === svgNamespace && element.localName === name &&
-    element.attributes.length === attributes.length && attributes.every(attribute => element.hasAttribute(attribute));
-  const isSolid = (element: Element) => /^#[0-9a-f]{6}$/i.test(element.getAttribute('fill') ?? '');
+  const [background, ...children] = root.children;
+  const layers = children.pop();
+  const defs = children[0]?.localName === 'defs' ? children.shift() : undefined;
+  const body = children.shift();
   const dimension = String(size);
   if (xml.childNodes.length !== 1 || !allows(root, 'svg', ['xmlns', 'width', 'height', 'viewBox']) ||
       root.getAttribute('width') !== dimension || root.getAttribute('height') !== dimension ||
-      root.getAttribute('viewBox') !== `0 0 ${size} ${size}` || root.childNodes.length !== 2 ||
-      !allows(background, 'rect', ['width', 'height', 'fill']) || background.childNodes.length !== 0 ||
-      background.getAttribute('width') !== dimension || background.getAttribute('height') !== dimension || !isSolid(background) ||
-      !allows(paths, 'g', ['shape-rendering']) || paths.getAttribute('shape-rendering') !== 'crispEdges' ||
-      paths.childNodes.length !== paths.children.length || Array.from(paths.children).some(path =>
-        !allows(path, 'path', ['fill', 'd']) || path.childNodes.length !== 0 || !isSolid(path))) {
+      root.getAttribute('viewBox') !== `0 0 ${size} ${size}` || children.length !== 0 ||
+      !allows(background, 'rect', ['width', 'height', 'fill'], true) ||
+      background.getAttribute('width') !== dimension || background.getAttribute('height') !== dimension || !solid(valueOf(background, 'fill')) ||
+      (body ? !checkCreative(defs, body, size) : !!defs) ||
+      !allows(layers, 'g', ['shape-rendering']) || layers.getAttribute('shape-rendering') !== 'crispEdges' ||
+      layers.children.length > 5 || Array.from(layers.children).some(path =>
+        !allows(path, 'path', ['fill', 'd'], true) || !solid(valueOf(path, 'fill')) || !runPath(path, size))) {
     throw new QrOutputError('deliveryFailed');
   }
 }

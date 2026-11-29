@@ -11,7 +11,8 @@ import { eccLevels, type Ecc } from './matrix/creative-matrix';
 import { displayQrText, editQrText, replaceQrText } from './qr-input';
 import { applyStyle, createStandardRecipe, type CreativeQrRecipeV1 } from './recipe/creative';
 import { maxEncodedRecipeLength, migrateLegacyShare } from './recipe/share';
-import { styleRegistry } from './styles/standard';
+import { isStyleId, sampleSeed, styleIds, styleRegistry } from './styles/catalog';
+import { QrCreativeControls } from './QrCreativeControls';
 import { buildQrDesign, layoutArtwork, QrOutputError, qrMaxPixels, qrMinPixels, serializeArtwork } from './rendering/artwork';
 import { artworkBlob, createVerifiedFile, requireCurrentFile, verifyPreview, type VerifiedFile } from './delivery/files';
 import { createQrNamer, matchesFileKey, qrFormats, type ExportSpec, type FileKey, type QrFormat } from './delivery/spec';
@@ -38,7 +39,7 @@ function failure(error: unknown) {
       case 'unsafeCoverage':
         return new LocalError('图形未满足模块保护要求。', 'The artwork did not meet module coverage requirements.');
       case 'scanFailed':
-        return new LocalError('未能读回完整原文与字节。请增大尺寸或提高 JPEG 质量，再重试。', 'The scan could not recover the full text and bytes. Try a larger size or higher JPEG quality.');
+        return new LocalError('未能读回完整原文与字节。可增大输出或模块尺寸、提高不透明度，或提高 JPEG 质量。', 'The scan could not recover the full text and bytes. Try a larger output or module size, higher opacity, or higher JPEG quality.');
       case 'stale':
         return new LocalError('作品已更改，请重新验证文件。', 'The design changed. Verify the current file again.');
       case 'deliveryFailed':
@@ -52,7 +53,11 @@ const nameFile = createQrNamer();
 
 export default function QrFoundation({ locale }: ToolProps) {
   const t = (zh: string, en: string) => tr(locale, zh, en);
-  const [recipe, setRecipe] = useState(createStandardRecipe);
+  const [recipe, setRecipe] = useState(() => {
+    const initial = createStandardRecipe();
+    return { ...initial, seed: sampleSeed(initial.content.value) };
+  });
+  const eccExplicit = useRef(false);
   const [composing, setComposing] = useState(false);
   const [sizeText, setSizeText] = useState('512');
   const [format, setFormat] = useState<QrFormat>('png');
@@ -81,7 +86,11 @@ export default function QrFoundation({ locale }: ToolProps) {
     const { artwork } = prepared.design;
     // Keep a readable design even when the requested export size is invalid.
     const workSize = Math.max(256, Math.min(512, size || 512), 2 * (artwork.matrixSize + 2 * artwork.quietZone));
-    return { blob: artworkBlob(serializeArtwork(artwork, workSize)), workSize };
+    try {
+      return { blob: artworkBlob(serializeArtwork(artwork, workSize)), workSize };
+    } catch (error) {
+      return { error: failure(error) };
+    }
   }, [prepared.design, size]);
   const url = useBlobUrl(preview.blob);
   const spec: ExportSpec = format === 'jpeg' ? { format, size, quality } : { format, size };
@@ -153,7 +162,9 @@ export default function QrFoundation({ locale }: ToolProps) {
 
   function restoreLegacy() {
     try {
-      changeRecipe(migrateLegacyShare(legacy));
+      const recovered = migrateLegacyShare(legacy);
+      eccExplicit.current = true;
+      changeRecipe(recovered);
       setLegacy('');
       setLegacyStatus('restored');
     } catch {
@@ -163,10 +174,12 @@ export default function QrFoundation({ locale }: ToolProps) {
 
   const inputError = prepared.error ? t(prepared.error.zh, prepared.error.en) : undefined;
   const currentPreview = previewJob.result === preview.blob && !!preview.blob;
-  const previewError = preview.blob === previewChecked ? previewJob.error : undefined;
+  const previewError = preview.error ? t(preview.error.zh, preview.error.en)
+    : preview.blob === previewChecked ? previewJob.error : undefined;
+  const currentStyle = styleRegistry[recipe.style.id];
 
   return <Frame locale={locale}>
-    <div className={`${form.container} ${form.columns} ${styles.workspace}`} data-qr-foundation
+    <div className={`${form.container} ${form.columns} ${styles.workspace}`} data-qr-foundation data-qr-style={recipe.style.id}
       data-qr-license={notice} data-qr-decoder-license={decoderNotice}>
       <section className={styles.stage}>
         <TextField label={t('文本或网址', 'Text or URL')} ref={input}
@@ -198,14 +211,33 @@ export default function QrFoundation({ locale }: ToolProps) {
       </section>
       <section className={form.settingsPanel} aria-label={t('输出设置', 'Output settings')}>
         <SelectField label={t('样式', 'Style')} value={recipe.style.id}
-          onValueChange={id => { if (id === 'standard') changeRecipe(applyStyle(recipe, { id, revision: 1 })); }}
-          options={[{ value: 'standard', label: styleRegistry.standard.title[locale] }]} />
+          onValueChange={id => {
+            if (!isStyleId(id) || id === recipe.style.id) return;
+            const { revision, recommendedEcc } = styleRegistry[id];
+            const next = applyStyle(recipe, { id, revision });
+            changeRecipe(eccExplicit.current ? next : { ...next, encoding: { ...next.encoding, ecc: recommendedEcc } });
+          }}
+          options={styleIds.map(value => ({
+            value, label: value === 'standard' ? styleRegistry[value].title[locale] : `${value.toUpperCase()} · ${styleRegistry[value].title[locale]}`,
+          }))} />
+        {currentStyle.status === 'candidate' && <p className={styles.status}>
+          {t('研发候选 · 保留标准定位图案', 'Research candidate · standard finder')}
+        </p>}
         <SelectField label={t('容错等级', 'Error correction')} value={recipe.encoding.ecc}
+          hint={currentStyle.status === 'candidate' ? t(`本风格推荐 ${currentStyle.recommendedEcc}`, `Recommended for this style: ${currentStyle.recommendedEcc}`) : undefined}
           onValueChange={value => {
             if (!eccLevels.includes(value as Ecc)) return;
+            eccExplicit.current = true;
             changeRecipe({ ...recipe, encoding: { ...recipe.encoding, ecc: value as Ecc } });
           }}
           options={eccLevels.map(value => ({ value, label: value }))} />
+        {recipe.body.revision === 2 && <details className={styles.creativeDetails}>
+          <summary>{t('几何与材料', 'Geometry and paint')}</summary>
+          <QrCreativeControls key={recipe.style.id} locale={locale} body={recipe.body} appearance={recipe.appearance}
+            seed={recipe.seed} onBody={body => changeRecipe({ ...recipe, body })}
+            onAppearance={appearance => changeRecipe({ ...recipe, appearance })}
+            onSeed={seed => changeRecipe({ ...recipe, seed })} />
+        </details>}
         <TextField label={t('输出尺寸 (px)', 'Output size (px)')} value={sizeText} inputMode="numeric"
           error={sizeError}
           onChange={value => { previewJob.invalidate(); setPreviewChecked(undefined); invalidateFile(); setSizeText(value); }} />

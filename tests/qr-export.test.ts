@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { artworkBlob, createVerifiedFile, requireCurrentFile, verifyPreview } from '../src/tools/qr-code-generator/delivery/files';
 import { createQrNamer, type FileKey } from '../src/tools/qr-code-generator/delivery/spec';
-import { createStandardRecipe } from '../src/tools/qr-code-generator/recipe/creative';
+import { createStandardRecipe, createStyleSample } from '../src/tools/qr-code-generator/recipe/creative';
 import { buildQrDesign, serializeArtwork } from '../src/tools/qr-code-generator/rendering/artwork';
 import { verifySvgStructure } from '../src/tools/qr-code-generator/verification/file';
 
@@ -109,6 +109,43 @@ it('validates the exact self-contained SVG file and rejects XML with external or
   await expect(verifySvgStructure(artworkBlob(tampered), tampered, size)).rejects.toThrow('deliveryFailed');
   await expect(verifySvgStructure(artworkBlob(withRemote), withRemote, size)).rejects.toThrow('deliveryFailed');
   await expect(verifySvgStructure(artworkBlob(svg), svg, size + 1)).rejects.toThrow('deliveryFailed');
+});
+
+it('validates gradient and clip definitions as local closed references', async () => {
+  const recipe = createStyleSample('h1');
+  const radial = { kind: 'radial', space: 'symbol', from: '#0B2D97', to: '#9A3412', x: 0.5, y: 0.5, radius: 0.72 } as const;
+  const { artwork } = buildQrDesign({ ...recipe, appearance: { ...recipe.appearance, body: radial, opacity: 0.738123456 } });
+  const svg = serializeArtwork(artwork, size);
+  expect(svg).toContain('gradientUnits="userSpaceOnUse"');
+  expect(svg).toContain('clip-path="url(#body-clip)"');
+  await expect(verifySvgStructure(artworkBlob(svg), svg, size)).resolves.toBeUndefined();
+  const variants = [
+    svg.replace('id="body-paint"', 'id="nobody"'),
+    svg.replace('id="body-clip"', 'id="body-paint"'),
+    svg.replace('r="', 'r="NaN'),
+    svg.replace('<radialGradient ', '<radialGradient href="#body-paint" '),
+    svg.replace('url(#body-paint)', 'url(https://example.test/img)'),
+    svg.replace('<polygon ', '<polygon style="opacity:1" '),
+    svg.replace('<polygon ', '<polygon onload="x" '),
+    svg.replace('<path d=', '<path d="M0 0h5v5h-3z" data-extra='),
+    svg.replace('</defs>', '<script/>\u0000</defs>'),
+  ];
+  for (const text of variants) {
+    expect(text).not.toBe(svg);
+    await expect(verifySvgStructure(artworkBlob(text), text, size)).rejects.toThrow('deliveryFailed');
+  }
+});
+
+it('uses the same circles with different coordinate systems for Primitive and Symbol gradients', async () => {
+  const recipe = createStyleSample('g1');
+  const body = recipe.appearance.body;
+  if (body.kind !== 'linear') throw new Error('G1 requires a linear gradient');
+  const primitive = serializeArtwork(buildQrDesign(recipe).artwork, size);
+  const symbol = serializeArtwork(buildQrDesign({ ...recipe, appearance: { ...recipe.appearance, body: { ...body, space: 'symbol' } } }).artwork, size);
+  expect(symbol).toContain('gradientUnits="userSpaceOnUse"');
+  expect(primitive).toContain('gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="1"');
+  expect(symbol.match(/<circle .*?\/>/g)).toStrictEqual(primitive.match(/<circle .*?\/>/g));
+  await expect(verifySvgStructure(artworkBlob(primitive), primitive, size)).resolves.toBeUndefined();
 });
 
 it('reuses timestamp naming and handles successive and rolled-back clock values', () => {

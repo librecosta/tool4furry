@@ -5,6 +5,17 @@ export class QrRecipeError extends Error {
   }
 }
 
+export function readTag(value: unknown, key: string): unknown {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const field = Object.getOwnPropertyDescriptor(value, key);
+  return field?.enumerable && Object.hasOwn(field, 'value') ? field.value : undefined;
+}
+
+export function readNumber(value: unknown, min: number, max: number) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) throw new QrRecipeError('parameters');
+  return value;
+}
+
 export function readFields<const Key extends string>(value: unknown, keys: readonly Key[]): Record<Key, unknown> {
   if (typeof value !== 'object' || value === null) throw new QrRecipeError('structure');
   const prototype = Object.getPrototypeOf(value);

@@ -93,6 +93,13 @@ Seed 为 uint32，按独立算法版本对格坐标、子格和用途 salt 混�
 - `rendering/` 目前使用实色及整模块矩形行段。上限为 31,329 个矩形图元、2 MiB SVG，输出画布最大 2048 × 2048。数据、功能格及 Finder 各自核对覆盖。线性及径向渐变空间已有类型定义，图像场处理与具体渲染器进入 R2-C。
 - `verification/` 和 `delivery/` 分别负责 Worker 验码、文件回读与交付。作品对象标识绑定当前 Artwork revision，规格同时绑定尺寸、格式与 JPEG 质量。扫描每任务上限 6 秒，完成、失败或取消均回收 Worker。[验收结果](../../evidence/b13-creative-r2-b/README.md)
 
+## R2-C1 几何与材料扩展
+
+- Creative QR Recipe 保持 `schemaVersion: 1`。Module Geometry revision 1 保留 Standard 的原字段和整格 SVG 字节。revision 2 以 `shape`、`size` 和点径扩展参数定义创意 Body，`fixed` 与 `seeded` 均采用模块单位。切换 Style 保留原文、Seed 及编码选择。研发工作区在 ECC 未主动选择时使用预设推荐值。
+- Style Registry 注册七个候选，记录来源预设、双语名称、推荐 ECC 及原型 Finder 名称。实际 Recipe 使用现有 `standard-square`。G1 是 Circle 和 Paint 的组合。
+- `rendering/geometry.ts` 描述矩形、圆形、圆角矩形、六边形及结构化流线。Standard 仍逐格核对行段。创意路径校验各暗 Data 中心、局部几何边界和格归属。C1 仅接受正交暗 Data 邻居；C1、H1 的越界区域通过暗 Data 行段并集裁剪。整格功能、Finder 和浅色静区独立绘制。
+- Paint 负责六位色值、实色与两色渐变，线性角度及径向中心和半径进入 Recipe。Primitive 用图元包围盒，Symbol 用编码矩阵区域，不含静区。Body 透明度只在图形组应用，功能格用稳定实色。三种格式以同一序列化结果作为来源。详细参数和实测见 [C1 验收](../../evidence/b13-creative-r2-c1/README.md)。
+
 ## 图形、异步边界与资源
 
 ```ts

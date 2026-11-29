@@ -1,7 +1,10 @@
+import { createHash } from 'node:crypto';
 import { expect, it, vi } from 'vitest';
-import { engineRegistry } from '../src/tools/qr-code-generator/engines/module';
+import { engineRegistry, moduleShapes, moduleSizeRanges } from '../src/tools/qr-code-generator/engines/module';
 import { buildQrDesign, layoutArtwork, maxSvgBytes, renderStyleThumbnail, serializeArtwork } from '../src/tools/qr-code-generator/rendering/artwork';
-import { createStandardRecipe } from '../src/tools/qr-code-generator/recipe/creative';
+import { createStandardRecipe, createStyleSample } from '../src/tools/qr-code-generator/recipe/creative';
+import { primitiveBounds } from '../src/tools/qr-code-generator/rendering/geometry';
+import { ModuleKind } from '../src/tools/qr-code-generator/matrix/classification';
 import { displayQrText, editQrText, replaceQrText } from '../src/tools/qr-code-generator/qr-input';
 
 it.each([1, 2, 6, 7, 14, 32, 40])('renders exact standard cells at version %i with a protected quiet zone', version => {
@@ -42,6 +45,73 @@ it('rejects body coverage that would cross into a protected function cell', () =
     yield { row: 0, col: 0, width: 1, height: 1 };
   });
   expect(() => buildQrDesign(createStandardRecipe())).toThrow('unsafeCoverage');
+});
+
+it('retains byte-for-byte the R2-B Standard SVG for the Version 7, 2048 px fixture', () => {
+  const recipe = createStandardRecipe('QR R2-B A1', 'M');
+  const { artwork } = buildQrDesign({ ...recipe, encoding: { ...recipe.encoding, version: 7, mask: 5 } });
+  expect(createHash('sha256').update(serializeArtwork(artwork, 2048)).digest('hex'))
+    .toBe('fc22340b46dee9f703a58d9f905fc9e25cacf95e66bc1b063f64e2906afcbebf');
+});
+
+it('keeps original point expansion, rounded radius and the non-expanded G1 diameter', () => {
+  const dot = buildQrDesign(createStyleSample('a1c')).artwork.creative!.shapes[0].shape;
+  const rounded = buildQrDesign(createStyleSample('r1')).artwork.creative!.shapes[0].shape;
+  const gradient = buildQrDesign(createStyleSample('g1')).artwork.creative!.shapes[0].shape;
+  expect(dot).toMatchObject({ kind: 'circle', radius: 0.2525 });
+  expect(rounded).toMatchObject({ kind: 'rounded', radius: expect.closeTo(0.88 * 0.34, 10) });
+  expect(gradient).toMatchObject({ kind: 'circle', radius: 0.43 });
+});
+
+it('makes seeded geometry reproducible without recoding the payload', () => {
+  const recipe = createStyleSample('a1p');
+  const a = buildQrDesign(recipe);
+  const b = buildQrDesign({ ...recipe, seed: 42 });
+  expect(a.matrix).toEqual(b.matrix);
+  expect(a.payload).toEqual(b.payload);
+  expect(serializeArtwork(a.artwork, 513)).toEqual(serializeArtwork(buildQrDesign(recipe).artwork, 513));
+  expect(serializeArtwork(a.artwork, 513)).not.toEqual(serializeArtwork(b.artwork, 513));
+  expect(a.artwork.creative!.shapes.every(({ shape }) => {
+    const { width } = primitiveBounds(shape);
+    return width >= 0.303 && width <= 1;
+  })).toBe(true);
+});
+
+it.each(['c1', 'h1'] as const)('bounds overflow to a union of dark Data cells for %s', id => {
+  const { artwork, matrix } = buildQrDesign(createStyleSample(id));
+  const { shapes, clip } = artwork.creative!;
+  expect(shapes.some(({ shape, col }) => primitiveBounds(shape).x < col)).toBe(true);
+  expect(clip?.length).toBeGreaterThan(0);
+  for (const { row, col, width } of clip!) {
+    for (let x = col; x < col + width; x++) {
+      const index = row * matrix.size + x;
+      expect(matrix.kinds[index]).toBe(ModuleKind.Data);
+      expect(matrix.cells[index]).toBe(1);
+    }
+  }
+  const svg = serializeArtwork(artwork, 513);
+  expect(svg).toContain('clip-path="url(#body-clip)"');
+  expect(svg).toContain(id === 'c1' ? '<path d="M' : '<polygon ');
+});
+
+it.each(moduleShapes)('keeps valid center coverage at both size endpoints for %s', shape => {
+  const recipe = createStyleSample('a1');
+  if (recipe.body.revision !== 2) throw new Error('Expected a creative body');
+  for (const value of moduleSizeRanges[shape]) {
+    const body = { ...recipe.body, shape, size: { kind: 'fixed', value } as const, pointExpansion: 1 } as const;
+    expect(() => serializeArtwork(buildQrDesign({ ...recipe, body }).artwork, 513)).not.toThrow();
+  }
+});
+
+it('rejects a creative primitive that misses its dark Data center despite claiming the cell', () => {
+  const recipe = createStyleSample('a1c');
+  const { artwork } = buildQrDesign(recipe);
+  const [first, ...rest] = artwork.creative!.shapes;
+  vi.spyOn(engineRegistry.module, 'generateCreative').mockImplementation(function* () {
+    yield { ...first, shape: { kind: 'circle', x: first.col + 0.1, y: first.row + 0.1, radius: 0.2 } };
+    yield* rest;
+  });
+  expect(() => buildQrDesign(recipe)).toThrow('unsafeCoverage');
 });
 
 it('preserves mixed newlines through the single-line display and paste adapter', () => {

@@ -8,6 +8,8 @@
 
 ### Added
 
+- QR Code Generator（Draft）加入七款基础几何候选，支持可重复种子、实色及逐图元或全码线性/径向渐变。现有标准二维码、静区和功能格保护继续生效，实际 SVG、PNG、JPEG 验码后开放下载。[R2-C1 样本与验收](docs/evidence/b13-creative-r2-c1/README.md)
+
 - Video Frame Extractor（Draft）新增精确帧定位、四种提取模式、原始分辨率图片、帧画廊和联系表。支持分块读取 2 GiB 视频和可取消的流式 ZIP 导出。[视频取帧说明](docs/general-toolbox-v0.8.md#video-frame-extractor--v08-b17-d1)
 
 - 新增按需 CodeMirror 6 TextEditor、插槽式 TextEditorPane 和等宽双栏 TextWorkbench；Text Cleaner（仍为 Draft）改为快速/高级实时清理，默认保留缩进，支持明确 LF/CRLF、编辑器内复制/TXT 下载和基本统计。移除本工具旧 50 万字符配额，保留其他文本工具与发布资格，编辑器依赖及完整 MIT 通知按 Draft 资源隔离。

@@ -37,9 +37,9 @@ Astro 工具路由 + 静态 Intro / Guide
 
 ## 创意二维码图形
 
-- `src/tools/qr-code-generator/recipe/` 负责版本化作品数据、校验、种子与分享编码。`matrix/` 只消费原始内容和纠错等级，提供标准 QR 模块、四模块静区与同次编码的 `functionalMask`。升级 qrcode 时须重新核对 `reservedBit` 契约和独立 QR 版本向量。
-- `art/render.ts` 消费已构建的矩阵和作品风格，生成像素对齐、自包含的规范 SVG。`art/export.ts` 在本地把 SVG 光栅化为 PNG，按需加载 jsQR，比较文本与 UTF-8 字节，失败时用同一矩阵验证标准输出。使用 `renderQrSvg()` 可取得独立于地貌的 2D 构图。[A1 实现及验证](../docs/general-toolbox-v0.8.md#qr-code-generator--v08-b13-a1-艺术二维码)
-- `graphics/diorama-terrain.ts` 根据配方的地貌 ID、修订号及种子生成封闭高度场网格。`diorama-qr.ts` 直接从共享矩阵生成深色模块位置及几何参数，保留完整四模块静区。`DioramaScene.tsx` 由实际工具按需导入，接受有效配方、同次编码的矩阵及可反转的视角指令，回传可用状态、正视扫码与截图函数。世界与二维码切换共用一个 WebGL2 Canvas；截图读取当前帧，二维文件仍走 `art/export.ts`。正式构建检查实际 client chunk 库和 JS/CSS 产物。[图形实现及资源边界](../docs/general-toolbox-v0.8.md#qr-code-generator--v08-b13-b0-地貌沙盘与双状态工作区)
+- `src/tools/qr-code-generator/recipe/` 负责版本化作品数据、校验、种子与分享编码。`matrix/` 分类全部功能模块，使用同次编码的 `reservedBit` 核对，并将静区置于编码矩阵外。升级 qrcode 时须重新核对 40 个 Version 及 `reservedBit` 契约。
+- `engines/` 和 `styles/` 定义几何与预设，`rendering/` 负责独立 Paint、功能区覆盖和同源预览/导出。`verification/` 对实际 SVG、PNG、JPEG 比对原文和 UTF-8 字节，通过后才开放当前作品下载。Standard 是用户可选的独立配方。[二维契约](../docs/research/qr-creative-r2/architecture-contract.md)
+- QR 工作区、验码 Worker 与样式由 Draft 入口按需加载，正式构建检查实际依赖和静态产物。Image Fusion Lab 继续使用同一分类矩阵。旧 3D 沙盘及地貌实现保留在历史记录中。[R2-B 退出清单](../docs/research/qr-creative-r2/migration-plan.md#r2-b-退出结果)
 
 ## 共享创意素材
 
