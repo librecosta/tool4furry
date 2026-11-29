@@ -1,7 +1,7 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { Tabs } from '@base-ui/react/tabs';
-import { ArrowCounterClockwiseIcon, ArrowsInIcon, ArrowsOutIcon, FileImageIcon, FileJpgIcon, FileSvgIcon, ShapesIcon, XIcon } from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon, ArrowsInIcon, ArrowsOutIcon, FileImageIcon, FileJpgIcon, FileSvgIcon, QrCodeIcon, ShapesIcon, XIcon } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
 import { Button, IconButton } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
@@ -69,6 +69,28 @@ const contentDelay = 400;
 const versions = Array.from({ length: 40 }, (_, i) => String(i + 1));
 const masks = Array.from({ length: 8 }, (_, i) => String(i));
 
+function ArtworkSettingsCard({ label, icon, anchor, container, wide, children }: {
+  label: string;
+  icon: ReactNode;
+  anchor: RefObject<HTMLDivElement | null>;
+  container?: RefObject<HTMLDivElement | null>;
+  wide?: boolean;
+  children: ReactNode;
+}) {
+  return <Popover.Root>
+    <Popover.Trigger render={<IconButton label={label} title={label} variant="ghost">{icon}</IconButton>} />
+    <Popover.Portal container={container}>
+      <Popover.Positioner anchor={anchor} className={parameters.settingsPositioner} side="bottom" align="end"
+        sideOffset={8} collisionPadding={12}>
+        <Popover.Popup className={parameters.settingsPopup} data-wide={wide || undefined}>
+          <Popover.Title className={parameters.settingsTitle}>{label}</Popover.Title>
+          {children}
+        </Popover.Popup>
+      </Popover.Positioner>
+    </Popover.Portal>
+  </Popover.Root>;
+}
+
 export default function QrStudio({ locale }: ToolProps) {
   const t = (zh: string, en: string) => tr(locale, zh, en);
   const [recipe, setRecipe] = useState(() => {
@@ -87,6 +109,7 @@ export default function QrStudio({ locale }: ToolProps) {
   const eccExplicit = useRef(false);
   const seedExplicit = useRef(false);
   const sceneElement = useRef<HTMLDivElement>(null);
+  const settingsBar = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const pasteCaret = useRef<number>(null);
   const delivered = useRef<VerifiedFile>(undefined);
@@ -304,6 +327,8 @@ export default function QrStudio({ locale }: ToolProps) {
   const fullscreenLabel = fullscreen ? t('退出全屏', 'Exit fullscreen') : t('全屏', 'Fullscreen');
   const resetStyleLabel = t('重置整个风格', 'Reset style');
   const bodyLabel = t('内容图形与颜色', 'Body geometry and color');
+  const finderLabel = t('定位图案', 'Finder patterns');
+  const settingsContainer = fullscreen ? sceneElement : undefined;
   const cancelPreview = !dirty && previewJob.busy && previewChecked === preview.blob;
   const activeStyle = styleRegistry[recipe.style.id];
 
@@ -352,21 +377,16 @@ export default function QrStudio({ locale }: ToolProps) {
             {inputError && <div className={s.composeError}><ErrorText error={inputError} /></div>}
           </div>}
           {mode === '2d' && <div className={s.headerActions}>
-            <div className={s.cameraTop} role="group" aria-label={t('作品设置', 'Artwork settings')}>
-              <Popover.Root>
-                <Popover.Trigger render={<IconButton label={bodyLabel} title={bodyLabel} variant="ghost">
-                  <ShapesIcon size={20} aria-hidden />
-                </IconButton>} />
-                <Popover.Portal container={fullscreen ? sceneElement : undefined}>
-                  <Popover.Positioner className={parameters.bodyPositioner} side="bottom" align="end"
-                    sideOffset={8} collisionPadding={12}>
-                    <Popover.Popup className={parameters.bodyPopup}>
-                      <Popover.Title className={parameters.bodyTitle}>{bodyLabel}</Popover.Title>
-                      <QrBodyControls locale={locale} recipe={recipe} onChange={changeRecipe} />
-                    </Popover.Popup>
-                  </Popover.Positioner>
-                </Popover.Portal>
-              </Popover.Root>
+            <div className={s.cameraTop} ref={settingsBar} role="group" aria-label={t('作品设置', 'Artwork settings')}>
+              <ArtworkSettingsCard label={bodyLabel} icon={<ShapesIcon size={20} aria-hidden />}
+                anchor={settingsBar} container={settingsContainer}>
+                <QrBodyControls locale={locale} recipe={recipe} onChange={changeRecipe} />
+              </ArtworkSettingsCard>
+              <ArtworkSettingsCard label={finderLabel} icon={<QrCodeIcon size={20} aria-hidden />}
+                anchor={settingsBar} container={settingsContainer} wide>
+                <QrFinderControls locale={locale} styleId={recipe.style.id} finder={recipe.finder} ink={recipe.appearance.finder}
+                  onChange={(finder, ink) => changeRecipe({ ...recipe, finder, appearance: { ...recipe.appearance, finder: ink } })} />
+              </ArtworkSettingsCard>
             </div>
             {fileState !== 'idle' && <p className={s.notice} role="status" data-qr-scene-status>
               {fileState === 'failed' ? t('文件验码失败', 'File verification failed') : fileMessage}
@@ -424,8 +444,6 @@ export default function QrStudio({ locale }: ToolProps) {
           <QrImageControls locale={locale} body={recipe.body} source={image} onBody={body => changeRecipe({ ...recipe, body })} />
         </div>
       </section>}
-      <QrFinderControls locale={locale} styleId={recipe.style.id} finder={recipe.finder} ink={recipe.appearance.finder}
-        onChange={(finder, ink) => changeRecipe({ ...recipe, finder, appearance: { ...recipe.appearance, finder: ink } })} />
       <section className={parameters.group} data-qr-patterns>
         <h3>{t('时序与校正图案', 'Timing and alignment patterns')}</h3>
         <div className={parameters.settingsGrid}>

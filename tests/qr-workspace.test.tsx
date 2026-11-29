@@ -88,6 +88,30 @@ it('lets the user cancel verification and retry without saving the cancelled res
   expect(files[1].signal.aborted).toBe(true);
 });
 
+it('opens the finder catalog and selected parameters together from the settings toolbar', () => {
+  const { container } = render(<QrStudio region="global" locale="en" />);
+  const toolbar = screen.getByRole('group', { name: 'Artwork settings' });
+  const trigger = within(toolbar).getByRole('button', { name: 'Finder patterns' });
+  expect(screen.queryByRole('group', { name: 'Finder patterns' })).toBeNull();
+  expect(container.querySelector('[data-qr-parameters] [data-qr-finder]')).toBeNull();
+
+  fireEvent.click(trigger);
+  const panel = screen.getByRole('dialog', { name: 'Finder patterns' });
+  const catalog = within(panel).getByRole('group', { name: 'Finder patterns' });
+  expect(within(catalog).getAllByRole('button')).toHaveLength(14);
+  fireEvent.click(within(catalog).getByRole('button', { name: 'Planet' }));
+  expect(within(panel).getByRole('slider', { name: 'Orbit radius' })).toBeTruthy();
+  expect(within(panel).getByRole('button', { name: 'Finder color' })).toBeTruthy();
+  fireEvent.click(trigger);
+  expect(screen.queryByRole('dialog', { name: 'Finder patterns' })).toBeNull();
+
+  fireEvent.click(trigger);
+  expect(screen.getByRole('button', { name: 'Planet' }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('heading', { name: 'Timing and alignment patterns' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Background and seed' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Encoding' })).toBeTruthy();
+});
+
 it('uses one style carousel and resets the active style from the view toolbar', () => {
   const view = render(<QrStudio region="global" locale="en" />);
   const carousel = screen.getByRole('group', { name: 'Art style' });

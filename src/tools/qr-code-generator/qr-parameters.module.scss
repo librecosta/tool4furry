@@ -15,13 +15,13 @@
 
   .group h3 { margin: 0; font-size: 14px; }
 
-  .bodyPositioner { z-index: var(--t4f-layer-floating); }
+  .settingsPositioner { z-index: var(--t4f-layer-floating); }
 
-  .bodyPopup {
+  .settingsPopup {
     display: grid;
     gap: var(--t4f-space-12);
-    width: min(25rem, var(--available-width, calc(100vw - 24px)));
-    max-height: min(27rem, var(--available-height, calc(100dvh - 24px)));
+    width: min(var(--qr-settings-width, 25rem), var(--available-width, calc(100vw - 24px)));
+    max-height: min(var(--qr-settings-height, 27rem), var(--available-height, calc(100dvh - 24px)));
     padding: var(--t4f-space-16);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -32,6 +32,11 @@
     box-shadow: var(--t4f-shadow-floating);
     transition: opacity 140ms ease;
 
+    &[data-wide] {
+      --qr-settings-width: 28rem;
+      --qr-settings-height: 32rem;
+    }
+
     &::-webkit-scrollbar { display: none; }
     &[data-starting-style], &[data-ending-style] { opacity: 0; }
     @media (prefers-reduced-motion: reduce) { transition: none; }
@@ -41,7 +46,7 @@
     }
   }
 
-  .bodyTitle { margin: 0; font-size: 14px; font-weight: 650; }
+  .settingsTitle { margin: 0; font-size: 14px; font-weight: 650; }
 
   .creativeControls, .settingsGrid {
     display: grid;

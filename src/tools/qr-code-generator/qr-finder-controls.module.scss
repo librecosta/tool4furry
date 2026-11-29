@@ -7,11 +7,14 @@
 
   .parameters {
     padding-block-start: var(--t4f-space-12);
+    border-block-start: 1px solid var(--t4f-border);
   }
 
   .catalog h3, .status {
     margin: 0;
   }
+
+  .catalog h3 { font-size: 14px; }
 
   .status {
     color: var(--t4f-text-secondary);
@@ -24,30 +27,40 @@
   }
 
   .finderOptions {
-    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 68px), 1fr));
+    gap: var(--t4f-space-4);
   }
 
   .sliderGrid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    align-items: start;
+
+    &:empty { display: none; }
   }
 
   .finderOption {
-    flex-direction: column;
-    gap: var(--t4f-space-4);
-    min-height: 72px;
+    min-height: 62px;
     min-width: 0;
     padding: var(--t4f-space-4);
     align-self: stretch;
     font-size: 12px;
+    line-height: 1.25;
     white-space: normal;
 
     &[aria-pressed='true'] {
       background: var(--t4f-action-tint);
       color: var(--t4f-accent);
     }
+  }
+
+  .optionContents {
+    display: grid;
+    justify-items: center;
+    gap: var(--t4f-space-4);
+    overflow-wrap: anywhere;
 
     img { border-radius: 4px; }
-    small { display: block; font-size: 10px; }
+    small { display: block; color: var(--t4f-text-secondary); font-size: 10px; }
   }
 
   .finderActions {
@@ -61,5 +74,4 @@
     background: var(--t4f-action-tint);
     color: var(--t4f-accent);
   }
-
 }

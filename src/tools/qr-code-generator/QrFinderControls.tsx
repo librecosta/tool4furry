@@ -33,7 +33,6 @@ export function QrFinderControls({ locale, styleId, finder, ink, onChange }: Pro
 
   return (
     <section className={styles.catalog} data-qr-finder={finder.id}>
-      <h3>{t('定位图案目录', 'Finder patterns')}</h3>
       <div className={styles.finderOptions} role="group" aria-label={t('定位图案', 'Finder patterns')}>
         {finderIds.map(id => {
           const option = finderRegistry[id];
@@ -42,8 +41,10 @@ export function QrFinderControls({ locale, styleId, finder, ink, onChange }: Pro
             data-qr-finder-option={id}
             aria-label={experimental(id) ? t(name + '（实验）', name + ' (experimental)') : name}
             onClick={() => onChange(option.defaults, ink)}>
-            <img src={thumbnails[id]} width={36} height={36} alt="" />
-            <span>{name}{experimental(id) && <small>{t('实验', 'Experimental')}</small>}</span>
+            <span className={styles.optionContents}>
+              <img src={thumbnails[id]} width={28} height={28} alt="" />
+              <span>{name}{experimental(id) && <small>{t('实验', 'Experimental')}</small>}</span>
+            </span>
           </Button>;
         })}
       </div>
@@ -55,10 +56,10 @@ export function QrFinderControls({ locale, styleId, finder, ink, onChange }: Pro
         <div className={styles.finderActions}>
           <QrColorPicker locale={locale} label={t('定位颜色', 'Finder color')} value={ink}
             onChange={color => onChange(finder, color)} />
-          <Button onClick={() => onChange(definition.defaults, ink)}>{t('重置定位图案', 'Reset finder')}</Button>
+          <Button size="sm" onClick={() => onChange(definition.defaults, ink)}>{t('重置定位图案', 'Reset finder')}</Button>
         </div>
         {styleId === 'sp1' && <div className={styles.finderActions} role="group" aria-label={t('定位色相', 'Finder tone')}>
-          {compositionTones.map(({ color, title }) => <Button key={color} variant="ghost" aria-pressed={ink.toLowerCase() === color}
+          {compositionTones.map(({ color, title }) => <Button key={color} size="sm" variant="ghost" aria-pressed={ink.toLowerCase() === color}
             onClick={() => onChange(finder, color)}>{title[locale]}</Button>)}
         </div>}
         <div className={styles.sliderGrid}>
