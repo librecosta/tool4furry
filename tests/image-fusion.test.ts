@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { describe, expect, it } from 'vitest';
 import { encodeText } from '../src/tools/qr-code-generator/matrix/creative-matrix';
 import { ModuleKind } from '../src/tools/qr-code-generator/matrix/classification';
@@ -14,6 +15,8 @@ const read = (pixels: Uint8ClampedArray, x: number, y: number) =>
   [...pixels.slice((y * layout.size + x) * 4, (y * layout.size + x) * 4 + 4)];
 const output = (method: (typeof methods)[number], options = defaultParameters) =>
   renderFusion(source, prepareTones(tiny, options), matrix, layout, options, method);
+const bytes = (data: Uint8Array | Uint8ClampedArray) =>
+  Buffer.from(data.buffer, data.byteOffset, data.byteLength);
 
 describe('image fusion', () => {
   it.each(methods)('keeps all reserved cells and four-module quiet zone intact in %s', method => {
@@ -42,15 +45,15 @@ describe('image fusion', () => {
     const results = methods.map(method => output(method));
     expect(results[0].mae).not.toEqual(results[1].mae);
     expect(results[1].mae).not.toEqual(results[2].mae);
-    expect(results[2].data).toEqual(output('hybrid').data);
-    expect(source.data).toEqual(inputBefore);
-    expect(matrix.cells).toEqual(cellsBefore);
+    expect(bytes(results[2].data).equals(bytes(output('hybrid').data))).toBe(true);
+    expect(bytes(source.data).equals(bytes(inputBefore))).toBe(true);
+    expect(bytes(matrix.cells).equals(bytes(cellsBefore))).toBe(true);
   });
 
   it('uses the anchor in data modules without depending on it for blend', () => {
     const low = { ...defaultParameters, anchor: 25, dither: 'none' as const };
     const high = { ...defaultParameters, anchor: 100 };
-    expect(output('blend', low).data).toEqual(output('blend', high).data);
+    expect(bytes(output('blend', low).data).equals(bytes(output('blend', high).data))).toBe(true);
     expect(output('halftone', low).mae).not.toBe(output('halftone', high).mae);
     expect(output('hybrid', low).mae).not.toBe(output('hybrid', high).mae);
     const module = matrix.kinds.findIndex((kind, index) => kind === ModuleKind.Data && matrix.cells[index] === 1);
