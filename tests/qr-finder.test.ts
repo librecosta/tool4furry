@@ -64,7 +64,7 @@ it('rejects a finder whose centerline fits but whose stroke crosses its local ed
 
 it('uses separate finder ink and rejects unsafe or unknown finder SVG tokens', async () => {
   const recipe = createStyleSample('a1p');
-  const { artwork } = buildQrDesign({ ...recipe, appearance: { ...recipe.appearance, finder: '#0b2d97' } });
+  const { artwork } = buildQrDesign({ ...recipe, appearance: { ...recipe.appearance, finder: { kind: 'solid', color: '#0b2d97' } } });
   expect(artwork.layers.every(layer => layer.fill !== '#0b2d97')).toBe(true);
   const svg = serializeArtwork(artwork, 513);
   expect(svg).toContain('stroke="#0b2d97"');

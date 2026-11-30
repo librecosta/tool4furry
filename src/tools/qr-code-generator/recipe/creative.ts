@@ -1,4 +1,5 @@
 import { readEngineBody, type EngineBody } from '../engines/catalog';
+import { defaultQrBackground, readQrBackground, type QrBackground } from '../background';
 import { readFinder, type FinderRef } from '../finders/catalog';
 import { qrQuietZone } from '../matrix/classification';
 import { eccLevels, isMask, isVersion, readPayload, type Ecc, type EncodingOptions } from '../matrix/creative-matrix';
@@ -9,20 +10,22 @@ import { QrRecipeError, readFields, readNumber } from './fields';
 export type FunctionalPattern = 'artistic' | 'standard';
 
 export type CreativeQrRecipe = Readonly<{
-  schemaVersion: 3;
+  schemaVersion: 4;
   content: Readonly<{ kind: 'text'; value: string }>;
   encoding: EncodingOptions & { readonly revision: 1 };
   style: StyleRef;
   body: EngineBody;
   finder: FinderRef;
   protection: Readonly<{ policy: 'strict-v1'; quietZone: number; timing: FunctionalPattern; alignment: FunctionalPattern }>;
-  appearance: Readonly<{ body: Paint; finder: HexColor; light: HexColor; opacity: number }>;
+  appearance: Readonly<{ body: Paint; finder: Paint; syncFinder: boolean; light: HexColor; opacity: number }>;
+  background: QrBackground;
   seed: number;
 }>;
 
 export function applyStyle(recipe: CreativeQrRecipe, style: StyleRef): CreativeQrRecipe {
   const selected = readStyle(style);
-  return { ...recipe, ...styleDefaults(selected.id) };
+  const defaults = styleDefaults(selected.id);
+  return { ...recipe, ...defaults, appearance: { ...defaults.appearance, light: recipe.appearance.light } };
 }
 
 function styleDefaults(id: StyleId) {
@@ -32,15 +35,16 @@ function styleDefaults(id: StyleId) {
     body: readEngineBody(defaults.body),
     finder: readFinder(defaults.finder),
     protection: { ...defaults.protection },
-    appearance: { ...defaults.appearance, body: readPaint(defaults.appearance.body) },
+    appearance: { ...defaults.appearance, body: readPaint(defaults.appearance.body), finder: readPaint(defaults.appearance.finder) },
   };
 }
 
 export function createStandardRecipe(content: string = styleRegistry.standard.sample, ecc: Ecc = 'M'): CreativeQrRecipe {
   return {
-    schemaVersion: 3, content: { kind: 'text', value: content },
+    schemaVersion: 4, content: { kind: 'text', value: content },
     encoding: { revision: 1, ecc, version: 'auto', mask: 'auto' },
     ...styleDefaults('standard'),
+    background: defaultQrBackground,
     seed: 0,
   };
 }
@@ -57,9 +61,9 @@ export function createStyleSample(id: StyleId): CreativeQrRecipe {
 
 export function validateCreativeRecipe(input: unknown): CreativeQrRecipe {
   const versionField = typeof input === 'object' && input !== null && Object.getOwnPropertyDescriptor(input, 'schemaVersion');
-  if (versionField && Object.hasOwn(versionField, 'value') && versionField.value !== 3) throw new QrRecipeError('version');
-  const value = readFields(input, ['schemaVersion', 'content', 'encoding', 'style', 'body', 'finder', 'protection', 'appearance', 'seed']);
-  if (value.schemaVersion !== 3) throw new QrRecipeError('version');
+  if (versionField && Object.hasOwn(versionField, 'value') && versionField.value !== 4) throw new QrRecipeError('version');
+  const value = readFields(input, ['schemaVersion', 'content', 'encoding', 'style', 'body', 'finder', 'protection', 'appearance', 'background', 'seed']);
+  if (value.schemaVersion !== 4) throw new QrRecipeError('version');
 
   const content = readFields(value.content, ['kind', 'value']);
   if (content.kind !== 'text' || typeof content.value !== 'string') throw new QrRecipeError('parameters');
@@ -74,7 +78,7 @@ export function validateCreativeRecipe(input: unknown): CreativeQrRecipe {
 
   const { policy, quietZone, timing, alignment } = readFields(value.protection, ['policy', 'quietZone', 'timing', 'alignment']);
   const { seed } = value;
-  const appearance = readFields(value.appearance, ['body', 'finder', 'light', 'opacity']);
+  const appearance = readFields(value.appearance, ['body', 'finder', 'syncFinder', 'light', 'opacity']);
   if (policy !== 'strict-v1' || typeof quietZone !== 'number' || !Number.isInteger(quietZone) ||
       quietZone < qrQuietZone || quietZone > 16 || (timing !== 'artistic' && timing !== 'standard') ||
       (alignment !== 'artistic' && alignment !== 'standard') || typeof seed !== 'number' ||
@@ -87,8 +91,9 @@ export function validateCreativeRecipe(input: unknown): CreativeQrRecipe {
   const selected = styleRegistry[style.id];
   if (body.engine !== selected.engine) throw new QrRecipeError('revision');
   const paint = readPaint(appearance.body);
+  const finderPaint = readPaint(appearance.finder);
   const opacity = readNumber(appearance.opacity, 0.05, 1);
-  if (((body.engine === 'module' && body.strategy === 'grid') || body.engine === 'line') && paint.kind !== 'solid') {
+  if (typeof appearance.syncFinder !== 'boolean' || (finderPaint.kind !== 'solid' && finderPaint.space === 'whole')) {
     throw new QrRecipeError('parameters');
   }
   if (body.engine === 'module' && body.strategy === 'grid' && (opacity !== 1 || timing !== 'standard' || alignment !== 'standard')) {
@@ -96,14 +101,15 @@ export function validateCreativeRecipe(input: unknown): CreativeQrRecipe {
   }
 
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     content: { kind: 'text', value: content.value },
     encoding: { revision, ecc: level, version, mask },
     style,
     body,
     finder: readFinder(value.finder),
     protection: { policy, quietZone, timing, alignment },
-    appearance: { body: paint, finder: readColor(appearance.finder), light: readColor(appearance.light), opacity },
+    appearance: { body: paint, finder: finderPaint, syncFinder: appearance.syncFinder, light: readColor(appearance.light), opacity },
+    background: readQrBackground(value.background),
     seed,
   };
 }

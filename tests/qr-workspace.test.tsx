@@ -460,3 +460,63 @@ it('uses one style carousel and resets the active style from the view toolbar', 
   fireEvent.click(button('Body geometry and color'));
   expect(screen.getByRole('slider', { name: 'X stroke width' })).toBeTruthy();
 });
+
+it('lets finder paint be set independently, links it to body paint and restores the independent gradient', () => {
+  renderStudio();
+  const finder = button('Finder patterns');
+  const body = button('Body geometry and color');
+  const panel = (name: string) => within(screen.getByRole('dialog', { name }));
+  const material = (name: string) => within(panel(name).getByRole('group', { name: /material/i }));
+  const sync = () => panel('Body geometry and color').getByRole('checkbox', { name: 'Sync with finder patterns' });
+
+  fireEvent.click(finder);
+  fireEvent.click(material('Finder patterns').getByRole('button', { name: 'Radial gradient' }));
+  expect(panel('Finder patterns').getByRole('slider', { name: 'Gradient radius' })).toBeTruthy();
+  fireEvent.click(finder);
+
+  fireEvent.click(body);
+  fireEvent.click(material('Body geometry and color').getByRole('button', { name: 'Linear gradient' }));
+  fireEvent.click(sync());
+  fireEvent.click(body);
+  fireEvent.click(finder);
+  expect(panel('Finder patterns').getByText('Color follows the body')).toBeTruthy();
+  expect(panel('Finder patterns').queryByRole('slider', { name: 'Gradient radius' })).toBeNull();
+  fireEvent.click(finder);
+
+  fireEvent.click(body);
+  fireEvent.click(sync());
+  fireEvent.click(body);
+  fireEvent.click(finder);
+  expect(panel('Finder patterns').getByRole('slider', { name: 'Gradient radius' })).toBeTruthy();
+  fireEvent.click(finder);
+
+  fireEvent.click(button('Gradient'));
+  fireEvent.click(body);
+  const bodyPanel = panel('Body geometry and color');
+  expect(bodyPanel.getByRole('combobox', { name: 'Gradient range' }).textContent).toBe('Entire QR code');
+  expect(bodyPanel.queryByRole('checkbox', { name: 'Sync with finder patterns' })).toBeNull();
+});
+
+it('exports artwork alone only from advanced export and discards a pending file when the scope changes', async () => {
+  renderStudio();
+  const advanced = button('Advanced export');
+  fireEvent.click(advanced);
+  const panel = within(screen.getByRole('dialog', { name: 'Advanced export' }));
+  const scope = panel.getByRole('checkbox', { name: 'Export QR artwork only' });
+  fireEvent.click(panel.getByRole('button', { name: 'Download SVG' }));
+  fireEvent.click(scope);
+  expect(files[0].signal.aborted).toBe(true);
+  await settle(files[0]);
+  expect(downloaded).toEqual([]);
+  expect(panel.getByRole('button', { name: 'JPEG matte color' })).toBeTruthy();
+
+  fireEvent.click(panel.getByRole('button', { name: 'Download SVG' }));
+  expect(files[1].key.spec).toEqual({ size: 512, format: 'svg', onlyQr: true });
+  await settle(files[1]);
+  fireEvent.click(advanced);
+
+  fireEvent.click(button('Download 2D SVG'));
+  expect(files[2].key.spec).toEqual({ size: 512, format: 'svg' });
+  await settle(files[2]);
+  expect(downloaded).toHaveLength(2);
+});

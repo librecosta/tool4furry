@@ -15,11 +15,13 @@
   }
 
   .colorRow {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
     gap: var(--t4f-space-8);
   }
+
+  .linked { align-self: center; color: var(--t4f-text-secondary); font-size: 13px; }
 
   .reset {
     flex-shrink: 0;

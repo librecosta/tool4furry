@@ -3,12 +3,12 @@ import { useState } from 'react';
 import { expect, it, vi } from 'vitest';
 import { QrFinderControls } from '../src/tools/qr-code-generator/QrFinderControls';
 import { finderIds, finderRegistry, type FinderRef } from '../src/tools/qr-code-generator/finders/catalog';
-import type { HexColor } from '../src/tools/qr-code-generator/rendering/paint';
+import type { Paint } from '../src/tools/qr-code-generator/rendering/paint';
 
 it('shows every finder and every selected finder parameter without opening a panel', () => {
   function FinderSettings() {
     const [finder, setFinder] = useState<FinderRef>(finderRegistry['standard-square'].defaults);
-    return <QrFinderControls locale="en" styleId="standard" finder={finder} ink="#000000"
+    return <QrFinderControls locale="en" styleId="standard" finder={finder} paint={{ kind: 'solid', color: '#000000' }} linked={false}
       onChange={setFinder} />;
   }
 
@@ -35,12 +35,12 @@ it('shows every finder and every selected finder parameter without opening a pan
 
 it('offers both prototype composition tones and resets geometry without clearing the current ink', () => {
   const finder = { ...finderRegistry.dsj.defaults, params: { ...finderRegistry.dsj.defaults.params, barLength: 5 } };
-  const onChange = vi.fn<(finder: FinderRef, ink: HexColor) => void>();
-  render(<QrFinderControls locale="en" styleId="sp1" finder={finder} ink="#445566" onChange={onChange} />);
+  const onChange = vi.fn<(finder: FinderRef, paint: Paint) => void>();
+  render(<QrFinderControls locale="en" styleId="sp1" finder={finder} paint={{ kind: 'solid', color: '#445566' }} linked={false} onChange={onChange} />);
   fireEvent.click(screen.getByRole('button', { name: 'Style blue' }));
-  expect(onChange).toHaveBeenLastCalledWith(finder, '#0b2d97');
+  expect(onChange).toHaveBeenLastCalledWith(finder, { kind: 'solid', color: '#0b2d97' });
   fireEvent.click(screen.getByRole('button', { name: 'Ink tone' }));
-  expect(onChange).toHaveBeenLastCalledWith(finder, '#171a17');
+  expect(onChange).toHaveBeenLastCalledWith(finder, { kind: 'solid', color: '#171a17' });
   fireEvent.click(screen.getByRole('button', { name: 'Reset finder' }));
-  expect(onChange).toHaveBeenLastCalledWith(finderRegistry.dsj.defaults, '#445566');
+  expect(onChange).toHaveBeenLastCalledWith(finderRegistry.dsj.defaults, { kind: 'solid', color: '#445566' });
 });

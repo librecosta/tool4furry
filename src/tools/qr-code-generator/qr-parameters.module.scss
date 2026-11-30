@@ -1,5 +1,9 @@
 @layer t4f-tools {
-  .settingsPositioner { z-index: var(--t4f-layer-floating); }
+  .settingsPositioner {
+    z-index: var(--t4f-layer-floating);
+
+    &:has([data-qr-background-picker-open]) { z-index: calc(var(--t4f-layer-dialog) - 1); }
+  }
 
   .settingsPopup {
     display: grid;
@@ -31,6 +35,8 @@
   }
 
   .settingsTitle { margin: 0; font-size: 14px; font-weight: 650; }
+
+  .bodyControls { display: grid; gap: var(--t4f-space-12); }
 
   .creativeControls, .settingsGrid {
     display: grid;
@@ -116,6 +122,8 @@
   .exportCancel {
     justify-self: center;
   }
+
+  .paintLink { grid-column: 1 / -1; }
 
   .paintColors {
     grid-column: 1 / -1;

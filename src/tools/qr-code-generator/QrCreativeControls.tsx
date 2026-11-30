@@ -1,11 +1,8 @@
-import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
 import type { ToolProps } from '../types';
 import { tr } from '../general/ui';
 import { moduleShapes, moduleSizeRange, type ModuleBody, type ModuleSize } from './engines/module';
 import type { CreativeQrRecipe } from './recipe/creative';
-import { defaultGradient, type Paint } from './rendering/paint';
-import { QrColorPicker } from './QrColorPicker';
 import { QrOptionRow } from './QrOptionRow';
 import styles from './qr-parameters.module.scss';
 
@@ -26,15 +23,10 @@ export function QrCreativeControls({ locale, body, appearance, onBody, onAppeara
   const t = (zh: string, en: string) => tr(locale, zh, en);
   const [min, max] = moduleSizeRange(body.shape, body.pointExpansion);
   const { size } = body;
-  const paint = appearance.body;
   const setSize = (next: ModuleSize) => onBody({ ...body, size: next });
-  const setPaint = (next: Paint) => onAppearance({ ...appearance, body: next });
   const sizeSlider = (label: string, value: number, change: (value: number) => void) =>
     <SliderField label={label} value={Math.round(value * 100)} min={Math.round(min * 100)} max={Math.round(max * 100)}
       unit="%" onValueChange={value => change(value / 100)} />;
-  const startColor = t('起始颜色', 'Start color');
-  const endColor = t('终止颜色', 'End color');
-
   return (
     <div className={styles.creativeControls}>
       <QrOptionRow label={t('模块形状', 'Module shape')} value={body.shape}
@@ -61,46 +53,6 @@ export function QrCreativeControls({ locale, body, appearance, onBody, onAppeara
       </>}
       <SliderField label={t('主体不透明度', 'Body opacity')} value={Math.round(appearance.opacity * 100)}
         min={5} max={100} unit="%" onValueChange={value => onAppearance({ ...appearance, opacity: value / 100 })} />
-      <QrOptionRow label={t('填充材料', 'Fill material')} value={paint.kind}
-        options={[{ value: 'solid', label: t('纯色', 'Solid') }, { value: 'linear', label: t('线性渐变', 'Linear gradient') },
-          { value: 'radial', label: t('径向渐变', 'Radial gradient') }]}
-        onValueChange={kind => {
-          const colors = paint.kind === 'solid' ? { from: defaultGradient.from, to: defaultGradient.to, space: 'primitive' as const }
-            : { from: paint.from, to: paint.to, space: paint.space };
-          if (kind === 'solid') setPaint({ kind, color: colors.from });
-          if (kind === 'linear') setPaint({ ...colors, kind, angle: defaultGradient.angle });
-          if (kind === 'radial') setPaint({ ...colors, kind, x: 0.5, y: 0.5, radius: 0.72 });
-        }} />
-      {paint.kind === 'solid' ? <QrColorPicker locale={locale} label={t('主体颜色', 'Body color')} value={paint.color}
-        onChange={color => setPaint({ ...paint, color })} /> : <>
-        <SelectField label={t('渐变空间', 'Gradient space')} value={paint.space}
-          options={[{ value: 'primitive', label: t('逐图元', 'Per shape') }, { value: 'symbol', label: t('整张二维码', 'Whole symbol') }]}
-          onValueChange={space => { if (space === 'symbol' || space === 'primitive') setPaint({ ...paint, space }); }} />
-        <div className={styles.paintColors} role="group" aria-label={t('渐变颜色', 'Gradient colors')}>
-          <span>{startColor}</span>
-          <span>{endColor}</span>
-          <div className={styles.paintGradient} data-qr-gradient style={{ backgroundImage: `linear-gradient(to right, ${paint.from}, ${paint.to})` }}>
-            <QrColorPicker locale={locale} label={startColor} value={paint.from} onChange={from => setPaint({ ...paint, from })}
-              trigger={<button type="button" className={styles.gradientStop}>
-                <span style={{ backgroundColor: paint.from }} aria-hidden />
-              </button>} />
-            <QrColorPicker locale={locale} label={endColor} value={paint.to} onChange={to => setPaint({ ...paint, to })}
-              trigger={<button type="button" className={styles.gradientStop}>
-                <span style={{ backgroundColor: paint.to }} aria-hidden />
-              </button>} />
-          </div>
-        </div>
-        {paint.kind === 'linear' && <SliderField label={t('渐变方向', 'Gradient angle')} value={paint.angle}
-          min={0} max={360} unit="°" onValueChange={angle => setPaint({ ...paint, angle })} />}
-        {paint.kind === 'radial' && <>
-          <SliderField label={t('中心 X', 'Center X')} value={paint.x * 100} min={0} max={100} unit="%"
-            onValueChange={value => setPaint({ ...paint, x: value / 100 })} />
-          <SliderField label={t('中心 Y', 'Center Y')} value={paint.y * 100} min={0} max={100} unit="%"
-            onValueChange={value => setPaint({ ...paint, y: value / 100 })} />
-          <SliderField label={t('渐变半径', 'Gradient radius')} value={paint.radius * 100} min={1} max={150} unit="%"
-            onValueChange={value => setPaint({ ...paint, radius: value / 100 })} />
-        </>}
-      </>}
     </div>
   );
 }

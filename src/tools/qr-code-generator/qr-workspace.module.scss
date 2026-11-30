@@ -67,6 +67,10 @@ $stacked-header: 720px;
     &[hidden] { display: none; }
     &[data-seed] { padding-block-end: calc(var(--qr-preview-bottom) + 36px); }
     img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+    img[data-transparent] {
+      background: conic-gradient(#b9bec5 25%, #e8eaed 0 50%, #b9bec5 0 75%, #e8eaed 0) 0 0 / 14px 14px;
+    }
+
     p { text-align: center; }
 
     @media (max-width: $stacked-header) { padding-block-start: 134px; }

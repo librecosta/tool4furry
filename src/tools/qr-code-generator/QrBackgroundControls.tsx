@@ -1,8 +1,20 @@
+import { ImagesIcon, TrashIcon } from '@phosphor-icons/react';
+import { lazy, Suspense, useRef, useState, type RefObject } from 'react';
+import type { CreativeAsset } from '../../assets/creative';
 import type { Locale } from '../../i18n/locale';
-import { tr } from '../general/ui';
+import { Button, IconButton } from '../../ui/Button';
+import { SliderField } from '../../ui/SliderField';
+import { ErrorText, tr } from '../general/ui';
+import { defaultQrPhotoPlacement, qrPhotoMaxZoom, type QrBackground, type QrBackgroundPhoto, type QrPhotoSource } from './background';
 import { PresetCarousel } from './QrArtworkControls';
 import { QrColorPicker } from './QrColorPicker';
+import { QrOptionRow } from './QrOptionRow';
+import { qrImageAccept } from './qr-image';
 import type { HexColor } from './rendering/paint';
+import type { useQrBackground } from './use-qr-background';
+import styles from './qr-background-controls.module.scss';
+
+const CreativeAssetPicker = lazy(() => import('../../ui/creative-assets/CreativeAssetPicker'));
 
 const presets = {
   '#FFFFFF': { zh: '纯白', en: 'White' },
@@ -26,17 +38,97 @@ const thumbnails = Object.fromEntries(colors.map(color => [
   ),
 ])) as Record<PresetColor, string>;
 
-export function QrBackgroundControls({ locale, color, onChange }: {
+export function QrBackgroundControls({ locale, color, onColor, background, onBackground, source, container }: {
   locale: Locale;
   color: HexColor;
-  onChange: (color: HexColor) => void;
+  onColor: (color: HexColor) => void;
+  background: QrBackground;
+  onBackground: (background: QrBackground) => void;
+  source: ReturnType<typeof useQrBackground>;
+  container?: RefObject<HTMLDivElement | null>;
 }) {
-  const normalized = color.toUpperCase();
-  const selected = colors.find(preset => preset === normalized);
+  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerRequested, setPickerRequested] = useState(false);
+  const pickerButton = useRef<HTMLButtonElement>(null);
+  const { base, photo } = background;
+  const selected = colors.find(preset => preset === color.toUpperCase());
+  const photoLabel = photo ? t('更换图片', 'Replace image') : t('选择图片', 'Choose image');
+  const removeLabel = t('移除背景图片', 'Remove background image');
+
+  function usePhoto(next: QrPhotoSource) {
+    onBackground({ ...background, photo: { ...(photo ?? defaultQrPhotoPlacement), source: next } });
+  }
+
+  function selectAsset(asset: CreativeAsset) {
+    if (photo?.source.kind === 'asset' && photo.source.id === asset.id && photo.source.revision === asset.revision) {
+      if (source.status === 'error') source.retry?.();
+      return;
+    }
+    source.clearLocal();
+    usePhoto({ kind: 'asset', id: asset.id, revision: asset.revision });
+  }
+
+  function setPhotoSettings(settings: Partial<Omit<QrBackgroundPhoto, 'source'>>) {
+    if (photo) onBackground({ ...background, photo: { ...photo, ...settings } });
+  }
 
   return <>
-    <PresetCarousel label={tr(locale, '背景色预设', 'Background presets')} ids={colors} selected={selected}
-      images={thumbnails} titleOf={id => presets[id][locale]} onSelect={onChange} />
-    <QrColorPicker locale={locale} label={tr(locale, '自定义颜色', 'Custom color')} value={color} onChange={onChange} />
+    <QrOptionRow label={t('背景底色', 'Background base')} value={base} options={[
+      { value: 'solid', label: t('纯色', 'Solid') },
+      { value: 'transparent', label: t('透明', 'Transparent') },
+    ]} onValueChange={value => onBackground({ ...background, base: value })} />
+    {base === 'solid' && <>
+      <PresetCarousel label={t('背景色预设', 'Background presets')} ids={colors} selected={selected}
+        images={thumbnails} titleOf={id => presets[id][locale]} onSelect={onColor} />
+      <QrColorPicker locale={locale} label={t('自定义颜色', 'Custom color')} value={color} onChange={onColor} />
+    </>}
+    <div className={styles.photo} data-qr-background-picker-open={pickerOpen || undefined}>
+      <div className={styles.photoHeading}>
+        <span>{t('背景图片', 'Background image')}</span>
+        <div className={styles.actions}>
+          {photo && <IconButton label={removeLabel} title={removeLabel} variant="ghost" size="sm" onClick={() => {
+            source.clearLocal();
+            onBackground({ ...background, photo: null });
+            pickerButton.current?.focus();
+          }}><TrashIcon size={17} aria-hidden /></IconButton>}
+          <Button ref={pickerButton} variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => {
+            setPickerRequested(true);
+            setPickerOpen(true);
+          }}>
+            <ImagesIcon size={18} aria-hidden /> {photoLabel}
+          </Button>
+        </div>
+      </div>
+      {source.status === 'loading' && <p className={styles.pending} role="status">{t('正在加载背景图片…', 'Loading background image…')}</p>}
+      {source.status === 'error' && <div className={styles.photoHeading}>
+        <ErrorText error={source.error} />
+        {source.retry && <Button variant="ghost" size="sm" onClick={source.retry}>{t('重试', 'Retry')}</Button>}
+      </div>}
+      {photo && <>
+        <QrOptionRow label={t('图片适应', 'Image fit')} value={photo.fit} options={[
+          { value: 'cover', label: t('填满画布', 'Cover') },
+          { value: 'contain', label: t('完整显示', 'Contain') },
+        ]} onValueChange={fit => setPhotoSettings({ fit })} />
+        <div className={styles.sliders}>
+          <SliderField label={t('图片不透明度', 'Image opacity')} value={Math.round(photo.opacity * 100)} unit="%"
+            onValueChange={value => setPhotoSettings({ opacity: value / 100 })} />
+          <SliderField label={t('缩放', 'Zoom')} value={photo.zoom} min={1} max={qrPhotoMaxZoom} step={0.1} unit="×"
+            onValueChange={zoom => setPhotoSettings({ zoom })} />
+          <SliderField label={t('水平位置', 'Horizontal position')} value={Math.round(photo.x * 100)} min={-100} max={100} step={5} unit="%"
+            onValueChange={value => setPhotoSettings({ x: value / 100 })} />
+          <SliderField label={t('垂直位置', 'Vertical position')} value={Math.round(photo.y * 100)} min={-100} max={100} step={5} unit="%"
+            onValueChange={value => setPhotoSettings({ y: value / 100 })} />
+        </div>
+      </>}
+      {pickerRequested && <Suspense fallback={null}>
+        <CreativeAssetPicker open={pickerOpen} onOpenChange={setPickerOpen} locale={locale} target="canvas"
+          container={container?.current} currentId={photo?.source.kind === 'asset' ? photo.source.id : undefined}
+          onSelect={selectAsset} onImport={file => {
+            source.selectLocal(file);
+            usePhoto({ kind: 'local' });
+          }} accept={qrImageAccept} finalFocus={() => pickerButton.current} />
+      </Suspense>}
+    </div>
   </>;
 }

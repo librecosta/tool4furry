@@ -23,7 +23,7 @@ it('applies registered Standard defaults without replacing the payload or encodi
 
 it('rejects unknown fields, revisions, style, unsafe runtime values and obsolete formats', () => {
   const recipe = createStandardRecipe();
-  expect(() => validateCreativeRecipe({ ...recipe, schemaVersion: 1 })).toThrow('version');
+  expect(() => validateCreativeRecipe({ ...recipe, schemaVersion: 3 })).toThrow('version');
   expect(() => validateCreativeRecipe({ ...recipe, encoding: { ...recipe.encoding, revision: 2 } })).toThrow('revision');
   expect(() => validateCreativeRecipe({ ...recipe, style: { id: 'absent', revision: 1 } })).toThrow('revision');
   expect(() => validateCreativeRecipe({ ...recipe, body: { ...recipe.body, revision: 1 } })).toThrow('revision');
@@ -67,7 +67,7 @@ it('uses the tuned module and encoding defaults for style samples', () => {
   expect(createStyleSample('a2').encoding).toMatchObject({ ecc: 'Q', version: 'auto' });
   expect(createStyleSample('sp1').body).toMatchObject({ contentStroke: 0.45, xStroke: 0.45 });
   expect(createStyleSample('c2').encoding.version).toBe(8);
-  expect(createStyleSample('g1').appearance.body).toMatchObject({ kind: 'linear', space: 'symbol' });
+  expect(createStyleSample('g1').appearance.body).toMatchObject({ kind: 'linear', space: 'whole' });
 });
 
 it('validates size, opacity, gradient coordinates and paint references at the Recipe boundary', () => {
@@ -90,4 +90,22 @@ it('validates size, opacity, gradient coordinates and paint references at the Re
   for (const change of [{ x: -0.2 }, { y: 1.1 }, { radius: 0 }, { radius: 1.6 }]) {
     expect(() => validateCreativeRecipe({ ...recipe, appearance: { ...recipe.appearance, body: { ...radial, ...change } } })).toThrow('parameters');
   }
+});
+
+it('validates independent finder paints and keeps background settings across presets', () => {
+  const recipe = createStyleSample('g1');
+  const finder = { kind: 'linear', space: 'symbol', angle: 32, from: '#123456', to: '#654321' } as const;
+  const background = {
+    base: 'transparent', photo: { source: { kind: 'local' }, fit: 'contain', opacity: 0.4, zoom: 1.25, x: 0.25, y: -0.3 },
+  } as const;
+  const appearance = { ...recipe.appearance, finder, light: '#abcdef' as const };
+  const customized = { ...recipe, appearance, background };
+  expect(validateCreativeRecipe(JSON.parse(JSON.stringify(customized)))).toEqual(customized);
+  const next = applyStyle(customized, { id: 'a2', revision: 1 });
+  expect(next.background).toEqual(background);
+  expect(next.appearance.light).toBe('#abcdef');
+  expect(() => validateCreativeRecipe({ ...customized, appearance: { ...appearance, finder: { ...finder, space: 'whole' } } }))
+    .toThrow('parameters');
+  expect(() => validateCreativeRecipe({ ...customized, background: { ...background, photo: { ...background.photo, href: 'file' } } }))
+    .toThrow('structure');
 });

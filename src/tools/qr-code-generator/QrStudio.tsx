@@ -8,6 +8,7 @@ import {
 } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
 import { Button, IconButton } from '../../ui/Button';
+import { CheckboxField } from '../../ui/CheckboxField';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
 import { TextField } from '../../ui/TextField';
@@ -26,6 +27,9 @@ import { sampleSeed, styleIds, styleRegistry, type StyleId } from './styles/cata
 import { OutputSize, PresetCarousel, sizePresets } from './QrArtworkControls';
 import { QrBackgroundControls } from './QrBackgroundControls';
 import { QrBodyControls } from './QrBodyControls';
+import { QrColorPicker } from './QrColorPicker';
+import { useQrBackground } from './use-qr-background';
+import { defaultQrBackground } from './background';
 import { QrFinderControls } from './QrFinderControls';
 import { QrImageActions, QrImageSettings } from './QrImageControls';
 import { useQrImageSource } from './engines/halftone/use-image-source';
@@ -33,7 +37,8 @@ import { QrOptionRow } from './QrOptionRow';
 import { QrSeedControl } from './QrSeedControl';
 import { composeQrDesign, prepareQrDesign, renderStyleThumbnail, QrOutputError, qrMaxPixels, qrMinPixels, serializeArtwork } from './rendering/artwork';
 import { artworkBlob, createExportFile, requireCurrentFile, verifyPreview, type ExportedFile } from './delivery/files';
-import { createQrNamer, matchesFileKey, qrFormats, type ExportSpec, type FileKey, type QrFormat } from './delivery/spec';
+import { createQrNamer, defaultJpegMatte, matchesFileKey, qrFormats, type ExportSpec, type FileKey, type QrFormat } from './delivery/spec';
+import type { HexColor } from './rendering/paint';
 import notice from './qrcode.NOTICE.txt?url';
 import decoderNotice from './verification/jsqr.NOTICE.txt?url&no-inline';
 import pickerNotice from '../palette-extractor/react-colorful.NOTICE.txt?url';
@@ -67,6 +72,7 @@ function failure(error: unknown) {
 }
 
 const nameFile = createQrNamer();
+const defaultBackgroundColor = styleRegistry.standard.defaults().appearance.light;
 const thumbnails = Object.fromEntries(styleIds.map(id =>
   [id, 'data:image/svg+xml,' + encodeURIComponent(renderStyleThumbnail({ id, revision: styleRegistry[id].revision }))])) as Record<StyleId, string>;
 const formatIcons = { png: FileImageIcon, svg: FileSvgIcon, jpeg: FileJpgIcon } as const;
@@ -109,6 +115,8 @@ export default function QrStudio({ locale }: ToolProps) {
   const [composing, setComposing] = useState(false);
   const [sizeText, setSizeText] = useState('512');
   const [qualityText, setQualityText] = useState('90');
+  const [onlyQr, setOnlyQr] = useState(false);
+  const [jpegMatte, setJpegMatte] = useState<HexColor>(defaultJpegMatte);
   const [cancelled, setCancelled] = useState(false);
   const [previewChecked, setPreviewChecked] = useState<Blob>();
   const [nativeFullscreen, setNativeFullscreen] = useState(false);
@@ -163,6 +171,9 @@ export default function QrStudio({ locale }: ToolProps) {
     }
   }, [recipe]);
   const image = useQrImageSource(recipe.body.engine === 'halftone' ? recipe.body : undefined, encoded.input?.matrix.size, locale);
+  const backgroundSource = useQrBackground(recipe.background, locale);
+  const backgroundPending = !!recipe.background.photo?.opacity && !backgroundSource.photo;
+  const transparentBase = recipe.background.base === 'transparent';
   const prepared = useMemo(() => {
     if (!encoded.input || image.status !== 'ready' || dirty || composing) return {};
     try {
@@ -171,18 +182,23 @@ export default function QrStudio({ locale }: ToolProps) {
       return { error: failure(error) };
     }
   }, [encoded, image.field, image.status, dirty, composing]);
+  const fullDesign = useMemo(() => {
+    const { design } = prepared;
+    const { photo } = backgroundSource;
+    return design && photo ? { ...design, artwork: { ...design.artwork, photo } } : design;
+  }, [prepared, backgroundSource.photo]);
   const size = /^\d+$/.test(sizeText) ? Number(sizeText) : NaN;
   const quality = /^\d+$/.test(qualityText) ? Number(qualityText) / 100 : NaN;
   const preview = useMemo(() => {
-    if (!prepared.design) return {};
-    const { artwork } = prepared.design;
+    if (!fullDesign) return {};
+    const { artwork } = fullDesign;
     const workSize = Math.max(256, Math.min(512, size || 512), 2 * (artwork.matrixSize + 2 * artwork.quietZone));
     try {
       return { blob: artworkBlob(serializeArtwork(artwork, workSize)), workSize };
     } catch (error) {
       return { error: failure(error) };
     }
-  }, [prepared.design, size]);
+  }, [fullDesign, size]);
   const url = useBlobUrl(preview.blob);
   const qualityError = !Number.isFinite(quality) || quality < 0 || quality > 1
     ? t('JPEG 质量须为 0–100 的整数。', 'JPEG quality must be a whole number from 0 to 100.') : undefined;
@@ -190,10 +206,13 @@ export default function QrStudio({ locale }: ToolProps) {
     ? t(`输出尺寸须为 ${qrMinPixels}–${qrMaxPixels} px 的整数。`, `Use a whole output size from ${qrMinPixels} to ${qrMaxPixels} px.`)
     : undefined;
 
-  function fileKey(format: QrFormat): FileKey | undefined {
-    if (!prepared.design || sizeError || (format === 'jpeg' && qualityError)) return;
-    const spec: ExportSpec = format === 'jpeg' ? { format, size, quality } : { format, size };
-    return { artwork: prepared.design.artwork, spec };
+  function fileKey(format: QrFormat, shapesOnly = false): FileKey | undefined {
+    const design = shapesOnly ? prepared.design : fullDesign;
+    if (!design || sizeError || (format === 'jpeg' && qualityError) || (!shapesOnly && backgroundPending)) return;
+    const base = { size, ...(shapesOnly ? { onlyQr: true } : {}) };
+    const matte = (shapesOnly || transparentBase) && jpegMatte !== defaultJpegMatte ? { matte: jpegMatte } : {};
+    const spec: ExportSpec = format === 'jpeg' ? { ...base, format, quality, ...matte } : { ...base, format };
+    return { artwork: design.artwork, spec };
   }
 
   function invalidateFile() {
@@ -235,8 +254,8 @@ export default function QrStudio({ locale }: ToolProps) {
   }, [draft]);
 
   function startPreviewCheck() {
-    if (!prepared.design || !preview.blob || !preview.workSize || previewJob.busy) return;
-    const { design } = prepared;
+    if (!fullDesign || backgroundPending || !preview.blob || !preview.workSize || previewJob.busy) return;
+    const design = fullDesign;
     const { blob, workSize } = preview;
     setPreviewChecked(blob);
     void previewJob.run(async signal => {
@@ -250,10 +269,10 @@ export default function QrStudio({ locale }: ToolProps) {
   }
   const verifyCurrentPreview = useEffectEvent(startPreviewCheck);
   useEffect(() => {
-    if (mode !== '2d' || !preview.blob || preview.blob === previewChecked || previewJob.busy) return;
+    if (mode !== '2d' || backgroundPending || !preview.blob || preview.blob === previewChecked || previewJob.busy) return;
     const delay = setTimeout(verifyCurrentPreview, 275);
     return () => clearTimeout(delay);
-  }, [mode, preview.blob, previewChecked, previewJob.busy]);
+  }, [mode, backgroundPending, preview.blob, previewChecked, previewJob.busy]);
 
   function submit() {
     if (composing) return;
@@ -262,11 +281,11 @@ export default function QrStudio({ locale }: ToolProps) {
     else startPreviewCheck();
   }
 
-  function download(format: QrFormat) {
-    const key = fileKey(format);
-    if (!key || !prepared.design || fileJob.busy) return;
+  function download(format: QrFormat, shapesOnly = false) {
+    const key = fileKey(format, shapesOnly);
+    const design = shapesOnly ? prepared.design : fullDesign;
+    if (!key || !design || fileJob.busy) return;
     setCancelled(false);
-    const { design } = prepared;
     void fileJob.run(async signal => {
       try {
         return await createExportFile(design, key, signal);
@@ -276,7 +295,7 @@ export default function QrStudio({ locale }: ToolProps) {
     });
   }
   const deliverFile = useEffectEvent((result: ExportedFile) => {
-    const key = fileKey(result.key.spec.format);
+    const key = fileKey(result.key.spec.format, result.key.spec.onlyQr);
     if (mode !== '2d' || !key || !matchesFileKey(result.key, key) || delivered.current === result) return;
     delivered.current = result;
     saveBlob(requireCurrentFile(result, key), nameFile(key.spec.format));
@@ -306,9 +325,14 @@ export default function QrStudio({ locale }: ToolProps) {
     if (recipe.body.engine === 'halftone') image.setLocalFile(undefined);
     const { revision, recommendedEcc, defaultVersion } = styleRegistry[id];
     const next = applyStyle(recipe, { id, revision });
-    if (reset) seedExplicit.current = false;
+    if (reset) {
+      seedExplicit.current = false;
+      backgroundSource.clearLocal();
+    }
     changeRecipe({
       ...next,
+      background: reset ? defaultQrBackground : next.background,
+      appearance: reset ? { ...next.appearance, light: defaultBackgroundColor } : next.appearance,
       seed: reset ? sampleSeed(recipe.content.value) : recipe.seed,
       encoding: {
         ...next.encoding,
@@ -324,12 +348,14 @@ export default function QrStudio({ locale }: ToolProps) {
   const previewError = preview.error ? t(preview.error.zh, preview.error.en)
     : preview.blob === previewChecked ? previewJob.error : undefined;
   const previewState = currentPreview ? 'passed' : previewError ? 'failed' : 'pending';
-  const showPreviewBadge = preview.blob && (previewState !== 'pending' || preview.blob !== previewChecked || previewJob.busy);
+  const showPreviewBadge = !backgroundPending && preview.blob && (previewState !== 'pending' || preview.blob !== previewChecked || previewJob.busy);
   const previewBadgeLabel = currentPreview ? t('当前二维码预览可以识读', 'QR preview can be scanned')
     : previewError ? t('当前二维码预览未能识读', 'QR preview could not be read')
       : t('正在验证二维码预览…', 'Checking QR preview…');
   const previewHint = previewState === 'pending' ? undefined
-    : t('仅供参考，建议用手机实际扫码确认。', 'For reference only. Scan with your phone to confirm.');
+    : transparentBase
+      ? t('按白色底面试扫，仅供参考。建议用手机在实际背景上扫码确认。', 'Checked on white for reference. Scan against the intended background with your phone.')
+      : t('仅供参考，建议用手机实际扫码确认。', 'For reference only. Scan with your phone to confirm.');
   const PreviewIcon = previewIcons[previewState];
   const fullscreen = nativeFullscreen || expanded;
   const fullscreenLabel = fullscreen ? t('退出全屏', 'Exit fullscreen') : t('全屏', 'Fullscreen');
@@ -343,7 +369,8 @@ export default function QrStudio({ locale }: ToolProps) {
   const settingsContainer = fullscreen ? sceneElement : undefined;
   const cancelPreview = !dirty && previewJob.busy && previewChecked === preview.blob;
   const activeStyle = styleRegistry[recipe.style.id];
-  const { body } = recipe;
+  const { body, appearance } = recipe;
+  const finderLinked = appearance.syncFinder || (appearance.body.kind !== 'solid' && appearance.body.space === 'whole');
   const standardBody = body.engine === 'module' && body.strategy === 'grid';
   const showSeed = body.engine === 'halftone' || (body.engine === 'line' && body.lineType === 'cross')
     || (body.engine === 'module' && body.strategy === 'shape' && body.size.kind === 'seeded' && body.size.min < body.size.max);
@@ -404,13 +431,15 @@ export default function QrStudio({ locale }: ToolProps) {
               </ArtworkSettingsCard>
               <ArtworkSettingsCard label={finderLabel} icon={<QrCodeIcon size={20} aria-hidden />}
                 anchor={settingsBar} container={settingsContainer} wide>
-                <QrFinderControls locale={locale} styleId={recipe.style.id} finder={recipe.finder} ink={recipe.appearance.finder}
-                  onChange={(finder, ink) => changeRecipe({ ...recipe, finder, appearance: { ...recipe.appearance, finder: ink } })} />
+                <QrFinderControls locale={locale} styleId={recipe.style.id} finder={recipe.finder} paint={appearance.finder}
+                  linked={finderLinked} onChange={(finder, paint) => changeRecipe({ ...recipe, finder, appearance: { ...appearance, finder: paint } })} />
               </ArtworkSettingsCard>
               <ArtworkSettingsCard label={backgroundLabel} icon={<PaintBucketIcon size={20} aria-hidden />}
                 anchor={settingsBar} container={settingsContainer} wide>
-                <QrBackgroundControls locale={locale} color={recipe.appearance.light}
-                  onChange={light => changeRecipe({ ...recipe, appearance: { ...recipe.appearance, light } })} />
+                <QrBackgroundControls locale={locale} color={appearance.light} background={recipe.background}
+                  source={backgroundSource} container={settingsContainer}
+                  onColor={light => changeRecipe({ ...recipe, appearance: { ...appearance, light } })}
+                  onBackground={background => changeRecipe({ ...recipe, background })} />
                 {(['timing', 'alignment'] as const).map(kind => <QrOptionRow<FunctionalPattern> key={kind}
                   label={kind === 'timing' ? t('时序图案', 'Timing pattern') : t('校正图案', 'Alignment pattern')}
                   value={recipe.protection[kind]} options={patternOptions} disabled={standardBody}
@@ -462,13 +491,17 @@ export default function QrStudio({ locale }: ToolProps) {
                     {exportSizes.map(value => <Button key={value} className={parameters.exportPreset} aria-label={`${value} px`}
                       aria-pressed={size === Number(value)} variant="ghost" onClick={() => setOutputSize(value)}>{value}</Button>)}
                   </div>
+                  <CheckboxField label={t('仅导出二维码图形', 'Export QR artwork only')} checked={onlyQr}
+                    onCheckedChange={value => { invalidateFile(); setOnlyQr(value); }} />
+                  {(onlyQr || transparentBase) && <QrColorPicker locale={locale} label={t('JPEG 底色', 'JPEG matte color')}
+                    value={jpegMatte} onChange={color => { invalidateFile(); setJpegMatte(color); }} />}
                   <div className={parameters.exportDownloads}>
                     {qrFormats.map(format => {
                       const Icon = formatIcons[format];
                       const name = format.toUpperCase();
                       return <Button key={format} className={parameters.exportDownload} variant="ghost"
                         aria-label={t(`下载 ${name}`, `Download ${name}`)}
-                        disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}>
+                        disabled={fileJob.busy || !fileKey(format, onlyQr)} onClick={() => download(format, onlyQr)}>
                         <Icon size={17} aria-hidden /> {name}
                       </Button>;
                     })}
@@ -494,7 +527,7 @@ export default function QrStudio({ locale }: ToolProps) {
         </Tabs.Panel>
         <Tabs.Panel value="2d" className={s.artPreview} data-seed={showSeed || undefined}>
           {preview.blob && url ? <img src={url} width={preview.workSize} height={preview.workSize}
-            alt={t('二维码预览', 'QR preview')} /> : <p className={s.hint} role="status">
+            data-transparent={transparentBase || undefined} alt={t('二维码预览', 'QR preview')} /> : <p className={s.hint} role="status">
             {dirty || composing ? t('正在等待输入完成…', 'Waiting for input…')
               : image.status === 'pending' ? t('正在处理图像…', 'Preparing image…')
                 : image.error ?? (prepared.error ? t(prepared.error.zh, prepared.error.en)

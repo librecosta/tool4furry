@@ -653,9 +653,9 @@ export const generalToolboxContent = {
       description: '将文本或网址生成 PNG 与 SVG 二维码。',
       h1: '二维码生成',
       intro: '将文本或网址生成 PNG 与 SVG 二维码。',
-      steps: ['输入文本或网址', '选择容错等级、输出尺寸与格式', '验证实际文件后下载 PNG、JPEG 或 SVG。'],
+      steps: ['输入文本或网址', '选择容错等级、输出尺寸与格式', '下载 PNG、JPEG 或 SVG，可用手机扫一下确认。'],
       limitations: [
-        '最多 2,000 个 UTF-16 单元，输出 128–2048 px。实际容量取决于内容和容错等级，输出至少需要每格 2 px。',
+        '最多 2,000 个 UTF-16 单元，输出 128–2400 px。实际容量取决于内容和容错等级，输出至少需要每格 2 px。',
         '所有文件与文本均在当前浏览器本地处理，不上传、不持久保存。',
       ],
     },
@@ -667,10 +667,10 @@ export const generalToolboxContent = {
       steps: [
         'Enter text or a URL',
         'Choose error correction, output size and format',
-        'Verify the actual file and download PNG, JPEG or SVG.',
+        'Download PNG, JPEG or SVG and scan with your phone to confirm.',
       ],
       limitations: [
-        'Up to 2,000 UTF-16 code units and output sizes from 128 to 2048 px. Capacity depends on content and error correction. Output requires at least two pixels per module.',
+        'Up to 2,000 UTF-16 code units and output sizes from 128 to 2400 px. Capacity depends on content and error correction. Output requires at least two pixels per module.',
         'Files and text stay in your browser, without uploads or persistent storage.',
       ],
     },

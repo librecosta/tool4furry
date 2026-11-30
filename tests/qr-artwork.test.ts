@@ -7,6 +7,7 @@ import { createStandardRecipe, createStyleSample } from '../src/tools/qr-code-ge
 import { primitiveBounds } from '../src/tools/qr-code-generator/rendering/geometry';
 import { ModuleKind } from '../src/tools/qr-code-generator/matrix/classification';
 import { displayQrText, editQrText, replaceQrText } from '../src/tools/qr-code-generator/qr-input';
+import { verifySvgStructure } from '../src/tools/qr-code-generator/verification/file';
 
 it.each([1, 2, 6, 7, 14, 32, 40])('renders exact standard cells at version %i with a protected quiet zone', version => {
   const recipe = createStandardRecipe('A1');
@@ -45,6 +46,35 @@ it.each([1, 2, 6, 7, 14, 32, 40])('renders exact standard cells at version %i wi
 it('uses the same artwork pipeline for the Standard thumbnail and export', () => {
   const recipe = createStandardRecipe();
   expect(renderStyleThumbnail(recipe.style)).toBe(serializeArtwork(buildQrDesign(recipe).artwork, 128));
+});
+
+it.each(['a1c', 'c2'] as const)('aligns %s whole-symbol gradients through transparent Finder cutouts', async style => {
+  const original = createStyleSample(style);
+  const body = { kind: 'linear', space: 'whole', from: '#f00000', to: '#0000ff', angle: 0 } as const;
+  const { artwork } = buildQrDesign({
+    ...original,
+    appearance: { ...original.appearance, body, syncFinder: false },
+    finder: createStyleSample('a1c').finder,
+    background: { base: 'transparent', photo: null },
+  });
+  const size = 128;
+  const { matrixStart, modulePixels } = layoutArtwork(artwork, size);
+  const svg = serializeArtwork(artwork, size);
+  const document = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  const positions = (element: Element) => ['x1', 'y1', 'x2', 'y2'].map(axis => Number(element.getAttribute(axis)));
+  const bodyPositions = positions(document.getElementById('body-paint')!).map(value =>
+    style === 'c2' ? matrixStart + value * modulePixels / 3 : value);
+  const viewports = Array.from(document.querySelectorAll('svg > g > svg'));
+  expect(viewports).toHaveLength(3);
+  for (const [index, viewport] of viewports.entries()) {
+    const localGradient = document.getElementById(`finder-paint-${index}`)!;
+    expect(positions(localGradient).map((coord, axis) =>
+      coord + Number(viewport.getAttribute(axis % 2 ? 'y' : 'x')))).toEqual(bodyPositions);
+    expect(viewport.firstElementChild?.getAttribute('mask')).toBe(`url(#finder-mask-${index})`);
+  }
+  const validate = (source: string) => verifySvgStructure(new Blob([source], { type: 'image/svg+xml' }), source, size);
+  await expect(validate(svg)).resolves.toBeUndefined();
+  await expect(validate(svg.replace('mask="url(#finder-mask-0)"', 'mask="url(#body-paint)"'))).rejects.toThrow('deliveryFailed');
 });
 
 it('rejects body coverage that would cross into a protected function cell', () => {
@@ -201,7 +231,7 @@ it.each([
   ['a1', '#242A31', '#242A31'],
 ] as const)('renders %s with the exact background %s and ink %s', (style, light, ink) => {
   const recipe = createStyleSample(style);
-  const appearance = { ...recipe.appearance, light, finder: ink, body: { kind: 'solid', color: ink } } as const;
+  const appearance = { ...recipe.appearance, light, finder: { kind: 'solid', color: ink }, body: { kind: 'solid', color: ink } } as const;
   const design = buildQrDesign({ ...recipe, appearance });
   expect(design.matrix).toEqual(buildQrDesign(recipe).matrix);
   const svg = serializeArtwork(design.artwork, 513);

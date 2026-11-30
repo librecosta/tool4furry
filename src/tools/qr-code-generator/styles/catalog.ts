@@ -12,7 +12,7 @@ const common = {
 } as const;
 const creativeProtection = { ...common.protection, timing: 'artistic', alignment: 'artistic' } as const;
 const ink = { kind: 'solid', color: '#000000' } as const;
-const appearance = { body: ink, finder: '#000000', light: '#ffffff', opacity: 1 } as const;
+const appearance = { body: ink, finder: ink, syncFinder: false, light: '#ffffff', opacity: 1 } as const;
 const sample = 'https://example.com';
 
 function candidate<const Id extends string>(id: Id, title: { zh: string; en: string },
@@ -36,7 +36,7 @@ function candidate<const Id extends string>(id: Id, title: { zh: string; en: str
 
 function enginePreset<const Id extends string>(id: Id, title: { zh: string; en: string },
   engine: Exclude<EngineId, 'module'>, recommendedEcc: Ecc, recommendedFinder: FinderId,
-  { finderColor = appearance.finder, defaultVersion = 'auto' }: {
+  { finderColor = appearance.finder.color, defaultVersion = 'auto' }: {
     finderColor?: HexColor;
     defaultVersion?: EncodingOptions['version'];
   } = {}) {
@@ -45,7 +45,7 @@ function enginePreset<const Id extends string>(id: Id, title: { zh: string; en: 
     defaults() {
       return {
         ...common, protection: creativeProtection, style: { id, revision: 1 }, finder: finderRegistry[recommendedFinder].defaults,
-        body: engineRegistry[engine].defaults, appearance: { ...appearance, finder: finderColor },
+        body: engineRegistry[engine].defaults, appearance: { ...appearance, finder: { kind: 'solid', color: finderColor } },
       } as const;
     },
   } as const;
@@ -73,7 +73,7 @@ export const styleRegistry = {
   sp1: enginePreset('sp1', { zh: '构成派', en: 'Composition' }, 'composition', 'M', 'dsj', { finderColor: '#0B2D97' }),
   c2: enginePreset('c2', { zh: '图像半调', en: 'Image halftone' }, 'halftone', 'H', 'pixel', { defaultVersion: 8 }),
   g1: candidate('g1', { zh: '渐变', en: 'Gradient' }, 'circle', fixed(0.86), 'H', 'soft',
-    { paint: { ...defaultGradient, space: 'symbol' } }),
+    { paint: { ...defaultGradient, space: 'whole' } }),
 } as const;
 
 export type StyleId = keyof typeof styleRegistry;

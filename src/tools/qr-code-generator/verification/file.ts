@@ -1,13 +1,15 @@
 import { inspectImage } from '../../image/inspect-image';
 import { mime } from '../../image/types';
+import { qrPhotoMaxEdge, qrPhotoMaxZoom } from '../background';
 import type { ExportSpec } from '../delivery/spec';
 import type { Payload } from '../matrix/creative-matrix';
-import { maxHalftoneSvgBytes, qrMaxPixels, QrOutputError } from '../rendering/artwork';
-import { bodyClipId, bodyPaintId } from '../rendering/paint';
+import { maxArtworkSvgBytes, maxHalftoneSvgBytes, maxSvgBytes, qrMaxPixels, QrOutputError, readEmbeddedPhoto } from '../rendering/artwork';
+import { bodyClipId, bodyPaintId, bodyPatternId, finderMaskId, finderPaintId, type HexColor } from '../rendering/paint';
 import { verifyPixels } from './scan';
 
 const svgMime = 'image/svg+xml';
 const svgNamespace = 'http://www.w3.org/2000/svg';
+const maxHalftoneSide = 177 * 3;
 const imageLimits = {
   bytes: qrMaxPixels ** 2 * 5 + 1024 ** 2,
   edge: qrMaxPixels,
@@ -63,6 +65,14 @@ export function withSvgCanvas<T>(blob: Blob, size: number, signal: AbortSignal,
   }));
 }
 
+export function placeCanvasMatte(context: CanvasRenderingContext2D, size: number, color: HexColor) {
+  context.save();
+  context.globalCompositeOperation = 'destination-over';
+  context.fillStyle = color;
+  context.fillRect(0, 0, size, size);
+  context.restore();
+}
+
 function allows(element: Element | undefined, name: string, attributes: readonly string[], empty = false): element is Element {
   return element?.namespaceURI === svgNamespace && element.localName === name &&
     element.attributes.length === attributes.length && attributes.every(attribute => element.hasAttribute(attribute)) &&
@@ -95,9 +105,13 @@ function checkGradient(element: Element, size: number) {
   const units = valueOf(element, 'gradientUnits');
   const limit = units === 'objectBoundingBox' ? 1 : size;
   const checkRadius = linear || numberIn(valueOf(element, 'r'), limit * 1.5, 0.000001);
+  const finder = /^finder-paint-[012]$/.test(valueOf(element, 'id'));
   return (units === 'objectBoundingBox' || units === 'userSpaceOnUse') &&
     allows(element, linear ? 'linearGradient' : 'radialGradient', ['id', 'gradientUnits', ...coords, ...(linear ? [] : ['r'])]) &&
-    valueOf(element, 'id') === bodyPaintId && attributesIn(element, coords, limit) && checkRadius &&
+    (!finder || units === 'userSpaceOnUse') && coords.every(name => {
+      const value = valueOf(element, name);
+      return numberIn(finder && value.startsWith('-') ? value.slice(1) : value, limit);
+    }) && checkRadius &&
     element.children.length === 2 && Array.from(element.children).every((stop, index) =>
       allows(stop, 'stop', ['offset', 'stop-color'], true) && valueOf(stop, 'offset') === String(index) &&
       solid(valueOf(stop, 'stop-color')));
@@ -108,6 +122,8 @@ const pair = coord + ' ' + coord;
 const curve = '(?:Q' + pair + ' ' + pair + ')?';
 const connected = new RegExp('^M' + pair + 'H' + coord + curve + 'V' + coord + curve +
   'H' + coord + curve + 'V' + coord + curve + 'Z$');
+const capsuleArc = 'A' + pair + ' 0 0 0 ' + pair;
+const capsule = new RegExp('^M' + pair + 'L' + pair + capsuleArc + 'L' + pair + capsuleArc + 'Z$');
 
 function checkPrimitive(element: Element, size: number, extras: readonly string[] = [], finder = false) {
   if (element.localName === 'circle') {
@@ -128,28 +144,62 @@ function checkPrimitive(element: Element, size: number, extras: readonly string[
     });
   }
   const path = valueOf(element, 'd');
-  return !finder && allows(element, 'path', ['d', ...extras], true) && path.length < 200 && connected.test(path) &&
+  return !finder && allows(element, 'path', ['d', ...extras], true) && path.length < 200 &&
+    (connected.test(path) || capsule.test(path)) &&
     (path.match(/[\d.]+/g) ?? []).every(value => numberIn(value, size));
 }
 
-function checkCreative(defs: Element | undefined, body: Element, size: number) {
-  const definitions = defs ? Array.from(defs.children) : [];
-  if (defs && (!allows(defs, 'defs', []) || !definitions.length || definitions.length > 2)) return false;
-  const gradient = definitions[0]?.localName.endsWith('Gradient') ? definitions.shift() : undefined;
-  const clip = definitions.shift();
-  if (gradient && !checkGradient(gradient, size)) return false;
-  if (clip && (!allows(clip, 'clipPath', ['id']) || valueOf(clip, 'id') !== bodyClipId ||
-      clip.children.length !== 1 || !allows(clip.children[0], 'path', ['d'], true) || !runPath(clip.children[0], size))) return false;
+type Definitions = ReadonlyMap<string, Element>;
 
-  const fill = valueOf(body, 'fill');
-  return definitions.length === 0 && allows(body, 'g', ['fill', 'opacity', ...(clip ? ['clip-path'] : [])]) &&
-    (gradient ? fill === 'url(#' + bodyPaintId + ')' : solid(fill)) &&
-    (!clip || valueOf(body, 'clip-path') === 'url(#' + bodyClipId + ')') &&
-    numberIn(valueOf(body, 'opacity'), 1, 0.05) && body.children.length <= 177 * 177 &&
-    Array.from(body.children).every(element => checkBodyMark(element, size));
+const url = (id: string) => 'url(#' + id + ')';
+const uses = (value: string, defs: Definitions, id: string) => value === url(id) && defs.has(id);
+const bodyFill = (value: string, defs: Definitions) => solid(value) || uses(value, defs, bodyPaintId);
+const tiledBodyFill = (value: string, defs: Definitions) => bodyFill(value, defs) || uses(value, defs, bodyPatternId);
+
+function checkPattern(pattern: Element, definitions: Definitions, size: number) {
+  if (!allows(pattern, 'pattern', ['id', 'patternUnits', 'x', 'y', 'width', 'height']) ||
+      valueOf(pattern, 'patternUnits') !== 'userSpaceOnUse' || pattern.children.length !== 1) return false;
+  const start = valueOf(pattern, 'x');
+  const edge = valueOf(pattern, 'width');
+  const tile = pattern.children[0];
+  return start === valueOf(pattern, 'y') && edge === valueOf(pattern, 'height') &&
+    /^\d{1,4}$/.test(start) && /^\d{1,4}$/.test(edge) && +edge >= 1 && +start + +edge <= size &&
+    allows(tile, 'rect', ['width', 'height', 'fill'], true) && valueOf(tile, 'width') === edge &&
+    valueOf(tile, 'height') === edge && uses(valueOf(tile, 'fill'), definitions, bodyPaintId) &&
+    valueOf(definitions.get(bodyPaintId)!, 'gradientUnits') === 'objectBoundingBox';
 }
 
-function checkBodyMark(element: Element, size: number) {
+function checkDefinitions(defs: Element | undefined, size: number, halftone: boolean) {
+  const definitions = new Map<string, Element>();
+  if (!defs) return definitions;
+  if (!allows(defs, 'defs', []) || defs.children.length < 1 || defs.children.length > 8) return null;
+  for (const item of defs.children) {
+    const id = valueOf(item, 'id');
+    if (definitions.has(id)) return null;
+    definitions.set(id, item);
+    if (id === bodyPaintId || /^finder-paint-[012]$/.test(id)) {
+      if (!checkGradient(item, halftone && id === bodyPaintId ? maxHalftoneSide : size)) return null;
+    } else if (id === bodyClipId) {
+      if (!allows(item, 'clipPath', ['id']) || item.children.length !== 1 ||
+          !allows(item.children[0], 'path', ['d'], true) || !runPath(item.children[0], size)) return null;
+    } else if (/^finder-mask-[012]$/.test(id)) {
+      if (!checkFinderMask(item, size)) return null;
+    } else if (id !== bodyPatternId) return null;
+  }
+  const pattern = definitions.get(bodyPatternId);
+  return !pattern || checkPattern(pattern, definitions, size) ? definitions : null;
+}
+
+function checkCreative(body: Element, size: number, definitions: Definitions) {
+  const clip = body.hasAttribute('clip-path');
+  const fill = valueOf(body, 'fill');
+  return allows(body, 'g', ['fill', 'opacity', ...(clip ? ['clip-path'] : [])]) && bodyFill(fill, definitions) &&
+    (!clip || uses(valueOf(body, 'clip-path'), definitions, bodyClipId)) &&
+    numberIn(valueOf(body, 'opacity'), 1, 0.05) && body.children.length <= 177 * 177 &&
+    Array.from(body.children).every(element => checkBodyMark(element, size, definitions));
+}
+
+function checkBodyMark(element: Element, size: number, definitions: Definitions) {
   const extras: string[] = [];
   if (element.hasAttribute('opacity')) {
     if (!numberIn(valueOf(element, 'opacity'), 1, 0.000001)) return false;
@@ -158,7 +208,7 @@ function checkBodyMark(element: Element, size: number) {
   if (element.localName === 'line') {
     const coords = ['x1', 'y1', 'x2', 'y2'];
     return allows(element, 'line', [...coords, 'stroke', 'stroke-width', 'stroke-linecap', ...extras], true) &&
-      attributesIn(element, coords, size) && solid(valueOf(element, 'stroke')) &&
+      attributesIn(element, coords, size) && bodyFill(valueOf(element, 'stroke'), definitions) &&
       numberIn(valueOf(element, 'stroke-width'), size, 0.001) && valueOf(element, 'stroke-linecap') === 'round';
   }
   if (element.hasAttribute('fill')) {
@@ -168,8 +218,8 @@ function checkBodyMark(element: Element, size: number) {
   return checkPrimitive(element, size, extras);
 }
 
-function checkHalftone(element: Element, size: number) {
-  if (!allows(element, 'g', ['fill', 'transform']) || !solid(valueOf(element, 'fill')) || element.children.length !== 2) return false;
+function checkHalftone(element: Element, size: number, definitions: Definitions) {
+  if (!allows(element, 'g', ['fill', 'transform']) || !tiledBodyFill(valueOf(element, 'fill'), definitions) || element.children.length !== 2) return false;
   const match = /^translate\((\d{1,4}) (\d{1,4})\) scale\((\d{1,3}(?:\.\d{1,9})?)\)$/.exec(valueOf(element, 'transform'));
   if (!match || match[1] !== match[2] || +match[1] >= size / 2 || +match[3] < 0.66 || +match[3] > size / 3) return false;
   return [0.88, 1.02].every((width, index) => {
@@ -183,8 +233,8 @@ function checkHalftone(element: Element, size: number) {
     for (let run = pattern.exec(source); run; run = pattern.exec(source)) {
       const x = +run[1], y = +run[2];
       const center = x % 3 === 1 && y % 3 === 1;
-      const order = y * 531 + x;
-      if (x >= 531 || y >= 531 || (index === 1) !== center || order <= previous) return false;
+      const order = y * maxHalftoneSide + x;
+      if (x >= maxHalftoneSide || y >= maxHalftoneSide || (index === 1) !== center || order <= previous) return false;
       previous = order;
       end = pattern.lastIndex;
     }
@@ -192,16 +242,8 @@ function checkHalftone(element: Element, size: number) {
   });
 }
 
-function checkFinderViewport(viewport: Element, size: number, ink: string, paper: string) {
-  if (!allows(viewport, 'svg', ['x', 'y', 'width', 'height', 'overflow']) ||
-      valueOf(viewport, 'overflow') !== 'hidden' || viewport.children.length < 1 || viewport.children.length > 25 ||
-      !['x', 'y', 'width', 'height'].every(name => /^\d{1,4}$/.test(valueOf(viewport, name)))) return false;
-  const edge = Number(valueOf(viewport, 'width'));
-  const x = Number(valueOf(viewport, 'x'));
-  const y = Number(valueOf(viewport, 'y'));
-  if (edge < 14 || edge % 7 !== 0 || valueOf(viewport, 'width') !== valueOf(viewport, 'height') ||
-      x + edge > size || y + edge > size) return false;
-  return Array.from(viewport.children).every(element => {
+function checkFinderMarks(container: Element, edge: number, ink: string, paper: string) {
+  return container.children.length >= 1 && container.children.length <= 25 && Array.from(container.children).every(element => {
     const fill = element.getAttribute('fill');
     const pen = element.getAttribute('stroke');
     const dash = element.getAttribute('stroke-dasharray');
@@ -230,7 +272,39 @@ function checkFinderViewport(viewport: Element, size: number, ink: string, paper
   });
 }
 
-function checkFinderLayer(layer: Element, size: number, paper: string) {
+function checkFinderMask(mask: Element, size: number) {
+  if (!allows(mask, 'mask', ['id', 'maskUnits', 'maskContentUnits', 'x', 'y', 'width', 'height']) ||
+      valueOf(mask, 'maskUnits') !== 'userSpaceOnUse' || valueOf(mask, 'maskContentUnits') !== 'userSpaceOnUse' ||
+      valueOf(mask, 'x') !== '0' || valueOf(mask, 'y') !== '0' || mask.children.length !== 1) return false;
+  const edge = valueOf(mask, 'width');
+  const stencil = mask.children[0];
+  return edge === valueOf(mask, 'height') && /^\d{1,4}$/.test(edge) && +edge >= 14 && +edge <= size && +edge % 7 === 0 &&
+    allows(stencil, 'g', ['fill']) && valueOf(stencil, 'fill') === '#ffffff' &&
+    checkFinderMarks(stencil, +edge, '#ffffff', '#000000');
+}
+
+function checkFinderViewport(viewport: Element, size: number, ink: string, paper: string, definitions: Definitions, index: number) {
+  const gradient = viewport.hasAttribute('fill');
+  if (!allows(viewport, 'svg', ['x', 'y', 'width', 'height', 'overflow', ...(gradient ? ['fill'] : [])]) ||
+      valueOf(viewport, 'overflow') !== 'hidden' ||
+      !['x', 'y', 'width', 'height'].every(name => /^\d{1,4}$/.test(valueOf(viewport, name)))) return false;
+  const localInk = gradient ? valueOf(viewport, 'fill') : ink;
+  if (gradient && !uses(localInk, definitions, finderPaintId(index))) return false;
+  const edge = valueOf(viewport, 'width');
+  const x = Number(valueOf(viewport, 'x'));
+  const y = Number(valueOf(viewport, 'y'));
+  if (+edge < 14 || +edge % 7 !== 0 || edge !== valueOf(viewport, 'height') || x + +edge > size || y + +edge > size) return false;
+  const first = viewport.children[0];
+  if (!first?.hasAttribute('mask')) return checkFinderMarks(viewport, +edge, localInk, paper);
+  const mask = definitions.get(finderMaskId(index));
+  return !!mask && valueOf(mask, 'width') === edge && viewport.children.length === 1 &&
+    allows(first, 'rect', ['x', 'y', 'width', 'height', 'mask'], true) &&
+    valueOf(first, 'x') === '0' && valueOf(first, 'y') === '0' &&
+    valueOf(first, 'width') === edge && valueOf(first, 'height') === edge &&
+    uses(valueOf(first, 'mask'), definitions, finderMaskId(index));
+}
+
+function checkFinderLayer(layer: Element, size: number, paper: string, definitions: Definitions) {
   const ink = valueOf(layer, 'fill');
   if (!allows(layer, 'g', ['fill']) || !solid(ink) || layer.children.length !== 3) return false;
   const [topLeft, topRight, bottomLeft] = layer.children;
@@ -239,12 +313,22 @@ function checkFinderLayer(layer: Element, size: number, paper: string) {
   return start === valueOf(topLeft, 'y') && start === valueOf(topRight, 'y') &&
     start === valueOf(bottomLeft, 'x') && far === valueOf(bottomLeft, 'y') &&
     Number(far) >= Number(start) + Number(valueOf(topLeft, 'width')) &&
-    Array.from(layer.children).every(viewport => valueOf(viewport, 'width') === valueOf(topLeft, 'width') &&
-      checkFinderViewport(viewport, size, ink, paper));
+    Array.from(layer.children).every((viewport, index) => valueOf(viewport, 'width') === valueOf(topLeft, 'width') &&
+      checkFinderViewport(viewport, size, ink, paper, definitions, index));
+}
+
+function checkPhoto(photo: Element, size: number) {
+  if (!allows(photo, 'image', ['x', 'y', 'width', 'height', 'opacity', 'preserveAspectRatio', 'href'], true) ||
+      valueOf(photo, 'preserveAspectRatio') !== 'none' || !numberIn(valueOf(photo, 'opacity'), 1, 0) ||
+      !readEmbeddedPhoto(valueOf(photo, 'href'))) return false;
+  const placement = ['x', 'y', 'width', 'height'].map(name => valueOf(photo, name));
+  const bound = size * qrPhotoMaxEdge * qrPhotoMaxZoom;
+  return placement.every((number, index) => /^-?(?:0|[1-9]\d{0,7})(?:\.\d{1,3})?$/.test(number) &&
+    Math.abs(+number) <= bound && (index < 2 || +number > 0));
 }
 
 export async function verifySvgStructure(blob: Blob, expectedSvg: string, size: number) {
-  if (blob.type !== svgMime || blob.size > maxHalftoneSvgBytes || blob.size !== expectedSvg.length) {
+  if (blob.type !== svgMime || blob.size > maxArtworkSvgBytes || blob.size !== expectedSvg.length) {
     throw new QrOutputError('deliveryFailed');
   }
   const source = await blob.text();
@@ -252,26 +336,32 @@ export async function verifySvgStructure(blob: Blob, expectedSvg: string, size: 
   if (source !== expectedSvg) throw new QrOutputError('deliveryFailed');
   const xml = new DOMParser().parseFromString(source, svgMime);
   const root = xml.documentElement;
-  const [background, ...children] = root.children;
+  const children = Array.from(root.children);
+  const background = children[0]?.localName === 'rect' ? children.shift() : undefined;
   const finders = children.at(-1)?.hasAttribute('fill') ? children.pop() : undefined;
   const layers = children.pop();
   const defs = children[0]?.localName === 'defs' ? children.shift() : undefined;
+  const photo = children[0]?.localName === 'image' ? children.shift() : undefined;
   const body = children.shift();
   const dimension = String(size);
   const drawingSize = Number(/^0 0 ([1-9]\d{0,3}) \1$/.exec(valueOf(root, 'viewBox'))?.[1]);
   const drawingDimension = String(drawingSize);
-  const halftone = body?.hasAttribute('transform');
-  if (xml.childNodes.length !== 1 || !allows(root, 'svg', ['xmlns', 'width', 'height', 'viewBox']) ||
+  const halftone = body?.hasAttribute('transform') ?? false;
+  const definitions = checkDefinitions(defs, drawingSize, halftone);
+  const paper = background ? valueOf(background, 'fill') : '';
+  if (xml.childNodes.length !== 1 || !allows(root, 'svg', ['xmlns', 'width', 'height', 'viewBox', ...(photo ? ['overflow'] : [])]) ||
+      (photo && valueOf(root, 'overflow') !== 'hidden') ||
       root.getAttribute('width') !== dimension || root.getAttribute('height') !== dimension ||
-      !(drawingSize >= size && drawingSize <= qrMaxPixels) || children.length !== 0 ||
-      !allows(background, 'rect', ['width', 'height', 'fill'], true) ||
-      background.getAttribute('width') !== drawingDimension || background.getAttribute('height') !== drawingDimension ||
-      !solid(valueOf(background, 'fill')) ||
-      (body ? (halftone ? !!defs || !checkHalftone(body, drawingSize) : !checkCreative(defs, body, drawingSize)) : !!defs) ||
-      (finders && !checkFinderLayer(finders, drawingSize, valueOf(background, 'fill'))) ||
+      !(drawingSize >= size && drawingSize <= qrMaxPixels) || children.length !== 0 || !definitions ||
+      (background && (!allows(background, 'rect', ['width', 'height', 'fill'], true) ||
+        valueOf(background, 'width') !== drawingDimension || valueOf(background, 'height') !== drawingDimension || !solid(paper))) ||
+      (photo && !checkPhoto(photo, drawingSize)) ||
+      blob.size - (photo ? valueOf(photo, 'href').length : 0) > (halftone ? maxHalftoneSvgBytes : maxSvgBytes) + (photo ? 256 : 0) ||
+      (body && !(halftone ? checkHalftone(body, drawingSize, definitions) : checkCreative(body, drawingSize, definitions))) ||
+      (finders && !checkFinderLayer(finders, drawingSize, photo ? '' : paper, definitions)) ||
       !allows(layers, 'g', ['shape-rendering']) || layers.getAttribute('shape-rendering') !== 'crispEdges' ||
       layers.children.length > 5 || Array.from(layers.children).some(path =>
-        !allows(path, 'path', ['fill', 'd'], true) || !solid(valueOf(path, 'fill')) || !runPath(path, drawingSize))) {
+        !allows(path, 'path', ['fill', 'd'], true) || !tiledBodyFill(valueOf(path, 'fill'), definitions) || !runPath(path, drawingSize))) {
     throw new QrOutputError('deliveryFailed');
   }
 }
@@ -316,11 +406,15 @@ export async function verifyActualFile(blob: Blob, spec: ExportSpec, expectedSvg
   const { size, format } = spec;
   if (format === 'svg') {
     await verifySvgStructure(blob, expectedSvg, size);
-    const pixels = await withSvgCanvas(blob, size, signal, async (_, context) => context.getImageData(0, 0, size, size));
+    const pixels = await withSvgCanvas(blob, size, signal, async (_, context) => {
+      placeCanvasMatte(context, size, '#ffffff');
+      return context.getImageData(0, 0, size, size);
+    });
     await verifyPixels(pixels, expected, signal);
   } else {
     const pixels = await withRasterImage(blob, format, size, signal, bitmap => withCanvas(size, async (_, context) => {
       context.drawImage(bitmap, 0, 0);
+      if (format === 'png') placeCanvasMatte(context, size, '#ffffff');
       return context.getImageData(0, 0, size, size);
     }));
     await verifyPixels(pixels, expected, signal);

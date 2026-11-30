@@ -1,27 +1,38 @@
 import { batchTime } from '../../file-naming';
 import { qrMaxPixels, qrMinPixels, QrOutputError, type Artwork } from '../rendering/artwork';
+import { readColor, type HexColor } from '../rendering/paint';
 
 export const qrFormats = ['png', 'svg', 'jpeg'] as const;
+export const defaultJpegMatte = '#FFFFFF';
 export type QrFormat = typeof qrFormats[number];
-export type ExportSpec =
-  | Readonly<{ format: 'svg' | 'png'; size: number }>
-  | Readonly<{ format: 'jpeg'; size: number; quality: number }>;
-
+export type ExportSpec = Readonly<{ size: number; onlyQr?: boolean }> & (
+  | Readonly<{ format: 'svg' | 'png' }>
+  | Readonly<{ format: 'jpeg'; quality: number; matte?: HexColor }>
+);
 
 export type FileKey = Readonly<{ artwork: Artwork; spec: ExportSpec }>;
 
 export function validateExportSpec(spec: ExportSpec) {
   if (!Number.isInteger(spec.size) || spec.size < qrMinPixels || spec.size > qrMaxPixels) throw new QrOutputError('size');
-  if (!qrFormats.includes(spec.format) ||
+  if ((spec.onlyQr !== undefined && typeof spec.onlyQr !== 'boolean') || !qrFormats.includes(spec.format) ||
       (spec.format === 'jpeg' && (!Number.isFinite(spec.quality) || spec.quality < 0 || spec.quality > 1))) {
     throw new QrOutputError('deliveryFailed');
+  }
+  if (spec.format === 'jpeg' && spec.matte !== undefined) {
+    try {
+      readColor(spec.matte);
+    } catch {
+      throw new QrOutputError('deliveryFailed');
+    }
   }
   return spec;
 }
 
 export function matchesFileKey(a: FileKey, b: FileKey) {
   return a.artwork === b.artwork && a.spec.size === b.spec.size && a.spec.format === b.spec.format &&
-    (a.spec.format !== 'jpeg' || (b.spec.format === 'jpeg' && a.spec.quality === b.spec.quality));
+    (a.spec.onlyQr ?? false) === (b.spec.onlyQr ?? false) &&
+    (a.spec.format !== 'jpeg' || (b.spec.format === 'jpeg' && a.spec.quality === b.spec.quality &&
+      (a.spec.matte ?? defaultJpegMatte).toUpperCase() === (b.spec.matte ?? defaultJpegMatte).toUpperCase()));
 }
 
 export function createQrNamer() {
