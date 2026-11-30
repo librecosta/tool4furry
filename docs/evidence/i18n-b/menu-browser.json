@@ -1,0 +1,111 @@
+{
+  "menus": [
+    {
+      "route": "/",
+      "current": "简体中文",
+      "alternate": "English",
+      "alternateHref": "/en/",
+      "target": "https://tool4furry.com/zh/",
+      "viewport": {
+        "width": 1280,
+        "height": 820
+      },
+      "screenshot": "menu-cn-light-1280.png",
+      "keyboard": true,
+      "pointer": true,
+      "dropsQueryAndFragment": true
+    },
+    {
+      "route": "/en/tools/uuid-generator/",
+      "current": "English",
+      "alternate": "简体中文",
+      "alternateHref": "/tools/uuid-generator/",
+      "target": "https://tool4furry.com/tools/uuid-generator/",
+      "viewport": {
+        "width": 1280,
+        "height": 820
+      },
+      "screenshot": "menu-cn-dark-tool-1280.png",
+      "keyboard": true,
+      "pointer": true,
+      "dropsQueryAndFragment": true
+    },
+    {
+      "route": "/?source=sample#internal",
+      "current": "English",
+      "alternate": "简体中文",
+      "alternateHref": "/zh/",
+      "target": "https://tool4furry.cn/en/",
+      "viewport": {
+        "width": 390,
+        "height": 700
+      },
+      "screenshot": "menu-global-light-390.png",
+      "keyboard": true,
+      "pointer": true,
+      "dropsQueryAndFragment": true
+    },
+    {
+      "route": "/zh/tools/?q=sample-private#internal",
+      "current": "简体中文",
+      "alternate": "English",
+      "alternateHref": "/tools/",
+      "target": "https://tool4furry.cn/tools/",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      },
+      "screenshot": "menu-global-dark-320.png",
+      "keyboard": true,
+      "pointer": true,
+      "dropsQueryAndFragment": true
+    },
+    {
+      "width": 320,
+      "height": 290,
+      "syntheticTotal": 9,
+      "scrollsOnKeyboardFocus": true,
+      "reducedMotion": true
+    }
+  ],
+  "disabledJavaScript": [
+    {
+      "width": 320,
+      "navigation": "/about/ → /en/about/",
+      "nativeDetails": true
+    }
+  ],
+  "canvas": [
+    {
+      "route": "/lab/canvas",
+      "width": 1280,
+      "nestedEscape": true,
+      "overflowClipping": false,
+      "environment": "Isolated Vite host of repository WorkbenchLab and ToolPageFrame"
+    },
+    {
+      "route": "/lab/canvas",
+      "width": 390,
+      "nestedEscape": true,
+      "overflowClipping": false,
+      "environment": "Isolated Vite host of repository WorkbenchLab and ToolPageFrame"
+    },
+    {
+      "route": "/lab/canvas",
+      "width": 320,
+      "nestedEscape": true,
+      "overflowClipping": false,
+      "environment": "Isolated Vite host of repository WorkbenchLab and ToolPageFrame"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "code-image-generator",
+      "asset": "Winter Wolf",
+      "loadsAfterConfirmation": true,
+      "bytes": 910516,
+      "file": "greet-20261130-230647-276.png"
+    }
+  ],
+  "chromium": "156.0.8078.4"
+}

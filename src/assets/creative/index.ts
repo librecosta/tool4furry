@@ -1,25 +1,21 @@
 import type { Locale } from '../../i18n/locale';
+import { translate, type UiMessageKey } from '../../i18n/runtime';
 import catalog from './catalog.json';
 export { creativeImageUrl } from './image-urls';
 
-export const creativeCategories = {
-  landscapes: { zh: '自然与天空', en: 'Landscapes' },
-  water: { zh: '海洋与水', en: 'Water' },
-  textures: { zh: '材质纹理', en: 'Textures' },
-  abstract: { zh: '抽象艺术', en: 'Abstract' },
-  gradients: { zh: '渐变柔光', en: 'Gradients' },
-  architecture: { zh: '建筑空间', en: 'Architecture' },
-} as const;
+export const creativeCategories = ['landscapes', 'water', 'textures', 'abstract', 'gradients', 'architecture'] as const;
 
-export type CreativeCategory = keyof typeof creativeCategories;
-export type CreativeAsset = Readonly<Omit<typeof catalog[number], 'category' | 'recommendedUse' | 'title'> & {
+export type CreativeCategory = typeof creativeCategories[number];
+type CreativeAssetId = UiMessageKey extends infer Key
+  ? Key extends `ui-creative-assets.title.${infer Id}` ? Id : never : never;
+export type CreativeAsset = Readonly<Omit<typeof catalog[number], 'id' | 'category' | 'recommendedUse'> & {
+  id: CreativeAssetId;
   category: CreativeCategory;
   recommendedUse: 'outer' | 'both';
-  title: Readonly<Record<Locale, string>>;
 }>;
 
 const assets = catalog as readonly CreativeAsset[];
-const assetsById = new Map(assets.map(asset => [asset.id, asset]));
+const assetsById = new Map<string, CreativeAsset>(assets.map(asset => [asset.id, asset]));
 const thumbs = import.meta.glob<string>('./thumbnails/*.webp', { eager: true, import: 'default', query: '?url&no-inline' });
 
 export function listCreativeAssets(category?: CreativeCategory, target: 'canvas' | 'window' = 'canvas') {
@@ -31,6 +27,14 @@ export function listCreativeAssets(category?: CreativeCategory, target: 'canvas'
 
 export function getCreativeAsset(id: string) {
   return assetsById.get(id);
+}
+
+export function getAssetTitle(asset: CreativeAsset, locale: Locale) {
+  return translate(locale, `ui-creative-assets.title.${asset.id}`);
+}
+
+export function getAssetCategoryLabel(category: CreativeCategory, locale: Locale) {
+  return translate(locale, `ui-creative-assets.category.${category}`);
 }
 
 export function creativeThumbnailUrl(asset: CreativeAsset) {

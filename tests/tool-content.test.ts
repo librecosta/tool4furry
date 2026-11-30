@@ -44,7 +44,7 @@ describe('Astro-only content boundary', () => {
       expect(page.title).toBe(locale === 'zh'
         ? '在线代码分享图生成器 - 精美代码截图与语法高亮 | Tool4Furry'
         : 'Online Code Image Generator - Beautiful Code Screenshots | Tool4Furry');
-      expect(page.h1).toBe(codeImage.copy[locale].title);
+      expect(page.h1).toBe(codeImage.copy[locale]!.title);
       expect(page.steps).toHaveLength(4);
       expect(page.limitations).toHaveLength(6);
       expect(page.faq).toHaveLength(4);
@@ -68,7 +68,7 @@ describe('Astro-only content boundary', () => {
       expect(page.title).toBe(locale === 'zh'
         ? '在线 CSV 与 JSON 转换工具 - 双向转换与表格预览 | Tool4Furry'
         : 'CSV to JSON & JSON to CSV Converter | Tool4Furry');
-      expect(page.h1).toBe(csv.copy[locale].title);
+      expect(page.h1).toBe(csv.copy[locale]!.title);
       expect(page.steps).toHaveLength(4);
       expect(page.limitations).toHaveLength(6);
       expect(page.faq).toHaveLength(4);
@@ -340,8 +340,8 @@ describe('Astro-only content boundary', () => {
     expect(imageConverterContent[locale]?.steps).toHaveLength(4);
     expect(imageConverterContent[locale]?.limitations).toHaveLength(4);
     expect(imageConverterContent[locale]?.faq).toHaveLength(6);
-    expect(imageConverterDefinition.copy[locale].summary).toContain('AVIF');
-    expect(imageConverterDefinition.copy[locale].description).toContain('AVIF');
+    expect(imageConverterDefinition.copy[locale]!.summary).toContain('AVIF');
+    expect(imageConverterDefinition.copy[locale]!.description).toContain('AVIF');
     expect(imageConverterDefinition.status).toBe('published');
     expect(imageConverterDefinition.regions).toEqual(['cn', 'global']);
   });
@@ -441,7 +441,7 @@ it('publishes bilingual Markdown Editor pages with accurate rendering and image 
     expect(content.title).toBe(locale === 'zh'
       ? '在线 Markdown 编辑器 - 实时预览与 HTML 导出 | Tool4Furry'
       : 'Online Markdown Editor - Live Preview & HTML Export | Tool4Furry');
-    expect(content.h1).toBe(markdownEditor.copy[locale].title);
+    expect(content.h1).toBe(markdownEditor.copy[locale]!.title);
     expect(content.steps).toHaveLength(4);
     expect(content.steps?.every(step => /^\*\*.+\*\* /.test(step))).toBe(true);
     expect(content.limitations).toHaveLength(6);

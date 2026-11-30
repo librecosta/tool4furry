@@ -83,6 +83,8 @@ interface RegionSpec {
 
 ## 迁移及验证
 
+I18N-B 的国际区开发服务提供 `/lab/locale/{prefix}/` 候选检查页，例如 `/lab/locale/pt/`。该页显示真实 Registry 及站点消息投影，预览默认语言和地区回退。正式路线继续只从 `publishedLocales` 取值，候选检查页不进入正式菜单、HTML 和发现文件。
+
 当前 `src/config/region.ts` 只声明默认语言和站点 origin。`src/i18n/locale.ts` 从全部 Locale 生成两区路径，且固定解析 `zh` 和 `en` 前缀。后续先把生成、解析、目录、SEO、OG、首页及界面语言选择统一到显式注册信息，再加入字典和资格。参考官网 `parsePublication()` 已有已审阅文案验证，`pagePath()` 省略默认语言前缀。继承纯函数与校验思路，接入现有 Astro 静态生成。 [Tool4Furry 当前语言实现](../../../src/i18n/locale.ts) · [LibreCosta pinned publication validator](https://github.com/librecosta/website/blob/1ed8ff06f207/src/site/publication-config.ts)
 
 扩展 `tests/language.test.ts` 和 `tests/discovery.test.mjs`，覆盖地区不同集合、默认前缀不重复、`zh-Hant` 和 `pt-BR` ID 与路径分离、生成与解析往返、未知与候选前缀、单区工具以及 Draft。两区产物比较路径、目录、菜单、索引和资源守卫使用的有效集合，实际线上可访问性单独检查。

@@ -5,6 +5,7 @@ import { unzipSync } from 'fflate';
 import { pageRange } from '../src/tools/general/pdf';
 import { formatPages, togglePage } from '../src/tools/pdf-split/selection';
 import { createOutput } from '../src/tools/pdf-split/output';
+import { localizedError } from './fixtures/localized-error';
 
 function contents(doc: PDFDocument) {
   return doc.getPages().map(page => {
@@ -55,7 +56,7 @@ it('allows ten selected pages from a 500-page input; rejects invalid selections 
   expect(Object.keys(entries)).toHaveLength(10);
   expect(Object.keys(entries)[0]).toBe('page-491.pdf');
   for (const pages of [[], [0, 0], [-1], [500]]) await expect(createOutput(doc, pages, 'pdf', signal)).rejects.toThrow();
-  await expect(createOutput(doc, doc.getPageIndices().slice(0, 201), 'zip', signal)).rejects.toThrow(/200/);
+  await expect(createOutput(doc, doc.getPageIndices().slice(0, 201), 'zip', signal)).rejects.toThrow(localizedError(/200/));
   const controller = new AbortController(); controller.abort();
   await expect(createOutput(doc, [0], 'zip', controller.signal)).rejects.toThrow(/Cancelled/);
 });

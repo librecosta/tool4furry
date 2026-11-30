@@ -151,7 +151,7 @@ function DiagramView({ shape, t, expand }: { shape: Shape; t: Translate; expand?
     target.setPointerCapture(event.pointerId);
   };
   return <>
-    <div className={s.diagramPane} ref={view} tabIndex={0} aria-label={t('滚动查看结构图', 'Pan the diagram')}
+    <div className={s.diagramPane} ref={view} tabIndex={0} aria-label={t("regex-tester.panTheDiagram")}
       onPointerDown={start} onLostPointerCapture={() => { drag.current = null; }}
       onPointerMove={event => {
         if (drag.current) {
@@ -160,7 +160,7 @@ function DiagramView({ shape, t, expand }: { shape: Shape; t: Translate; expand?
         }
       }}>
       <svg data-regex-railroad width={width * scale} height={height * scale} viewBox={'0 0 ' + width + ' ' + height}
-        aria-label={t('正则表达式铁路图', 'Regular expression railroad diagram')}>
+        aria-label={t("regex-tester.regularExpressionRailroadDiagram")}>
         <circle cx="13" cy={18 + shape.rail} r="4" className={s.endpoint} />
         {line(17, 18 + shape.rail, 15)}
         {shape.render(32, 18)}
@@ -169,10 +169,10 @@ function DiagramView({ shape, t, expand }: { shape: Shape; t: Translate; expand?
       </svg>
     </div>
     <div className={s.actions}>
-      <IconButton size="sm" label={t('缩小', 'Zoom out')} variant="ghost" onClick={() => setZoom(Math.max(.05, scale / 1.3))}><MinusIcon /></IconButton>
-      <Button size="sm" variant="ghost" onClick={() => { setZoom(null); view.current?.scrollTo(0, 0); }}>{t('适应', 'Fit')}</Button>
+      <IconButton size="sm" label={t("regex-tester.zoomOut")} variant="ghost" onClick={() => setZoom(Math.max(.05, scale / 1.3))}><MinusIcon /></IconButton>
+      <Button size="sm" variant="ghost" onClick={() => { setZoom(null); view.current?.scrollTo(0, 0); }}>{t("regex-tester.fit")}</Button>
       <Button size="sm" variant="ghost" onClick={() => setZoom(1)}>100%</Button>
-      <IconButton size="sm" label={t('放大', 'Zoom in')} variant="ghost" onClick={() => setZoom(Math.min(4, scale * 1.3))}><PlusIcon /></IconButton>
+      <IconButton size="sm" label={t("regex-tester.zoomIn")} variant="ghost" onClick={() => setZoom(Math.min(4, scale * 1.3))}><PlusIcon /></IconButton>
       {expand}
     </div>
   </>;
@@ -185,13 +185,13 @@ export function Railroad({ root, pattern, t, onPick, active }: {
   const shape = useMemo(() => layout(root, pattern, t, onPick, active), [root, pattern, t, onPick, active]);
   return <Dialog.Root open={open} onOpenChange={setOpen}>
     <DiagramView shape={shape} t={t} expand={<Dialog.Trigger render={<IconButton size="sm" variant="ghost"
-      label={t('放大查看结构图', 'Expand diagram')}><ArrowsOutIcon /></IconButton>} />} />
+      label={t("regex-tester.expandDiagram")}><ArrowsOutIcon /></IconButton>} />} />
     <Dialog.Portal>
       <Dialog.Backdrop className={s.backdrop} />
       <Dialog.Popup className={s.diagramDialog}>
         <div className={s.bar}>
-          <Dialog.Title>{t('表达式结构图', 'Railroad diagram')}</Dialog.Title>
-          <Dialog.Close render={<IconButton size="sm" variant="ghost" label={t('关闭', 'Close')}><XIcon /></IconButton>} />
+          <Dialog.Title>{t("regex-tester.railroadDiagram2")}</Dialog.Title>
+          <Dialog.Close render={<IconButton size="sm" variant="ghost" label={t("regex-tester.close")}><XIcon /></IconButton>} />
         </div>
         <DiagramView shape={shape} t={t} />
       </Dialog.Popup>

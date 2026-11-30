@@ -15,13 +15,13 @@ import c from '../image-converter/converter.styles.module.scss';
 import form from '../../workbench/form-tool-layout.module.scss';
 import { CompressorSession, type CompressionTask, type CompressionView } from './session';
 import { quickSettings, recommendedSettings, sameCompressionSettings, supportsTarget, validSettings, type CompressionSettings, type CompressionStrength } from './compress';
-import { messages, comparisonLabels } from './messages';
+import { getCompressorMessages, getCompressorComparisonLabels } from './messages';
 import { LongestSideStepper } from './LongestSideStepper';
 import s from './styles.module.scss';
 
 export const bytesLabel = (bytes: number) => Math.abs(bytes) < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 ** 2).toFixed(2)} MB`;
 export default function ImageCompressor({locale}: ToolProps) {
-  const t = messages[locale];
+  const t = getCompressorMessages(locale);
   const [session, setSession] = useState<CompressorSession>();
   const [view, setView] = useState<CompressionView>({tasks: [], settings: {...recommendedSettings}, issues: [], version: 0});
   const [advanced, setAdvanced] = useState(false), [strength, setStrength] = useState<CompressionStrength>('balanced');
@@ -137,7 +137,7 @@ export default function ImageCompressor({locale}: ToolProps) {
           {zipError && <p role="alert" className={s.error}>{t.zipError}</p>}
         </section>
       </div>}
-      {preview?.source && <ImageComparisonDialog open onOpenChange={open => {if (!open) setPreviewId(undefined);}} name={preview.file.name} labels={comparisonLabels[locale]} finalFocus={() => document.getElementById(`compressor-preview-${preview.id}`) ?? document.getElementById('compressor-source-button')}
+      {preview?.source && <ImageComparisonDialog open onOpenChange={open => {if (!open) setPreviewId(undefined);}} name={preview.file.name} labels={getCompressorComparisonLabels(locale)} finalFocus={() => document.getElementById(`compressor-preview-${preview.id}`) ?? document.getElementById('compressor-source-button')}
         source={{url: preview.sourceUrl, width: preview.source.width, height: preview.source.height, format: preview.source.info.format, onError: () => session?.previewFailed(preview.id)}}
         output={preview.result && !draftDirty ? {url: preview.result.url, width: preview.result.width, height: preview.result.height, format: preview.result.format, onError: () => session?.previewFailed(preview.id)} : undefined}/>}
     </div>

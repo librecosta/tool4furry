@@ -1,3 +1,4 @@
+import { type Translate as MessageTranslator } from '../../i18n/runtime';
 import type { ReactNode } from 'react';
 import { Menu } from '@base-ui/react/menu';
 import {
@@ -13,7 +14,7 @@ import type { Format } from './commands';
 import s from './markdown.module.scss';
 
 export type ViewMode = 'editor' | 'split' | 'preview';
-type Translate = (zh: string, en: string) => string;
+type Translate = MessageTranslator;
 
 function Icon({ label, children, onClick, pressed, disabled, className }: {
   label: string; children: ReactNode; onClick: () => void; pressed?: boolean; disabled?: boolean; className?: string;
@@ -52,41 +53,41 @@ export function Toolbar({ t, mode, onMode, fullscreen, onFullscreen, onOpen, und
   busy: boolean; allowImages: boolean; onImages: (allow: boolean) => void;
 }) {
   const emphasis = [
-    { id: 'bold', label: t('粗体', 'Bold'), icon: TextBIcon },
-    { id: 'italic', label: t('斜体', 'Italic'), icon: TextItalicIcon },
-    { id: 'strike', label: t('删除线', 'Strikethrough'), icon: TextStrikethroughIcon },
+    { id: 'bold', label: t("markdown-editor.bold"), icon: TextBIcon },
+    { id: 'italic', label: t("markdown-editor.italic"), icon: TextItalicIcon },
+    { id: 'strike', label: t("markdown-editor.strikethrough"), icon: TextStrikethroughIcon },
   ] as const;
   const structure = [
-    { id: 'bullet', label: t('无序列表', 'Bulleted list'), icon: ListBulletsIcon },
-    { id: 'ordered', label: t('有序列表', 'Numbered list'), icon: ListNumbersIcon },
-    { id: 'task', label: t('任务列表', 'Task list'), icon: ListChecksIcon },
-    { id: 'quote', label: t('引用', 'Blockquote'), icon: QuotesIcon },
-    { id: 'link', label: t('链接', 'Link'), icon: LinkSimpleIcon },
-    { id: 'image', label: t('图片', 'Image'), icon: ImageIcon },
-    { id: 'inlineCode', label: t('行内代码', 'Inline code'), icon: CodeIcon },
-    { id: 'codeBlock', label: t('代码块', 'Code block'), icon: CodeBlockIcon },
-    { id: 'table', label: t('表格', 'Table'), icon: TableIcon },
+    { id: 'bullet', label: t("markdown-editor.bulletedList"), icon: ListBulletsIcon },
+    { id: 'ordered', label: t("markdown-editor.numberedList"), icon: ListNumbersIcon },
+    { id: 'task', label: t("markdown-editor.taskList"), icon: ListChecksIcon },
+    { id: 'quote', label: t("markdown-editor.blockquote"), icon: QuotesIcon },
+    { id: 'link', label: t("markdown-editor.link"), icon: LinkSimpleIcon },
+    { id: 'image', label: t("markdown-editor.image"), icon: ImageIcon },
+    { id: 'inlineCode', label: t("markdown-editor.inlineCode"), icon: CodeIcon },
+    { id: 'codeBlock', label: t("markdown-editor.codeBlock"), icon: CodeBlockIcon },
+    { id: 'table', label: t("markdown-editor.table"), icon: TableIcon },
   ] as const;
   const views = [
-    { id: 'editor', label: t('编辑', 'Editor'), icon: NotePencilIcon },
-    { id: 'split', label: t('分栏', 'Split'), icon: ColumnsIcon },
-    { id: 'preview', label: t('预览', 'Preview'), icon: EyeIcon },
+    { id: 'editor', label: t("markdown-editor.editor"), icon: NotePencilIcon },
+    { id: 'split', label: t("markdown-editor.split"), icon: ColumnsIcon },
+    { id: 'preview', label: t("markdown-editor.preview"), icon: EyeIcon },
   ] as const;
   const menuAction = (label: string, action: () => void, className?: string) =>
     <Menu.Item key={label} className={[menu.item, className].filter(Boolean).join(' ')} onClick={action}>{label}</Menu.Item>;
   const formatIcon = ({ id, label, icon: Glyph }: typeof structure[number] | typeof emphasis[number], className?: string) =>
     <Icon key={id} label={label} onClick={() => onFormat(id)} className={className}><Glyph size={18} /></Icon>;
   const levels = () => ([1, 2, 3, 4, 5, 6] as const).map(level =>
-    menuAction(t(`${level} 级标题`, `Heading ${level}`), () => onFormat(level)));
-  return <div className={s.toolbar} role="group" aria-label={t('Markdown 工具栏', 'Markdown toolbar')}>
+    menuAction(t("markdown-editor.heading", { level }), () => onFormat(level)));
+  return <div className={s.toolbar} role="group" aria-label={t("markdown-editor.markdownToolbar")}>
     <div className={s.cluster}>
-      <Icon label={t('打开文件', 'Open file')} onClick={onOpen}><FolderOpenIcon size={19} /></Icon>
-      <Icon label={t('撤销', 'Undo')} onClick={undo} disabled={!canUndo}><ArrowUUpLeftIcon size={18} /></Icon>
-      <Icon label={t('重做', 'Redo')} onClick={redo} disabled={!canRedo}><ArrowUUpRightIcon size={18} /></Icon>
+      <Icon label={t("markdown-editor.openFile")} onClick={onOpen}><FolderOpenIcon size={19} /></Icon>
+      <Icon label={t("markdown-editor.undo")} onClick={undo} disabled={!canUndo}><ArrowUUpLeftIcon size={18} /></Icon>
+      <Icon label={t("markdown-editor.redo")} onClick={redo} disabled={!canRedo}><ArrowUUpRightIcon size={18} /></Icon>
     </div>
     <div className={s.cluster}>
-      <Dropdown label={t('标题级别', 'Heading level')} icon={<><TextHIcon size={17} /><CaretDownIcon size={10} /></>} className={s.smallHide}>
-        {menuAction(t('正文', 'Body text'), () => onFormat('body'))}
+      <Dropdown label={t("markdown-editor.headingLevel")} icon={<><TextHIcon size={17} /><CaretDownIcon size={10} /></>} className={s.smallHide}>
+        {menuAction(t("markdown-editor.bodyText"), () => onFormat('body'))}
         {levels()}
       </Dropdown>
       {emphasis.map(item => formatIcon(item, item.id === 'bold' ? undefined : s.smallHide))}
@@ -97,42 +98,42 @@ export function Toolbar({ t, mode, onMode, fullscreen, onFullscreen, onOpen, und
     <div className={`${s.cluster} ${s.structure}`}>
       {structure.filter(item => item.id !== 'image' && item.id !== 'codeBlock').slice(4).map(item => formatIcon(item))}
     </div>
-    <Dropdown label={t('更多操作', 'More actions')} icon={<DotsThreeIcon size={21} weight="bold" />}>
-      {menuAction(t('查找与替换', 'Find and replace'), onFind)}
-      {menuAction(t('图片', 'Image'), () => onFormat('image'))}
-      {menuAction(t('代码块', 'Code block'), () => onFormat('codeBlock'))}
-      {menuAction(t('分割线', 'Horizontal rule'), () => onFormat('rule'))}
+    <Dropdown label={t("markdown-editor.moreActions")} icon={<DotsThreeIcon size={21} weight="bold" />}>
+      {menuAction(t("markdown-editor.findAndReplace"), onFind)}
+      {menuAction(t("markdown-editor.image"), () => onFormat('image'))}
+      {menuAction(t("markdown-editor.codeBlock"), () => onFormat('codeBlock'))}
+      {menuAction(t("markdown-editor.horizontalRule"), () => onFormat('rule'))}
       <Menu.Group className={s.smallShow}>
-        <Menu.GroupLabel className={menu.label}>{t('文字格式', 'Text formatting')}</Menu.GroupLabel>
-        {menuAction(t('正文', 'Body text'), () => onFormat('body'))}
+        <Menu.GroupLabel className={menu.label}>{t("markdown-editor.textFormatting")}</Menu.GroupLabel>
+        {menuAction(t("markdown-editor.bodyText"), () => onFormat('body'))}
         {levels()}
         {emphasis.slice(1).map(item => menuAction(item.label, () => onFormat(item.id)))}
       </Menu.Group>
       <Menu.Group className={s.structureMenu}>
-        <Menu.GroupLabel className={menu.label}>{t('段落与插入', 'Structure and insertion')}</Menu.GroupLabel>
+        <Menu.GroupLabel className={menu.label}>{t("markdown-editor.structureAndInsertion")}</Menu.GroupLabel>
         {structure.filter(item => item.id !== 'image' && item.id !== 'codeBlock')
           .map(item => menuAction(item.label, () => onFormat(item.id)))}
       </Menu.Group>
       <Menu.Separator className={s.menuLine} />
-      {menuAction(t('清空文档', 'Clear document'), onClear)}
-      {menuAction(t('载入示例', 'Load example'), onSample)}
+      {menuAction(t("markdown-editor.clearDocument"), onClear)}
+      {menuAction(t("markdown-editor.loadExample"), onSample)}
       <Menu.CheckboxItem className={menu.item} checked={allowImages} onCheckedChange={onImages}>
         <Menu.CheckboxItemIndicator className={s.check} aria-hidden="true">✓</Menu.CheckboxItemIndicator>
-        {t('允许加载远程图片', 'Allow remote images')}
+        {t("markdown-editor.allowRemoteImages")}
       </Menu.CheckboxItem>
     </Dropdown>
-    <div className={s.viewCluster} role="group" aria-label={t('文档视图', 'Document views')}>
+    <div className={s.viewCluster} role="group" aria-label={t("markdown-editor.documentViews")}>
       {views.map(({ id, label, icon: Glyph }) => <Icon key={id} label={label} pressed={mode === id} onClick={() => onMode(id)}><Glyph size={17} /></Icon>)}
     </div>
-    <Icon label={fullscreen ? t('退出全屏', 'Exit fullscreen') : t('全屏', 'Fullscreen')} onClick={onFullscreen} pressed={fullscreen}>
+    <Icon label={fullscreen ? t("markdown-editor.exitFullscreen") : t("markdown-editor.fullscreen")} onClick={onFullscreen} pressed={fullscreen}>
       {fullscreen ? <CornersInIcon size={18} /> : <CornersOutIcon size={18} />}
     </Icon>
-    <Dropdown label={t('复制与下载', 'Copy and download')} icon={<DownloadSimpleIcon size={19} />} primary>
-      <Menu.Item className={menu.item} onClick={() => onDeliver('md', false)}>{t('复制 Markdown', 'Copy Markdown')}</Menu.Item>
-      <Menu.Item className={menu.item} onClick={() => onDeliver('md', true)}>{t('下载 Markdown', 'Download Markdown')}</Menu.Item>
+    <Dropdown label={t("markdown-editor.copyAndDownload")} icon={<DownloadSimpleIcon size={19} />} primary>
+      <Menu.Item className={menu.item} onClick={() => onDeliver('md', false)}>{t("markdown-editor.copyMarkdown")}</Menu.Item>
+      <Menu.Item className={menu.item} onClick={() => onDeliver('md', true)}>{t("markdown-editor.downloadMarkdown")}</Menu.Item>
       <Menu.Separator className={s.menuLine} />
-      <Menu.Item className={menu.item} disabled={busy} onClick={() => onDeliver('html', false)}>{t('复制 HTML', 'Copy HTML')}</Menu.Item>
-      <Menu.Item className={menu.item} disabled={busy} onClick={() => onDeliver('html', true)}>{t('下载 HTML', 'Download HTML')}</Menu.Item>
+      <Menu.Item className={menu.item} disabled={busy} onClick={() => onDeliver('html', false)}>{t("markdown-editor.copyHtml")}</Menu.Item>
+      <Menu.Item className={menu.item} disabled={busy} onClick={() => onDeliver('html', true)}>{t("markdown-editor.downloadHtml")}</Menu.Item>
     </Dropdown>
   </div>;
 }

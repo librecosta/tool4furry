@@ -122,7 +122,7 @@ it('reports a test-time error for the case that reaches the suite deadline and l
 });
 
 it('returns the native safe literal, typed AST with source spans and enforced AST bounds', () => {
-  const fixture = examples.find(item => item.title[1] === 'Analyze HTTP logs')!;
+  const fixture = examples.find(item => item.title === 'regex-tester.analyzeHttpLogs')!;
   const result = analyzePattern(fixture.pattern, fixture.flags);
   const group = (node: ExpressionNode): ExpressionNode[] => node.children.flatMap(child => [child, ...group(child)]);
   expect(result.captures).toEqual([{ index: 1, name: 'level' }, { index: 2, name: 'code' }]);
@@ -141,15 +141,15 @@ it('runs the new default and all 16 existing examples against the native engine'
   expect(examples).toHaveLength(17);
   for (const { pattern, flags, text, title } of examples) {
     const result = run({ pattern, flags, text, mode: 'match' });
-    expect(result.matches.length, title[1]).toBeGreaterThan(0);
+    expect(result.matches.length, translate('en', title)).toBeGreaterThan(0);
     expect(analyzePattern(pattern, flags).root).toBeDefined();
   }
   const { pattern, flags, text } = defaultExample;
   expect(run({ pattern, flags, text, mode: 'match' }).matches.map(match => match.value)).toEqual(['1024', '2048', '4096']);
   const root = analyzePattern(defaultExample.pattern, defaultExample.flags).root!;
-  expect(summarizeExpression(root, (_, en) => en)).toBe('Matches one or more consecutive digits.');
+  expect(summarizeExpression(root, translator('en'))).toBe('Matches one or more consecutive digits.');
   const different = analyzePattern('A|B', 'g').root!;
-  expect(summarizeExpression(different, (_, en) => en)).toBe('Matches any of the alternatives.');
+  expect(summarizeExpression(different, translator('en'))).toBe('Matches any of the alternatives.');
 });
 
 it('derives source lines at zero-width, CRLF and UTF-16 boundaries', () => {
@@ -169,3 +169,4 @@ it('windows 10,000 rows while measuring one expandable row independently', () =>
   expect(tail.end).toBe(count);
   expect(tail.end - tail.start).toBeLessThan(20);
 });
+import { translate, translator } from '../src/i18n/runtime';

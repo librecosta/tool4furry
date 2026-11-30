@@ -2,11 +2,11 @@ import { FilePreviewDialog } from '../../ui/FilePreviewDialog';
 import { ImagePreviewViewport } from '../image/ImagePreviewViewport';
 import { useOwnedUrl } from '../image-converter/use-owned-url';
 import type { MetadataSession, MetadataTask } from './session';
-import type { messages } from './messages';
+import type { MetadataLabels } from './messages';
 
 /** Original only. Its temporary URL is independent of the row's thumbnail URL. */
 export function SourcePreview({ task, owner, t, onClose, finalFocus }: {
-  task?: MetadataTask; owner?: MetadataSession; t: (typeof messages)['zh'];
+  task?: MetadataTask; owner?: MetadataSession; t: MetadataLabels;
   onClose: () => void; finalFocus: () => HTMLElement | null;
 }) {
   const source = task?.source;

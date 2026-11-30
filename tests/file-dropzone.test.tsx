@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { FileDropzone } from '../src/ui/FileDropzone';
 import FilesLab from '../src/lab/FilesLab';
 import { UiProvider } from '../src/ui/UiProvider';
-import { messages } from '../src/i18n/messages';
-import { messages as labMessages } from '../src/lab/messages';
+import { getSiteMessages } from '../src/i18n/messages';
+import { getLabMessages } from '../src/lab/messages';
 import { setViewport } from './setup';
 
 const issueMessages = {
@@ -209,9 +209,9 @@ describe('FileDropzone', () => {
 it('keeps the FilesLab queue with its caller and supports repeat, remove and confirmed clear', async () => {
   setViewport();
   const user = userEvent.setup();
-  const t = labMessages.zh;
+  const t = getLabMessages('zh');
   const { container } = render(
-    <UiProvider labels={messages.zh}>
+    <UiProvider labels={getSiteMessages('zh')}>
       <FilesLab t={t} header={null} />
     </UiProvider>,
   );

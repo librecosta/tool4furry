@@ -38,7 +38,7 @@ class TestWorker extends EventTarget {
         this.send({ type: 'page', id: work.id, page });
       }
     } catch (error) {
-      if (error instanceof LocalError) this.send({ type: 'error', zh: error.zh, en: error.en });
+      if (error instanceof LocalError) this.send({ type: 'error', detail: error.detail });
       else throw error;
     }
   }

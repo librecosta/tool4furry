@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/runtime';
 import { useId, useState } from 'react';
 import { DotsSixVerticalIcon, TrashIcon } from '@phosphor-icons/react';
 import { DragDropProvider, type DragEndEvent } from '@dnd-kit/react';
@@ -6,7 +7,7 @@ import { Accessibility, Feedback, PointerActivationConstraints, PointerSensor } 
 import type { Locale } from '../../i18n/locale';
 import { IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
-import { tr, type FileRow } from '../general/ui';
+import { type FileRow } from '../general/ui';
 import s from './merge.styles.module.scss';
 
 // Bind pointer input to the row, while keeping the grip as the keyboard handle.
@@ -31,21 +32,19 @@ export function PdfFileList({ rows, locale, disabled, sorting, onSortingChange, 
     const next = [...rows];
     const [row] = next.splice(from, 1); next.splice(to, 0, row);
     onChange(next);
-    setAnnouncement(tr(locale, `${row.file.name} 已移至第 ${to + 1} 项，共 ${rows.length} 项。`,
-      `${row.file.name} moved to position ${to + 1} of ${rows.length}.`));
+    setAnnouncement(translate(locale, "pdf-merge.movedToPositionOf", { name: (row.file.name), value: (to + 1), length: (rows.length) }));
   };
   if (!rows.length) return null;
-  const helpText = tr(locale, '拖动排序，或聚焦手柄后使用上下方向键调整顺序；Escape 取消拖动。',
-    'Drag to reorder, or focus a handle and use the Up and Down arrow keys. Escape cancels dragging.');
+  const helpText = translate(locale, "pdf-merge.dragToReorderOrFocusAHandle");
   return <div data-pdf-file-list>
     <DragDropProvider
       sensors={defaults => [...defaults.filter(sensor => sensor !== PointerSensor), pointer]}
       plugins={defaults => [...defaults,
         Feedback.configure({ dropAnimation: transition }),
         Accessibility.configure({ screenReaderInstructions: { draggable: helpText }, announcements: {
-          dragstart: () => tr(locale, '开始调整文件顺序。', 'Reordering files.'),
-          dragend: (event: DragEndEvent) => event.canceled ? tr(locale, '已取消排序。', 'Reordering canceled.')
-            : tr(locale, '文件顺序已更新。', 'File order updated.'),
+          dragstart: () => translate(locale, "pdf-merge.reorderingFiles"),
+          dragend: (event: DragEndEvent) => event.canceled ? translate(locale, "pdf-merge.reorderingCanceled")
+            : translate(locale, "pdf-merge.fileOrderUpdated"),
         } }),
       ]}
       onBeforeDragStart={event => { if (disabled) event.preventDefault(); }}
@@ -55,7 +54,7 @@ export function PdfFileList({ rows, locale, disabled, sorting, onSortingChange, 
         if (!event.canceled && !disabled && isSortable(source)) move(String(source.id), source.index);
         onSortingChange(false);
       }}>
-      <ul aria-label={tr(locale, 'PDF 文件顺序', 'PDF file order')} className={s.list}>
+      <ul aria-label={translate(locale, "pdf-merge.pdfFileOrder")} className={s.list}>
         {rows.map((row, index) => <SortablePdfRow key={row.id} row={row} index={index} locale={locale}
           disabled={disabled} sorting={sorting} help={help} helpText={helpText}
           move={to => move(row.id, to)} count={rows.length}
@@ -75,7 +74,7 @@ function SortablePdfRow({ row, index, locale, disabled, sorting, help, helpText,
   return <li ref={ref} data-pdf-file-id={row.id} data-dragging={isDragSource || undefined}
     aria-disabled={disabled} className={s.row}>
         <Tooltip content={helpText}>
-          <IconButton ref={handleRef} data-pdf-drag-handle label={tr(locale, `调整 ${row.file.name} 的顺序`, `Reorder ${row.file.name}`)}
+          <IconButton ref={handleRef} data-pdf-drag-handle label={translate(locale, "pdf-merge.reorder", { name: (row.file.name) })}
             disabled={disabled} aria-describedby={help} aria-keyshortcuts="ArrowUp ArrowDown Home End"
             className={[s.icon, s.handle].filter(Boolean).join(' ')} onKeyDown={e => {
               if (sorting) return;
@@ -88,8 +87,8 @@ function SortablePdfRow({ row, index, locale, disabled, sorting, help, helpText,
         <div className={s.info}><span data-pdf-file-name className={s.name}>{row.file.name}</span>
           <p className={s.detail}>{(row.file.size / 1024).toFixed(1)} KB · {row.detail}</p>
         </div>
-        <Tooltip content={tr(locale, '移除文件', 'Remove file')}>
-          <IconButton label={tr(locale, `移除 ${row.file.name}`, `Remove ${row.file.name}`)} disabled={disabled || sorting}
+        <Tooltip content={translate(locale, "pdf-merge.removeFile")}>
+          <IconButton label={translate(locale, "pdf-merge.remove", { name: (row.file.name) })} disabled={disabled || sorting}
             className={s.icon} onClick={remove}>
             <TrashIcon size={20} aria-hidden="true" />
           </IconButton>

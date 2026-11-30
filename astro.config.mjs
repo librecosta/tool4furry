@@ -2,13 +2,32 @@ import { defineConfig } from 'astro/config';
 import { readFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import react from '@astrojs/react';
-import { parseRegion, regions } from './src/config/region.ts';
+import { assertLocaleConfiguration, parseRegion, regions } from './src/config/region.ts';
 import { tools } from './src/tools/registry.ts';
 import { assertToolLoaderContract, toolBuildDefines } from './src/tools/build-availability.ts';
 
+assertLocaleConfiguration();
 const region = parseRegion(process.env.SITE_REGION);
 const toolDefines = toolBuildDefines(tools, region);
 assertToolLoaderContract(tools, readFileSync(new URL('./src/tools/loaders.ts', import.meta.url), 'utf8'));
+
+function guardTranslationProjection(worker = false) {
+  return {
+    name: worker ? 'worker-translation-projection' : 'client-translation-projection',
+    apply: 'build',
+    applyToEnvironment: environment => worker || environment.name === 'client',
+    generateBundle(_, bundle) {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'chunk') continue;
+        for (const id of Object.keys(chunk.modules)) {
+          const source = id.replaceAll('\\', '/').split('?')[0];
+          if (/\/src\/(?:i18n\/(?:resources(?:\.ts|\/)|messages\.ts$|tool-messages\.ts$)|site\/(?:catalog-copy|information-content|tool-content)\.ts$)/.test(source))
+            this.error('Build-only language data in ' + chunk.fileName + ': ' + source);
+        }
+      }
+    },
+  };
+}
 
 const toolStyleOwners = {
   JsonFormatter: ['json-formatter'],
@@ -57,14 +76,14 @@ const scopeToolStyles = {
 
 export default defineConfig({
   output: 'static',
-  site: regions[region].site,
+  site: regions[region].origin,
   outDir: `./dist/${region}`,
   cacheDir: `./node_modules/.astro/${region}`,
   build: { inlineStylesheets: 'never' },
   integrations: [react(), scopeToolStyles],
   vite: {
     // Audio export loads the selected encoder from a module Worker.
-    worker: { format: 'es' },
+    worker: { format: 'es', plugins: () => [guardTranslationProjection(true)] },
     // Discover lazy worker/editor dependencies before users begin work in DEV;
     // late optimizer discovery can reload a workspace or invalidate module URLs.
     // Prebundling does not preload it in the browser or change the production graph.
@@ -80,6 +99,7 @@ export default defineConfig({
     cacheDir: `./node_modules/.vite/${region}`,
     server: { strictPort: true },
     plugins: [
+      guardTranslationProjection(),
       {
         // Assert module ownership even when the bundler merges an experiment into a shared chunk.
         name: 'guard-image-fusion-lab',

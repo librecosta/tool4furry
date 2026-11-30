@@ -25,9 +25,7 @@ self.onmessage = async ({ data }: MessageEvent<WorkRequest>) => {
       send({ type: 'cell', id: data.id, value });
     }
   } catch (error) {
-    const problem = error instanceof LocalError ? error : new LocalError(
-      '处理失败。请检查输入或尝试较小的数据集。', 'Processing failed. Check the input or try a smaller dataset.',
-    );
-    send({ type: 'error', id: 'id' in data ? data.id : undefined, zh: problem.zh, en: problem.en });
+    const problem = error instanceof LocalError ? error : new LocalError("csv-json-converter.processingFailedCheckTheInputOrTry");
+    send({ type: 'error', id: 'id' in data ? data.id : undefined, detail: problem.detail });
   }
 };

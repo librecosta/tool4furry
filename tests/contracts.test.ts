@@ -81,13 +81,15 @@ describe('published route boundary', () => {
 describe('region configuration', () => {
   it('defaults to Chinese without environment configuration', () => {
     expect(parseRegion(undefined)).toBe('cn');
-    expect(regions.cn).toEqual({
+    expect(regions.cn).toMatchObject({
       defaultLocale: 'zh',
-      site: 'https://tool4furry.cn',
+      origin: 'https://tool4furry.cn',
+      publishedLocales: ['zh', 'en'],
     });
-    expect(regions.global).toEqual({
+    expect(regions.global).toMatchObject({
       defaultLocale: 'en',
-      site: 'https://tool4furry.com',
+      origin: 'https://tool4furry.com',
+      publishedLocales: ['en', 'zh'],
     });
   });
   it('rejects a typo instead of silently publishing the wrong region', () => {

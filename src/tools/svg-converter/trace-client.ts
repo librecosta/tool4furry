@@ -13,10 +13,10 @@ export function traceInWorker({ data, width, height }: RasterPixels, settings: T
     const rejectTrace = (kind?: string) => {
       stop();
       try {
-        if (kind === 'budget') fail('生成的轮廓过多。请降低颜色数或细节。', 'Too many paths. Reduce the number of colors or detail.');
-        if (kind === 'empty') fail('没有找到可用轮廓。请调整细节或选择其他图片。', 'No visible shapes were found. Adjust the detail or choose another image.');
-        if (kind === 'timeout') fail('处理超时。请降低颜色数、细节或使用较小图片。', 'Tracing timed out. Reduce colors or detail, or use a smaller image.');
-        fail('矢量化失败。可以重试或选择其他图片。', 'Tracing failed. Retry or select another image.');
+        if (kind === 'budget') fail("svg-converter.tooManyPathsReduceTheNumberOf");
+        if (kind === 'empty') fail("svg-converter.noVisibleShapesWereFoundAdjustThe");
+        if (kind === 'timeout') fail("svg-converter.tracingTimedOutReduceColorsOrDetail");
+        fail("svg-converter.tracingFailedRetryOrSelectAnotherImage");
       } catch (error) { reject(error); }
     };
     const abort = () => { stop(); reject(signal.reason); };

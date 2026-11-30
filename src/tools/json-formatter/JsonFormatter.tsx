@@ -1,3 +1,4 @@
+import { translator } from '../../i18n/runtime';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CheckCircleIcon, CopyIcon, DownloadSimpleIcon, TrashIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
@@ -8,7 +9,7 @@ import { TextEditorPane } from '../../ui/text-editor/TextEditorPane';
 import { TextWorkbench } from '../../ui/text-editor/TextWorkbench';
 import form from '../../workbench/form-tool-layout.module.scss';
 import type { ToolProps } from '../types';
-import { ErrorText, Frame, errorText, saveBlob, tr } from '../general/ui';
+import { ErrorText, Frame, errorText, saveBlob } from '../general/ui';
 import { fail } from '../general/bounds';
 import { maxJsonInput, type JsonIndent, type JsonIssue } from './core';
 import type { FormatResult } from './protocol';
@@ -58,7 +59,7 @@ function editorAction(label: string, icon: ReactNode, click: () => void, disable
 }
 
 export default function JsonFormatter({ locale }: ToolProps) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [input, setInput] = useState<Input>({ text: sample, origin: { kind: 'sample' }, revision: 0 });
   const [mode, setMode] = useState<Mode>('quick');
   const [style, setStyle] = useState<OutputStyle>('formatted');
@@ -135,7 +136,7 @@ export default function JsonFormatter({ locale }: ToolProps) {
     setReading(true);
     setFileError(undefined);
     try {
-      if (files.length !== 1) fail('请一次导入一个 JSON 文件。', 'Import one JSON file at a time.');
+      if (files.length !== 1) fail("json-formatter.importOneJsonFileAtATime");
       const file = files[0];
       const text = await readJsonFile(file);
       if (request === fileRequest.current) replace(text, { kind: 'file', name: file.name });
@@ -151,9 +152,9 @@ export default function JsonFormatter({ locale }: ToolProps) {
     let text;
     try {
       await navigator.clipboard.writeText(output);
-      text = t('已复制', 'Copied');
+      text = t("json-formatter.copied");
     } catch {
-      text = t('无法复制结果。', 'Could not copy the result.');
+      text = t("json-formatter.couldNotCopyTheResult");
     }
     if (request === copyRequest.current) setFeedback(text);
   };
@@ -163,19 +164,19 @@ export default function JsonFormatter({ locale }: ToolProps) {
     saveBlob(new Blob([output], { type: jsonMime }), nameFor(filename, style));
   };
 
-  const status = pending ? t('正在处理…', 'Processing…')
-    : current?.error || (issue && !('offset' in issue) && !rooted) ? t('处理失败', 'Processing failed')
-    : rooted ? t('JSON 有效', 'Valid JSON')
-    : t('JSON 无效', 'Invalid JSON');
-  const source = input.origin.kind === 'sample' ? t('示例 JSON', 'Sample JSON')
-    : input.origin.kind === 'file' ? input.origin.name : t('编辑器输入', 'Editor input');
-  const originalTitle = t('原始 JSON', 'Original JSON');
-  const resultTitle = t('结果', 'Result');
+  const status = pending ? t("json-formatter.processing")
+    : current?.error || (issue && !('offset' in issue) && !rooted) ? t("json-formatter.processingFailed")
+    : rooted ? t("json-formatter.validJson")
+    : t("json-formatter.invalidJson");
+  const source = input.origin.kind === 'sample' ? t("json-formatter.sampleJson")
+    : input.origin.kind === 'file' ? input.origin.name : t("json-formatter.editorInput");
+  const originalTitle = t("json-formatter.originalJson");
+  const resultTitle = t("json-formatter.result");
   const deliveryDisabled = output === undefined || reading;
 
   const location = (issue: JsonIssue) => 'offset' in issue && issue.code !== 'empty' && (
     <Button size="sm" variant="ghost" className={s.jump} onClick={() => editor.current?.focusAt(issue.offset)}>
-      {t('第 ' + issue.line + ' 行，第 ' + issue.column + ' 列', 'Line ' + issue.line + ', column ' + issue.column)}
+      {t("json-formatter.lineColumn", { line: (issue.line), column: (issue.column) })}
     </Button>
   );
 
@@ -186,33 +187,33 @@ export default function JsonFormatter({ locale }: ToolProps) {
           <div className={s.toolbar}>
             <header className={s.heading}>
               <div>
-                <h2 id={title}>{t('JSON 工作区', 'JSON workspace')}</h2>
+                <h2 id={title}>{t("json-formatter.jsonWorkspace")}</h2>
                 <p className={s.source}>{source}</p>
               </div>
-              <Segments<Mode> label={t('工作区模式', 'Workspace mode')} value={mode} change={setMode}
-                options={[[ 'quick', t('快速', 'Quick') ], [ 'advanced', t('高级', 'Advanced') ]]} />
+              <Segments<Mode> label={t("json-formatter.workspaceMode")} value={mode} change={setMode}
+                options={[[ 'quick', t("json-formatter.quick") ], [ 'advanced', t("json-formatter.advanced") ]]} />
             </header>
             <div className={s.intake}>
               <FileDropzone
                 appearance="compact" accept=".json" maxSizeBytes={maxJsonFile}
-                label={t('导入 JSON', 'Import JSON')}
+                label={t("json-formatter.importJson")}
                 issueMessages={{
-                  count: t('请一次导入一个文件', 'Import one file at a time'),
-                  size: t('文件不能超过 32 MiB', 'Files must be 32 MiB or smaller'),
-                  type: t('请选择 .json 文件', 'Choose a .json file'),
+                  count: t("json-formatter.importOneFileAtATime"),
+                  size: t("json-formatter.filesMustBe32MibOrSmaller"),
+                  type: t("json-formatter.chooseAJsonFile"),
                 }}
                 onFilesReceived={files => void load(files)}
               />
               <Button variant="ghost" size="sm" onClick={() => edit(sample, { kind: 'sample' })}>
-                {t('载入示例', 'Load sample')}
+                {t("json-formatter.loadSample")}
               </Button>
-              {reading && <span role="status" className={s.source}>{t('正在读取…', 'Reading file…')}</span>}
+              {reading && <span role="status" className={s.source}>{t("json-formatter.readingFile")}</span>}
             </div>
             <ErrorText error={fileError} />
           </div>
         }>
           <TextEditorPane title={originalTitle}
-            actions={editorAction(t('清空输入', 'Clear input'), <TrashIcon size={18} aria-hidden="true" />,
+            actions={editorAction(t("json-formatter.clearInput"), <TrashIcon size={18} aria-hidden="true" />,
               () => edit('', { kind: 'editor' }), !input.text)}
             status={
               <>
@@ -222,7 +223,7 @@ export default function JsonFormatter({ locale }: ToolProps) {
                   {status}
                 </div>
                 {issue && <div className={s.issue}>{issueMessage(locale, issue)} {location(issue)}</div>}
-                {!input.text && <span>{t('输入或粘贴 JSON 以开始。', 'Type or paste JSON to get started.')}</span>}
+                {!input.text && <span>{t("json-formatter.typeOrPasteJsonToGetStarted")}</span>}
                 <ErrorText error={current?.error} />
               </>
             }
@@ -234,21 +235,21 @@ export default function JsonFormatter({ locale }: ToolProps) {
           <TextEditorPane title={resultTitle} busy={pending}
             actions={
               <>
-                {editorAction(t('复制结果', 'Copy result'), <CopyIcon size={18} aria-hidden="true" />, () => void copy(), deliveryDisabled)}
-                {editorAction(t('下载 JSON', 'Download JSON'), <DownloadSimpleIcon size={18} aria-hidden="true" />, download, deliveryDisabled)}
+                {editorAction(t("json-formatter.copyResult"), <CopyIcon size={18} aria-hidden="true" />, () => void copy(), deliveryDisabled)}
+                {editorAction(t("json-formatter.downloadJson"), <DownloadSimpleIcon size={18} aria-hidden="true" />, download, deliveryDisabled)}
               </>
             }
             status={
               <div className={s.outputOptions}>
-                <Segments<OutputStyle> label={t('输出方式', 'Output format')} value={style} change={setStyle}
-                  options={[[ 'formatted', t('格式化', 'Format') ], [ 'minified', t('压缩', 'Minify') ]]} />
+                <Segments<OutputStyle> label={t("json-formatter.outputFormat")} value={style} change={setStyle}
+                  options={[[ 'formatted', t("json-formatter.format") ], [ 'minified', t("json-formatter.minify") ]]} />
                 {mode === 'advanced' && (
                   <div className={s.advanced}>
-                    <Segments<View> label={t('结果视图', 'Result view')} value={view} change={setView}
-                      options={[[ 'code', t('代码', 'Code') ], [ 'tree', t('树形', 'Tree') ]]} />
+                    <Segments<View> label={t("json-formatter.resultView")} value={view} change={setView}
+                      options={[[ 'code', t("json-formatter.code") ], [ 'tree', t("json-formatter.tree") ]]} />
                     {style === 'formatted' && (
-                      <Segments<2 | 4> label={t('缩进', 'Indentation')} value={spacing} change={setSpacing}
-                        options={[[ 2, t('2 空格', '2 spaces') ], [ 4, t('4 空格', '4 spaces') ]]} />
+                      <Segments<2 | 4> label={t("json-formatter.indentation")} value={spacing} change={setSpacing}
+                        options={[[ 2, t("json-formatter.2Spaces") ], [ 4, t("json-formatter.4Spaces") ]]} />
                     )}
                   </div>
                 )}

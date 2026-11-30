@@ -1,4 +1,5 @@
 ---
+import { getLocalized } from '../../i18n/localized';
 import styles from './RoleShowcases.module.scss';
 import type { Locale } from '../../i18n/locale';
 import { localizedPath } from '../../i18n/locale';
@@ -13,16 +14,16 @@ const roles = getRoleShowcases(region, locale, import.meta.env.DEV).map(role => 
   ...role,
   showArtwork: hasHomeMedia(role.media),
 }));
-const c = homepageCopy[locale];
+const c = getLocalized(homepageCopy, locale);
 ---
 <div data-home-section="roles" class:list={[styles.inner, styles.rolesSection]}>
     <div class={styles.roles}>{roles.map(role => <article data-home-role={role.id} aria-labelledby={`role-${role.id}`} class={styles.role}>
       <div class={styles.roleHead}>
         <div>
-          <div class={styles.roleIdentity}><RoleIcon id={role.id} media={role.icon} /><h3 id={`role-${role.id}`} class={styles.roleTitle}>{role.label[locale]}</h3></div>
-          <p class={styles.roleDescription}>{role.description[locale]}</p>
+          <div class={styles.roleIdentity}><RoleIcon id={role.id} media={role.icon} /><h3 id={`role-${role.id}`} class={styles.roleTitle}>{getLocalized(role.label, locale)}</h3></div>
+          <p class={styles.roleDescription}>{getLocalized(role.description, locale)}</p>
         </div>
-        <a href={localizedPath('/tools/', region, locale)} aria-label={`${role.label[locale]} — ${c.more}`} class:list={[styles.link, styles.roleMore]}><span class={styles.linkText}>{c.more}</span></a>
+        <a href={localizedPath('/tools/', region, locale)} aria-label={`${getLocalized(role.label, locale)} — ${c.more}`} class:list={[styles.link, styles.roleMore]}><span class={styles.linkText}>{c.more}</span></a>
       </div>
       <div class:list={[styles.roleBody, role.showArtwork && styles.roleWithArtwork]}>
         {role.showArtwork && <div data-role-artwork class={styles.roleVisual}><HomeMedia media={role.media} kind="portrait" locale={locale} decorative /></div>}

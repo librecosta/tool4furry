@@ -1,6 +1,7 @@
+import { translator } from '../../i18n/runtime';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ToolProps } from '../types';
-import { Frame, tr } from '../general/ui';
+import { Frame } from '../general/ui';
 import { resolveImageLimits } from '../image/limits';
 import { createSvgNamer } from './core';
 import { Choice } from './Preview';
@@ -23,20 +24,20 @@ export default function SvgConverter({ locale }: ToolProps) {
       coarsePointer: window.matchMedia('(pointer: coarse)').matches,
     }));
   }, []);
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const items: { value: Mode; label: string }[] = [
-    { value: 'rasterize', label: t('SVG 栅格化', 'Rasterize') },
-    { value: 'vectorize', label: t('位图矢量化', 'Vectorize') },
-    { value: 'embed', label: t('图片封装', 'Embed') },
+    { value: 'rasterize', label: t("svg-converter.rasterize") },
+    { value: 'vectorize', label: t("svg-converter.vectorize2") },
+    { value: 'embed', label: t("svg-converter.embed") },
   ];
   return <Frame locale={locale}>
     <div className={s.stack} data-svg-converter-studio data-svg-license={notice}>
-      <Choice className={s.modeNav} label={t('转换模式', 'Conversion mode')} value={mode} items={items}
+      <Choice className={s.modeNav} label={t("svg-converter.conversionMode")} value={mode} items={items}
         onChange={next => { setMode(next); setVisited(previous => previous.has(next) ? previous : new Set([...previous, next])); }}/>
       <div hidden={mode !== 'rasterize'}><Rasterize locale={locale} t={t} imageLimits={limits} nameOutput={nameOutput}/></div>
       {(['vectorize', 'embed'] as const).map(kind => visited.has(kind) &&
         <div key={kind} hidden={mode !== kind}>
-          <Suspense fallback={<p role="status" className={s.status}>{t('加载工作区…', 'Loading workspace…')}</p>}>
+          <Suspense fallback={<p role="status" className={s.status}>{t("svg-converter.loadingWorkspace")}</p>}>
             <BitmapStudio embed={kind === 'embed'} locale={locale} t={t} limits={limits} nameOutput={nameOutput}/>
           </Suspense>
         </div>)}

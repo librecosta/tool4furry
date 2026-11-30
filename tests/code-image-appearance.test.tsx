@@ -1,3 +1,4 @@
+import { translator } from '../src/i18n/runtime';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
@@ -14,7 +15,7 @@ it('exposes rendered presets and keeps background, syntax theme and window contr
   const photo = { choose: vi.fn(), placement: defaultPhotoPlacement, change: vi.fn(), reset: vi.fn(),
     dragging: false, drag: vi.fn(), panX: false, panY: false };
   const changeWindowLayers = vi.fn();
-  render(<AppearancePanel t={(_zh, en) => en} settings={defaults} selected="Lavender"
+  render(<AppearancePanel t={translator('en')} settings={defaults} selected="Lavender"
     thumbnails={thumbnails} change={change} selectPreset={selectPreset} canvasPhoto={photo}
     windowPhoto={photo} windowLayers={defaultWindowLayers} changeWindowLayers={changeWindowLayers} />);
 

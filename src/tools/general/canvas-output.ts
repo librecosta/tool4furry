@@ -13,10 +13,7 @@ export function canvasSize(width: number, height: number) {
     height > 8192 ||
     width * height > canvasLimits.pixels
   )
-    fail(
-      '输出须为正整数、最长 8192px、最多 800 万像素。',
-      'Output must use positive integers, at most 8,192px per side and eight million pixels.',
-    );
+    fail("general.outputMustUsePositiveIntegersAtMost");
   return { width, height };
 }
 export async function encodeCanvas(
@@ -31,7 +28,7 @@ export async function encodeCanvas(
     quality,
   );
   if (blob.size > 32 * 1024 ** 2)
-    fail('单张输出超过 32 MiB。', 'Image output exceeds 32 MiB.');
+    fail("general.imageOutputExceeds32Mib");
   return validateOutput(
     blob,
     format,

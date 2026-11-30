@@ -75,7 +75,7 @@ function moduleShape(shape: ModuleShape, row: number, col: number, scale: number
 export const moduleEngine = {
   id: 'module',
   revision: moduleRevision,
-  title: { zh: '模块几何', en: 'Module geometry' },
+  title: "qr-code-generator.moduleGeometry",
   status: 'foundation',
   defaults: { engine: 'module', revision: moduleRevision, strategy: 'grid', shape: 'square', size: { kind: 'fixed', value: 1 }, pointExpansion: 1 } satisfies ModuleBody,
   validate(value: unknown): ModuleBody {

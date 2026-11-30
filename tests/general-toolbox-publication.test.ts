@@ -22,7 +22,7 @@ it('keeps the QR Generator bilingual static guide aligned with its current works
   for (const region of tool.regions) for (const locale of ['zh', 'en'] as const) {
     const content = getToolPageContent(tool, region, toolPageContents, true, locale);
     expect(content.title).toBe(titles[locale]);
-    expect(content.h1).toBe(tool.copy[locale].title);
+    expect(content.h1).toBe(tool.copy[locale]!.title);
     expect(content.description).toMatch(/Wi-Fi.*PNG.*SVG.*JPEG/);
     expect(content.steps).toHaveLength(4);
     expect(content.limitations).toHaveLength(6);
@@ -53,7 +53,7 @@ it('publishes UUID Generator in both regions with bilingual copy and accurate li
   for (const region of tool.regions) for (const locale of ['zh', 'en'] as const) {
     const content = getToolPageContent(tool, region, toolPageContents, false, locale);
     expect(content.title).toBe(titles[locale]);
-    expect(content.h1).toBe(tool.copy[locale].title);
+    expect(content.h1).toBe(tool.copy[locale]!.title);
     expect(content.description).toMatch(/UUIDv4.*UUIDv7.*TXT.*JSON.*CSV.*SQL/);
     expect(content.steps).toHaveLength(4);
     expect(content.limitations).toHaveLength(6);
@@ -84,7 +84,7 @@ it('publishes Regex Tester in both regions with a static guide for the JavaScrip
   };
   for (const region of tool.regions) for (const locale of ['zh', 'en'] as const) {
     const content = getToolPageContent(tool, region, toolPageContents, false, locale);
-    expect(content).toMatchObject({ ...expected[locale], h1: tool.copy[locale].title });
+    expect(content).toMatchObject({ ...expected[locale], h1: tool.copy[locale]!.title });
     expect(content.limitations![0]).toContain('JavaScript RegExp');
     expect(content.limitations![2]).toMatch(/16 Ki.*2 Mi.*64 Ki.*8 MiB/);
     expect(content.limitations![3]).toMatch(/10,000.*16 Mi/);
@@ -114,7 +114,7 @@ it('publishes the bilingual Video Frame Extractor guide and registry copy', () =
   };
   for (const region of tool.regions) for (const locale of ['zh', 'en'] as const) {
     const content = getToolPageContent(tool, region, toolPageContents, false, locale);
-    expect(content).toMatchObject({ ...expected[locale], h1: tool.copy[locale].title });
+    expect(content).toMatchObject({ ...expected[locale], h1: tool.copy[locale]!.title });
     expect(content.steps).toHaveLength(4);
     expect(content.limitations).toHaveLength(6);
     expect(content.limitations![0]).toContain('2 GiB');

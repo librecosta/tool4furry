@@ -48,7 +48,7 @@ describe('four-slot featured presentation', () => {
       const cards = getFeaturedShowcase(navigation);
       expect(navigation).toHaveLength(9);
       expect(cards.map(card => card.id)).toEqual(['fixture-8', 'image-converter', 'fixture-1', 'fixture-2']);
-      expect(cards[0].title).toBe(list.find(tool => tool.id === 'fixture-8')!.copy[locale].title);
+      expect(cards[0].title).toBe(list.find(tool => tool.id === 'fixture-8')!.copy[locale]!.title);
       expect(cards[0]).toMatchObject({ href: navigation[0].href });
     }
   });
@@ -63,8 +63,8 @@ describe('four-slot featured presentation', () => {
       const entries = getHomepageEntries(region, undefined, undefined, true, locale);
       const cards = getFeaturedShowcase(entries);
       expect(cards.map(card => card.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor']);
-      expect(cards[0].description).toBe(imageConverterDefinition.copy[locale].summary);
-      expect(entries[0].description).toBe(imageConverterDefinition.copy[locale].description);
+      expect(cards[0].description).toBe(imageConverterDefinition.copy[locale]!.summary);
+      expect(entries[0].description).toBe(imageConverterDefinition.copy[locale]!.description);
       expect(cards[0].href).toBe(entries[0].href);
       expect(cards.map(card => card.status)).toEqual(['published', 'published', 'published', 'published']);
       expect(getFeaturedShowcase(getHomepageEntries(region, undefined, undefined, false, locale))).toEqual(cards);
@@ -150,7 +150,7 @@ describe('homepage editorial role projection', () => {
         const expected = roleTools(role.id);
         expect(role.entries.map(entry => entry.id)).toEqual(expected.map(tool => tool.id));
         expect(role.entries.map(entry => [entry.title, entry.href, entry.status])).toEqual(expected.map(tool => [
-          tool.copy[locale].title, `${expectedPrefix}/tools/${tool.slug}/`, 'published',
+          tool.copy[locale]!.title, `${expectedPrefix}/tools/${tool.slug}/`, 'published',
         ]));
       }
       const dev = getRoleShowcases(region, locale, true);

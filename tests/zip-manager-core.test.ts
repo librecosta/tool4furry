@@ -5,6 +5,7 @@ import { zipSync, unzipSync, strToU8 } from 'fflate';
 import { createZip, inspectZip, extractZip, safePath } from '../src/tools/zip-manager/core';
 import { checkFiles, filePath, folderStem, zipTree, selectionState, selectPaths } from '../src/tools/zip-manager/tree';
 import { createZipDownloadNamer, zipStem } from '../src/tools/zip-manager/download-name';
+import { localizedError } from './fixtures/localized-error';
 
 const file = (path: string, text = path) => Object.defineProperty(new File([text], path.split('/').at(-1)!), 'webkitRelativePath', { value: path.includes('/') ? path : '' });
 
@@ -24,8 +25,8 @@ it('keeps real directory paths, distinguishes duplicate basenames and checks the
   expect(tree[0].files).toEqual(files.map(filePath));
   expect(tree[0].children?.map(n => n.name)).toEqual(['人物', '背景', '说明.txt']);
   expect(tree[0].size).toBe(files.reduce((sum, f) => sum + f.size, 0));
-  expect(() => checkFiles([...files, file('作品/人物/正面.txt')])).toThrow('Duplicate');
-  expect(() => checkFiles([file('a.txt'), file('A.txt')])).toThrow('Duplicate');
+  expect(() => checkFiles([...files, file('作品/人物/正面.txt')])).toThrow(localizedError('Duplicate'));
+  expect(() => checkFiles([file('a.txt'), file('A.txt')])).toThrow(localizedError('Duplicate'));
   for (const path of ['../bad', '/absolute', 'C:/bad', 'a\\b', 'folder/CON']) {
     expect(() => safePath(path)).toThrow();
     expect(() => zipTree([{name: path, size: 1}])).toThrow();

@@ -2,7 +2,7 @@ import { generalToolboxIds } from './fixtures/general-toolbox';
 import { defaultLocale } from '../src/i18n/locale';
 import type { ReactElement } from 'react';
 import { UiProvider } from '../src/ui/UiProvider';
-import { messages } from '../src/i18n/messages';
+import { getSiteMessages } from '../src/i18n/messages';
 import {
   act,
   fireEvent,
@@ -16,12 +16,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setViewport } from './setup';
 import ImageConverter from '../src/tools/image-converter/ImageConverter';
 import { ImageFailure } from '../src/tools/image/types';
-import { converterMessages } from '../src/tools/image-converter/messages';
+import { getConverterMessages } from '../src/tools/image-converter/messages';
+import { mobileImageLimits } from '../src/tools/image/limits';
 import { getAvailableTools, getPublishedTools } from '../src/tools/registry';
 import { toolPageContents } from '../src/site/tool-content';
 import { ConverterSession } from '../src/tools/image-converter/session';
 const render = (ui: ReactElement) =>
-  renderUi(<UiProvider labels={messages.en}>{ui}</UiProvider>);
+  renderUi(<UiProvider labels={getSiteMessages('en')}>{ui}</UiProvider>);
 const { encode, capabilities, quick } = vi.hoisted(() => ({
   quick: vi.fn(),
   capabilities: vi.fn(),
@@ -387,7 +388,7 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
     fireEvent.change(input, {
       target: { files: [new File(['bad'], 'broken.png')] },
     });
-    await screen.findByText(converterMessages.zh.errors.corrupt);
+    await screen.findByText(getConverterMessages('zh', mobileImageLimits).errors.corrupt);
     expect(within(row).getByRole('link', { name: '下载结果' })).toBe(old);
     const huge = new File(['x'], 'huge.png');
     Object.defineProperty(huge, 'size', { value: 21 * 1024 * 1024 });
@@ -405,7 +406,7 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
     });
     await waitFor(() =>
       expect(within(appended).getByRole('status').textContent).toBe(
-        converterMessages.zh.taskStatus.queued,
+        getConverterMessages('zh', mobileImageLimits).taskStatus.queued,
       ),
     );
     expect(within(row).getByRole('link', { name: '下载结果' })).toBe(old);
@@ -523,7 +524,7 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
     'synchronizes JPEG hex and the native picker in %s while retaining invalid text and filename behavior',
     async (region) => {
       const user = userEvent.setup();
-      const t = converterMessages[defaultLocale(region)];
+      const t = getConverterMessages(defaultLocale(region), mobileImageLimits);
       const { container } = render(<ImageConverter region={region} locale={defaultLocale(region)} />);
       await waitFor(() =>
         expect(
@@ -638,7 +639,7 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
     fireEvent.error(await screen.findByRole('img', { name: 'Output' }));
     expect(
       within(screen.getByRole('dialog')).getByRole('alert').textContent,
-    ).toBe(converterMessages.en.viewer.error);
+    ).toBe(getConverterMessages('en', mobileImageLimits).viewer.error);
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('link', { name: 'Download result' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Image preview' }));
@@ -663,7 +664,7 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
     fireEvent.change(container.querySelector('input[type=file]')!, {
       target: { files: [new File(['png'], 'art.png')] },
     });
-    await screen.findByText(converterMessages.en.errors.encode);
+    await screen.findByText(getConverterMessages('en', mobileImageLimits).errors.encode);
     const row = screen.getByRole('listitem', { name: 'art.png' });
     expect(within(row).getByRole('status').textContent).toBe('Failed');
     let finish!: (blob: Blob) => void;

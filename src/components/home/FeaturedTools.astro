@@ -1,17 +1,18 @@
 ---
+import { getLocalized } from '../../i18n/localized';
 import styles from './FeaturedTools.module.scss';
 import type { Locale } from '../../i18n/locale';
 import { localizedPath } from '../../i18n/locale';
 import type { Region } from '../../config/region';
 import type { CatalogEntry } from '../../site/catalog';
-import { messages } from '../../i18n/messages';
+import { getSiteMessages } from '../../i18n/messages';
 import { tools as registry } from '../../tools/registry';
 import { homepageCopy, homepageMedia, getFeaturedShowcase, hasHomeMedia } from '../../site/homepage-showcase';
 import FeaturedToolIcon from './FeaturedToolIcon.astro';
 interface Props { region: Region; locale: Locale; entries: readonly CatalogEntry[] }
 const { region, locale, entries } = Astro.props;
-const t = messages[locale];
-const c = homepageCopy[locale];
+const t = getSiteMessages(locale);
+const c = getLocalized(homepageCopy, locale);
 const cards = getFeaturedShowcase(entries);
 const decor = homepageMedia.featuredDecor;
 const presentDecor = hasHomeMedia(decor);

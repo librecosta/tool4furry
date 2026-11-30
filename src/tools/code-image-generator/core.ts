@@ -44,15 +44,13 @@ export function outputSize(width: number, height: number, scale: Scale) {
   height *= scale;
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 ||
       Math.max(width, height) > maxEdge || width * height > maxPixels) {
-    fail('图片超出 8192 px 边长或 4000 万像素。请降低倍率、缩短代码或调整排版。',
-      'The image exceeds 8,192 px per side or 40 megapixels. Reduce the scale or adjust the code layout.');
+    fail("code-image-generator.theImageExceeds8192PxPer");
   }
   return { width, height };
 }
 
 function fitError(): never {
-  return fail('指定画布放不下完整代码。请放大画布、调低字号或启用换行。',
-    'The full code does not fit this canvas. Increase its size, reduce the font size or enable wrapping.');
+  return fail("code-image-generator.theFullCodeDoesNotFitThis");
 }
 
 export function lineRanges(input: string) {

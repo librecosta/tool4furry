@@ -1,8 +1,7 @@
-import type { Locale } from '../i18n/locale';
+import type { Localized } from '../i18n/localized';
 import type { ToolPageContent } from './tool-content';
-type Content = Record<Locale, ToolPageContent>;
 const englishHeadings = {steps: 'How to Use', limitations: 'Supported Formats & Limitations', faq: 'Frequently Asked Questions'} as const;
-export const imageCompressorContent: Content = {
+export const imageCompressorContent = {
   zh: {
     title: '在线图片压缩工具 - 批量压缩与大小调整 | Tool4Furry', description: '在线批量压缩 JPEG、PNG、WebP 和受支持的静态 AVIF 图片。快速调整压缩强度，或设置质量、目标大小与最长边，预览压缩效果并下载图片或 ZIP。全部在浏览器本地处理。',
     h1: '图片压缩', intro: '压缩单张或多张图片，比较画质与文件大小，满意后再下载。',
@@ -27,8 +26,8 @@ export const imageCompressorContent: Content = {
       {question: 'Are my images uploaded to a server?', answer: 'No. Images are read, compressed, previewed and downloaded directly in your browser without uploading them. Results are not stored permanently after you close the page.'},
     ],
   },
-};
-export const comicPageOrganizerContent: Content = {
+} satisfies Localized<ToolPageContent>;
+export const comicPageOrganizerContent = {
   zh: {
     title: '漫画页整理 - 图片排序与 ZIP/CBZ/PDF 导出 | Tool4Furry',
     description: '在浏览器本地整理漫画页与连续插画。支持拖动排序、自定义页面命名、可选统一图片格式和质量设置，导出 ZIP、CBZ 或 PDF。',
@@ -71,8 +70,8 @@ export const comicPageOrganizerContent: Content = {
       {question: 'Are images uploaded or private details automatically removed?', answer: 'Images are not uploaded to Tool4Furry, and your original files remain unchanged. Original-format archives retain source metadata. Format conversion and PDF cannot guarantee removal of all private information either, so check both the files and their visible contents before sharing.'},
     ],
   },
-};
-export const imageWatermarkContent: Content = {
+} satisfies Localized<ToolPageContent>;
+export const imageWatermarkContent = {
   zh: {
     title: '在线图片加水印 - 文字、Logo 与批量平铺 | Tool4Furry',
     description: '在线为图片添加文字或 Logo 水印，支持批量处理、旋转平铺、位置与透明度调整。支持安全静态 SVG 水印素材，导出 PNG、JPEG、WebP 或受限 AVIF，全部在浏览器本地完成。',
@@ -142,8 +141,8 @@ export const imageWatermarkContent: Content = {
       },
     ],
   },
-};
-export const exifMetadataContent: Content = {
+} satisfies Localized<ToolPageContent>;
+export const exifMetadataContent = {
   zh: {
     title: '在线 EXIF 查看与批量清理 - 图片元数据 | Tool4Furry', description: '在线查看 JPEG、PNG、WebP 图片的 EXIF、拍摄时间、设备和 GPS 等信息。支持浏览器本地批量无损清理、清理前后字段对照、逐张下载与 ZIP 打包，无需上传图片。', h1: '图片元数据', intro: '查看图片携带的拍摄信息，清理不需要的元数据，安心分享作品。',
     steps: ['**添加图片：** 选择图片或文件夹，可以一次导入多张 JPEG、PNG、WebP 图片。', '**查看元数据：** 点击文件，在右侧查看可识别的拍摄时间、设备、GPS 等信息，以及需要注意的隐私字段。', '**清理与下载：** 单独清理或批量清理元数据，查看清理前后的字段变化，逐张下载或打包为 ZIP。'],
@@ -166,4 +165,4 @@ export const exifMetadataContent: Content = {
       {question: 'Does the tool remove all private information?', answer: 'No. It removes supported common source metadata, including recognizable EXIF and GPS information, but cannot guarantee removal of every unknown private field, hidden detail or information embedded in the image itself. Files that cannot be safely cleaned are explicitly rejected.'},
     ],
   },
-};
+} satisfies Localized<ToolPageContent>;

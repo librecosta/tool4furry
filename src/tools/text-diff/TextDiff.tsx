@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/runtime';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CopyIcon, DownloadSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
@@ -6,7 +7,7 @@ import { Tooltip } from '../../ui/Tooltip';
 import { TextEditor } from '../../ui/text-editor/TextEditor';
 import { TextEditorPane } from '../../ui/text-editor/TextEditorPane';
 import { TextWorkbench } from '../../ui/text-editor/TextWorkbench';
-import { Frame, tr, errorText, saveBlob } from '../general/ui';
+import { Frame, errorText, saveBlob } from '../general/ui';
 import { runComparison } from './comparison';
 import { diffReport, diffDownloadName } from './report';
 import { DiffViewer } from './DiffViewer';
@@ -47,9 +48,9 @@ export default function TextDiff({ locale }: ToolProps) {
     const token = ++feedback.current;
     try {
       await navigator.clipboard.writeText(diffReport(result!, changesOnly, locale));
-      if (token === feedback.current) setMessage(tr(locale, '已复制差异报告', 'Difference report copied'));
+      if (token === feedback.current) setMessage(translate(locale, "text-diff.differenceReportCopied"));
     } catch {
-      if (token === feedback.current) setMessage(tr(locale, '复制失败，请下载 TXT 或选择文本复制。', 'Copy failed. Download the TXT or select text to copy.'));
+      if (token === feedback.current) setMessage(translate(locale, "text-diff.copyFailedDownloadTheTxtOrSelect"));
     }
   };
   const action = (label: string, icon: ReactNode, onClick: () => void, disabled: boolean) => <Tooltip content={label}>
@@ -59,21 +60,21 @@ export default function TextDiff({ locale }: ToolProps) {
     <div className={s.workspace} data-text-diff>
       <span hidden data-diff-license={notice} />
       <TextWorkbench>
-        <TextEditorPane title={tr(locale, '原文', 'Original')}
-          actions={action(tr(locale, '清空原文', 'Clear original'), <TrashIcon size={18} aria-hidden="true" />, () => setLeft(''), !left)}
-          status={result?.oldCount ? tr(locale, `${result.oldCount.toLocaleString(locale)} 行`, `${result.oldCount.toLocaleString(locale)} lines`) : ''}>
-          <TextEditor ariaLabel={tr(locale, '原文', 'Original')} value={left} onChange={setLeft} placeholder={tr(locale, '输入或粘贴原文…', 'Type or paste the original text…')} />
+        <TextEditorPane title={translate(locale, "text-diff.original")}
+          actions={action(translate(locale, "text-diff.clearOriginal"), <TrashIcon size={18} aria-hidden="true" />, () => setLeft(''), !left)}
+          status={result?.oldCount ? translate(locale, "text-diff.lines", { value: (result.oldCount.toLocaleString(locale)) }) : ''}>
+          <TextEditor ariaLabel={translate(locale, "text-diff.original")} value={left} onChange={setLeft} placeholder={translate(locale, "text-diff.typeOrPasteTheOriginalText")} />
         </TextEditorPane>
-        <TextEditorPane title={tr(locale, '新文本', 'Revised')}
-          actions={action(tr(locale, '清空新文本', 'Clear revised'), <TrashIcon size={18} aria-hidden="true" />, () => setRight(''), !right)}
-          status={result?.newCount ? tr(locale, `${result.newCount.toLocaleString(locale)} 行`, `${result.newCount.toLocaleString(locale)} lines`) : ''}>
-          <TextEditor ariaLabel={tr(locale, '新文本', 'Revised')} value={right} onChange={setRight} placeholder={tr(locale, '输入或粘贴新文本…', 'Type or paste the revised text…')} />
+        <TextEditorPane title={translate(locale, "text-diff.revised")}
+          actions={action(translate(locale, "text-diff.clearRevised"), <TrashIcon size={18} aria-hidden="true" />, () => setRight(''), !right)}
+          status={result?.newCount ? translate(locale, "text-diff.lines", { value: (result.newCount.toLocaleString(locale)) }) : ''}>
+          <TextEditor ariaLabel={translate(locale, "text-diff.revised")} value={right} onChange={setRight} placeholder={translate(locale, "text-diff.typeOrPasteTheRevisedText")} />
         </TextEditorPane>
       </TextWorkbench>
       <DiffViewer locale={locale} result={result} error={current ? snapshot.error : undefined} busy={!current} ignore={ignore} setIgnore={setIgnore} changesOnly={changesOnly} setChangesOnly={setChangesOnly} message={message}
         actions={<>
-          {action(tr(locale, '复制差异报告', 'Copy difference report'), <CopyIcon size={18} aria-hidden="true" />, () => void copy(), !enabled)}
-          {action(tr(locale, '下载 TXT', 'Download TXT'), <DownloadSimpleIcon size={18} aria-hidden="true" />, () => {
+          {action(translate(locale, "text-diff.copyDifferenceReport"), <CopyIcon size={18} aria-hidden="true" />, () => void copy(), !enabled)}
+          {action(translate(locale, "text-diff.downloadTxt"), <DownloadSimpleIcon size={18} aria-hidden="true" />, () => {
             if (enabled) saveBlob(new Blob([diffReport(result!, changesOnly, locale)], { type: 'text/plain;charset=utf-8' }), diffDownloadName());
           }, !enabled)}
         </>} />

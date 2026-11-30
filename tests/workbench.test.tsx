@@ -5,9 +5,9 @@ import WorkbenchShell from '../src/workbench/WorkbenchShell';
 import CanvasDemo from '../src/lab/CanvasDemo';
 import FormDemo from '../src/lab/FormDemo';
 import BatchDemo from '../src/lab/BatchDemo';
-import { messages } from '../src/lab/messages';
+import { getLabMessages } from '../src/lab/messages';
 import { setViewport } from './setup';
-const t = messages.zh;
+const t = getLabMessages('zh');
 
 beforeEach(() => {
   setViewport();

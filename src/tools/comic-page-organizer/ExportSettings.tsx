@@ -8,12 +8,12 @@ import { SliderField } from '../../ui/SliderField';
 import c from '../image-converter/converter.styles.module.scss';
 import form from '../../workbench/form-tool-layout.module.scss';
 import { isLossy, recommendedQuality, validPagePrefix, type ComicImageFormat, type ExportSettings as Settings } from './export-settings';
-import type { comicMessages } from './messages';
+import type { ComicLabels } from './messages';
 import s from './styles.module.scss';
 
 export function ComicExportSettings({settings, configure, pdf, avifIssue, cbz, t}: {
   settings: Settings; configure: (patch: Partial<Settings>) => void; pdf: boolean; cbz: boolean;
-  avifIssue?: 'avifDevice' | 'avifBudget'; t: typeof comicMessages.en;
+  avifIssue?: 'avifDevice' | 'avifBudget'; t: ComicLabels;
 }) {
   const [advanced, setAdvanced] = useState(false);
   if (pdf) return <h2 className={form.settingsTitle}>{t.exportSettings}</h2>;

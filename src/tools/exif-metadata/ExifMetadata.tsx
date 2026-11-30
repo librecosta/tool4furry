@@ -5,8 +5,7 @@ import { FileDropzone } from '../../ui/FileDropzone';
 import { FileTaskList } from '../../ui/FileTaskList';
 import { sortedFolderFiles } from '../image-converter/intake';
 import { MetadataSession, emptyMetadataState, type MetadataTask, type MetadataState } from './session';
-import { fieldNames } from './read-metadata';
-import { messages } from './messages';
+import { getMetadataMessages } from './messages';
 import s from './styles.module.scss';
 import { MetadataTaskRow, previewButtonId } from './MetadataTaskRow';
 import { SourcePreview } from './SourcePreview';
@@ -15,7 +14,7 @@ import notice from './exifr.NOTICE.txt?url';
 
 const bytes = (value: number) => value < 1024 ** 2 ? `${(value / 1024).toFixed(1)} KB` : `${(value / 1024 ** 2).toFixed(2)} MB`;
 export default function ExifMetadata({locale}: ToolProps) {
-  const t = messages[locale], [owner, setOwner] = useState<MetadataSession>(), [view, setView] = useState<MetadataState>(emptyMetadataState);
+  const t = getMetadataMessages(locale), [owner, setOwner] = useState<MetadataSession>(), [view, setView] = useState<MetadataState>(emptyMetadataState);
   const folderInput = useRef<HTMLInputElement>(null), [folderSupported, setFolderSupported] = useState<boolean>();
   const [packing, setPacking] = useState(false), [zipError, setZipError] = useState(false);
   const [previewId, setPreviewId] = useState<string>();
@@ -41,7 +40,7 @@ export default function ExifMetadata({locale}: ToolProps) {
     {key: 'dimensions', label: t.dimensions, before: `${selected.source.width} × ${selected.source.height}`, after: `${selected.source.width} × ${selected.source.height}`},
     {key: 'size', label: t.size, before: `${selected.source.blob.size.toLocaleString(locale)} B`, after: selected.output ? `${selected.output.blob.size.toLocaleString(locale)} B` : ''},
     {key: 'blocks', label: t.blocks, before: selected.before?.blocks.join(', ') || t.none, after: selected.output?.after.blocks.join(', ') || t.none},
-    ...selected.before?.fields.map(field => ({key: field.key, label: fieldNames[field.key][locale === 'zh' ? 0 : 1], before: field.value,
+    ...selected.before?.fields.map(field => ({key: field.key, label: t.fields[field.key], before: field.value,
       after: selected.output?.after.fields.find(item => item.key === field.key)?.value ?? t.removed, private: field.private})) ?? [],
   ] : [];
   return <WorkbenchShell mode="form" formWidth="wide" labels={{parameters: t.details, main: t.title, toolbar: t.tasks, close: t.clear, showParameters: t.details, hideParameters: t.details, showTools: t.tasks, hideTools: t.tasks}}>

@@ -4,7 +4,7 @@ import { ImageTaskMedia } from '../image/ImageTaskMedia';
 import { useOwnedUrl } from './use-owned-url';
 import { ImagePreviewDialog } from './ImagePreviewDialog';
 import type { ConverterSession, ConverterTask } from './session';
-import type { converterMessages } from './messages';
+import type { ConverterMessages } from './messages';
 
 export const previewButtonId = (id: string) => `converter-preview-${id}`;
 export function ConverterTaskRow({
@@ -19,7 +19,7 @@ export function ConverterTaskRow({
 }: {
   task: ConverterTask;
   session: ConverterSession;
-  t: (typeof converterMessages)['zh'];
+  t: ConverterMessages;
   previewOpen: boolean;
   onPreviewChange: (open: boolean) => void;
   blocked?: string;

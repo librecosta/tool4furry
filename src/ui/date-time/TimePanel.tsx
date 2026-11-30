@@ -1,14 +1,27 @@
 import { useId, useRef, useState, type RefObject } from 'react';
 import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react';
 import type { Locale } from '../../i18n/locale';
+import { translator } from '../../i18n/runtime';
 import { IconButton } from '../Button';
 import s from './date-time.module.scss';
 
 const segments = [
-  { en: 'Hours', zh: '小时', max: 23, width: 2 },
-  { en: 'Minutes', zh: '分钟', max: 59, width: 2 },
-  { en: 'Seconds', zh: '秒', max: 59, width: 2 },
-  { en: 'Milliseconds', zh: '毫秒', max: 999, width: 3 },
+  {
+    name: 'ui-date-time.time.hours', increase: 'ui-date-time.time.increaseHours',
+    decrease: 'ui-date-time.time.decreaseHours', max: 23, width: 2,
+  },
+  {
+    name: 'ui-date-time.time.minutes', increase: 'ui-date-time.time.increaseMinutes',
+    decrease: 'ui-date-time.time.decreaseMinutes', max: 59, width: 2,
+  },
+  {
+    name: 'ui-date-time.time.seconds', increase: 'ui-date-time.time.increaseSeconds',
+    decrease: 'ui-date-time.time.decreaseSeconds', max: 59, width: 2,
+  },
+  {
+    name: 'ui-date-time.time.milliseconds', increase: 'ui-date-time.time.increaseMilliseconds',
+    decrease: 'ui-date-time.time.decreaseMilliseconds', max: 999, width: 3,
+  },
 ] as const;
 
 function splitTime(value: string, wholeSeconds: boolean) {
@@ -42,7 +55,7 @@ export function TimePanel({ value, locale, focusRef, commit, close, precision = 
   const [attempted, setAttempted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const errorId = useId();
-  const zh = locale === 'zh';
+  const t = translator(locale);
   if (edit.basis !== value) setEdit({ basis: value, parts: splitTime(value, wholeSeconds) });
 
   function setParts(parts: string[]) {
@@ -80,24 +93,24 @@ export function TimePanel({ value, locale, focusRef, commit, close, precision = 
 
   return (
     <div ref={panelRef} className={s.timePanel} data-date-time-picker="clock">
-      <h4 className={s.timeTitle}>{zh ? '精确时间' : 'Precise time'}</h4>
+      <h4 className={s.timeTitle}>{t('ui-date-time.time.precise')}</h4>
       <div className={s.timeParts} data-whole-seconds={wholeSeconds || undefined}>
-        {activeSegments.map(({ zh: chinese, en, max, width }, index) => {
-          const name = zh ? chinese : en;
+        {activeSegments.map(({ name, increase, decrease, max, width }, index) => {
+          const label = t(name);
           const part = edit.parts[index];
           const valid = legal(part, index);
           const invalid = invalidParts[index];
           const range = '0'.repeat(width) + '–' + max;
           return (
-            <div className={s.timePart} key={en}>
+            <div className={s.timePart} key={name}>
               <div className={s.timeAdjust}>
-                <IconButton label={zh ? '增加' + name : 'Increase ' + en.toLowerCase()}
+                <IconButton label={t(increase)}
                   variant="ghost" size="sm" className={s.adjust} tabIndex={-1}
                   disabled={valid && Number(part) === max} onClick={() => step(index, 1)}>
                   <CaretUpIcon size={14} aria-hidden />
                 </IconButton>
                 <input ref={index === 0 ? focusRef : undefined} type="text" inputMode="numeric"
-                  role="spinbutton" aria-label={name} aria-valuemin={0} aria-valuemax={max}
+                  role="spinbutton" aria-label={label} aria-valuemin={0} aria-valuemax={max}
                   aria-valuenow={valid ? Number(part) : undefined}
                   aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId + '-' + index : undefined}
                   className={s.partInput} value={part}
@@ -116,22 +129,22 @@ export function TimePanel({ value, locale, focusRef, commit, close, precision = 
                       step(index, event.key === 'ArrowUp' ? 1 : -1);
                     }
                   }} />
-                <IconButton label={zh ? '减少' + name : 'Decrease ' + en.toLowerCase()}
+                <IconButton label={t(decrease)}
                   variant="ghost" size="sm" tabIndex={-1} className={s.adjust}
                   disabled={valid && Number(part) === 0} onClick={() => step(index, -1)}>
                   <CaretDownIcon size={14} aria-hidden />
                 </IconButton>
               </div>
-              <span className={s.partLabel}>{name}</span>
+              <span className={s.partLabel}>{label}</span>
               <span className={s.partRange}>{range}</span>
             </div>
           );
         })}
       </div>
-      {activeSegments.map(({ zh: chinese, en, max }, index) =>
+      {activeSegments.map(({ name, max }, index) =>
         invalidParts[index] && (
-          <p key={en} id={errorId + '-' + index} role="alert" className={s.error}>
-            {zh ? `${chinese}需为 0–${max} 的整数。` : `${en} must be a whole number from 0 to ${max}.`}
+          <p key={name} id={errorId + '-' + index} role="alert" className={s.error}>
+            {t('ui-date-time.time.invalidSegment', { name: t(name), max })}
           </p>
         ))}
     </div>

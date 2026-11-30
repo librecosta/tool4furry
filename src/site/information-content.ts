@@ -1,4 +1,7 @@
 import type { Locale } from '../i18n/locale';
+import type { Localized } from '../i18n/localized';
+import type { Region } from '../config/region';
+import { publishedLocales } from '../i18n/locale';
 
 // Astro/build only; keep editorial and legal copy out of React navigation bundles.
 export type InformationKind = 'about' | 'privacy' | 'terms';
@@ -17,7 +20,7 @@ const repository = 'https://github.com/librecosta/tool4furry';
 const feedback = `${repository}/issues`;
 const license = `${repository}/blob/master/LICENSE`;
 
-const translatedInformation: Record<Locale, Record<InformationKind, InformationContent>> = {
+const translatedInformation: Localized<Record<InformationKind, InformationContent>> = {
   zh: {
     about: {
       title: '关于 Tool4Furry',
@@ -172,4 +175,12 @@ const translatedInformation: Record<Locale, Record<InformationKind, InformationC
 };
 
 // Shared today; regional policy differences belong here, not in language selection.
-export const informationContent = { cn: translatedInformation, global: translatedInformation };
+const informationContent = { cn: translatedInformation, global: translatedInformation };
+
+export function getInformationContent(region: Region, locale: Locale, kind: InformationKind) {
+  const copy = informationContent[region];
+  const entry = copy[locale]?.[kind];
+  if (publishedLocales(region).includes(locale) && !entry)
+    throw new Error(`Missing localized information: ${region}/${locale}/${kind}`);
+  return entry ?? copy.en[kind];
+}

@@ -1,4 +1,5 @@
 ---
+import { getLocalized } from '../../i18n/localized';
 import styles from './WorkflowStory.module.scss';
 import type { Locale } from '../../i18n/locale';
 import { homepageStories, homepageMedia } from '../../site/homepage-showcase';
@@ -13,7 +14,7 @@ const { region, locale } = Astro.props;
   <CommunitySupport region={region} locale={locale} />
   <ThreePillars region={region} locale={locale} />
   <div data-home-stories class={styles.stories}>
-    {homepageStories[locale].map((story, index) => {
+    {getLocalized(homepageStories, locale).map((story, index) => {
       const media = homepageMedia[story.id];
       const external = story.link.href.startsWith('https:');
       return <section data-home-story={story.id} aria-labelledby={`story-${story.id}`} class:list={[styles.storyRow, index === 1 && styles.storySecond]}>

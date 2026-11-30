@@ -20,7 +20,7 @@ describe.each(['cn', 'global'] as const)('%s published basic image tools', regio
       for (const locale of ['zh', 'en'] as const) {
         const content = getToolPageContent(tool, region, undefined, true, locale);
         expect(content.title.match(/Tool4Furry/g)).toHaveLength(1);
-        expect(content.h1).toBe(tool.copy[locale].title);
+        expect(content.h1).toBe(tool.copy[locale]!.title);
         expect(content.steps).toHaveLength(3); expect(content.limitations).toHaveLength(3); expect(content.faq).toHaveLength(4);
         if (locale === 'en') expect(JSON.stringify(content)).not.toMatch(/\p{Script=Han}/u);
         expect(getToolPageContent(tool, region, undefined, false, locale)).toEqual(content);
@@ -40,7 +40,7 @@ describe.each(['cn', 'global'] as const)('%s published basic image tools', regio
     expect(llmsText(region, registry)).not.toContain(`/tools/${id}/`);
     for (const locale of ['zh', 'en'] as const) {
       expect(() => getToolPageContent(tool, region, undefined, false, locale)).toThrow('Unpublished');
-      expect(getToolPageContent(tool, region, undefined, true, locale).h1).toBe(tool.copy[locale].title);
+      expect(getToolPageContent(tool, region, undefined, true, locale).h1).toBe(tool.copy[locale]!.title);
     }
   });
   it('keeps the finalized Compressor metadata and guide bilingual and static', () => {
@@ -77,7 +77,7 @@ describe.each(['cn', 'global'] as const)('%s published basic image tools', regio
       expect(content.limitations?.[1]).toContain(locale === 'zh' ? '不能保证移除全部隐私信息' : 'Neither format conversion nor PDF can guarantee removal of all private information');
       expect(content.limitations?.[2]).toContain(locale === 'zh' ? '受设备、浏览器和导出模式限制' : 'within device, browser and export-mode limits');
       expect(content.faq?.at(-1)?.answer).toContain(locale === 'zh' ? '不会上传至 Tool4Furry 服务端' : 'not uploaded to Tool4Furry');
-      expect(tool.copy[locale].summary).toContain('PDF');
+      expect(tool.copy[locale]!.summary).toContain('PDF');
       expect(JSON.stringify([content, tool.copy[locale]])).not.toMatch(/设置封面|选择封面|箭头按钮|choose a cover|set a cover|arrow buttons/i);
     }
   });

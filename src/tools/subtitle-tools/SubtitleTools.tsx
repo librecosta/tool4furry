@@ -1,3 +1,4 @@
+import { translator } from '../../i18n/runtime';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ClipboardTextIcon, CodeIcon, CopyIcon, DownloadSimpleIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
@@ -6,7 +7,7 @@ import { FileDropzone } from '../../ui/FileDropzone';
 import { TextField } from '../../ui/TextField';
 import form from '../../workbench/form-tool-layout.module.scss';
 import type { ToolProps } from '../types';
-import { ErrorText, Frame, errorText, saveBlob, tr } from '../general/ui';
+import { ErrorText, Frame, errorText, saveBlob } from '../general/ui';
 import { fail } from '../general/bounds';
 import {
   checkTextSize, editCue, formatTime, inspectCues, offsetMilliseconds, parseSubtitles, readSubtitleFile,
@@ -50,7 +51,7 @@ function Segments<T extends string>({ label, value, options, onChange, stretch =
 }
 
 export default function SubtitleTools({ locale }: ToolProps) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [ready, setReady] = useState(false);
   const [work, setWork] = useState<Workspace>(() => {
     const raw = sampleSource();
@@ -87,11 +88,11 @@ export default function SubtitleTools({ locale }: ToolProps) {
   const blocked = reading || !!intakeError || !!draft || !!outputError;
   const filename = origin.kind === 'file' ? origin.name : undefined;
   const losses = {
-    settings: t('定位设置', 'positioning settings'), ids: t('字幕标识', 'cue identifiers'),
-    header: t('文件头说明', 'header text'), timedText: t('内嵌时间戳的播放语义', 'inline timestamp playback'),
+    settings: t("subtitle-tools.positioningSettings"), ids: t("subtitle-tools.cueIdentifiers"),
+    header: t("subtitle-tools.headerText"), timedText: t("subtitle-tools.inlineTimestampPlayback"),
   };
   const incompatible = format === 'srt' ? [...facts.losses].map(key => losses[key]) : [];
-  const title = origin.kind === 'sample' ? t('示例字幕', 'Sample subtitles') : filename ?? t('粘贴的字幕', 'Pasted subtitles');
+  const title = origin.kind === 'sample' ? t("subtitle-tools.sampleSubtitles") : filename ?? t("subtitle-tools.pastedSubtitles");
   const range = cueTime(document.cues[facts.first].start + offset) + ' – ' + cueTime(document.cues[facts.last].end + offset);
   const large = document.cues.length > 5000 || (work.raw?.length ?? facts.textUnits) > 1_000_000;
 
@@ -124,7 +125,7 @@ export default function SubtitleTools({ locale }: ToolProps) {
     setReading(true);
     setIntakeError(undefined);
     try {
-      if (files.length !== 1) fail('请一次导入一个字幕文件。', 'Import one subtitle file at a time.');
+      if (files.length !== 1) fail("subtitle-tools.importOneSubtitleFileAtATime");
       const file = files[0];
       const raw = await readSubtitleFile(file);
       if (ticket !== request.current) return;
@@ -168,8 +169,7 @@ export default function SubtitleTools({ locale }: ToolProps) {
         checkTextSize(facts.textUnits - original.text.length + updated.text.length);
         const preceding = document.cues[draft.index - 1], following = document.cues[draft.index + 1];
         if (document.format === 'vtt' && ((preceding && updated.start < preceding.start) || (following && updated.start > following.start)))
-          fail('第 ' + (draft.index + 1) + ' 条字幕：WebVTT 开始时间需保持原列表顺序。',
-            'Cue ' + (draft.index + 1) + ': WebVTT start times must follow the current cue order.');
+          fail("subtitle-tools.cueWebvttStartTimesMustFollowThe", { value: ((draft.index + 1)) });
         const cues = document.cues.slice();
         cues[draft.index] = updated;
         setWork({ ...work, document: { ...document, cues }, raw: undefined });
@@ -195,7 +195,7 @@ export default function SubtitleTools({ locale }: ToolProps) {
         saveBlob(new Blob([text], { type: subtitleMime[format] }), nameFor(filename, format));
       } else {
         try { await navigator.clipboard.writeText(text); }
-        catch { fail('复制失败。你可以下载字幕文件。', 'Copy failed. You can download the subtitle file instead.'); }
+        catch { fail("subtitle-tools.copyFailedYouCanDownloadTheSubtitle"); }
         if (ticket === feedback.current) setCopied(true);
       }
     } catch (error) {
@@ -208,7 +208,7 @@ export default function SubtitleTools({ locale }: ToolProps) {
       <section className={s.workspace} data-subtitle-tools aria-labelledby={workspaceTitle} aria-busy={!ready} inert={!ready}>
         <header className={s.workspaceHeader}>
           <div className={s.identity}>
-            <h2 id={workspaceTitle}>{t('字幕工作区', 'Subtitle workspace')}</h2>
+            <h2 id={workspaceTitle}>{t("subtitle-tools.subtitleWorkspace")}</h2>
             <p className={s.meta}>
               <strong data-subtitle-origin>{title}</strong>
               <span>{formatName[document.format]}</span>
@@ -216,34 +216,34 @@ export default function SubtitleTools({ locale }: ToolProps) {
               <span className={s.timing}>{range}</span>
             </p>
           </div>
-          <Segments<Mode> label={t('工作区模式', 'Workspace mode')} value={mode} onChange={setMode}
-            options={ [['quick', t('快速', 'Quick')], ['advanced', t('高级', 'Advanced')]] } />
+          <Segments<Mode> label={t("subtitle-tools.workspaceMode")} value={mode} onChange={setMode}
+            options={ [['quick', t("subtitle-tools.quick")], ['advanced', t("subtitle-tools.advanced")]] } />
         </header>
         <div className={s.intake}>
           <FileDropzone appearance="compact" accent="lavender" accept=".srt,.vtt"
-            label={t('导入 SRT / VTT', 'Import SRT / VTT')} disabled={!!draft} onFilesReceived={files => void loadFile(files)}
-            issueMessages={{ type: t('格式不支持', 'Unsupported format'), size: t('文件过大', 'File is too large'), count: t('文件过多', 'Too many files') }} />
+            label={t("subtitle-tools.importSrtVtt")} disabled={!!draft} onFilesReceived={files => void loadFile(files)}
+            issueMessages={{ type: t("subtitle-tools.unsupportedFormat"), size: t("subtitle-tools.fileIsTooLarge"), count: t("subtitle-tools.tooManyFiles") }} />
           <div className={s.intakeActions}>
             <Button variant="ghost" disabled={reading || !!draft} onClick={() => openEditor({ kind: 'paste', value: '', dirty: false })}>
-              <ClipboardTextIcon size={17} aria-hidden />{t('粘贴文本', 'Paste text')}
+              <ClipboardTextIcon size={17} aria-hidden />{t("subtitle-tools.pasteText")}
             </Button>
-            <Button variant="ghost" disabled={!!draft} onClick={loadSample}>{t('载入示例', 'Load sample')}</Button>
+            <Button variant="ghost" disabled={!!draft} onClick={loadSample}>{t("subtitle-tools.loadSample")}</Button>
           </div>
         </div>
-        {reading && <p role="status" className={s.muted}>{t('正在读取字幕文件…', 'Reading subtitle file…')}</p>}
+        {reading && <p role="status" className={s.muted}>{t("subtitle-tools.readingSubtitleFile")}</p>}
         {intakeError && (
           <div className={s.feedback}>
             <ErrorText error={intakeError} />
             <Button variant="ghost" size="sm" onClick={() => setIntakeError(undefined)}>
-              {t('继续使用当前字幕', 'Keep current subtitles')}
+              {t("subtitle-tools.keepCurrentSubtitles")}
             </Button>
           </div>
         )}
         {draft && !editorOpen && (
           <div className={s.feedback}>
-            <p role="status" className={s.muted}>{t('有未应用的编辑草稿。', 'You have an unapplied draft.')}</p>
-            <Button variant="ghost" size="sm" onClick={() => setEditorOpen(true)}>{t('继续编辑', 'Resume editing')}</Button>
-            <Button variant="ghost" size="sm" onClick={cancelEditor}>{t('舍弃草稿', 'Discard draft')}</Button>
+            <p role="status" className={s.muted}>{t("subtitle-tools.youHaveAnUnappliedDraft")}</p>
+            <Button variant="ghost" size="sm" onClick={() => setEditorOpen(true)}>{t("subtitle-tools.resumeEditing")}</Button>
+            <Button variant="ghost" size="sm" onClick={cancelEditor}>{t("subtitle-tools.discardDraft")}</Button>
           </div>
         )}
         <div className={[form.container, form.expanded, form.columns, form.fileForm, s.columns].join(' ')} data-form-file>
@@ -252,41 +252,41 @@ export default function SubtitleTools({ locale }: ToolProps) {
               disabled={reading || !!intakeError || !!draft} edit={openCue} />
           </div>
           <aside className={form.settingsPanel} aria-labelledby={outputTitle} data-form-settings>
-            <h3 className={form.settingsTitle} id={outputTitle}>{t('输出设置', 'Output settings')}</h3>
+            <h3 className={form.settingsTitle} id={outputTitle}>{t("subtitle-tools.outputSettings")}</h3>
             <div className={s.setting}>
-              <span className={s.label}>{t('输出格式', 'Output format')}</span>
-              <Segments<SubtitleFormat> label={t('输出格式', 'Output format')} value={format}
+              <span className={s.label}>{t("subtitle-tools.outputFormat")}</span>
+              <Segments<SubtitleFormat> label={t("subtitle-tools.outputFormat")} value={format}
                 onChange={setFormat} options={ [['srt', 'SRT'], ['vtt', 'WebVTT']] } stretch />
             </div>
             {mode === 'advanced'
               ? <div className={s.timingSettings}>
-                <h4>{t('整体时间调整', 'Overall time shift')}</h4>
-                <Segments<ShiftDirection> label={t('调整方向', 'Shift direction')} value={direction} onChange={setDirection}
-                  options={ [['earlier', t('提前', 'Earlier')], ['later', t('延后', 'Later')]] } stretch />
-                <TextField label={t('调整量（秒）', 'Amount (seconds)')} value={seconds} onChange={setSeconds} inputMode="decimal" placeholder="0.000" />
+                <h4>{t("subtitle-tools.overallTimeShift")}</h4>
+                <Segments<ShiftDirection> label={t("subtitle-tools.shiftDirection")} value={direction} onChange={setDirection}
+                  options={ [['earlier', t("subtitle-tools.earlier")], ['later', t("subtitle-tools.later")]] } stretch />
+                <TextField label={t("subtitle-tools.amountSeconds")} value={seconds} onChange={setSeconds} inputMode="decimal" placeholder="0.000" />
               </div>
-              : offset !== 0 && <p className={s.muted}>{t('已应用时间调整', 'Time shift applied')} {offset > 0 ? '+' : '−'}{Math.abs(offset) / 1000} s</p>}
+              : offset !== 0 && <p className={s.muted}>{t("subtitle-tools.timeShiftApplied")} {offset > 0 ? '+' : '−'}{Math.abs(offset) / 1000} s</p>}
             <p className={s.outputTarget}>{subtitleStem(filename)}.{format}</p>
             {incompatible.length > 0 && <p role="status" className={s.warning}>
-              {t('SRT 无法保留以下 WebVTT 信息：', 'SRT cannot preserve these WebVTT details: ')}
-              {incompatible.join(t('、', ', '))}{t('。', '.')}
+              {t("subtitle-tools.srtCannotPreserveTheseWebvttDetails")}
+              {incompatible.join(t("subtitle-tools.label"))}{t("subtitle-tools.label2")}
             </p>}
-            {large && <p className={s.muted}>{t('字幕较多，列表分页显示。复制和下载仍包含全部字幕。', 'This is a large subtitle set. Pages limit the preview only. Copy and download include every cue.')}</p>}
+            {large && <p className={s.muted}>{t("subtitle-tools.thisIsALargeSubtitleSetPages")}</p>}
             <ErrorText error={outputError ?? deliveryError} />
             <div className={s.delivery}>
               <Button variant="primary" disabled={blocked} onClick={() => void deliver('download')}>
-                <DownloadSimpleIcon size={18} aria-hidden />{t('下载 ', 'Download ') + formatName[format]}
+                <DownloadSimpleIcon size={18} aria-hidden />{t("subtitle-tools.download") + formatName[format]}
               </Button>
-              <Tooltip content={t('复制字幕', 'Copy subtitles')}>
-                <IconButton variant="ghost" label={t('复制字幕', 'Copy subtitles')} disabled={blocked} onClick={() => void deliver('copy')}>
+              <Tooltip content={t("subtitle-tools.copySubtitles")}>
+                <IconButton variant="ghost" label={t("subtitle-tools.copySubtitles")} disabled={blocked} onClick={() => void deliver('copy')}>
                   <CopyIcon size={18} aria-hidden />
                 </IconButton>
               </Tooltip>
             </div>
-            {copied && <span role="status" className={s.muted}>{t('已复制字幕', 'Subtitles copied')}</span>}
+            {copied && <span role="status" className={s.muted}>{t("subtitle-tools.subtitlesCopied")}</span>}
             {mode === 'advanced' && (
               <Button variant="ghost" className={s.sourceAction} disabled={reading || !!intakeError || !!draft} onClick={openSource}>
-                <CodeIcon size={17} aria-hidden />{t('查看 / 编辑源码', 'View / edit source')}
+                <CodeIcon size={17} aria-hidden />{t("subtitle-tools.viewEditSource")}
               </Button>
             )}
           </aside>

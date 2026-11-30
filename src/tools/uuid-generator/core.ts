@@ -54,13 +54,13 @@ export function decodeUuid(source: string, format: InputFormat = 'auto'): Uint8A
 
 export function checkCount(count: number) {
   if (!Number.isInteger(count) || count < 1 || count > uuidLimits.records)
-    fail('每次生成 1–10,000 个 UUID。', 'Generate 1–10,000 UUIDs at a time.');
+    fail("uuid-generator.generate110000UuidsAtA");
 }
 
 export function randomUuid(secure: Pick<Crypto, 'getRandomValues'> & Partial<Pick<Crypto, 'randomUUID'>> = globalThis.crypto) {
   if (secure?.randomUUID) return decodeUuid(secure.randomUUID())!;
   if (!secure?.getRandomValues)
-    fail('浏览器不支持安全随机数。', 'Secure random numbers are unavailable.');
+    fail("uuid-generator.secureRandomNumbersAreUnavailable");
   const bytes = secure.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6] & 15) | 64;
   bytes[8] = (bytes[8] & 63) | 128;
@@ -70,12 +70,12 @@ export function randomUuid(secure: Pick<Crypto, 'getRandomValues'> & Partial<Pic
 /** A final line separator terminates the last record. Empty interior lines remain records. */
 export function uuidLines(source: string) {
   if (source.length > uuidLimits.inputBytes || utf8.encode(source).length > uuidLimits.inputBytes)
-    fail('输入超过 2 MiB 的 UTF-8 预算。', 'Input exceeds the 2 MiB UTF-8 budget.');
+    fail("uuid-generator.inputExceedsThe2MibUtf8");
   if (!source) return [];
   const lines = source.split(/\r\n|\n|\r/);
   if (lines.at(-1) === '') lines.pop();
   if (lines.length > uuidLimits.records)
-    fail('每批最多 10,000 条。', 'Each batch supports up to 10,000 rows.');
+    fail("uuid-generator.eachBatchSupportsUpTo10000");
   return lines;
 }
 

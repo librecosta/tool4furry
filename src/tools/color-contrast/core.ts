@@ -53,10 +53,7 @@ export function parseColor(value: string): RGB {
   }
   const rgb = parseFunction(value.trim());
   if (rgb) return rgb;
-  fail(
-    '请输入不透明的 HEX、rgb(r,g,b) 或 hsl(h,s%,l%) 颜色。',
-    'Enter an opaque HEX, rgb(r,g,b) or hsl(h,s%,l%) color.',
-  );
+  fail("color-contrast.enterAnOpaqueHexRgbRG");
 }
 export const toHex = (rgb: RGB) =>
   '#' +

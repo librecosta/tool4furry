@@ -9,7 +9,8 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BatchDownload } from '../src/tools/image-converter/BatchDownload';
 import { ConverterSession } from '../src/tools/image-converter/session';
-import { converterMessages } from '../src/tools/image-converter/messages';
+import { getConverterMessages } from '../src/tools/image-converter/messages';
+import { mobileImageLimits } from '../src/tools/image/limits';
 const { pack } = vi.hoisted(() => ({ pack: vi.fn() }));
 vi.mock('../src/tools/image-converter/zip', () => ({ packZip: pack }));
 const tick = async () => {
@@ -56,7 +57,7 @@ async function setup() {
         session={session}
         view={view}
         blocked={false}
-        t={converterMessages.en}
+        t={getConverterMessages('en', mobileImageLimits)}
       />
     );
   }

@@ -76,6 +76,10 @@
   gap: var(--t4f-space-4);
 }
 
+.canvasOverflow {
+  overflow: visible;
+}
+
 .elevated {
   box-shadow: var(--t4f-shadow-soft);
 }

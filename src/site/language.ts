@@ -1,37 +1,79 @@
 import { devOrigins, regions, type Region } from '../config/region';
-import { locales, localizedPath, parseLocalePath, type Locale } from '../i18n/locale';
-import { tools, getAvailableTools } from '../tools/registry';
+import { defaultLocale, localeMetadata, localePaths, localizedPath, publishedLocales, type Locale, type LocalePreview } from '../i18n/locale';
+import { getSiteTranslator } from '../i18n/messages';
+import { tools } from '../tools/registry';
 import type { ToolDefinition } from '../tools/types';
+import { pagePath, resolvePage, staticPages } from './page-variants';
 
-export interface LanguageLink {
+interface LanguageOption {
+  locale: Locale;
   href: string;
   hreflang: string;
-  current: '中' | 'EN';
-  target: '中' | 'EN';
+  htmlLang: string;
+  nativeName: string;
+  abbreviation: string;
+  current: boolean;
 }
-export const staticPagePaths = ['/', '/tools/', '/about/', '/privacy/', '/terms/'] as const;
-function availablePath(pathname: string, source: Region, target: Region, registry: readonly ToolDefinition[], dev: boolean) {
-  const parsed = parseLocalePath(pathname, source);
-  const normalized = parsed.path.endsWith('/') ? parsed.path : `${parsed.path}/`;
-  if (parsed.valid && pathname && staticPagePaths.some(path => path === normalized)) return normalized;
-  const slug = parsed.valid && /^\/tools\/([a-z0-9-]+)\/?$/.exec(parsed.path)?.[1];
-  return slug && getAvailableTools(source, dev, registry).some(tool => tool.slug === slug) &&
-    getAvailableTools(target, dev, registry).some(tool => tool.slug === slug) ? `/tools/${slug}/` : '/tools/';
-}
-/** Language stays on the current origin; availability stays with the region. */
-export function languageLink(pathname: string, region: Region, registry: readonly ToolDefinition[] = tools, dev = false): LanguageLink {
-  const { locale } = parseLocalePath(pathname, region);
-  const target: Locale = locale === 'zh' ? 'en' : 'zh';
-  return {
-    href: localizedPath(availablePath(pathname, region, region, registry, dev), region, target),
-    hreflang: locales[target].lang,
-    current: locale === 'zh' ? '中' : 'EN', target: target === 'zh' ? '中' : 'EN',
+
+export interface LanguageMenuData {
+  options: readonly LanguageOption[];
+  region: {
+    id: Region;
+    href: string;
+    locale: Locale;
+    hreflang: string;
+    nativeName: string;
+    languageFallback: boolean;
+    pageFallback: boolean;
+  };
+  currentLocale: Locale;
+  abbreviation: string;
+  nativeName: string;
+  labels: {
+    currentLanguage: string;
+    switchLanguage: string;
+    switchSite: string;
+    regionName: string;
+    regionFallback?: string;
   };
 }
-/** Explicit region navigation carries no query, source path or file state. */
-export function regionLink(pathname: string, source: Region, registry: readonly ToolDefinition[] = tools, dev = false) {
+
+export function getLanguageMenu(pathname: string, source: Region, registry: readonly ToolDefinition[] = tools, dev = false, preview?: LocalePreview): LanguageMenuData {
+  const { locale, page } = resolvePage(pathname, source, registry, dev, preview);
+  const currentLocale = locale ?? defaultLocale(source);
+  const samePath = page?.path ?? staticPages.catalog;
+  const options = localePaths(source).map(({ props: { locale: id } }): LanguageOption => {
+    const { nativeName, abbreviation, htmlLang, hreflang } = localeMetadata(source, id);
+    return { locale: id, nativeName, abbreviation, htmlLang, hreflang, href: localizedPath(samePath, source, id), current: id === currentLocale };
+  });
   const target: Region = source === 'cn' ? 'global' : 'cn';
-  const { locale } = parseLocalePath(pathname, source);
-  const path = localizedPath(availablePath(pathname, source, target, registry, false), target, locale);
-  return new URL(path, dev ? devOrigins[target] : regions[target].site).href;
+  const targetLocale = publishedLocales(target).includes(currentLocale) ? currentLocale : defaultLocale(target);
+  const targetPath = page && pagePath(page.key, target, registry);
+  const targetMetadata = localeMetadata(target, targetLocale);
+  const currentMetadata = localeMetadata(source, currentLocale);
+  const t = getSiteTranslator(currentLocale);
+  const languageFallback = targetLocale !== currentLocale;
+  const pageFallback = !targetPath;
+  const fallback = [
+    languageFallback && t('siteLanguageFallback', { language: targetMetadata.nativeName }),
+    pageFallback && t('sitePageFallback'),
+  ].filter(Boolean).join(' ');
+  return {
+    options, currentLocale, abbreviation: currentMetadata.abbreviation, nativeName: currentMetadata.nativeName,
+    labels: {
+      currentLanguage: t('currentLanguage', { language: currentMetadata.nativeName }),
+      switchLanguage: t('switchLanguage'), switchSite: t('switchSite'),
+      regionName: t(target === 'cn' ? 'chinaSite' : 'internationalSite'),
+      regionFallback: fallback || undefined,
+    },
+    region: {
+      id: target, locale: targetLocale, hreflang: targetMetadata.hreflang, nativeName: targetMetadata.nativeName,
+      href: new URL(localizedPath(targetPath ?? staticPages.catalog, target, targetLocale), dev ? devOrigins[target] : regions[target].origin).href,
+      languageFallback, pageFallback,
+    },
+  };
+}
+
+export function regionLink(pathname: string, source: Region, registry: readonly ToolDefinition[] = tools, dev = false) {
+  return getLanguageMenu(pathname, source, registry, dev).region.href;
 }

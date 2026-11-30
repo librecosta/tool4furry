@@ -25,10 +25,6 @@ export type SubtitleDocument = {
 };
 export type ShiftDirection = 'earlier' | 'later';
 
-function cueError(index: number, zh: string, en: string): never {
-  return fail('第 ' + index + ' 条字幕：' + zh, 'Cue ' + index + ': ' + en);
-}
-
 export function parseTime(value: string, vtt: boolean, index?: number) {
   const parts = value.match(
     vtt ? /^(?:(\d{2,}):)?(\d{2}):(\d{2})\.(\d{3})$/ : /^(\d{2,}):(\d{2}):(\d{2}),(\d{3})$/,
@@ -38,9 +34,7 @@ export function parseTime(value: string, vtt: boolean, index?: number) {
     const h = Number(hours), m = Number(minutes), s = Number(seconds);
     if (h <= 999 && m <= 59 && s <= 59) return ((h * 60 + m) * 60 + s) * 1000 + Number(millis);
   }
-  const zh = '时间码无效，请检查小时、分钟、秒和毫秒。';
-  const en = 'Invalid timestamp. Check hours, minutes, seconds and milliseconds.';
-  return index === undefined ? fail(zh, en) : cueError(index, zh, en);
+  return index === undefined ? fail("subtitle-tools.invalidTimestampCheckHoursMinutesSecondsAnd") : fail("subtitle-tools.cueIndexInvalidTimestampCheckHoursMinutes", { index });
 }
 
 export function formatTime(ms: number, vtt = true) {
@@ -51,30 +45,30 @@ export function formatTime(ms: number, vtt = true) {
 
 export function checkTextSize(length: number) {
   if (length > subtitleLimits.text)
-    fail('字幕文本超过 1600 万 UTF-16 代码单元，无法一次处理。', 'Subtitle text exceeds the 16 million UTF-16 code unit processing limit.');
+    fail("subtitle-tools.subtitleTextExceedsThe16MillionUtf");
 }
 
 function validateDuration(start: number, end: number, index: number) {
-  if (end <= start) cueError(index, '结束时间必须晚于开始时间。', 'End time must be later than start time.');
+  if (end <= start) fail("subtitle-tools.cueIndexEndTimeMustBeLater", { index: index });
 }
 
 function validateBody(text: string, index: number) {
-  if (!text.trim()) cueError(index, '缺少字幕正文。', 'Subtitle text is empty.');
+  if (!text.trim()) fail("subtitle-tools.cueIndexSubtitleTextIsEmpty", { index: index });
   const lines = text.split('\n');
   if (brokenText.test(text) || lines.some(line => blankLine.test(line)))
-    cueError(index, '正文含无效字符或空白分隔行。', 'The text contains an invalid character or a blank separator line.');
+    fail("subtitle-tools.cueIndexTheTextContainsAnInvalid", { index: index });
   if (lines.some(line => consecutiveTiming.test(line)))
-    cueError(index, '正文中出现另一条时间行。请在字幕条目之间留一个空行。', 'Another timing line appears in the text. Separate cues with a blank line.');
+    fail("subtitle-tools.cueIndexAnotherTimingLineAppearsIn", { index: index });
 }
 
 function validateVttBody(text: string, index: number, start: number, end: number) {
   if (text.includes('-->'))
-    cueError(index, 'WebVTT 正文不能包含 -->。', 'WebVTT cue text cannot contain -->.');
+    fail("subtitle-tools.cueIndexWebvttCueTextCannotContain", { index: index });
   let previous = start;
   for (const [, timestamp] of text.matchAll(inlineTimestamp)) {
     const time = parseTime(timestamp, true, index);
     if (time <= previous || time >= end)
-      cueError(index, 'WebVTT 内嵌时间戳须按顺序排列，并位于起止时间之间。', 'Inline WebVTT timestamps must increase within the cue’s start and end times.');
+      fail("subtitle-tools.cueIndexInlineWebvttTimestampsMustIncrease", { index: index });
     previous = time;
   }
 }
@@ -82,16 +76,16 @@ function validateVttBody(text: string, index: number, start: number, end: number
 export function parseSubtitles(input: string): SubtitleDocument {
   checkTextSize(input.length);
   const normalized = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  if (!normalized.trim()) fail('请输入至少一条字幕。', 'Enter at least one subtitle cue.');
-  if (brokenText.test(normalized)) fail('字幕含空字节或无效的 Unicode 字符。', 'Subtitles contain a null byte or invalid Unicode.');
+  if (!normalized.trim()) fail("subtitle-tools.enterAtLeastOneSubtitleCue");
+  if (brokenText.test(normalized)) fail("subtitle-tools.subtitlesContainANullByteOrInvalid");
   const lines = normalized.split('\n');
   let cursor = 0;
   while (cursor < lines.length && blankLine.test(lines[cursor])) cursor++;
-  if (cursor === lines.length) fail('请输入至少一条字幕。', 'Enter at least one subtitle cue.');
+  if (cursor === lines.length) fail("subtitle-tools.enterAtLeastOneSubtitleCue");
   const vtt = /^WEBVTT(?:[ \t]|$)/.test(lines[cursor]);
   const header = vtt ? lines[cursor++] : '';
   if (vtt && (header.includes('-->') || !blankLine.test(lines[cursor] ?? '')))
-    fail('WebVTT 文件头无效，或包含不支持的头部元数据。WEBVTT 行后需要一个空行。', 'Invalid WebVTT header or unsupported header metadata. Put a blank line after the WEBVTT line.');
+    fail("subtitle-tools.invalidWebvttHeaderOrUnsupportedHeaderMetadata");
 
   const cues: Cue[] = [];
   const vttIds = new Set<string>();
@@ -101,20 +95,20 @@ export function parseSubtitles(input: string): SubtitleDocument {
     if (vtt && /^(NOTE|STYLE|REGION)(?:[ \t]|$)/.test(first)) {
       const block = first.split(/[ \t]/, 1)[0];
       const line = cursor;
-      fail('第 ' + line + ' 行：不支持 WebVTT 的 ' + block + ' 块。', 'Line ' + line + ': WebVTT ' + block + ' blocks are unsupported.');
+      fail("subtitle-tools.lineWebvttBlocksAreUnsupported", { line, block });
     }
     const index = cues.length + 1;
     if (index > subtitleLimits.cues)
-      fail('字幕超过 10 万条，无法一次处理。', 'The file exceeds the 100,000 cue processing limit.');
+      fail("subtitle-tools.theFileExceedsThe100000Cue");
 
     const hasId = !first.includes('-->');
     const id = hasId ? first : '';
     const timing = (hasId ? lines[cursor++] : first)?.trim().match(timingLine);
     if (!timing || (!vtt && id && !/^\d+$/.test(id.trim())))
-      cueError(index, '缺少有效的时间行，或字幕序号无效。', 'Missing a valid timing line or subtitle sequence number.');
+      fail("subtitle-tools.cueIndexMissingAValidTimingLine", { index: index });
     const settings = timing[3] ?? '';
     if (settings && (!vtt || !settings.split(/[ \t]+/).every(value => /^[^:\s]+:\S+$/.test(value)) || settings.includes('-->')))
-      cueError(index, '时间行包含无效的定位设置。', 'The timing line contains invalid cue settings.');
+      fail("subtitle-tools.cueIndexTheTimingLineContainsInvalid", { index: index });
     const start = parseTime(timing[1], vtt, index), end = parseTime(timing[2], vtt, index);
     validateDuration(start, end, index);
     const textStart = cursor;
@@ -124,26 +118,26 @@ export function parseSubtitles(input: string): SubtitleDocument {
     if (vtt) {
       validateVttBody(text, index, start, end);
       if (start < (cues.at(-1)?.start ?? 0))
-        cueError(index, 'WebVTT 的开始时间不能早于上一条。', 'A WebVTT start time cannot precede the previous cue.');
-      if (id && vttIds.has(id)) cueError(index, 'WebVTT 字幕标识重复。', 'Duplicate WebVTT cue identifier.');
+        fail("subtitle-tools.cueIndexAWebvttStartTimeCannot", { index: index });
+      if (id && vttIds.has(id)) fail("subtitle-tools.cueIndexDuplicateWebvttCueIdentifier", { index: index });
       if (id) vttIds.add(id);
     }
     cues.push({ uiId: index, id, start, end, text, settings });
   }
-  if (!cues.length) fail('文件不包含字幕条目。', 'The file contains no subtitle cues.');
+  if (!cues.length) fail("subtitle-tools.theFileContainsNoSubtitleCues");
   return { format: vtt ? 'vtt' : 'srt', cues, header };
 }
 
 export async function readSubtitleFile(file: File) {
   if (!/\.(srt|vtt)$/i.test(file.name))
-    fail('请选择 .srt 或 .vtt 文件。', 'Choose an .srt or .vtt file.');
+    fail("subtitle-tools.chooseAnSrtOrVttFile");
   if (file.size > subtitleLimits.bytes)
-    fail('字幕文件超过 32 MiB，无法一次读取。', 'The subtitle file exceeds the 32 MiB read limit.');
+    fail("subtitle-tools.theSubtitleFileExceedsThe32Mib");
   const bytes = await file.arrayBuffer();
   try {
     return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
   } catch {
-    return fail('无法读取字幕编码，请将文件保存为 UTF-8 后重试。', 'Invalid subtitle encoding. Save the file as UTF-8 and try again.');
+    return fail("subtitle-tools.invalidSubtitleEncodingSaveTheFileAs");
   }
 }
 
@@ -153,7 +147,7 @@ export function offsetMilliseconds(value: string, direction: ShiftDirection) {
     const millis = Number(parts[1]) * 1000 + Number((parts[2] ?? '').padEnd(3, '0'));
     if (millis <= maxOffset) return direction === 'earlier' && millis ? -millis : millis;
   }
-  return fail('请输入 0 至 86400 秒，最多保留三位小数。', 'Enter 0 to 86,400 seconds with up to three decimal places.');
+  return fail("subtitle-tools.enter0To86400SecondsWith");
 }
 
 export function editCue(cue: Cue, index: number, startText: string, endText: string, body: string, source: SubtitleFormat): Cue {
@@ -191,15 +185,15 @@ export function inspectCues(document: SubtitleDocument) {
 }
 
 export function validateShift(document: SubtitleDocument, facts: ReturnType<typeof inspectCues>, offset: number) {
-  if (!document.cues.length) fail('没有可输出的字幕。', 'There are no subtitles to export.');
+  if (!document.cues.length) fail("subtitle-tools.thereAreNoSubtitlesToExport");
   if (!Number.isSafeInteger(offset) || Math.abs(offset) > maxOffset)
-    fail('整体时间调整超出范围。', 'The overall time adjustment is out of range.');
+    fail("subtitle-tools.theOverallTimeAdjustmentIsOutOf");
   if (document.cues[facts.first].start + offset < 0)
-    cueError(facts.first + 1, '提前后开始时间小于零，请减小调整量。', 'The adjusted start time is negative. Use a smaller shift.');
+    fail("subtitle-tools.cueIndexTheAdjustedStartTimeIs", { index: facts.first + 1 });
   if (document.cues[facts.last].end + offset > maxTime)
-    cueError(facts.last + 1, '延后后超过 999:59:59.999。', 'The adjusted end time exceeds 999:59:59.999.');
+    fail("subtitle-tools.cueIndexTheAdjustedEndTimeExceeds", { index: facts.last + 1 });
   if (offset && facts.timedText && document.format === 'vtt')
-    cueError(facts.timedText, '正文含 WebVTT 内嵌时间戳，不能整体偏移。', 'Overall shifting is unavailable with inline WebVTT timestamps.');
+    fail("subtitle-tools.cueIndexOverallShiftingIsUnavailableWith", { index: facts.timedText });
 }
 
 export function validateExport(document: SubtitleDocument, facts: ReturnType<typeof inspectCues>, format: SubtitleFormat, offset: number, sourceView = false) {
@@ -208,10 +202,10 @@ export function validateExport(document: SubtitleDocument, facts: ReturnType<typ
   const timingLineUnits = '00:00:00.000 --> 00:00:00.000\n'.length;
   let outputUnits = facts.textUnits + (timingLineUnits + 2) * count - 1;
   if (format === 'vtt') {
-    if (facts.unordered) cueError(facts.unordered, 'WebVTT 的开始时间不能早于上一条，请调整时间。', 'WebVTT requires nondecreasing start times. Adjust this cue.');
-    if (facts.arrow) cueError(facts.arrow, 'WebVTT 正文不能包含 -->。', 'WebVTT cue text cannot contain -->.');
+    if (facts.unordered) fail("subtitle-tools.cueIndexWebvttRequiresNondecreasingStartTimes", { index: facts.unordered });
+    if (facts.arrow) fail("subtitle-tools.cueIndexWebvttCueTextCannotContain", { index: facts.arrow });
     if (document.format === 'srt' && facts.timedText)
-      cueError(facts.timedText, '正文中的时间标签会被 WebVTT 解释为内嵌时间戳，请先编辑该条。', 'WebVTT interprets the timestamp tag in this SRT cue as timed text. Edit the cue before exporting.');
+      fail("subtitle-tools.cueIndexWebvttInterpretsTheTimestampTag", { index: facts.timedText });
     outputUnits += (document.header || 'WEBVTT').length + 2;
     if (document.format === 'vtt') outputUnits += facts.sourceIdUnits + facts.settingsUnits;
   } else {

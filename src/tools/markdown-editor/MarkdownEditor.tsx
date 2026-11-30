@@ -1,3 +1,4 @@
+import { translator } from '../../i18n/runtime';
 import {
   useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent,
 } from 'react';
@@ -9,7 +10,7 @@ import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { ArrowsInLineHorizontalIcon } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
 import { Button } from '../../ui/Button';
-import { Frame, errorText, saveBlob, tr } from '../general/ui';
+import { Frame, errorText, saveBlob } from '../general/ui';
 import dialog from '../../ui/ConfirmDialog.module.scss';
 import { MarkdownSource, replaceFile, sourceState, type SourceState } from './MarkdownSource';
 import { Toolbar, type ViewMode } from './Toolbar';
@@ -59,7 +60,7 @@ function DocumentName({ name, label, onRename }: { name: string; label: string; 
 }
 
 export default function MarkdownEditor({ locale }: ToolProps) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [source, setSource] = useState<SourceState>(() => sourceState(EditorState.create({ doc: example })));
   // Astro renders Split on the server; resolve the viewport after hydration.
   const [mode, setMode] = useState<ViewMode>('split');
@@ -270,7 +271,7 @@ export default function MarkdownEditor({ locale }: ToolProps) {
     try {
       const html = format === 'html' ? await renderMarkdown(sourceText, { locale }) : undefined;
       if (view.current?.state.doc !== doc || sourceState(view.current.state).file !== file) {
-        if (view.current) setMessage({ text: t('文档已变化，请重新导出。', 'The document changed. Try exporting again.'), error: true });
+        if (view.current) setMessage({ text: t("markdown-editor.theDocumentChangedTryExportingAgain"), error: true });
         return;
       }
       if (download) {
@@ -278,14 +279,14 @@ export default function MarkdownEditor({ locale }: ToolProps) {
         const mime = format === 'md' ? 'text/markdown;charset=utf-8' : 'text/html;charset=utf-8';
         saveBlob(new Blob([content], { type: mime }), exportName(file.name, format));
         if (format === 'md') saved.current = { doc, file: file.id };
-        setMessage({ text: t('下载已开始', 'Download started') });
+        setMessage({ text: t("markdown-editor.downloadStarted") });
       } else {
         copying = true;
         await navigator.clipboard.writeText(html ?? sourceText);
-        setMessage({ text: t('已复制', 'Copied') });
+        setMessage({ text: t("markdown-editor.copied") });
       }
     } catch (e) {
-      setMessage({ text: copying ? t('无法访问剪贴板。', 'Clipboard access failed.') : errorText(e, locale), error: true });
+      setMessage({ text: copying ? t("markdown-editor.clipboardAccessFailed") : errorText(e, locale), error: true });
     } finally {
       if (format === 'html') setDeliveryBusy(false);
     }
@@ -298,9 +299,9 @@ export default function MarkdownEditor({ locale }: ToolProps) {
     if (!code) return;
     try {
       await navigator.clipboard.writeText(code.textContent ?? '');
-      setMessage({ text: t('代码已复制', 'Code copied') });
+      setMessage({ text: t("markdown-editor.codeCopied") });
     } catch {
-      setMessage({ text: t('无法访问剪贴板。', 'Clipboard access failed.'), error: true });
+      setMessage({ text: t("markdown-editor.clipboardAccessFailed"), error: true });
     }
   }
 
@@ -322,12 +323,12 @@ export default function MarkdownEditor({ locale }: ToolProps) {
   }
 
   const nameControl = <DocumentName key={source.file.id} name={filename}
-    label={t('编辑文件名', 'Edit file name')} onRename={renameFile} />;
+    label={t("markdown-editor.editFileName")} onRename={renameFile} />;
   return <Frame locale={locale}>
     <link rel="license" href={dependencyNotice} />
     <link rel="license" href={editorNotice} />
     <div ref={workspace} className={s.workspace} data-markdown-workspace data-narrow={narrow || undefined} data-fullscreen={fullscreen || undefined}>
-      <section className={s.shell} data-drop={drop || undefined} aria-label={t('Markdown 工作区', 'Markdown workspace')}
+      <section className={s.shell} data-drop={drop || undefined} aria-label={t("markdown-editor.markdownWorkspace")}
         onKeyDown={event => {
           if (fullscreen && event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); exitFullscreen(); }
         }}
@@ -338,7 +339,7 @@ export default function MarkdownEditor({ locale }: ToolProps) {
           event.preventDefault();
           setDrop(false);
           if (event.dataTransfer.files.length === 1) void importFile(event.dataTransfer.files[0]);
-          else setMessage({ text: t('一次只打开一个文档。', 'Open one document at a time.'), error: true });
+          else setMessage({ text: t("markdown-editor.openOneDocumentAtATime"), error: true });
         }}
       >
         <input ref={fileInput} type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden onChange={event => {
@@ -353,7 +354,7 @@ export default function MarkdownEditor({ locale }: ToolProps) {
           allowImages={images} onImages={setImages}
         />
         <div ref={panes} className={s.panes} data-view={mode} style={{ '--md-split': `${ratio}%` } as CSSProperties}>
-          <section className={s.pane} hidden={!showEditor} aria-label={t('编辑区域', 'Editor pane')}>
+          <section className={s.pane} hidden={!showEditor} aria-label={t("markdown-editor.editorPane")}>
             <header className={s.paneHeader}><span>Markdown</span>{showEditor && nameControl}</header>
             <MarkdownSource viewRef={view} locale={locale} onUpdate={next => {
               activeFile.current = next.file.id;
@@ -361,7 +362,7 @@ export default function MarkdownEditor({ locale }: ToolProps) {
             }} onGeometry={() => updateGeometry.current()} />
           </section>
           <div hidden={mode !== 'split'} className={s.divider} role="separator" tabIndex={0}
-            aria-label={t('分栏比例，按 Enter 恢复等宽', 'Split ratio, press Enter to reset')}
+            aria-label={t("markdown-editor.splitRatioPressEnterToReset")}
             aria-orientation={narrow ? 'horizontal' : 'vertical'} aria-valuemin={25} aria-valuemax={75} aria-valuenow={Math.round(ratio)}
             onKeyDown={splitKeys} onDoubleClick={() => setRatio(50)}
             onPointerDown={event => {
@@ -370,48 +371,48 @@ export default function MarkdownEditor({ locale }: ToolProps) {
               dragSplit(event);
             }} onPointerMove={dragSplit}
           ><span /></div>
-          <section className={`${s.pane} ${s.previewPane}`} hidden={!showPreview} aria-label={t('预览区域', 'Preview pane')}>
-            <header className={s.paneHeader}><span>{t('预览', 'Preview')}</span>{!showEditor && nameControl}</header>
+          <section className={`${s.pane} ${s.previewPane}`} hidden={!showPreview} aria-label={t("markdown-editor.previewPane")}>
+            <header className={s.paneHeader}><span>{t("markdown-editor.preview")}</span>{!showEditor && nameControl}</header>
             {(paused || failed || !current) && <div className={s.previewStatus} role={failed ? 'alert' : 'status'} data-paused={paused || undefined}>
               <span>{failed || (paused
-                ? t('长文档已暂停自动预览。', 'Automatic preview is paused for this long document.')
-                : visibleHtml === undefined ? t('正在准备预览…', 'Preparing preview…') : t('正在更新，当前显示上次预览。', 'Updating. Showing the previous preview.'))}</span>
+                ? t("markdown-editor.automaticPreviewIsPausedForThisLong")
+                : visibleHtml === undefined ? t("markdown-editor.preparingPreview") : t("markdown-editor.updatingShowingThePreviousPreview"))}</span>
               {(paused || failed) && <Button size="sm" variant="ghost" className={s.refresh} onClick={() => {
                 setPreviewError(undefined); setRefresh({ doc: source.doc });
-              }}>{t('刷新预览', 'Refresh preview')}</Button>}
+              }}>{t("markdown-editor.refreshPreview")}</Button>}
             </div>}
-            <div ref={preview} className={s.previewScroll} tabIndex={0} aria-label={t('Markdown 实时预览', 'Live Markdown preview')}>
+            <div ref={preview} className={s.previewScroll} tabIndex={0} aria-label={t("markdown-editor.liveMarkdownPreview")}>
               <div ref={article} data-markdown-article inert={!current} onClick={copyCode} dangerouslySetInnerHTML={{ __html: visibleHtml ?? '' }} />
             </div>
           </section>
         </div>
         <footer className={s.status}>
-          <span>{t(`第 ${source.line} 行，第 ${source.column} 列`, `Ln ${source.line}, Col ${source.column}`)}</span>
-          <span>{t(`${source.doc.lines} 行`, `${source.doc.lines} lines`)}</span>
-          <span title={t('按 UTF-16 代码单元统计', 'Counted in UTF-16 code units')}>{source.doc.length.toLocaleString(locale)} {t('代码单元', 'code units')}</span>
+          <span>{t("markdown-editor.lnCol", { line: (source.line), column: (source.column) })}</span>
+          <span>{t("markdown-editor.lines", { lines: (source.doc.lines) })}</span>
+          <span title={t("markdown-editor.countedInUtf16CodeUnits")}>{source.doc.length.toLocaleString(locale)} {t("markdown-editor.codeUnits")}</span>
           <span>UTF-8</span>
           <Button size="sm" variant="ghost" className={s.sync} aria-pressed={sync} disabled={mode !== 'split'}
             onClick={() => setSync(!sync)}>
             <ArrowsInLineHorizontalIcon size={14} aria-hidden="true" />
-            {sync ? t('同步滚动', 'Sync scroll') : t('同步关闭', 'Sync off')}
+            {sync ? t("markdown-editor.syncScroll") : t("markdown-editor.syncOff")}
           </Button>
         </footer>
         {(message || deliveryBusy) && <div className={s.feedback} role={message?.error && !deliveryBusy ? 'alert' : 'status'}>
-          {deliveryBusy ? t('正在准备 HTML…', 'Preparing HTML…') : message?.text}
+          {deliveryBusy ? t("markdown-editor.preparingHtml") : message?.text}
         </div>}
       </section>
       <AlertDialog.Root open={!!replacement} onOpenChange={open => { if (!open) setReplacement(undefined); }}>
         <AlertDialog.Portal>
           <AlertDialog.Backdrop className={dialog.backdrop} />
           <AlertDialog.Popup className={dialog.popup} initialFocus={cancel} finalFocus={() => importOrigin.current ?? view.current?.contentDOM ?? false}>
-            <AlertDialog.Title className={dialog.title}>{t('替换未保存的文档？', 'Replace the unsaved document?')}</AlertDialog.Title>
-            <AlertDialog.Description className={dialog.description}>{t('当前更改尚未下载为 Markdown。', 'Your current changes have not been downloaded as Markdown.')}</AlertDialog.Description>
+            <AlertDialog.Title className={dialog.title}>{t("markdown-editor.replaceTheUnsavedDocument")}</AlertDialog.Title>
+            <AlertDialog.Description className={dialog.description}>{t("markdown-editor.yourCurrentChangesHaveNotBeenDownloaded")}</AlertDialog.Description>
             <div className={dialog.actions}>
-              <AlertDialog.Close render={<Button ref={cancel} />}>{t('取消', 'Cancel')}</AlertDialog.Close>
+              <AlertDialog.Close render={<Button ref={cancel} />}>{t("markdown-editor.cancel")}</AlertDialog.Close>
               <Button variant="danger" onClick={() => {
                 if (replacement) replaceDocument(replacement);
                 setReplacement(undefined);
-              }}>{t('替换文档', 'Replace document')}</Button>
+              }}>{t("markdown-editor.replaceDocument")}</Button>
             </div>
           </AlertDialog.Popup>
         </AlertDialog.Portal>

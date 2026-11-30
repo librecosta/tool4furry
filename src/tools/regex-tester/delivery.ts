@@ -7,11 +7,11 @@ export const mime: Record<ExtractFormat, string> = {
 };
 
 export async function readTestText(file: File) {
-  if (file.size > limits.text * 4) throw new LocalError('文件超出文本预算。', 'The file exceeds the text budget.');
+  if (file.size > limits.text * 4) throw new LocalError("regex-tester.theFileExceedsTheTextBudget");
   let text: string;
   try { text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()); }
-  catch { throw new LocalError('无法读取文件。请选择 UTF-8 文本。', 'Could not read the file. Choose UTF-8 text.'); }
-  if (text.length > limits.text) throw new LocalError('测试文本超过 2 Mi UTF-16 单元。', 'The test text exceeds 2 Mi UTF-16 code units.');
+  catch { throw new LocalError("regex-tester.couldNotReadTheFileChooseUtf"); }
+  if (text.length > limits.text) throw new LocalError("regex-tester.theTestTextExceeds2MiUtf");
   return text;
 }
 

@@ -13,7 +13,6 @@ export async function imagesPdf(sources: readonly ImageSource[], resources: Imag
   } catch (error) {
     if (signal.aborted) throw error;
     const name = sources[completed]?.file.name;
-    throw new LocalError(name ? `无法处理「${name}」：图片可能损坏、不受支持或超出浏览器解码/内存能力。` : 'PDF 生成或验证失败，可能超出浏览器内存或 PDF 库能力。图片和排序已保留，可重试。',
-      name ? `Could not process “${name}”: the image may be damaged, unsupported or beyond the browser’s decode/memory capacity.` : 'PDF creation or validation failed, possibly due to browser memory or PDF library capacity. Your images and order are preserved for retry.');
+    throw (name ? new LocalError("images-to-pdf.couldNotProcessTheImageMayBe", { name }) : new LocalError("images-to-pdf.pdfCreationOrValidationFailedPossiblyDue"));
   }
 }

@@ -1,3 +1,4 @@
+import { translator } from '../../i18n/runtime';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CalendarBlankIcon, ClockIcon, CopyIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
@@ -6,7 +7,7 @@ import { TimePickerField } from '../../ui/date-time/TimePickerField';
 import { TextField } from '../../ui/TextField';
 import { Tooltip } from '../../ui/Tooltip';
 import form from '../../workbench/form-tool-layout.module.scss';
-import { errorText, Frame, tr } from '../general/ui';
+import { errorText, Frame } from '../general/ui';
 import type { ToolProps } from '../types';
 import {
   browserTimeZone, calendarFields, formatTimestamp, fromCalendar, fromIso, fromTimestamp,
@@ -65,7 +66,7 @@ function Segments<T extends string>({ label, value, options, onChange }: {
 }
 
 export default function TimestampConverter({ locale }: ToolProps) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [mode, setMode] = useState<'quick' | 'advanced'>('quick');
   const [direction, setDirection] = useState<Direction>('timestamp');
   const [dateKind, setDateKind] = useState<'calendar' | 'iso'>('calendar');
@@ -127,7 +128,7 @@ export default function TimestampConverter({ locale }: ToolProps) {
             // A known instant can land in a repeated wall time. UTC can express it uniquely.
           }
           if (fields.zone === 'utc')
-            setNotice(t('已用 UTC 填入，以保留准确时刻。', 'Entered in UTC to preserve the exact instant.'));
+            setNotice(t("timestamp-converter.enteredInUtcToPreserveTheExact"));
         }
         setDrafts({ ...drafts, calendar: { ...fields, source: nextSource } });
       }
@@ -161,12 +162,12 @@ export default function TimestampConverter({ locale }: ToolProps) {
 
   const values = instant === undefined ? undefined : timestampValues(instant, locale, localZone);
   const rows = [
-    { key: 'seconds', label: t('Unix 秒', 'Unix seconds'), value: values?.seconds },
-    { key: 'milliseconds', label: t('Unix 毫秒', 'Unix milliseconds'), value: values?.milliseconds },
+    { key: 'seconds', label: t("timestamp-converter.unixSeconds"), value: values?.seconds },
+    { key: 'milliseconds', label: t("timestamp-converter.unixMilliseconds"), value: values?.milliseconds },
     { key: 'iso', label: 'ISO 8601 (UTC)', value: values?.iso },
-    { key: 'utc', label: t('UTC 时间', 'UTC time'), value: values?.utc },
-    { key: 'local', label: t('本地时间', 'Local time'), zone: localZone ?? undefined, value: values?.local },
-    ...(zoned.zone ? [{ key: 'zone', label: t('附加时区', 'Additional time zone'), zone: zoned.zone, value: zoned.value }] : []),
+    { key: 'utc', label: t("timestamp-converter.utcTime"), value: values?.utc },
+    { key: 'local', label: t("timestamp-converter.localTime"), zone: localZone ?? undefined, value: values?.local },
+    ...(zoned.zone ? [{ key: 'zone', label: t("timestamp-converter.additionalTimeZone"), zone: zoned.zone, value: zoned.value }] : []),
   ];
 
   async function copy(key: string, value: string) {
@@ -174,35 +175,35 @@ export default function TimestampConverter({ locale }: ToolProps) {
     let message: string;
     try {
       await navigator.clipboard.writeText(value);
-      message = t('已复制', 'Copied');
+      message = t("timestamp-converter.copied");
     } catch {
-      message = t('复制失败，请选择结果文本后手动复制。', 'Copy failed. Select the result and copy it manually.');
+      message = t("timestamp-converter.copyFailedSelectTheResultAndCopy");
     }
     if (copyRequest.current === request) setFeedback({ key, value, message });
   }
 
   const sourceLabel = source === 'sample'
-    ? t('示例 · January 1, 2024', 'Example · January 1, 2024')
-    : source === 'now' ? t('当前时间', 'Current time') : t('用户输入', 'Your input');
+    ? t("timestamp-converter.exampleJanuary12024")
+    : source === 'now' ? t("timestamp-converter.currentTime") : t("timestamp-converter.yourInput");
 
   return (
     <Frame locale={locale}>
       <div data-timestamp-workspace className={s.workspace}>
         <header className={form.settingsHeader}>
           <div>
-            <h2 className={form.settingsTitle}>{t('时间转换工作区', 'Timestamp workspace')}</h2>
+            <h2 className={form.settingsTitle}>{t("timestamp-converter.timestampWorkspace")}</h2>
             <p className={s.note}>{sourceLabel}</p>
           </div>
-          <Segments label={t('工作区模式', 'Workspace mode')} value={mode}
-            options={[['quick', t('快速', 'Quick')], ['advanced', t('高级', 'Advanced')]]}
+          <Segments label={t("timestamp-converter.workspaceMode")} value={mode}
+            options={[['quick', t("timestamp-converter.quick")], ['advanced', t("timestamp-converter.advanced")]]}
             onChange={next => {
               if (direction === 'date') switchInput(next === 'advanced' ? dateKind : 'calendar');
               setMode(next);
             }} />
         </header>
         <div className={s.direction}>
-          <Segments label={t('转换方向', 'Conversion direction')} value={direction}
-            options={[['timestamp', t('时间戳 → 日期', 'Timestamp to Date')], ['date', t('日期 → 时间戳', 'Date to Timestamp')]]}
+          <Segments label={t("timestamp-converter.conversionDirection")} value={direction}
+            options={[['timestamp', t("timestamp-converter.timestampToDate")], ['date', t("timestamp-converter.dateToTimestamp")]]}
             onChange={next => {
               switchInput(next === 'timestamp' ? 'timestamp' : advanced ? dateKind : 'calendar');
               setDirection(next);
@@ -211,34 +212,34 @@ export default function TimestampConverter({ locale }: ToolProps) {
 
         <div className={s.columns}>
           <section className={form.settingsPanel + ' ' + s.panel} aria-labelledby={inputTitle}>
-            <h3 id={inputTitle} className={form.settingsTitle}>{t('输入', 'Input')}</h3>
+            <h3 id={inputTitle} className={form.settingsTitle}>{t("timestamp-converter.input")}</h3>
             {advanced && direction === 'date' && (
-              <Segments label={t('输入方式', 'Date input format')} value={dateKind}
-                options={[['calendar', t('日期与时间', 'Date and time')], ['iso', 'ISO 8601']]}
+              <Segments label={t("timestamp-converter.dateInputFormat")} value={dateKind}
+                options={[['calendar', t("timestamp-converter.dateAndTime")], ['iso', 'ISO 8601']]}
                 onChange={next => { switchInput(next); setDateKind(next); }} />
             )}
             <div className={s.fields} hidden={active !== 'timestamp'}>
-              <TextField label={t('Unix 时间戳', 'Unix timestamp')} inputMode={unit === 'seconds' ? 'decimal' : 'numeric'}
+              <TextField label={t("timestamp-converter.unixTimestamp")} inputMode={unit === 'seconds' ? 'decimal' : 'numeric'}
                 value={drafts.timestamp.text} error={active === 'timestamp' ? fieldError : undefined}
                 onChange={text => {
                   resetMessages();
                   setDrafts({ ...drafts, timestamp: { text, source: 'input' } });
                 }} />
               <div className={s.inlineControl}>
-                <span>{t('单位', 'Unit')}</span>
-                <Segments label={t('单位', 'Unit')} value={unit}
-                  options={[['seconds', t('秒', 'Seconds')], ['milliseconds', t('毫秒', 'Milliseconds')]]} onChange={switchUnit} />
+                <span>{t("timestamp-converter.unit")}</span>
+                <Segments label={t("timestamp-converter.unit")} value={unit}
+                  options={[['seconds', t("timestamp-converter.seconds")], ['milliseconds', t("timestamp-converter.milliseconds")]]} onChange={switchUnit} />
               </div>
             </div>
             <div className={s.fields} hidden={active !== 'calendar'}>
               <div className={s.calendar}>
-                <DatePickerField locale={locale} label={t('日期', 'Date')}
+                <DatePickerField locale={locale} label={t("timestamp-converter.date")}
                   value={drafts.calendar.date} draft={drafts.calendar.dateDraft ?? null}
                   onDraftChange={draft => editCalendar({ dateDraft: draft ?? undefined })}
                   onChange={date => editCalendar({ date })}
                   aria-invalid={active === 'calendar' && !!fieldError || undefined}
                   aria-describedby={active === 'calendar' && fieldError ? calendarErrorId : undefined} />
-                <TimePickerField locale={locale} label={t('时间（毫秒精度）', 'Time (millisecond precision)')}
+                <TimePickerField locale={locale} label={t("timestamp-converter.timeMillisecondPrecision")}
                   value={drafts.calendar.time} draft={drafts.calendar.timeDraft ?? null}
                   onDraftChange={draft => editCalendar({ timeDraft: draft ?? undefined })}
                   onChange={time => editCalendar({ time })}
@@ -246,9 +247,9 @@ export default function TimestampConverter({ locale }: ToolProps) {
                   aria-describedby={active === 'calendar' && fieldError ? calendarErrorId : undefined} />
               </div>
               <div className={s.inlineControl}>
-                <span>{t('输入时区', 'Input time zone')}</span>
-                <Segments label={t('输入时区', 'Input time zone')} value={drafts.calendar.zone}
-                  options={[['utc', 'UTC'], ['local', t('本地', 'Local')]]} onChange={zone => {
+                <span>{t("timestamp-converter.inputTimeZone")}</span>
+                <Segments label={t("timestamp-converter.inputTimeZone")} value={drafts.calendar.zone}
+                  options={[['utc', 'UTC'], ['local', t("timestamp-converter.local")]]} onChange={zone => {
                     if (zone !== drafts.calendar.zone) editCalendar({ zone });
                   }} />
               </div>
@@ -256,7 +257,7 @@ export default function TimestampConverter({ locale }: ToolProps) {
               {active === 'calendar' && fieldError && <p id={calendarErrorId} role="alert" className={s.error}>{fieldError}</p>}
             </div>
             <div className={s.fields} hidden={active !== 'iso'}>
-              <TextField label={t('带时区的 ISO 8601', 'ISO 8601 with time zone')} autoComplete="off" spellCheck={false}
+              <TextField label={t("timestamp-converter.iso8601WithTimeZone")} autoComplete="off" spellCheck={false}
                 placeholder="2024-01-01T08:00:00.123+08:00" value={drafts.iso.text} error={active === 'iso' ? fieldError : undefined}
                 onChange={text => {
                   resetMessages();
@@ -268,23 +269,23 @@ export default function TimestampConverter({ locale }: ToolProps) {
                 resetMessages();
                 fill(active, Date.now(), 'now');
               }}>
-                <ClockIcon size={17} aria-hidden="true" />{t('当前时间', 'Now')}
+                <ClockIcon size={17} aria-hidden="true" />{t("timestamp-converter.now")}
               </Button>
               <Button variant="ghost" size="sm" onClick={() => {
                 resetMessages();
                 fill(active, sampleInstant, 'sample');
               }}>
-                <CalendarBlankIcon size={17} aria-hidden="true" />{t('载入示例', 'Load sample')}
+                <CalendarBlankIcon size={17} aria-hidden="true" />{t("timestamp-converter.loadSample")}
               </Button>
             </div>
             {notice && <p className={s.note} role="status">{notice}</p>}
           </section>
 
           <section className={form.settingsPanel + ' ' + s.panel} aria-labelledby={resultTitle}>
-            <h3 id={resultTitle} className={form.settingsTitle}>{t('转换结果', 'Conversion results')}</h3>
+            <h3 id={resultTitle} className={form.settingsTitle}>{t("timestamp-converter.conversionResults")}</h3>
             <dl className={s.results}>
               {rows.map(({ key, label, value, zone }) => {
-                const copyLabel = t('复制' + label, 'Copy ' + label);
+                const copyLabel = t("timestamp-converter.copy", { label });
                 return (
                   <div key={key} className={s.result} data-timestamp-result={key}>
                     <dt>{label}{zone && <span className={s.zone}>{zone}</span>}</dt>
@@ -303,7 +304,7 @@ export default function TimestampConverter({ locale }: ToolProps) {
             </dl>
             {advanced && (
               <div className={s.zoneField}>
-                <TextField label={t('附加 IANA 时区（可选）', 'Additional IANA time zone (optional)')} list={zonesId}
+                <TextField label={t("timestamp-converter.additionalIanaTimeZoneOptional")} list={zonesId}
                   placeholder="America/New_York" autoComplete="off" spellCheck={false} value={zoneText}
                   onChange={text => { clearFeedback(); setZoneText(text); }} error={zoned.error} />
                 <datalist id={zonesId}>

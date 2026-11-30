@@ -1,4 +1,6 @@
 ---
+import { getLocalized } from '../../i18n/localized';
+import { getSiteMessages } from '../../i18n/messages';
 import styles from './ThreePillars.module.scss';
 import { CursorClickIcon, ShieldCheckIcon, LockKeyIcon } from '@phosphor-icons/react/ssr';
 import type { Region } from '../../config/region';
@@ -12,11 +14,11 @@ const icons = { experience: CursorClickIcon, safety: ShieldCheckIcon, privacy: L
 <section data-home-pillars aria-labelledby="pillars-heading" class={styles.section}>
   <h2 id="pillars-heading" class={styles.capHeading}>
     <span data-pillar-part="cap" aria-hidden="true" class={styles.cap} />
-    <span data-pillar-part="cap-title" class={styles.capTitle}>{locale === 'zh' ? '关于 Tool4Furry' : 'About Tool4Furry'}</span>
+    <span data-pillar-part="cap-title" class={styles.capTitle}>{getSiteMessages(locale).pillarsAbout}</span>
     <span data-pillar-part="cap" aria-hidden="true" class={styles.cap} />
   </h2>
   <div class={styles.grid}>
-    {homepagePillars[locale].map((pillar, index) => { const Icon = icons[pillar.id]; return <article data-pillar={pillar.id} aria-labelledby={`pillar-${pillar.id}`} class:list={[styles.pillar, index === 1 && styles.second, index === 2 && styles.third]}>
+    {getLocalized(homepagePillars, locale).map((pillar, index) => { const Icon = icons[pillar.id]; return <article data-pillar={pillar.id} aria-labelledby={`pillar-${pillar.id}`} class:list={[styles.pillar, index === 1 && styles.second, index === 2 && styles.third]}>
       {index > 0 && <span data-pillar-separator aria-hidden="true" class={styles.separator}><span data-pillar-part="line" class={styles.stroke} /></span>}
       <div class={styles.heading}>
         <div aria-hidden="true" class={styles.numberWindow}><span data-pillar-part="number" class:list={[styles.motion, styles.number]}>{String(index + 1).padStart(2, '0')}</span></div>

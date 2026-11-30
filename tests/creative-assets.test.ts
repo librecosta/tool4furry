@@ -2,8 +2,9 @@
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { creativeCategories, creativeImageUrl, creativeThumbnailUrl, getCreativeAsset, listCreativeAssets,
-  type CreativeCategory } from '../src/assets/creative';
+import { creativeCategories, creativeImageUrl, creativeThumbnailUrl, getAssetCategoryLabel,
+  getAssetTitle, getCreativeAsset, listCreativeAssets } from '../src/assets/creative';
+import { en, translations } from '../src/i18n/resources/ui-creative-assets';
 import { inspectImage } from '../src/tools/image/inspect-image';
 
 const directory = new URL('../src/assets/creative/', import.meta.url);
@@ -21,9 +22,10 @@ describe('Creative Collection Vol. 01', () => {
   });
 
   it('filters all six categories and prioritizes window recommendations while retaining all images', () => {
-    const categories = Object.keys(creativeCategories) as CreativeCategory[];
-    expect(categories).toHaveLength(6);
-    for (const category of categories) {
+    expect(creativeCategories).toHaveLength(6);
+    for (const category of creativeCategories) {
+      expect(getAssetCategoryLabel(category, 'zh')).toBe(translations.zh[`ui-creative-assets.category.${category}`]);
+      expect(getAssetCategoryLabel(category, 'en')).toBe(en[`ui-creative-assets.category.${category}`]);
       expect(listCreativeAssets(category)).toEqual(assets.filter(asset => asset.category === category));
       expect(listCreativeAssets(category).length).toBeGreaterThan(0);
     }
@@ -33,7 +35,8 @@ describe('Creative Collection Vol. 01', () => {
 
   it.each(assets.map(asset => [asset.id, asset] as const))('validates %s and exposes separate asset URLs', async (id, asset) => {
     expect(getCreativeAsset(id)).toBe(asset);
-    expect(asset.title).toMatchObject({ zh: expect.any(String), en: expect.any(String) });
+    expect(getAssetTitle(asset, 'zh')).toBe(translations.zh[`ui-creative-assets.title.${id}`]);
+    expect(getAssetTitle(asset, 'en')).toBe(en[`ui-creative-assets.title.${id}`]);
     expect(asset.image).toBe(`backgrounds/${id}.avif`);
     expect(asset.thumbnail).toBe(`thumbnails/${id}.webp`);
     expect(await creativeImageUrl(asset)).toContain(`${id}.avif`);

@@ -3,9 +3,9 @@ import styles from './404.module.scss';
 import { defaultLocale, localizedPath } from '../i18n/locale';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { region } from '../config/site';
-import { messages } from '../i18n/messages';
+import { getSiteMessages } from '../i18n/messages';
 const locale = defaultLocale(region);
-const t = messages[locale];
+const t = getSiteMessages(locale);
 ---
 <SiteLayout locale={locale} title="404" noindex>
   <main id="main-content" class:list={[styles.fluid, styles.readable, styles.main]}>

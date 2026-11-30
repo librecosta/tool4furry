@@ -59,6 +59,3 @@ export function validJump(value: string, total: number): number | null {
   const page = Number(value);
   return Number.isSafeInteger(page) && page >= 1 && page <= total ? page : null;
 }
-
-/** Catalog-only same-origin locale navigation. Never forwards arbitrary query. */
-export function catalogLanguageHref(href: string, state: CatalogState) { return href.split(/[?#]/u)[0] + catalogQuery(state); }

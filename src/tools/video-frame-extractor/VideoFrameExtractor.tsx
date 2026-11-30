@@ -1,9 +1,10 @@
+import { translator } from '../../i18n/runtime';
 import { useEffect, useRef, useState } from 'react';
 import { FilmStripIcon } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
 import { Button } from '../../ui/Button';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
-import { ErrorText, Frame, Picker, errorText, saveBlob, tr } from '../general/ui';
+import { ErrorText, Frame, Picker, errorText, saveBlob } from '../general/ui';
 import { chooseVideoZip, videoArchive } from './archive';
 import { displayTime, frameName, galleryLimit, memoryLimit, relativeTime, sourceName, VideoError,
   type FramePlan, type ImageSettings, type SheetSettings } from './core';
@@ -20,7 +21,7 @@ import s from './video.module.scss';
 type Source = VideoResults['inspect'] & { file: File; key: number };
 
 export default function VideoFrameExtractor({ locale }: ToolProps) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [source, setSource] = useState<Source>(), [timestamp, setTimestamp] = useState<number>();
   const [frames, setFrames] = useState<GalleryFrame[]>([]);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -133,8 +134,7 @@ export default function VideoFrameExtractor({ locale }: ToolProps) {
         setSelected(previous => new Set([...previous, ...staged.map(frame => frame.id)]));
       }
       const duplicates = plan.mode === 'interval' || plan.mode === 'count' ? Math.max(0, output.sampled - output.frames) : 0;
-      setResult(t(output.frames + ' 帧已' + (zip ? '导出' : '添加') + (duplicates ? ' · 合并 ' + duplicates + ' 个重复采样' : ''),
-        output.frames + (zip ? ' frames exported' : ' frames added') + (duplicates ? ' · ' + duplicates + ' duplicate samples skipped' : '')));
+      setResult(t(zip ? "video-frame-extractor.framesFramesExported" : "video-frame-extractor.framesFramesAdded", { frames: output.frames }) + (duplicates ? t("video-frame-extractor.duplicatesDuplicateSamplesSkipped", { duplicates }) : ''));
     });
   }
 
@@ -151,7 +151,7 @@ export default function VideoFrameExtractor({ locale }: ToolProps) {
           setProgress({ frames: index + 1, fraction: (index + 1) / ordered.length });
         }
       });
-      setResult(t(ordered.length + ' 帧已导出', ordered.length + ' frames exported'));
+      setResult(t("video-frame-extractor.framesExported", { length: (ordered.length) }));
     });
   };
 
@@ -160,7 +160,7 @@ export default function VideoFrameExtractor({ locale }: ToolProps) {
     void run(async signal => {
       const blob = await contactSheet(picked(), settings, source.file.name, source.info, signal);
       saveBlob(blob, sourceName(source.file.name) + '-contact-sheet.' + (settings.format === 'png' ? 'png' : 'jpg'));
-      setResult(t('联系表已导出', 'Contact sheet exported'));
+      setResult(t("video-frame-extractor.contactSheetExported"));
     });
   };
 
@@ -174,7 +174,7 @@ export default function VideoFrameExtractor({ locale }: ToolProps) {
           <div className={s.fileText}>
             <strong title={source.file.name}>{source.file.name}</strong>
             <span>{displayTime(source.info.duration)} · {source.info.width} × {source.info.height} ·
-              {' '}{t('约 ', '≈ ')}{source.info.fps.toFixed(2)} FPS · {(source.file.size / 1024 ** 2).toFixed(2)} MiB</span>
+              {' '}{t("video-frame-extractor.label")}{source.info.fps.toFixed(2)} FPS · {(source.file.size / 1024 ** 2).toFixed(2)} MiB</span>
           </div>
           <input type="file" ref={input} hidden onChange={event => {
             const file = event.target.files?.[0];
@@ -182,17 +182,17 @@ export default function VideoFrameExtractor({ locale }: ToolProps) {
             if (file) void load(file);
           }} />
           {frames.length ? <ConfirmDialog open={replace} onOpenChange={setReplace} popupClassName={s.confirmation}
-            title={t('更换视频？', 'Replace the video?')}
-            description={t('新视频读取成功后将清空当前画廊。', 'The current gallery will clear when the new video opens.')}
-            confirmLabel={t('选择视频', 'Choose video')} cancelLabel={t('取消', 'Cancel')}
+            title={t("video-frame-extractor.replaceTheVideo")}
+            description={t("video-frame-extractor.theCurrentGalleryWillClearWhenThe")}
+            confirmLabel={t("video-frame-extractor.chooseVideo")} cancelLabel={t("video-frame-extractor.cancel")}
             onConfirm={() => input.current?.click()}
-            trigger={<Button className={s.replace} size="sm" disabled={loading}>{t('更换视频', 'Replace video')}</Button>} />
-            : <Button className={s.replace} size="sm" disabled={loading} onClick={() => input.current?.click()}>{t('更换视频', 'Replace video')}</Button>}
+            trigger={<Button className={s.replace} size="sm" disabled={loading}>{t("video-frame-extractor.replaceVideo")}</Button>} />
+            : <Button className={s.replace} size="sm" disabled={loading} onClick={() => input.current?.click()}>{t("video-frame-extractor.replaceVideo")}</Button>}
         </div>}
-      {loading && <div className={s.status} role="status">{t('正在读取视频轨道…', 'Reading video track…')}
+      {loading && <div className={s.status} role="status">{t("video-frame-extractor.readingVideoTrack")}
         <Button size="sm" variant="ghost" onClick={() => {
           loadTask.current?.abort(); loadTask.current = undefined; setLoading(false);
-        }}>{t('取消', 'Cancel')}</Button>
+        }}>{t("video-frame-extractor.cancel")}</Button>
       </div>}
       {source && <div className={s.body} key={source.key}>
         <div className={s.columns}>
@@ -201,9 +201,9 @@ export default function VideoFrameExtractor({ locale }: ToolProps) {
           <ExtractionSettings info={source.info} timestamp={timestamp} locale={locale} disabled={loading || working} onExtract={extract} />
         </div>
         {working && <div className={s.status}>
-          <span role="status">{t('正在处理 · ' + (progress?.frames ?? 0) + ' 帧', 'Processing · ' + (progress?.frames ?? 0) + ' frames')}</span>
-          <progress aria-label={t('任务进度', 'Task progress')} max={1} value={progress?.fraction} />
-          <Button size="sm" onClick={cancelOutput}>{t('取消任务', 'Cancel task')}</Button>
+          <span role="status">{t("video-frame-extractor.processingFrames", { value: ((progress?.frames ?? 0)) })}</span>
+          <progress aria-label={t("video-frame-extractor.taskProgress")} max={1} value={progress?.fraction} />
+          <Button size="sm" onClick={cancelOutput}>{t("video-frame-extractor.cancelTask")}</Button>
         </div>}
         <FrameGallery frames={frames} selected={selected} info={source.info} locale={locale} disabled={loading || working}
           onSelect={setSelected} onRemove={id => {

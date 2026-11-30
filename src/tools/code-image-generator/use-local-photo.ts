@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { CreativeAsset } from '../../assets/creative';
+import { getAssetTitle, type CreativeAsset } from '../../assets/creative';
 import { creativeImageUrl } from '../../assets/creative/image-urls';
+import { translate } from '../../i18n/runtime';
 import type { Locale } from '../../i18n/locale';
 import { errorText } from '../general/ui';
 import { readBackground } from './delivery';
@@ -40,7 +41,7 @@ export function useLocalPhoto(locale: Locale, onLoaded: () => void) {
         const response = await fetch(url, { signal: controller.signal, credentials: 'same-origin' });
         if (!response.ok) throw new Error('Creative asset request failed');
         blob = await response.blob();
-        name = asset.title[locale];
+        name = getAssetTitle(asset, locale);
         assetId = asset.id;
       } else {
         blob = source.file;
@@ -58,8 +59,7 @@ export function useLocalPhoto(locale: Locale, onLoaded: () => void) {
       onLoaded();
     } catch (error) {
       if (controller.signal.aborted) return;
-      const message = 'file' in source ? errorText(error, locale) : locale === 'zh'
-        ? '无法加载素材。请重试或选择其他图片。' : 'Could not load the asset. Try again or choose another image.';
+      const message = 'file' in source ? errorText(error, locale) : translate(locale, 'code-image-generator.backgroundAssetUnavailable');
       setState(previous => ({ photo: previous.photo, error: message }));
     }
   }

@@ -110,7 +110,7 @@ export default function BitmapStudio({ embed, locale, t, limits, nameOutput }: {
   };
   const traceStats = lastTrace?.result;
   const details = traceStats
-    ? [traceStats.count + t(' 个路径', ' paths'), units(blob?.size ?? 0), traceStats.width + ' × ' + traceStats.height,
+    ? [traceStats.count + t("svg-converter.paths"), units(blob?.size ?? 0), traceStats.width + ' × ' + traceStats.height,
         traceStats.elapsed < 1000 ? Math.round(traceStats.elapsed) + ' ms' : (traceStats.elapsed / 1000).toFixed(2) + ' s'].join(' · ')
     : result && blob ? result.width + ' × ' + result.height + ' · ' + units(blob.size) : '';
   const supportsClipboard = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
@@ -122,7 +122,7 @@ export default function BitmapStudio({ embed, locale, t, limits, nameOutput }: {
       const job = validateSvg(result.xml, signal).then(svg => renderRaster(svg, result, 'png', 100, undefined, signal));
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': job })]);
-        if (!signal.aborted) setFeedback(t('PNG 已复制', 'PNG copied'));
+        if (!signal.aborted) setFeedback(t("svg-converter.pngCopied"));
       } catch (error) { await job.catch(() => {}); throw error; }
     });
   };
@@ -130,9 +130,9 @@ export default function BitmapStudio({ embed, locale, t, limits, nameOutput }: {
   return <div className={s.stack} data-svg-bitmap={embed ? 'embed' : 'vectorize'}>
     {!input ? <div className={s.drop}>
       <Picker locale={locale} accept={imageAccept} multiple={false} disabled={imported.busy} onFiles={files => load(files[0])}/>
-      {imported.busy && <p role="status">{t('正在验证和解码图片…', 'Validating and decoding image…')}</p>}
+      {imported.busy && <p role="status">{t("svg-converter.validatingAndDecodingImage")}</p>}
       <ErrorText error={imported.error}/>
-      {embed && <p className={s.info}>{t('图片将内嵌到 SVG 中，仍然是位图，不会获得无限缩放能力。', 'The image is embedded in an SVG document. It remains a raster image and does not gain infinite scalability.')}</p>}
+      {embed && <p className={s.info}>{t("svg-converter.theImageIsEmbeddedInAnSvg")}</p>}
     </div> : <>
       <div className={s.fileLine}
         onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); }}
@@ -141,92 +141,92 @@ export default function BitmapStudio({ embed, locale, t, limits, nameOutput }: {
         <div><strong title={source!.file.name}>{source!.file.name}</strong>
           <span className={s.info}>{source!.width} × {source!.height} · {source!.info.format.toUpperCase()} · {units(source!.file.size)}</span></div>
         <input ref={picker} hidden type="file" accept={imageAccept} onChange={event => { load(event.currentTarget.files?.[0]); event.currentTarget.value = ''; }}/>
-        <Button size="sm" variant="ghost" className={s.fieldButton} onClick={() => picker.current?.click()} loading={imported.busy}><FileArrowUpIcon size={15}/>{t('更换图片', 'Replace image')}</Button>
+        <Button size="sm" variant="ghost" className={s.fieldButton} onClick={() => picker.current?.click()} loading={imported.busy}><FileArrowUpIcon size={15}/>{t("svg-converter.replaceImage")}</Button>
       </div>
       <div className={s.bitmapLayout}>
         <section className={s.bitmapPreview}>
           <header className={s.panelHead}>
-            <strong>{sourceView ? t('SVG 源码', 'SVG source') : t('原图与转换结果', 'Original and result')}</strong>
+            <strong>{sourceView ? t("svg-converter.svgSource") : t("svg-converter.originalAndResult")}</strong>
             <div className={s.compactActions}>
-              <Choice label={t('图片视图', 'Image view')} value={sourceView ? 'source' : activeMode} onChange={value => {
+              <Choice label={t("svg-converter.imageView")} value={sourceView ? 'source' : activeMode} onChange={value => {
                 if (value === 'source') setSourceView(true);
                 else { setMode(value as ViewMode); setSourceView(false); }
               }} items={[
-                ...(!embed ? [{ value: 'compare', label: t('对比', 'Compare'), disabled: !result }] : []),
-                { value: 'side', label: t('并排', 'Side by side'), disabled: !result },
-                { value: 'original', label: t('仅原图', 'Original') },
-                { value: 'result', label: t('仅结果', 'Result'), disabled: !result },
-                { value: 'source', label: t('SVG 源码', 'SVG source'), disabled: !result },
+                ...(!embed ? [{ value: 'compare', label: t("svg-converter.compare"), disabled: !result }] : []),
+                { value: 'side', label: t("svg-converter.sideBySide"), disabled: !result },
+                { value: 'original', label: t("svg-converter.original") },
+                { value: 'result', label: t("svg-converter.result"), disabled: !result },
+                { value: 'source', label: t("svg-converter.svgSource"), disabled: !result },
               ]}/>
             </div>
           </header>
-          {sourceView && result ? <pre className={s.resultSource} aria-label={t('生成的 SVG 源码', 'Generated SVG source')}>
-            {result.xml.slice(0, 65536)}{result.xml.length > 65536 && '\n… ' + t('使用复制或下载获取完整文件。', 'Copy or download to get the complete file.')}
+          {sourceView && result ? <pre className={s.resultSource} aria-label={t("svg-converter.generatedSvgSource")}>
+            {result.xml.slice(0, 65536)}{result.xml.length > 65536 && '\n… ' + t("svg-converter.copyOrDownloadToGetTheComplete")}
           </pre> : <Preview t={t} background={backdrop} mode={activeMode} pixelated={!embed && settings.preset === 'pixel'}
-            original={original && source ? { ...source, url: original, alt: t('原始图片', 'Original image') } : undefined}
+            original={original && source ? { ...source, url: original, alt: t("svg-converter.originalImage") } : undefined}
             result={result && url ? { ...(!embed && (activeMode === 'compare' || activeMode === 'side') && source ? source : result),
-              url, alt: embed ? t('封装预览', 'Embedded result') : t('矢量结果', 'Vector result') } : undefined}
-            status={(stale ? t('结果已过期 · ', 'Result out of date · ') : '') + details}
+              url, alt: embed ? t("svg-converter.embeddedResult") : t("svg-converter.vectorResult") } : undefined}
+            status={(stale ? t("svg-converter.resultOutOfDate") : '') + details}
             onError={blob ? () => setFailedBlob(blob) : undefined}/>}
           <div className={s.previewTail}>
             <BackgroundChoice t={t} value={backdrop} onChange={setBackdrop}/>
             <Button size="sm" variant="ghost" disabled={!eligible || !result || !navigator.clipboard?.writeText} onClick={() => {
-              if (result) void navigator.clipboard.writeText(result.xml).then(() => setFeedback(t('已复制 SVG 源码', 'SVG source copied')), () => setFeedback(t('无法访问剪贴板', 'Clipboard unavailable')));
-            }}><CopyIcon size={15}/>{t('复制 SVG 源码', 'Copy SVG source')}</Button>
-            {supportsClipboard && <Button size="sm" variant="ghost" disabled={!canCopyPng} loading={clipboard.busy} onClick={copyPng}>{t('复制 PNG', 'Copy PNG')}</Button>}
+              if (result) void navigator.clipboard.writeText(result.xml).then(() => setFeedback(t("svg-converter.svgSourceCopied")), () => setFeedback(t("svg-converter.clipboardUnavailable")));
+            }}><CopyIcon size={15}/>{t("svg-converter.copySvgSource")}</Button>
+            {supportsClipboard && <Button size="sm" variant="ghost" disabled={!canCopyPng} loading={clipboard.busy} onClick={copyPng}>{t("svg-converter.copyPng")}</Button>}
           </div>
         </section>
         <aside className={s.settings}>
-          <strong>{embed ? t('封装设置', 'Embed settings') : t('矢量化设置', 'Vectorization settings')}</strong>
+          <strong>{embed ? t("svg-converter.embedSettings") : t("svg-converter.vectorizationSettings")}</strong>
           {embed ? <>
-            <p className={s.info}>{t('图片将内嵌到 SVG 中，仍然是位图，不会获得无限缩放能力。', 'The image is embedded in an SVG document. It remains a raster image and does not gain infinite scalability.')}</p>
+            <p className={s.info}>{t("svg-converter.theImageIsEmbeddedInAnSvg")}</p>
             <div className={s.dimensionPair}>
-              <TextField label={t('宽度 (px)', 'Width (px)')} inputMode="numeric" value={size.width} onChange={value => dimension('width', value)}/>
-              <TextField label={t('高度 (px)', 'Height (px)')} inputMode="numeric" value={size.height} onChange={value => dimension('height', value)}/>
+              <TextField label={t("svg-converter.widthPx")} inputMode="numeric" value={size.width} onChange={value => dimension('width', value)}/>
+              <TextField label={t("svg-converter.heightPx")} inputMode="numeric" value={size.height} onChange={value => dimension('height', value)}/>
             </div>
-            <CheckboxField label={t('保持原始宽高比', 'Lock original aspect ratio')} checked={locked} onCheckedChange={setLocked}/>
-            <div className={s.setting}><label>{t('图片适应', 'Image fit')}</label>
-              <Choice label={t('图片适应', 'Image fit')} value={contain} onChange={value => { clipboard.invalidate(); setContain(value); }}
-                items={[{ value: 'contain', label: t('完整显示', 'Contain') }, { value: 'cover', label: t('填满画布', 'Cover') }]}/></div>
+            <CheckboxField label={t("svg-converter.lockOriginalAspectRatio")} checked={locked} onCheckedChange={setLocked}/>
+            <div className={s.setting}><label>{t("svg-converter.imageFit")}</label>
+              <Choice label={t("svg-converter.imageFit")} value={contain} onChange={value => { clipboard.invalidate(); setContain(value); }}
+                items={[{ value: 'contain', label: t("svg-converter.contain") }, { value: 'cover', label: t("svg-converter.cover") }]}/></div>
             <div className={s.backgroundOption}>
-              <CheckboxField label={t('透明背景', 'Transparent')} checked={transparent} onCheckedChange={value => { clipboard.invalidate(); setTransparent(value); }}/>
-              {!transparent && <input type="color" aria-label={t('自定义背景颜色', 'Custom background color')} value={color} onChange={event => { clipboard.invalidate(); setColor(event.target.value); }}/>}
+              <CheckboxField label={t("svg-converter.transparent")} checked={transparent} onCheckedChange={value => { clipboard.invalidate(); setTransparent(value); }}/>
+              {!transparent && <input type="color" aria-label={t("svg-converter.customBackgroundColor")} value={color} onChange={event => { clipboard.invalidate(); setColor(event.target.value); }}/>}
             </div>
-            {!result && <p className={s.info}>{t('请输入符合预算的整数宽高。', 'Enter whole-pixel dimensions within the output budget.')}</p>}
+            {!result && <p className={s.info}>{t("svg-converter.enterWholePixelDimensionsWithinTheOutput")}</p>}
           </> : <>
-            <div className={s.setting}><label>{t('图片类型', 'Image type')}</label>
-              <Choice label={t('图片类型', 'Image type')} value={settings.preset} onChange={preset => {
+            <div className={s.setting}><label>{t("svg-converter.imageType")}</label>
+              <Choice label={t("svg-converter.imageType")} value={settings.preset} onChange={preset => {
                 trace.invalidate(); clipboard.invalidate(); setSettings(tracePresets[preset]); setFeedback('');
               }} items={[
-                { value: 'logo', label: t('标志', 'Logo & icon') }, { value: 'illustration', label: t('插画', 'Illustration') },
-                { value: 'photo', label: t('照片', 'Photo') }, { value: 'line', label: t('线稿', 'Line art') }, { value: 'pixel', label: t('像素画', 'Pixel art') },
+                { value: 'logo', label: t("svg-converter.logoIcon") }, { value: 'illustration', label: t("svg-converter.illustration") },
+                { value: 'photo', label: t("svg-converter.photo") }, { value: 'line', label: t("svg-converter.lineArt") }, { value: 'pixel', label: t("svg-converter.pixelArt") },
               ]}/></div>
             {settings.preset !== 'pixel' ? <>
-              <div className={s.setting}><label>{t('颜色模式', 'Color mode')}</label>
-                <Choice label={t('颜色模式', 'Color mode')} value={settings.color} onChange={value => update('color', value)}
-                  items={[{ value: 'color', label: t('彩色', 'Color') }, { value: 'mono', label: t('黑白', 'Black and white') }]}/></div>
+              <div className={s.setting}><label>{t("svg-converter.colorMode")}</label>
+                <Choice label={t("svg-converter.colorMode")} value={settings.color} onChange={value => update('color', value)}
+                  items={[{ value: 'color', label: t("svg-converter.color") }, { value: 'mono', label: t("svg-converter.blackAndWhite") }]}/></div>
               {settings.color === 'color'
-                ? <SliderField label={t('颜色数', 'Colors')} value={settings.colors} min={2} max={24} onValueChange={value => update('colors', value)}/>
-                : <SliderField label={t('黑白阈值', 'Threshold')} value={settings.threshold} min={0} max={255} onValueChange={value => update('threshold', value)}/>}
-              <SliderField label={t('细节保留', 'Detail')} value={settings.detail} onValueChange={value => update('detail', value)}/>
-              {settings.fit === 'curves' && <SliderField label={t('曲线平滑', 'Smoothing')} value={settings.smooth} onValueChange={value => update('smooth', value)}/>}
-              <div className={s.setting}><label>{t('路径拟合', 'Path fit')}</label>
-                <Choice label={t('路径拟合', 'Path fit')} value={settings.fit} onChange={value => update('fit', value)}
-                  items={[{ value: 'curves', label: t('平滑曲线', 'Curves') }, { value: 'polygon', label: t('直线轮廓', 'Polygons') }]}/></div>
-            </> : <p className={s.info}>{t('合并同色像素区域，保留像素边缘和透明度。', 'Merge same-color regions while preserving pixel edges and transparency.')}</p>}
-            <p className={s.info}>{work ? t('处理尺寸 ', 'Working size ') + work.width + ' × ' + work.height +
-              (reduced ? t('。按比例缩小用于描摹。', '. Resized proportionally for tracing.') : '')
-              : t('像素画需使用 ≤4 MP、单边 ≤4096 px 的原图。', 'Pixel art needs an unscaled image within 4 MP and 4096 px per edge.')}</p>
-            {trace.busy ? <Button variant="ghost" className={s.fieldButton} onClick={trace.invalidate}>{t('取消任务', 'Cancel tracing')}</Button>
-              : <Button variant="ghost" className={s.fieldButton} onClick={run} disabled={!work || imported.busy}>{lastTrace ? t('重新矢量化', 'Trace again') : t('开始矢量化', 'Vectorize')}</Button>}
+                ? <SliderField label={t("svg-converter.colors")} value={settings.colors} min={2} max={24} onValueChange={value => update('colors', value)}/>
+                : <SliderField label={t("svg-converter.threshold")} value={settings.threshold} min={0} max={255} onValueChange={value => update('threshold', value)}/>}
+              <SliderField label={t("svg-converter.detail")} value={settings.detail} onValueChange={value => update('detail', value)}/>
+              {settings.fit === 'curves' && <SliderField label={t("svg-converter.smoothing")} value={settings.smooth} onValueChange={value => update('smooth', value)}/>}
+              <div className={s.setting}><label>{t("svg-converter.pathFit")}</label>
+                <Choice label={t("svg-converter.pathFit")} value={settings.fit} onChange={value => update('fit', value)}
+                  items={[{ value: 'curves', label: t("svg-converter.curves") }, { value: 'polygon', label: t("svg-converter.polygons") }]}/></div>
+            </> : <p className={s.info}>{t("svg-converter.mergeSameColorRegionsWhilePreservingPixel")}</p>}
+            <p className={s.info}>{work ? t("svg-converter.workingSize") + work.width + ' × ' + work.height +
+              (reduced ? t("svg-converter.resizedProportionallyForTracing") : '')
+              : t("svg-converter.pixelArtNeedsAnUnscaledImageWithin")}</p>
+            {trace.busy ? <Button variant="ghost" className={s.fieldButton} onClick={trace.invalidate}>{t("svg-converter.cancelTracing")}</Button>
+              : <Button variant="ghost" className={s.fieldButton} onClick={run} disabled={!work || imported.busy}>{lastTrace ? t("svg-converter.traceAgain") : t("svg-converter.vectorize")}</Button>}
           </>}
           <Button variant="primary" disabled={!eligible} onClick={() => { if (blob) saveBlob(blob, nameOutput(source!.file.name, 'svg')); }}>
-            <DownloadSimpleIcon size={17}/>{t('下载 SVG', 'Download SVG')}</Button>
+            <DownloadSimpleIcon size={17}/>{t("svg-converter.downloadSvg")}</Button>
         </aside>
       </div>
       <ErrorText error={imported.error ?? trace.error ?? clipboard.error}/>
       {(feedback || trace.busy || stale) && <p role="status" className={s.status}>{feedback || (trace.busy
-        ? t('正在矢量化…', 'Tracing…') : t('设置已更改。请重新矢量化后下载。', 'Settings changed. Trace again to download.'))}</p>}
+        ? t("svg-converter.tracing") : t("svg-converter.settingsChangedTraceAgainToDownload"))}</p>}
     </>}
   </div>;
 }

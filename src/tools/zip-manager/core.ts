@@ -7,10 +7,10 @@ const check = (signal?: AbortSignal) => {
 };
 export function safePath(path: string) {
   if (path.length > 512 || path.startsWith('/') || path.includes('\\'))
-    fail('归档路径不安全。', 'Unsafe archive path.');
+    fail("zip-manager.unsafeArchivePath");
   const parts = path.replace(/\/$/, '').split('/');
   if (!parts.length || parts.some((p) => !safeName(p)))
-    fail('归档路径不安全。', 'Unsafe archive path.');
+    fail("zip-manager.unsafeArchivePath");
   return path;
 }
 export type Entry = {
@@ -23,15 +23,12 @@ export async function createZip(entries: Entry[], signal?: AbortSignal) {
     entries.length > COUNT ||
     entries.reduce((n, e) => n + e.blob.size, 0) > 96 * MiB
   )
-    fail(
-      'ZIP 最多 500 项、96 MiB 输入。',
-      'ZIP supports at most 500 entries and 96 MiB of input.',
-    );
+    fail("zip-manager.zipSupportsAtMost500EntriesAnd");
   const names = new Set<string>();
   for (const e of entries) {
     safePath(e.name);
     const k = e.name.toLowerCase();
-    if (names.has(k)) fail('归档内存在重复路径。', 'Duplicate archive paths.');
+    if (names.has(k)) fail("zip-manager.duplicateArchivePaths");
     names.add(k);
   }
   const chunks: Uint8Array<ArrayBuffer>[] = [];
@@ -87,10 +84,7 @@ export type ZipItem = {
 };
 const decoder = new TextDecoder('utf-8', { fatal: true });
 function bad(): never {
-  return fail(
-    'ZIP 损坏、加密、不安全或超过解压限制。',
-    'ZIP is damaged, encrypted, unsafe or exceeds extraction limits.',
-  );
+  return fail("zip-manager.zipIsDamagedEncryptedUnsafeOrExceeds");
 }
 export async function inspectZip(blob: Blob, signal?: AbortSignal): Promise<ZipItem[]> {
   check(signal);
@@ -205,7 +199,7 @@ export async function extractZip(
   signal?: AbortSignal,
 ) {
   const wanted = new Set(selected);
-  if (!wanted.size) fail('请选择文件。', 'Select files.');
+  if (!wanted.size) fail("zip-manager.selectFiles");
   const output: Entry[] = [],
     found = new Set<string>();
   let error: unknown,

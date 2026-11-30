@@ -266,3 +266,108 @@ describe('shared native toolbox enhancement', () => {
     expect(details.querySelector('[role="menu"]')).toBeNull();
   });
 });
+
+function languagePage(scripted = true, reduced = true) {
+  dom = new JSDOM(`<body><button id="before">Previous</button>
+    <details data-language-menu>
+      <summary data-language-trigger>EN</summary>
+      <div data-language-panel>
+        <a data-language-link data-language-choice href="/zh/tools/shared/">简体中文</a>
+        <a data-language-link data-language-choice href="/tools/shared/" aria-current="true">English</a>
+        <a data-language-region-link data-language-choice href="https://tool4furry.cn/en/tools/shared/">China site</a>
+      </div>
+    </details>
+    <button id="after">Next</button>${scripted ? `<script>${source}</script>` : ''}</body>`, {
+    url: 'https://tool4furry.com/tools/shared/',
+    runScripts: scripted ? 'dangerously' : undefined,
+    beforeParse(window) {
+      const motion = Object.assign(new window.EventTarget(), { matches: reduced });
+      window.matchMedia = () => motion;
+    },
+  });
+  const { window } = dom;
+  const { document } = window;
+  const menu = document.querySelector('details');
+  const summary = menu.querySelector('summary');
+  const panel = menu.querySelector('[data-language-panel]');
+  const links = [...panel.querySelectorAll('a')];
+  const before = document.querySelector('#before');
+  const after = document.querySelector('#after');
+  const key = (value) => document.activeElement.dispatchEvent(
+    new window.KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true }),
+  );
+  return { window, document, menu, summary, panel, links, before, after, key };
+}
+
+describe('unified language menu enhancement', () => {
+  it('keeps native disclosure and real locale and region links with scripts disabled', () => {
+    const { menu, summary, links } = languagePage(false);
+    summary.click();
+    expect(menu.open).toBe(true);
+    expect(links.map(link => link.getAttribute('href'))).toEqual([
+      '/zh/tools/shared/', '/tools/shared/', 'https://tool4furry.cn/en/tools/shared/',
+    ]);
+    expect(menu.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it('opens from either direction, cycles across languages and region, and restores focus on Escape', () => {
+    const { document, menu, summary, links, key } = languagePage();
+    const nestedEscape = vi.fn();
+    document.addEventListener('keydown', nestedEscape, true);
+    summary.focus();
+    key('ArrowDown');
+    expect(menu.open).toBe(true);
+    expect(document.activeElement).toBe(links[0]);
+    key('ArrowUp');
+    expect(document.activeElement).toBe(links[2]);
+    key('ArrowDown');
+    expect(document.activeElement).toBe(links[0]);
+    key('End');
+    expect(document.activeElement).toBe(links[2]);
+    key('Home');
+    expect(document.activeElement).toBe(links[0]);
+    key('Escape');
+    expect(menu.open).toBe(false);
+    expect(document.activeElement).toBe(summary);
+    expect(nestedEscape).not.toHaveBeenCalled();
+    key('Escape');
+    expect(nestedEscape).toHaveBeenCalledTimes(1);
+    key('ArrowUp');
+    expect(document.activeElement).toBe(links[2]);
+  });
+
+  it('closes when keyboard focus or pointer leaves and does not steal focus', () => {
+    const { window, document, menu, summary, links, before, after } = languagePage();
+    summary.click();
+    links[0].focus();
+    before.focus();
+    expect(menu.open).toBe(false);
+    expect(document.activeElement).toBe(before);
+    summary.click();
+    after.dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    expect(menu.open).toBe(false);
+    expect(document.activeElement).toBe(before);
+  });
+
+  it('dismisses a current-language selection without following the link and disables exits immediately', () => {
+    vi.useFakeTimers();
+    const { window, document, menu, summary, panel, links } = languagePage(true, false);
+    summary.click();
+    links[1].focus();
+    const click = new window.MouseEvent('click', { bubbles: true, cancelable: true });
+    links[1].dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(summary);
+    expect(menu.open).toBe(true);
+    expect(summary.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.hasAttribute('inert')).toBe(true);
+    expect(panel.getAttribute('aria-hidden')).toBe('true');
+    summary.click();
+    vi.advanceTimersByTime(150);
+    expect(menu.open).toBe(true);
+    expect(panel.hasAttribute('inert')).toBe(false);
+    summary.click();
+    vi.advanceTimersByTime(150);
+    expect(menu.open).toBe(false);
+  });
+});

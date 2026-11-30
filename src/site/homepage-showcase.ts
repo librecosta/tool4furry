@@ -1,5 +1,6 @@
 import type { Region } from '../config/region';
 import type { Locale } from '../i18n/locale';
+import type { Localized } from '../i18n/localized';
 import { getCatalogEntries, type CatalogEntry } from './catalog';
 import { tools } from '../tools/registry';
 import { roleLabel, type RoleId } from './roles';
@@ -12,11 +13,10 @@ import foxAnimator from '../assets/illustrations/roles/fox-animator.avif?url&no-
 import tabbyCatCommunityCurator from '../assets/illustrations/roles/tabby-cat-community-curator.avif?url&no-inline';
 import lionStudio from '../assets/illustrations/roles/lion-studio.avif?url&no-inline';
 
-type Localized = Record<Locale, string>;
 type MediaCandidate = { src: string; width: number };
 export type HomeMedia = {
   src: string;
-  alt: Localized;
+  alt: Localized<string>;
   width: number;
   height: number;
   focus?: string;
@@ -26,8 +26,8 @@ export type HomeMedia = {
 };
 export type RoleShowcase = {
   id: RoleId;
-  label: Localized;
-  description: Localized;
+  label: Localized<string>;
+  description: Localized<string>;
   toolIds: readonly string[];
   media?: HomeMedia;
   icon?: HomeMedia;
@@ -104,7 +104,7 @@ const en: { [K in keyof typeof zh]: typeof zh[K] } = {
 export const homepageCopy = { zh, en };
 
 type EditorialStory = { id: 'feedback' | 'collaboration'; title: string; body: string; link: { label: string; href: string } };
-export const homepageStories: Record<Locale, readonly EditorialStory[]> = {
+export const homepageStories = {
   zh: [
     { id: 'feedback', title: '反馈与改进', body: '我们持续完善 Tool4Furry 的功能与使用体验。如果你在使用过程中遇到问题，或有功能建议和新的工具需求，欢迎提交反馈。', link: { label: '提交反馈', href: 'https://github.com/librecosta/tool4furry/issues' } },
     { id: 'collaboration', title: '交流与合作', body: '我们欢迎与创作者、开发者及社群组织交流。有关工具开发、技术协作或项目合作，可通过邮件与我们联系。', link: { label: '联系我们', href: 'mailto:contact@librecosta.com' } },
@@ -113,10 +113,10 @@ export const homepageStories: Record<Locale, readonly EditorialStory[]> = {
     { id: 'feedback', title: 'Feedback & Improvements', body: "We continue to improve Tool4Furry's features and usability. If you encounter an issue, have a suggestion, or would like to request a new tool, we'd welcome your feedback.", link: { label: 'Submit feedback', href: 'https://github.com/librecosta/tool4furry/issues' } },
     { id: 'collaboration', title: 'Contact & Collaboration', body: 'We welcome discussions with creators, developers, and community organizations. For tool development, technical collaboration, or project proposals, please contact us by email.', link: { label: 'Contact us', href: 'mailto:contact@librecosta.com' } },
   ],
-};
+} satisfies Localized<readonly EditorialStory[]>;
 
 type HomepagePillar = { id: 'experience' | 'safety' | 'privacy'; title: string; description: string; links: readonly { label: string; href: string }[] };
-export const homepagePillars: Record<Locale, readonly HomepagePillar[]> = {
+export const homepagePillars = {
   zh: [
     { id: 'experience', title: '体验优先', description: '我们关心你操作的每一步，从使用者的角度出发用心打磨每一款工具。让清晰易懂的界面、及时准确的反馈带给你更好的交互体验。', links: [{ label: '浏览工具箱', href: '/tools/' }, { label: '关于项目', href: '/about/' }] },
     { id: 'safety', title: '安全优先', description: '从用户管理、支付到服务的权限边界，我们严格遵守安全开发的业界标准，积极升级、维护我们的服务。', links: [{ label: '问题反馈', href: 'https://github.com/librecosta/tool4furry/issues' }, { label: '安全漏洞报告', href: 'mailto:contact@librecosta.com' }] },
@@ -127,4 +127,4 @@ export const homepagePillars: Record<Locale, readonly HomepagePillar[]> = {
     { id: 'safety', title: 'Security First', description: 'From account management and payments to service access boundaries, we strictly follow industry standards for secure development and proactively update and maintain our services.', links: [{ label: 'Report an issue', href: 'https://github.com/librecosta/tool4furry/issues' }, { label: 'Report a vulnerability', href: 'mailto:contact@librecosta.com' }] },
     { id: 'privacy', title: 'Privacy First', description: 'We are committed to minimizing the data we collect, prioritizing local processing of assets in the browser, and keeping our core code open source. Users have the right to know how their data is used, stored, and protected.', links: [{ label: 'Privacy', href: '/privacy/' }, { label: 'Terms', href: '/terms/' }] },
   ],
-};
+} satisfies Localized<readonly HomepagePillar[]>;

@@ -1,3 +1,4 @@
+import { formatMessage, translator } from '../../i18n/runtime';
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { Tabs } from '@base-ui/react/tabs';
@@ -14,7 +15,7 @@ import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
 import { TextField } from '../../ui/TextField';
 import { Tooltip } from '../../ui/Tooltip';
-import { ErrorText, Frame, saveBlob, tr, useBlobUrl } from '../general/ui';
+import { ErrorText, Frame, saveBlob, useBlobUrl } from '../general/ui';
 import { useJob } from '../general/use-job';
 import { LocalError } from '../general/bounds';
 import form from '../../workbench/form-tool-layout.module.scss';
@@ -51,30 +52,30 @@ import pickerNotice from '../palette-extractor/react-colorful.NOTICE.txt?url';
 
 function failure(error: unknown) {
   if (error instanceof QrMatrixError) {
-    if (error.code === 'content') return new LocalError('请输入有效的二维码文本。', 'Enter valid QR code text.');
-    if (error.code === 'inputLimit') return new LocalError('内容最多为 2,000 个 UTF-16 单元。', 'Content is limited to 2,000 UTF-16 code units.');
-    if (error.code === 'capacity') return new LocalError('内容超出当前二维码容量。请缩短内容或调整版本与容错等级。', 'This content exceeds QR capacity. Shorten it or adjust the QR version and error correction.');
-    return new LocalError('无法确认二维码的编码与功能区域。', 'The QR encoding and functional modules could not be verified.');
+    if (error.code === 'content') return new LocalError("qr-code-generator.enterValidQrCodeText");
+    if (error.code === 'inputLimit') return new LocalError("qr-code-generator.contentIsLimitedTo2000Utf");
+    if (error.code === 'capacity') return new LocalError("qr-code-generator.thisContentExceedsQrCapacityShortenIt");
+    return new LocalError("qr-code-generator.theQrEncodingAndFunctionalModulesCould");
   }
   if (error instanceof QrOutputError) {
     switch (error.code) {
       case 'size':
-        return new LocalError(`输出尺寸须为 ${qrMinPixels}–${qrMaxPixels} px 的整数。`, `Use a whole output size from ${qrMinPixels} to ${qrMaxPixels} px.`);
+        return new LocalError("qr-code-generator.useAWholeOutputSizeFromTo", { qrMinPixels, qrMaxPixels });
       case 'complexity':
-        return new LocalError('图形超出绘制预算。请缩短内容。', 'The artwork exceeds its rendering budget. Try shorter content.');
+        return new LocalError("qr-code-generator.theArtworkExceedsItsRenderingBudgetTry");
       case 'imageSource':
-        return new LocalError('请重新选择半调图像。', 'Select the halftone image again.');
+        return new LocalError("qr-code-generator.selectTheHalftoneImageAgain");
       case 'unsafeCoverage':
-        return new LocalError('图形未满足模块保护要求。', 'The artwork did not meet module coverage requirements.');
+        return new LocalError("qr-code-generator.theArtworkDidNotMeetModuleCoverage");
       case 'scanFailed':
-        return new LocalError('当前二维码预览未能识读', 'QR preview could not be read');
+        return new LocalError("qr-code-generator.qrPreviewCouldNotBeRead");
       case 'stale':
-        return new LocalError('作品已更改，请重新导出。', 'The design changed. Export again.');
+        return new LocalError("qr-code-generator.theDesignChangedExportAgain");
       case 'deliveryFailed':
-        return new LocalError('无法生成文件，请重试或更换格式。', 'Could not generate the file. Retry or try another format.');
+        return new LocalError("qr-code-generator.couldNotGenerateTheFileRetryOr");
     }
   }
-  return new LocalError('处理失败，请调整内容后重试。', 'Processing failed. Adjust the input and try again.');
+  return new LocalError("qr-code-generator.processingFailedAdjustTheInputAndTry");
 }
 
 const nameFile = createQrNamer();
@@ -116,7 +117,7 @@ function ArtworkSettingsCard({ label, icon, anchor, container, wide, children }:
 }
 
 export default function QrStudio({ locale }: ToolProps) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [recipe, setRecipe] = useState(() => {
     const initial = createStandardRecipe();
     return { ...initial, seed: sampleSeed(initial.content.value) };
@@ -224,9 +225,9 @@ export default function QrStudio({ locale }: ToolProps) {
   }, [fullDesign, size]);
   const url = useBlobUrl(preview.blob);
   const qualityError = !Number.isFinite(quality) || quality < 0 || quality > 1
-    ? t('JPEG 质量须为 0–100 的整数。', 'JPEG quality must be a whole number from 0 to 100.') : undefined;
+    ? t("qr-code-generator.jpegQualityMustBeAWholeNumber") : undefined;
   const sizeError = !Number.isInteger(size) || size < qrMinPixels || size > qrMaxPixels
-    ? t(`输出尺寸须为 ${qrMinPixels}–${qrMaxPixels} px 的整数。`, `Use a whole output size from ${qrMinPixels} to ${qrMaxPixels} px.`)
+    ? t("qr-code-generator.useAWholeOutputSizeFromTo", { qrMinPixels, qrMaxPixels })
     : undefined;
 
   function fileKey(format: QrFormat, shapesOnly = false): FileKey | undefined {
@@ -257,7 +258,7 @@ export default function QrStudio({ locale }: ToolProps) {
   function contentError(error: unknown) {
     if (error instanceof QrContentError) return qrContentErrorLabel(error, locale);
     const message = failure(error);
-    return t(message.zh, message.en);
+    return formatMessage(locale, message.detail);
   }
 
   function commitContent(next: QrContent, value: string) {
@@ -410,30 +411,30 @@ export default function QrStudio({ locale }: ToolProps) {
   }
 
   const inputError = composing ? undefined : serialized.error ? contentError(serialized.error)
-    : !dirty && encoded.error ? t(encoded.error.zh, encoded.error.en) : undefined;
+    : !dirty && encoded.error ? formatMessage(locale, encoded.error.detail) : undefined;
   const encodedPayload = !dirty && !composing ? encoded.input?.payload.text : undefined;
   const currentPreview = previewJob.result === preview.blob && !!preview.blob;
-  const previewError = preview.error ? t(preview.error.zh, preview.error.en)
+  const previewError = preview.error ? formatMessage(locale, preview.error.detail)
     : preview.blob === previewChecked ? previewJob.error : undefined;
   const previewState = currentPreview ? 'passed' : previewError ? 'failed' : 'pending';
   const showPreviewBadge = !backgroundPending && preview.blob && (previewState !== 'pending' || preview.blob !== previewChecked || previewJob.busy);
-  const previewBadgeLabel = currentPreview ? t('当前二维码预览可以识读', 'QR preview can be scanned')
-    : previewError ? t('当前二维码预览未能识读', 'QR preview could not be read')
-      : t('正在验证二维码预览…', 'Checking QR preview…');
+  const previewBadgeLabel = currentPreview ? t("qr-code-generator.qrPreviewCanBeScanned")
+    : previewError ? t("qr-code-generator.qrPreviewCouldNotBeRead")
+      : t("qr-code-generator.checkingQrPreview");
   const previewHint = previewState === 'pending' ? undefined
     : transparentBase
-      ? t('按白色底面试扫，仅供参考。建议用手机在实际背景上扫码确认。', 'Checked on white for reference. Scan against the intended background with your phone.')
-      : t('仅供参考，建议用手机实际扫码确认。', 'For reference only. Scan with your phone to confirm.');
+      ? t("qr-code-generator.checkedOnWhiteForReferenceScanAgainst")
+      : t("qr-code-generator.forReferenceOnlyScanWithYourPhone");
   const PreviewIcon = previewIcons[previewState];
   const fullscreen = nativeFullscreen || expanded;
-  const fullscreenLabel = fullscreen ? t('退出全屏', 'Exit fullscreen') : t('全屏', 'Fullscreen');
-  const resetStyleLabel = t('重置整个风格', 'Reset style');
-  const bodyLabel = t('内容图形与颜色', 'Body geometry and color');
-  const finderLabel = t('定位图案', 'Finder patterns');
-  const backgroundLabel = t('背景与图案', 'Background and patterns');
-  const encodingLabel = t('编码参数', 'Encoding');
-  const exportLabel = t('高级导出', 'Advanced export');
-  const halftoneLabel = t('图像与半调', 'Image and halftone');
+  const fullscreenLabel = fullscreen ? t("qr-code-generator.exitFullscreen") : t("qr-code-generator.fullscreen");
+  const resetStyleLabel = t("qr-code-generator.resetStyle");
+  const bodyLabel = t("qr-code-generator.bodyGeometryAndColor");
+  const finderLabel = t("qr-code-generator.finderPatterns");
+  const backgroundLabel = t("qr-code-generator.backgroundAndPatterns");
+  const encodingLabel = t("qr-code-generator.encoding");
+  const exportLabel = t("qr-code-generator.advancedExport");
+  const halftoneLabel = t("qr-code-generator.imageAndHalftone");
   const settingsContainer = fullscreen ? sceneElement : undefined;
   const cancelPreview = !dirty && previewJob.busy && previewChecked === preview.blob;
   const activeStyle = styleRegistry[recipe.style.id];
@@ -443,8 +444,8 @@ export default function QrStudio({ locale }: ToolProps) {
   const showSeed = body.engine === 'halftone' || (body.engine === 'line' && body.lineType === 'cross')
     || (body.engine === 'module' && body.strategy === 'shape' && body.size.kind === 'seeded' && body.size.min < body.size.max);
   const patternOptions = [
-    { value: 'artistic', label: body.engine === 'halftone' ? t('融入图像', 'Blend with image') : t('艺术化', 'Artistic') },
-    { value: 'standard', label: t('标准', 'Standard') },
+    { value: 'artistic', label: body.engine === 'halftone' ? t("qr-code-generator.blendWithImage") : t("qr-code-generator.artistic") },
+    { value: 'standard', label: t("qr-code-generator.standard") },
   ] as const;
 
   return <Frame locale={locale}>
@@ -462,7 +463,7 @@ export default function QrStudio({ locale }: ToolProps) {
         }}>
         <div className={s.sceneHeader}>
           <Tabs.List className={`${form.segmented} ${s.sceneControls} ${s.modeList}`}
-            aria-label={t('二维码类型', 'QR type')} activateOnFocus>
+            aria-label={t("qr-code-generator.qrType")} activateOnFocus>
             <Tabs.Indicator className={s.modeIndicator} />
             <Tabs.Tab value="2d" className={form.segment}>2D</Tabs.Tab>
             <Tabs.Tab value="ai" className={form.segment}>AI</Tabs.Tab>
@@ -472,7 +473,7 @@ export default function QrStudio({ locale }: ToolProps) {
               <QrContentTypePicker locale={locale} kind={content.kind} container={settingsContainer}
                 onSelect={chooseContent} />
               {inlineValue !== undefined ? <input ref={input} type="text"
-                aria-label={content.kind === 'phone' ? t('电话号码', 'Phone number') : t('网址', 'URL')}
+                aria-label={content.kind === 'phone' ? t("qr-code-generator.phoneNumber") : t("qr-code-generator.url")}
                 placeholder={content.kind === 'phone' ? '+12025550123' : 'https://example.com'}
                 inputMode={content.kind === 'phone' ? 'tel' : 'url'} value={displayQrText(inlineValue)}
                 autoComplete="off" autoCapitalize="off" spellCheck={false} aria-invalid={!!inputError}
@@ -490,16 +491,16 @@ export default function QrStudio({ locale }: ToolProps) {
                   if (next === inlineValue) event.currentTarget.setSelectionRange(caret, caret);
                   else { pasteCaret.current = caret; editInline(next); }
                 }} /> : <button type="button" className={s.contentSummary} aria-haspopup="dialog"
-                aria-label={t('编辑二维码内容', 'Edit QR content')}
+                aria-label={t("qr-code-generator.editQrContent")}
                 onClick={() => setContentDraft(content)}>
                 {summarizeQrContent(content, locale)}
               </button>}
               <QrEncodedContent locale={locale} container={settingsContainer} payload={encodedPayload}
                 sensitive={content.kind === 'wifi' || /^\s*WIFI:/i.test(encodedPayload ?? '')} />
               <Button type="submit" size="sm" variant="primary"
-                aria-label={cancelPreview ? t('取消二维生成', 'Cancel 2D generation') : t('生成二维码', 'Generate QR code')}
+                aria-label={cancelPreview ? t("qr-code-generator.cancel2dGeneration") : t("qr-code-generator.generateQrCode")}
                 disabled={composing || (dirty ? serialized.value === undefined : !prepared.design)}>
-                {cancelPreview ? t('取消', 'Cancel') : t('生成', 'Generate')}
+                {cancelPreview ? t("qr-code-generator.cancel") : t("qr-code-generator.generate")}
               </Button>
             </form>
             {contentDraft && <QrContentEditor key={contentDraft.kind} locale={locale} initial={contentDraft}
@@ -509,7 +510,7 @@ export default function QrStudio({ locale }: ToolProps) {
             </div>}
           </div>}
           {mode === '2d' && <div className={s.headerActions}>
-            <div className={s.cameraTop} ref={settingsBar} role="group" aria-label={t('作品设置', 'Artwork settings')}>
+            <div className={s.cameraTop} ref={settingsBar} role="group" aria-label={t("qr-code-generator.artworkSettings")}>
               <ArtworkSettingsCard label={bodyLabel} icon={<ShapesIcon size={20} aria-hidden />}
                 anchor={settingsBar} container={settingsContainer}>
                 <QrBodyControls locale={locale} recipe={recipe} onChange={changeRecipe} />
@@ -526,22 +527,22 @@ export default function QrStudio({ locale }: ToolProps) {
                   onColor={light => changeRecipe({ ...recipe, appearance: { ...appearance, light } })}
                   onBackground={background => changeRecipe({ ...recipe, background })} />
                 {(['timing', 'alignment'] as const).map(kind => <QrOptionRow<FunctionalPattern> key={kind}
-                  label={kind === 'timing' ? t('时序图案', 'Timing pattern') : t('校正图案', 'Alignment pattern')}
+                  label={kind === 'timing' ? t("qr-code-generator.timingPattern") : t("qr-code-generator.alignmentPattern")}
                   value={recipe.protection[kind]} options={patternOptions} disabled={standardBody}
                   onValueChange={value => changeRecipe({ ...recipe, protection: { ...recipe.protection, [kind]: value } })} />)}
               </ArtworkSettingsCard>
               <ArtworkSettingsCard label={encodingLabel} icon={<SlidersHorizontalIcon size={20} aria-hidden />}
                 anchor={settingsBar} container={settingsContainer}>
                 <div className={parameters.settingsGrid}>
-                  <SelectField label={t('容错等级', 'Error correction')} value={recipe.encoding.ecc}
-                    hint={activeStyle.status === 'candidate' ? t(`本风格推荐 ${activeStyle.recommendedEcc}`, `Recommended for this style: ${activeStyle.recommendedEcc}`) : undefined}
+                  <SelectField label={t("qr-code-generator.errorCorrection")} value={recipe.encoding.ecc}
+                    hint={activeStyle.status === 'candidate' ? t("qr-code-generator.recommendedForThisStyle", { recommendedEcc: (activeStyle.recommendedEcc) }) : undefined}
                     options={eccLevels.map(value => ({ value, label: value }))}
                     onValueChange={value => {
                       const ecc = eccLevels.find(candidate => candidate === value);
                       if (ecc) setEcc(ecc);
                     }} />
-                  <SelectField label={t('编码版本', 'QR version')} value={String(recipe.encoding.version)}
-                    options={[{ value: 'auto', label: t('自动', 'Auto') }, ...versions.map(value => ({ value, label: value }))]}
+                  <SelectField label={t("qr-code-generator.qrVersion")} value={String(recipe.encoding.version)}
+                    options={[{ value: 'auto', label: t("qr-code-generator.auto") }, ...versions.map(value => ({ value, label: value }))]}
                     onValueChange={value => {
                       const version = value === 'auto' ? value : Number(value);
                       if (version === 'auto' || isVersion(version)) {
@@ -549,14 +550,14 @@ export default function QrStudio({ locale }: ToolProps) {
                         changeRecipe({ ...recipe, encoding: { ...recipe.encoding, version } });
                       }
                     }} />
-                  <SelectField label={t('掩模', 'Mask')} value={String(recipe.encoding.mask)}
-                    options={[{ value: 'auto', label: t('自动', 'Auto') }, ...masks.map(value => ({ value, label: value }))]}
+                  <SelectField label={t("qr-code-generator.mask")} value={String(recipe.encoding.mask)}
+                    options={[{ value: 'auto', label: t("qr-code-generator.auto") }, ...masks.map(value => ({ value, label: value }))]}
                     onValueChange={value => {
                       const mask = value === 'auto' ? value : Number(value);
                       if (mask === 'auto' || isMask(mask)) changeRecipe({ ...recipe, encoding: { ...recipe.encoding, mask } });
                     }} />
-                  <SliderField label={t('静区', 'Quiet zone')} value={recipe.protection.quietZone} min={4} max={16}
-                    unit={t(' 格', ' modules')} onValueChange={quietZone => changeRecipe({ ...recipe, protection: { ...recipe.protection, quietZone } })} />
+                  <SliderField label={t("qr-code-generator.quietZone")} value={recipe.protection.quietZone} min={4} max={16}
+                    unit={t("qr-code-generator.modules")} onValueChange={quietZone => changeRecipe({ ...recipe, protection: { ...recipe.protection, quietZone } })} />
                 </div>
                 {encoded.input && <p className={parameters.status}>
                   QR v{encoded.input.matrix.version} · {encoded.input.matrix.size} × {encoded.input.matrix.size} · Mask {encoded.input.matrix.mask}
@@ -566,39 +567,39 @@ export default function QrStudio({ locale }: ToolProps) {
                 anchor={settingsBar} container={settingsContainer}>
                 <div className={parameters.exportControls} data-qr-exports>
                   <div className={parameters.exportFields}>
-                    <TextField className={parameters.exportInput} label={t('输出尺寸 (px)', 'Output size (px)')}
+                    <TextField className={parameters.exportInput} label={t("qr-code-generator.outputSizePx")}
                       value={sizeText} inputMode="numeric" error={sizeError} onChange={setOutputSize} />
-                    <TextField className={parameters.exportInput} label={t('JPEG 质量 (%)', 'JPEG quality (%)')}
+                    <TextField className={parameters.exportInput} label={t("qr-code-generator.jpegQuality")}
                       value={qualityText} inputMode="numeric" error={qualityError}
                       onChange={value => { invalidateFile(); setQualityText(value); }} />
                   </div>
-                  <div className={parameters.exportPresets} role="group" aria-label={t('尺寸预设', 'Size presets')}>
+                  <div className={parameters.exportPresets} role="group" aria-label={t("qr-code-generator.sizePresets")}>
                     {exportSizes.map(value => <Button key={value} className={parameters.exportPreset} aria-label={`${value} px`}
                       aria-pressed={size === Number(value)} variant="ghost" onClick={() => setOutputSize(value)}>{value}</Button>)}
                   </div>
-                  <CheckboxField label={t('仅导出二维码图形', 'Export QR artwork only')} checked={onlyQr}
+                  <CheckboxField label={t("qr-code-generator.exportQrArtworkOnly")} checked={onlyQr}
                     onCheckedChange={value => { invalidateFile(); setOnlyQr(value); }} />
-                  {(onlyQr || transparentBase) && <QrColorPicker locale={locale} label={t('JPEG 底色', 'JPEG matte color')}
+                  {(onlyQr || transparentBase) && <QrColorPicker locale={locale} label={t("qr-code-generator.jpegMatteColor")}
                     value={jpegMatte} onChange={color => { invalidateFile(); setJpegMatte(color); }} />}
                   <div className={parameters.exportDownloads}>
                     {qrFormats.map(format => {
                       const Icon = formatIcons[format];
                       const name = format.toUpperCase();
                       return <Button key={format} className={parameters.exportDownload} variant="ghost"
-                        aria-label={t(`下载 ${name}`, `Download ${name}`)}
+                        aria-label={t("qr-code-generator.download", { name })}
                         disabled={fileJob.busy || !fileKey(format, onlyQr)} onClick={() => download(format, onlyQr)}>
                         <Icon size={17} aria-hidden /> {name}
                       </Button>;
                     })}
                   </div>
                   {fileJob.busy && !cancelled && <Button className={parameters.exportCancel} variant="ghost"
-                    onClick={cancelDownload}>{t('取消导出', 'Cancel export')}</Button>}
+                    onClick={cancelDownload}>{t("qr-code-generator.cancelExport")}</Button>}
                 </div>
               </ArtworkSettingsCard>
             </div>
           </div>}
           {mode === '2d' && body.engine === 'halftone' && <div className={s.cameraSpecial} ref={halftoneBar}
-            role="group" aria-label={t('半调工具', 'Halftone actions')}>
+            role="group" aria-label={t("qr-code-generator.halftoneActions")}>
             <QrImageActions locale={locale} body={body} source={image} container={settingsContainer}
               onBody={body => changeRecipe({ ...recipe, body })} />
             <ArtworkSettingsCard label={halftoneLabel} icon={<GearSixIcon size={20} aria-hidden />}
@@ -608,15 +609,15 @@ export default function QrStudio({ locale }: ToolProps) {
           </div>}
         </div>
         <Tabs.Panel value="ai" className={s.viewport}>
-          <div className={s.sceneMessage}><p>{t('AI 创作尚未开放', 'AI Studio is coming later')}</p></div>
+          <div className={s.sceneMessage}><p>{t("qr-code-generator.aiStudioIsComingLater")}</p></div>
         </Tabs.Panel>
         <Tabs.Panel value="2d" className={s.artPreview} data-seed={showSeed || undefined}>
           {preview.blob && url ? <img src={url} width={preview.workSize} height={preview.workSize}
-            data-transparent={transparentBase || undefined} alt={t('二维码预览', 'QR preview')} /> : <p className={s.hint} role="status">
-            {((dirty && !serialized.error) || composing) ? t('正在等待输入完成…', 'Waiting for input…')
-              : image.status === 'pending' ? t('正在处理图像…', 'Preparing image…')
-                : image.error ?? (prepared.error ? t(prepared.error.zh, prepared.error.en)
-                  : t('输入有效内容后显示二维码。', 'Enter valid content to show the QR code.'))}
+            data-transparent={transparentBase || undefined} alt={t("qr-code-generator.qrPreview")} /> : <p className={s.hint} role="status">
+            {((dirty && !serialized.error) || composing) ? t("qr-code-generator.waitingForInput")
+              : image.status === 'pending' ? t("qr-code-generator.preparingImage")
+                : image.error ?? (prepared.error ? formatMessage(locale, prepared.error.detail)
+                  : t("qr-code-generator.enterValidContentToShowTheQr"))}
           </p>}
         </Tabs.Panel>
         <div className={s.sceneFooter}>
@@ -630,7 +631,7 @@ export default function QrStudio({ locale }: ToolProps) {
                 <PreviewIcon size={23} weight="bold" aria-hidden />
               </span>
             </Tooltip>}
-            <div className={s.cameraLeft} role="group" aria-label={t('视图操作', 'View actions')}>
+            <div className={s.cameraLeft} role="group" aria-label={t("qr-code-generator.viewActions")}>
               <IconButton label={fullscreenLabel} title={fullscreenLabel} variant="ghost" onClick={() => void toggleFullscreen()}>
                 {fullscreen ? <ArrowsInIcon size={20} aria-hidden /> : <ArrowsOutIcon size={20} aria-hidden />}
               </IconButton>
@@ -641,12 +642,12 @@ export default function QrStudio({ locale }: ToolProps) {
               {mode === '2d' && qrFormats.map(format => {
                 const Icon = formatIcons[format];
                 const name = format.toUpperCase();
-                return <IconButton key={format} variant="ghost" label={t(`下载 2D ${name}`, `Download 2D ${name}`)}
-                  title={t(`快速导出 ${name}`, `Quick export ${name}`)}
+                return <IconButton key={format} variant="ghost" label={t("qr-code-generator.download2d", { name })}
+                  title={t("qr-code-generator.quickExport", { name })}
                   disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}><Icon size={20} aria-hidden /></IconButton>;
               })}
               {mode === '2d' && fileJob.busy && !cancelled && <IconButton variant="ghost"
-                label={t('取消下载', 'Cancel download')} onClick={cancelDownload}><XIcon size={20} aria-hidden /></IconButton>}
+                label={t("qr-code-generator.cancelDownload")} onClick={cancelDownload}><XIcon size={20} aria-hidden /></IconButton>}
             </div>
           </div>
           {mode === '2d' && <>
@@ -655,14 +656,14 @@ export default function QrStudio({ locale }: ToolProps) {
                 seedExplicit.current = true;
                 if (seed !== recipe.seed) changeRecipe({ ...recipe, seed });
               }} />}
-              <PresetCarousel label={t('艺术风格', 'Art style')} ids={styleIds} selected={recipe.style.id}
+              <PresetCarousel label={t("qr-code-generator.artStyle")} ids={styleIds} selected={recipe.style.id}
                 images={thumbnails} thumbnailBackground={presetThumbnailBackground}
-                titleOf={id => styleRegistry[id].title[locale]} onSelect={selectStyle} />
+                titleOf={id => t(styleRegistry[id].title)} onSelect={selectStyle} />
             </div>
             <div className={s.artOptions}>
-              <div className={s.correction} role="group" aria-label={t('纠错等级', 'Error correction')}>
+              <div className={s.correction} role="group" aria-label={t("qr-code-generator.errorCorrection2")}>
                 {eccLevels.map(level => <button key={level} type="button" aria-label={level}
-                  title={t(`纠错等级 ${level}`, `Error correction ${level}`)} aria-pressed={recipe.encoding.ecc === level}
+                  title={t("qr-code-generator.errorCorrection3", { level })} aria-pressed={recipe.encoding.ecc === level}
                   onClick={() => setEcc(level)}>{level}</button>)}
               </div>
               <OutputSize locale={locale} value={sizeText} onChange={setOutputSize} />

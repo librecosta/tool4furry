@@ -48,7 +48,7 @@ export function compareLines(left: string, right: string, ignoreEndWhitespace = 
   const old = logicalLines(left), revised = logicalLines(right);
   const key = (line: { text: string }) => ignoreEndWhitespace ? line.text.trimEnd() : line.text;
   const parts = diffArrays(old.map(key), revised.map(key), { timeout });
-  if (!parts) fail('比较超时，请减少差异范围后重试。', 'Comparison timed out. Compare a smaller range of changes.');
+  if (!parts) fail("text-diff.comparisonTimedOutCompareASmallerRange");
   const lines: DiffLine[] = [];
   let oldIndex = 0, newIndex = 0;
   for (const part of parts) for (let i = 0; i < part.count; i++) {

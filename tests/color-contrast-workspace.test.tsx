@@ -2,14 +2,14 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { Locale } from '../src/i18n/locale';
-import { messages } from '../src/i18n/messages';
+import { getSiteMessages } from '../src/i18n/messages';
 import ColorContrast from '../src/tools/color-contrast/ColorContrast';
 import { contrast, parseColor } from '../src/tools/color-contrast/core';
 import { UiProvider } from '../src/ui/UiProvider';
 import { setViewport } from './setup';
 
 function mount(locale: Locale = 'en') {
-  return render(<UiProvider labels={messages[locale]}>
+  return render(<UiProvider labels={getSiteMessages(locale)}>
     <ColorContrast locale={locale} region={locale === 'zh' ? 'cn' : 'global'} />
   </UiProvider>);
 }

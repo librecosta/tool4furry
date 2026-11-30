@@ -1,3 +1,4 @@
+import { translator } from '../../i18n/runtime';
 import { useId } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { CopySimpleIcon, EyedropperIcon } from '@phosphor-icons/react';
@@ -6,7 +7,7 @@ import type { Locale } from '../../i18n/locale';
 import { IconButton } from '../../ui/Button';
 import { useToast } from '../../ui/Toast';
 import { Tooltip } from '../../ui/Tooltip';
-import { errorText, tr } from '../general/ui';
+import { errorText } from '../general/ui';
 import { colorValues, parseColor, type RGB } from './core';
 import '../palette-extractor/color-picker.css';
 import s from './color-contrast.module.scss';
@@ -34,18 +35,18 @@ export function ColorEditor({ side, locale, value, parsed: { color, error }, onC
 }) {
   const id = useId();
   const { notify } = useToast();
-  const t = (zh: string, en: string) => tr(locale, zh, en);
-  const label = side === 'foreground' ? t('前景色', 'Foreground') : t('背景色', 'Background');
-  const pickerLabel = t(`选择${label}`, `Choose ${label.toLowerCase()} color`);
-  const dropperLabel = t(`从屏幕拾取${label}`, `Pick ${label.toLowerCase()} from screen`);
+  const t = translator(locale);
+  const label = side === 'foreground' ? t("color-contrast.foreground") : t("color-contrast.background");
+  const pickerLabel = t("color-contrast.chooseLabelColor", { label: label.toLocaleLowerCase(locale) });
+  const dropperLabel = t("color-contrast.pickLabelFromScreen", { label: label.toLocaleLowerCase(locale) });
 
   async function copy(format: typeof formats[number]) {
     if (!color) return;
     try {
       await navigator.clipboard.writeText(color[format]);
-      notify({ type: 'success', title: t(`已复制 ${format.toUpperCase()}`, `${format.toUpperCase()} copied`) });
+      notify({ type: 'success', title: t("color-contrast.copied", { value: (format.toUpperCase()) }) });
     } catch {
-      notify({ type: 'error', title: t('无法写入剪贴板', 'Could not copy to clipboard') });
+      notify({ type: 'error', title: t("color-contrast.couldNotCopyToClipboard") });
     }
   }
 
@@ -81,7 +82,7 @@ export function ColorEditor({ side, locale, value, parsed: { color, error }, onC
     <dl className={s.formats}>
       {formats.map(format => {
         const name = format.toUpperCase();
-        const copyLabel = t(`复制${label} ${name}`, `Copy ${label.toLowerCase()} ${name}`);
+        const copyLabel = t("color-contrast.copyLabelName", { label: label.toLocaleLowerCase(locale), name });
         return <div key={format} className={s.format}>
           <dt>{name}</dt>
           <dd><code>{color?.[format] ?? '—'}</code></dd>

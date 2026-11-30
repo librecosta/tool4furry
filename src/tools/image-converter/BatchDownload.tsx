@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../ui/Button';
 import { deliverySnapshot, deliveryState } from './delivery';
 import type { ConverterSession, ConverterView } from './session';
-import type { converterMessages } from './messages';
+import type { ConverterMessages } from './messages';
 import s from './converter.styles.module.scss';
 
 export function BatchDownload({
@@ -14,7 +14,7 @@ export function BatchDownload({
   session: ConverterSession;
   view: ConverterView;
   blocked: boolean;
-  t: (typeof converterMessages)['zh'];
+  t: ConverterMessages;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<'budget' | 'changed' | 'failed'>();

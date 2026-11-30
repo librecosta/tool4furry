@@ -9,8 +9,8 @@ export function checkFiles(files: readonly File[]) {
   const paths = new Set<string>();
   for (const file of files) {
     const path = safePath(filePath(file)), key = path.toLowerCase();
-    if (path.endsWith('/')) fail('请选择文件，而不是目录条目。', 'Select files, not directory entries.');
-    if (paths.has(key)) fail('归档内存在重复路径。', 'Duplicate archive paths.');
+    if (path.endsWith('/')) fail("zip-manager.selectFilesNotDirectoryEntries");
+    if (paths.has(key)) fail("zip-manager.duplicateArchivePaths");
     paths.add(key);
   }
 }

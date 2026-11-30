@@ -1,7 +1,6 @@
 @use './tokens';
 @use './font-fallbacks';
 
-@layer reset, base, t4f-controls, t4f-ui, t4f-tools;
 @layer reset {
   *,
   *::before,
@@ -31,7 +30,7 @@
     --t4f-font-mono:
       'Cascadia Mono', 'SFMono-Regular', Consolas, ui-monospace, monospace;
   }
-  html:lang(zh) {
+  html[data-font-profile='sc'] {
     --t4f-font-latin-fallback: 'T4F DM Mixed Fallback', 'T4F DM Sans Fallback';
   }
   body {

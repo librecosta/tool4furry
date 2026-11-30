@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { beforeEach, expect, it, vi } from 'vitest';
 import ImageWatermark from '../src/tools/image-watermark/ImageWatermark';
 import { UiProvider } from '../src/ui/UiProvider';
-import { messages } from '../src/i18n/messages';
+import { getSiteMessages } from '../src/i18n/messages';
 import { acceptImage, decodeChecked, toBlob } from '../src/tools/image/browser-codec';
 import { setViewport } from './setup';
 import { renderWatermark } from '../src/tools/image-watermark/render';
@@ -17,7 +17,7 @@ beforeEach(()=>{
  vi.stubGlobal('URL',Object.assign(URL,{createObjectURL:vi.fn(()=>`blob:${Math.random()}`),revokeObjectURL:vi.fn()}));
 });
 it('keeps one settings draft across parameter modes and selects a file through its main row without an Edit button', async () => {
- const {container}=render(<UiProvider labels={messages.en}><ImageWatermark locale="en" region="cn"/></UiProvider>);
+ const {container}=render(<UiProvider labels={getSiteMessages('en')}><ImageWatermark locale="en" region="cn"/></UiProvider>);
  await waitFor(()=>expect(screen.getByRole('button',{name:'Choose images or drop them here'}).hasAttribute('disabled')).toBe(false));
  fireEvent.change(container.querySelector('input[type="file"]')!,{target:{files:[new File(['a'],'first.png'),new File(['b'],'second.png')]}});
  await waitFor(()=>expect(screen.getByRole('button',{name:'Select image: second.png'}).hasAttribute('disabled')).toBe(false));
@@ -44,7 +44,7 @@ it('keeps one settings draft across parameter modes and selects a file through i
  expect(screen.queryByRole('button',{name:'Download: first.png'})).toBeNull();
 });
 it('keeps partial HEX out of valid settings; picker cancel leaves committed color and Apply commits a valid color', async () => {
- render(<UiProvider labels={messages.en}><ImageWatermark locale="en" region="cn"/></UiProvider>);
+ render(<UiProvider labels={getSiteMessages('en')}><ImageWatermark locale="en" region="cn"/></UiProvider>);
  const hex=screen.getByRole('textbox',{name:'Text color'});
  fireEvent.change(hex,{target:{value:'#12'}}); fireEvent.blur(hex);
  expect(screen.getByRole('button',{name:'Process all'}).hasAttribute('disabled')).toBe(true);
@@ -62,7 +62,7 @@ it('keeps partial HEX out of valid settings; picker cancel leaves committed colo
  expect((hex as HTMLInputElement).value).toBe('#00CCFF');
 });
 it.each(['zh','en'] as const)('shows the %s full Draft controls using shared form primitives and all nine positions',async locale=>{
- const {container}=render(<UiProvider labels={messages[locale]}><ImageWatermark locale={locale} region="cn"/></UiProvider>);
+ const {container}=render(<UiProvider labels={getSiteMessages(locale)}><ImageWatermark locale={locale} region="cn"/></UiProvider>);
  await waitFor(()=>expect((screen.getByRole('button',{name:locale==='zh'?'添加图片或拖放到这里':'Choose images or drop them here'}) as HTMLButtonElement).disabled).toBe(false));
  expect(container.querySelector('select')).toBeNull();
  expect(container.querySelector('[data-workbench="form"]')).toBeTruthy();

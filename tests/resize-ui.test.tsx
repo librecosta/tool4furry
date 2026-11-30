@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ImageResizeCrop from '../src/tools/image-resize-crop/ImageResizeCrop';
 import { setViewport } from './setup';
 import { UiProvider } from '../src/ui/UiProvider';
-import { messages } from '../src/i18n/messages';
+import { getSiteMessages } from '../src/i18n/messages';
 const { load, encode } = vi.hoisted(() => ({ load: vi.fn(), encode: vi.fn() }));
 vi.mock('../src/tools/image-resize-crop/render', () => ({
   loadSource: load,
@@ -60,7 +60,7 @@ beforeEach(() => {
 async function mount(name = 'source.png') {
   const user = userEvent.setup();
   const mounted = render(
-    <UiProvider labels={messages.en}>
+    <UiProvider labels={getSiteMessages('en')}>
       <ImageResizeCrop region="global" locale="en" />
     </UiProvider>,
   );
@@ -96,7 +96,7 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
     try {
       const user = userEvent.setup();
       const {container} = render(
-        <UiProvider labels={messages.en}>
+        <UiProvider labels={getSiteMessages('en')}>
           <ImageResizeCrop region="global" locale="en" />
         </UiProvider>,
       );
@@ -141,7 +141,7 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
     }
   });
   it('disables folder intake with an accessible fallback in an unsupported browser', async () => {
-    render(<UiProvider labels={messages.en}><ImageResizeCrop region="global" locale="en" /></UiProvider>);
+    render(<UiProvider labels={getSiteMessages('en')}><ImageResizeCrop region="global" locale="en" /></UiProvider>);
     const folder = screen.getByRole('button', {name: 'Add folder'});
     await waitFor(() => expect(folder.hasAttribute('disabled')).toBe(true));
     expect(document.getElementById(folder.getAttribute('aria-describedby')!)?.textContent).toContain('Use Add images instead.');
@@ -415,7 +415,7 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
   it('imports multiple files into batch, runs explicitly, and preserves single drafts through mode/selection changes', async () => {
     const user = userEvent.setup();
     const { container } = render(
-      <UiProvider labels={messages.en}>
+      <UiProvider labels={getSiteMessages('en')}>
         <ImageResizeCrop region="global" locale="en" />
       </UiProvider>,
     );

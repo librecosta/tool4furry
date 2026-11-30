@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { runComparison, type DiffWorker, type DiffResponse } from '../src/tools/text-diff/comparison';
 import { compareLines } from '../src/tools/text-diff/core';
+import { localizedError } from './fixtures/localized-error';
 
 function worker() {
   const mock: DiffWorker = { onmessage: null, onerror: null, onmessageerror: null, postMessage: vi.fn(), terminate: vi.fn() };
@@ -36,23 +37,23 @@ it('terminates superseded work and ignores a captured late response, without aff
 it.each(['timeout', 'resource'] as const)('reports %s failures with no partial success', async error => {
   const mock = worker(), promise = runComparison(request, new AbortController().signal, () => mock);
   mock.onmessage!({ data: { error } } as MessageEvent<DiffResponse>);
-  await expect(promise).rejects.toThrow(error === 'timeout' ? /timed out/ : /resources/);
+  await expect(promise).rejects.toThrow(localizedError(error === 'timeout' ? /timed out/ : /resources/));
   expect(mock.terminate).toHaveBeenCalledOnce();
 });
 it('cleans up startup, worker and malformed-message failures', async () => {
-  await expect(runComparison(request, new AbortController().signal, () => { throw new Error('startup'); })).rejects.toThrow('Could not start background comparison');
+  await expect(runComparison(request, new AbortController().signal, () => { throw new Error('startup'); })).rejects.toThrow(localizedError('Could not start background comparison'));
   for (const kind of ['onerror', 'onmessageerror'] as const) {
     const mock = worker(), promise = runComparison(request, new AbortController().signal, () => mock);
     if (kind === 'onerror') mock.onerror!(new Event('error', { cancelable: true }) as ErrorEvent);
     else mock.onmessageerror!(new MessageEvent('messageerror'));
-    await expect(promise).rejects.toThrow(/Background comparison failed/);
+    await expect(promise).rejects.toThrow(localizedError(/Background comparison failed/));
     expect(mock.terminate).toHaveBeenCalledOnce();
   }
 });
 it('enforces a wall-clock deadline that covers startup and tokenization, and supports already-aborted input', async () => {
   vi.useFakeTimers();
   const mock = worker(), promise = runComparison(request, new AbortController().signal, () => mock);
-  const rejected = expect(promise).rejects.toThrow(/timed out/);
+  const rejected = expect(promise).rejects.toThrow(localizedError(/timed out/));
   await vi.advanceTimersByTimeAsync(5000);
   await rejected;
   expect(mock.terminate).toHaveBeenCalledOnce();

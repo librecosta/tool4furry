@@ -7,7 +7,7 @@ import {
   type FileTaskStatus,
 } from '../src/ui/FileTaskList';
 import { UiProvider } from '../src/ui/UiProvider';
-import { messages } from '../src/i18n/messages';
+import { getSiteMessages } from '../src/i18n/messages';
 
 describe('controlled FileTaskList (presentation fixtures, no media jobs)', () => {
   it('shows indeterminate progress only while processing, with optional measured progress', () => {
@@ -74,7 +74,7 @@ describe('controlled FileTaskList (presentation fixtures, no media jobs)', () =>
       ],
     }));
     render(
-      <UiProvider labels={messages.en}>
+      <UiProvider labels={getSiteMessages('en')}>
         <FileTaskList label="Files" items={items} />
       </UiProvider>,
     );
@@ -122,7 +122,7 @@ describe('controlled FileTaskList (presentation fixtures, no media jobs)', () =>
       ],
     };
     const fixture = (value: FileTaskItem) => (
-      <UiProvider labels={messages.en}>
+      <UiProvider labels={getSiteMessages('en')}>
         <FileTaskList label="Files" items={[value]} />
       </UiProvider>
     );

@@ -1,21 +1,20 @@
-import { type Locale } from '../../i18n/locale';
 import { useSyncExternalStore } from 'react';
 import { SunIcon, MoonIcon, UserIcon, GithubLogoIcon } from '@phosphor-icons/react';
-import type { Region } from '../../config/region';
-import type { LanguageLink } from '../../site/language';
-import { messages } from '../../i18n/messages';
+import type { LanguageMenuData } from '../../site/language';
+import type { ToolChromeMessages } from '../../i18n/messages';
 import {
   currentAppearance, subscribeAppearance, toggleAppearance,
 } from '../../styles/appearance';
+import { LanguageMenu } from './LanguageMenu';
 import n from './NavigationControls.module.scss';
 
 const serverAppearance = () => undefined;
 
-export function NavigationControls({ locale, link }: {
-  region: Region; locale: Locale;
-  link: LanguageLink;
+export function NavigationControls({ navigation, labels: t, inPopover }: {
+  navigation: LanguageMenuData;
+  labels: ToolChromeMessages;
+  inPopover?: boolean;
 }) {
-  const t = messages[locale];
   const appearance = useSyncExternalStore(
     subscribeAppearance, currentAppearance, serverAppearance,
   );
@@ -24,14 +23,7 @@ export function NavigationControls({ locale, link }: {
     : appearance === 'light' ? t.switchDark : t.switchLight;
   return (
     <div data-navigation-controls className={n.actions}>
-      <a
-        data-language-link href={link.href} hrefLang={link.hreflang}
-        aria-label={t.switchLanguage} className={[n.control, n.controlMotion].filter(Boolean).join(' ')}
-      >
-        <span aria-hidden className={n.currentLanguage}>{link.current}</span>
-        <span aria-hidden className={n.targetLanguage}> / </span>
-        <span lang={link.hreflang} className={n.targetLanguage}>{link.target}</span>
-      </a>
+      <LanguageMenu navigation={navigation} inPopover={inPopover} />
       <a href="https://github.com/librecosta/tool4furry" target="_blank" rel="noopener noreferrer" aria-label={t.github} className={[n.control, n.controlMotion, n.github].filter(Boolean).join(' ')}>
         <GithubLogoIcon size={20} aria-hidden />
       </a>

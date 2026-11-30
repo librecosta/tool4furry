@@ -13,10 +13,7 @@ export async function readPdf(file: File) {
       throw new Error();
     return doc;
   } catch {
-    fail(
-      'PDF 损坏、已加密、不受支持或超过 1000 页。',
-      'PDF is damaged, encrypted, unsupported or exceeds 1,000 pages.',
-    );
+    fail("general.pdfIsDamagedEncryptedUnsupportedOrExceeds");
   }
 }
 export async function finishPdf(
@@ -28,10 +25,10 @@ export async function finishPdf(
   const bytes = await doc.save({ objectsPerTick: 20 });
   abort(signal);
   if (bytes.length > 128 * MiB)
-    fail('PDF 输出超过 128 MiB。', 'PDF output exceeds 128 MiB.');
+    fail("general.pdfOutputExceeds128Mib");
   const checked = await PDFDocument.load(bytes, { updateMetadata: false });
   if (checked.getPageCount() !== count)
-    fail('PDF 验证失败。', 'PDF verification failed.');
+    fail("general.pdfVerificationFailed");
   abort(signal);
   return new Blob([bytes as Uint8Array<ArrayBuffer>], {
     type: 'application/pdf',
@@ -39,19 +36,19 @@ export async function finishPdf(
 }
 export function pageRange(input: string, count: number) {
   if (input.length > 10000 || !input.trim())
-    fail('请输入页码范围。', 'Enter a page range.');
+    fail("general.enterAPageRange");
   const pages: number[] = [];
   const seen = new Set<number>();
   for (const token of input.split(',')) {
     const m = token.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-    if (!m) fail('无效的页码范围。', 'Invalid page range.');
+    if (!m) fail("general.invalidPageRange");
     const start = Number(m[1]),
       end = Number(m[2] ?? m[1]);
     if (start < 1 || end < start || end > count)
-      fail('页码越界或范围倒序。', 'Page range is out of bounds or reversed.');
+      fail("general.pageRangeIsOutOfBoundsOr");
     for (let n = start; n <= end; n++) {
       if (seen.has(n))
-        fail('页码不能重复。', 'Duplicate pages are not allowed.');
+        fail("general.duplicatePagesAreNotAllowed");
       seen.add(n);
       pages.push(n - 1);
     }
@@ -66,7 +63,7 @@ export async function mergePdfs(files: File[], signal?: AbortSignal) {
     abort(signal);
     const doc = await readPdf(file);
     count += doc.getPageCount();
-    if (count > 1000) fail('合并最多 1000 页。', 'Merge at most 1,000 pages.');
+    if (count > 1000) fail("general.mergeAtMost1000Pages");
     for (const page of await output.copyPages(doc, doc.getPageIndices()))
       output.addPage(page);
     await new Promise((r) => setTimeout(r, 0));

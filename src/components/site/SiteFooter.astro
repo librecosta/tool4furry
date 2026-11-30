@@ -5,14 +5,14 @@ import { GithubLogoIcon, XLogoIcon } from '@phosphor-icons/react/ssr';
 import type { Region } from '../../config/region';
 import { getComplianceEntries, showCompliancePreview } from '../../config/compliance';
 import { regionLink } from '../../site/language';
-import { messages } from '../../i18n/messages';
+import { getSiteMessages } from '../../i18n/messages';
 import Brand from './Brand.astro';
 
 interface Props { region: Region; locale: Locale }
 const { region, locale } = Astro.props;
-const t = messages[locale];
+const t = getSiteMessages(locale);
 const github = 'https://github.com/librecosta/tool4furry';
-const companyName = locale === 'zh' ? '成都远岸开物科技有限公司' : 'Chengdu Yuanan Kaiwu Technology Co., Ltd.';
+const companyName = t.footerCompany;
 const compliance = getComplianceEntries(region);
 const icpPreview = showCompliancePreview(region, import.meta.env.DEV, compliance, 'icp');
 const policePreview = showCompliancePreview(region, import.meta.env.DEV, compliance, 'public-security');
@@ -25,7 +25,7 @@ const policePreview = showCompliancePreview(region, import.meta.env.DEV, complia
         <a data-footer-social href={github} target="_blank" rel="noopener noreferrer" aria-label={t.github} class={styles.footerSocial}>
           <GithubLogoIcon size={24} aria-hidden className={styles.footerSocialIcon} />
         </a>
-        <a data-footer-social href="https://x.com/LibreCostaHQ" target="_blank" rel="noopener noreferrer" aria-label={locale === 'zh' ? 'LibreCosta 的 X 账号（新标签页）' : 'LibreCosta on X (new tab)'} class={styles.footerSocial}>
+        <a data-footer-social href="https://x.com/LibreCostaHQ" target="_blank" rel="noopener noreferrer" aria-label={t.footerX} class={styles.footerSocial}>
           <XLogoIcon size={24} aria-hidden className={styles.footerSocialIcon} />
         </a>
       </div>
@@ -49,15 +49,15 @@ const policePreview = showCompliancePreview(region, import.meta.env.DEV, complia
       </div>
     </nav>
     <div data-footer-compliance-slot class={styles.footerComplianceSlot}>
-      {(compliance.length > 0 || icpPreview || policePreview) && <div data-site-compliance={compliance.length > 0 || undefined} aria-label={locale === 'zh' ? '备案与许可信息' : 'Registrations and licenses'} class={styles.footerCompliance}>
-        {icpPreview && <p data-footer-compliance-preview="icp" class:list={[styles.complianceCell, styles.compliancePreview]}>{locale === 'zh' ? 'ICP备案展示位置 · 开发预览' : 'ICP registration location · Development preview'}</p>}
+      {(compliance.length > 0 || icpPreview || policePreview) && <div data-site-compliance={compliance.length > 0 || undefined} aria-label={t.footerCompliance} class={styles.footerCompliance}>
+        {icpPreview && <p data-footer-compliance-preview="icp" class:list={[styles.complianceCell, styles.compliancePreview]}>{t.footerIcpPreview}</p>}
         {compliance.map(entry => <div data-compliance-kind={entry.kind} class:list={[styles.complianceCell, entry.kind === 'public-security' && styles.compliancePolice, entry.kind === 'additional' && styles.complianceAdditional]}>
           {entry.href ? <a href={entry.href} class={styles.complianceLink}>
             {entry.iconSrc && <img src={entry.iconSrc} width="20" height="20" alt="" aria-hidden="true" class={styles.complianceIcon} />}
             <span class={styles.footerLinkText}>{entry.label}</span>
           </a> : <span class={styles.complianceText}>{entry.label}</span>}
         </div>)}
-        {policePreview && <p data-footer-compliance-preview="public-security" class:list={[styles.complianceCell, styles.compliancePolice, styles.compliancePreview]}>{locale === 'zh' ? '公安备案展示位置 · 开发预览' : 'Public security registration location · Development preview'}</p>}
+        {policePreview && <p data-footer-compliance-preview="public-security" class:list={[styles.complianceCell, styles.compliancePolice, styles.compliancePreview]}>{t.footerPolicePreview}</p>}
       </div>}
     </div>
     <div data-footer-legal class={styles.footerBottom}>

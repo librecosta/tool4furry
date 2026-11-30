@@ -67,7 +67,8 @@
 ## Critical Rules
 
 - **可用性**：Registry 的 `status` + `regions` 是唯一发布来源；DEV 为本地区 Draft + Published，生产仅 Published。Loader/Vite 只投影该状态，不新增发布开关、路径或 Store，不泄漏 Draft/Lab/Fixture 及其专用资源。
-- **地区/语言**：CN/Global 独立产物，各有中英文；语言切换同源，地区外链才跨来源。Canonical/hreflang/发现文件与实际页面一致，规则由配置与测试控制。
+- **地区/语言**：CN/Global 独立产物。将语言定义写入 [Locale Registry](src/i18n/locale-registry.ts)，由 [Region Registry](src/config/region.ts) 决定目标、审阅、正式及 DEV 候选资格。正式语言目前为简中与英文。语言切换同源，切站由真实链接跨区。HTML 与 Sitemap 共用 [页面替代图](src/site/page-variants.ts)，跨域关系依赖部署验收快照。
+- **新增可见文案**：站点及共享工作区文案使用英文基准、类型化 Key、命名参数与构建期投影。工具/共享控件资源按所有权放在 `src/i18n/resources/`，静态 SEO、目录与法务保留结构化内容。Worker 和业务错误使用稳定错误码或消息键及必要参数，显示时本地化。显式记录有意保留的英文，用 `pnpm i18n:check` 检查源 Key、参数、复数、生产投影和回退报告。操作见 [本地化指南](docs/research/i18n/localization-guidelines.md)。
 - **默认演示数据**：内置默认示例、首次载入样例及 Load Sample 演示内容默认使用英文，跨地区和界面语言保持一致。标签、帮助、错误和 SEO 继续按 locale 本地化。用独立测试覆盖多语言与特殊字符，保留用户输入的 Unicode 支持。只有工具明确以某种语言的文本为处理对象且有充分理由时才可例外。
 - **日期与时间输入**：正式工具默认使用 `src/ui/date-time/` 的共享 DatePickerField / TimePickerField，通过站点自有面板提供选择体验。组件负责文字输入、格式检查和选择，时区、夏令时与业务合法性由工具核心判断。仅实际使用的工具按需引入，避免接入全站入口。TextField 的原生 date/time 类型保留给特殊或历史场景。
 - **静态与交互**：页面正文、唯一 H1、指南/FAQ 保留 Astro 静态输出；固定 ToolRuntime/LabRuntime 才挂必要 React，工具实现懒加载。无全站 React Provider/业务 Store；静态页面受精确脚本审计，不随意加 JS 或 preload。

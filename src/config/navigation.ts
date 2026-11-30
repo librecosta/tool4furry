@@ -1,6 +1,6 @@
 import { region } from './site';
-import { languageLink } from '../site/language';
+import { getLanguageMenu } from '../site/language';
 
 export function pageLanguageLink(pathname: string) {
-  return languageLink(pathname, region, undefined, import.meta.env.DEV);
+  return getLanguageMenu(pathname, region, undefined, import.meta.env.DEV);
 }

@@ -1,9 +1,10 @@
+import { translator } from '../../i18n/runtime';
 import { useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import { CheckIcon, FolderOpenIcon, ImagesIcon, XIcon } from '@phosphor-icons/react';
-import { creativeCategories, creativeThumbnailUrl, getCreativeAsset, listCreativeAssets,
+import { creativeCategories, creativeThumbnailUrl, getAssetCategoryLabel, getAssetTitle, getCreativeAsset, listCreativeAssets,
   type CreativeAsset, type CreativeCategory } from '../../assets/creative';
 import type { Locale } from '../../i18n/locale';
 import motion from '../../styles/motion.module.scss';
@@ -25,8 +26,6 @@ type Props = {
   finalFocus?: () => HTMLElement | null;
 };
 
-const categories = Object.keys(creativeCategories) as CreativeCategory[];
-
 export default function CreativeAssetPicker({ open, onOpenChange, container, finalFocus, ...gallery }: Props) {
   return (
     <Dialog.Root open={open} onOpenChange={next => onOpenChange(next)}>
@@ -43,7 +42,7 @@ export default function CreativeAssetPicker({ open, onOpenChange, container, fin
 function Gallery({ locale, target, purpose, currentId, onSelect, onImport, accept, close }: Omit<Props, 'open' | 'onOpenChange' | 'container' | 'finalFocus'> & {
   close: () => void;
 }) {
-  const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
+  const t = translator(locale);
   const [category, setCategory] = useState<CreativeCategory | 'all'>('all');
   const [selection, setSelection] = useState(currentId ?? '');
   const asset = getCreativeAsset(selection);
@@ -51,30 +50,30 @@ function Gallery({ locale, target, purpose, currentId, onSelect, onImport, accep
   const input = useRef<HTMLInputElement>(null);
   const filters = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
-  const closeLabel = t('关闭素材选择器', 'Close asset picker');
-  const title = purpose === 'source' ? t('选择图像素材', 'Choose an image asset') : t('选择背景图片', 'Choose background image');
-  const catalogLabel = purpose === 'source' ? t('图像素材', 'Image assets') : t('背景素材', 'Background assets');
+  const closeLabel = t("ui-creative-assets.closeAssetPicker");
+  const title = purpose === 'source' ? t("ui-creative-assets.chooseAnImageAsset") : t("ui-creative-assets.chooseBackgroundImage");
+  const catalogLabel = purpose === 'source' ? t("ui-creative-assets.imageAssets") : t("ui-creative-assets.backgroundAssets");
 
   return <>
     <header className={s.header}>
       <div className={s.heading}>
         <Dialog.Title className={s.title}>{title}</Dialog.Title>
-        <Dialog.Description className={s.subtitle}>Creative Collection · Vol. 01</Dialog.Description>
+        <Dialog.Description className={s.subtitle}>{t('ui-creative-assets.collectionTitle')}</Dialog.Description>
       </div>
       <Tooltip borderless content={closeLabel}>
         <Dialog.Close render={<IconButton variant="ghost" size="sm" label={closeLabel} className={s.close}><XIcon size={20} /></IconButton>} />
       </Tooltip>
     </header>
     <div className={s.browse}>
-      <div className={s.sources} aria-label={t('图片来源', 'Image source')} role="group">
+      <div className={s.sources} aria-label={t("ui-creative-assets.imageSource")} role="group">
         <Button variant="ghost" size="sm" className={s.library} onClick={() => {
           filters.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
           if (viewport.current) viewport.current.scrollTop = 0;
-        }}><ImagesIcon size={17} aria-hidden /> {t('内置素材', 'Built-in assets')}</Button>
+        }}><ImagesIcon size={17} aria-hidden /> {t("ui-creative-assets.builtInAssets")}</Button>
         <Button variant="ghost" size="sm" className={s.action} onClick={() => input.current?.click()}>
-          <FolderOpenIcon size={17} aria-hidden /> {t('导入本地图片', 'Import local image')}
+          <FolderOpenIcon size={17} aria-hidden /> {t("ui-creative-assets.importLocalImage")}
         </Button>
-        <input ref={input} type="file" hidden accept={accept} aria-label={t('本地图片文件', 'Local image file')} onChange={event => {
+        <input ref={input} type="file" hidden accept={accept} aria-label={t("ui-creative-assets.localImageFile")} onChange={event => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = '';
           if (!file) return;
@@ -82,13 +81,13 @@ function Gallery({ locale, target, purpose, currentId, onSelect, onImport, accep
           close();
         }} />
       </div>
-      <RadioGroup ref={filters} className={s.filters} aria-label={t('素材分类', 'Asset category')} value={category}
+      <RadioGroup ref={filters} className={s.filters} aria-label={t("ui-creative-assets.assetCategory")} value={category}
         onValueChange={(value: CreativeCategory | 'all') => {
           setCategory(value);
           if (viewport.current) viewport.current.scrollTop = 0;
         }}>
-        <Radio.Root className={s.filter} value="all">{t('全部', 'All')}</Radio.Root>
-        {categories.map(id => <Radio.Root key={id} className={s.filter} value={id}>{creativeCategories[id][locale]}</Radio.Root>)}
+        <Radio.Root className={s.filter} value="all">{t("ui-creative-assets.all")}</Radio.Root>
+        {creativeCategories.map(id => <Radio.Root key={id} className={s.filter} value={id}>{getAssetCategoryLabel(id, locale)}</Radio.Root>)}
       </RadioGroup>
     </div>
     <div ref={viewport} className={s.viewport}>
@@ -98,22 +97,22 @@ function Gallery({ locale, target, purpose, currentId, onSelect, onImport, accep
             <img src={creativeThumbnailUrl(item)} alt="" width={item.thumbnailWidth} height={item.thumbnailHeight} loading="lazy" decoding="async" />
             <span className={s.check} aria-hidden><CheckIcon size={15} weight="bold" /></span>
           </span>
-          <span className={s.name}>{item.title[locale]}</span>
+          <span className={s.name}>{getAssetTitle(item, locale)}</span>
         </Radio.Root>)}
       </RadioGroup>
     </div>
     <footer className={s.footer}>
       <div className={s.selection} aria-live="polite">
-        <strong>{asset ? asset.title[locale] : t('请选择一张图片', 'Select an image')}</strong>
+        <strong>{asset ? getAssetTitle(asset, locale) : t("ui-creative-assets.selectAnImage")}</strong>
         {asset && <span>{asset.width} × {asset.height} px</span>}
       </div>
       <div className={s.actions}>
-        <Dialog.Close render={<Button variant="ghost" className={s.action} />}>{t('取消', 'Cancel')}</Dialog.Close>
+        <Dialog.Close render={<Button variant="ghost" className={s.action} />}>{t("ui-creative-assets.cancel")}</Dialog.Close>
         <Button variant="primary" className={s.action} disabled={!asset} onClick={() => {
           if (!asset) return;
           onSelect(asset);
           close();
-        }}>{t('使用图片', 'Use image')}</Button>
+        }}>{t("ui-creative-assets.useImage")}</Button>
       </div>
     </footer>
   </>;

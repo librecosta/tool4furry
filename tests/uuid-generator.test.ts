@@ -9,6 +9,7 @@ import { createUuidNamer, readUuidFile, serializeReport, serializeUuids } from '
 import { generateBatch, namespaces, type GenerationSettings } from '../src/tools/uuid-generator/generation';
 import { inspectBatch, inspectUuid, isValidUuid, uuidFields } from '../src/tools/uuid-generator/inspection';
 import { timeOrderedUuid } from '../src/tools/uuid-generator/time-v7';
+import { localizedError } from './fixtures/localized-error';
 
 const vectors = {
   v1: 'c232ab00-9414-11ec-b3c8-9f6bdeced846',
@@ -79,8 +80,8 @@ describe('RFC 9562 Appendix A', () => {
       names: names.join('\r\n'), multiline: true });
     expect(actual.values.map(value => formatUuid(value, 'compact'))).toEqual(expected);
     expect(actual.values[0]).toEqual(actual.values[4]);
-    await expect(batch({ version, namespace: 'bad', names: 'abc' })).rejects.toThrow(/namespace/);
-    await expect(batch({ version, names: '中'.repeat(1400) })).rejects.toThrow(/4 KiB/);
+    await expect(batch({ version, namespace: 'bad', names: 'abc' })).rejects.toThrow(localizedError(/namespace/));
+    await expect(batch({ version, names: '中'.repeat(1400) })).rejects.toThrow(localizedError(/4 KiB/));
   });
 });
 
@@ -88,7 +89,7 @@ describe('generation and ordering', () => {
   it('uses secure v4 bytes and supports all ordinary versions and special values', async () => {
     expect(parse(formatUuid(randomUuid())).version).toBe(4);
     expect(parse(randomUUID()).version).toBe(4);
-    expect(() => randomUuid({} as Crypto)).toThrow(/Secure random/);
+    expect(() => randomUuid({} as Crypto)).toThrow(localizedError(/Secure random/));
     for (const version of ['v1', 'v4', 'v6', 'v7'] as const) {
       const output = await batch({ version, count: 50 });
       expect(new Set(strings(output)).size).toBe(50);
@@ -98,7 +99,7 @@ describe('generation and ordering', () => {
     }
     expect(strings(await batch({ version: 'nil', count: 100 }))).toEqual([NIL]);
     expect(strings(await batch({ version: 'max', count: 100 }))).toEqual([MAX]);
-    for (const count of [-1, 0, 10001, 1.5]) await expect(batch({ count })).rejects.toThrow(/1–10,000/);
+    for (const count of [-1, 0, 10001, 1.5]) await expect(batch({ count })).rejects.toThrow(localizedError(/1–10,000/));
   });
 
   it('orders 10,000 same-millisecond values across quick, advanced, and a clock rollback', async () => {
@@ -172,15 +173,15 @@ describe('representations, validation and delivery', () => {
     expect(csv[6].input).toBe(entries[6]);
     expect(csv[7]).toMatchObject({ status: 'nil', version: '', unix_ms: '' });
     expect(uuidLines('\n\n')).toEqual(['', '']);
-    expect(() => uuidLines('a\n'.repeat(uuidLimits.records + 1))).toThrow(/10,000/);
-    expect(() => uuidLines('中'.repeat(700000))).toThrow(/2 MiB/);
+    expect(() => uuidLines('a\n'.repeat(uuidLimits.records + 1))).toThrow(localizedError(/10,000/));
+    expect(() => uuidLines('中'.repeat(700000))).toThrow(localizedError(/2 MiB/));
   });
 
   it('bounds UTF-8 file reading and delivers complete, typed formats with unique names', async () => {
     const file = new File(['\ufeff中文\r\nUUID'], 'uuids.txt');
     expect(await readUuidFile(file)).toBe('中文\r\nUUID');
-    await expect(readUuidFile(new File([new Uint8Array([0xc3, 0x28])], 'bad.txt'))).rejects.toThrow(/UTF-8/);
-    await expect(readUuidFile(new File([new Uint8Array(uuidLimits.inputBytes + 1)], 'big.txt'))).rejects.toThrow(/2 MiB/);
+    await expect(readUuidFile(new File([new Uint8Array([0xc3, 0x28])], 'bad.txt'))).rejects.toThrow(localizedError(/UTF-8/));
+    await expect(readUuidFile(new File([new Uint8Array(uuidLimits.inputBytes + 1)], 'big.txt'))).rejects.toThrow(localizedError(/2 MiB/));
     const values = [vectors.v1, vectors.v6];
     expect(serializeUuids(values, 'txt', 'comma')).toBe(values.join(','));
     expect(JSON.parse(serializeUuids(values, 'json'))).toEqual(values);

@@ -1,29 +1,17 @@
 import { regions, type Region } from '../config/region';
-import { locales, localizedPath, type Locale } from '../i18n/locale';
-import { messages } from '../i18n/messages';
-import { getPublishedTools, tools } from '../tools/registry';
+import { locales, localePaths } from '../i18n/locale';
+import { getSiteMessages } from '../i18n/messages';
 import type { ToolDefinition } from '../tools/types';
-import { staticPagePaths } from './language';
+import { createPageGraph, publicPageGraph } from './page-variants';
 
-// Astro/build only. The route list and Registry remain the sources of truth.
-export function publicPages(region: Region, registry: readonly ToolDefinition[] = tools) {
-  const published = getPublishedTools(region, registry);
-  return (Object.keys(locales) as Locale[]).flatMap(locale => {
-    const t = messages[locale];
-    const labels = [t.home, t.tools, t.about, t.privacy, t.terms];
-    const entries = [
-      ...staticPagePaths.map((path, index) => ({ path, label: labels[index] })),
-      ...published.map(tool => ({ path: `/tools/${tool.slug}/`, label: tool.copy[locale].title })),
-    ];
-    return entries.map(entry => ({
-      locale,
-      label: entry.label,
-      url: new URL(localizedPath(entry.path, region, locale), regions[region].site).href,
-      alternates: (Object.keys(locales) as Locale[]).map(other => ({
-        lang: locales[other].lang,
-        url: new URL(localizedPath(entry.path, region, other), regions[region].site).href,
-      })),
-    }));
+// Astro/build only. The shared page graph supplies real canonical variants and alternates.
+export function publicPages(region: Region, registry?: readonly ToolDefinition[]) {
+  const graph = registry ? createPageGraph(registry) : publicPageGraph;
+  return graph.pages(region).map(page => {
+    const t = getSiteMessages(page.locale);
+    const labels = { home: t.home, catalog: t.tools, about: t.about, privacy: t.privacy, terms: t.terms };
+    const label = page.tool ? (page.tool.copy[page.locale] ?? page.tool.copy.en).title : labels[page.key];
+    return { locale: page.locale, label, url: page.url, alternates: graph.getSeo(page).alternates };
   });
 }
 const xml = (value: string) => value.replace(/[<>&"']/g, character => ({
@@ -32,12 +20,12 @@ const xml = (value: string) => value.replace(/[<>&"']/g, character => ({
 const declaration = '<?xml version="1.0" encoding="UTF-8"?>\n';
 
 export function robotsText(region: Region) {
-  return `User-agent: *\nAllow: /\n\nSitemap: ${regions[region].site}/sitemap-index.xml\n`;
+  return `User-agent: *\nAllow: /\n\nSitemap: ${regions[region].origin}/sitemap-index.xml\n`;
 }
 export function sitemapIndex(region: Region) {
-  return declaration + `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${xml(regions[region].site)}/sitemap-0.xml</loc></sitemap></sitemapindex>\n`;
+  return declaration + `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${xml(regions[region].origin)}/sitemap-0.xml</loc></sitemap></sitemapindex>\n`;
 }
-export function sitemapXML(region: Region, registry: readonly ToolDefinition[] = tools) {
+export function sitemapXML(region: Region, registry?: readonly ToolDefinition[]) {
   const entries = publicPages(region, registry).map(page =>
     `<url><loc>${xml(page.url)}</loc>${page.alternates.map(alternate =>
       `<xhtml:link rel="alternate" hreflang="${alternate.lang}" href="${xml(alternate.url)}"/>`,
@@ -47,12 +35,12 @@ export function sitemapXML(region: Region, registry: readonly ToolDefinition[] =
 }
 export function securityText(region: Region, now = new Date()) {
   const expires = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000).toISOString();
-  return `Contact: mailto:contact@librecosta.com\nExpires: ${expires}\nPreferred-Languages: zh, en\nCanonical: ${regions[region].site}/.well-known/security.txt\n`;
+  return `Contact: mailto:contact@librecosta.com\nExpires: ${expires}\nPreferred-Languages: zh, en\nCanonical: ${regions[region].origin}/.well-known/security.txt\n`;
 }
-export function llmsText(region: Region, registry: readonly ToolDefinition[] = tools) {
+export function llmsText(region: Region, registry?: readonly ToolDefinition[]) {
   const pages = publicPages(region, registry);
-  const sections = (Object.keys(locales) as Locale[]).map(locale =>
-    `## ${locale === 'zh' ? '简体中文' : 'English'}\n\n` + pages.filter(page => page.locale === locale)
+  const sections = localePaths(region).map(({ props: { locale } }) =>
+    `## ${locales[locale].nativeName}\n\n` + pages.filter(page => page.locale === locale)
       .map(page => `- [${page.label.replace(/[\\[\]]/g, '\\$&').replace(/[\r\n]/g, ' ')}](${page.url})`).join('\n'),
   );
   return '# Tool4Furry\n\n> Browser-based tools for furry creators. The catalog lists currently published tools.\n\n' + sections.join('\n\n') + '\n';

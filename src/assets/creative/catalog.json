@@ -1,10 +1,6 @@
 [
   {
     "id": "twilight-bokeh",
-    "title": {
-      "zh": "暮色光斑",
-      "en": "Twilight Bokeh"
-    },
     "category": "abstract",
     "recommendedUse": "outer",
     "tone": "dark",
@@ -33,10 +29,6 @@
   },
   {
     "id": "crimson-aurora",
-    "title": {
-      "zh": "赤色极光",
-      "en": "Crimson Aurora"
-    },
     "category": "landscapes",
     "recommendedUse": "both",
     "tone": "dark",
@@ -65,10 +57,6 @@
   },
   {
     "id": "emerald-aurora",
-    "title": {
-      "zh": "翡翠极光",
-      "en": "Emerald Aurora"
-    },
     "category": "landscapes",
     "recommendedUse": "both",
     "tone": "dark",
@@ -97,10 +85,6 @@
   },
   {
     "id": "winter-wolf",
-    "title": {
-      "zh": "冬日之狼",
-      "en": "Winter Wolf"
-    },
     "category": "landscapes",
     "recommendedUse": "outer",
     "tone": "neutral",
@@ -129,10 +113,6 @@
   },
   {
     "id": "golden-clouds",
-    "title": {
-      "zh": "金色云层",
-      "en": "Golden Clouds"
-    },
     "category": "landscapes",
     "recommendedUse": "both",
     "tone": "colorful",
@@ -161,10 +141,6 @@
   },
   {
     "id": "coral-gradient",
-    "title": {
-      "zh": "珊瑚柔光",
-      "en": "Coral Gradient"
-    },
     "category": "gradients",
     "recommendedUse": "both",
     "tone": "colorful",
@@ -193,10 +169,6 @@
   },
   {
     "id": "verdant-sky",
-    "title": {
-      "zh": "青绿色天空",
-      "en": "Verdant Sky"
-    },
     "category": "landscapes",
     "recommendedUse": "both",
     "tone": "colorful",
@@ -225,10 +197,6 @@
   },
   {
     "id": "woven-curtain",
-    "title": {
-      "zh": "彩色织物",
-      "en": "Woven Curtain"
-    },
     "category": "textures",
     "recommendedUse": "both",
     "tone": "colorful",
@@ -257,10 +225,6 @@
   },
   {
     "id": "pastel-spectrum",
-    "title": {
-      "zh": "粉彩光谱",
-      "en": "Pastel Spectrum"
-    },
     "category": "gradients",
     "recommendedUse": "both",
     "tone": "light",
@@ -289,10 +253,6 @@
   },
   {
     "id": "azure-weave",
-    "title": {
-      "zh": "蔚蓝织纹",
-      "en": "Azure Weave"
-    },
     "category": "textures",
     "recommendedUse": "both",
     "tone": "colorful",
@@ -321,10 +281,6 @@
   },
   {
     "id": "forest-sprout",
-    "title": {
-      "zh": "林间新芽",
-      "en": "Forest Sprout"
-    },
     "category": "landscapes",
     "recommendedUse": "outer",
     "tone": "dark",
@@ -353,10 +309,6 @@
   },
   {
     "id": "rose-clouds",
-    "title": {
-      "zh": "玫瑰暮云",
-      "en": "Rose Clouds"
-    },
     "category": "landscapes",
     "recommendedUse": "both",
     "tone": "light",
@@ -385,10 +337,6 @@
   },
   {
     "id": "turquoise-shore",
-    "title": {
-      "zh": "碧绿海岸",
-      "en": "Turquoise Shore"
-    },
     "category": "water",
     "recommendedUse": "outer",
     "tone": "colorful",
@@ -417,10 +365,6 @@
   },
   {
     "id": "apricot-gradient",
-    "title": {
-      "zh": "杏色柔光",
-      "en": "Apricot Gradient"
-    },
     "category": "gradients",
     "recommendedUse": "both",
     "tone": "light",
@@ -449,10 +393,6 @@
   },
   {
     "id": "ivory-marble",
-    "title": {
-      "zh": "象牙石纹",
-      "en": "Ivory Marble"
-    },
     "category": "textures",
     "recommendedUse": "both",
     "tone": "light",
@@ -481,10 +421,6 @@
   },
   {
     "id": "slate-marble",
-    "title": {
-      "zh": "青灰石纹",
-      "en": "Slate Marble"
-    },
     "category": "textures",
     "recommendedUse": "both",
     "tone": "dark",
@@ -513,10 +449,6 @@
   },
   {
     "id": "midnight-surf",
-    "title": {
-      "zh": "深蓝浪潮",
-      "en": "Midnight Surf"
-    },
     "category": "water",
     "recommendedUse": "both",
     "tone": "dark",
@@ -545,10 +477,6 @@
   },
   {
     "id": "concrete-passage",
-    "title": {
-      "zh": "混凝土长廊",
-      "en": "Concrete Passage"
-    },
     "category": "architecture",
     "recommendedUse": "outer",
     "tone": "neutral",
@@ -577,10 +505,6 @@
   },
   {
     "id": "amber-bokeh",
-    "title": {
-      "zh": "琥珀光斑",
-      "en": "Amber Bokeh"
-    },
     "category": "abstract",
     "recommendedUse": "both",
     "tone": "colorful",
@@ -609,10 +533,6 @@
   },
   {
     "id": "rocky-coast",
-    "title": {
-      "zh": "礁石海岸",
-      "en": "Rocky Coast"
-    },
     "category": "water",
     "recommendedUse": "outer",
     "tone": "dark",
@@ -641,10 +561,6 @@
   },
   {
     "id": "violet-watercolor",
-    "title": {
-      "zh": "紫色水彩",
-      "en": "Violet Watercolor"
-    },
     "category": "abstract",
     "recommendedUse": "both",
     "tone": "light",
@@ -673,10 +589,6 @@
   },
   {
     "id": "underwater-bubbles",
-    "title": {
-      "zh": "水下气泡",
-      "en": "Underwater Bubbles"
-    },
     "category": "water",
     "recommendedUse": "both",
     "tone": "colorful",
@@ -705,10 +617,6 @@
   },
   {
     "id": "coral-azure-watercolor",
-    "title": {
-      "zh": "珊瑚与蔚蓝水彩",
-      "en": "Coral & Azure Watercolor"
-    },
     "category": "abstract",
     "recommendedUse": "both",
     "tone": "light",

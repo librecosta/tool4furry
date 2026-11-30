@@ -1,3 +1,4 @@
+import { locales, type Locale } from '../../i18n/locale';
 import { LocalError } from '../general/bounds';
 import { escapeHtml } from './core';
 import typography from './article.css?raw';
@@ -10,18 +11,18 @@ export function exportName(filename: string, format: 'md' | 'html') {
 
 export async function readMarkdown(file: File) {
   if (!/\.(?:md|markdown|txt)$/i.test(file.name)) {
-    throw new LocalError('请选择 .md、.markdown 或 .txt 文件。', 'Choose a .md, .markdown or .txt file.');
+    throw new LocalError("markdown-editor.chooseAMdMarkdownOrTxtFile");
   }
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
   } catch {
-    throw new LocalError('无法读取文件，请确认文件使用 UTF-8 编码。', 'Could not read the file. Make sure it uses UTF-8 encoding.');
+    throw new LocalError("markdown-editor.couldNotReadTheFileMakeSure");
   }
 }
 
-export function htmlDocument(html: string, title: string, locale: 'zh' | 'en') {
+export function htmlDocument(html: string, title: string, locale: Locale) {
   return `<!doctype html>
-<html lang="${locale === 'zh' ? 'zh-CN' : 'en'}">
+<html lang="${locales[locale].intlLocale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

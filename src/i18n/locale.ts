@@ -1,26 +1,64 @@
-import { regions, type Region } from '../config/region';
+import { getRegion, regions, unprefixedRouteSegments, type Region } from '../config/region';
+import { localeIds, locales, type Locale } from './locale-registry';
 
-export type Locale = 'zh' | 'en';
-export const locales = { zh: { lang: 'zh-CN' }, en: { lang: 'en' } } as const;
-export const defaultLocale = (region: Region): Locale => regions[region].defaultLocale;
+export { isLocale, localeIds, locales, type FontProfile, type Locale } from './locale-registry';
+export type { PublishedLocale } from '../config/region';
 
-/** One optional prefix, with no duplicate path for the region's default locale. */
-export function localePaths(region: Region) {
-  return (Object.keys(locales) as Locale[]).map(locale => ({
-    params: { locale: locale === defaultLocale(region) ? undefined : locale },
+export const defaultLocale = (region: Region) => regions[region].defaultLocale;
+const registeredPrefixes = new Set<string>(localeIds.map(id => locales[id].prefix));
+
+export function localeMetadata(region: Region, locale: Locale) {
+  const metadata = locales[locale];
+  return { ...metadata, ...getRegion(region).localeOverrides?.[locale] };
+}
+
+export function publishedLocales(region: Region): readonly Locale[] {
+  return getRegion(region).publishedLocales;
+}
+
+export interface LocalePreview {
+  dev: boolean;
+  locales: readonly Locale[];
+}
+
+function routeLocales(region: Region, preview?: LocalePreview) {
+  const spec = getRegion(region);
+  const candidates = preview?.dev ? preview.locales.filter(locale => spec.devCandidateLocales.includes(locale)) : [];
+  return localeIds.filter(locale => spec.publishedLocales.includes(locale) || candidates.includes(locale));
+}
+
+/** Only an explicit DEV request can add a candidate; the default locale never takes a prefix. */
+export function localePaths(region: Region, preview?: LocalePreview) {
+  return routeLocales(region, preview).map(locale => ({
+    params: { locale: locale === defaultLocale(region) ? undefined : locales[locale].prefix },
     props: { locale },
   }));
 }
+
+export function localeCandidatePaths(region: Region, dev: boolean) {
+  if (!dev) return [];
+  return getRegion(region).devCandidateLocales.map(locale => ({
+    params: { prefix: locales[locale].prefix },
+    props: { locale },
+  }));
+}
+
 export function localizedPath(path: string, region: Region, locale: Locale) {
   return path.startsWith('/') && !path.startsWith('//') && locale !== defaultLocale(region)
-    ? `/${locale}${path}` : path;
+    ? `/${locales[locale].prefix}${path}` : path;
 }
-export function parseLocalePath(path: string, region: Region) {
-  const prefix = /^\/(zh|en)(?=\/|$)/.exec(path);
-  const locale = (prefix?.[1] as Locale | undefined) ?? defaultLocale(region);
-  return {
-    locale,
-    path: prefix ? path.slice(prefix[0].length) || '/' : path,
-    valid: !prefix || locale !== defaultLocale(region),
-  };
+
+export function parseLocalePath(urlPath: string, region: Region, preview?: LocalePreview) {
+  const path = urlPath.split(/[?#]/, 1)[0];
+  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\'))
+    return { path, locale: null, valid: false } as const;
+  const prefix = /^\/([^/]+)/.exec(path)?.[1];
+  if (!prefix || unprefixedRouteSegments.has(prefix)) return { path, locale: defaultLocale(region), valid: true } as const;
+  const locale = routeLocales(region, preview).find(id => locales[id].prefix === prefix);
+  if (!locale || locale === defaultLocale(region)) return { path, locale: null, valid: false } as const;
+  const localPath = path.slice(prefix.length + 1) || '/';
+  const segment = /^\/([^/]+)/.exec(localPath)?.[1];
+  if (localPath.startsWith('//') || (segment && registeredPrefixes.has(segment)))
+    return { path, locale: null, valid: false } as const;
+  return { path: localPath, locale, valid: true } as const;
 }

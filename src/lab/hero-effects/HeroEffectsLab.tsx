@@ -1,6 +1,7 @@
+import { getLocalized } from '../../i18n/localized';
 import { useState } from 'react';
 import type { Locale } from '../../i18n/locale';
-import { messages } from '../../i18n/messages';
+import { getSiteMessages } from '../../i18n/messages';
 import { Button } from '../../ui/Button';
 import FlowFieldWaves from './FlowFieldWaves';
 import type { Quality } from './geometry';
@@ -28,7 +29,7 @@ const copy = {
 const number = (n: number | null | undefined, digits = 1) => n == null ? '—' : n.toFixed(digits);
 
 export default function HeroEffectsLab({ locale }: { locale: Locale }) {
-  const c = copy[locale], t = messages[locale];
+  const c = getLocalized(copy, locale), t = getSiteMessages(locale);
   const [quality, setQuality] = useState<Quality>('medium');
   const [overlay, setOverlay] = useState(false), [paused, setPaused] = useState(false), [reset, setReset] = useState(0);
   const [stats, setStats] = useState<SceneStats | null>(null);

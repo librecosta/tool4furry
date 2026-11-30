@@ -1,0 +1,32 @@
+---
+import { region } from '../../../config/site';
+import { localeCandidatePaths, localeMetadata, localizedPath, type Locale } from '../../../i18n/locale';
+import { auditSiteMessages, getSiteMessages } from '../../../i18n/messages';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { getLanguageMenu } from '../../../site/language';
+
+export function getStaticPaths() {
+  return localeCandidatePaths(region, import.meta.env.DEV);
+}
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { nativeName, htmlLang, intlLocale, fontProfile } = localeMetadata(region, locale);
+const path = localizedPath('/', region, locale);
+const { region: destination } = getLanguageMenu(path, region, undefined, true, { dev: true, locales: [locale] });
+const copy = getSiteMessages(locale);
+const { counts, statuses } = auditSiteMessages(locale);
+---
+<SiteLayout locale={locale} title={nativeName} noindex>
+  <main id="main-content" lang="en">
+    <h1><span lang={htmlLang}>{nativeName}</span> · Locale preview</h1>
+    <p>Development preview for {locale}. The proposed public path is <code>{path}</code>.</p>
+    <dl>
+      <dt>Intl locale</dt><dd>{intlLocale}</dd>
+      <dt>Font profile</dt><dd>{fontProfile}</dd>
+      <dt>Site messages</dt><dd>{counts.translated} translated, {counts.intentionalEnglish} intentional English, {counts.fallback} English fallbacks</dd>
+    </dl>
+    <p lang={statuses.homeHeroLead === 'translated' ? htmlLang : 'en'}>{copy.homeHeroLead}</p>
+    <a href={destination.href} hreflang={destination.hreflang}>Switch region · {destination.nativeName}</a>
+  </main>
+</SiteLayout>

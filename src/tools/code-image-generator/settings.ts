@@ -89,13 +89,13 @@ export type CodeImageSettings = {
 type Appearance = Pick<CodeImageSettings, 'theme' | 'background' | 'margin' | 'style' | 'radius' | 'shadow' | 'padding'>;
 const gradient = (first: string, second: string, angle = 138): Background => ({ kind: 'linear', first, second, angle });
 export const palettes = [
-  { name: 'Lilac & mint', zh: '丁香与薄荷', colors: gradient('#c5aedf', '#9ecbc7', 128) },
-  { name: 'Peach & gold', zh: '桃粉与淡金', colors: gradient('#e8a7b5', '#f0ce93') },
-  { name: 'Sage', zh: '灰绿', colors: gradient('#a7cac0', '#537b6f') },
-  { name: 'Glacier blue', zh: '冰川蓝', colors: gradient('#c8dfe9', '#79a7c2') },
-  { name: 'Linen', zh: '亚麻', colors: gradient('#f1eae0', '#d0c8ba') },
-  { name: 'Graphite', zh: '石墨', colors: gradient('#5a5964', '#292931') },
-];
+  { name: "Lilac & mint", label: "code-image-generator.lilacMint", colors: gradient('#c5aedf', '#9ecbc7', 128) },
+  { name: "Peach & gold", label: "code-image-generator.peachGold", colors: gradient('#e8a7b5', '#f0ce93') },
+  { name: "Sage", label: "code-image-generator.sage", colors: gradient('#a7cac0', '#537b6f') },
+  { name: "Glacier blue", label: "code-image-generator.glacierBlue", colors: gradient('#c8dfe9', '#79a7c2') },
+  { name: "Linen", label: "code-image-generator.linen", colors: gradient('#f1eae0', '#d0c8ba') },
+  { name: "Graphite", label: "code-image-generator.graphite", colors: gradient('#5a5964', '#292931') },
+] as const;
 export const presets = {
   Midnight: { theme: 'tokyo-night', background: gradient('#292242', '#6d5c9a', 145), margin: 48, style: 'macos', radius: 15, shadow: true, padding: 30 },
   Glacier: { theme: 'github-light', background: palettes[3].colors, margin: 44, style: 'macos', radius: 16, shadow: true, padding: 29 },

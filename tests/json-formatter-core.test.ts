@@ -5,6 +5,7 @@ import {
   type JsonIssue, type JsonKind,
 } from '../src/tools/json-formatter/core';
 import { createJsonNamer, maxJsonFile, readJsonFile } from '../src/tools/json-formatter/delivery';
+import { localizedError } from './fixtures/localized-error';
 
 function diagnose(text: string): JsonIssue {
   try {
@@ -103,11 +104,11 @@ describe('JSON file delivery', () => {
   it('handles UTF-8 BOM, CRLF and case-insensitive JSON filenames', async () => {
     const file = new File(['\uFEFF{\r\n"x":"你好 🐾"\r\n}'], 'sample.JSON');
     await expect(readJsonFile(file)).resolves.toBe('{\n"x":"你好 🐾"\n}');
-    await expect(readJsonFile(new File([new Uint8Array([0xff])], 'bad.json'))).rejects.toThrow(/UTF-8/);
-    await expect(readJsonFile(new File(['null'], 'wrong.txt'))).rejects.toThrow(/\.json/);
+    await expect(readJsonFile(new File([new Uint8Array([0xff])], 'bad.json'))).rejects.toThrow(localizedError(/UTF-8/));
+    await expect(readJsonFile(new File(['null'], 'wrong.txt'))).rejects.toThrow(localizedError(/\.json/));
     const arrayBuffer = vi.fn();
     await expect(readJsonFile({ name: 'large.json', size: maxJsonFile + 1, arrayBuffer } as unknown as File))
-      .rejects.toThrow('32 MiB');
+      .rejects.toThrow(localizedError('32 MiB'));
     expect(arrayBuffer).not.toHaveBeenCalled();
   });
 

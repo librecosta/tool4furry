@@ -14,13 +14,13 @@ import { mobileComicBudget, resolveComicBudget } from './limits';
 import { chooseArchiveFile, supportsArchiveSave } from './save-file';
 import pdfNotice from './pdf-lib.NOTICE.txt?url';
 import { ComicGallery } from './ComicGallery';
-import { comicMessages } from './messages';
+import { getComicMessages } from './messages';
 import s from './styles.module.scss';
 import { ComicExportSettings } from './ExportSettings';
 import { validExportSettings } from './export-settings';
 
 export default function ComicPageOrganizer({locale}: ToolProps) {
-  const t = comicMessages[locale];
+  const t = getComicMessages(locale);
   const [session, setSession] = useState<ComicSession>();
   const [view, setView] = useState(emptyComicView);
   const [reading, setReading] = useState<string>();

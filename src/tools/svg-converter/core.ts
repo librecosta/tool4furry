@@ -21,7 +21,7 @@ export const svgMime = 'image/svg+xml';
 export function outputSize(width: number, height: number, pixelLimit = rasterLimits.pixels, edge = rasterLimits.edge): Size {
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 ||
       width > edge || height > edge || width * height > pixelLimit)
-    fail('请输入有效的整数像素尺寸，且遵守当前格式与设备的尺寸预算。', 'Enter whole-pixel dimensions within this format and device budget.');
+    fail("svg-converter.enterWholePixelDimensionsWithinThisFormat");
   return { width, height };
 }
 
@@ -47,7 +47,7 @@ export function sizedSvg(svg: StaticSvg, { width, height }: Size, viewport?: Siz
 
 function paintBackground(context: CanvasRenderingContext2D, width: number, height: number, color?: string) {
   if (color !== undefined) {
-    if (!/^#[\da-f]{6}$/i.test(color)) fail('背景颜色必须为六位 HEX。', 'Use a six-digit background color.');
+    if (!/^#[\da-f]{6}$/i.test(color)) fail("svg-converter.useASixDigitBackgroundColor");
     context.fillStyle = color;
     context.fillRect(0, 0, width, height);
   }
@@ -65,7 +65,7 @@ async function drawSvg(
 ) {
   const context = canvas.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true });
   if (!context || canvas.width !== size.width || canvas.height !== size.height)
-    fail('浏览器无法创建此画布。请降低输出尺寸。', 'The browser could not allocate this canvas. Reduce the output size.');
+    fail("svg-converter.theBrowserCouldNotAllocateThisCanvas");
   const { width, height } = size;
   const original = { width: svg.width ?? viewport?.width ?? width, height: svg.height ?? viewport?.height ?? height };
   const scale = Math.min(width / original.width, height / original.height);
@@ -86,7 +86,7 @@ async function drawSvg(
     });
     signal.throwIfAborted();
     if (image.naturalWidth !== draw.width || image.naturalHeight !== draw.height)
-      fail('浏览器未能按目标尺寸解码 SVG。', 'The browser could not decode the SVG at the requested size.');
+      fail("svg-converter.theBrowserCouldNotDecodeTheSvg");
     paintBackground(context, width, height, color);
     context.drawImage(image, Math.floor((width - draw.width) / 2), Math.floor((height - draw.height) / 2));
     return context;
@@ -110,14 +110,14 @@ export async function renderRaster(
   size = outputSize(size.width, size.height, format === 'avif' ? avifOutputLimits.pixels : undefined,
     format === 'avif' ? avifOutputLimits.edge : undefined);
   if (svg.hasEffects && size.width * size.height > 16_000_000)
-    fail('含滤镜、蒙版或图案的 SVG 最多输出 1600 万像素。', 'SVGs with filters, masks or patterns can render up to 16 megapixels.');
+    fail("svg-converter.svgsWithFiltersMasksOrPatternsCan");
   const resources = new ImageResources();
   const canvas = resources.canvas(size.width, size.height);
   let blob: Blob;
   try {
     const ctx = await drawSvg(svg, size, canvas, resources, signal, background ?? (format === 'jpeg' ? '#ffffff' : undefined));
     if (format === 'avif') {
-      if (!avif) fail('此设备的 AVIF 编码不可用。', 'AVIF encoding is unavailable on this device.');
+      if (!avif) fail("svg-converter.avifEncodingIsUnavailableOnThisDevice");
       const rgba = ctx.getImageData(0, 0, size.width, size.height).data.buffer as ArrayBuffer;
       const data = await avif.encode(rgba, size.width, size.height, quality, false, signal);
       blob = await qualifyCanvasAvif(new Blob([data], { type: mime.avif }), rasterLimits);
@@ -127,7 +127,7 @@ export async function renderRaster(
   } finally { resources.release(canvas); }
   signal.throwIfAborted();
   if (blob.size > outputByteLimit)
-    fail('输出超过 256 MiB。请降低分辨率。', 'Output exceeds 256 MiB. Reduce the resolution.');
+    fail("svg-converter.outputExceeds256MibReduceTheResolution");
   return validateOutput(blob, format, size.width, size.height, resources, rasterLimits);
 }
 
@@ -135,7 +135,7 @@ export interface IconImage { size: IconSize; png: Uint8Array<ArrayBuffer> }
 export function packIco(images: IconImage[]) {
   const allowed = new Set<number>(icoSizes);
   if (!images.length || images.length > icoSizes.length || new Set(images.map(image => image.size)).size !== images.length)
-    fail('请选择不同的图标尺寸。', 'Choose distinct icon sizes.');
+    fail("svg-converter.chooseDistinctIconSizes");
   const head = 6 + 16 * images.length;
   let offset = head;
   const bytes = new Uint8Array(head + images.reduce((sum, image) => sum + image.png.length, 0));
@@ -147,7 +147,7 @@ export function packIco(images: IconImage[]) {
     if (!allowed.has(size) || png.length < 33 || view.getUint32(0) !== 0x89504e47 ||
       view.getUint32(4) !== 0x0d0a1a0a || view.getUint32(12) !== 0x49484452 ||
       view.getUint32(16) !== size || view.getUint32(20) !== size)
-      fail('ICO 内部 PNG 尺寸或签名无效。', 'An ICO frame has an invalid PNG signature or size.');
+      fail("svg-converter.anIcoFrameHasAnInvalidPng");
     const entry = 6 + index * 16;
     bytes[entry] = bytes[entry + 1] = size & 255;
     header.setUint16(entry + 4, 1, true);
@@ -178,7 +178,7 @@ export async function renderIco(svg: StaticSvg, sizes: IconSize[], signal: Abort
 
 export async function readBitmap(file: File, limits: ImageLimits) {
   try { return await acceptImage(file, new ImageResources(), limits); }
-  catch { return fail('无法导入图片。请选择预算内的有效 PNG、JPEG、WebP 或 AVIF。', 'Could not import the image. Choose a valid PNG, JPEG, WebP or AVIF within the image budget.'); }
+  catch { return fail("svg-converter.couldNotImportTheImageChooseA"); }
 }
 
 async function nativePixelData(source: ImageSource, signal: AbortSignal) {
@@ -257,7 +257,7 @@ export async function prepareEmbeddedBitmap(source: ImageSource, signal: AbortSi
     const format = source.info.format === 'jpeg' ? 'jpeg' : 'png';
     const blob = await validateOutput(await toBlob(canvas, mime[format], .95), format, source.width, source.height, resources, limits);
     if (blob.size > 20 * MiB)
-      fail('内嵌图片超过 20 MiB。请使用较小的图片。', 'The embedded image exceeds 20 MiB. Choose a smaller image.');
+      fail("svg-converter.theEmbeddedImageExceeds20MibChoose");
     signal.throwIfAborted();
     return dataUrl(blob);
   } finally {
@@ -281,10 +281,10 @@ export function embedSvg(size: Size, data: string, fitting: 'contain' | 'cover',
 }
 
 export async function readSvgFile(file: File, signal: AbortSignal) {
-  if (file.size > 32 * MiB) fail('SVG 文件超过 32 MiB。', 'SVG file exceeds 32 MiB.');
+  if (file.size > 32 * MiB) fail("svg-converter.svgFileExceeds32Mib");
   let text: string;
   try { text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()); }
-  catch { return fail('无法读取文件。请选择 UTF-8 SVG。', 'Could not read the file. Choose a UTF-8 SVG.'); }
+  catch { return fail("svg-converter.couldNotReadTheFileChooseA"); }
   signal.throwIfAborted();
   return { text, svg: await validateSvg(text, signal), name: file.name };
 }

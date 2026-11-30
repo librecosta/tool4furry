@@ -1,10 +1,11 @@
+import { translator } from '../../i18n/runtime';
 import { Popover } from '@base-ui/react/popover';
 import { SlidersHorizontalIcon } from '@phosphor-icons/react';
 import { Button } from '../../ui/Button';
 import { CheckboxField } from '../../ui/CheckboxField';
 import { SelectField, type SelectOption } from '../../ui/SelectField';
 import form from '../../workbench/form-tool-layout.module.scss';
-import { tr } from '../general/ui';
+
 import type { ToolProps } from '../types';
 import { type CsvSettings, type Direction, type JsonSettings } from './settings';
 import s from './tabular.module.scss';
@@ -33,30 +34,30 @@ export function ConversionControls({ locale, direction, csv, json, onDirection, 
   setCsv: (values: Partial<CsvSettings>) => void;
   setJson: (values: Partial<JsonSettings>) => void;
 }) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const fromCsv = direction === 'csv-json';
   const settings = fromCsv ? csv : json;
   const options: SelectOption[] = [
-    { value: ',', label: t('逗号 (,)', 'Comma (,)') },
-    { value: ';', label: t('分号 (;)', 'Semicolon (;)') },
+    { value: ',', label: t("csv-json-converter.comma2") },
+    { value: ';', label: t("csv-json-converter.semicolon2") },
     { value: '\t', label: 'Tab' },
-    { value: '|', label: t('竖线 (|)', 'Pipe (|)') },
+    { value: '|', label: t("csv-json-converter.pipe2") },
   ];
-  if (fromCsv) options.unshift({ value: 'auto', label: t('自动检测分隔符', 'Auto-detect delimiter') });
-  const more = t('更多设置', 'More settings');
+  if (fromCsv) options.unshift({ value: 'auto', label: t("csv-json-converter.autoDetectDelimiter") });
+  const more = t("csv-json-converter.moreSettings");
   return <div className={s.toolbar}>
-    <Segments label={t('转换方向', 'Conversion direction')} value={direction} onChange={onDirection}
+    <Segments label={t("csv-json-converter.conversionDirection")} value={direction} onChange={onDirection}
       choices={[[ 'csv-json', 'CSV → JSON' ], ['json-csv', 'JSON → CSV']]} />
     <div className={s.inlineSelect}>
-      <SelectField label={t('分隔符', 'Delimiter')} appearance="quiet" value={settings.delimiter} options={options}
+      <SelectField label={t("csv-json-converter.delimiter2")} appearance="quiet" value={settings.delimiter} options={options}
         onValueChange={value => fromCsv ? setCsv({ delimiter: value as CsvSettings['delimiter'] })
           : setJson({ delimiter: value as JsonSettings['delimiter'] })} />
     </div>
-    <CheckboxField label={fromCsv ? t('首行为表头', 'First row is headers') : t('输出表头', 'Include headers')}
+    <CheckboxField label={fromCsv ? t("csv-json-converter.firstRowIsHeaders") : t("csv-json-converter.includeHeaders")}
       checked={settings.header} onCheckedChange={header => fromCsv ? setCsv({ header }) : setJson({ header })} />
     {fromCsv && <div className={s.inlineSelect}>
-      <SelectField label={t('数据类型', 'Data types')} appearance="quiet" value={csv.infer ? 'infer' : 'string'}
-        options={[{ value: 'string', label: t('保留字符串', 'Keep strings') }, { value: 'infer', label: t('智能推断', 'Infer types') }]}
+      <SelectField label={t("csv-json-converter.dataTypes")} appearance="quiet" value={csv.infer ? 'infer' : 'string'}
+        options={[{ value: 'string', label: t("csv-json-converter.keepStrings") }, { value: 'infer', label: t("csv-json-converter.inferTypes") }]}
         onValueChange={value => setCsv({ infer: value === 'infer' })} />
     </div>}
     <Popover.Root>
@@ -68,27 +69,27 @@ export function ConversionControls({ locale, direction, csv, json, onDirection, 
           <Popover.Popup className={s.options}>
             <Popover.Title className={s.optionTitle}>{more}</Popover.Title>
             {fromCsv ? <>
-              <SelectField label={t('JSON 结构', 'JSON structure')} appearance="quiet" value={csv.shape}
-                options={[{ value: 'objects', label: t('对象数组', 'Array of objects') }, { value: 'arrays', label: t('二维数组', 'Array of arrays') }]}
+              <SelectField label={t("csv-json-converter.jsonStructure")} appearance="quiet" value={csv.shape}
+                options={[{ value: 'objects', label: t("csv-json-converter.arrayOfObjects") }, { value: 'arrays', label: t("csv-json-converter.arrayOfArrays") }]}
                 onValueChange={value => setCsv({ shape: value as CsvSettings['shape'] })} />
-              <SelectField label={t('空字段', 'Empty fields')} appearance="quiet" value={csv.emptyNull ? 'null' : 'empty'}
-                options={[{ value: 'empty', label: t('空字符串', 'Empty string') }, { value: 'null', label: 'null' }]}
+              <SelectField label={t("csv-json-converter.emptyFields")} appearance="quiet" value={csv.emptyNull ? 'null' : 'empty'}
+                options={[{ value: 'empty', label: t("csv-json-converter.emptyString") }, { value: 'null', label: 'null' }]}
                 onValueChange={value => setCsv({ emptyNull: value === 'null' })} />
-              <SelectField label={t('JSON 缩进', 'JSON indentation')} appearance="quiet" value={String(csv.indent)}
-                options={[{ value: '2', label: t('2 空格', '2 spaces') }, { value: '4', label: t('4 空格', '4 spaces') }, { value: '0', label: t('压缩', 'Minified') }]}
+              <SelectField label={t("csv-json-converter.jsonIndentation")} appearance="quiet" value={String(csv.indent)}
+                options={[{ value: '2', label: t("csv-json-converter.2Spaces") }, { value: '4', label: t("csv-json-converter.4Spaces") }, { value: '0', label: t("csv-json-converter.minified") }]}
                 onValueChange={value => setCsv({ indent: Number(value) as CsvSettings['indent'] })} />
-              {csv.infer && <p className={s.hint}>{t('仅推断小写布尔值和可安全表示的十进制数字。', 'Infers lowercase booleans and safely representable decimal numbers.')}</p>}
+              {csv.infer && <p className={s.hint}>{t("csv-json-converter.infersLowercaseBooleansAndSafelyRepresentableDecimal")}</p>}
             </> : <>
-              <CheckboxField label={t('展开嵌套对象', 'Flatten nested objects')} checked={json.flatten}
+              <CheckboxField label={t("csv-json-converter.flattenNestedObjects")} checked={json.flatten}
                 onCheckedChange={flatten => setJson({ flatten })} />
-              <SelectField label={t('换行', 'Line endings')} appearance="quiet" value={json.newline === '\n' ? 'LF' : 'CRLF'}
+              <SelectField label={t("csv-json-converter.lineEndings")} appearance="quiet" value={json.newline === '\n' ? 'LF' : 'CRLF'}
                 options={[{ value: 'CRLF', label: 'CRLF' }, { value: 'LF', label: 'LF' }]}
                 onValueChange={value => setJson({ newline: value === 'LF' ? '\n' : '\r\n' })} />
-              <CheckboxField label={t('添加 UTF-8 BOM', 'Add UTF-8 BOM')} checked={json.bom} onCheckedChange={bom => setJson({ bom })} />
-              <CheckboxField label={t('Excel 公式注入防护', 'Excel formula protection')} checked={json.escapeFormulae}
+              <CheckboxField label={t("csv-json-converter.addUtf8Bom")} checked={json.bom} onCheckedChange={bom => setJson({ bom })} />
+              <CheckboxField label={t("csv-json-converter.excelFormulaProtection")} checked={json.escapeFormulae}
                 onCheckedChange={escapeFormulae => setJson({ escapeFormulae })}
-                hint={t('给疑似公式的表头和数据字段加上单引号。', 'Prefixes formula-like headers and cells with an apostrophe.')} />
-              <p className={s.hint}>{t('缺失字段和 null 均输出为空字段。', 'Missing fields and null both become empty CSV fields.')}</p>
+                hint={t("csv-json-converter.prefixesFormulaLikeHeadersAndCellsWith")} />
+              <p className={s.hint}>{t("csv-json-converter.missingFieldsAndNullBothBecomeEmpty")}</p>
             </>}
           </Popover.Popup>
         </Popover.Positioner>

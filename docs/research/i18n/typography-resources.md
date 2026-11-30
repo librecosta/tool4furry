@@ -2,7 +2,7 @@
 
 ## 当前产物
 
-`SiteLayout.astro` 导入 Fontsource Variable 的 DM Sans 和 Noto Sans SC `wght.css`。当前锁定均为 5.3.0。全站只预加载 DM Sans Latin 的实际 CSS 同源 URL。两家族的 Fontsource CSS 使用 `font-display: swap` 及分片 `unicode-range`。全局 SCSS 先选 DM Sans，随后匹配本地字宽调整回退与 Noto Sans SC，`html:lang(zh)` 命中混排回退。字体加载不阻塞页面显示。现有[字体测试](../../../tests/font-delivery.test.ts)与[构建守卫](../../../scripts/verify-build.mjs)核对预加载、分片、自托管和完整 OFL。
+`SiteLayout.astro` 导入 Fontsource Variable 的 DM Sans 和 Noto Sans SC `wght.css`，两者锁定为 5.3.0。全站只预加载 DM Sans Latin 的实际 CSS 同源 URL。两家族使用 `font-display: swap` 及分片 `unicode-range`。I18N-B 用 Locale Registry 投影的 `data-font-profile="sc"` 保留原有混排回退度量。Latin 页面仍可按字形需求读取 SC 分片，供语言本地名与用户输入等场景。TC、JP、KR 字体家族留待语言审阅后引入。现有[字体测试](../../../tests/font-delivery.test.ts)与[构建守卫](../../../scripts/verify-build.mjs)核对预加载、分片、自托管和完整 OFL。
 
 使用上一阶段同提交 `c56fca786af7` 的两区实际静态产物，计数 `dist/{cn,global}/_astro/*.woff2` 并分离公共 CSS 中的 base64 WOFF2。每区公共字体有 100 个独立 WOFF2、共 4,562,376 文件字节（DM Sans 2 个 / 55,160，Noto Sans SC 98 个 / 4,507,216），另有 Noto Sans SC 3 个 CSS 内嵌子集，共 9,292 解码字节。工具及其他字体另有 29 个独立文件、453,544 字节，KaTeX 样式另含一个 3,624 字节的内嵌 WOFF2。独立资源总量和每页实际下载量分别统计。
 

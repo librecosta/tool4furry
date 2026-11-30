@@ -54,10 +54,7 @@ export class CsvRecords {
 
   private invalidQuote(): never {
     this.flush();
-    return fail(
-      '第 ' + (this.records + 1) + ' 条 CSV 记录的引号无效。',
-      'Invalid quoting in CSV record ' + (this.records + 1) + '.',
-    );
+    return fail("csv-json-converter.invalidQuotingInCsvRecord", { value: ((this.records + 1)) });
   }
 
   private add(last: string) {
@@ -84,7 +81,7 @@ export function parseCsvBatch(text: string, delimiter: Delimiter) {
     delimiter, newline: '\n', skipEmptyLines: false,
   });
   if (parsed.errors.length)
-    fail('CSV 记录无效。', 'Invalid CSV record.');
+    fail("csv-json-converter.invalidCsvRecord");
   return parsed.data.slice(1, -1);
 }
 
@@ -112,7 +109,7 @@ export function detectDelimiter(sample: string, complete: boolean): Delimiter {
   } else if (scores[0].score !== scores[1]?.score) {
     return scores[0].delimiter;
   }
-  return fail('无法确定 CSV 分隔符，请手动选择。', 'Could not determine the CSV delimiter. Choose it manually.');
+  return fail("csv-json-converter.couldNotDetermineTheCsvDelimiterChoose");
 }
 
 export function csvLine(row: string[], delimiter: Delimiter) {

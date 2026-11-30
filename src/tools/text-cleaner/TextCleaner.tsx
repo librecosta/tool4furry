@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/runtime';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CopyIcon, DownloadSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
@@ -7,7 +8,7 @@ import { Tooltip } from '../../ui/Tooltip';
 import { TextEditor } from '../../ui/text-editor/TextEditor';
 import { TextEditorPane } from '../../ui/text-editor/TextEditorPane';
 import { TextWorkbench } from '../../ui/text-editor/TextWorkbench';
-import { ErrorText, Frame, errorText, saveBlob, tr } from '../general/ui';
+import { ErrorText, Frame, errorText, saveBlob } from '../general/ui';
 import {
   cleanText,
   textStats,
@@ -80,11 +81,7 @@ export default function TextCleaner({ locale }: ToolProps) {
   ) => setOptions((previous) => ({ ...previous, [key]: value }));
   const stats = (value: ReturnType<typeof textStats>) =>
     value.characters
-      ? tr(
-          locale,
-          `${value.characters.toLocaleString(locale)} 字符 · ${value.lines.toLocaleString(locale)} 行`,
-          `${value.characters.toLocaleString(locale)} characters · ${value.lines.toLocaleString(locale)} lines`,
-        )
+      ? translate(locale, "text-cleaner.charactersLines", { value: (value.characters.toLocaleString(locale)), value2: (value.lines.toLocaleString(locale)) })
       : '';
   const copy = async () => {
     if (!enabled) return;
@@ -92,15 +89,11 @@ export default function TextCleaner({ locale }: ToolProps) {
     try {
       await navigator.clipboard.writeText(result.output);
       if (token === feedback.current)
-        setMessage(tr(locale, '已复制', 'Copied'));
+        setMessage(translate(locale, "text-cleaner.copied"));
     } catch {
       if (token === feedback.current)
         setMessage(
-          tr(
-            locale,
-            '复制失败，请手动选择复制。',
-            'Copy failed. Select and copy the result manually.',
-          ),
+          translate(locale, "text-cleaner.copyFailedSelectAndCopyTheResult"),
         );
     }
   };
@@ -132,7 +125,7 @@ export default function TextCleaner({ locale }: ToolProps) {
               <div
                 className={form.segmented}
                 role="group"
-                aria-label={tr(locale, '清理模式', 'Cleaning mode')}
+                aria-label={translate(locale, "text-cleaner.cleaningMode")}
               >
                 {[false, true].map((value) => (
                   <Button
@@ -148,36 +141,28 @@ export default function TextCleaner({ locale }: ToolProps) {
                     onClick={() => setAdvanced(value)}
                   >
                     {value
-                      ? tr(locale, '高级', 'Advanced')
-                      : tr(locale, '快速', 'Quick')}
+                      ? translate(locale, "text-cleaner.advanced")
+                      : translate(locale, "text-cleaner.quick")}
                   </Button>
                 ))}
               </div>
               {advanced && (
                 <div className={s.rules}>
                   <fieldset className={s.group}>
-                    <legend>{tr(locale, '空白处理', 'Whitespace')}</legend>
+                    <legend>{translate(locale, "text-cleaner.whitespace")}</legend>
                     <CheckboxField
-                      label={tr(
-                        locale,
-                        '清理行尾空白',
-                        'Trim trailing whitespace',
-                      )}
+                      label={translate(locale, "text-cleaner.trimTrailingWhitespace")}
                       checked={options.trimEnd}
                       onCheckedChange={(value) => update('trimEnd', value)}
                     />
                     <CheckboxField
-                      label={tr(
-                        locale,
-                        '清理行首空白',
-                        'Trim leading whitespace',
-                      )}
+                      label={translate(locale, "text-cleaner.trimLeadingWhitespace")}
                       checked={options.trimStart}
                       onCheckedChange={(value) => update('trimStart', value)}
                     />
                   </fieldset>
                   <fieldset className={s.group}>
-                    <legend>{tr(locale, '空行处理', 'Blank lines')}</legend>
+                    <legend>{translate(locale, "text-cleaner.blankLines")}</legend>
                     {(['keep', 'collapse', 'remove'] as const).map(
                       (value, index) => (
                         <label key={value} className={s.radio}>
@@ -189,18 +174,14 @@ export default function TextCleaner({ locale }: ToolProps) {
                             onChange={() => update('blankLines', value)}
                           />
                           <span>
-                            {tr(
-                              locale,
-                              ['保留空行', '合并连续空行', '删除空行'][index],
-                              ['Keep', 'Collapse consecutive', 'Remove'][index],
-                            )}
+                            {translate(locale, (["text-cleaner.keep", "text-cleaner.collapseConsecutive", "text-cleaner.remove"] as const)[index])}
                           </span>
                         </label>
                       ),
                     )}
                   </fieldset>
                   <fieldset className={s.group}>
-                    <legend>{tr(locale, '换行符', 'Line endings')}</legend>
+                    <legend>{translate(locale, "text-cleaner.lineEndings")}</legend>
                     {(['lf', 'crlf'] as const).map((value) => (
                       <label key={value} className={s.radio}>
                         <input
@@ -220,9 +201,9 @@ export default function TextCleaner({ locale }: ToolProps) {
           }
         >
           <TextEditorPane
-            title={tr(locale, '原始文本', 'Original text')}
+            title={translate(locale, "text-cleaner.originalText")}
             actions={action(
-              tr(locale, '清空文本', 'Clear text'),
+              translate(locale, "text-cleaner.clearText"),
               <TrashIcon size={18} aria-hidden="true" />,
               () => setInput(''),
               !input,
@@ -230,29 +211,25 @@ export default function TextCleaner({ locale }: ToolProps) {
             status={input && current ? stats(result.before) : ''}
           >
             <TextEditor
-              ariaLabel={tr(locale, '原始文本', 'Original text')}
+              ariaLabel={translate(locale, "text-cleaner.originalText")}
               value={input}
               onChange={setInput}
-              placeholder={tr(
-                locale,
-                '在这里输入或粘贴文本…',
-                'Type or paste text here…',
-              )}
+              placeholder={translate(locale, "text-cleaner.typeOrPasteTextHere")}
             />
           </TextEditorPane>
           <TextEditorPane
-            title={tr(locale, '清理结果', 'Cleaned text')}
+            title={translate(locale, "text-cleaner.cleanedText")}
             busy={!current}
             actions={
               <>
                 {action(
-                  tr(locale, '复制结果', 'Copy result'),
+                  translate(locale, "text-cleaner.copyResult"),
                   <CopyIcon size={18} aria-hidden="true" />,
                   () => void copy(),
                   !enabled,
                 )}
                 {action(
-                  tr(locale, '下载 TXT', 'Download TXT'),
+                  translate(locale, "text-cleaner.downloadTxt"),
                   <DownloadSimpleIcon size={18} aria-hidden="true" />,
                   () => {
                     if (enabled)
@@ -269,21 +246,17 @@ export default function TextCleaner({ locale }: ToolProps) {
             }
             status={
               !current && input
-                ? tr(locale, '处理中…', 'Updating…')
+                ? translate(locale, "text-cleaner.updating")
                 : input
                   ? stats(result.after)
                   : ''
             }
           >
             <TextEditor
-              ariaLabel={tr(locale, '清理结果', 'Cleaned text')}
+              ariaLabel={translate(locale, "text-cleaner.cleanedText")}
               value={input ? result.output : ''}
               readOnly
-              placeholder={tr(
-                locale,
-                '清理后的文本显示在这里',
-                'Cleaned text appears here',
-              )}
+              placeholder={translate(locale, "text-cleaner.cleanedTextAppearsHere")}
             />
           </TextEditorPane>
         </TextWorkbench>

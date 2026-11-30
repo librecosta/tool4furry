@@ -1,7 +1,7 @@
 import { generalToolboxContent } from './general-toolbox-content';
 import { getCatalogEntries } from './catalog';
-import { defaultLocale, locales, type Locale } from '../i18n/locale';
-import type { Region } from '../config/region';
+import { defaultLocale, publishedLocales, type Locale } from '../i18n/locale';
+import { regionIds, type Region } from '../config/region';
 import type { ToolDefinition } from '../tools/types';
 import { getAvailableTools, getPublishedTools, tools } from '../tools/registry';
 import { imageConverterContent } from './image-converter-content';
@@ -68,9 +68,9 @@ export function assertPublishedContent(
   registry = tools,
   contents = toolPageContents,
 ) {
-  for (const region of ['cn', 'global'] as const)
+  for (const region of regionIds)
     for (const tool of getPublishedTools(region, registry))
-      for (const locale of Object.keys(locales) as Locale[])
+      for (const locale of publishedLocales(region))
         getToolPageContent(tool, region, contents, false, locale);
 }
 export function getRelatedTools(

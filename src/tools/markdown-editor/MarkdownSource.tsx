@@ -1,3 +1,5 @@
+import { translate } from '../../i18n/runtime';
+import type { Locale } from '../../i18n/locale';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { EditorState, Prec, StateEffect, StateField, type Text } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap, invertedEffects, undoDepth, redoDepth } from '@codemirror/commands';
@@ -63,16 +65,29 @@ const theme = EditorView.theme({
   '.cm-searchMatch.cm-searchMatch-selected': { background: 'color-mix(in srgb, var(--t4f-accent) 40%, transparent)' },
 });
 
-const searchZh = {
-  Find: '查找', Replace: '替换', next: '下一个', previous: '上一个', all: '全部', 'match case': '区分大小写',
-  regexp: '正则表达式', 'by word': '全词', replace: '替换', 'replace all': '全部替换', close: '关闭',
-  'current match': '当前匹配', 'on line': '所在行', 'replaced $ matches': '已替换 $ 处匹配',
-  'replaced match on line $': '已替换第 $ 行的匹配', 'Go to line': '转到指定行', go: '转到',
-};
+const editorPhrases = {
+  "Find": "markdown-editor.editor.find",
+  "Replace": "markdown-editor.editor.replace‑field",
+  "next": "markdown-editor.editor.next",
+  "previous": "markdown-editor.editor.previous",
+  "all": "markdown-editor.editor.all",
+  "match case": "markdown-editor.editor.match-case",
+  "regexp": "markdown-editor.editor.regexp",
+  "by word": "markdown-editor.editor.by-word",
+  "replace": "markdown-editor.editor.replace",
+  "replace all": "markdown-editor.editor.replace-all",
+  "close": "markdown-editor.editor.close",
+  "current match": "markdown-editor.editor.current-match",
+  "on line": "markdown-editor.editor.on-line",
+  "replaced $ matches": "markdown-editor.editor.replaced-matches",
+  "replaced match on line $": "markdown-editor.editor.replaced-match-on-line",
+  "Go to line": "markdown-editor.editor.go-to-line",
+  "go": "markdown-editor.editor.go",
+} as const;
 
 export function MarkdownSource({ viewRef, locale, onUpdate, onGeometry }: {
   viewRef: RefObject<EditorView | null>;
-  locale: 'zh' | 'en';
+  locale: Locale;
   onUpdate: (state: SourceState) => void;
   onGeometry: () => void;
 }) {
@@ -95,9 +110,9 @@ export function MarkdownSource({ viewRef, locale, onUpdate, onGeometry }: {
             ? [replaceFile.of(transaction.startState.field(fileIdentity))] : []),
           markdown({ extensions: [GFM] }), search({ top: true }),
           syntaxHighlighting(defaultHighlightStyle, { fallback: true }), syntaxHighlighting(syntax),
-          EditorState.phrases.of(locale === 'zh' ? searchZh : {}),
+          EditorState.phrases.of(Object.fromEntries(Object.entries(editorPhrases).map(([phrase, key]) => [phrase, translate(locale, key)]))),
           EditorView.contentAttributes.of({
-            'aria-label': locale === 'zh' ? 'Markdown 源码' : 'Markdown source',
+            'aria-label': translate(locale, "markdown-editor.markdownSource"),
             'aria-multiline': 'true', role: 'textbox', spellcheck: 'false',
           }),
           Prec.high(keymap.of([

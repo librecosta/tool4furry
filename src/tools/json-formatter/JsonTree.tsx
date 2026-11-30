@@ -1,9 +1,10 @@
+import { translate } from '../../i18n/runtime';
 import { useEffect, useId, useState } from 'react';
 import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
 import type { Locale } from '../../i18n/locale';
 import { Button } from '../../ui/Button';
-import { tr } from '../general/ui';
-import { jsonPageSize, type JsonKind, type JsonNode } from './core';
+
+import { jsonPageSize, type JsonNode } from './core';
 import type { JsonProcessor } from './processing';
 import s from './json.module.scss';
 
@@ -16,13 +17,13 @@ type TreeContext = {
   inspect(node: JsonNode): void;
 };
 
-const kinds: Record<JsonKind, readonly [string, string]> = {
-  object: ['对象', 'Object'],
-  array: ['数组', 'Array'],
-  string: ['字符串', 'String'],
-  number: ['数字', 'Number'],
-  boolean: ['布尔值', 'Boolean'],
-  null: ['空值', 'Null'],
+const kinds = {
+  object: "json-formatter.object" as const,
+  array: "json-formatter.array" as const,
+  string: "json-formatter.string" as const,
+  number: "json-formatter.number" as const,
+  boolean: "json-formatter.boolean" as const,
+  null: "json-formatter.null" as const,
 };
 
 function characterBoundary(source: string, offset: number) {
@@ -47,11 +48,11 @@ function Pages({ locale, label, size, offset, total, change }: {
   return (
     <div className={s.pages} role={label ? 'group' : undefined} aria-label={label}>
       <Button size="sm" variant="ghost" disabled={offset === 0} onClick={() => change(offset - size)}>
-        {tr(locale, '上一页', 'Previous')}
+        {translate(locale, "json-formatter.previous")}
       </Button>
       <span aria-live="polite">{offset + 1}–{Math.min(offset + size, total)} / {total}</span>
       <Button size="sm" variant="ghost" disabled={offset + size >= total} onClick={() => change(offset + size)}>
-        {tr(locale, '下一页', 'Next')}
+        {translate(locale, "json-formatter.next")}
       </Button>
     </div>
   );
@@ -77,12 +78,12 @@ function Children({ context, node, depth, id }: {
   return (
     <div id={id}>
       {page?.offset !== offset
-        ? <p className={s.treeNote}>{tr(locale, '加载节点…', 'Loading nodes…')}</p>
+        ? <p className={s.treeNote}>{translate(locale, "json-formatter.loadingNodes")}</p>
         : page.nodes
           ? <ul className={s.nodes}>{page.nodes.map(child => (
               <Branch key={child.id} node={child} depth={depth} context={context} />
             ))}</ul>
-          : <p role="status" className={s.treeNote}>{tr(locale, '无法读取节点，请重新展开。', 'Could not read these nodes. Reopen the branch to retry.')}</p>}
+          : <p role="status" className={s.treeNote}>{translate(locale, "json-formatter.couldNotReadTheseNodesReopenThe")}</p>}
       <Pages locale={locale} size={jsonPageSize} offset={offset} total={node.count} change={setOffset} />
     </div>
   );
@@ -100,7 +101,7 @@ function Branch({ node, depth, context }: {
   const title = depth === 0 ? '$' : node.key
     ? preview(source, ...node.key, 52)
     : '[' + node.index + ']';
-  const kind = tr(locale, ...kinds[node.kind]);
+  const kind = translate(locale, kinds[node.kind]);
   return (
     <li>
       <div className={s.node} style={{ paddingInlineStart: Math.min(12, depth) * 14 }}>
@@ -110,7 +111,7 @@ function Branch({ node, depth, context }: {
             className={s.twisty}
             aria-expanded={open}
             aria-controls={open ? branch : undefined}
-            aria-label={open ? tr(locale, '收起 ' + title, 'Collapse ' + title) : tr(locale, '展开 ' + title, 'Expand ' + title)}
+            aria-label={open ? translate(locale, "json-formatter.collapse", { title }) : translate(locale, "json-formatter.expand", { title })}
             onClick={() => setOpen(!open)}
           >
             {open ? <CaretDownIcon size={14} aria-hidden="true" /> : <CaretRightIcon size={14} aria-hidden="true" />}
@@ -154,16 +155,16 @@ function NodeDetails({ node, context, close }: {
     <div className={s.details}>
       <div className={s.path}>
         <code dir="ltr">{path ? path.slice(characterBoundary(path, pathOffset), characterBoundary(path, pathOffset + size))
-          : failed ? tr(locale, '无法读取路径', 'Path unavailable') : '…'}</code>
-        <Button size="sm" variant="ghost" onClick={close}>{tr(locale, '关闭', 'Close')}</Button>
+          : failed ? translate(locale, "json-formatter.pathUnavailable") : '…'}</code>
+        <Button size="sm" variant="ghost" onClick={close}>{translate(locale, "json-formatter.close")}</Button>
       </div>
-      {path && <Pages locale={locale} label={tr(locale, '路径分页', 'Path pages')}
+      {path && <Pages locale={locale} label={translate(locale, "json-formatter.pathPages")}
         size={size} offset={pathOffset} total={path.length} change={setPathOffset} />}
       {!list && (
         <>
           <pre>{source.slice(characterBoundary(source, node.from + offset),
             characterBoundary(source, Math.min(node.from + offset + size, node.to)))}</pre>
-          <Pages locale={locale} label={tr(locale, '值分页', 'Value pages')}
+          <Pages locale={locale} label={translate(locale, "json-formatter.valuePages")}
             size={size} offset={offset} total={valueLength} change={setOffset} />
         </>
       )}
@@ -181,7 +182,7 @@ export function JsonTree({ root, locale, source, revision, processor }: {
   const [selected, setSelected] = useState<JsonNode>();
   const context = { locale, source, revision, processor, selected: selected?.id, inspect: setSelected };
   return (
-    <section className={s.tree} aria-label={tr(locale, 'JSON 结构', 'JSON structure')}>
+    <section className={s.tree} aria-label={translate(locale, "json-formatter.jsonStructure")}>
       <div tabIndex={0} className={s.treeScroll}>
         <ul className={s.nodes}><Branch node={root} depth={0} context={context} /></ul>
       </div>

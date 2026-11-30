@@ -1,9 +1,10 @@
+import { translate } from '../../i18n/runtime';
 import { useReducedMotion } from 'motion/react';
 import { MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Locale } from '../../i18n/locale';
 import { IconButton } from '../../ui/Button';
-import { tr } from '../general/ui';
+
 import s from './qr-workspace.module.scss';
 
 export const sizePresets = ['128', '256', '512', '1024', '2048'];
@@ -37,8 +38,8 @@ export function OutputSize({ locale, value, onChange }: { locale: Locale; value:
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const presetsId = useId();
-  const sizeLabel = tr(locale, '输出尺寸（像素）', 'Output size (pixels)');
-  const toggleLabel = open ? tr(locale, '收起尺寸预设', 'Hide size presets') : tr(locale, '展开尺寸预设', 'Show size presets');
+  const sizeLabel = translate(locale, "qr-code-generator.outputSizePixels");
+  const toggleLabel = open ? translate(locale, "qr-code-generator.hideSizePresets") : translate(locale, "qr-code-generator.showSizePresets");
 
   useEffect(() => {
     if (!open) return;

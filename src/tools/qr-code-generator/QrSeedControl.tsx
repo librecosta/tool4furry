@@ -1,9 +1,10 @@
+import { translate } from '../../i18n/runtime';
 import { useState, type RefObject } from 'react';
 import { ShuffleIcon } from '@phosphor-icons/react';
 import type { Locale } from '../../i18n/locale';
 import { IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
-import { tr } from '../general/ui';
+
 import s from './qr-workspace.module.scss';
 
 function validSeed(value: string) {
@@ -18,14 +19,14 @@ export function QrSeedControl({ locale, value, onChange, container }: {
 }) {
   const [draft, setDraft] = useState<string>();
   const invalid = draft !== undefined && !validSeed(draft);
-  const label = tr(locale, '随机种子', 'Seed');
-  const shuffle = tr(locale, '换一个种子', 'New seed');
+  const label = translate(locale, "qr-code-generator.seed");
+  const shuffle = translate(locale, "qr-code-generator.newSeed");
   return <div className={s.seedControl}>
     <label>
       <span className={s.seedLabel}>{label}</span>
       <input aria-label={label} value={draft ?? String(value)} inputMode="numeric" maxLength={10} autoComplete="off"
         aria-invalid={invalid || undefined}
-        aria-description={invalid ? tr(locale, '请输入 0–4294967295 的整数。', 'Use an integer from 0 to 4294967295.') : undefined}
+        aria-description={invalid ? translate(locale, "qr-code-generator.useAnIntegerFrom0To4294967295") : undefined}
         onBlur={() => setDraft(undefined)} onChange={event => {
           const next = event.target.value;
           setDraft(next);

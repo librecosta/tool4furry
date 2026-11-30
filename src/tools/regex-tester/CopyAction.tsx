@@ -25,9 +25,9 @@ export function CopyAction({ label, value, t }: {
     let message: string;
     try {
       await navigator.clipboard.writeText(typeof value === 'function' ? value() : value);
-      message = t('已复制', 'Copied');
+      message = t("regex-tester.copied");
     } catch {
-      message = t('无法访问剪贴板。', 'Clipboard access failed.');
+      message = t("regex-tester.clipboardAccessFailed");
     }
     setFeedback({ message });
     setOpen(true);

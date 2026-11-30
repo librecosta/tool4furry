@@ -1,14 +1,8 @@
+import { translate } from '../../i18n/runtime';
 import { useState } from 'react';
 import type { ToolProps } from '../types';
 import { Button } from '../../ui/Button';
-import {
-  Frame,
-  Picker,
-  ErrorText,
-  tr,
-  saveBlob,
-  type FileRow,
-} from '../general/ui';
+import { Frame, Picker, ErrorText, saveBlob, type FileRow } from '../general/ui';
 import { useJob } from '../general/use-job';
 import { boundedFiles } from '../general/bounds';
 import { readPdf, mergePdfs } from '../general/pdf';
@@ -44,11 +38,7 @@ export default function PdfMerge({ locale }: ToolProps) {
               added.push({
                 id: crypto.randomUUID(),
                 file,
-                detail: tr(
-                  locale,
-                  `${doc.getPageCount()} 页`,
-                  `${doc.getPageCount()} pages`,
-                ),
+                detail: translate(locale, "pdf-merge.pages", { value: (doc.getPageCount()) }),
               });
             }
             setRows([...rows, ...added]);
@@ -74,14 +64,14 @@ export default function PdfMerge({ locale }: ToolProps) {
             )
           }
         >
-          {tr(locale, '合并 PDF', 'Merge')}
+          {translate(locale, "pdf-merge.merge")}
         </Button>
         <Button className={[s.button, s.secondary].filter(Boolean).join(' ')} disabled={job.busy || sorting || !job.result?.size}
           onClick={() => { if (!job.busy && !sorting && job.result?.size) saveBlob(job.result, pdfDownloadName('merged')); }}>
-          {tr(locale, '下载 PDF', 'Download')}
+          {translate(locale, "pdf-merge.download")}
         </Button>
         <Button className={[s.button, s.clear].filter(Boolean).join(' ')} onClick={() => change([])}>
-          {tr(locale, '清空', 'Clear')}
+          {translate(locale, "pdf-merge.clear")}
         </Button>
       </div>
     </Frame>

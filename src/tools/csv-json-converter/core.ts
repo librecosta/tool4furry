@@ -17,7 +17,7 @@ export function inferCell(text: string, infer: boolean, emptyNull: boolean) {
 }
 
 function invalidEncoding(): never {
-  return fail('文件不是有效的 UTF-8。', 'The file is not valid UTF-8.');
+  return fail("csv-json-converter.theFileIsNotValidUtf8");
 }
 
 function decode(decoder: TextDecoder, bytes?: ArrayBuffer, stream = false) {
@@ -31,8 +31,7 @@ function decode(decoder: TextDecoder, bytes?: ArrayBuffer, stream = false) {
 function checkSource(source: Source, conversion: Conversion) {
   const csv = conversion.direction === 'csv-json';
   if (typeof source !== 'string' && source.size > (csv ? csvLimit : maxJsonInput * 3 + 3))
-    fail(csv ? 'CSV 文件上限为 64 MiB。' : 'JSON 文件超过 UTF-8 输入预算。',
-      csv ? 'CSV files are limited to 64 MiB.' : 'The JSON file exceeds the UTF-8 input budget.');
+    (csv ? fail("csv-json-converter.csvFilesAreLimitedTo64Mib") : fail("csv-json-converter.theJsonFileExceedsTheUtf8"));
 }
 
 export async function inputPreview(source: Source): Promise<SourcePreview> {
@@ -122,7 +121,7 @@ export async function convertTable(
           headers = options.header ? row : row.map((_, index) => columnName(index));
           if (options.shape === 'objects') {
             if (headers.some(label => !label.trim()) || new Set(headers).size !== headers.length)
-              fail('对象数组的表头必须非空且不重复。', 'Object-array headers must be nonempty and unique.');
+              fail("csv-json-converter.objectArrayHeadersMustBeNonemptyAnd");
             keys = headers.map(encode);
           }
           if (options.header) continue;
@@ -151,7 +150,7 @@ export async function convertTable(
     for await (const chunk of readChunks(source, value => progress(Math.floor(value * 98)))) {
       if (typeof source === 'string') {
         bytes += utf8Length(chunk);
-        if (bytes > csvLimit) fail('CSV 输入上限为 64 MiB。', 'CSV input is limited to 64 MiB.');
+        if (bytes > csvLimit) fail("csv-json-converter.csvInputIsLimitedTo64Mib");
       }
       const text = initial ? chunk.replace(/^\uFEFF/, '') : chunk;
       if (chunk) initial = false;
@@ -174,7 +173,7 @@ export async function convertTable(
     const parts: string[] = [];
     for await (const text of readChunks(source, value => progress(Math.floor(value * 44)))) {
       units += text.length;
-      if (units > maxJsonInput + 1) fail('JSON 输入上限为 16 Mi UTF-16 代码单元。', 'JSON input is limited to 16 Mi UTF-16 code units.');
+      if (units > maxJsonInput + 1) fail("csv-json-converter.jsonInputIsLimitedTo16Mi");
       countLines(text);
       parts.push(text);
     }

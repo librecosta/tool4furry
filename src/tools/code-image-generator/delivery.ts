@@ -33,11 +33,11 @@ export function createCodeNamer() {
 }
 
 export async function readCode(file: File) {
-  if (file.size > maxSourceBytes) fail('源码文件超过 12 MiB。可将所需片段粘贴到编辑区。', 'The source file exceeds 12 MiB. Paste a smaller excerpt into the editor.');
+  if (file.size > maxSourceBytes) fail("code-image-generator.theSourceFileExceeds12MibPaste");
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()).replace(/\r\n?/g, '\n');
   } catch {
-    fail('无法读取文件。请选择 UTF-8 源码。', 'Could not read the file. Choose UTF-8 source code.');
+    fail("code-image-generator.couldNotReadTheFileChooseUtf");
   }
 }
 
@@ -52,6 +52,5 @@ export async function readBackground(file: Blob) {
   } catch {
     // Report one actionable message for unsupported formats, decoding and limits.
   }
-  fail('无法读取背景图片。请选择 24 MiB、2400 万像素以内的 PNG、JPEG、WebP 或 AVIF。',
-    'Could not read the background. Use a PNG, JPEG, WebP or AVIF within 24 MiB and 24 megapixels.');
+  fail("code-image-generator.couldNotReadTheBackgroundUseA");
 }

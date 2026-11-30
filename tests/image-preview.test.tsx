@@ -9,11 +9,12 @@ import {
   fitScale,
   zoomAt,
 } from '../src/tools/image/preview-geometry';
-import { converterMessages } from '../src/tools/image-converter/messages';
+import { getConverterMessages } from '../src/tools/image-converter/messages';
+import { mobileImageLimits } from '../src/tools/image/limits';
 import { UiProvider } from '../src/ui/UiProvider';
-import { messages } from '../src/i18n/messages';
+import { getSiteMessages } from '../src/i18n/messages';
 
-const labels = converterMessages.en.viewer;
+const labels = getConverterMessages('en', mobileImageLimits).viewer;
 let viewport = { width: 800, height: 600 };
 let resize: () => void;
 const disconnect = vi.fn();
@@ -52,7 +53,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 function viewer(src = 'blob:original') {
   return (
-    <UiProvider labels={messages.en}>
+    <UiProvider labels={getSiteMessages('en')}>
       <ImagePreviewViewport
         src={src}
         width={1600}
@@ -226,7 +227,7 @@ describe('image preview geometry and interactions (simulated DOM, no codec)', ()
     const user = userEvent.setup();
     const source = {url: 'blob:original', width: 1600, height: 1200, format: 'png', onError: vi.fn()};
     const output = {url: 'blob:output', width: 800, height: 600, format: 'webp', onError: vi.fn()};
-    const dialog = (result = true) => <UiProvider labels={messages.en}><ImageComparisonDialog open onOpenChange={() => {}} name="art.png" source={source} output={result ? output : undefined} labels={converterMessages.en} finalFocus={() => null}/></UiProvider>;
+    const dialog = (result = true) => <UiProvider labels={getSiteMessages('en')}><ImageComparisonDialog open onOpenChange={() => {}} name="art.png" source={source} output={result ? output : undefined} labels={getConverterMessages('en', mobileImageLimits)} finalFocus={() => null}/></UiProvider>;
     const {rerender} = render(dialog());
     await user.click(screen.getByRole('button', {name: 'Compare'}));
     const originalPanel = screen.getByRole('region', {name: 'Original'});

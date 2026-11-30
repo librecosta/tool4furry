@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/runtime';
 import { useEffect, useState } from 'react';
 import { creativeImageUrl, getCreativeAsset, type CreativeAsset } from '../../assets/creative';
 import type { Locale } from '../../i18n/locale';
@@ -102,8 +103,8 @@ export function useQrBackground(background: QrBackground, locale: Locale) {
     status = 'loading';
     if (!input) {
       status = 'error';
-      if (source.kind === 'local') error = locale === 'zh' ? '请重新选择本地图片。' : 'Select the local image again.';
-      else error = locale === 'zh' ? '当前素材版本不可用，请重新选择。' : 'This asset revision is unavailable. Choose another image.';
+      if (source.kind === 'local') error = translate(locale, "qr-code-generator.selectTheLocalImageAgain");
+      else error = translate(locale, "qr-code-generator.thisAssetRevisionIsUnavailableChooseAnother");
     } else if (current && 'error' in current) {
       status = 'error';
       error = qrImageErrorLabel(current.error, locale);

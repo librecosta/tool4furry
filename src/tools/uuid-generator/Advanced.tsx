@@ -1,3 +1,4 @@
+import { translator } from '../../i18n/runtime';
 import { lazy, Suspense, useState } from 'react';
 import { Tabs } from '@base-ui/react/tabs';
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
@@ -5,7 +6,7 @@ import { Button } from '../../ui/Button';
 import { NumberStepper } from '../../ui/NumberStepper';
 import { SelectField } from '../../ui/SelectField';
 import { TextAreaField, TextField } from '../../ui/TextField';
-import { ErrorText, errorText, saveBlob, tr } from '../general/ui';
+import { ErrorText, errorText, saveBlob } from '../general/ui';
 import type { ToolProps } from '../types';
 import { Choices, formatOptions, PageControls, UuidCopy, UuidRows, versionLabel, versionPurpose, visibleRows, type Translate } from './controls';
 import { formatUuid, versions, uuidLimits, type GenerationVersion, type Representation, type UuidBatch } from './core';
@@ -17,18 +18,18 @@ import s from './workbench.module.scss';
 const Inspect = lazy(() => import('./Inspect'));
 
 export default function Advanced({ locale }: Pick<ToolProps, 'locale'>) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [visitedInspect, visit] = useState(false);
   const [namer] = useState(createUuidNamer);
   return <Tabs.Root defaultValue="generate" data-uuid-license-url={uuidNotice}
     onValueChange={value => { if (value === 'inspect') visit(true); }}>
-    <Tabs.List className={s.subTabs} aria-label={t('高级功能', 'Advanced tools')}>
-      <Tabs.Tab value="generate">{t('生成 UUID', 'Generate')}</Tabs.Tab>
-      <Tabs.Tab value="inspect">{t('验证与解析', 'Validate & Inspect')}</Tabs.Tab>
+    <Tabs.List className={s.subTabs} aria-label={t("uuid-generator.advancedTools")}>
+      <Tabs.Tab value="generate">{t("uuid-generator.generate")}</Tabs.Tab>
+      <Tabs.Tab value="inspect">{t("uuid-generator.validateInspect")}</Tabs.Tab>
     </Tabs.List>
     <Tabs.Panel value="generate" keepMounted><Generate locale={locale} t={t} namer={namer} /></Tabs.Panel>
     <Tabs.Panel value="inspect" keepMounted>
-      {visitedInspect && <Suspense fallback={<p className={s.loading} role="status">{t('正在加载…', 'Loading…')}</p>}>
+      {visitedInspect && <Suspense fallback={<p className={s.loading} role="status">{t("uuid-generator.loading")}</p>}>
         <Inspect locale={locale} t={t} namer={namer} />
       </Suspense>}
     </Tabs.Panel>
@@ -51,12 +52,9 @@ function Generate({ locale, t, namer }: { locale: ToolProps['locale']; t: Transl
   const [error, setError] = useState<string>();
   const named = version === 'v3' || version === 'v5';
   const special = version === 'nil' || version === 'max';
-  const format = { txt: t('文本', 'TXT'), json: 'JSON', csv: 'CSV', sql: 'SQL' };
+  const format = { txt: t("uuid-generator.txt"), json: 'JSON', csv: 'CSV', sql: 'SQL' };
   const representations = formatOptions(t);
-  const resultLabel = batch && t(
-    batch.values.length.toLocaleString(locale) + ' 个 ' + versionLabel(batch.version),
-    batch.values.length.toLocaleString(locale) + ' × ' + versionLabel(batch.version),
-  );
+  const resultLabel = batch && t("uuid-generator.label", { value: (batch.values.length.toLocaleString(locale)), value2: (versionLabel(batch.version)) });
   const values = batch?.values.slice(page * visibleRows, (page + 1) * visibleRows).map(value => formatUuid(value, representation));
   const serialize = () => serializeUuids(batch!.values.map(value => formatUuid(value, representation)), delivery, separator);
   async function generate() {
@@ -75,49 +73,49 @@ function Generate({ locale, t, namer }: { locale: ToolProps['locale']; t: Transl
   }
   return <div className={s.generate}>
     <form className={s.settings} onSubmit={event => { event.preventDefault(); if (!working) void generate(); }}>
-      <h2>{t('生成设置', 'Generation settings')}</h2>
-      <SelectField label={t('UUID 版本', 'UUID version')} value={version}
+      <h2>{t("uuid-generator.generationSettings")}</h2>
+      <SelectField label={t("uuid-generator.uuidVersion")} value={version}
         options={versions.map(value => ({ value, label: versionLabel(value) }))} onValueChange={value => value && setVersion(value as GenerationVersion)} />
       <p className={s.muted}>{versionPurpose(version, t)}</p>
       {named ? <>
-        <SelectField label={t('命名空间', 'Namespace')} value={namespace}
-          options={[...Object.keys(namespaces).map(value => ({ value, label: value })), { value: 'custom', label: t('自定义', 'Custom') }]}
+        <SelectField label={t("uuid-generator.namespace")} value={namespace}
+          options={[...Object.keys(namespaces).map(value => ({ value, label: value })), { value: 'custom', label: t("uuid-generator.custom") }]}
           onValueChange={value => value && setNamespace(value)} />
-        {namespace === 'custom' && <TextField label={t('命名空间 UUID', 'Namespace UUID')} value={custom} onChange={setCustom} spellCheck={false} />}
-        <Choices label={t('名称输入', 'Name input')} value={nameMode} onChange={setNameMode}
-          items={[{ value: 'single', label: t('单个名称', 'Single name') }, { value: 'batch', label: t('每行一个', 'One per line') }]} />
-        {nameMode === 'single' ? <TextField label={t('名称', 'Name')} value={names.single} spellCheck={false}
+        {namespace === 'custom' && <TextField label={t("uuid-generator.namespaceUuid")} value={custom} onChange={setCustom} spellCheck={false} />}
+        <Choices label={t("uuid-generator.nameInput")} value={nameMode} onChange={setNameMode}
+          items={[{ value: 'single', label: t("uuid-generator.singleName") }, { value: 'batch', label: t("uuid-generator.onePerLine") }]} />
+        {nameMode === 'single' ? <TextField label={t("uuid-generator.name")} value={names.single} spellCheck={false}
           onChange={single => setNames(previous => ({ ...previous, single }))} />
-          : <TextAreaField label={t('名称列表', 'Names')} value={names.batch} rows={4} spellCheck={false}
+          : <TextAreaField label={t("uuid-generator.names")} value={names.batch} rows={4} spellCheck={false}
             onChange={batch => setNames(previous => ({ ...previous, batch }))} />}
-        <p className={s.muted}>{t('保留名称中的空白和大小写。哈希仅用于确定性 UUID 生成。', 'Name spacing and case are preserved. Hashes are used for deterministic UUID generation only.')}</p>
-      </> : !special && <NumberStepper label={t('生成数量', 'Quantity')} min={1} max={uuidLimits.records} value={count}
-        decreaseLabel={t('减少数量', 'Decrease quantity')} increaseLabel={t('增加数量', 'Increase quantity')} onValueChange={setCount} />}
-      <SelectField label={t('UUID 表示格式', 'UUID representation')} value={representation} options={representations}
+        <p className={s.muted}>{t("uuid-generator.nameSpacingAndCaseArePreservedHashes")}</p>
+      </> : !special && <NumberStepper label={t("uuid-generator.quantity")} min={1} max={uuidLimits.records} value={count}
+        decreaseLabel={t("uuid-generator.decreaseQuantity")} increaseLabel={t("uuid-generator.increaseQuantity")} onValueChange={setCount} />}
+      <SelectField label={t("uuid-generator.uuidRepresentation")} value={representation} options={representations}
         onValueChange={value => value && setRepresentation(value as Representation)} />
-      <Button variant="primary" type="submit" loading={working}>{t('生成 UUID', 'Generate UUIDs')}</Button>
+      <Button variant="primary" type="submit" loading={working}>{t("uuid-generator.generateUuids")}</Button>
       <ErrorText error={error} />
     </form>
-    <section className={s.results} aria-label={t('生成结果', 'Generated results')} aria-busy={working}>
-      <header className={s.bar}><h2>{t('生成结果', 'Generated results')}</h2>
-        <span className={s.muted} role="status" data-uuid-count>{working ? t('正在生成…', 'Generating…') : resultLabel}</span></header>
+    <section className={s.results} aria-label={t("uuid-generator.generatedResults")} aria-busy={working}>
+      <header className={s.bar}><h2>{t("uuid-generator.generatedResults")}</h2>
+        <span className={s.muted} role="status" data-uuid-count>{working ? t("uuid-generator.generating") : resultLabel}</span></header>
       <div className={s.formats}>
-        <Choices label={t('交付格式', 'Delivery format')} value={delivery} onChange={setDelivery}
+        <Choices label={t("uuid-generator.deliveryFormat")} value={delivery} onChange={setDelivery}
           items={deliveryFormats.map(value => ({ value, label: format[value] }))} />
-        {delivery === 'txt' && <SelectField label={t('TXT 分隔符', 'TXT separator')} value={separator}
-          options={[{ value: 'line', label: t('一行一个', 'One per line') }, { value: 'comma', label: t('逗号', 'Comma') }, { value: 'space', label: t('空格', 'Space') }]}
+        {delivery === 'txt' && <SelectField label={t("uuid-generator.txtSeparator")} value={separator}
+          options={[{ value: 'line', label: t("uuid-generator.onePerLine2") }, { value: 'comma', label: t("uuid-generator.comma") }, { value: 'space', label: t("uuid-generator.space") }]}
           onValueChange={value => value && setSeparator(value as Separator)} />}
       </div>
       <div className={s.resultBody}>{values ? <UuidRows values={values} offset={page * visibleRows} t={t} />
-        : <p className={s.empty}>{t('生成后在这里查看 UUID。', 'Generated UUIDs appear here.')}</p>}</div>
+        : <p className={s.empty}>{t("uuid-generator.generatedUuidsAppearHere")}</p>}</div>
       <footer className={s.resultFooter}>
         <PageControls total={batch?.values.length ?? 0} {...{ page, setPage, t }} />
         <div className={s.actions}>
           <Button disabled={!batch || working} onClick={() => batch &&
             saveBlob(new Blob([serialize()], { type: mime[delivery] }), namer('uuid-' + batch.version, delivery))}>
-            <DownloadSimpleIcon size={17} aria-hidden="true" />{t('下载 ', 'Download ') + delivery.toUpperCase()}
+            <DownloadSimpleIcon size={17} aria-hidden="true" />{t("uuid-generator.download") + delivery.toUpperCase()}
           </Button>
-          <UuidCopy label={t('复制全部', 'Copy all')} value={batch ? serialize : undefined} disabled={working} t={t} />
+          <UuidCopy label={t("uuid-generator.copyAll")} value={batch ? serialize : undefined} disabled={working} t={t} />
         </div>
       </footer>
     </section>

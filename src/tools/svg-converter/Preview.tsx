@@ -1,3 +1,4 @@
+import { type Translate as MessageTranslator } from '../../i18n/runtime';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ArrowsOutIcon, ArrowsInIcon, MinusIcon, PlusIcon, CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
@@ -5,7 +6,7 @@ import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewView } from 
 import type { Size } from './core';
 import s from './studio.module.scss';
 
-export type Translate = (zh: string, en: string) => string;
+export type Translate = MessageTranslator;
 export type Backdrop = 'grid' | 'light' | 'dark';
 export type ViewMode = 'original' | 'result' | 'compare' | 'side';
 export interface Picture extends Size { url: string; alt: string }
@@ -24,9 +25,9 @@ export function Choice<T extends string | number>({ value, items, label, onChang
 }
 
 export function BackgroundChoice({ t, value, onChange }: { t: Translate; value: Backdrop; onChange: (value: Backdrop) => void }) {
-  return <Choice value={value} label={t('预览背景', 'Preview background')} onChange={onChange} items={[
-    { value: 'grid', label: t('透明网格', 'Checkerboard') }, { value: 'light', label: t('白色', 'White') },
-    { value: 'dark', label: t('深色', 'Dark') },
+  return <Choice value={value} label={t("svg-converter.previewBackground")} onChange={onChange} items={[
+    { value: 'grid', label: t("svg-converter.checkerboard") }, { value: 'light', label: t("svg-converter.white") },
+    { value: 'dark', label: t("svg-converter.dark") },
   ]} />;
 }
 
@@ -108,7 +109,7 @@ export function Preview({ t, original, result, mode, background, pixelated, stat
 
   return <div ref={shell} className={s.viewer}>
     <div ref={stage} className={s.stage} data-background={background} data-pixelated={pixelated || undefined} data-svg-preview tabIndex={0}
-      aria-label={t('图片查看区域', 'Image viewing area')}
+      aria-label={t("svg-converter.imageViewingArea")}
       onPointerDown={startPan} onPointerMove={movePan}
       onPointerUp={() => { pan.current = undefined; }} onPointerCancel={() => { pan.current = undefined; }}
       onKeyDown={event => {
@@ -125,13 +126,13 @@ export function Preview({ t, original, result, mode, background, pixelated, stat
         event.preventDefault();
       }}>
       {comparison && mode === 'side' ? <div className={s.side}>
-        <div className={s.layer}>{render(original)}<span className={s.original}>{t('原图', 'Original')}</span></div>
-        <div className={s.layer}>{render(result)}<span className={s.result}>{t('结果', 'Result')}</span></div>
+        <div className={s.layer}>{render(original)}<span className={s.original}>{t("svg-converter.original2")}</span></div>
+        <div className={s.layer}>{render(result)}<span className={s.result}>{t("svg-converter.result2")}</span></div>
       </div> : comparison ? <>
         <div className={s.layer} style={{ clipPath: 'inset(0 ' + (100 - divider) + '% 0 0)' }}>{render(original)}</div>
         <div className={s.layer} style={{ clipPath: 'inset(0 0 0 ' + divider + '%)' }}>{render(result)}</div>
-        <span className={s.original}>{t('原图', 'Original')}</span><span className={s.result}>{t('结果', 'Result')}</span>
-        <button aria-label={t('对比位置', 'Comparison position')} role="slider" type="button" aria-valuemin={0} aria-valuemax={100}
+        <span className={s.original}>{t("svg-converter.original2")}</span><span className={s.result}>{t("svg-converter.result2")}</span>
+        <button aria-label={t("svg-converter.comparisonPosition")} role="slider" type="button" aria-valuemin={0} aria-valuemax={100}
           aria-valuenow={Math.round(divider)} className={s.compareHandle} style={{ '--divider': divider + '%' } as CSSProperties}
           onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); moveDivider(event); }}
           onPointerMove={event => { if (event.currentTarget.hasPointerCapture(event.pointerId)) moveDivider(event); }}
@@ -142,17 +143,17 @@ export function Preview({ t, original, result, mode, background, pixelated, stat
           }}>
           <span><CaretLeftIcon size={12}/><CaretRightIcon size={12}/></span>
         </button>
-      </> : picture ? <div className={s.layer}>{render(picture)}</div> : <span className={s.empty}>{status ?? t('暂无预览', 'No preview yet')}</span>}
-      {error && <span className={s.empty} role="status">{t('无法显示图片', 'Image preview could not be displayed')}</span>}
+      </> : picture ? <div className={s.layer}>{render(picture)}</div> : <span className={s.empty}>{status ?? t("svg-converter.noPreviewYet")}</span>}
+      {error && <span className={s.empty} role="status">{t("svg-converter.imagePreviewCouldNotBeDisplayed")}</span>}
     </div>
     <div className={s.viewerBar}>
       <span className={s.info}>{picture ? status : ''}</span>
       <div className={s.compactActions}>
-        <IconButton label={t('缩小', 'Zoom out')} variant="ghost" size="sm" disabled={!picture} onClick={() => setZoom(current.scale / 1.3)}><MinusIcon size={15}/></IconButton>
-        <Button variant="ghost" size="sm" disabled={!picture} onClick={() => setView(undefined)}>{t('适应', 'Fit')}</Button>
+        <IconButton label={t("svg-converter.zoomOut")} variant="ghost" size="sm" disabled={!picture} onClick={() => setZoom(current.scale / 1.3)}><MinusIcon size={15}/></IconButton>
+        <Button variant="ghost" size="sm" disabled={!picture} onClick={() => setView(undefined)}>{t("svg-converter.fit")}</Button>
         <Button variant="ghost" size="sm" disabled={!picture} onClick={() => setView({ scale: 1, x: 0, y: 0 })}>100%</Button>
-        <IconButton label={t('放大', 'Zoom in')} variant="ghost" size="sm" disabled={!picture} onClick={() => setZoom(current.scale * 1.3)}><PlusIcon size={15}/></IconButton>
-        <IconButton label={fullscreen ? t('退出全屏', 'Exit fullscreen') : t('全屏', 'Fullscreen')} variant="ghost" size="sm" disabled={!picture}
+        <IconButton label={t("svg-converter.zoomIn")} variant="ghost" size="sm" disabled={!picture} onClick={() => setZoom(current.scale * 1.3)}><PlusIcon size={15}/></IconButton>
+        <IconButton label={fullscreen ? t("svg-converter.exitFullscreen") : t("svg-converter.fullscreen")} variant="ghost" size="sm" disabled={!picture}
           onClick={() => {
             const action = fullscreen ? document.exitFullscreen() : shell.current?.requestFullscreen?.();
             void action?.catch(() => {});

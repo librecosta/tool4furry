@@ -1,3 +1,4 @@
+import { translator } from '../../i18n/runtime';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   DownloadSimpleIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon,
@@ -9,7 +10,7 @@ import { TextField } from '../../ui/TextField';
 import { Tooltip } from '../../ui/Tooltip';
 import form from '../../workbench/form-tool-layout.module.scss';
 import type { ToolProps } from '../types';
-import { ErrorText, Frame, Picker, saveBlob, tr } from '../general/ui';
+import { ErrorText, Frame, Picker, saveBlob } from '../general/ui';
 import {
   audioAccept, blobBudget, displayTime, estimatedBytes, filenameFor, formats, inputBudget,
   makePlan, outputAt, parseTime, sourceAt, type Encoding, type Format, type Mode,
@@ -27,15 +28,15 @@ type SavePicker = (options: { suggestedName: string; types: {
   description: string; accept: Record<string, string[]>;
 }[] }) => Promise<FileSystemFileHandle>;
 
-const errors: Record<AudioError, readonly [string, string]> = {
-  inputSize: ['请选择不超过 512 MiB 的非空音频。', 'Choose a non-empty audio file up to 512 MiB.'],
-  inputFormat: ['未找到浏览器可解码的音轨。请尝试 WAV、MP3 或 FLAC。', 'No audio track could be decoded. Try WAV, MP3, or FLAC.'],
-  channels: ['请选择单声道或立体声音频。', 'Choose mono or stereo audio.'],
-  decode: ['无法读取音频片段。文件可能损坏或时间戳不连续。', 'Could not read the audio segment. The file may be damaged or have discontinuous timestamps.'],
-  encode: ['无法完成此格式的编码。请尝试 WAV 或降低输出大小。', 'Could not encode this format. Try WAV or a smaller output.'],
-  outputSize: ['导出超过 256 MiB 内存预算。请缩短范围、选择体积更小的格式，或使用支持直接保存的浏览器。', 'The export exceeds the 256 MiB in-memory limit. Shorten the edit, choose a smaller format, or use a browser with direct file saving.'],
-  write: ['无法写入所选文件。请检查可用空间及文件权限。', 'Could not write the selected file. Check free space and file permissions.'],
-  playback: ['无法试听此片段。请重新定位或更换文件。', 'Could not play this segment. Try seeking or choosing another file.'],
+const errors = {
+  inputSize: "audio-trimmer.chooseANonEmptyAudioFileUp" as const,
+  inputFormat: "audio-trimmer.noAudioTrackCouldBeDecodedTry" as const,
+  channels: "audio-trimmer.chooseMonoOrStereoAudio" as const,
+  decode: "audio-trimmer.couldNotReadTheAudioSegmentThe" as const,
+  encode: "audio-trimmer.couldNotEncodeThisFormatTryWav" as const,
+  outputSize: "audio-trimmer.theExportExceedsThe256MibIn" as const,
+  write: "audio-trimmer.couldNotWriteTheSelectedFileCheck" as const,
+  playback: "audio-trimmer.couldNotPlayThisSegmentTrySeeking" as const,
 };
 
 const sizeText = (bytes: number) => bytes >= 1024 * 1024 ? (bytes / (1024 * 1024)).toFixed(2) + ' MiB'
@@ -45,7 +46,7 @@ const formatKeys = Object.keys(formats) as Format[];
 type Loaded = AudioTaskResults['analyze'] & { file: File };
 
 export default function AudioTrimmer({ locale }: ToolProps) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [audio, setAudio] = useState<Loaded>();
   const [loading, setLoading] = useState<string>();
   const [exporting, setExporting] = useState(false);
@@ -81,9 +82,9 @@ export default function AudioTrimmer({ locale }: ToolProps) {
   const planned = useMemo(() => info && makePlan(info, mode, start, end,
     parseTime(fadeIn), parseTime(fadeOut)), [info, mode, start, end, fadeIn, fadeOut]);
   const plan = planned?.plan;
-  const planError = planned?.error === 'range' ? t('起止时间无效。请使用分:秒.毫秒或时:分:秒.毫秒。', 'Enter a valid start and end as mm:ss.SSS or hh:mm:ss.SSS.')
-    : planned?.error === 'empty' ? t('删除范围须至少保留一个样本。', 'Leave at least one sample outside the removed range.')
-    : planned?.error === 'fade' ? t('淡入与淡出总时长不得超出输出时长。', 'The combined fades must fit within the output.') : undefined;
+  const planError = planned?.error === 'range' ? t("audio-trimmer.enterAValidStartAndEndAs")
+    : planned?.error === 'empty' ? t("audio-trimmer.leaveAtLeastOneSampleOutsideThe")
+    : planned?.error === 'fade' ? t("audio-trimmer.theCombinedFadesMustFitWithinThe") : undefined;
   const rate = audio?.capabilities[format]?.[quality];
   const encoding: Encoding | undefined = rate === undefined ? undefined : { format, bitrate: quality, sampleRate: rate };
   const estimate = info && plan && encoding ? estimatedBytes(plan, info, encoding) : undefined;
@@ -202,7 +203,7 @@ export default function AudioTrimmer({ locale }: ToolProps) {
       if (stream) await stream.close();
       else if (result?.size) saveBlob(result, name);
       else throw new AudioTaskError('encode');
-      if (!job.signal.aborted) setNoticeText(t('音频已导出。', 'Audio exported.'));
+      if (!job.signal.aborted) setNoticeText(t("audio-trimmer.audioExported"));
     } catch (failure) {
       await stream?.abort().catch(() => {});
       if (!job.signal.aborted && !(failure instanceof DOMException && failure.name === 'AbortError'))
@@ -223,66 +224,66 @@ export default function AudioTrimmer({ locale }: ToolProps) {
     <div className={s.workspace} data-audio-trimmer>
       {!audio && !loading && <Picker locale={locale} multiple={false} accept={audioAccept} onFiles={files => void load(files[0])} />}
       {loading && <div className={s.loading} role="status">
-        <span>{t('正在读取音频', 'Reading audio')} · {loading}</span>
-        <progress value={progress} max={1} aria-label={t('生成波形', 'Building waveform')} />
+        <span>{t("audio-trimmer.readingAudio")} · {loading}</span>
+        <progress value={progress} max={1} aria-label={t("audio-trimmer.buildingWaveform")} />
         <Button size="sm" variant="ghost" onClick={() => {
           loadingJob.current?.abort();
           loadingJob.current = undefined;
           setLoading(undefined);
-        }}>{t('取消', 'Cancel')}</Button>
+        }}>{t("audio-trimmer.cancel")}</Button>
       </div>}
       {audio && info && <>
         <div className={s.file}>
           <span className={s.fileIcon}><WaveformIcon size={25} weight="bold" aria-hidden /></span>
           <div className={s.fileText}>
             <strong title={audio.file.name}>{audio.file.name}</strong>
-            <span>{displayTime(duration)} · {info.sampleRate / 1000} kHz · {info.channels === 2 ? t('立体声', 'Stereo') : t('单声道', 'Mono')} · {sizeText(audio.file.size)}</span>
+            <span>{displayTime(duration)} · {info.sampleRate / 1000} kHz · {info.channels === 2 ? t("audio-trimmer.stereo") : t("audio-trimmer.mono")} · {sizeText(audio.file.size)}</span>
           </div>
-          <input hidden ref={replace} type="file" accept={audioAccept} aria-label={t('更换音频', 'Replace audio')} onChange={event => {
+          <input hidden ref={replace} type="file" accept={audioAccept} aria-label={t("audio-trimmer.replaceAudio")} onChange={event => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';
             if (file) void load(file);
           }} />
-          <Button size="sm" className={s.replace} onClick={() => replace.current?.click()}>{t('更换文件', 'Replace file')}</Button>
+          <Button size="sm" className={s.replace} onClick={() => replace.current?.click()}>{t("audio-trimmer.replaceFile")}</Button>
         </div>
-        <section className={s.timeline} aria-label={t('音频时间轴', 'Audio timeline')}>
+        <section className={s.timeline} aria-label={t("audio-trimmer.audioTimeline")}>
           <div className={s.timelineHead}>
-            <div className={form.segmented} role="group" aria-label={t('裁切模式', 'Trim mode')}>
+            <div className={form.segmented} role="group" aria-label={t("audio-trimmer.trimMode")}>
               {(['keep', 'remove'] as const).map(key => <Button key={key} size="sm" variant="ghost"
                 className={mode === key ? form.segment + ' ' + form.segmentSelected : form.segment}
                 aria-pressed={mode === key} onClick={() => edit(() => setMode(key))}>
-                {key === 'keep' ? t('保留选区', 'Keep selection') : t('删除选区', 'Remove selection')}
+                {key === 'keep' ? t("audio-trimmer.keepSelection") : t("audio-trimmer.removeSelection")}
               </Button>)}
             </div>
             <div className={s.zoom}>
-              <IconButton size="sm" variant="ghost" label={t('缩小波形', 'Zoom out')} disabled={!zoom}
+              <IconButton size="sm" variant="ghost" label={t("audio-trimmer.zoomOut")} disabled={!zoom}
                 onClick={() => setZoom(zoom - 1)}><MinusIcon aria-hidden /></IconButton>
               <input type="range" min={0} max={zoomSteps.length - 1} value={zoom} onChange={e => setZoom(+e.target.value)}
-                aria-label={t('波形缩放', 'Waveform zoom')} aria-valuetext={zoomSteps[zoom] + '×'} />
-              <IconButton size="sm" variant="ghost" label={t('放大波形', 'Zoom in')} disabled={zoom === zoomSteps.length - 1}
+                aria-label={t("audio-trimmer.waveformZoom")} aria-valuetext={zoomSteps[zoom] + '×'} />
+              <IconButton size="sm" variant="ghost" label={t("audio-trimmer.zoomIn")} disabled={zoom === zoomSteps.length - 1}
                 onClick={() => setZoom(zoom + 1)}><PlusIcon aria-hidden /></IconButton>
-              {!!zoom && <Button size="sm" variant="ghost" onClick={() => setZoom(0)}>{t('全览', 'Fit')}</Button>}
+              {!!zoom && <Button size="sm" variant="ghost" onClick={() => setZoom(0)}>{t("audio-trimmer.fit")}</Button>}
             </div>
           </div>
           <Waveform file={audio.file} info={info} overview={audio.peaks} zoom={zoomSteps[zoom]}
             start={selection.current.start} end={selection.current.end} mode={mode} position={position}
-            label={t('波形播放头', 'Waveform playhead')} onSeek={seek} onError={() => setError('decode')}
+            label={t("audio-trimmer.waveformPlayhead")} onSeek={seek} onError={() => setError('decode')}
             onSelect={(from, to) => edit(() => { setStart(displayTime(from)); setEnd(displayTime(to)); })} />
           <div className={s.transport}>
             <div className={s.transportControls}>
-              <Tooltip content={playing ? t('暂停', 'Pause') : t('播放', 'Play')}>
-                <IconButton variant="primary" className={s.play} label={playing ? t('暂停', 'Pause') : t('播放', 'Play')}
+              <Tooltip content={playing ? t("audio-trimmer.pause") : t("audio-trimmer.play")}>
+                <IconButton variant="primary" className={s.play} label={playing ? t("audio-trimmer.pause") : t("audio-trimmer.play")}
                   disabled={!plan} onClick={() => playing ? pause() : play()}>
                   {playing ? <PauseIcon weight="fill" aria-hidden /> : <PlayIcon weight="fill" aria-hidden />}
                 </IconButton>
               </Tooltip>
-              <Tooltip content={t('停止', 'Stop')}>
-                <IconButton size="sm" variant="ghost" label={t('停止', 'Stop')} onClick={stop}>
+              <Tooltip content={t("audio-trimmer.stop")}>
+                <IconButton size="sm" variant="ghost" label={t("audio-trimmer.stop")} onClick={stop}>
                   <SquareIcon weight="fill" aria-hidden />
                 </IconButton>
               </Tooltip>
-              <Tooltip content={t('循环试听', 'Loop preview')}>
-                <IconButton size="sm" variant="ghost" label={t('循环试听', 'Loop preview')} aria-pressed={loop} onClick={() => {
+              <Tooltip content={t("audio-trimmer.loopPreview")}>
+                <IconButton size="sm" variant="ghost" label={t("audio-trimmer.loopPreview")} aria-pressed={loop} onClick={() => {
                   setLoop(!loop);
                   if (playing) play(positionRef.current, !loop);
                 }}><RepeatIcon size={18} aria-hidden /></IconButton>
@@ -290,33 +291,33 @@ export default function AudioTrimmer({ locale }: ToolProps) {
               <span className={s.clock}>{displayTime(position)} <span>/ {displayTime(duration)}</span></span>
             </div>
             <div className={s.transportMeta}>
-              <label className={s.volume}><span>{t('音量', 'Volume')}</span>
+              <label className={s.volume}><span>{t("audio-trimmer.volume")}</span>
                 <input type="range" min={0} max={1} step={0.01} value={volume}
                   onChange={event => { setVolume(+event.target.value); player.setVolume(+event.target.value); }} /></label>
-              <div className={s.length}><span>{t('输出时长', 'Output duration')}</span>
+              <div className={s.length}><span>{t("audio-trimmer.outputDuration")}</span>
                 <strong data-output-duration>{plan ? displayTime(plan.frames / info.sampleRate) : '—'}</strong></div>
             </div>
           </div>
         </section>
         <div className={s.settings}>
           <section className={s.panel} aria-labelledby="audio-cut-title">
-            <h2 id="audio-cut-title">{t('裁切设置', 'Trim settings')}</h2>
+            <h2 id="audio-cut-title">{t("audio-trimmer.trimSettings")}</h2>
             <div className={s.fields}>
-              <TextField label={t('起点', 'Start')} className={s.time} value={startText} placeholder="00:00.000"
+              <TextField label={t("audio-trimmer.start")} className={s.time} value={startText} placeholder="00:00.000"
                 aria-describedby={planError ? rangeErrorId : undefined} onChange={value => edit(() => setStart(value))} />
-              <TextField label={t('终点', 'End')} className={s.time} value={endText} placeholder="00:00.000"
+              <TextField label={t("audio-trimmer.end")} className={s.time} value={endText} placeholder="00:00.000"
                 aria-describedby={planError ? rangeErrorId : undefined} onChange={value => edit(() => setEnd(value))} />
-              <TextField label={t('淡入（秒）', 'Fade in (s)')} className={s.time} value={fadeIn} inputMode="decimal"
+              <TextField label={t("audio-trimmer.fadeInS")} className={s.time} value={fadeIn} inputMode="decimal"
                 onChange={value => edit(() => setFadeIn(value))} />
-              <TextField label={t('淡出（秒）', 'Fade out (s)')} className={s.time} value={fadeOut} inputMode="decimal"
+              <TextField label={t("audio-trimmer.fadeOutS")} className={s.time} value={fadeOut} inputMode="decimal"
                 onChange={value => edit(() => setFadeOut(value))} />
             </div>
             {planError && <p id={rangeErrorId} role="alert" className={s.error}>{planError}</p>}
           </section>
           <section className={s.panel} aria-labelledby="audio-export-title">
-            <h2 id="audio-export-title">{t('导出音频', 'Export audio')}</h2>
+            <h2 id="audio-export-title">{t("audio-trimmer.exportAudio")}</h2>
             <div className={s.fields}>
-              <SelectField label={t('格式', 'Format')} appearance="quiet" value={format} disabled={exporting}
+              <SelectField label={t("audio-trimmer.format")} appearance="quiet" value={format} disabled={exporting}
                 options={formatKeys.map(value => ({ value, label: value.toUpperCase(), disabled: !audio.capabilities[value] }))}
                 onValueChange={value => edit(() => {
                   const next = value as Format;
@@ -324,29 +325,29 @@ export default function AudioTrimmer({ locale }: ToolProps) {
                   setQuality(audio.capabilities[next]?.[preferred] ? preferred : Number(Object.keys(audio.capabilities[next] ?? {})[0]));
                   setFormat(next);
                 })} />
-              {qualityOptions.length ? <SelectField label={t('码率', 'Bitrate')} appearance="quiet" disabled={exporting}
+              {qualityOptions.length ? <SelectField label={t("audio-trimmer.bitrate")} appearance="quiet" disabled={exporting}
                 value={String(quality)} options={qualityOptions} onValueChange={value => edit(() => setQuality(Number(value)))} />
-                : <div className={s.encoding}><span>{t('编码', 'Encoding')}</span>
+                : <div className={s.encoding}><span>{t("audio-trimmer.encoding")}</span>
                   <strong>{format === 'wav' ? 'PCM16' : 'FLAC · 24-bit'}</strong></div>}
             </div>
-            <p className={s.estimate}>{t('预计大小', 'Estimated size')} · {estimate === undefined ? '—' : sizeText(estimate)}</p>
+            <p className={s.estimate}>{t("audio-trimmer.estimatedSize")} · {estimate === undefined ? '—' : sizeText(estimate)}</p>
             {rate !== undefined && rate !== info.sampleRate &&
-              <p className={s.estimate}>{t('兼容采样率', 'Compatible sample rate')} · {rate / 1000} kHz</p>}
-            {large && !directSave && <p className={s.error}>{t(...errors.outputSize)}</p>}
+              <p className={s.estimate}>{t("audio-trimmer.compatibleSampleRate")} · {rate / 1000} kHz</p>}
+            {large && !directSave && <p className={s.error}>{t(errors.outputSize)}</p>}
             {exporting ? <div className={s.exporting} role="status">
-              <progress value={progress} max={1} aria-label={t('导出进度', 'Export progress')} />
+              <progress value={progress} max={1} aria-label={t("audio-trimmer.exportProgress")} />
               <span>{Math.round(progress * 100)}%</span>
-              <Button size="sm" variant="ghost" onClick={() => { cancelExport(); setNoticeText(t('已取消导出。', 'Export canceled.')); }}>{t('取消', 'Cancel')}</Button>
+              <Button size="sm" variant="ghost" onClick={() => { cancelExport(); setNoticeText(t("audio-trimmer.exportCanceled")); }}>{t("audio-trimmer.cancel")}</Button>
             </div> : <Button className={s.export} variant="primary" disabled={!plan || !encoding || (large && !directSave)}
-              onClick={() => void deliver()}><DownloadSimpleIcon size={19} aria-hidden />{t('导出音频', 'Export audio')}</Button>}
+              onClick={() => void deliver()}><DownloadSimpleIcon size={19} aria-hidden />{t("audio-trimmer.exportAudio")}</Button>}
           </section>
         </div>
       </>}
-      <ErrorText error={error ? t(...errors[error]) : undefined} />
+      <ErrorText error={error ? t(errors[error]) : undefined} />
       {noticeText && <p className={s.estimate} role="status">{noticeText}</p>}
       <div className={s.legal}>
-        <a className={s.license} href={notice} target="_blank" rel="noreferrer">{t('音频组件许可', 'Audio component licenses')}</a>
-        <a className={s.license} href={mp3Source} download="mp3-encoder-rebuild.tar.gz">{t('MP3 源码与重建材料', 'MP3 source and rebuild kit')}</a>
+        <a className={s.license} href={notice} target="_blank" rel="noreferrer">{t("audio-trimmer.audioComponentLicenses")}</a>
+        <a className={s.license} href={mp3Source} download="mp3-encoder-rebuild.tar.gz">{t("audio-trimmer.mp3SourceAndRebuildKit")}</a>
       </div>
     </div>
   </Frame>;

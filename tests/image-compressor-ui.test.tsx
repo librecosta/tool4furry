@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ImageCompressor from '../src/tools/image-compressor/ImageCompressor';
 import { UiProvider } from '../src/ui/UiProvider';
-import { messages } from '../src/i18n/messages';
+import { getSiteMessages } from '../src/i18n/messages';
 import { setViewport } from './setup';
 import { acceptImage } from '../src/tools/image/browser-codec';
 import { compressImage } from '../src/tools/image-compressor/compress';
@@ -27,7 +27,7 @@ beforeEach(() => {
 afterEach(() => { delete (HTMLInputElement.prototype as {webkitdirectory?: boolean}).webkitdirectory; });
 const file = (name = 'source.png') => new File([new Uint8Array(3000)], name, {type: 'image/png'});
 async function mount(locale: 'en' | 'zh' = 'en', files: File[] = [file()]) {
-  const mounted = render(<UiProvider labels={messages[locale]}><ImageCompressor region="global" locale={locale}/></UiProvider>);
+  const mounted = render(<UiProvider labels={getSiteMessages(locale)}><ImageCompressor region="global" locale={locale}/></UiProvider>);
   const input = mounted.container.querySelector('#compressor-source') as HTMLInputElement;
   await waitFor(() => expect(input.disabled).toBe(false));
   if (files.length) {

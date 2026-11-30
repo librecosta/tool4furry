@@ -8,6 +8,7 @@ import { example, renderMarkdown } from '../src/tools/markdown-editor/core';
 import { formatCommand } from '../src/tools/markdown-editor/commands';
 import { exportName, htmlDocument, readMarkdown } from '../src/tools/markdown-editor/delivery';
 import { interpolate } from '../src/tools/markdown-editor/scrollSync';
+import { localizedError } from './fixtures/localized-error';
 
 async function rendered(source: string, options?: Parameters<typeof renderMarkdown>[1]) {
   const wrapper = document.createElement('div');
@@ -96,8 +97,8 @@ $\includegraphics{https://example.org/bad.png}$
 
   it('decodes UTF-8 strictly, keeps file basenames and makes offline HTML with native math', async () => {
     expect(await readMarkdown(new File(['# 中文 😀'], 'Notes.MARKDOWN'))).toBe('# 中文 😀');
-    await expect(readMarkdown(new File(['unexpected'], 'Notes.txt.exe'))).rejects.toThrow('Choose');
-    await expect(readMarkdown(new File([Uint8Array.of(0xff)], 'bad.txt'))).rejects.toThrow('UTF-8');
+    await expect(readMarkdown(new File(['unexpected'], 'Notes.txt.exe'))).rejects.toThrow(localizedError('Choose'));
+    await expect(readMarkdown(new File([Uint8Array.of(0xff)], 'bad.txt'))).rejects.toThrow(localizedError('UTF-8'));
     expect(exportName('Notes.MARKDOWN', 'html')).toBe('Notes.html');
     expect(exportName('journal.txt', 'md')).toBe('journal.md');
     expect(exportName('笔记 2026.html', 'md')).toBe('笔记 2026.md');
@@ -109,7 +110,7 @@ $\includegraphics{https://example.org/bad.png}$
     expect(doc.querySelector('meta[http-equiv]')?.getAttribute('content')).toContain("default-src 'none'");
     expect(doc.querySelector('main math')).not.toBeNull();
     expect(doc.querySelector('.katex-html,script,link,img,[data-md-copy]')).toBeNull();
-    await expect(renderMarkdown('x'.repeat(1_200_001))).rejects.toThrow('budget');
+    await expect(renderMarkdown('x'.repeat(1_200_001))).rejects.toThrow(localizedError('budget'));
   });
 });
 

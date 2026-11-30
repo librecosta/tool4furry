@@ -1,41 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
-import { dirname, extname, relative, resolve } from 'node:path';
+import { extname, resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { createHash } from 'node:crypto';
 import ts from 'typescript';
+import { staticData } from './static-data.mjs';
 
-// Read the same pure metadata graph as Astro, without importing React/tool code.
-// Local TS imports are resolved for this Node audit only; no generated sources.
-// URL imports become source paths here, then final HTML URLs are byte-verified.
-async function staticData(path) {
-  return import(await metadataURL(resolve(path)));
-}
-const metadataURLs = new Map();
-async function metadataURL(path) {
-  if (metadataURLs.has(path)) return metadataURLs.get(path);
-  let js = ts.transpileModule(await readFile(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
-  const parsed = ts.createSourceFile(path, js, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-  for (const statement of [...parsed.statements].reverse()) {
-    if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
-    const specifier = statement.moduleSpecifier;
-    if (!specifier) continue;
-    assert(ts.isStringLiteral(specifier) && specifier.text.startsWith('.'), 'Metadata must use pure local imports');
-    let dependencyURL;
-    if (/\.(?:png|avif|svg|webp|jpe?g|ico)\?url&no-inline$/.test(specifier.text)) {
-      const source = relative(process.cwd(), resolve(dirname(path), specifier.text.split('?')[0])).replaceAll('\\', '/');
-      assert(source.startsWith('src/assets/'), 'Component URL imports belong to src/assets');
-      dependencyURL = 'data:text/javascript;base64,' + Buffer.from(`export default ${JSON.stringify(source)};`).toString('base64');
-    } else {
-      const dependency = resolve(dirname(path), specifier.text + (extname(specifier.text) ? '' : '.ts'));
-      dependencyURL = await metadataURL(dependency);
-    }
-    js = js.slice(0, specifier.getStart(parsed)) + JSON.stringify(dependencyURL) + js.slice(specifier.end);
-  }
-  const url = 'data:text/javascript;base64,' + Buffer.from(js).toString('base64');
-  metadataURLs.set(path, url);
-  return url;
-}
 const { imageConverterContent } = await staticData('src/site/image-converter-content.ts');
 const { imageResizeCropContent } = await staticData('src/site/image-resize-crop-content.ts');
 const { paletteExtractorContent } = await staticData('src/site/palette-extractor-content.ts');
@@ -46,7 +16,14 @@ const { getToolIcon } = await staticData('src/site/tool-icons.ts');
 const { getRelatedCatalogEntries } = await staticData('src/site/tool-content.ts');
 const { roleShowcases } = await staticData('src/site/homepage-showcase.ts');
 const { getToolboxGroups } = await staticData('src/site/toolbox-navigation.ts');
+const { getLanguageMenu } = await staticData('src/site/language.ts');
 const { getComplianceEntries } = await staticData('src/config/compliance.ts');
+const { locales, localeMetadata, localePaths } = await staticData('src/i18n/locale.ts');
+const { publicPageGraph } = await staticData('src/site/page-variants.ts');
+const { getCatalogMessages } = await staticData('src/site/catalog-copy.ts');
+const { projectToolMessages } = await staticData('src/i18n/tool-messages.ts');
+const { getToolChromeMessages } = await staticData('src/i18n/messages.ts');
+const tabularWorkerMessages = /csv-json-converter\.(theConvertedOutputExceeds64Mib|couldNotDetermineTheCsvDelimiterChoose)/;
 const verifiedAssets = new Map();
 async function assertImportedAsset(url, source) {
   assert(source.startsWith('src/assets/'), 'Only component-owned sources are audited as imported assets');
@@ -110,6 +87,14 @@ function assertToolContent(dom, locale, contents, faqCount = 6, instructionCount
     assert.equal(item.querySelector('summary svg')?.getAttribute('aria-hidden'), 'true');
     assert.equal(item.querySelector('p')?.textContent, expected.faq[index].answer);
   }
+}
+
+// The translation payload uses Astro's serialized plain strings and records.
+function unpackMessageRecord(record) {
+  return Object.fromEntries(Object.entries(record).map(([key, [kind, value]]) => {
+    assert.equal(kind, 0, 'A projected message must use only plain records and values');
+    return [key, value !== null && typeof value === 'object' ? unpackMessageRecord(value) : value];
+  }));
 }
 
 const appearanceSource = (await readFile('src/styles/appearance-controller.js', 'utf8')).replace(/\r\n?/g, '\n');
@@ -209,10 +194,9 @@ function assertStaticNavigation(dom, homepage = false) {
 }
 function englishPageCopy(dom) {
   const body = dom.body.cloneNode(true);
-  for (const link of body.querySelectorAll('[data-language-link]')) {
-    assert.equal(link.textContent.trim(), 'EN / 中');
-    link.remove();
-  }
+  // Navigation has its own structural, locale and URL checks below. Its
+  // destination region label intentionally differs between regional builds.
+  for (const menu of body.querySelectorAll('[data-language-menu]')) menu.remove();
   const icpLink = body.querySelector('[data-site-footer] [data-footer-compliance-slot] [data-compliance-kind="icp"] > a');
   if (configuredIcp && icpLink?.textContent.trim() === configuredIcp.label
       && icpLink.getAttribute('href') === configuredIcp.href) icpLink.remove();
@@ -237,12 +221,15 @@ const files = (await readdir(root, { recursive: true })).map((file) =>
 );
 assert(!files.some(file => /^(?:assets\/tool-icons\/|community\/|visuals\/home\/|visuals\/wavefield\/wavefield\.avif$|brand\/creative-fragments\.svg$)/.test(file)), 'Migrated/unused component assets are not duplicated at old public URLs');
 const published = tools.filter(tool => tool.status === 'published' && tool.regions.includes(region));
-for (const prefix of ['', region === 'cn' ? 'en/' : 'zh/'])
+const publishedLocalePaths = localePaths(region);
+for (const { params: { locale: directory } } of publishedLocalePaths) {
+  const prefix = directory ? `${directory}/` : '';
   assert.deepEqual(
     files.filter(file => new RegExp(`^${prefix}tools/[^/]+/index\\.html$`).test(file)).sort(),
     published.map(tool => `${prefix}tools/${tool.slug}/index.html`).sort(),
-    'Registry controls exactly the regional published routes in both languages',
+    'Tool and locale registries determine exactly the regional published routes',
   );
+}
 // No unavailable tool entry, local worker or private notice may be emitted.
 // Shared dependencies (pdf-lib, fflate, react-colorful) remain owned by their actual consumers.
 const sharedNoticeConsumers = {
@@ -282,6 +269,7 @@ const catalogEntry = '/' + catalogModules[0];
 const catalogCode = await readFile(resolve(root, catalogModules[0]), 'utf8');
 assert(catalogCode.length < 40000 && catalogCode.includes('[data-tools-catalog]') && catalogCode.includes('popstate') && catalogCode.includes('replaceState'));
 assert(!/astro-island|react-dom|fetch\(|XMLHttpRequest|localStorage|ConverterSession|createShaderModule/.test(catalogCode), 'Catalog enhancement has no app root, persistence, network or tool core');
+assert(!catalogCode.includes('Jump to later pages') && !catalogCode.includes('跳转到后段页码'), 'Catalog translations are per-page data, not an all-language bundle');
 // Identify the owned Astro entry and inspect its actual emitted dependency;
 // never allow arbitrary external scripts or an eager WebGPU dependency.
 const waveEntries = [];
@@ -326,6 +314,11 @@ assert(
   'Lab entry assets leaked into production',
 );
 assert(allHTMLFiles.includes('404.html'), 'Missing static 404');
+assert.deepEqual([...allHTMLFiles].sort(), [
+  '404.html',
+  ...publicPageGraph.pages(region).map(page => `${new URL(page.url).pathname.slice(1)}index.html`),
+].sort(), 'Formal HTML matches the publishable page graph, excluding candidate languages and Draft tools');
+assert(!files.some(file => /(?:noto-sans-(?:tc|jp|kr))[^/]*\.(?:woff2?|css)$/i.test(file)), 'Candidate CJK font families must not leak into formal outputs');
 const origin = region === 'cn' ? 'https://tool4furry.cn' : 'https://tool4furry.com';
 const socialImagePath = '/brand/tool4furry-og.png';
 const socialImageURL = origin + socialImagePath;
@@ -337,10 +330,11 @@ assert.equal(socialImage.readUInt32BE(20), 630);
 assert(socialImage.length > 33, 'Social cover must include image data');
 assert.deepEqual(socialImage, await readFile(resolve('public', socialImagePath.slice(1))), 'Static social cover is copied without modification');
 const secondary = region === 'cn' ? 'en' : 'zh';
-assert(!allHTMLFiles.some(page => page.startsWith((region === 'cn' ? 'zh' : 'en') + '/')), 'Default locale must not have redundant prefixed routes');
-for (const locale of ['zh', 'en']) {
-const prefix = locale === (region === 'cn' ? 'zh' : 'en') ? '' : `${locale}/`;
-const htmlFiles = allHTMLFiles.filter(page => prefix ? page.startsWith(prefix) : !/^(zh|en)\//.test(page)).map(page => prefix ? page.slice(prefix.length) : page);
+const localePrefixes = new Set(Object.values(locales).map(value => value.prefix));
+for (const { params: { locale: directory }, props: { locale } } of publishedLocalePaths) {
+const prefix = directory ? `${directory}/` : '';
+const language = localeMetadata(region, locale);
+const htmlFiles = allHTMLFiles.filter(page => prefix ? page.startsWith(prefix) : !localePrefixes.has(page.split('/')[0])).map(page => prefix ? page.slice(prefix.length) : page);
 const localPath = path => '/' + prefix + path.slice(1);
 const alternatePath = path => prefix ? path : '/' + secondary + path;
 const readHTML = page => readFile(resolve(root, prefix + page), 'utf8');
@@ -365,7 +359,7 @@ assert(ispe > 0);
 assert.equal(wavePoster.readUInt32BE(ispe + 8), 1440);
 assert.equal(wavePoster.readUInt32BE(ispe + 12), 576);
 const site = origin + '/' + prefix;
-assert.equal(document.documentElement.lang, locale === 'zh' ? 'zh-CN' : 'en');
+assert.equal(document.documentElement.lang, language.htmlLang);
 assert.equal(
   document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
   site,
@@ -678,6 +672,9 @@ assert.equal(
   `${site}tools/`,
 );
 assertStaticNavigation(fullCatalog);
+const catalogData = fullCatalog.querySelector('[data-tools-catalog]');
+assert.equal(catalogData.dataset.locale, language.intlLocale);
+assert.deepEqual(JSON.parse(catalogData.dataset.catalogMessages), getCatalogMessages(locale).interactive, 'Catalog gets only its current language interaction messages');
 assert(!fullHTML.includes('/lab/'), 'Lab links leaked into full catalog');
 if (locale === 'en')
   assert(
@@ -1044,6 +1041,11 @@ for (const page of htmlFiles) {
     );
     const intro = dom.querySelector('[data-tool-intro]');
     const tool = tools.find(tool => tool.id === main.dataset.toolId);
+    const props = JSON.parse(dom.querySelector('astro-island').getAttribute('props'));
+    const [projectionKind, serializedMessages] = props.messageProjection;
+    assert.equal(projectionKind, 0);
+    assert.deepEqual(unpackMessageRecord(serializedMessages), projectToolMessages(tool.id, locale), 'Island gets only its tool and shared messages in the page language');
+    assert.deepEqual(unpackMessageRecord(props.labels[1]), getToolChromeMessages(locale), 'Island chrome excludes editorial and long SEO messages');
     const titleRow = intro.querySelector('[data-tool-title]');
     assert.equal(titleRow?.querySelector('h1')?.id, 'tool-heading', 'Title and icon share one static row');
     await assertToolIcon(titleRow, tool.id, 40);
@@ -1097,18 +1099,26 @@ for (const page of htmlFiles) {
         'Related links must be distinct regional published tools',
       );
   }
-  assert.equal(dom.documentElement.lang, locale === 'zh' ? 'zh-CN' : 'en');
+  assert.equal(dom.documentElement.lang, language.htmlLang);
+  assert.equal(dom.documentElement.dir, language.direction);
+  assert.equal(dom.documentElement.dataset.fontProfile, language.fontProfile);
   if (page !== '404.html') {
-    const canonical = site + page.replace(/index\.html$/, '');
+    const pathname = localPath('/' + page.replace(/index\.html$/, ''));
+    const variant = publicPageGraph.find(pathname, region);
+    assert(variant && variant.locale === locale, `URL resolves to its own published locale and page: ${pathname}`);
+    const seo = publicPageGraph.getSeo(variant);
+    const canonical = seo.canonical;
     const alternates = [...dom.querySelectorAll('link[rel="alternate"][hreflang]')];
-    assert.equal(alternates.length, 2, 'One alternate per supported locale');
-    assert.deepEqual(new Set(alternates.map(link => link.hreflang)), new Set(['zh-CN', 'en']));
+    assert.deepEqual(alternates.map(link => ({ lang: link.hreflang, url: link.href })), seo.alternates, `Expected replacement cluster for ${pathname}`);
+    assert.equal(new Set(alternates.map(link => link.hreflang)).size, alternates.length, 'Alternate labels are unique');
+    assert(alternates.some(link => link.hreflang === language.hreflang && link.href === canonical), 'Alternate cluster includes the exact current page');
     for (const link of alternates) {
       const url = new URL(link.href);
-      assert.equal(url.origin, origin, 'Alternates never cross deployment regions');
-      assert(allHTMLFiles.includes(url.pathname.slice(1) + 'index.html'), 'Alternate page exists');
-      const expected = link.hreflang === (locale === 'zh' ? 'zh-CN' : 'en') ? canonical : origin + alternatePath('/' + page.replace(/index\.html$/, ''));
-      assert.equal(link.href, expected, 'Alternate preserves page and locale');
+      assert(url.protocol === 'https:' && !url.search && !url.hash && url.pathname.endsWith('/'), 'Alternates only reference normalized HTTPS canonical URLs');
+      if (url.origin === origin) {
+        assert(allHTMLFiles.includes(url.pathname.slice(1) + 'index.html'), 'Same-origin alternate page exists');
+        assert.equal(publicPageGraph.find(url.pathname, region)?.key, variant.key, 'Same-origin alternate preserves page identity');
+      }
     }
     assert.equal(
       dom.querySelector('link[rel="canonical"]')?.getAttribute('href'),
@@ -1133,8 +1143,7 @@ for (const page of htmlFiles) {
         'og:image:height': '630',
         'og:image:type': 'image/png',
         'og:image:alt': imageAlt,
-        'og:locale': locale === 'zh' ? 'zh_CN' : 'en_US',
-        'og:locale:alternate': locale === 'zh' ? 'en_US' : 'zh_CN',
+        'og:locale': seo.ogLocale,
       },
       name: {
         'twitter:card': 'summary_large_image',
@@ -1148,8 +1157,10 @@ for (const page of htmlFiles) {
         assert.equal(tags[0].content, expected, `Correct regional/localized ${key} in ${page}`);
       }
     }
+    assert.deepEqual([...dom.querySelectorAll('meta[property="og:locale:alternate"]')].map(tag => tag.content), seo.ogAlternates);
     assert.equal(dom.querySelectorAll('meta[name="twitter:site"], meta[name="twitter:creator"]').length, 0, 'No invented social account');
   } else {
+    assert.equal(dom.querySelectorAll('link[rel="alternate"][hreflang]').length, 0, 'No search alternatives on a noindex page');
     assert.equal(dom.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"]').length, 0, 'No social metadata on noindex pages');
   }
   if (page === 'tools/index.html')
@@ -1202,19 +1213,48 @@ for (const page of htmlFiles) {
     assert(href?.startsWith(localPath('/tools/')), `Unexpected toolbox navigation in ${page}`);
     assert(allHTMLFiles.includes(`${href.slice(1)}index.html`), `Toolbox links to unavailable tool: ${href}`);
   }
-  const language = dom.querySelector('[data-language-link]');
-  assert(language, `Missing language entry in ${page}`);
-  const controls = language.closest('[data-navigation-controls]');
+  const languageMenus = [...dom.querySelectorAll('details[data-language-menu]')];
+  assert.equal(languageMenus.length, 1, `Exactly one LanguageMenu in ${page}`);
+  const languageMenu = languageMenus[0];
+  const controls = languageMenu.closest('[data-navigation-controls]');
+  const pathForMenu = page === '404.html' ? '/404.html' : localPath('/' + page.replace(/index\.html$/, ''));
+  const expectedMenu = getLanguageMenu(pathForMenu, region);
+  const summary = languageMenu.querySelector(':scope > summary[data-language-trigger]');
+  assert.equal(summary?.querySelector('span')?.textContent, expectedMenu.abbreviation);
+  assert(summary?.getAttribute('aria-label')?.includes(expectedMenu.nativeName), 'Language trigger describes the current language');
+  assert.equal(languageMenu.open, false, 'The menu starts collapsed and works without hydration');
+  assert.equal(languageMenu.querySelector('[role="menu"]'), null, 'Language navigation uses native disclosures and links');
+  const languages = [...languageMenu.querySelectorAll('a[data-language-link]')];
+  assert.deepEqual(languages.map(link => ({
+    href: link.getAttribute('href'),
+    hreflang: link.hreflang,
+    htmlLang: link.querySelector('span')?.lang,
+    nativeName: link.querySelector('span')?.textContent,
+    current: link.getAttribute('aria-current') === 'true',
+  })), expectedMenu.options.map(({ href, hreflang, htmlLang, nativeName, current }) => ({ href, hreflang, htmlLang, nativeName, current })));
+  assert.equal(languages.filter(link => link.getAttribute('aria-current') === 'true').length, 1);
+  assert(languages.find(link => link.getAttribute('aria-current') === 'true').querySelector('svg[aria-hidden="true"]'));
+  const target = languageMenu.querySelector('a[data-language-region-link]');
+  assert.equal(target?.getAttribute('href'), expectedMenu.region.href);
+  assert.equal(target?.hreflang, expectedMenu.region.hreflang);
+  assert.equal(target.querySelector('span')?.textContent, expectedMenu.labels.regionName);
+  assert.equal(target.querySelector('small')?.textContent, expectedMenu.labels.regionFallback);
+  assert.equal(new URL(target.href).search + new URL(target.href).hash, '', 'Site navigation omits source query, fragment and work');
+  for (const link of languages) {
+    const url = new URL(link.getAttribute('href'), origin);
+    assert.equal(url.origin, origin, 'Language navigation stays on the current origin');
+    assert.equal(url.search + url.hash, '', 'Language navigation omits source query and fragment');
+    assert(allHTMLFiles.includes(`${url.pathname.slice(1)}index.html`), 'Language choices link only to generated pages');
+  }
   assert(controls.querySelector(`a[href="${github}"]`), 'GitHub remains available in desktop navigation');
   const account = controls.querySelector('[data-account-slot]');
   assert.equal(account?.getAttribute('role'), 'img');
   assert(account.getAttribute('aria-label') && !account.matches('a, button, [tabindex]'), 'Account stays a named, non-interactive placeholder');
   assert.equal(account.querySelector('svg')?.getAttribute('width'), '20');
   assert.equal(account.querySelector('svg')?.getAttribute('height'), '20');
-  const languageURL = new URL(language.getAttribute('href'), origin);
-  assert.equal(languageURL.origin, origin, 'Language navigation stays on the current origin');
+  const alternateMenuLink = languages.find(link => !link.hasAttribute('aria-current'));
+  const languageURL = new URL(alternateMenuLink.getAttribute('href'), origin);
   assert.equal(languageURL.pathname, alternatePath(page === '404.html' ? '/tools/' : '/' + page.replace(/index\.html$/, '')));
-  assert.equal(languageURL.search + languageURL.hash, '', 'No query or hash crosses regions');
   const informationKind = Object.keys(informationPages).find(kind => page === `${kind}/index.html`);
   if (informationKind) {
     assertStaticNavigation(dom);
@@ -1403,7 +1443,7 @@ for (const file of files.filter((file) => file.endsWith('.js'))) {
   if (!published.some(tool => tool.id === 'code-image-generator'))
     assert(!/data-code-image-studio|Preparing artwork…|T4F JetBrains Mono/.test(js), 'Draft code image runtime leaked: ' + file);
   if (!published.some(tool => tool.id === 'csv-json-converter'))
-    assert(!/data-csv-json-converter|The converted output exceeds 64 MiB|Could not determine the CSV delimiter/.test(js),
+    assert(!js.includes('data-csv-json-converter') && !tabularWorkerMessages.test(js),
       'Draft CSV / JSON conversion code leaked: ' + file);
   if (!published.some(tool => tool.id === 'svg-converter'))
     assert(!/data-svg-converter-studio|imagedataToTracedata|Cyclic or excessively nested SVG references/.test(js),
@@ -1771,7 +1811,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const regexEntry = entries.get('regex-tester');
   const regexWorkers = files.filter(file => /\/regex\.worker[.-][\w-]+\.js$/.test(file));
   const regexNotices = findAsset('regexpp.NOTICE', '.txt');
-  assert.deepEqual(jsOwners(source => /data-regex-workbench|data-regex-railroad|Find consecutive digits in order text\./.test(source)),
+  assert.deepEqual(jsOwners(source => /data-regex-workbench|data-regex-railroad|regex-tester\.findConsecutiveDigitsInOrderText/.test(source)),
     regexEntry ? [regexEntry] : [], 'Regex workbench, diagram and built-in examples follow their lazy entry');
   assert.deepEqual(jsOwners(source => source.includes('Invalid set operation in character class')), regexWorkers,
     'Only the Regex Tester Worker contains the regexpp parser');
@@ -1863,7 +1903,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   if (csvEntry) {
     const [worker] = csvWorkers;
     assert.deepEqual(jsOwners(source => source.includes(basenameOf(worker))), [csvEntry], 'Only CSV / JSON creates its same-origin Worker');
-    assert.deepEqual(jsOwners(source => /The converted output exceeds 64 MiB|Could not determine the CSV delimiter/.test(source)),
+    assert.deepEqual(jsOwners(source => tabularWorkerMessages.test(source)),
       [worker], 'Tabular conversion stays in its Worker');
     const papaNotice = await readFile('src/tools/csv-json-converter/papaparse.NOTICE.txt');
     const [noticeAsset, ...extraNotices] = findAsset('papaparse.NOTICE', '.txt');
@@ -2030,7 +2070,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const colorContrastStyles = findAsset('ColorContrast', '.css');
   assert.equal(colorContrastEntries.length, Number(colorContrastPublished), 'Color Contrast lazy entry follows publication');
   assert.equal(colorContrastStyles.length, Number(colorContrastPublished), 'Color Contrast stylesheet follows publication');
-  for (const marker of ['data-color-contrast-workspace', 'data-color-license', 'Enter an opaque HEX']) {
+  for (const marker of ['data-color-contrast-workspace', 'data-color-license', 'color-contrast.enterAnOpaqueHexRgbRG']) {
     assert.deepEqual(jsOwners(source => source.includes(marker)), colorContrastEntries,
       'Color Contrast workbench, license reference and parser stay in the tool: ' + marker);
   }
@@ -2338,6 +2378,10 @@ for (const entry of urls) {
   const alternates = [...entry.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'link')];
   assert(alternates.every(link => link.getAttribute('rel') === 'alternate'));
   assert.deepEqual(alternates.map(link => `${link.getAttribute('hreflang')} ${link.getAttribute('href')}`).sort(), indexed.get(url), 'Sitemap alternates equal the rendered page alternates');
+  for (const alternate of alternates) {
+    const href = alternate.getAttribute('href');
+    if (new URL(href).origin === siteOrigin) assert.deepEqual(indexed.get(href), indexed.get(url), 'Same-origin alternates are reciprocal');
+  }
 }
 const security = new TextDecoder('utf-8', { fatal: true }).decode(await readFile(resolve(root, '.well-known/security.txt')));
 assert(security.endsWith('\n') && !security.includes('\r'), 'UTF-8 security.txt has complete LF-delimited lines');

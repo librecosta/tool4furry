@@ -1,9 +1,10 @@
+import { formatMessage, translator } from '../../i18n/runtime';
 import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { CaretLeftIcon, CaretRightIcon, XIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
-import { ErrorText, tr } from '../general/ui';
+import { ErrorText } from '../general/ui';
 import type { ToolProps } from '../types';
 import type { WorkRequest, WorkResponse } from './protocol';
 import { columnPageSize, editorLimit, pageSizes, type TablePage, type TableResult } from './settings';
@@ -14,7 +15,7 @@ export function TablePreview({ worker, result, locale }: {
   result: TableResult;
   locale: ToolProps['locale'];
 }) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [size, setSize] = useState<number>(50);
   const [offset, setOffset] = useState(0);
   const [column, setColumn] = useState(0);
@@ -31,7 +32,7 @@ export function TablePreview({ worker, result, locale }: {
     setError(undefined);
     const receive = ({ data }: MessageEvent<WorkResponse>) => {
       if (data.type === 'page' && data.id === id) setPage(data.page);
-      else if (data.type === 'error' && data.id === id) setError(tr(locale, data.zh, data.en));
+      else if (data.type === 'error' && data.id === id) setError(formatMessage(locale, data.detail));
     };
     worker.addEventListener('message', receive);
     worker.postMessage({ type: 'page', id, offset, size, column, width: columnPageSize } satisfies WorkRequest);
@@ -46,7 +47,7 @@ export function TablePreview({ worker, result, locale }: {
     const receive = ({ data }: MessageEvent<WorkResponse>) => {
       if (data.type === 'cell' && data.id === id) setValue(data.value);
       else if (data.type === 'error' && data.id === id) {
-        setError(tr(locale, data.zh, data.en));
+        setError(formatMessage(locale, data.detail));
         setCell(undefined);
       }
     };
@@ -74,7 +75,7 @@ export function TablePreview({ worker, result, locale }: {
     return boundary && /[\uD800-\uDBFF]/.test(value?.[boundary - 1] ?? '') ? boundary - 1 : boundary;
   };
   return <div className={s.tabularPreview}>
-    <div className={s.tableScroll} tabIndex={0} aria-label={t('表格预览', 'Table preview')}>
+    <div className={s.tableScroll} tabIndex={0} aria-label={t("csv-json-converter.tablePreview")}>
       {page ? <table className={s.table}>
         <thead><tr><th scope="col">#</th>{page.headers.map((header, index) => (
           <th key={index} scope="col"><button type="button" onClick={() => setCell({ row: -1, column: column + index })}>{header || '—'}</button></th>
@@ -83,22 +84,22 @@ export function TablePreview({ worker, result, locale }: {
           <th scope="row">{offset + rowIndex + 1}</th>
           {row.map((entry, index) => <td key={index}><button type="button"
             onClick={() => setCell({ row: offset + rowIndex, column: column + index })}
-            aria-label={t('查看第 ' + (offset + rowIndex + 1) + ' 行第 ' + (column + index + 1) + ' 列', 'View row ' + (offset + rowIndex + 1) + ', column ' + (column + index + 1))}
+            aria-label={t("csv-json-converter.viewRowColumn", { value: ((offset + rowIndex + 1)), value2: ((column + index + 1)) })}
           >{entry || '—'}</button></td>)}
         </tr>)}</tbody>
-      </table> : <p className={s.hint} role="status">{error ? '' : t('正在读取表格…', 'Loading table…')}</p>}
-      {page && !page.rows.length && <p className={s.empty}>{t('没有数据记录', 'No records')}</p>}
+      </table> : <p className={s.hint} role="status">{error ? '' : t("csv-json-converter.loadingTable")}</p>}
+      {page && !page.rows.length && <p className={s.empty}>{t("csv-json-converter.noRecords")}</p>}
       <ErrorText error={error} />
     </div>
     <div className={s.pagination}>
-      <div className={s.inlineSelect}><SelectField label={t('每页行数', 'Rows per page')} appearance="quiet"
-        options={pageSizes.map(rows => ({ value: String(rows), label: t(rows + ' 行/页', rows + ' rows/page') }))}
+      <div className={s.inlineSelect}><SelectField label={t("csv-json-converter.rowsPerPage")} appearance="quiet"
+        options={pageSizes.map(rows => ({ value: String(rows), label: t("csv-json-converter.rowsPage", { rows }) }))}
         value={String(size)} onValueChange={rows => { setSize(Number(rows)); setOffset(0); }} /></div>
-      {navigate(t('上一页', 'Previous page'), t('下一页', 'Next page'),
+      {navigate(t("csv-json-converter.previousPage"), t("csv-json-converter.nextPage"),
         (result.records ? offset + 1 : 0) + '–' + Math.min(offset + size, result.records) + ' / ' + result.records,
         () => setOffset(offset - size), () => setOffset(offset + size), offset === 0, offset + size >= result.records)}
-      {result.columns > columnPageSize && navigate(t('上一组列', 'Previous columns'), t('下一组列', 'Next columns'),
-        t('列 ', 'Columns ') + (column + 1) + '–' + Math.min(result.columns, column + columnPageSize),
+      {result.columns > columnPageSize && navigate(t("csv-json-converter.previousColumns"), t("csv-json-converter.nextColumns"),
+        t("csv-json-converter.columns2") + (column + 1) + '–' + Math.min(result.columns, column + columnPageSize),
         () => setColumn(column - columnPageSize), () => setColumn(column + columnPageSize),
         column === 0, column + columnPageSize >= result.columns)}
     </div>
@@ -107,19 +108,19 @@ export function TablePreview({ worker, result, locale }: {
         <Dialog.Backdrop className={s.backdrop} />
         <Dialog.Popup className={s.cellDialog}>
           <div className={s.dialogHeader}>
-            <Dialog.Title>{cell?.row === -1 ? t('完整表头', 'Full header') : t('完整单元格', 'Full cell')}</Dialog.Title>
-            <Dialog.Close render={<Button aria-label={t('关闭', 'Close')} size="sm" variant="ghost" />}>
+            <Dialog.Title>{cell?.row === -1 ? t("csv-json-converter.fullHeader") : t("csv-json-converter.fullCell")}</Dialog.Title>
+            <Dialog.Close render={<Button aria-label={t("csv-json-converter.close")} size="sm" variant="ghost" />}>
               <XIcon size={18} aria-hidden="true" />
             </Dialog.Close>
           </div>
-          {value === undefined ? <p role="status">{t('正在加载…', 'Loading…')}</p>
-            : <textarea className={s.cellValue} aria-label={t('单元格内容', 'Cell value')} readOnly
+          {value === undefined ? <p role="status">{t("csv-json-converter.loading")}</p>
+            : <textarea className={s.cellValue} aria-label={t("csv-json-converter.cellValue")} readOnly
                 value={value.slice(cellSlice(part), cellSlice(part + 1))} />}
-          {totalParts > 1 && navigate(t('上一段', 'Previous part'), t('下一段', 'Next part'),
+          {totalParts > 1 && navigate(t("csv-json-converter.previousPart"), t("csv-json-converter.nextPart"),
             (part + 1) + ' / ' + totalParts, () => setPart(part - 1), () => setPart(part + 1), part === 0, part + 1 >= totalParts)}
           <Button size="sm" variant="ghost" disabled={value === undefined || totalParts > 1}
             onClick={event => { (event.currentTarget.closest('[role=dialog]')?.querySelector('textarea'))?.select(); }}>
-            {t('选择内容', 'Select value')}
+            {t("csv-json-converter.selectValue")}
           </Button>
         </Dialog.Popup>
       </Dialog.Portal>

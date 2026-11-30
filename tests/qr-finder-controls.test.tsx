@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, it, vi } from 'vitest';
+import { translate } from '../src/i18n/runtime';
 import { QrFinderControls } from '../src/tools/qr-code-generator/QrFinderControls';
 import { finderIds, finderRegistry, type FinderRef } from '../src/tools/qr-code-generator/finders/catalog';
 import type { Paint } from '../src/tools/qr-code-generator/rendering/paint';
@@ -21,13 +22,13 @@ it('shows every finder and every selected finder parameter without opening a pan
   expect(container.querySelector('details')).toBeNull();
 
   for (const id of finderIds) {
-    const option = within(gallery).getByRole('button', { name: finderRegistry[id].title.en });
+    const option = within(gallery).getByRole('button', { name: translate('en', finderRegistry[id].title) });
     fireEvent.click(option);
     expect(option.getAttribute('aria-pressed')).toBe('true');
     const controls = Object.values(finderRegistry[id].controls);
     expect(screen.queryAllByRole('slider')).toHaveLength(controls.length);
     for (const control of controls) {
-      const field = screen.getByRole('slider', { name: control.label.en });
+      const field = screen.getByRole('slider', { name: translate('en', control.label) });
       expect(field.getAttribute('aria-valuenow')).toBe(String(control.initial));
     }
   }

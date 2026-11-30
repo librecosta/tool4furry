@@ -52,9 +52,10 @@ describe('font delivery and local fallback metrics', () => {
     expect(stack).toMatch(/^DMSansVariable,var\(--t4f-font-latin-fallback\),NotoSansSCVariable,T4FNotoSCFallback,/);
     const selector = global.match(/(html[^{}]+)\{\s*--t4f-font-latin-fallback:\s*['"]T4F DM Mixed Fallback['"]/)?.[1].trim();
     expect(selector).toBeDefined();
-    for (const [locale, { lang }] of Object.entries(locales)) {
+    for (const [locale, { htmlLang, fontProfile }] of Object.entries(locales)) {
       const root = document.implementation.createHTMLDocument().documentElement;
-      root.setAttribute('lang', lang);
+      root.setAttribute('lang', htmlLang);
+      root.dataset.fontProfile = fontProfile;
       expect(root.matches(selector!)).toBe(locale === 'zh');
     }
   });

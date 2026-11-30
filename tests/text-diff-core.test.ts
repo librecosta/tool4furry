@@ -2,6 +2,7 @@
 import { expect, it, vi } from 'vitest';
 import { compareLines, logicalLines, type DiffResult } from '../src/tools/text-diff/core';
 import { createDiffNamer, diffReport, displayRows } from '../src/tools/text-diff/report';
+import { localizedError } from './fixtures/localized-error';
 
 const tuples = (result: DiffResult) => result.lines.map(line => [line.type, line.oldNumber, line.newNumber, line.text]);
 function invariants(old: string, revised: string, ignore = false) {
@@ -110,7 +111,7 @@ it('agrees with an independent LCS edit distance on repeated, blank and unrelate
 it('rejects an exhausted search budget rather than returning a partial result', () => {
   let clock = 0;
   const now = vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1000));
-  try { expect(() => compareLines('a\nb\nc', 'x\ny\nz', false, 750)).toThrow(/timed out/); }
+  try { expect(() => compareLines('a\nb\nc', 'x\ny\nz', false, 750)).toThrow(localizedError(/timed out/)); }
   finally { now.mockRestore(); }
 });
 it('projects context and exports the complete selected view with real line numbers and EOF metadata', () => {

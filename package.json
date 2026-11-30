@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "check": "astro check",
+    "i18n:check": "node scripts/verify-i18n.mjs",
     "build": "pnpm build:cn",
     "preview": "cross-env SITE_REGION=cn astro preview",
     "test": "vitest run",

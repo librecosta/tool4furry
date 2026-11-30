@@ -16,16 +16,16 @@ export function Pager({ page, size, count, onChange, t }: {
   if (pages < 2) return null;
   return <div className={s.pager}>
     <IconButton size="sm" variant="ghost" disabled={page <= 0}
-      label={t('上一页', 'Previous page')} onClick={() => onChange(page - 1)}><CaretLeftIcon /></IconButton>
+      label={t("regex-tester.previousPage")} onClick={() => onChange(page - 1)}><CaretLeftIcon /></IconButton>
     <span>{page + 1} / {pages}</span>
     <IconButton size="sm" variant="ghost" disabled={page + 1 >= pages}
-      label={t('下一页', 'Next page')} onClick={() => onChange(page + 1)}><CaretRightIcon /></IconButton>
+      label={t("regex-tester.nextPage")} onClick={() => onChange(page + 1)}><CaretRightIcon /></IconButton>
   </div>;
 }
 
 export function valueLabel(value: string | null, t: Translate, max = 512) {
-  if (value === null) return t('未参与匹配', 'Did not participate');
-  if (value === '') return t('空字符串', 'Empty string');
+  if (value === null) return t("regex-tester.didNotParticipate");
+  if (value === '') return t("regex-tester.emptyString");
   return value.length <= max ? value : value.slice(0, max) + '…';
 }
 export const rangeLabel = (range?: Range | null) => range && '[' + range[0] + ', ' + range[1] + ')';
@@ -53,20 +53,20 @@ export function Explanation({ analysis, pattern, flags, current, onNode, t }: {
   const cannotDiagram = !analysis?.nodes || analysis.nodes > limits.diagramNodes;
   if (!analysis?.root) return <p className={s.empty}>{analysis?.limited
     ? (analysis.limited === 'budget'
-      ? t('表达式结构超出解释预算。可使用原生引擎继续执行。', 'Expression structure exceeds the explanation budget. Native execution is still available.')
-      : t('解释器暂不支持此语法。执行以浏览器原生引擎为准。', 'The explanation parser does not support this syntax. The browser’s native engine controls execution.'))
-    : t('输入有效表达式后查看结构解释。', 'Enter a valid expression to inspect its structure.')}</p>;
+      ? t("regex-tester.expressionStructureExceedsTheExplanationBudgetNative")
+      : t("regex-tester.theExplanationParserDoesNotSupportThis"))
+    : t("regex-tester.enterAValidExpressionToInspectIts")}</p>;
   return <>
     <div className={s.explanationHeader}>
       <p>{summarizeExpression(analysis.root, t)}</p>
-      <div className={s.explanationViews} role="group" aria-label={t('解释视图', 'Explanation view')}>
+      <div className={s.explanationViews} role="group" aria-label={t("regex-tester.explanationView")}>
         <Button size="sm" variant="ghost" className={s.compactButton} aria-pressed={!diagram}
-          onClick={() => setDiagram(false)}>{t('逐项解释', 'Explanation')}</Button>
+          onClick={() => setDiagram(false)}>{t("regex-tester.explanation")}</Button>
         <Button size="sm" variant="ghost" className={s.compactButton} aria-pressed={diagram} disabled={cannotDiagram}
-          onClick={() => setDiagram(true)}>{t('结构图', 'Railroad diagram')}</Button>
+          onClick={() => setDiagram(true)}>{t("regex-tester.railroadDiagram")}</Button>
       </div>
     </div>
-    {cannotDiagram ? <p className={s.note}>{t('图形超过复杂度预算。仍可查看逐项解释。', 'The diagram exceeds its complexity budget. The text explanation remains available.')}</p> : null}
+    {cannotDiagram ? <p className={s.note}>{t("regex-tester.theDiagramExceedsItsComplexityBudgetThe")}</p> : null}
     {diagram && !cannotDiagram
       ? <Railroad root={analysis.root} pattern={pattern} active={current} onPick={onNode} t={t} />
       : <ul className={s.astList}>
@@ -85,11 +85,11 @@ export function Explanation({ analysis, pattern, flags, current, onNode, t }: {
       {revealSelection && <Button size="sm" variant="ghost" className={s.compactButton} onClick={() => {
         setDiagram(false);
         setPage(selectedPage);
-      }}>{t('查看当前节点', 'Show selected node')}</Button>}
+      }}>{t("regex-tester.showSelectedNode")}</Button>}
       {!diagram && <Pager t={t} page={visiblePage} size={size} count={entries.length} onChange={setPage} />}
     </div>}
     {!!flags.length && <div className={s.flagSummary}>
-      {[...flags].map(flag => <span key={flag}><code>{flag}</code> {flagHelp[flag] && t(...flagHelp[flag])}</span>)}
+      {[...flags].map(flag => <span key={flag}><code>{flag}</code> {flagHelp[flag] && t(flagHelp[flag]!)}</span>)}
     </div>}
   </>;
 }
@@ -100,21 +100,22 @@ export function QuickReference({ t, insert, initial = 'all' }: {
   const [category, setCategory] = useState(initial), [query, setQuery] = useState('');
   const normalized = query.trim().toLowerCase();
   const groups = reference.filter(group => category === 'all' || group.id === category)
-    .map(group => ({ ...group, entries: group.entries.filter(entry => entry.some(part => part.toLowerCase().includes(normalized))) }));
+    .map(group => ({ ...group, entries: group.entries.filter(([value, key]) =>
+      [value, t(key)].some(part => part.toLowerCase().includes(normalized))) }));
   return <div className={s.reference}>
-    <TextField label={t('搜索语法', 'Search syntax')} className={s.referenceSearch} value={query} onChange={setQuery} />
+    <TextField label={t("regex-tester.searchSyntax")} className={s.referenceSearch} value={query} onChange={setQuery} />
     <div className={s.actions}>
-      <Button size="sm" variant="ghost" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>{t('全部', 'All')}</Button>
+      <Button size="sm" variant="ghost" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>{t("regex-tester.all")}</Button>
       {reference.map(group => <Button key={group.id} size="sm" variant="ghost" aria-pressed={category === group.id}
-        onClick={() => setCategory(group.id)}>{t(group.title[0], group.title[1])}</Button>)}
+        onClick={() => setCategory(group.id)}>{t(group.title)}</Button>)}
     </div>
     {groups.map(group => group.entries.length > 0 && <section key={group.id}>
-      <h3>{t(group.title[0], group.title[1])}</h3>
-      {group.entries.map(([value, zh, en]) => <Popover.Close key={value} className={s.referenceRow}
-        onClick={() => requestAnimationFrame(() => insert(value, group.id === 'replacement'))} aria-label={t('插入 ', 'Insert ') + value}>
-        <code>{value}</code><span>{t(zh, en)}</span>
+      <h3>{t(group.title)}</h3>
+      {group.entries.map(([value, label]) => <Popover.Close key={value} className={s.referenceRow}
+        onClick={() => requestAnimationFrame(() => insert(value, group.id === 'replacement'))} aria-label={t("regex-tester.insert") + value}>
+        <code>{value}</code><span>{t(label)}</span>
       </Popover.Close>)}
     </section>)}
-    {groups.every(group => !group.entries.length) && <p className={s.empty}>{t('没有找到相关语法。', 'No syntax matches your search.')}</p>}
+    {groups.every(group => !group.entries.length) && <p className={s.empty}>{t("regex-tester.noSyntaxMatchesYourSearch")}</p>}
   </div>;
 }

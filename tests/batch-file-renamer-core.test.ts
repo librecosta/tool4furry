@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
 import { renamePlan, RenamePlanError, defaultRules, type Rules } from '../src/tools/batch-file-renamer/core';
 import { packZip } from '../src/tools/image-converter/zip';
+import { localizedError } from './fixtures/localized-error';
 
 const names = (input: string[], patch: Partial<Rules> = {}) => renamePlan(input, {...defaultRules, ...patch}).map(item => item.name);
 
@@ -33,14 +34,14 @@ it('pads from the chosen start without truncating larger integers and validates 
   expect(names(['a'], {start:String(Number.MAX_SAFE_INTEGER)})).toEqual([String(Number.MAX_SAFE_INTEGER)]);
   for (const patch of [{start:'-1'}, {start:'1.5'}, {start:'x'}, {start:String(Number.MAX_SAFE_INTEGER + 1)}, {digits:'0'}, {digits:'9'}])
     expect(() => names(['a'], patch)).toThrow();
-  expect(() => names(['a','b'], {start:String(Number.MAX_SAFE_INTEGER)})).toThrow('safe integer');
+  expect(() => names(['a','b'], {start:String(Number.MAX_SAFE_INTEGER)})).toThrow(localizedError('safe integer'));
   expect(names(['original.txt'], {sequence:false, start:'', digits:''})).toEqual(['original.txt']);
 });
 
 it('rejects unsafe, Windows-reserved and excessive UTF-8 output names without rewriting input', () => {
   for (const name of ['../escape', '/absolute', 'C:\\escape', 'bad?', 'bad\u0000', 'CON', 'lpt1', '   ', '.'])
-    expect(() => names(['a.txt'], {name, sequence:false})).toThrow('invalid characters');
-  expect(() => names(['a.txt'], {name:'中'.repeat(60), sequence:false})).toThrow('too long');
+    expect(() => names(['a.txt'], {name, sequence:false})).toThrow(localizedError('invalid characters'));
+  expect(() => names(['a.txt'], {name:'中'.repeat(60), sequence:false})).toThrow(localizedError('too long'));
   expect(() => names(['a.txt'], {name:'a'.repeat(161), sequence:false})).toThrow();
   expect(() => names(['../unsafe.txt'], {sequence:false})).toThrow();
   expect(() => names(['bad.'], {sequence:false})).toThrow();
@@ -54,12 +55,12 @@ it('retains all proposed names and marks every case-insensitive collision, inclu
   } catch (error) {
     expect(error).toBeInstanceOf(RenamePlanError);
     const rejected = error as RenamePlanError;
-    expect(rejected.en).toContain('Enable numbering');
+    expect(rejected.detail.key).toBe('batch-file-renamer.duplicateOutputFilenamesEnableNumberingOrChange');
     expect(rejected.plan.map(item => [item.name,item.issue])).toEqual([
       ['作品.PNG','duplicate'], ['作品.png','duplicate'], ['作品.txt',undefined],
     ]);
   }
-  expect(() => names(['same.txt','SAME.TXT'], {sequence:false})).toThrow('Duplicate');
+  expect(() => names(['same.txt','SAME.TXT'], {sequence:false})).toThrow(localizedError('Duplicate'));
   expect(names(['same.txt','same.txt'])).toEqual(['001.txt','002.txt']);
 });
 

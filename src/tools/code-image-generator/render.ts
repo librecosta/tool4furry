@@ -9,7 +9,7 @@ function frame(canvas: HTMLCanvasElement, width: number, height: number) {
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d');
-  if (!context) fail('浏览器无法创建画布。', 'The browser could not create a canvas.');
+  if (!context) fail("code-image-generator.theBrowserCouldNotCreateACanvas");
   return context;
 }
 
@@ -155,8 +155,7 @@ async function svgWindow({ width, height, window, windowRadius, windowColor, win
 
 export async function renderSvg(scene: CodeImageScene, font: FontId) {
   if (!scene.vectorSafe || font === 'system') {
-    fail('当前文字需要系统回退字体。SVG 需使用本地字体与基本拉丁字符，可改用 PNG。',
-      'SVG requires a bundled font and basic Latin text. Use PNG if the artwork needs other characters or system fonts.');
+    fail("code-image-generator.svgRequiresABundledFontAndBasic2");
   }
   const [face, background, window] = await Promise.all([embeddedFont(font), svgBackground(scene), svgWindow(scene)]);
   const runs = scene.text.map(run => `<text x="${n(run.x)}" y="${n(run.y)}" font-size="${run.size}" font-weight="${run.bold ? 700 : 400}" font-style="${run.italic ? 'italic' : 'normal'}" ${paint('fill', run.color, run.opacity)}>${xml(run.text)}</text>`).join('');
@@ -176,10 +175,10 @@ export async function renderRaster(scene: CodeImageScene, font: FontId, scale: S
   try {
     paintCanvas(canvas, scene, font, width, height, format === 'jpeg' ? jpegMatte : undefined);
     const blob = await toBlob(canvas, type, quality);
-    if (blob.type !== type) fail('浏览器无法编码所选格式。', 'This browser cannot encode the selected format.');
+    if (blob.type !== type) fail("code-image-generator.thisBrowserCannotEncodeTheSelectedFormat");
     const info = await inspectImage(blob, imageLimits.bytes, imageLimits);
     if (info.format !== format || info.width !== width || info.height !== height) {
-      fail('图片格式或尺寸验证失败。请调整设置后重试。', 'The encoded format or dimensions could not be verified. Try different settings.');
+      fail("code-image-generator.theEncodedFormatOrDimensionsCouldNot");
     }
     return blob;
   } finally {

@@ -1,10 +1,11 @@
 ---
+import { getSiteMessages } from '../../i18n/messages';
 import styles from './DocumentScrollDock.module.scss';
 import { type Locale } from '../../i18n/locale';
 import type { Region } from '../../config/region';
 interface Props { region: Region; locale: Locale }
 const { locale } = Astro.props;
-const label = locale === 'zh' ? '返回顶部，当前滚动进度' : 'Back to top, current scroll progress';
+const label = getSiteMessages(locale).scrollToTop;
 // Clockwise from twelve o'clock, on a 28 × 28 grid (2 physical px per unit).
 const segments = [
   [13, 0], [16, 1], [19, 2], [22, 4], [24, 7], [25, 10],

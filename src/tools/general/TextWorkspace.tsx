@@ -1,8 +1,9 @@
+import { translate } from '../../i18n/runtime';
 import type { ReactNode } from 'react';
 import type { Locale } from '../../i18n/locale';
 import { TextAreaField } from '../../ui/TextField';
 import { Button } from '../../ui/Button';
-import { Frame, tr, ErrorText, TextDelivery } from './ui';
+import { Frame, ErrorText, TextDelivery } from './ui';
 import s from './ui.module.scss';
 export default function TextWorkspace({
   locale,
@@ -28,14 +29,14 @@ export default function TextWorkspace({
       {children}
       <div className={s.columns}>
         <TextAreaField
-          label={tr(locale, '输入', 'Input')}
+          label={translate(locale, "general.input")}
           rows={14}
           maxLength={maxLength}
           value={input}
           onChange={onInput}
         />
         <TextAreaField
-          label={tr(locale, '结果', 'Result')}
+          label={translate(locale, "general.result")}
           rows={14}
           value={output}
           readOnly
@@ -51,7 +52,7 @@ export default function TextWorkspace({
           enabled={!!input && !error}
         />
         <Button onClick={() => onInput('')}>
-          {tr(locale, '清空', 'Clear')}
+          {translate(locale, "general.clear")}
         </Button>
       </div>
     </Frame>

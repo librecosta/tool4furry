@@ -1,4 +1,5 @@
 import type { Locale } from '../i18n/locale';
+import type { Localized } from '../i18n/localized';
 import type { Region } from '../config/region';
 import type { RoleId } from '../site/roles';
 import type {
@@ -19,6 +20,6 @@ export type ToolDefinition = {
   mode: WorkspaceMode;
   status: 'draft' | 'published';
   regions: readonly Region[];
-  copy: Record<Locale, { title: string; description: string; summary?: string }>;
+  copy: Localized<{ title: string; description: string; summary?: string }>;
 };
 export type ToolProps = { region: Region; locale: Locale };

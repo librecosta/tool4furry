@@ -1,4 +1,5 @@
 import { defaultLocale, localizedPath, type Locale } from '../i18n/locale';
+import { getLocalized } from '../i18n/localized';
 import type { Region } from '../config/region';
 import { getAvailableTools, tools } from '../tools/registry';
 import { domains, groups } from './taxonomy';
@@ -26,13 +27,13 @@ export function getCatalogEntries(region: Region, registry = tools, dev = false,
   return getAvailableTools(region, dev, registry).map((tool) => ({
     id: tool.id,
     href: localizedPath(`/tools/${tool.slug}/`, region, locale),
-    ...tool.copy[locale],
+    ...getLocalized(tool.copy, locale),
     category: Object.hasOwn(domains, tool.category)
-      ? domains[tool.category][locale]
+      ? getLocalized(domains[tool.category], locale)
       : undefined,
     categoryId: tool.category,
     groupId: tool.group,
-    group: groups[tool.group]?.[locale],
+    group: getLocalized(groups[tool.group], locale),
     roles: tool.roles ?? [],
     status: tool.status,
   }));
@@ -61,12 +62,12 @@ export function getCatalogSections(region: Region, registry = tools, dev = false
   return Object.entries(domains)
     .map(([id, label]) => ({
       id,
-      label: label[locale],
+      label: getLocalized(label, locale),
       groups: Object.entries(groups)
         .filter(([, group]) => group.category === id)
         .map(([groupId, group]) => ({
           id: groupId,
-          label: group[locale],
+          label: getLocalized(group, locale),
           entries: entries.filter(
             (entry) => entry.groupId === groupId && entry.categoryId === id,
           ),

@@ -1,5 +1,5 @@
 // Native theme values: the single source of truth for both Astro and React.
-@layer reset, base, t4f-controls, t4f-ui, t4f-tools;
+@use './layer-order';
 @layer base {
   :root {
     --t4f-page: #1d1f22;

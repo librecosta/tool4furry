@@ -1,3 +1,4 @@
+import { type Translate as MessageTranslator } from '../../i18n/runtime';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CaretLeftIcon, CaretRightIcon, CopyIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
@@ -5,24 +6,24 @@ import { Tooltip } from '../../ui/Tooltip';
 import { representations, type GenerationVersion, type Representation } from './core';
 import s from './workbench.module.scss';
 
-export type Translate = (zh: string, en: string) => string;
+export type Translate = MessageTranslator;
 
 export const versionLabel = (version: GenerationVersion) => version === 'nil' ? 'Nil' : version === 'max' ? 'Max' : 'UUID ' + version;
 export function versionPurpose(version: GenerationVersion, t: Translate) {
   return {
-    v1: t('使用 Gregorian 时间和随机节点标识。', 'Uses Gregorian time and a random node identifier.'),
-    v3: t('使用命名空间、名称和 MD5 生成确定的标识符。', 'Derives a stable identifier from a namespace and name using MD5.'),
-    v4: t('适合大多数场景的随机标识符。', 'Random identifiers for most use cases.'),
-    v5: t('使用命名空间、名称和 SHA-1 生成确定的标识符。', 'Derives a stable identifier from a namespace and name using SHA-1.'),
-    v6: t('按时间排序的 Gregorian 时间型标识符。', 'Gregorian time identifiers arranged for chronological sorting.'),
-    v7: t('适合需要按时间排序的标识符。', 'Identifiers suited to chronological sorting.'),
-    nil: t('所有 128 位均为 0。', 'All 128 bits are zero.'),
-    max: t('所有 128 位均为 1。', 'All 128 bits are one.'),
+    v1: t("uuid-generator.usesGregorianTimeAndARandomNode"),
+    v3: t("uuid-generator.derivesAStableIdentifierFromANamespace"),
+    v4: t("uuid-generator.randomIdentifiersForMostUseCases"),
+    v5: t("uuid-generator.derivesAStableIdentifierFromANamespace2"),
+    v6: t("uuid-generator.gregorianTimeIdentifiersArrangedForChronologicalSorting"),
+    v7: t("uuid-generator.identifiersSuitedToChronologicalSorting"),
+    nil: t("uuid-generator.all128BitsAreZero"),
+    max: t("uuid-generator.all128BitsAreOne"),
   }[version];
 }
 
 export function formatOptions(t: Translate): { value: Representation; label: string }[] {
-  const labels = [t('标准格式', 'Standard'), t('大写', 'Uppercase'), t('无连字符', 'Compact'), 'GUID', 'URN', 'Base64', 'Base64URL'];
+  const labels = [t("uuid-generator.standard"), t("uuid-generator.uppercase"), t("uuid-generator.compact"), 'GUID', 'URN', 'Base64', 'Base64URL'];
   return representations.map((value, index) => ({ value, label: labels[index] }));
 }
 
@@ -55,9 +56,9 @@ export function UuidCopy({ value, label, t, icon = false, disabled, onError }: {
     let message: string;
     try {
       await navigator.clipboard.writeText(text);
-      message = t('已复制', 'Copied');
+      message = t("uuid-generator.copied");
     } catch {
-      message = t('无法访问剪贴板，请手动复制。', 'Clipboard access failed. Select and copy the text manually.');
+      message = t("uuid-generator.clipboardAccessFailedSelectAndCopyThe");
     }
     clearTimeout(timer.current);
     setStatus(message);
@@ -83,21 +84,21 @@ export function PageControls({ total, page, setPage, t }: {
 }) {
   if (total <= visibleRows) return null;
   const pageCount = Math.ceil(total / visibleRows);
-  return <div className={s.pagination} aria-label={t('结果分页', 'Result pages')}>
-    <IconButton label={t('上一页', 'Previous page')} variant="ghost" size="sm" disabled={page === 0}
+  return <div className={s.pagination} aria-label={t("uuid-generator.resultPages")}>
+    <IconButton label={t("uuid-generator.previousPage")} variant="ghost" size="sm" disabled={page === 0}
       onClick={() => setPage(page - 1)}><CaretLeftIcon aria-hidden="true" /></IconButton>
     <span aria-live="polite">{page + 1} / {pageCount}</span>
-    <IconButton label={t('下一页', 'Next page')} variant="ghost" size="sm" disabled={page + 1 >= pageCount}
+    <IconButton label={t("uuid-generator.nextPage")} variant="ghost" size="sm" disabled={page + 1 >= pageCount}
       onClick={() => setPage(page + 1)}><CaretRightIcon aria-hidden="true" /></IconButton>
   </div>;
 }
 
 export function UuidRows({ values, offset = 0, t }: { values: readonly string[]; offset?: number; t: Translate }) {
-  return <ol className={s.rows} aria-label={t('生成结果', 'Generated results')} start={offset + 1}>
+  return <ol className={s.rows} aria-label={t("uuid-generator.generatedResults")} start={offset + 1}>
     {values.map((value, index) => <li key={offset + index} data-uuid-row>
       <span aria-hidden="true">{String(offset + index + 1).padStart(2, '0')}</span>
       <code>{value}</code>
-      <UuidCopy icon value={value} label={t('复制第 ' + (offset + index + 1) + ' 条 UUID', 'Copy UUID ' + (offset + index + 1))} t={t} />
+      <UuidCopy icon value={value} label={t("uuid-generator.copyUuid2", { value: ((offset + index + 1)) })} t={t} />
     </li>)}
   </ol>;
 }

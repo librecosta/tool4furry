@@ -3,11 +3,11 @@ import styles from './HomeHero.module.scss';
 import type { Locale } from '../../i18n/locale';
 import { localizedPath } from '../../i18n/locale';
 import type { Region } from '../../config/region';
-import { messages } from '../../i18n/messages';
+import { getSiteMessages } from '../../i18n/messages';
 import wavefieldPoster from '../../assets/visuals/wavefield.avif?url&no-inline';
 interface Props { region: Region; locale: Locale }
 const { region, locale } = Astro.props;
-const t = messages[locale];
+const t = getSiteMessages(locale);
 ---
 <section data-home-section="hero" aria-labelledby="hero-heading" class={styles.hero}>
   <div data-hero-media data-wavefield="static" class={styles.heroScene}>

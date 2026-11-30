@@ -1,3 +1,4 @@
+import { translator } from '../../i18n/runtime';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowsLeftRightIcon, CheckCircleIcon, CopyIcon, DownloadSimpleIcon, TrashIcon, WarningCircleIcon,
@@ -8,7 +9,7 @@ import { TextEditor } from '../../ui/text-editor/TextEditor';
 import { TextEditorPane } from '../../ui/text-editor/TextEditorPane';
 import { TextWorkbench } from '../../ui/text-editor/TextWorkbench';
 import form from '../../workbench/form-tool-layout.module.scss';
-import { Frame, saveBlob, tr } from '../general/ui';
+import { Frame, saveBlob } from '../general/ui';
 import type { ToolProps } from '../types';
 import {
   codecSample, type Base64Variant, type CodecDirection, type CodecFamily, type CodecRequest,
@@ -53,7 +54,7 @@ function EditorAction({ label, icon, onClick, disabled }: {
 }
 
 export default function UrlBase64({ locale }: ToolProps) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [input, setInput] = useState(initialInput);
   const [mode, setMode] = useState<Mode>('quick');
   const [family, setFamily] = useState<CodecFamily>('url');
@@ -108,9 +109,9 @@ export default function UrlBase64({ locale }: ToolProps) {
     let message;
     try {
       await navigator.clipboard.writeText(output);
-      message = t('已复制', 'Copied');
+      message = t("url-base64.copied");
     } catch {
-      message = t('复制失败，请手动选择复制。', 'Copy failed. Select and copy the result manually.');
+      message = t("url-base64.copyFailedSelectAndCopyTheResult");
     }
     if (id === copyRequest.current) setFeedback({ request, message });
   };
@@ -134,14 +135,14 @@ export default function UrlBase64({ locale }: ToolProps) {
     setInput({ text: codecSample(sampleOptions), sample: true });
   };
 
-  const inputLabel = t('输入', 'Input');
-  const resultLabel = t('结果', 'Result');
-  const clearLabel = t('清空输入', 'Clear input');
-  const swapLabel = t('反向查看', 'Swap & reverse');
+  const inputLabel = t("url-base64.input");
+  const resultLabel = t("url-base64.result");
+  const clearLabel = t("url-base64.clearInput");
+  const swapLabel = t("url-base64.swapReverse");
   const status = issue ? codecIssue(locale, issue)
-    : busy ? t('处理中…', 'Processing…')
-    : canDeliver ? t('转换成功', 'Converted')
-    : result ? t('结果为空', 'No output') : '';
+    : busy ? t("url-base64.processing")
+    : canDeliver ? t("url-base64.converted")
+    : result ? t("url-base64.noOutput") : '';
   const count = result?.characters;
   const formattedCount = count?.toLocaleString(locale);
 
@@ -152,41 +153,41 @@ export default function UrlBase64({ locale }: ToolProps) {
           <div className={s.codecToolbar}>
             <header className={s.heading}>
               <div>
-                <h2 id={title}>{t('文本编解码工作区', 'Text codec workspace')}</h2>
-                <p className={s.source}>{input.sample ? t('示例文本', 'Sample text') : t('用户输入', 'Your text')} · UTF-8</p>
+                <h2 id={title}>{t("url-base64.textCodecWorkspace")}</h2>
+                <p className={s.source}>{input.sample ? t("url-base64.sampleText") : t("url-base64.yourText")} · UTF-8</p>
               </div>
-              <Segments<Mode> label={t('工作区模式', 'Workspace mode')} value={mode} onChange={setMode}
-                options={[[ 'quick', t('快速', 'Quick') ], [ 'advanced', t('高级', 'Advanced') ]]} />
+              <Segments<Mode> label={t("url-base64.workspaceMode")} value={mode} onChange={setMode}
+                options={[[ 'quick', t("url-base64.quick") ], [ 'advanced', t("url-base64.advanced") ]]} />
             </header>
             <div className={s.operations}>
-              <Segments<CodecFamily> label={t('编解码类型', 'Codec family')} value={family} onChange={setFamily}
+              <Segments<CodecFamily> label={t("url-base64.codecFamily")} value={family} onChange={setFamily}
                 options={[[ 'url', 'URL' ], [ 'base64', 'Base64' ]]} />
               <Button variant="ghost" className={s.sample} onClick={loadSample}>
-                {t('载入示例', 'Load sample')}
+                {t("url-base64.loadSample")}
               </Button>
               <div className={s.direction}>
-                <Segments<CodecDirection> label={t('转换方向', 'Direction')} value={direction} onChange={setDirection}
-                  options={[[ 'encode', t('编码', 'Encode') ], [ 'decode', t('解码', 'Decode') ]]} />
+                <Segments<CodecDirection> label={t("url-base64.direction")} value={direction} onChange={setDirection}
+                  options={[[ 'encode', t("url-base64.encode") ], [ 'decode', t("url-base64.decode") ]]} />
               </div>
             </div>
             {advanced && (
               <div className={s.options}>
                 {family === 'url' ? (
-                  <Segments<UrlVariant> label={t('URL 处理方式', 'URL type')} value={urlVariant} onChange={setUrlVariant}
+                  <Segments<UrlVariant> label={t("url-base64.urlType")} value={urlVariant} onChange={setUrlVariant}
                     options={[
-                      [ 'component', t('URL 组件', 'URL component') ],
-                      [ 'full', t('完整 URL', 'Full URL') ],
-                      [ 'form', t('表单参数', 'Form value') ],
+                      [ 'component', t("url-base64.urlComponent") ],
+                      [ 'full', t("url-base64.fullUrl") ],
+                      [ 'form', t("url-base64.formValue") ],
                     ]} />
                 ) : (
                   <>
-                    <Segments<Base64Variant> label={t('Base64 字母表', 'Base64 alphabet')} value={alphabet} onChange={setAlphabet}
-                      options={[[ 'standard', t('标准 Base64', 'Standard Base64') ], [ 'url', 'Base64URL' ]]} />
+                    <Segments<Base64Variant> label={t("url-base64.base64Alphabet")} value={alphabet} onChange={setAlphabet}
+                      options={[[ 'standard', t("url-base64.standardBase64") ], [ 'url', 'Base64URL' ]]} />
                     {direction === 'encode' && (
-                      <Segments<'pad' | 'omit'> label={t('Base64 补齐', 'Base64 padding')}
+                      <Segments<'pad' | 'omit'> label={t("url-base64.base64Padding")}
                         value={padding[alphabet] ? 'pad' : 'omit'}
                         onChange={value => setPadding(previous => ({ ...previous, [alphabet]: value === 'pad' }))}
-                        options={[[ 'pad', t('使用 = 补齐', 'Pad with =') ], [ 'omit', t('省略补齐', 'Omit padding') ]]} />
+                        options={[[ 'pad', t("url-base64.padWith") ], [ 'omit', t("url-base64.omitPadding") ]]} />
                     )}
                   </>
                 )}
@@ -198,19 +199,19 @@ export default function UrlBase64({ locale }: ToolProps) {
             actions={<EditorAction label={clearLabel} icon={<TrashIcon size={18} aria-hidden="true" />}
               onClick={() => setInput({ text: '', sample: false })} disabled={!input.text} />}
             status={count !== undefined && <span className={s.count}>
-              {t(formattedCount + ' 字符', formattedCount + (count === 1 ? ' character' : ' characters'))}
+              {t(count === 1 ? "url-base64.formattedCharacter" : "url-base64.formattedCharacters", { formattedCount })}
             </span>}
           >
             <TextEditor ariaLabel={inputLabel} value={input.text} className={s.editor}
               onChange={text => setInput({ text, sample: false })} lineNumbers={false} lineWrapping={false}
-              preserveCarriageReturns placeholder={t('在这里输入或粘贴文本…', 'Type or paste text here…')} />
+              preserveCarriageReturns placeholder={t("url-base64.typeOrPasteTextHere")} />
           </TextEditorPane>
           <TextEditorPane title={resultLabel} busy={busy}
             actions={
               <>
-                <EditorAction label={t('复制结果', 'Copy result')} icon={<CopyIcon size={18} aria-hidden="true" />}
+                <EditorAction label={t("url-base64.copyResult")} icon={<CopyIcon size={18} aria-hidden="true" />}
                   onClick={() => void copy()} disabled={!canDeliver} />
-                <EditorAction label={t('下载 TXT', 'Download TXT')} icon={<DownloadSimpleIcon size={18} aria-hidden="true" />}
+                <EditorAction label={t("url-base64.downloadTxt")} icon={<DownloadSimpleIcon size={18} aria-hidden="true" />}
                   onClick={download} disabled={!canDeliver} />
               </>
             }
@@ -232,7 +233,7 @@ export default function UrlBase64({ locale }: ToolProps) {
             }
           >
             <TextEditor ariaLabel={resultLabel} value={output} className={s.editor} readOnly lineNumbers={false} lineWrapping={false}
-              preserveCarriageReturns placeholder={t('转换结果显示在这里', 'Converted text appears here')} />
+              preserveCarriageReturns placeholder={t("url-base64.convertedTextAppearsHere")} />
           </TextEditorPane>
         </TextWorkbench>
       </section>

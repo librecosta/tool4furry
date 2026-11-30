@@ -6,7 +6,7 @@ import { renderToString } from 'react-dom/server';
 import { hydrateRoot, type Root } from 'react-dom/client';
 import { afterAll, describe, expect, it } from 'vitest';
 import WorkbenchShell from '../src/workbench/WorkbenchShell';
-import { messages } from '../src/lab/messages';
+import { getLabMessages } from '../src/lab/messages';
 import { setViewport } from './setup';
 
 const source = (file: string) => readFileSync(resolve(file), 'utf8');
@@ -15,7 +15,8 @@ const compile = (file: string) => compiler.compile(file);
 afterAll(() => compiler.dispose());
 const ui = readdirSync('src/ui').filter(file => file.endsWith('.tsx')).map(file => 'src/ui/' + file);
 const migrated = [...ui, 'src/workbench/WorkbenchShell.tsx', 'src/tools/ToolPageFrame.tsx',
-  'src/tools/ToolRuntime.tsx', 'src/components/site/ToolboxDisclosure.tsx', 'src/components/site/NavigationControls.tsx'];
+  'src/tools/ToolRuntime.tsx', 'src/components/site/ToolboxDisclosure.tsx',
+  'src/components/site/NavigationControls.tsx', 'src/components/site/LanguageMenu.tsx'];
 
 describe('React native styling and cascade ownership', () => {
   it('compiles and resolves every public component class without StyleX base styling', () => {
@@ -83,7 +84,7 @@ describe('React native styling and cascade ownership', () => {
 
   it('hydrates a narrow Canvas without replacing the workspace or parameter draft', async () => {
     const resize = setViewport(true);
-    const view = <WorkbenchShell mode="canvas" labels={messages.en}
+    const view = <WorkbenchShell mode="canvas" labels={getLabMessages('en')}
       right={<input aria-label="Parameter draft" defaultValue="source" />}>
       <input aria-label="Canvas state" defaultValue="kept" />
     </WorkbenchShell>;

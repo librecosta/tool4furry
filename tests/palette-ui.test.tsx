@@ -10,16 +10,18 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { ImageSampler } from '../src/tools/palette-extractor/ImageSampler';
 import PaletteExtractor, { AddColor, ColorRow, PaletteParameters } from '../src/tools/palette-extractor/PaletteExtractor';
 import { UiProvider } from '../src/ui/UiProvider';
-import { messages as uiMessages } from '../src/i18n/messages';
+import { getSiteMessages } from '../src/i18n/messages';
 import { ShareDialog } from '../src/tools/palette-extractor/ShareDialog';
 import { ShareCanvas } from '../src/tools/palette-extractor/ShareCanvas';
 import { shareDefaults, shareLayout } from '../src/tools/palette-extractor/render';
-import { messages } from '../src/tools/palette-extractor/messages';
+import { getPaletteMessages } from '../src/tools/palette-extractor/messages';
 import type {
   PaletteSession,
   PaletteView,
 } from '../src/tools/palette-extractor/session';
 import { setViewport } from './setup';
+
+const paletteLabels = getPaletteMessages('en');
 
 vi.mock('../src/tools/palette-extractor/render', async importOriginal => ({
   ...await importOriginal<typeof import('../src/tools/palette-extractor/render')>(),
@@ -54,7 +56,7 @@ beforeEach(() => {
 it('previews hover/marker colors without committing, then cancels or discards a replaced source', () => {
   const pixels = { width: 2, height: 1, data: new Uint8ClampedArray([255, 0, 0, 255, 0, 255, 0, 255]) } as ImageData;
   const onPick = vi.fn(), onPreview = vi.fn();
-  const props = { pixels, url: 'blob:source', target: 'one', colors: [{ id: 'one', hex: '#FF0000', point: { x: 0, y: 0 } }], onPick, onPreview, cancel: vi.fn(), t: messages.en };
+  const props = { pixels, url: 'blob:source', target: 'one', colors: [{ id: 'one', hex: '#FF0000', point: { x: 0, y: 0 } }], onPick, onPreview, cancel: vi.fn(), t: paletteLabels };
   const mount = render(<ImageSampler {...props}/>);
   const stage = mount.container.querySelector<HTMLElement>('[data-palette-sampler]')!;
   vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 200 } as DOMRect);
@@ -89,9 +91,9 @@ it('uses one live sample for focused swatches, markers and the parent, and cance
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({left: 0, top: 0, width: 200, height: 200} as DOMRect);
   const pixels = {width: 2, height: 1, data: new Uint8ClampedArray([255, 0, 0, 255, 0, 255, 0, 255])} as ImageData;
   const colors = [{id: 'one', hex: '#FF0000', point: {x: 0, y: 0}}, {id: 'two', hex: '#0000FF', point: {x: 0, y: 0}}];
-  const props = {pixels, url: 'blob:focus', colors, target: 'one', onTarget: vi.fn(), onPick, onPreview, cancel: vi.fn(), t: messages.en};
+  const props = {pixels, url: 'blob:focus', colors, target: 'one', onTarget: vi.fn(), onPick, onPreview, cancel: vi.fn(), t: paletteLabels};
   const mount = render(<ImageSampler {...props}/>);
-  await user.click(screen.getByRole('button', {name: messages.en.focus}));
+  await user.click(screen.getByRole('button', {name: paletteLabels.focus}));
   await screen.findByRole('dialog');
   const stage = () => document.querySelector('[data-palette-sampler]')!;
   const color = (selector: string) => document.querySelector<HTMLElement>(selector)!.style.backgroundColor;
@@ -119,7 +121,7 @@ it('uses one live sample for focused swatches, markers and the parent, and cance
   mount.rerender(<ImageSampler {...props}/>);
   fireEvent.pointerDown(document.querySelector('[data-color-marker="one"]')!, {clientX: 50, clientY: 100, pointerId: 3, button: 0});
   fireEvent.pointerMove(stage(), {clientX: 150, clientY: 100, pointerId: 3});
-  await user.click(screen.getByRole('button', {name: messages.en.close}));
+  await user.click(screen.getByRole('button', {name: paletteLabels.close}));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(onPick).not.toHaveBeenCalled();
   expect(onPreview).toHaveBeenLastCalledWith(undefined);
@@ -128,7 +130,7 @@ it('uses one live sample for focused swatches, markers and the parent, and cance
 it('keeps a HEX draft separate from temporary sampling and restores the committed color on cancel', async () => {
   const user = userEvent.setup(), edit = vi.fn(() => false);
   const color = { id: 'one', hex: '#112233' }, session = { edit } as unknown as PaletteSession;
-  const props = { color, index: 0, length: 1, session, pick: vi.fn(), copy: vi.fn(), selected: true, t: messages.en };
+  const props = { color, index: 0, length: 1, session, pick: vi.fn(), copy: vi.fn(), selected: true, t: paletteLabels };
   const preview = { id: 'one', hex: '#FF0000', point: {x: 0, y: 0}, url: 'blob:a' };
   const mount = render(<ol><ColorRow {...props}/></ol>);
   mount.rerender(<ol><ColorRow {...props} preview={preview}/></ol>);
@@ -151,7 +153,7 @@ it('previews only the dragged marker when a different eyedropper target is activ
   const mount = render(<ImageSampler pixels={pixels} url="blob:source" target="one" colors={[
     { id: 'one', hex: '#FF0000', point: {x: 0, y: 0} },
     { id: 'two', hex: '#0000FF', point: {x: 0, y: 0} },
-  ]} onPreview={onPreview} onPick={onPick} cancel={vi.fn()} t={messages.en}/>);
+  ]} onPreview={onPreview} onPick={onPick} cancel={vi.fn()} t={paletteLabels}/>);
   const stage = mount.container.querySelector<HTMLElement>('[data-palette-sampler]')!;
   vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue({left: 0, top: 0, width: 200, height: 200} as DOMRect);
   fireEvent(window, new Event('resize'));
@@ -169,7 +171,7 @@ it('previews only the dragged marker when a different eyedropper target is activ
 
 it('adds a color only after valid Popover submission, cancels safely and returns focus', async () => {
   const user = userEvent.setup(), add = vi.fn(() => true);
-  render(<><AddColor disabled={false} add={add} t={messages.en}/><button>Outside</button></>);
+  render(<><AddColor disabled={false} add={add} t={paletteLabels}/><button>Outside</button></>);
   const trigger = screen.getByRole('button', {name: 'Add color'});
   await user.click(trigger);
   const input = await screen.findByRole('textbox', {name: 'HEX color'});
@@ -190,7 +192,7 @@ it('adds a color only after valid Popover submission, cancels safely and returns
   await user.clear(input); await user.type(input, '#12'); await user.keyboard('{Enter}');
   expect(add).not.toHaveBeenCalled();
   expect(input.getAttribute('aria-invalid')).toBe('true');
-  expect(screen.getByText(messages.en.invalid)).toBeTruthy();
+  expect(screen.getByText(paletteLabels.invalid)).toBeTruthy();
   await user.keyboard('{Escape}');
   await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
   expect(document.activeElement).toBe(trigger);
@@ -210,7 +212,7 @@ it('samples only while active, rejects contain/transparent space, follows the ta
   } as ImageData;
   const onPick = vi.fn(),
     cancel = vi.fn();
-  const props = { pixels, colors: ['one', 'two'].map(id => ({id, hex: '#FF0000'})), url: 'blob:preview', onPick, cancel, t: messages.en };
+  const props = { pixels, colors: ['one', 'two'].map(id => ({id, hex: '#FF0000'})), url: 'blob:preview', onPick, cancel, t: paletteLabels };
   const mount = render(<ImageSampler {...props} />);
   const stage = mount.container.querySelector('[data-palette-sampler]')!;
   vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue({
@@ -284,7 +286,7 @@ it('maps zoomed and panned coordinates, keeps pan separate, and drops an old-sou
     pixels.data.set(i % 400 < 200 ? [255, 0, 0, 255] : [0, 255, 0, 255], i * 4);
   }
   const onPick = vi.fn(), cancel = vi.fn();
-  const props = { pixels, colors: ['red', 'green', 'new'].map(id => ({id, hex: '#00FF00'})), url: 'blob:one', onPick, cancel, t: messages.en };
+  const props = { pixels, colors: ['red', 'green', 'new'].map(id => ({id, hex: '#00FF00'})), url: 'blob:one', onPick, cancel, t: paletteLabels };
   const mount = render(<ImageSampler {...props}/>);
   const stage = mount.container.querySelector('[data-palette-sampler]')!;
   vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 200 } as DOMRect);
@@ -311,7 +313,7 @@ it('maps zoomed and panned coordinates, keeps pan separate, and drops an old-sou
 
 it('uses the shared selector and a keyboard-operable 3–10 target group without native selects', async () => {
   const user = userEvent.setup(), extract = vi.fn();
-  const mount = render(<PaletteParameters mode="balanced" count={6} disabled={false} extract={extract} t={messages.en}/>);
+  const mount = render(<PaletteParameters mode="balanced" count={6} disabled={false} extract={extract} t={paletteLabels}/>);
   expect(mount.container.querySelector('select')).toBeNull();
   expect(screen.getAllByRole('radio')).toHaveLength(8);
   // Open by keyboard: jsdom cannot reproduce the select's pointer geometry and
@@ -329,7 +331,7 @@ it('uses the shared selector and a keyboard-operable 3–10 target group without
 });
 
 it('collapses format and device limits by default and removes file-manager/technical chrome', () => {
-  const mount = render(<UiProvider labels={uiMessages.en}><PaletteExtractor region="global" locale="en"/></UiProvider>);
+  const mount = render(<UiProvider labels={getSiteMessages('en')}><PaletteExtractor region="global" locale="en"/></UiProvider>);
   const summary = screen.getByText('Supported formats & limits');
   expect(summary.closest('details')?.open).toBe(false);
   expect(summary.closest('details')?.textContent).toContain('One image at a time');
@@ -342,7 +344,7 @@ it('selects markers without sampling, drags only that stable ID, follows camera 
   const pixels = { width: 400, height: 100, data: new Uint8ClampedArray(160000) } as ImageData;
   for (let i = 0; i < 40000; i++) pixels.data.set(i % 400 < 200 ? [255, 0, 0, 255] : [0, 255, 0, 255], i * 4);
   const colors = [{ id: 'red', hex: '#FF0000', point: { x: 100, y: 50 } }, { id: 'green', hex: '#00FF00', point: { x: 300, y: 50 } }];
-  const props = { pixels, url: 'blob:markers', colors, onPick, onSelect, cancel: vi.fn(), t: messages.en };
+  const props = { pixels, url: 'blob:markers', colors, onPick, onSelect, cancel: vi.fn(), t: paletteLabels };
   const mount = render(<ImageSampler {...props}/>);
   const stage = mount.container.querySelector('[data-palette-sampler]')!;
   vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 200 } as DOMRect);
@@ -378,7 +380,7 @@ it('keeps row editing, copy, ordering and target indication on stable swatch IDs
   const user = userEvent.setup(), pick = vi.fn(), copy = vi.fn();
   const edit = vi.fn((_: string, value: string) => /^#[0-9A-F]{6}$/.test(value)), move = vi.fn(), remove = vi.fn();
   const session = { edit, move, remove } as unknown as PaletteSession;
-  render(<ol><ColorRow color={{id: 'stable', hex: '#112233'}} index={1} length={3} {...{session, pick, copy}} selected t={messages.en}/></ol>);
+  render(<ol><ColorRow color={{id: 'stable', hex: '#112233'}} index={1} length={3} {...{session, pick, copy}} selected t={paletteLabels}/></ol>);
   expect(screen.getByRole('listitem').getAttribute('data-selected')).toBe('true');
   const input = screen.getByRole('textbox', { name: 'HEX color 2' });
   await user.clear(input); await user.type(input, '#12'); await user.tab();
@@ -397,7 +399,7 @@ it('mounts one sampler in the focus portal, retains the camera and restores focu
   const user = userEvent.setup();
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 200 } as DOMRect);
   const pixels = { width: 400, height: 100, data: new Uint8ClampedArray(160000) } as ImageData;
-  render(<ImageSampler pixels={pixels} url="blob:focus" onPick={vi.fn()} cancel={vi.fn()} t={messages.en}/>);
+  render(<ImageSampler pixels={pixels} url="blob:focus" onPick={vi.fn()} cancel={vi.fn()} t={paletteLabels}/>);
   await user.click(screen.getByRole('button', { name: 'Zoom in' }));
   const before = document.querySelector<HTMLElement>('[data-palette-plane]')!.style.width;
   await user.click(screen.getByRole('button', { name: 'Image Sampling' }));
@@ -442,12 +444,12 @@ function shareFixture() {
 it('invalidates an old share PNG immediately and releases the closed preview', async () => {
   const user = userEvent.setup(),
     { view, owner, session } = shareFixture();
-  const mount = render(<ShareDialog {...{ session, view }} t={messages.en} />);
+  const mount = render(<ShareDialog {...{ session, view }} t={paletteLabels} />);
   await user.click(screen.getByRole('button', { name: 'Create share image' }));
-  const canvas = await screen.findByRole('img', { name: messages.en.composition }) as HTMLCanvasElement;
+  const canvas = await screen.findByRole('img', { name: paletteLabels.composition }) as HTMLCanvasElement;
   await waitFor(() => expect((screen.getByRole('button', {name: 'Download PNG'}) as HTMLButtonElement).disabled).toBe(false));
   const download = screen.getByRole('button', {name: 'Download PNG'});
-  expect(screen.getByRole('complementary', {name: messages.en.composerSettings}).contains(download)).toBe(true);
+  expect(screen.getByRole('complementary', {name: paletteLabels.composerSettings}).contains(download)).toBe(true);
   expect(screen.getByRole('dialog').querySelector('footer')).toBeNull();
   expect(screen.queryByText('PNG ready')).toBeNull();
   expect(screen.queryByText('The full image joins the color strip without cropping.')).toBeNull();
@@ -458,7 +460,7 @@ it('invalidates an old share PNG immediately and releases the closed preview', a
         resolve = r;
       }),
   );
-  await user.click(screen.getByRole('radio', {name: messages.en.left}));
+  await user.click(screen.getByRole('radio', {name: paletteLabels.left}));
   expect(
     (screen.getByRole('button', { name: 'Download PNG' }) as HTMLButtonElement)
       .disabled,
@@ -476,7 +478,7 @@ it('invalidates an old share PNG immediately and releases the closed preview', a
 
 it('downloads only verified PNGs with distinct names and keeps failures next to the action', async () => {
   const user = userEvent.setup(), {view, session, owner} = shareFixture();
-  render(<ShareDialog {...{session, view}} t={messages.en}/>);
+  render(<ShareDialog {...{session, view}} t={paletteLabels}/>);
   await user.click(screen.getByRole('button', {name: 'Create share image'}));
   const download = screen.getByRole('button', {name: 'Download PNG'}) as HTMLButtonElement;
   expect(download.disabled).toBe(true);
@@ -487,9 +489,9 @@ it('downloads only verified PNGs with distinct names and keeps failures next to 
   expect(new Set(names).size).toBe(2);
   expect(owner.download.mock.calls.every(call => (call as unknown as [Blob])[0].type === 'image/png')).toBe(true);
   owner.export.mockRejectedValueOnce(new Error('decode'));
-  await user.click(screen.getByRole('radio', {name: messages.en.bottom}));
+  await user.click(screen.getByRole('radio', {name: paletteLabels.bottom}));
   expect(download.disabled).toBe(true);
-  expect(await screen.findByRole('alert')).toHaveProperty('textContent', messages.en.exportError);
+  expect(await screen.findByRole('alert')).toHaveProperty('textContent', paletteLabels.exportError);
   expect(download.disabled).toBe(true);
   expect(download.getAttribute('aria-busy')).toBeNull();
   expect(owner.download).toHaveBeenCalledTimes(2);
@@ -503,11 +505,11 @@ it('downloads only verified PNGs with distinct names and keeps failures next to 
 it('invalidates exports while dragging and prepares only the settled fixed-ratio composition', async () => {
   const user = userEvent.setup(), {view, session, owner} = shareFixture();
   view.source!.canvas.width = 1600; view.source!.canvas.height = 900;
-  render(<ShareDialog {...{session, view}} t={messages.en}/>);
+  render(<ShareDialog {...{session, view}} t={paletteLabels}/>);
   await user.click(screen.getByRole('button', {name: 'Create share image'}));
   const download = screen.getByRole('button', {name: 'Download PNG'}) as HTMLButtonElement;
   await waitFor(() => expect(download.disabled).toBe(false));
-  await user.click(screen.getByRole('combobox', {name: messages.en.outputRatio}));
+  await user.click(screen.getByRole('combobox', {name: paletteLabels.outputRatio}));
   await user.click(await screen.findByRole('option', {name: '4:5 · 1080 × 1350'}));
   await waitFor(() => expect(download.disabled).toBe(false));
   const canvas = document.querySelector<HTMLCanvasElement>('[data-share-canvas]')!;
@@ -523,7 +525,7 @@ it('invalidates exports while dragging and prepares only the settled fixed-ratio
   await waitFor(() => expect(download.disabled).toBe(false));
   const settled = (owner.export.mock.calls.at(-1) as unknown as [ReturnType<typeof shareDefaults>])[0];
   expect(settled.frame.x).toBeGreaterThan(0);
-  await user.click(screen.getByRole('radio', {name: messages.en.left}));
+  await user.click(screen.getByRole('radio', {name: paletteLabels.left}));
   await waitFor(() => expect(download.disabled).toBe(false));
   expect((owner.export.mock.calls.at(-1) as unknown as [ReturnType<typeof shareDefaults>])[0].frame.x).toBe(0);
   expect(document.querySelector('select')).toBeNull();
@@ -532,7 +534,7 @@ it('invalidates exports while dragging and prepares only the settled fixed-ratio
 it('cancels a composer gesture with Escape and discards an old-source drag without changing palette state', () => {
   const image = document.createElement('canvas'); image.width = 1600; image.height = 900;
   const onFrame = vi.fn(), onInteraction = vi.fn(), options = {...shareDefaults(), ratio: '4:5' as const};
-  const props = {image, colors: ['#112233'], options, layout: shareLayout(image, 1, options), onFrame, onInteraction, onError: vi.fn(), t: messages.en};
+  const props = {image, colors: ['#112233'], options, layout: shareLayout(image, 1, options), onFrame, onInteraction, onError: vi.fn(), t: paletteLabels};
   const mount = render(<ShareCanvas {...props}/>);
   const canvas = document.querySelector<HTMLCanvasElement>('[data-share-canvas]')!;
   vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({left: 0, top: 0, width: 108, height: 135} as DOMRect);
@@ -555,7 +557,7 @@ it('cancels a composer gesture with Escape and discards an old-source drag witho
 
 it('keeps only compact controls and discards a late PNG after the source is replaced', async () => {
   const user = userEvent.setup(), {view, session, owner} = shareFixture();
-  const mount = render(<ShareDialog {...{session, view}} t={messages.en}/>);
+  const mount = render(<ShareDialog {...{session, view}} t={paletteLabels}/>);
   await user.click(screen.getByRole('button', {name: 'Create share image'}));
   const download = () => screen.getByRole('button', {name: 'Download PNG'}) as HTMLButtonElement;
   await waitFor(() => expect(download().disabled).toBe(false));
@@ -565,11 +567,11 @@ it('keeps only compact controls and discards a late PNG after the source is repl
   expect(document.querySelector('[data-share-image]')).toBeNull();
   let resolve!: (blob: Blob) => void;
   owner.export.mockImplementationOnce(() => new Promise<Blob>(done => {resolve = done;}));
-  await user.click(screen.getByRole('radio', {name: messages.en.bottom}));
+  await user.click(screen.getByRole('radio', {name: paletteLabels.bottom}));
   expect(download().disabled).toBe(true);
   await waitFor(() => expect(resolve).toBeTypeOf('function'));
   view.source = {...view.source!, url: 'blob:replacement'}; view.version++;
-  mount.rerender(<ShareDialog {...{session, view}} t={messages.en}/>);
+  mount.rerender(<ShareDialog {...{session, view}} t={paletteLabels}/>);
   await act(async () => resolve(new Blob(['late'], {type: 'image/png'})));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(owner.download).not.toHaveBeenCalled();
@@ -578,13 +580,13 @@ it('keeps only compact controls and discards a late PNG after the source is repl
 it('rejects unreadable extreme original shapes without allocating/exporting and allows a fixed ratio instead', async () => {
   const user = userEvent.setup(), {view, session, owner} = shareFixture();
   view.source!.canvas.width = 1; view.source!.canvas.height = 1600;
-  render(<ShareDialog {...{session, view}} t={messages.en}/>);
+  render(<ShareDialog {...{session, view}} t={paletteLabels}/>);
   await user.click(screen.getByRole('button', {name: 'Create share image'}));
-  expect(screen.getByRole('alert').textContent).toContain(messages.en.layoutError);
+  expect(screen.getByRole('alert').textContent).toContain(paletteLabels.layoutError);
   expect((screen.getByRole('button', {name: 'Download PNG'}) as HTMLButtonElement).disabled).toBe(true);
   expect(owner.export).not.toHaveBeenCalled();
   expect(document.querySelector('[data-share-canvas]')).toBeNull();
-  await user.click(screen.getByRole('combobox', {name: messages.en.outputRatio}));
+  await user.click(screen.getByRole('combobox', {name: paletteLabels.outputRatio}));
   await user.click(await screen.findByRole('option', {name: '1:1 · 1200 × 1200'}));
   await waitFor(() => expect((screen.getByRole('button', {name: 'Download PNG'}) as HTMLButtonElement).disabled).toBe(false));
   expect(document.querySelector('[data-share-canvas]')).toBeTruthy();

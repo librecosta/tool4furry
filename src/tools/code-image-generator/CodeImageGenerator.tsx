@@ -1,3 +1,4 @@
+import { translator } from '../../i18n/runtime';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { EditorState } from '@codemirror/state';
 import { indentWithTab } from '@codemirror/commands';
@@ -8,7 +9,7 @@ import { Button } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
 import { TextEditor } from '../../ui/text-editor/TextEditor';
-import { Frame, errorText, saveBlob, tr } from '../general/ui';
+import { Frame, errorText, saveBlob } from '../general/ui';
 import type { ToolProps } from '../types';
 import type { CreativeAsset } from '../../assets/creative';
 import aurora from '../../assets/code-image-presets/code-preset-aurora.webp?url';
@@ -51,7 +52,7 @@ const photoDefaults: Record<PhotoTarget, PhotoPlacement> = {
 };
 
 export default function CodeImageGenerator({ locale }: ToolProps) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [code, setCode] = useState(sampleCode);
   const [language, setLanguage] = useState<Language>('typescript');
   const [settings, setSettings] = useState(defaults);
@@ -278,26 +279,26 @@ export default function CodeImageGenerator({ locale }: ToolProps) {
     try {
       if (document.fullscreenElement === root.current) await document.exitFullscreen();
       else await root.current?.requestFullscreen();
-    } catch { setActionError(t('此浏览器无法进入全屏。', 'This browser could not open full screen.')); }
+    } catch { setActionError(t("code-image-generator.thisBrowserCouldNotOpenFullScreen")); }
   }
 
   const emptyImage = settings.background.kind === 'image' && !canvasBitmap;
   const visualError = code.length > highlightBudget
-    ? t('源码仍可编辑和复制。请将 40 万 UTF-16 单元以内的片段用于制图。', 'You can still edit and copy the code. Use an excerpt up to 400,000 UTF-16 code units for artwork.')
+    ? t("code-image-generator.youCanStillEditAndCopyThe")
     : picture.error ? errorText(picture.error, locale)
-      : readyFont?.request === fontRequest && readyFont.error ? t('字体加载失败。请切换字体后重试。', 'The font did not load. Choose another font and try again.') : '';
+      : readyFont?.request === fontRequest && readyFont.error ? t("code-image-generator.theFontDidNotLoadChooseAnother") : '';
   const vectorError = scene && !scene.vectorSafe
-    ? t('SVG 需要本地内置字体与基本拉丁字符。', 'SVG requires a bundled font and basic Latin text.') : '';
+    ? t("code-image-generator.svgRequiresABundledFontAndBasic") : '';
   const rasterError = dimensions.error ? errorText(dimensions.error, locale) : '';
-  const loadingText = !code ? t('输入或导入代码，开始制作图片。', 'Enter or import code to start your image.')
-    : t('正在排版…', 'Preparing artwork…');
+  const loadingText = !code ? t("code-image-generator.enterOrImportCodeToStartYour")
+    : t("code-image-generator.preparingArtwork");
   const artwork = emptyImage || visualError ? undefined : scene;
   const exportDisabled = !artwork || (format === 'svg' ? !!vectorError : !dimensions.output) || (format === 'webp' && !webp);
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(code);
-      setMessage(t('已复制代码。', 'Code copied.'));
-    } catch { setActionError(t('无法写入剪贴板。', 'Could not write to the clipboard.')); }
+      setMessage(t("code-image-generator.codeCopied"));
+    } catch { setActionError(t("code-image-generator.couldNotWriteToTheClipboard")); }
   }
   async function deliver(format: OutputFormat, copy = false) {
     if (!artwork || delivering.current || (format === 'svg' ? vectorError : !dimensions.output)) return;
@@ -317,14 +318,14 @@ export default function CodeImageGenerator({ locale }: ToolProps) {
         // ClipboardItem's promise preserves the original trusted click during asynchronous encoding.
         void output.catch(() => {});
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': output })]);
-        if (revision.current === stamp) setMessage(t('已复制 PNG。', 'PNG copied.'));
+        if (revision.current === stamp) setMessage(t("code-image-generator.pngCopied"));
       } else {
         const blob = await output;
         if (revision.current === stamp) saveBlob(blob, name);
       }
     } catch (error) {
       if (revision.current === stamp) setActionError(copy
-        ? t('无法复制图片，可通过导出菜单下载 PNG。', 'Could not copy the image. Download PNG from the export menu.')
+        ? t("code-image-generator.couldNotCopyTheImageDownloadPng")
         : errorText(error, locale));
     } finally {
       delivering.current = false;
@@ -336,53 +337,53 @@ export default function CodeImageGenerator({ locale }: ToolProps) {
     <link rel="license" href={license} />
     <link rel="license" href={editorLicense} />
     <div ref={root} className={s.studio} data-code-image-studio>
-      <div className={s.toolbar} aria-label={t('创作工具栏', 'Studio toolbar')}>
+      <div className={s.toolbar} aria-label={t("code-image-generator.studioToolbar")}>
         <div className={s.toolbarGroup}>
-          <input type="file" ref={sourceInput} hidden aria-label={t('源码文件', 'Source file')} onChange={event => {
+          <input type="file" ref={sourceInput} hidden aria-label={t("code-image-generator.sourceFile")} onChange={event => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';
             if (file) void importSource(file);
           }} />
           <Button className={s.fieldButton} size="sm" variant="ghost" onClick={() => sourceInput.current?.click()}>
-            <FolderOpenIcon size={17} />{t('导入', 'Import')}
+            <FolderOpenIcon size={17} />{t("code-image-generator.import")}
           </Button>
-          <Button size="sm" variant="ghost" onClick={sample}>{t('示例', 'Sample')}</Button>
+          <Button size="sm" variant="ghost" onClick={sample}>{t("code-image-generator.sample")}</Button>
           <div className={s.language}>
-            <SelectField appearance="quiet" label={t('语言', 'Language')} value={language}
-              options={Object.entries(languages).map(([value, [name]]) => ({ value, label: value === 'text' ? t('纯文本', 'Plain Text') : name }))}
+            <SelectField appearance="quiet" label={t("code-image-generator.language")} value={language}
+              options={Object.entries(languages).map(([value, [name]]) => ({ value, label: value === 'text' ? t("code-image-generator.plainText") : name }))}
               onValueChange={value => { sourceRead.current++; setLanguage(value as Language); }} />
           </div>
         </div>
-        <div role="group" aria-label={t('工作区视图', 'Workspace view')} className={s.mode}>
-          <Button size="sm" variant="ghost" aria-pressed={editing} onClick={edit}><CodeIcon size={15} />{t('编辑代码', 'Edit code')}</Button>
-          <Button size="sm" variant="ghost" aria-pressed={!editing} onClick={() => setEditing(false)}><ImageSquareIcon size={15} />{t('图片预览', 'Image preview')}</Button>
+        <div role="group" aria-label={t("code-image-generator.workspaceView")} className={s.mode}>
+          <Button size="sm" variant="ghost" aria-pressed={editing} onClick={edit}><CodeIcon size={15} />{t("code-image-generator.editCode")}</Button>
+          <Button size="sm" variant="ghost" aria-pressed={!editing} onClick={() => setEditing(false)}><ImageSquareIcon size={15} />{t("code-image-generator.imagePreview")}</Button>
         </div>
         <div className={s.toolbarActions}>
-          <Button size="sm" variant="ghost" onClick={reset}>{t('重置', 'Reset')}</Button>
+          <Button size="sm" variant="ghost" onClick={reset}>{t("code-image-generator.reset")}</Button>
           <Button size="sm" variant="ghost" className={s.fieldButton} disabled={!code} onClick={() => void copyCode()}>
-            <CopySimpleIcon size={15} />{t('复制代码', 'Copy code')}
+            <CopySimpleIcon size={15} />{t("code-image-generator.copyCode")}
           </Button>
           {canCopyImage && <Button size="sm" variant="ghost" className={s.fieldButton} disabled={!artwork || !dimensions.output || busy} onClick={() => void deliver('png', true)}>
-            <CopySimpleIcon size={15} />{t('复制图片', 'Copy image')}
+            <CopySimpleIcon size={15} />{t("code-image-generator.copyImage")}
           </Button>}
           <Popover.Root>
             <Popover.Trigger render={<Button size="sm" variant="primary" loading={busy} />}>
-              <DownloadSimpleIcon size={15} /> {t('导出', 'Export')} <CaretDownIcon size={13} />
+              <DownloadSimpleIcon size={15} /> {t("code-image-generator.export")} <CaretDownIcon size={13} />
             </Popover.Trigger>
             <Popover.Portal container={fullscreen ? root.current : undefined}>
               <Popover.Positioner align="end" sideOffset={8} className={s.positioner}>
-                <Popover.Popup className={s.exportPopup} aria-label={t('导出设置', 'Export settings')}>
-                  <StudioChoices label={t('图片格式', 'Image format')} value={format} options={formats} change={setFormat}
+                <Popover.Popup className={s.exportPopup} aria-label={t("code-image-generator.exportSettings")}>
+                  <StudioChoices label={t("code-image-generator.imageFormat")} value={format} options={formats} change={setFormat}
                     disabled={value => value === 'webp' && !webp} />
-                  {format !== 'svg' && <StudioChoices label={t('位图倍率', 'Raster scale')} value={scale}
+                  {format !== 'svg' && <StudioChoices label={t("code-image-generator.rasterScale")} value={scale}
                     options={scaleChoices} change={setScale} />}
-                  {(format === 'jpeg' || format === 'webp') && <SliderField label={t('图片质量', 'Image quality')}
+                  {(format === 'jpeg' || format === 'webp') && <SliderField label={t("code-image-generator.imageQuality")}
                     value={quality} min={10} max={100} unit="%" onValueChange={setQuality} />}
-                  {format === 'jpeg' && <p>{t('透明区域填充为白色。', 'Transparent areas are filled with white.')}</p>}
+                  {format === 'jpeg' && <p>{t("code-image-generator.transparentAreasAreFilledWithWhite")}</p>}
                   {format === 'svg' && vectorError && <p>{vectorError}</p>}
-                  {!webp && <p>{t('当前浏览器不支持 WebP 编码。', 'This browser does not support WebP encoding.')}</p>}
+                  {!webp && <p>{t("code-image-generator.thisBrowserDoesNotSupportWebpEncoding")}</p>}
                   <Button variant="primary" size="sm" disabled={exportDisabled} loading={busy}
-                    onClick={() => void deliver(format)}><DownloadSimpleIcon size={16} />{t('导出图片', 'Export image')}</Button>
+                    onClick={() => void deliver(format)}><DownloadSimpleIcon size={16} />{t("code-image-generator.exportImage")}</Button>
                 </Popover.Popup>
               </Popover.Positioner>
             </Popover.Portal>
@@ -397,13 +398,13 @@ export default function CodeImageGenerator({ locale }: ToolProps) {
           movePhoto={(target, position) => changePlacement(target, position)}
           error={visualError} report={e => setActionError(errorText(e, locale))}
           fullscreen={fullscreen} toggleFullscreen={() => void toggleFullscreen()} beginEdit={edit}
-          editor={<TextEditor value={code} ariaLabel={t('源码', 'Source code')} extensions={editorBindings}
+          editor={<TextEditor value={code} ariaLabel={t("code-image-generator.sourceCode")} extensions={editorBindings}
             onChange={value => { sourceRead.current++; setCode(value); }} />} />
         <AppearancePanel t={t} settings={settings} selected={preset} thumbnails={thumbnails} canvasPhoto={photoControls('canvas')}
           windowPhoto={photoControls('window')} windowLayers={windowLayers} changeWindowLayers={changeWindowLayers}
           change={change} selectPreset={changePreset} />
       </div>
-      {picker && <Suspense fallback={<span role="status">{t('正在加载素材…', 'Loading assets…')}</span>}>
+      {picker && <Suspense fallback={<span role="status">{t("code-image-generator.loadingAssets")}</span>}>
         <CreativeAssetPicker key={picker.session} locale={locale} target={picker.target} open={picker.open}
           currentId={(picker.target === 'canvas' ? canvasInput : windowInput).photo?.assetId}
           onOpenChange={open => setPicker(previous => previous && { ...previous, open })}
@@ -416,7 +417,7 @@ export default function CodeImageGenerator({ locale }: ToolProps) {
       {(actionError || rasterError || message || (tokens?.fallback && language !== 'text')) && <div className={s.feedback}>
         {(actionError || rasterError) && <p role="alert">{actionError || rasterError}</p>}
         {message && <p role="status">{message}</p>}
-        {tokens?.fallback && language !== 'text' && <p role="status">{t('语法高亮不可用，已使用纯文本排版。', 'Syntax highlighting was unavailable. The artwork uses plain text.')}</p>}
+        {tokens?.fallback && language !== 'text' && <p role="status">{t("code-image-generator.syntaxHighlightingWasUnavailableTheArtworkUses")}</p>}
       </div>}
     </div>
   </Frame>;

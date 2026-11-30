@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { creativeImageUrl, getCreativeAsset, type CreativeAsset } from '../../../../assets/creative';
+import { getAssetTitle, creativeImageUrl, getCreativeAsset, type CreativeAsset } from '../../../../assets/creative';
+import { translate } from '../../../../i18n/runtime';
 import type { Locale } from '../../../../i18n/locale';
 import { ImageResources } from '../../../image/resources';
 import { ImageFailure } from '../../../image/types';
@@ -84,8 +85,8 @@ export function useQrImageSource(body: HalftoneBody | undefined, size: number | 
     if (!selected) {
       status = 'error';
       error = source.kind === 'local'
-        ? locale === 'zh' ? '请重新选择本地图片。' : 'Select the local image again.'
-        : locale === 'zh' ? '当前素材版本不可用，请重新选择。' : 'This asset revision is unavailable. Please select an image again.';
+        ? translate(locale, 'qr-code-generator.selectTheLocalImageAgain')
+        : translate(locale, 'qr-code-generator.imageSourceAssetUnavailable');
     } else if ((current && 'error' in current) || 'error' in sampled) {
       status = 'error';
       error = qrImageErrorLabel(current && 'error' in current ? current.error : sampled.error, locale);
@@ -95,7 +96,7 @@ export function useQrImageSource(body: HalftoneBody | undefined, size: number | 
   }
   return {
     field: sampled.field, status, error, asset: matchingAsset, localFile, setLocalFile,
-    name: matchingAsset?.title[locale] ?? selectedFile?.name,
+    name: matchingAsset ? getAssetTitle(matchingAsset, locale) : selectedFile?.name,
     retry: selected ? () => setAttempt(previous => previous + 1) : undefined,
   };
 }

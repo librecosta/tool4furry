@@ -1,3 +1,4 @@
+import { type Translate as MessageTranslator } from '../../i18n/runtime';
 import { useId, type ReactNode } from 'react';
 import { Switch } from '@base-ui/react/switch';
 import { CaretDownIcon } from '@phosphor-icons/react';
@@ -11,7 +12,7 @@ import { StudioChoices } from './StudioChoices';
 import { PhotoControls, type PhotoControlsProps } from './PhotoControls';
 import s from './studio.module.scss';
 
-export type Translate = (zh: string, en: string) => string;
+export type Translate = MessageTranslator;
 type Props = {
   t: Translate;
   settings: CodeImageSettings;
@@ -54,21 +55,21 @@ export function AppearancePanel({
   const number = (key: 'fontSize' | 'radius' | 'padding' | 'lineHeight' | 'tabWidth' | 'firstLine' | 'width' | 'height' | 'shadowX' | 'shadowY',
     label: string, min: number, max: number, step = 1) =>
     <NumberStepper label={label} value={settings[key]} min={min} max={max} step={step} fractionDigits={key === 'lineHeight' ? 2 : 0}
-      locale={t('zh-CN', 'en')} decreaseLabel={t('减小', 'Decrease: ') + label}
-      increaseLabel={t('增大', 'Increase: ') + label} onValueChange={value => change({ [key]: value })} />;
+      locale={t("code-image-generator.en")} decreaseLabel={t("code-image-generator.decrease") + label}
+      increaseLabel={t("code-image-generator.increase") + label} onValueChange={value => change({ [key]: value })} />;
   const canvasSize = <>
-    <StudioChoices<CodeImageSettings['size']> label={t('画布尺寸', 'Canvas size')} value={settings.size}
-      options={[[ 'auto', back.kind === 'image' ? t('原图比例', 'Match photo') : t('适应代码', 'Fit code')],
-        ['custom', t('自定义', 'Custom')], ['1:1', '1:1'], ['4:3', '4:3'], ['16:9', '16:9'], ['4:5', '4:5']]}
+    <StudioChoices<CodeImageSettings['size']> label={t("code-image-generator.canvasSize")} value={settings.size}
+      options={[[ 'auto', back.kind === 'image' ? t("code-image-generator.matchPhoto") : t("code-image-generator.fitCode")],
+        ['custom', t("code-image-generator.custom")], ['1:1', '1:1'], ['4:3', '4:3'], ['16:9', '16:9'], ['4:5', '4:5']]}
       change={size => change({ size })} />
     {settings.size === 'custom' && <div className={s.pair}>
-      {number('width', t('宽 (px)', 'Width (px)'), 80, 8192)}
-      {number('height', t('高 (px)', 'Height (px)'), 80, 8192)}
+      {number('width', t("code-image-generator.widthPx"), 80, 8192)}
+      {number('height', t("code-image-generator.heightPx"), 80, 8192)}
     </div>}
   </>;
 
-  return <aside className={s.appearance} aria-label={t('外观设置', 'Appearance')}>
-    <Section title={t('艺术预设', 'Art presets')}>
+  return <aside className={s.appearance} aria-label={t("code-image-generator.appearance")}>
+    <Section title={t("code-image-generator.artPresets")}>
       <div className={s.presetGrid}>
         {(Object.keys(presets) as Preset[]).map(id =>
           <button type="button" key={id} className={s.preset} aria-pressed={selected === id} aria-label={id} title={id} onClick={() => selectPreset(id)}>
@@ -79,82 +80,82 @@ export function AppearancePanel({
           </button>)}
       </div>
     </Section>
-    <Section title={t('背景', 'Background')}>
-      <StudioChoices<Background['kind']> label={t('背景类型', 'Background type')} value={back.kind}
-        options={[[ 'solid', t('纯色', 'Solid')], ['linear', t('线性渐变', 'Linear gradient')],
-          ['radial', t('径向渐变', 'Radial gradient')], ['transparent', t('透明', 'Transparent')], ['image', t('图片背景', 'Image background')]]}
+    <Section title={t("code-image-generator.background")}>
+      <StudioChoices<Background['kind']> label={t("code-image-generator.backgroundType")} value={back.kind}
+        options={[[ 'solid', t("code-image-generator.solid")], ['linear', t("code-image-generator.linearGradient")],
+          ['radial', t("code-image-generator.radialGradient")], ['transparent', t("code-image-generator.transparent")], ['image', t("code-image-generator.imageBackground")]]}
         change={kind => background({ kind })} />
       {(colors || back.kind === 'solid') && <div className={s.colorRow}>
-        <label title={t('起始颜色', 'Start color')}>
-          <input aria-label={t('起始颜色', 'Start color')} type="color" value={back.first} onChange={e => background({ first: e.target.value })} />
+        <label title={t("code-image-generator.startColor")}>
+          <input aria-label={t("code-image-generator.startColor")} type="color" value={back.first} onChange={e => background({ first: e.target.value })} />
         </label>
-        {colors && <label title={t('结束颜色', 'End color')}>
-          <input aria-label={t('结束颜色', 'End color')} type="color" value={back.second} onChange={e => background({ second: e.target.value })} />
+        {colors && <label title={t("code-image-generator.endColor")}>
+          <input aria-label={t("code-image-generator.endColor")} type="color" value={back.second} onChange={e => background({ second: e.target.value })} />
         </label>}
         <span className={s.swatchDivider} />
         {palettes.map(palette => <button key={palette.name} type="button" className={s.swatch}
-          aria-label={t(palette.zh, palette.name)} title={t(palette.zh, palette.name)} style={{ background: swatch(palette.colors) }}
+          aria-label={t(palette.label)} title={t(palette.label)} style={{ background: swatch(palette.colors) }}
           onClick={() => change({ background: back.kind === 'solid' ? { ...back, first: palette.colors.first } :
             { ...palette.colors, kind: back.kind } })} />)}
       </div>}
-      {back.kind === 'linear' && <SliderField label={t('渐变方向', 'Gradient angle')} value={back.angle} min={0} max={360} unit="°"
+      {back.kind === 'linear' && <SliderField label={t("code-image-generator.gradientAngle")} value={back.angle} min={0} max={360} unit="°"
         onValueChange={angle => background({ angle })} />}
       {back.kind === 'image' && <>
         <PhotoControls t={t} controls={canvasPhoto} outer />
         {canvasSize}
       </>}
-      <SliderField label={t('画布外边距', 'Outer padding')} value={settings.margin} min={0} max={160} unit=" px"
+      <SliderField label={t("code-image-generator.outerPadding")} value={settings.margin} min={0} max={160} unit=" px"
         onValueChange={margin => change({ margin })} />
     </Section>
-    <Section title={t('代码窗口', 'Code window')}>
-      <TextField className={s.textField} label={t('展示标题', 'Display title')} maxLength={120}
+    <Section title={t("code-image-generator.codeWindow")}>
+      <TextField className={s.textField} label={t("code-image-generator.displayTitle")} maxLength={120}
         value={settings.title} onChange={title => change({ title })} />
-      <StudioChoices label={t('语法主题', 'Syntax theme')} value={settings.theme}
+      <StudioChoices label={t("code-image-generator.syntaxTheme")} value={settings.theme}
         options={themeChoices} change={theme => change({ theme })} />
-      <StudioChoices<CodeImageSettings['style']> label={t('窗口样式', 'Window style')} value={settings.style}
+      <StudioChoices<CodeImageSettings['style']> label={t("code-image-generator.windowStyle")} value={settings.style}
         options={[[ 'macos', 'macOS'], ['windows', 'Windows'], ['minimal', 'Minimal']]} change={style => change({ style })} />
-      <StudioToggle label={t('窗口底色', 'Window base color')} checked={windowLayers.baseVisible}
+      <StudioToggle label={t("code-image-generator.windowBaseColor")} checked={windowLayers.baseVisible}
         change={baseVisible => changeWindowLayers({ baseVisible })} />
-      {windowLayers.baseVisible && <SliderField label={t('底色不透明度', 'Base color opacity')} value={windowLayers.baseOpacity}
+      {windowLayers.baseVisible && <SliderField label={t("code-image-generator.baseColorOpacity")} value={windowLayers.baseOpacity}
         min={0} max={100} unit="%" onValueChange={baseOpacity => changeWindowLayers({ baseOpacity })} />}
       <PhotoControls t={t} controls={windowPhoto}>
-        <StudioToggle label={t('显示窗口图片', 'Show window image')} checked={windowLayers.photoVisible}
+        <StudioToggle label={t("code-image-generator.showWindowImage")} checked={windowLayers.photoVisible}
           change={photoVisible => changeWindowLayers({ photoVisible })} />
-        {windowLayers.photoVisible && <SliderField label={t('图片不透明度', 'Image opacity')} value={windowLayers.photoOpacity}
+        {windowLayers.photoVisible && <SliderField label={t("code-image-generator.imageOpacity")} value={windowLayers.photoOpacity}
           min={0} max={100} unit="%" onValueChange={photoOpacity => changeWindowLayers({ photoOpacity })} />}
       </PhotoControls>
-      <StudioChoices label={t('字体', 'Font')} value={settings.font}
+      <StudioChoices label={t("code-image-generator.font")} value={settings.font}
         options={fontChoices} change={font => change({ font })} />
-      {number('fontSize', t('字号', 'Size'), 8, 72)}
+      {number('fontSize', t("code-image-generator.size"), 8, 72)}
       <div className={s.toggles}>
-        <StudioToggle label={t('标题栏', 'Title bar')} checked={settings.titleBar} change={titleBar => change({ titleBar })} />
-        <StudioToggle label={t('显示行号', 'Line numbers')} checked={settings.lines} change={lines => change({ lines })} />
-        <StudioToggle label={t('窗口阴影', 'Window shadow')} checked={settings.shadow} change={shadow => change({ shadow })} />
+        <StudioToggle label={t("code-image-generator.titleBar")} checked={settings.titleBar} change={titleBar => change({ titleBar })} />
+        <StudioToggle label={t("code-image-generator.lineNumbers")} checked={settings.lines} change={lines => change({ lines })} />
+        <StudioToggle label={t("code-image-generator.windowShadow")} checked={settings.shadow} change={shadow => change({ shadow })} />
       </div>
       {settings.shadow && <div className={s.pair}>
-        {number('shadowX', t('阴影横向 (px)', 'Shadow X (px)'), -maxShadowOffset, maxShadowOffset)}
-        {number('shadowY', t('阴影纵向 (px)', 'Shadow Y (px)'), -maxShadowOffset, maxShadowOffset)}
+        {number('shadowX', t("code-image-generator.shadowXPx"), -maxShadowOffset, maxShadowOffset)}
+        {number('shadowY', t("code-image-generator.shadowYPx"), -maxShadowOffset, maxShadowOffset)}
       </div>}
     </Section>
     <details className={s.more}>
-      <summary>{t('更多排版设置', 'More layout settings')} <CaretDownIcon size={14} /></summary>
+      <summary>{t("code-image-generator.moreLayoutSettings")} <CaretDownIcon size={14} /></summary>
       <div className={s.moreContent}>
         <div className={s.pair}>
-          {number('lineHeight', t('行高倍数', 'Line height'), 1, 2.6, 0.05)}
-          {number('tabWidth', t('Tab 宽度', 'Tab width'), 2, 12)}
-          {number('radius', t('窗口圆角 (px)', 'Window radius (px)'), 0, 80)}
-          {number('padding', t('窗口内边距 (px)', 'Inner padding (px)'), 12, 160)}
-          {number('firstLine', t('起始行号', 'First line number'), 1, 999999)}
+          {number('lineHeight', t("code-image-generator.lineHeight"), 1, 2.6, 0.05)}
+          {number('tabWidth', t("code-image-generator.tabWidth"), 2, 12)}
+          {number('radius', t("code-image-generator.windowRadiusPx"), 0, 80)}
+          {number('padding', t("code-image-generator.innerPaddingPx"), 12, 160)}
+          {number('firstLine', t("code-image-generator.firstLineNumber"), 1, 999999)}
         </div>
-        <StudioToggle label={t('图片自动换行', 'Wrap in artwork')} checked={settings.wrap} change={wrap => change({ wrap })} />
+        <StudioToggle label={t("code-image-generator.wrapInArtwork")} checked={settings.wrap} change={wrap => change({ wrap })} />
         {back.kind !== 'image' && canvasSize}
         <div className={s.marks}>
-          <h4>{t('代码行标记', 'Line marks')}</h4>
-          <p>{t('按源码行号标记，例如 2, 5–8。', 'Use source line numbers, for example 2, 5–8.')}</p>
-          {([['emphasized', t('重点行', 'Emphasis')], ['added', t('新增行', 'Added lines')], ['removed', t('删除行', 'Removed lines')]] as const)
+          <h4>{t("code-image-generator.lineMarks")}</h4>
+          <p>{t("code-image-generator.useSourceLineNumbersForExample2")}</p>
+          {([['emphasized', t("code-image-generator.emphasis")], ['added', t("code-image-generator.addedLines")], ['removed', t("code-image-generator.removedLines")]] as const)
             .map(([key, label]) => <TextField key={key} className={s.textField} label={label} maxLength={256}
               value={settings[key]} onChange={value => change({ [key]: value })} />)}
-          <StudioToggle label={t('淡化其他行', 'Dim other lines')} checked={settings.dim} change={dim => change({ dim })} />
+          <StudioToggle label={t("code-image-generator.dimOtherLines")} checked={settings.dim} change={dim => change({ dim })} />
         </div>
       </div>
     </details>

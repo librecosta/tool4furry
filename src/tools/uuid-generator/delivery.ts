@@ -29,18 +29,18 @@ export function serializeReport(rows: readonly ReportRow[], format: 'json' | 'cs
       row.duplicate, row.time?.unit ?? null, row.time?.ticks ?? null, row.time?.unixMs ?? null, row.time?.utc ?? null]),
   }, { escapeFormulae: /^[=+@\t\r]|^-(?!\d+$)/ });
   if (new TextEncoder().encode(result).length > uuidLimits.reportBytes)
-    fail('验证报告超过 16 MiB。', 'The validation report exceeds 16 MiB.');
+    fail("uuid-generator.theValidationReportExceeds16Mib");
   return result;
 }
 
 export async function readUuidFile(file: File) {
   if (file.size > uuidLimits.inputBytes)
-    fail('文本文件超过 2 MiB。', 'The text file exceeds 2 MiB.');
+    fail("uuid-generator.theTextFileExceeds2Mib");
   const bytes = await file.arrayBuffer();
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {
-    return fail('请选择有效的 UTF-8 文本文件。', 'Choose a valid UTF-8 text file.');
+    return fail("uuid-generator.chooseAValidUtf8TextFile");
   }
 }
 

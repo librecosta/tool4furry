@@ -11,13 +11,13 @@ import { HelpPopover, Tooltip } from '../src/ui/Tooltip';
 import { ConfirmDialog } from '../src/ui/ConfirmDialog';
 import { UiProvider } from '../src/ui/UiProvider';
 import { useToast } from '../src/ui/Toast';
-import { messages } from '../src/i18n/messages';
+import { getSiteMessages } from '../src/i18n/messages';
 import UILab from '../src/lab/UILab';
-import { messages as labMessages } from '../src/lab/messages';
+import { getLabMessages } from '../src/lab/messages';
 import { setViewport } from './setup';
 
 beforeEach(() => setViewport());
-const labels = messages.en;
+const labels = getSiteMessages('en');
 
 describe('UI primitives', () => {
   it('keeps button semantics and prevents disabled/loading activation', async () => {
@@ -289,9 +289,9 @@ describe('UI primitives', () => {
   });
   it('exposes observable validation and confirmation in the gallery', async () => {
     const user = userEvent.setup();
-    const t = labMessages.zh;
+    const t = getLabMessages('zh');
     render(
-      <UiProvider labels={messages.zh}>
+      <UiProvider labels={getSiteMessages('zh')}>
         <UILab t={t} header={null} />
       </UiProvider>,
     );

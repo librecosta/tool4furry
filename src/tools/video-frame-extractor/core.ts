@@ -18,28 +18,27 @@ export type FramePlan =
   | { mode: 'interval' | 'count'; start: number; end: number; count: number; step: number };
 
 export const videoErrors = {
-  inputSize: ['请选择不超过 2 GiB 的非空视频文件。', 'Choose a nonempty video file up to 2 GiB.'],
-  invalid: ['无法读取视频容器。文件可能损坏或格式不受支持。', 'Could not read the container. The file may be damaged or its format unsupported.'],
-  noTrack: ['文件没有视频轨道。', 'This file has no video track.'],
-  unsupported: ['此浏览器无法解码该视频轨道。', 'This browser cannot decode the video track.'],
-  decode: ['无法读取画面。视频可能损坏或超出设备的解码能力。', 'Could not decode the frame. The video may be damaged or exceed the device’s decoding capacity.'],
-  time: ['请输入视频范围内的有效时间。', 'Enter a valid time within the video.'],
-  range: ['终点须晚于起点，且两者都在视频范围内。', 'The end must follow the start, and both must be within the video.'],
-  sampling: ['请输入有效的采样间隔、采样频率或整数数量。', 'Enter a valid sampling interval, sampling rate or integer count.'],
-  dimensions: ['输出须为有效尺寸，最多 4000 万像素。请减小尺寸。', 'Output must use valid dimensions up to 40 megapixels. Reduce the dimensions.'],
-  encode: ['无法以所选格式生成图片。请选择其他格式或减小尺寸。', 'Could not encode the selected image format. Try another format or reduce the dimensions.'],
-  gallery: ['画廊已达 300 帧或 256 MiB。请删除现有帧、缩小范围或仅导出 ZIP。', 'The gallery reached 300 frames or 256 MiB. Remove frames, shorten the range or export ZIP only.'],
-  zipBudget: ['ZIP 超出可用容量。请选择直接保存、缩小范围或减小输出尺寸。', 'The ZIP exceeds the available budget. Save directly to a file, shorten the range or reduce output dimensions.'],
-  zipFormat: ['ZIP 超出经典 ZIP 的 4 GiB 或 65,534 项边界。请拆分提取范围。', 'The archive exceeds classic ZIP limits of 4 GiB or 65,534 entries. Split the extraction range.'],
-  write: ['无法保存文件。请检查存储空间和文件权限。', 'Could not save the file. Check free space and file permissions.'],
-  empty: ['选定范围内没有可提取的显示帧。', 'There are no displayable frames to extract in this range.'],
-  sheet: ['联系表超过像素预算。请选择更少的帧或减小缩略图。', 'The contact sheet exceeds the pixel budget. Select fewer frames or smaller thumbnails.'],
+  inputSize: "video-frame-extractor.chooseANonemptyVideoFileUpTo",
+  invalid: "video-frame-extractor.couldNotReadTheContainerTheFile",
+  noTrack: "video-frame-extractor.thisFileHasNoVideoTrack",
+  unsupported: "video-frame-extractor.thisBrowserCannotDecodeTheVideoTrack",
+  decode: "video-frame-extractor.couldNotDecodeTheFrameTheVideo",
+  time: "video-frame-extractor.enterAValidTimeWithinTheVideo",
+  range: "video-frame-extractor.theEndMustFollowTheStartAnd",
+  sampling: "video-frame-extractor.enterAValidSamplingIntervalSamplingRate",
+  dimensions: "video-frame-extractor.outputMustUseValidDimensionsUpTo",
+  encode: "video-frame-extractor.couldNotEncodeTheSelectedImageFormat",
+  gallery: "video-frame-extractor.theGalleryReached300FramesOr256",
+  zipBudget: "video-frame-extractor.theZipExceedsTheAvailableBudgetSave",
+  zipFormat: "video-frame-extractor.theArchiveExceedsClassicZipLimitsOf",
+  write: "video-frame-extractor.couldNotSaveTheFileCheckFree",
+  empty: "video-frame-extractor.thereAreNoDisplayableFramesToExtract",
+  sheet: "video-frame-extractor.theContactSheetExceedsThePixelBudget",
 } as const;
 
-export class VideoError extends LocalError {
+export class VideoError extends LocalError<(typeof videoErrors)[keyof typeof videoErrors]> {
   constructor(readonly code: keyof typeof videoErrors) {
-    const [zh, en] = videoErrors[code];
-    super(zh, en);
+    super(videoErrors[code]);
   }
 }
 

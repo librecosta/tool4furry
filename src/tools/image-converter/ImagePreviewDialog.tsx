@@ -1,6 +1,6 @@
 import { ImageComparisonDialog } from '../image/ImageComparisonDialog';
 import type { ImageSource, ImageResult } from '../image/types';
-import type { converterMessages } from './messages';
+import type { ConverterMessages } from './messages';
 
 interface PreviewProps {
   open: boolean;
@@ -9,7 +9,7 @@ interface PreviewProps {
   sourceUrl?: string;
   output?: ImageResult;
   outputUrl?: string;
-  t: (typeof converterMessages)['zh'];
+  t: ConverterMessages;
   onError: (blob: Blob) => void;
   onLoad: (blob: Blob) => void;
   finalFocus: () => HTMLElement | null;

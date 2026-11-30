@@ -1,3 +1,4 @@
+import { translator } from '../../i18n/runtime';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Tabs } from '@base-ui/react/tabs';
 import { Dialog } from '@base-ui/react/dialog';
@@ -7,7 +8,7 @@ import {
 import { Button, IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
 import { TextEditor, type TextEditorHandle } from '../../ui/text-editor/TextEditor';
-import { ErrorText, errorText, Frame, saveBlob, tr } from '../general/ui';
+import { ErrorText, errorText, Frame, saveBlob } from '../general/ui';
 import type { ToolProps } from '../types';
 import { runAnalysis } from './client';
 import { CopyAction } from './CopyAction';
@@ -64,27 +65,27 @@ function useAnalysis(pattern: string, flags: string, enabled: boolean) {
 function ExamplePicker({ t, load }: { t: Translate; load: (index: number) => void }) {
   const [open, setOpen] = useState(false), [selected, setSelected] = useState(0);
   return <Dialog.Root open={open} onOpenChange={setOpen}>
-    <Dialog.Trigger render={<Button size="sm" variant="ghost"><ListBulletsIcon />{t('载入示例', 'Examples')}</Button>} />
+    <Dialog.Trigger render={<Button size="sm" variant="ghost"><ListBulletsIcon />{t("regex-tester.examples")}</Button>} />
     <Dialog.Portal>
       <Dialog.Backdrop className={s.backdrop} />
       <Dialog.Popup className={s.examplesDialog}>
         <div className={s.bar}>
-          <Dialog.Title>{t('载入示例', 'Load an example')}</Dialog.Title>
-          <Dialog.Close render={<IconButton size="sm" variant="ghost" label={t('关闭', 'Close')}><XIcon /></IconButton>} />
+          <Dialog.Title>{t("regex-tester.loadAnExample")}</Dialog.Title>
+          <Dialog.Close render={<IconButton size="sm" variant="ghost" label={t("regex-tester.close")}><XIcon /></IconButton>} />
         </div>
         <Dialog.Description className={s.note}>{examples[selected].cases
-          ? t('载入后会替换当前表达式、文本、相关设置和测试用例。', 'Loading this example replaces the expression, text, related settings and test cases.')
-          : t('载入后会替换当前表达式、文本和相关设置。', 'Loading an example replaces the current expression, text and related settings.')}</Dialog.Description>
+          ? t("regex-tester.loadingThisExampleReplacesTheExpressionText")
+          : t("regex-tester.loadingAnExampleReplacesTheCurrentExpression")}</Dialog.Description>
         <div className={s.examplesList}>
           {examples.map((item, index) => <button type="button" className={s.exampleRow} key={item.title[1]}
             aria-pressed={selected === index} onClick={() => setSelected(index)}>
-            <strong>{t(...item.title)}</strong><span>{t(...item.detail)}</span>
+            <strong>{t(item.title)}</strong><span>{t(item.detail)}</span>
           </button>)}
         </div>
         <code className={s.examplePattern}>{examples[selected].pattern}</code>
         <div className={s.dialogActions}>
-          <Dialog.Close render={<Button size="sm" variant="ghost" />}>{t('取消', 'Cancel')}</Dialog.Close>
-          <Button size="sm" variant="primary" onClick={() => { load(selected); setOpen(false); }}>{t('使用示例', 'Use example')}</Button>
+          <Dialog.Close render={<Button size="sm" variant="ghost" />}>{t("regex-tester.cancel")}</Dialog.Close>
+          <Button size="sm" variant="primary" onClick={() => { load(selected); setOpen(false); }}>{t("regex-tester.useExample")}</Button>
         </div>
       </Dialog.Popup>
     </Dialog.Portal>
@@ -92,7 +93,7 @@ function ExamplePicker({ t, load }: { t: Translate; load: (index: number) => voi
 }
 
 export default function RegexTester({ locale }: ToolProps) {
-  const t = useCallback((zh: string, en: string) => tr(locale, zh, en), [locale]);
+  const t = useMemo(() => translator(locale), [locale]);
   const [mode, setMode] = useState<Mode>('match');
   const [explanation, showExplanation] = useState(false);
   const explanationId = useId();
@@ -136,9 +137,9 @@ export default function RegexTester({ locale }: ToolProps) {
     ? analysis.issue : issue?.code === 'syntax' ? issue : undefined;
   const expressionIssue = diagnostic ?? analysis?.issue;
   const validExpression = analysis?.literal !== undefined && !expressionIssue;
-  const expressionStatus = expressionIssue ? issueText(expressionIssue, t) : t('有效表达式', 'Valid expression');
+  const expressionStatus = expressionIssue ? issueText(expressionIssue, t) : t("regex-tester.validExpression");
   const explanationOpen = explanation && validExpression;
-  const explanationLabel = explanationOpen ? t('收起解释', 'Hide explanation') : t('展开解释', 'Explain');
+  const explanationLabel = explanationOpen ? t("regex-tester.hideExplanation") : t("regex-tester.explain");
   const matches = result?.matches ?? emptyMatches;
   const selected = mode === 'match' && result && selection?.result === result ? selection.index : 0;
   const select = useCallback((index: number) => {
@@ -190,7 +191,7 @@ export default function RegexTester({ locale }: ToolProps) {
   }
   function download(format: ExtractFormat, value: string) {
     saveBlob(new Blob([value], { type: mime[format] }), nameOutput(file || 'regex-' + mode, format));
-    setFeedback(t('下载已开始', 'Download started'));
+    setFeedback(t("regex-tester.downloadStarted"));
   }
   function loadExample(index: number) {
     const sample = examples[index];
@@ -229,21 +230,21 @@ export default function RegexTester({ locale }: ToolProps) {
   ];
 
   const count = result?.count;
-  const status = diagnostic ? t('表达式无效', 'Invalid expression')
+  const status = diagnostic ? t("regex-tester.invalidExpression")
     : state.status === 'result'
       ? result?.partial
-        ? t('结果不完整，已保留 ' + matches.length + ' 条', 'Partial results, ' + matches.length + ' retained')
-        : issue ? t('请检查当前设置', 'Check the current settings')
-          : mode === 'tests' ? t('测试完成', 'Tests complete')
-            : count === 0 ? t('未找到匹配', 'No matches found') : t('已找到 ' + count + ' 处匹配', 'Found ' + count + ' matches')
+        ? t("regex-tester.partialResultsRetained", { length: (matches.length) })
+        : issue ? t("regex-tester.checkTheCurrentSettings")
+          : mode === 'tests' ? t("regex-tester.testsComplete")
+            : count === 0 ? t("regex-tester.noMatchesFound2") : t("regex-tester.foundMatches", { count })
       : state.status === 'error'
-        ? state.issue.code === 'timeout' ? t('执行超时', 'Timed out') : t('执行错误', 'Execution error')
+        ? state.issue.code === 'timeout' ? t("regex-tester.timedOut") : t("regex-tester.executionError")
         : {
-          idle: mode === 'tests' ? t('等待运行测试', 'Ready to run tests')
-            : request && !live ? t('等待手动运行', 'Ready to run') : t('等待输入', 'Ready for input'),
-          waiting: t('等待匹配', 'Waiting to match'),
-          running: mode === 'tests' ? t('正在运行测试', 'Running tests') : t('正在匹配', 'Matching'),
-          cancelled: t('已取消', 'Cancelled'),
+          idle: mode === 'tests' ? t("regex-tester.readyToRunTests")
+            : request && !live ? t("regex-tester.readyToRun") : t("regex-tester.readyForInput"),
+          waiting: t("regex-tester.waitingToMatch"),
+          running: mode === 'tests' ? t("regex-tester.runningTests") : t("regex-tester.matching"),
+          cancelled: t("regex-tester.cancelled"),
         }[state.status];
   const testIssue: Issue | undefined = mode === 'tests' && state.status === 'error' ? state.issue : undefined;
 
@@ -251,11 +252,11 @@ export default function RegexTester({ locale }: ToolProps) {
     <link rel="license" href={notice} />
     <Tabs.Root className={s.workspace} value={mode} onValueChange={value => { setMode(value as Mode); setFeedback(''); }} data-regex-workbench>
       <div className={s.toolbar}>
-        <Tabs.List className={s.modeTabs} aria-label={t('操作模式', 'Mode')}>
-          <Tabs.Tab value="match" className={s.tab}>{t('查找匹配', 'Match')}</Tabs.Tab>
-          <Tabs.Tab value="replace" className={s.tab}>{t('查找并替换', 'Replace')}</Tabs.Tab>
-          <Tabs.Tab value="extract" className={s.tab}>{t('提取内容', 'Extract')}</Tabs.Tab>
-          <Tabs.Tab value="tests" className={s.tab}>{t('测试用例', 'Tests')}</Tabs.Tab>
+        <Tabs.List className={s.modeTabs} aria-label={t("regex-tester.mode")}>
+          <Tabs.Tab value="match" className={s.tab}>{t("regex-tester.match")}</Tabs.Tab>
+          <Tabs.Tab value="replace" className={s.tab}>{t("regex-tester.replace")}</Tabs.Tab>
+          <Tabs.Tab value="extract" className={s.tab}>{t("regex-tester.extract")}</Tabs.Tab>
+          <Tabs.Tab value="tests" className={s.tab}>{t("regex-tester.tests")}</Tabs.Tab>
         </Tabs.List>
         <div className={s.actions}>
           <ExamplePicker t={t} load={loadExample} />
@@ -263,10 +264,10 @@ export default function RegexTester({ locale }: ToolProps) {
         </div>
       </div>
       <div className={s.surface}>
-        <section className={s.expression} aria-label={t('表达式设置', 'Expression settings')}>
+        <section className={s.expression} aria-label={t("regex-tester.expressionSettings")}>
           <header className={s.bar}>
             <div className={s.expressionTitle}>
-              <strong>{t('正则表达式', 'Regular expression')}</strong>
+              <strong>{t("regex-tester.regularExpression")}</strong>
               {(validExpression || expressionIssue) && <Tooltip borderless content={expressionStatus}>
                 <span className={s.expressionStatus} data-state={expressionIssue ? 'error' : 'valid'}
                   role="img" aria-label={expressionStatus} tabIndex={0}>
@@ -283,27 +284,27 @@ export default function RegexTester({ locale }: ToolProps) {
                   <InfoIcon size={17} weight={explanationOpen ? 'fill' : 'regular'} aria-hidden="true" />
                 </IconButton>
               </Tooltip>
-              <CopyAction label={t('复制正则表达式', 'Copy expression')} value={analysis?.literal} t={t} />
+              <CopyAction label={t("regex-tester.copyExpression")} value={analysis?.literal} t={t} />
             </div>
           </header>
           <div className={s.pattern}>
             <span aria-hidden="true">/</span>
             <TextEditor editorRef={patternEditor} value={pattern} preserveCarriageReturns lineNumbers={false}
               className={s.patternEditor}
-              ariaLabel={t('编辑正则表达式', 'Edit regular expression')} placeholder={t('输入正则表达式', 'Enter an expression')}
+              ariaLabel={t("regex-tester.editRegularExpression")} placeholder={t("regex-tester.enterAnExpression")}
               onChange={source => { setPattern(source); setEngaged(true); }} extensions={syntax} />
-            <span className={s.patternFlags} aria-label={t('已启用选项 ', 'Active flags ') + flags}>/{flags}</span>
+            <span className={s.patternFlags} aria-label={t("regex-tester.activeFlags") + flags}>/{flags}</span>
             <MatchOptions {...{ flags, supported, toggle: toggleFlag, t }} />
           </div>
-          {explanationOpen && <section id={explanationId} className={s.explanation} aria-label={t('表达式解释', 'Expression explanation')}>
+          {explanationOpen && <section id={explanationId} className={s.explanation} aria-label={t("regex-tester.expressionExplanation")}>
             <Explanation {...{ analysis, pattern, flags, t }} current={node?.source === pattern ? node.key : undefined} onNode={locateNode} />
           </section>}
           <div className={s.replacementField} hidden={mode !== 'replace'}>
             <div className={s.bar}>
-              <strong>{t('替换表达式', 'Replacement')}</strong>
+              <strong>{t("regex-tester.replacement")}</strong>
               {mode === 'replace' && <SyntaxHelp t={t} insert={insert} replacement />}
             </div>
-            <TextEditor ariaLabel={t('编辑替换表达式', 'Edit replacement')} value={replacement} preserveCarriageReturns
+            <TextEditor ariaLabel={t("regex-tester.editReplacement")} value={replacement} preserveCarriageReturns
               className={s.replacementEditor} lineNumbers={false} onChange={setReplacement} editorRef={replacementEditor} />
           </div>
           {mode === 'extract' && <ExtractRules {...{ captures, settings: extract, update: setExtract, t }} />}
@@ -315,11 +316,11 @@ export default function RegexTester({ locale }: ToolProps) {
               if (!event.dataTransfer.files.length) return;
               event.preventDefault();
               if (event.dataTransfer.files.length === 1) void importText(event.dataTransfer.files[0]);
-              else setFileError(t('每次请选择一个文本文件。', 'Choose one text file at a time.'));
+              else setFileError(t("regex-tester.chooseOneTextFileAtATime"));
             }}>
             <header className={s.paneHeader}>
               <div className={s.sourceLabel}>
-                <strong>{mode === 'match' ? t('测试文本', 'Test text') : t('原始文本', 'Source text')}</strong>
+                <strong>{mode === 'match' ? t("regex-tester.testText") : t("regex-tester.sourceText")}</strong>
                 {file && <small title={file}>{file}</small>}
               </div>
               <div className={s.actions}>
@@ -330,19 +331,19 @@ export default function RegexTester({ locale }: ToolProps) {
                     if (chosen) void importText(chosen);
                   }} />
                 <Button size="sm" variant="ghost" className={s.compactButton} onClick={() => fileInput.current?.click()}>
-                  <FolderOpenIcon />{t('导入', 'Import')}
+                  <FolderOpenIcon />{t("regex-tester.import")}
                 </Button>
-                <CopyAction label={t('复制测试文本', 'Copy test text')} value={text || undefined} t={t} />
-                <IconButton size="sm" variant="ghost" className={s.compactButton} label={t('清空测试文本', 'Clear test text')}
+                <CopyAction label={t("regex-tester.copyTestText")} value={text || undefined} t={t} />
+                <IconButton size="sm" variant="ghost" className={s.compactButton} label={t("regex-tester.clearTestText")}
                   onClick={() => { changeText(''); setFile(''); }}><TrashIcon /></IconButton>
               </div>
             </header>
             <TextEditor value={text} onChange={changeText} editorRef={textEditor} preserveCarriageReturns
-              ariaLabel={t('编辑测试文本', 'Edit test text')} placeholder={t('输入要搜索的文本', 'Enter text to search')}
+              ariaLabel={t("regex-tester.editTestText")} placeholder={t("regex-tester.enterTextToSearch")}
               lineWrapping={text.length < 200_000} className={s.testEditor} extensions={textExtensions} />
             <ErrorText error={fileError} />
           </section>
-          <div className={s.divider} role="separator" tabIndex={0} aria-label={t('调整分栏', 'Resize panes')}
+          <div className={s.divider} role="separator" tabIndex={0} aria-label={t("regex-tester.resizePanes")}
             aria-orientation="vertical" aria-valuemin={40} aria-valuemax={72} aria-valuenow={Math.round(split)}
             onPointerDown={event => {
               if (event.button !== 0) return;
@@ -362,8 +363,8 @@ export default function RegexTester({ locale }: ToolProps) {
             <ReplacePreview result={mode === 'replace' ? result : undefined} {...{ t, download }} />
           </Tabs.Panel>
           <Tabs.Panel value="extract" className={s.resultSlot}>
-            <Output title={t('提取结果', 'Extracted text')} value={result?.extraction?.value} format={extract.format} {...{ t, download }}
-              note={result?.extraction ? t(result.extraction.rows + ' 条结果', result.extraction.rows + ' rows') : undefined} />
+            <Output title={t("regex-tester.extractedText")} value={result?.extraction?.value} format={extract.format} {...{ t, download }}
+              note={result?.extraction ? t("regex-tester.rows", { rows: (result.extraction.rows) }) : undefined} />
           </Tabs.Panel>
         </div>
         <Tabs.Panel value="tests" className={s.testsSlot} keepMounted>
@@ -377,9 +378,9 @@ export default function RegexTester({ locale }: ToolProps) {
           <span aria-live="polite" data-regex-status data-state={state.status}>{status}</span>
           <div className={s.actions}>
             {feedback && <span className={s.feedback} role="status">{feedback}</span>}
-            {busy ? <Button size="sm" variant="secondary" className={s.compactButton} onClick={job.cancel}><StopIcon />{t('取消任务', 'Cancel run')}</Button>
-              : mode !== 'tests' && !live && <Button size="sm" variant="primary" className={s.compactButton} onClick={run}><PlayIcon />{t('运行', 'Run')}</Button>}
-            {mode !== 'tests' && live && <span className={s.liveHint}>{t('实时匹配已开启', 'Live matching on')}</span>}
+            {busy ? <Button size="sm" variant="secondary" className={s.compactButton} onClick={job.cancel}><StopIcon />{t("regex-tester.cancelRun")}</Button>
+              : mode !== 'tests' && !live && <Button size="sm" variant="primary" className={s.compactButton} onClick={run}><PlayIcon />{t("regex-tester.run")}</Button>}
+            {mode !== 'tests' && live && <span className={s.liveHint}>{t("regex-tester.liveMatchingOn")}</span>}
             <ExecutionOptions {...{ t, live, timeout, setTimeoutChoice, run, busy, clear, tests: mode === 'tests', elapsed: result?.elapsed }}
               setLive={value => { if (!value && busy) job.cancel(); setLive(value); }} />
           </div>

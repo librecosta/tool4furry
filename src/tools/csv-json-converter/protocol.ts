@@ -1,3 +1,4 @@
+import type { UiMessage } from '../../i18n/runtime';
 import type { Conversion, Source, SourcePreview, TablePage, TableResult } from './settings';
 
 export type WorkRequest =
@@ -10,4 +11,4 @@ export type WorkResponse =
   | { type: 'result'; result: TableResult }
   | { type: 'page'; id: number; page: TablePage }
   | { type: 'cell'; id: number; value: string }
-  | { type: 'error'; id?: number; zh: string; en: string };
+  | { type: 'error'; id?: number; detail: UiMessage };

@@ -1,10 +1,11 @@
+import { translate } from '../../i18n/runtime';
 import { useState, type ReactElement } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { HexColorPicker } from 'react-colorful';
 import type { Locale } from '../../i18n/locale';
 import { IconButton } from '../../ui/Button';
 import { TextField } from '../../ui/TextField';
-import { tr } from '../general/ui';
+
 import '../palette-extractor/color-picker.css';
 import type { HexColor } from './rendering/paint';
 import s from './qr-color-picker.module.scss';
@@ -37,7 +38,7 @@ export function QrColorPicker({ locale, label, value, onChange, trigger }: {
           <TextField label="HEX" value={draft ?? value.toUpperCase()} maxLength={7} spellCheck={false}
             autoComplete="off" autoCapitalize="off" placeholder="#RRGGBB"
             error={draft !== undefined && !hexColor.test(draft)
-              ? tr(locale, '请输入 #RRGGBB 格式的颜色。', 'Use a color in #RRGGBB format.') : undefined}
+              ? translate(locale, "qr-code-generator.useAColorInRrggbbFormat") : undefined}
             onChange={next => {
               setDraft(next);
               if (hexColor.test(next)) onChange(next as HexColor);

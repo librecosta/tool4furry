@@ -1,5 +1,6 @@
 import type { Region } from '../config/region';
 import type { Locale } from '../i18n/locale';
+import { getLocalized } from '../i18n/localized';
 import qq from '../assets/community/QQ-Group.avif?url&no-inline';
 import discord from '../assets/community/discord.png?url&no-inline';
 import telegram from '../assets/community/telegram.png?url&no-inline';
@@ -32,7 +33,7 @@ const copy = {
 
 /** Region selects community platforms; Locale selects copy and the GoFurry language. */
 export function getCommunityCards(region: Region, locale: Locale): readonly CommunityCard[] {
-  const c = copy[locale];
+  const c = getLocalized(copy, locale);
   return [
     region === 'cn'
       ? { id: 'qq', title: c.qq, description: c.qqDescription, note: c.qqHint, qr: { src: qq, width: 128, height: 128, alt: c.qqAlt } }

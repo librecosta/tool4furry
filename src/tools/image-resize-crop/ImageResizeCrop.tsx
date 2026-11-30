@@ -12,12 +12,12 @@ import form from '../../workbench/form-tool-layout.module.scss';
 import { ResizeCollection, initialCollection } from './collection';
 import { SingleEditor } from './SingleEditor';
 import { BatchPanel } from './BatchPanel';
-import { resizeMessages } from './messages';
+import { getResizeMessages } from './messages';
 import s from './resize.styles.module.scss';
 import cropLicense from './crop.NOTICE.txt?url';
 
 export default function ImageResizeCrop({ locale }: ToolProps) {
-  const t = resizeMessages[locale];
+  const t = getResizeMessages(locale);
   const [manager, setManager] = useState<ResizeCollection>();
   const [view, setView] = useState(initialCollection);
   const [url, setUrl] = useState<string>();

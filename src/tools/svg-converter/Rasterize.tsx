@@ -28,7 +28,7 @@ type Source = { text: string; name: string; verified?: StaticSvg };
 const sample: Source = { text: svgSample, name: 'librecosta-black-white.svg' };
 const aspect = (svg?: StaticSvg) => svg?.width && svg?.height ? svg.width / svg.height : undefined;
 const formatLabels: RasterFormat[] = ['png', 'jpeg', 'webp', 'avif', 'ico'];
-const editorLabel = (t: Translate) => t('SVG 源码', 'SVG source');
+const editorLabel = (t: Translate) => t("svg-converter.svgSource");
 const xmlHighlight = HighlightStyle.define([
   { tag: tags.tagName, color: 'var(--t4f-accent)', fontWeight: '600' },
   { tag: tags.attributeName, color: 'var(--t4f-info)' },
@@ -164,7 +164,7 @@ export function Rasterize({ locale, t, imageLimits, nameOutput }: {
         const job = renderRaster(raw, size, 'png', quality, matte, signal);
         try {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': job })]);
-          if (!signal.aborted) setFeedback(t('PNG 已复制', 'PNG copied'));
+          if (!signal.aborted) setFeedback(t("svg-converter.pngCopied"));
         } catch (error) {
           await job.catch(() => {});
           throw error;
@@ -184,8 +184,8 @@ export function Rasterize({ locale, t, imageLimits, nameOutput }: {
   };
 
   return <div className={s.stack} data-svg-rasterize>
-    <Choice value={display} label={t('窄屏显示', 'Compact view')} className={s.compactView} onChange={setDisplay} items={[
-      { value: 'source', label: t('编辑源码', 'Source') }, { value: 'preview', label: t('查看预览', 'Preview') },
+    <Choice value={display} label={t("svg-converter.compactView")} className={s.compactView} onChange={setDisplay} items={[
+      { value: 'source', label: t("svg-converter.source") }, { value: 'preview', label: t("svg-converter.preview") },
     ]} />
     <div className={s.split} ref={splitArea} data-view={display} style={{ '--split': split + '%' } as CSSProperties}>
       <section className={s.sourcePane}
@@ -195,34 +195,34 @@ export function Rasterize({ locale, t, imageLimits, nameOutput }: {
           <strong>{editorLabel(t)}</strong>
           <div className={s.compactActions}>
             <input ref={input} type="file" accept=".svg,image/svg+xml" hidden onChange={event => { selectFile(event.currentTarget.files?.[0]); event.currentTarget.value = ''; }} />
-            <Button size="sm" variant="ghost" onClick={() => input.current?.click()} disabled={imported.busy}><FileArrowUpIcon size={16}/>{t('导入', 'Import')}</Button>
-            <Button size="sm" variant="ghost" onClick={() => onChange(sample.text, sample.name)}>{t('示例', 'Sample')}</Button>
+            <Button size="sm" variant="ghost" onClick={() => input.current?.click()} disabled={imported.busy}><FileArrowUpIcon size={16}/>{t("svg-converter.import")}</Button>
+            <Button size="sm" variant="ghost" onClick={() => onChange(sample.text, sample.name)}>{t("svg-converter.sample")}</Button>
             <Button size="sm" variant="ghost" disabled={!valid || isLarge} onClick={() => {
               const view = getEditor();
               if (!view || !raw) return;
               const text = formatSvg(raw);
               if (text !== source.text) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text }, userEvent: 'input.format' });
-            }}>{t('格式化', 'Format')}</Button>
-            <IconButton size="sm" variant="ghost" label={t('查找替换', 'Find and replace')} disabled={isLarge} onClick={() => {
+            }}>{t("svg-converter.format")}</Button>
+            <IconButton size="sm" variant="ghost" label={t("svg-converter.findAndReplace")} disabled={isLarge} onClick={() => {
               const view = getEditor(); if (view) openSearchPanel(view);
             }}><MagnifyingGlassIcon size={15}/></IconButton>
-            <IconButton size="sm" variant="ghost" label={t('复制源码', 'Copy SVG source')} onClick={() => {
-              void navigator.clipboard.writeText(source.text).then(() => setFeedback(t('源码已复制', 'Source copied')), () => setFeedback(t('无法访问剪贴板', 'Clipboard unavailable')));
+            <IconButton size="sm" variant="ghost" label={t("svg-converter.copySvgSource2")} onClick={() => {
+              void navigator.clipboard.writeText(source.text).then(() => setFeedback(t("svg-converter.sourceCopied")), () => setFeedback(t("svg-converter.clipboardUnavailable")));
             }}><CopyIcon size={15}/></IconButton>
           </div>
         </header>
         <div ref={editor} className={s.editor}>
-          {isLarge ? <div className={s.largeSource}><p>{t('文件超过源码编辑预算。可预览与转换完整文件。', 'This file exceeds the editor budget. The complete file is still available for preview and conversion.')}</p>
+          {isLarge ? <div className={s.largeSource}><p>{t("svg-converter.thisFileExceedsTheEditorBudgetThe")}</p>
             <pre>{source.text.slice(0, 1800)}…</pre></div>
             : <TextEditor ariaLabel={editorLabel(t)} value={source.text} onChange={onChange} extensions={editorExtensions} />}
         </div>
         <footer className={s.paneFoot}>
           <span title={source.name}>{source.name}</span>
-          <span>{raw?.width !== undefined && raw.height !== undefined ? Math.round(raw.width) + ' × ' + Math.round(raw.height) : t('未确定固有尺寸', 'No intrinsic dimensions')}</span>
+          <span>{raw?.width !== undefined && raw.height !== undefined ? Math.round(raw.width) + ' × ' + Math.round(raw.height) : t("svg-converter.noIntrinsicDimensions")}</span>
           {raw?.viewBox && <span>viewBox {raw.viewBox.join(' ')}</span>}
         </footer>
       </section>
-      <div className={s.divider} role="separator" tabIndex={0} aria-label={t('调整分栏', 'Resize panels')} aria-orientation="vertical"
+      <div className={s.divider} role="separator" tabIndex={0} aria-label={t("svg-converter.resizePanels")} aria-orientation="vertical"
         aria-valuemin={28} aria-valuemax={72} aria-valuenow={Math.round(split)}
         onDoubleClick={() => setSplit(50)}
         onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); moveSplit(event); }}
@@ -233,74 +233,74 @@ export function Rasterize({ locale, t, imageLimits, nameOutput }: {
           setSplit(previous => event.key === 'Home' ? 50 : Math.max(28, Math.min(72, previous + (event.key === 'ArrowLeft' ? -3 : 3))));
         }}><span/></div>
       <section className={s.previewPane}>
-        <header className={s.panelHead}><strong>{t('实时预览', 'Live preview')}</strong>
+        <header className={s.panelHead}><strong>{t("svg-converter.livePreview")}</strong>
           <BackgroundChoice t={t} value={background} onChange={setBackground}/>
         </header>
         <Preview t={t} background={background} mode="result" onError={preview ? () => setFailedPreview(preview.blob) : undefined}
-          result={preview && url ? { ...preview.dims, url, alt: t('SVG 图形', 'SVG artwork') } : undefined}
-          status={stale ? t('上一份有效预览 · 已过期', 'Last valid preview · out of date')
-            : valid && preview ? t('有效 SVG', 'Valid SVG') : valid ? t('请指定图形宽高', 'Set the viewport width and height')
-            : currentError ? t('无法预览当前源码', 'Current source cannot be previewed') : t('正在验证 SVG…', 'Validating SVG…')}/>
+          result={preview && url ? { ...preview.dims, url, alt: t("svg-converter.svgArtwork") } : undefined}
+          status={stale ? t("svg-converter.lastValidPreviewOutOfDate")
+            : valid && preview ? t("svg-converter.validSvg") : valid ? t("svg-converter.setTheViewportWidthAndHeight")
+            : currentError ? t("svg-converter.currentSourceCannotBePreviewed") : t("svg-converter.validatingSvg")}/>
       </section>
     </div>
     <div className={s.output}>
       <div className={s.setting}>
-        <label>{t('输出格式', 'Output format')}</label>
-        <Choice value={format} label={t('输出格式', 'Output format')} onChange={updateFormat}
+        <label>{t("svg-converter.outputFormat")}</label>
+        <Choice value={format} label={t("svg-converter.outputFormat")} onChange={updateFormat}
           items={formatLabels.map(value => ({ value, label: value.toUpperCase(), disabled: value !== 'png' && value !== 'ico' && !capabilities?.[value].supported }))}/>
       </div>
       {format === 'ico' ? <>
         <div className={s.setting}>
-          <label>{t('图标尺寸', 'Icon sizes')}</label>
-          <div role="group" aria-label={t('图标尺寸', 'Icon sizes')} className={s.choice}>
+          <label>{t("svg-converter.iconSizes")}</label>
+          <div role="group" aria-label={t("svg-converter.iconSizes")} className={s.choice}>
             {icoSizes.map(icon => <Button key={icon} variant="ghost" size="sm" aria-pressed={icons.includes(icon)}
               onClick={() => { js.invalidate(); setIcons(previous => previous.includes(icon) ? previous.filter(size => size !== icon) : [...previous, icon]); }}>{icon}</Button>)}
           </div>
         </div>
         {!ratio && <div className={s.dimensionPair}>
-          <TextField label={t('视口宽度', 'Viewport width')} inputMode="numeric" value={width} onChange={value => dimension(value, 'width')}/>
-          <TextField label={t('视口高度', 'Viewport height')} inputMode="numeric" value={height} onChange={value => dimension(value, 'height')}/>
+          <TextField label={t("svg-converter.viewportWidth")} inputMode="numeric" value={width} onChange={value => dimension(value, 'width')}/>
+          <TextField label={t("svg-converter.viewportHeight")} inputMode="numeric" value={height} onChange={value => dimension(value, 'height')}/>
         </div>}
       </> : <>
         <div className={s.setting}>
-          <label>{t('倍率', 'Scale')}</label>
-          <Choice value={scale} onChange={setMultiplier} label={t('预设倍率', 'Scale presets')}
+          <label>{t("svg-converter.scale")}</label>
+          <Choice value={scale} onChange={setMultiplier} label={t("svg-converter.scalePresets")}
             items={['1', '2', '4', '8'].map(value => ({ value, label: value + '×', disabled: !ratio }))}/>
         </div>
         <div className={s.scaleCustom}>
-          <TextField label={t('自定义倍率', 'Custom scale')} value={scale} inputMode="decimal" disabled={!ratio} onChange={setMultiplier}/>
+          <TextField label={t("svg-converter.customScale")} value={scale} inputMode="decimal" disabled={!ratio} onChange={setMultiplier}/>
         </div>
         <div className={s.dimensionPair}>
-          <TextField label={t('宽度 (px)', 'Width (px)')} inputMode="numeric" value={width} onChange={value => dimension(value, 'width')}/>
-          <IconButton variant="ghost" size="sm" label={t('保持原始宽高比', 'Lock original aspect ratio')} aria-pressed={locked}
+          <TextField label={t("svg-converter.widthPx")} inputMode="numeric" value={width} onChange={value => dimension(value, 'width')}/>
+          <IconButton variant="ghost" size="sm" label={t("svg-converter.lockOriginalAspectRatio")} aria-pressed={locked}
             onClick={() => setLocked(!locked)} disabled={!ratio}>{locked ? <LockSimpleIcon size={18}/> : <LockSimpleOpenIcon size={18}/>}</IconButton>
-          <TextField label={t('高度 (px)', 'Height (px)')} inputMode="numeric" value={height} onChange={value => dimension(value, 'height')}/>
+          <TextField label={t("svg-converter.heightPx")} inputMode="numeric" value={height} onChange={value => dimension(value, 'height')}/>
         </div>
         <div className={s.backgroundOption}>
-          <CheckboxField label={format === 'jpeg' ? t('使用白底', 'Use white matte') : t('透明背景', 'Transparent')} checked={transparent}
+          <CheckboxField label={format === 'jpeg' ? t("svg-converter.useWhiteMatte") : t("svg-converter.transparent")} checked={transparent}
             onCheckedChange={value => { js.invalidate(); setTransparent(value); }}/>
-          {!transparent && <input aria-label={t('自定义背景颜色', 'Custom background color')} type="color" value={color}
+          {!transparent && <input aria-label={t("svg-converter.customBackgroundColor")} type="color" value={color}
             onChange={event => { js.invalidate(); setColor(event.target.value); }}/>}
         </div>
         {format !== 'png' && <div className={s.quality}>
-          <SliderField label={t('质量', 'Quality')} value={quality} min={1} max={100} unit="%"
+          <SliderField label={t("svg-converter.quality")} value={quality} min={1} max={100} unit="%"
             onValueChange={value => { js.invalidate(); setQuality(value); }}/>
         </div>}
       </>}
       <div className={s.compactActions}>
         {format !== 'ico' && <Button variant="ghost" className={s.fieldButton} size="sm" disabled={!valid || !size || !clipboardImage || js.busy} onClick={() => deliver(true)}>
-          <CopyIcon size={16}/>{t('复制 PNG', 'Copy PNG')}</Button>}
+          <CopyIcon size={16}/>{t("svg-converter.copyPng")}</Button>}
         <Button variant="primary" size="sm" loading={js.busy} disabled={!canExport} onClick={() => deliver(false)}>
-          <DownloadSimpleIcon size={17}/>{t('下载', 'Download') + ' ' + format.toUpperCase()}</Button>
+          <DownloadSimpleIcon size={17}/>{t("svg-converter.download") + ' ' + format.toUpperCase()}</Button>
       </div>
     </div>
     <div className={s.status} role="status">
-      {format === 'ico' ? icons.length + t(' 个图标尺寸 · 透明背景', ' icon sizes · transparent')
+      {format === 'ico' ? icons.length + t("svg-converter.iconSizesTransparent")
         : size ? size.width + ' × ' + size.height + ' · ' + (size.width * size.height / 1e6).toFixed(2) + ' MP'
-        : t('请输入符合预算的整数宽高。', 'Enter whole-pixel dimensions within the output budget.')}
-      {format === 'avif' && t(' · AVIF 最多 4.19 MP / 单边 4096 px', ' · AVIF up to 4.19 MP / 4096 px per edge')}
+        : t("svg-converter.enterWholePixelDimensionsWithinTheOutput")}
+      {format === 'avif' && t("svg-converter.avifUpTo419Mp4096")}
       {feedback && ' · ' + feedback}
-      {editorLimit && ' · ' + t('源码编辑上限为 512 Ki 字符。请导入完整 SVG 文件。', 'Source editor limit is 512 Ki code units. Import the full SVG as a file.')}
+      {editorLimit && ' · ' + t("svg-converter.sourceEditorLimitIs512KiCode")}
     </div>
     <ErrorText error={currentError}/>
   </div>;

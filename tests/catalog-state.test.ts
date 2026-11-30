@@ -1,6 +1,6 @@
 import { generalToolboxIds } from './fixtures/general-toolbox';
 import { describe, expect, it } from 'vitest';
-import { catalogLanguageHref, catalogPage, catalogQuery, emptyCatalogState, MAX_QUERY_LENGTH, pageNumbers, parseCatalogState, validJump } from '../src/site/catalog-state';
+import { catalogPage, catalogQuery, emptyCatalogState, MAX_QUERY_LENGTH, pageNumbers, parseCatalogState, validJump } from '../src/site/catalog-state';
 import { roles } from '../src/site/roles';
 import { roleShowcases } from '../src/site/homepage-showcase';
 import { getCatalogEntries } from '../src/site/catalog';
@@ -57,9 +57,6 @@ describe('catalog state, filtering and pagination', () => {
       expect(published[0].roles).toEqual(['painter', 'developer', 'animator', 'operations']);
       const fixture = fixtureTool('foreign', { regions: [region === 'cn' ? 'global' : 'cn'] });
       expect(getCatalogEntries(region, [fixture], true, locale)).toEqual([]);
-      const target = locale === 'en' ? '/zh/tools/' : '/en/tools/';
-      const state = parseCatalogState('?role=painter&q=PNG&junk=1&page=1', scope);
-      expect(catalogLanguageHref(target, state)).toBe(target + '?role=painter&q=PNG');
     }
   });
   it('shares identity order, names and actual homepage associations without editing the homepage', () => {

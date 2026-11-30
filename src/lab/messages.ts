@@ -1,3 +1,4 @@
+import { getLocalized, type Localized } from '../i18n/localized';
 import type { Locale } from '../i18n/locale';
 
 const zh = {
@@ -274,4 +275,6 @@ const en: LabMessages = {
   batchSetting: 'Demo output format',
   completed: 'Simulated completions',
 };
-export const messages: Record<Locale, LabMessages> = { zh: zh, en: en };
+const messages: Localized<LabMessages> = { zh, en };
+
+export const getLabMessages = (locale: Locale) => getLocalized(messages, locale);

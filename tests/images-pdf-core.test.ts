@@ -8,6 +8,7 @@ import {inspectComic} from '../src/tools/comic-page-organizer/source';
 import {pdfBudget} from '../src/tools/comic-page-organizer/pdf';
 import {ImageResources} from '../src/tools/image/resources';
 import {decodeChecked} from '../src/tools/image/browser-codec';
+import { localizedError } from './fixtures/localized-error';
 vi.mock('../src/tools/image/browser-codec', () => ({orientedSize: (i: {width:number;height:number;orientation:number}) => i.orientation >= 5 ? {width:i.height,height:i.width} : {width:i.width,height:i.height}, decodeChecked: vi.fn(async () => ({close: vi.fn()})), toBlob: vi.fn()}));
 const load = (name: string) => inspectComic(new File([readFileSync(`tests/fixtures/images/${name}`)], name), imagesPdfLimits);
 it('creates more than 40 real pages in order, preserving JPEG bytes, EXIF orientation and PNG alpha', async () => {
@@ -39,7 +40,7 @@ it('uses former count, size and combined-pixel limits only as warnings, not PDF 
 it('reports real decode/embedding failures with the input name and does not produce a stale PDF after cancellation', async () => {
   const source = await load('static.jpg');
   vi.mocked(decodeChecked).mockRejectedValueOnce(new Error('allocation failed'));
-  await expect(imagesPdf([source],new ImageResources(),new AbortController().signal,()=>{})).rejects.toThrow('static.jpg');
+  await expect(imagesPdf([source],new ImageResources(),new AbortController().signal,()=>{})).rejects.toThrow(localizedError('static.jpg'));
   const c = new AbortController();
   await expect(imagesPdf([source,source],new ImageResources(),c.signal,()=>c.abort())).rejects.toThrow('changed');
 });

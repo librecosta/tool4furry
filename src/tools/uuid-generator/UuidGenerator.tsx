@@ -1,8 +1,9 @@
+import { translator } from '../../i18n/runtime';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Tabs } from '@base-ui/react/tabs';
 import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import { Button } from '../../ui/Button';
-import { ErrorText, errorText, Frame, tr } from '../general/ui';
+import { ErrorText, errorText, Frame } from '../general/ui';
 import type { ToolProps } from '../types';
 import { formatUuid, randomUuid } from './core';
 import { Choices, UuidCopy, UuidRows, versionPurpose } from './controls';
@@ -14,7 +15,7 @@ type QuickVersion = 'v4' | 'v7';
 type QuickCount = typeof quantities[number];
 
 export default function UuidGenerator({ locale }: ToolProps) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [mode, setMode] = useState('quick');
   const [advancedVisited, visitAdvanced] = useState(false);
   const [quickVersion, setQuickVersion] = useState<QuickVersion>('v4');
@@ -55,43 +56,43 @@ export default function UuidGenerator({ locale }: ToolProps) {
       if (value === 'advanced') visitAdvanced(true);
     }}>
       <div className={s.toolbar}>
-        <Tabs.List className={s.topTabs} aria-label={t('模式', 'Mode')}>
-          <Tabs.Tab value="quick">{t('快速模式', 'Quick')}</Tabs.Tab>
-          <Tabs.Tab value="advanced">{t('高级模式', 'Advanced')}</Tabs.Tab>
+        <Tabs.List className={s.topTabs} aria-label={t("uuid-generator.mode")}>
+          <Tabs.Tab value="quick">{t("uuid-generator.quick")}</Tabs.Tab>
+          <Tabs.Tab value="advanced">{t("uuid-generator.advanced")}</Tabs.Tab>
         </Tabs.List>
         {mode === 'advanced' && <span className={s.muted}>RFC 9562</span>}
       </div>
       <Tabs.Panel value="quick" keepMounted>
         <div className={s.quickBody} aria-busy={working}>
-          <Choices<QuickVersion> label={t('UUID 版本', 'UUID version')} value={quickVersion}
-            items={[{ value: 'v4', label: t('UUID v4 · 随机', 'UUID v4 · Random') },
-              { value: 'v7', label: t('UUID v7 · 时间排序', 'UUID v7 · Time-ordered') }]}
+          <Choices<QuickVersion> label={t("uuid-generator.uuidVersion")} value={quickVersion}
+            items={[{ value: 'v4', label: t("uuid-generator.uuidV4Random") },
+              { value: 'v7', label: t("uuid-generator.uuidV7TimeOrdered") }]}
             onChange={value => { if (value !== quickVersion) { setQuickVersion(value); void regenerate(value, count); } }} />
           <p className={s.muted}>{versionPurpose(quickVersion, t)}</p>
           <div className={count === 1 ? s.quickValue : s.quickResults} data-uuid-quick-result>
             {count === 1 && values[0] ? <code>{values[0]}</code>
               : values.length ? <UuidRows values={values} t={t} />
-                : <span className={s.muted} role="status">{working ? t('正在生成…', 'Generating…') : '—'}</span>}
+                : <span className={s.muted} role="status">{working ? t("uuid-generator.generating") : '—'}</span>}
           </div>
           <div className={s.actions}>
             <Button disabled={working} onClick={() => void regenerate(quickVersion, count)}>
-              <ArrowClockwiseIcon size={20} aria-hidden="true" />{t('重新生成', 'Regenerate')}
+              <ArrowClockwiseIcon size={20} aria-hidden="true" />{t("uuid-generator.regenerate")}
             </Button>
-            <UuidCopy label={count === 1 ? t('复制 UUID', 'Copy UUID') : t('复制全部', 'Copy all')}
+            <UuidCopy label={count === 1 ? t("uuid-generator.copyUuid") : t("uuid-generator.copyAll")}
               value={values.length ? () => values.join('\n') : undefined} t={t} />
           </div>
           <ErrorText error={error} />
         </div>
         <div className={s.quickFooter}>
-          <span className={s.muted}>{t('生成数量', 'Quantity')}</span>
-          <Choices<QuickCount> label={t('生成数量', 'Quantity')} value={count}
+          <span className={s.muted}>{t("uuid-generator.quantity")}</span>
+          <Choices<QuickCount> label={t("uuid-generator.quantity")} value={count}
             items={quantities.map(value => ({ value, label: value }))}
             onChange={value => { if (value !== count) { setCount(value); void regenerate(quickVersion, value); } }} />
-          <span className={s.local}><i aria-hidden="true" />{t('浏览器本地生成', 'Generated in your browser')}</span>
+          <span className={s.local}><i aria-hidden="true" />{t("uuid-generator.generatedInYourBrowser")}</span>
         </div>
       </Tabs.Panel>
       <Tabs.Panel value="advanced" keepMounted>
-        {advancedVisited && <Suspense fallback={<p className={s.loading} role="status">{t('正在加载…', 'Loading…')}</p>}>
+        {advancedVisited && <Suspense fallback={<p className={s.loading} role="status">{t("uuid-generator.loading")}</p>}>
           <Advanced locale={locale} />
         </Suspense>}
       </Tabs.Panel>

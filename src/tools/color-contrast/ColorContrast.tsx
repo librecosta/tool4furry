@@ -1,9 +1,10 @@
+import { translator } from '../../i18n/runtime';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ArrowsLeftRightIcon, ArrowCounterClockwiseIcon, CheckCircleIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
 import { useToast } from '../../ui/Toast';
 import { Tooltip } from '../../ui/Tooltip';
-import { Frame, tr } from '../general/ui';
+import { Frame } from '../general/ui';
 import type { ToolProps } from '../types';
 import { ColorEditor, readColor } from './ColorEditor';
 import { ContrastResults } from './ContrastResults';
@@ -25,7 +26,7 @@ export default function ColorContrast({ locale }: ToolProps) {
   const [picking, setPicking] = useState<Side>();
   const pending = useRef<AbortController | null>(null);
   const { notify } = useToast();
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const foreground = readColor(values.foreground, locale);
   const background = readColor(values.background, locale);
   const ratio = foreground.color && background.color ? contrast(foreground.color.channels, background.color.channels) : undefined;
@@ -65,7 +66,7 @@ export default function ColorContrast({ locale }: ToolProps) {
       }
     } catch (error) {
       if (!controller.signal.aborted && !(error instanceof DOMException && error.name === 'AbortError')) {
-        notify({ title: t('无法完成屏幕取色', 'Could not pick a screen color'), type: 'error' });
+        notify({ title: t("color-contrast.couldNotPickAScreenColor"), type: 'error' });
       }
     } finally {
       if (pending.current === controller) {
@@ -79,13 +80,13 @@ export default function ColorContrast({ locale }: ToolProps) {
     <span hidden data-color-license={notice} />
     <div data-color-contrast-workspace className={s.workspace}>
       <div className={s.heading}>
-        <h2>{t('颜色设置', 'Color settings')}</h2>
+        <h2>{t("color-contrast.colorSettings")}</h2>
         <Button variant="ghost" size="sm" onClick={() => {
           cancelPick();
           setValues(defaults);
           setTarget(defaultTarget);
         }}>
-          {t('重置', 'Reset')} <ArrowCounterClockwiseIcon size={16} aria-hidden />
+          {t("color-contrast.reset")} <ArrowCounterClockwiseIcon size={16} aria-hidden />
         </Button>
       </div>
       <div className={s.editors}>
@@ -93,8 +94,8 @@ export default function ColorContrast({ locale }: ToolProps) {
           <ColorEditor side={side} locale={locale} value={values[side]}
             parsed={side === 'foreground' ? foreground : background} onChange={value => edit(side, value)}
             onPick={screenPickerAvailable ? () => void pick(side) : undefined} picking={picking === side} />
-          {side === 'foreground' && <Tooltip borderless content={t('交换前景色和背景色', 'Swap foreground and background')}>
-            <IconButton className={s.swap} variant="ghost" label={t('交换颜色', 'Swap colors')} onClick={() => {
+          {side === 'foreground' && <Tooltip borderless content={t("color-contrast.swapForegroundAndBackground")}>
+            <IconButton className={s.swap} variant="ghost" label={t("color-contrast.swapColors")} onClick={() => {
               cancelPick();
               setValues(({ foreground, background }) => ({ foreground: background, background: foreground }));
             }}>
@@ -104,8 +105,8 @@ export default function ColorContrast({ locale }: ToolProps) {
         </Fragment>)}
       </div>
       <div className={s.resultsGrid}>
-        <section aria-label={t('实时预览', 'Live preview')} className={s.previewSection}>
-          <h2>{t('实时预览', 'Live preview')}</h2>
+        <section aria-label={t("color-contrast.livePreview")} className={s.previewSection}>
+          <h2>{t("color-contrast.livePreview")}</h2>
           {foreground.color && background.color ? (
             <div lang="en" className={s.preview} style={{ color: foreground.color.hex, backgroundColor: background.color.hex }}>
               <p className={s.eyebrow}>DESIGN &amp; ACCESSIBILITY</p>
@@ -116,7 +117,7 @@ export default function ColorContrast({ locale }: ToolProps) {
                 <CheckCircleIcon size={24} aria-hidden />
               </div>
             </div>
-          ) : <p className={s.noPreview}>{t('两侧颜色有效时显示预览。', 'Enter two valid colors to see the preview.')}</p>}
+          ) : <p className={s.noPreview}>{t("color-contrast.enterTwoValidColorsToSeeThe")}</p>}
         </section>
         <ContrastResults locale={locale} ratio={ratio} foreground={foreground.color?.channels} background={background.color?.channels}
           target={target} onTarget={setTarget} onApply={edit} />

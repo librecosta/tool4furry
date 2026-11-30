@@ -20,11 +20,13 @@ import { definition as pdfSplitDefinition } from '../src/tools/pdf-split/definit
 import { definition as imagesToPdfDefinition } from '../src/tools/images-to-pdf/definition';
 import { definition as zipManagerDefinition } from '../src/tools/zip-manager/definition';
 import { generalToolboxIds } from './fixtures/general-toolbox';
-import { defaultLocale, localizedPath } from '../src/i18n/locale';
+import { defaultLocale, localizedPath, type Locale } from '../src/i18n/locale';
+import type { Region } from '../src/config/region';
+import { getLocalized } from '../src/i18n/localized';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import ToolPageFrame from '../src/tools/ToolPageFrame';
+import ToolPageFrameComponent from '../src/tools/ToolPageFrame';
 import WorkbenchLab from '../src/lab/WorkbenchLab';
 import { UiProvider } from '../src/ui/UiProvider';
 import * as registry from '../src/tools/registry';
@@ -38,11 +40,25 @@ import { exifMetadataDefinition } from '../src/tools/exif-metadata/definition';
 import type { ToolDefinition } from '../src/tools/types';
 import { renderToString } from 'react-dom/server';
 import { hydrateRoot, type Root } from 'react-dom/client';
+import type { ComponentProps } from 'react';
 import { ToolboxDisclosure } from '../src/components/site/ToolboxDisclosure';
-import { messages } from '../src/i18n/messages';
+import { getSiteMessages, getToolChromeMessages } from '../src/i18n/messages';
 import { navigationToolIds } from '../src/site/catalog';
-import { toolboxCopy } from '../src/site/toolbox-navigation';
+import { getToolboxDisclosureData } from '../src/site/toolbox-navigation';
+import { getLanguageMenu } from '../src/site/language';
 import { setViewport } from './setup';
+
+function frameContext(region: Region, locale: Locale) {
+  return {
+    labels: getToolChromeMessages(locale),
+    navigation: getLanguageMenu(localizedPath('/tools/', region, locale), region),
+    toolbox: getToolboxDisclosureData(region, locale, import.meta.env.DEV),
+  };
+}
+
+function ToolPageFrame(props: Omit<ComponentProps<typeof ToolPageFrameComponent>, keyof ReturnType<typeof frameContext>>) {
+  return <ToolPageFrameComponent {...props} {...frameContext(props.region, props.locale)} />;
+}
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -52,7 +68,7 @@ afterEach(() => {
 describe('product navigation', () => {
   it.each(['form', 'canvas'] as const)('uses one decorative symbol and one responsive wordmark in %s navigation', mode => {
     render(<ToolPageFrame region="cn" locale="zh" mode={mode} title="Tool">Workspace</ToolPageFrame>);
-    const brand = screen.getByRole('link', { name: `Tool4Furry · ${messages.zh.home}` });
+    const brand = screen.getByRole('link', { name: `Tool4Furry · ${getSiteMessages('zh').home}` });
     expect(brand.querySelectorAll('[data-brand-symbol][aria-hidden="true"]')).toHaveLength(1);
     expect(brand.querySelectorAll('[data-brand-wordmark]')).toHaveLength(1);
     expect(brand.querySelector('[data-brand-wordmark]')?.textContent).toBe('Tool4Furry');
@@ -61,9 +77,9 @@ describe('product navigation', () => {
 
   it.each([['cn', 'en'], ['global', 'zh']] as const)('renders %s navigation in independent locale %s', (region, locale) => {
     const { container } = render(<ToolPageFrame region={region} locale={locale} mode="form" title="Tool">Workspace</ToolPageFrame>);
-    expect(screen.getByRole('navigation', { name: messages[locale].headerNav })).toBeTruthy();
-    expect(screen.getByRole('link', { name: `Tool4Furry · ${messages[locale].home}` }).getAttribute('href')).toBe(localizedPath('/', region, locale));
-    expect(container.querySelector('[data-language-link]')?.getAttribute('href')).toBe('/tools/');
+    expect(screen.getByRole('navigation', { name: getSiteMessages(locale).headerNav })).toBeTruthy();
+    expect(screen.getByRole('link', { name: `Tool4Furry · ${getSiteMessages(locale).home}` }).getAttribute('href')).toBe(localizedPath('/', region, locale));
+    expect(container.querySelector('[data-language-link]:not([aria-current])')?.getAttribute('href')).toBe('/tools/');
   });
   it('uses independent navigation picks without moving the current tool first or changing homepage slots', async () => {
     vi.stubEnv('DEV', true);
@@ -71,21 +87,22 @@ describe('product navigation', () => {
     vi.spyOn(registry, 'getAvailableTools').mockReturnValue(entries);
     const user = userEvent.setup();
     const { container } = render(<ToolPageFrame region="cn" locale="zh" mode="form" title="Current" currentToolId="fixture-12">Workspace</ToolPageFrame>);
-    await user.click(screen.getByLabelText(messages.zh.featuredTools, { selector: 'summary' }));
+    await user.click(screen.getByLabelText(getSiteMessages('zh').featuredTools, { selector: 'summary' }));
     expect([...container.querySelectorAll('[data-tool-group="featured"] a')].map(link => link.getAttribute('href')))
       .toEqual(navigationToolIds.map(id => `/tools/${id}/`));
     expect(container.querySelector('[data-tool-panel] [aria-current]')).toBeNull();
-    expect(screen.getByRole('link', { name: messages.zh.browseAll }).getAttribute('href')).toBe('/tools/');
-    const choices = screen.getByRole('group', { name: toolboxCopy.zh.filters });
-    expect(choices.firstElementChild).toBe(screen.getByRole('link', { name: messages.zh.browseAll }));
+    expect(screen.getByRole('link', { name: getSiteMessages('zh').browseAll }).getAttribute('href')).toBe('/tools/');
+    const choices = screen.getByRole('group', { name: getSiteMessages('zh').toolboxFilters });
+    expect(choices.firstElementChild).toBe(screen.getByRole('link', { name: getSiteMessages('zh').browseAll }));
     expect(choices.children[1].getAttribute('aria-pressed')).toBe('true');
-    expect(choices.children[1].textContent).toBe(toolboxCopy.zh.featured);
+    expect(choices.children[1].textContent).toBe(getSiteMessages('zh').toolboxFeatured);
     expect(choices.querySelector('svg, img')).toBeNull();
     expect(choices.children[1].className).toBe(choices.children[0].className);
   });
   it.each([false, true])('preserves disclosure enhancement before hydration (closing=%s)', async closing => {
     const host = document.createElement('div');
-    host.innerHTML = renderToString(<ToolboxDisclosure region="cn" locale="zh" />);
+    const toolbox = getToolboxDisclosureData('cn', 'zh');
+    host.innerHTML = renderToString(<ToolboxDisclosure toolbox={toolbox} />);
     document.body.append(host);
     const details = host.querySelector('details')!;
     details.open = true;
@@ -100,14 +117,14 @@ describe('product navigation', () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     let root: Root | undefined;
     try {
-      await act(async () => { root = hydrateRoot(host, <ToolboxDisclosure region="cn" locale="zh" />); });
+      await act(async () => { root = hydrateRoot(host, <ToolboxDisclosure toolbox={toolbox} />); });
       expect(host.querySelector('details')!.open).toBe(true);
       expect(positioner.hasAttribute('inert')).toBe(closing);
       expect(details.querySelector('summary')!.getAttribute('aria-expanded')).toBe(String(!closing));
       expect(details.querySelector('[data-tool-filter="composer"]')!.getAttribute('aria-pressed')).toBe('true');
       expect(details.querySelector<HTMLElement>('[data-tool-group="composer"]')!.hidden).toBe(false);
       expect(details.querySelector<HTMLElement>('[data-tool-group="featured"]')!.hidden).toBe(true);
-      await act(async () => root!.render(<ToolboxDisclosure region="cn" locale="zh" currentToolId="image-converter" />));
+      await act(async () => root!.render(<ToolboxDisclosure toolbox={toolbox} currentToolId="image-converter" />));
       expect(details.querySelector<HTMLElement>('[data-tool-group="composer"]')!.hidden).toBe(false);
       expect(errors).not.toHaveBeenCalled();
     } finally {
@@ -118,11 +135,12 @@ describe('product navigation', () => {
   it('lets keyboard users reach the compact canvas controls and return to their trigger', async () => {
     const user = userEvent.setup();
     render(<ToolPageFrame region="cn" locale="zh" mode="canvas" title="Canvas">Canvas content</ToolPageFrame>);
-    const trigger = screen.getByRole('button', { name: messages.zh.navigationOptions });
+    const trigger = screen.getByRole('button', { name: getSiteMessages('zh').navigationOptions });
     await user.click(trigger);
-    const language = await screen.findByRole('link', { name: messages.zh.switchLanguage });
+    const language = await screen.findByLabelText('切换语言（当前为简体中文）', { selector: 'summary' });
     await waitFor(() => expect(document.activeElement).toBe(language));
-    expect(language.getAttribute('href')).toBe('/en/tools/');
+    await user.click(language);
+    expect(screen.getByRole('link', { name: 'English' }).getAttribute('href')).toBe('/en/tools/');
     await user.keyboard('{Escape}');
     await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
@@ -144,22 +162,22 @@ describe('product navigation', () => {
     );
     const input = screen.getByRole('textbox') as HTMLInputElement;
     await user.type(input, ' and ready');
-    await user.click(screen.getByRole('button', { name: messages.zh.switchDark }));
+    await user.click(screen.getByRole('button', { name: getSiteMessages('zh').switchDark }));
     expect(appearance).toBe('dark');
-    expect(screen.getByRole('button', { name: messages.zh.switchLight }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('button', { name: getSiteMessages('zh').switchLight }).getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByRole('textbox')).toBe(input);
     expect(input.value).toBe('file loaded and ready');
     act(() => { appearance = 'light'; window.dispatchEvent(new Event('t4f:appearance')); });
-    expect(screen.getByRole('button', { name: messages.zh.switchDark }).getAttribute('aria-pressed')).toBe('true');
-    const account = screen.getByRole('img', { name: messages.zh.accountReserved });
+    expect(screen.getByRole('button', { name: getSiteMessages('zh').switchDark }).getAttribute('aria-pressed')).toBe('true');
+    const account = screen.getByRole('img', { name: getSiteMessages('zh').accountReserved });
     expect(account.matches('button, a, [tabindex]')).toBe(false);
     expect(account.querySelector('svg')?.getAttribute('width')).toBe('20');
     expect(account.querySelector('svg')?.getAttribute('height')).toBe('20');
     const controls = container.querySelector('[data-navigation-controls]')!;
-    expect([...controls.children].map(element => element.tagName)).toEqual(['A', 'A', 'BUTTON', 'SPAN']);
+    expect([...controls.children].map(element => element.tagName)).toEqual(['DETAILS', 'A', 'BUTTON', 'SPAN']);
     expect(controls.children[1].getAttribute('href')).toBe('https://github.com/librecosta/tool4furry');
     expect(controls.children[1].getAttribute('rel')).toBe('noopener noreferrer');
-    expect(screen.getByRole('link', { name: messages.zh.switchLanguage }).getAttribute('href')).toBe('/en/tools/');
+    expect(controls.querySelector('[data-language-link]:not([aria-current])')?.getAttribute('href')).toBe('/en/tools/');
   });
 
   it('keeps form identity in content and lets the Astro intro own the sole H1', () => {
@@ -174,9 +192,9 @@ describe('product navigation', () => {
       'Form identity',
     );
     expect(
-      screen.getByRole('navigation', { name: messages.zh.headerNav }),
+      screen.getByRole('navigation', { name: getSiteMessages('zh').headerNav }),
     ).toBeTruthy();
-    expect(container.querySelector('summary')!.getAttribute('aria-label')).toBe(messages.zh.featuredTools);
+    expect(container.querySelector('summary')!.getAttribute('aria-label')).toBe(getSiteMessages('zh').featuredTools);
     rerender(
       <ToolPageFrame
         region="cn" locale="zh"
@@ -198,7 +216,7 @@ describe('product navigation', () => {
       vi.stubEnv('DEV', false);
       vi.spyOn(registry, 'getAvailableTools').mockReturnValue([]);
       const user = userEvent.setup();
-      const t = messages[defaultLocale(region)];
+      const t = getSiteMessages(defaultLocale(region));
       const { container } = render(
         <ToolPageFrame region={region} locale={defaultLocale(region)} mode="canvas" title="Current identity">
           Workspace
@@ -218,10 +236,10 @@ describe('product navigation', () => {
       expect(document.activeElement).toBe(trigger);
       await user.click(trigger); // jsdom does not implement native summary Enter activation.
       const empty = container.querySelector('[data-tool-group="featured"]')!;
-      expect(empty.textContent).toBe(toolboxCopy[defaultLocale(region)].empty);
+      expect(empty.textContent).toBe(t.toolboxEmpty);
       expect(
         screen
-          .getByText(toolboxCopy[defaultLocale(region)].empty, { selector: '[data-tool-group="featured"] p' }).closest('[data-tool-panel]')!
+          .getByText(t.toolboxEmpty, { selector: '[data-tool-group="featured"] p' }).closest('[data-tool-panel]')!
           .querySelectorAll(
             'a[href^="/tools/"]:not([href="/tools/"]), a[href^="/lab/"]',
           ),
@@ -286,7 +304,7 @@ describe('product navigation', () => {
         Workspace
       </ToolPageFrame>,
     );
-    await user.click(screen.getByLabelText(messages.zh.featuredTools, { selector: 'summary' }));
+    await user.click(screen.getByLabelText(getSiteMessages('zh').featuredTools, { selector: 'summary' }));
     const item = await screen.findByRole('link', { name: 'image-converter' });
     expect(item.getAttribute('href')).toBe('/tools/image-converter-slug/');
     expect(item.getAttribute('aria-current')).toBe('page');
@@ -306,11 +324,12 @@ describe('product navigation', () => {
     vi.stubEnv('DEV', dev);
     const user = userEvent.setup();
     render(<ToolPageFrame region={region} locale={defaultLocale(region)} mode="form" currentToolId="image-converter" title="Converter">Workspace</ToolPageFrame>);
-    await user.click(screen.getByLabelText(messages[defaultLocale(region)].featuredTools, { selector: 'summary' }));
-    const item = await screen.findByRole('link', { name: name => name.startsWith(imageConverterDefinition.copy[defaultLocale(region)].title) });
+    await user.click(screen.getByLabelText(getSiteMessages(defaultLocale(region)).featuredTools, { selector: 'summary' }));
+    const title = getLocalized(imageConverterDefinition.copy, defaultLocale(region)).title;
+    const item = await screen.findByRole('link', { name: name => name.startsWith(title) });
     expect(item.getAttribute('href')).toBe('/tools/image-converter/');
     expect(item.getAttribute('aria-current')).toBe('page');
-    expect(screen.queryByText(messages[defaultLocale(region)].empty)).toBeNull();
+    expect(screen.queryByText(getSiteMessages(defaultLocale(region)).empty)).toBeNull();
     expect(imageConverterDefinition.status).toBe('published');
   });
 
@@ -318,8 +337,8 @@ describe('product navigation', () => {
     setViewport();
     const user = userEvent.setup();
     const { container } = render(
-      <UiProvider labels={messages.zh}>
-        <WorkbenchLab region="cn" locale="zh" mode="canvas" />
+      <UiProvider labels={getSiteMessages('zh')}>
+        <WorkbenchLab region="cn" locale="zh" mode="canvas" {...frameContext('cn', 'zh')} />
       </UiProvider>,
     );
     expect(container.querySelectorAll('[data-tool-page-entry]')).toHaveLength(

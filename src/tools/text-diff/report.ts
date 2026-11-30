@@ -1,3 +1,4 @@
+import { translate, translator } from '../../i18n/runtime';
 import type { Locale } from '../../i18n/locale';
 import type { DiffLine, DiffResult } from './core';
 
@@ -5,7 +6,7 @@ export type DisplayRow =
   | { kind: 'line'; line: DiffLine; oldNumber?: number; newNumber?: number; text: string }
   | { kind: 'gap'; count: number };
 
-export const endingLabel = (value: string, locale: Locale) => value === 'none' ? (locale === 'zh' ? '无' : 'none') : value === 'mixed' ? (locale === 'zh' ? '混合' : 'mixed') : value;
+export const endingLabel = (value: string, locale: Locale) => value === 'none' ? (translate(locale, 'text-diff.none')) : value === 'mixed' ? (translate(locale, 'text-diff.mixed')) : value;
 
 /** Changes-only is a projection, never another diff. Two context lines per side. */
 export function displayRows(result: DiffResult, changesOnly: boolean): DisplayRow[] {
@@ -32,20 +33,20 @@ export function displayRows(result: DiffResult, changesOnly: boolean): DisplayRo
   return rows;
 }
 export function diffReport(result: DiffResult, changesOnly = false, locale: Locale = 'en') {
-  const zh = locale === 'zh';
-  const yes = (value: boolean) => value ? (zh ? '有' : 'yes') : (zh ? '无' : 'no');
+  const t = translator(locale);
+  const yes = (value: boolean) => value ? (t('text-diff.yes')) : (t('text-diff.no'));
   const lines = [
-    zh ? '文本差异报告' : 'Text difference report',
-    `+${result.added} ${zh ? '新增' : 'added'} · −${result.removed} ${zh ? '删除' : 'removed'}`,
-    `${zh ? '视图' : 'View'}: ${changesOnly ? (zh ? '仅变化（含两行上下文）' : 'Changes only (two context lines)') : (zh ? '全部' : 'All')}`,
-    `${zh ? '忽略行尾空白' : 'Ignore trailing whitespace'}: ${yes(result.ignoreEndWhitespace)}`,
-    `${zh ? '末尾换行（原文 → 新文）' : 'EOF newline (original → revised)'}: ${yes(result.eof.old)} → ${yes(result.eof.new)}`,
-    `${zh ? '换行符（原文 → 新文）' : 'Line endings (original → revised)'}: ${endingLabel(result.endings.old, locale)} → ${endingLabel(result.endings.new, locale)}`,
+    t('text-diff.reportTitle'),
+    `+${result.added} ${t('text-diff.report.added')} · −${result.removed} ${t('text-diff.report.removed')}`,
+    `${t('text-diff.reportView')}: ${changesOnly ? (t('text-diff.changesWithContext')) : (t('text-diff.all'))}`,
+    `${t('text-diff.ignoreTrailingWhitespace')}: ${yes(result.ignoreEndWhitespace)}`,
+    `${t('text-diff.eofNewline')}: ${yes(result.eof.old)} → ${yes(result.eof.new)}`,
+    `${t('text-diff.report.lineEndings')}: ${endingLabel(result.endings.old, locale)} → ${endingLabel(result.endings.new, locale)}`,
     '',
-    zh ? '原文行\t新文行\t标识\t内容' : 'Original\tRevised\tSign\tText',
+    t('text-diff.reportColumns'),
   ];
   for (const row of displayRows(result, changesOnly)) {
-    if (row.kind === 'gap') lines.push(`… ${row.count} ${zh ? '行未变化内容已隐藏' : 'unchanged lines hidden'} …`);
+    if (row.kind === 'gap') lines.push(`… ${row.count} ${t('text-diff.report.unchangedLinesHidden')} …`);
     else lines.push(`${row.oldNumber ?? ''}\t${row.newNumber ?? ''}\t${row.line.type === 'added' ? '+' : row.line.type === 'removed' ? '−' : ' '}\t${row.text}`);
   }
   return lines.join('\n');

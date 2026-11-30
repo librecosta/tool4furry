@@ -1,3 +1,4 @@
+import { formatMessage, translate } from '../../i18n/runtime';
 import s from './ui.module.scss';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import WorkbenchShell from '../../workbench/WorkbenchShell';
@@ -5,9 +6,6 @@ import { Button } from '../../ui/Button';
 import { FileDropzone } from '../../ui/FileDropzone';
 import type { Locale } from '../../i18n/locale';
 import { LocalError } from './bounds';
-export const tr = (locale: Locale, zh: string, en: string) =>
-  locale === 'zh' ? zh : en;
-
 export function Frame({
   locale,
   children,
@@ -15,7 +13,7 @@ export function Frame({
   locale: Locale;
   children: ReactNode;
 }) {
-  const label = tr(locale, '工具工作区', 'Tool workspace');
+  const label = translate(locale, "general.toolWorkspace");
   const [ready, setReady] = useState(false);
   useEffect(() => {
     setReady(true);
@@ -26,7 +24,7 @@ export function Frame({
       formWidth="wide"
       labels={{
         parameters: label,
-        close: tr(locale, '关闭', 'Close'),
+        close: translate(locale, "general.close"),
         showParameters: label,
         hideParameters: label,
         showTools: label,
@@ -54,12 +52,8 @@ export function ErrorText({ error }: { error?: string }) {
 }
 export const errorText = (e: unknown, locale: Locale) =>
   e instanceof LocalError
-    ? tr(locale, e.zh, e.en)
-    : tr(
-        locale,
-        '处理失败：输入可能损坏、不受支持或超出设备能力。',
-        'Processing failed: input may be damaged, unsupported or beyond device capacity.',
-      );
+    ? formatMessage(locale, e.detail)
+    : translate(locale, "general.processingFailedInputMayBeDamagedUnsupported");
 export function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob),
     a = document.createElement('a');
@@ -91,19 +85,15 @@ export function Copy({
           void Promise.resolve()
             .then(() => navigator.clipboard.writeText(value))
             .then(
-              () => setMessage(tr(locale, '已复制', 'Copied')),
+              () => setMessage(translate(locale, "general.copied")),
               () =>
                 setMessage(
-                  tr(
-                    locale,
-                    '复制失败，请手动选择复制。',
-                    'Copy failed. Select and copy the text manually.',
-                  ),
+                  translate(locale, "general.copyFailedSelectAndCopyTheText"),
                 ),
             );
         }}
       >
-        {tr(locale, '复制', 'Copy')}
+        {translate(locale, "general.copy")}
       </Button>
       {message && (
         <span role="status" className={s.note}>
@@ -133,7 +123,7 @@ export function TextDelivery({
         disabled={!enabled}
         onClick={() => saveBlob(new Blob([value], { type: mime }), filename)}
       >
-        {tr(locale, '下载', 'Download')}
+        {translate(locale, "general.download")}
       </Button>
     </div>
   );
@@ -159,7 +149,7 @@ export function Picker({
     setError(undefined);
     if (!multiple && files.length !== 1) {
       setError(
-        tr(locale, '请一次选择一个文件。', 'Select one file at a time.'),
+        translate(locale, "general.selectOneFileAtATime"),
       );
       return;
     }
@@ -168,18 +158,14 @@ export function Picker({
   return (
     <div className={s.stack}>
       <FileDropzone
-        label={tr(
-          locale,
-          '选择文件或拖放到这里',
-          'Choose files or drop them here',
-        )}
+        label={translate(locale, "general.chooseFilesOrDropThemHere")}
         multiple={multiple}
         accept={accept}
         disabled={disabled}
         issueMessages={{
-          type: tr(locale, '不支持的文件类型', 'Unsupported file type'),
-          size: tr(locale, '文件过大', 'File is too large'),
-          count: tr(locale, '文件数量超限', 'Too many files'),
+          type: translate(locale, "general.unsupportedFileType"),
+          size: translate(locale, "general.fileIsTooLarge"),
+          count: translate(locale, "general.tooManyFiles"),
         }}
         onFilesReceived={receive}
       />
@@ -200,7 +186,7 @@ export function Picker({
             }}
           />
           <Button disabled={disabled} onClick={() => ref.current?.click()}>
-            {tr(locale, '添加文件夹', 'Add folder')}
+            {translate(locale, "general.addFolder")}
           </Button>
         </>
       )}
@@ -239,11 +225,7 @@ export function FileRows({
           <Button
             size="sm"
             disabled={i === 0}
-            aria-label={tr(
-              locale,
-              `上移 ${row.file.name}`,
-              `Move up ${row.file.name}`,
-            )}
+            aria-label={translate(locale, "general.moveUp", { name: (row.file.name) })}
             onClick={() => move(i, i - 1)}
           >
             ↑
@@ -251,11 +233,7 @@ export function FileRows({
           <Button
             size="sm"
             disabled={i === rows.length - 1}
-            aria-label={tr(
-              locale,
-              `下移 ${row.file.name}`,
-              `Move down ${row.file.name}`,
-            )}
+            aria-label={translate(locale, "general.moveDown", { name: (row.file.name) })}
             onClick={() => move(i, i + 1)}
           >
             ↓
@@ -264,7 +242,7 @@ export function FileRows({
             size="sm"
             onClick={() => onChange(rows.filter((r) => r.id !== row.id))}
           >
-            {tr(locale, '移除', 'Remove')}
+            {translate(locale, "general.remove")}
           </Button>
         </li>
       ))}

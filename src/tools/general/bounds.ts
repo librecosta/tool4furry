@@ -1,14 +1,19 @@
+import type { UiMessage, UiMessageArgs, UiMessageKey } from '../../i18n/runtime';
+
 export const MiB = 1024 ** 2;
-export class LocalError extends Error {
+export class LocalError<Key extends UiMessageKey = UiMessageKey> extends Error {
+  readonly detail: UiMessage;
+
   constructor(
-    public zh: string,
-    public en: string,
+    key: Key,
+    ...args: UiMessageArgs<Key>
   ) {
-    super(en);
+    super(key);
+    this.detail = { key, params: args[0] as UiMessage['params'] };
   }
 }
-export function fail(zh: string, en: string): never {
-  throw new LocalError(zh, en);
+export function fail<Key extends UiMessageKey>(key: Key, ...args: UiMessageArgs<Key>): never {
+  throw new LocalError(key, ...args);
 }
 export function boundedFiles(
   files: readonly File[],
@@ -22,10 +27,10 @@ export function boundedFiles(
     files.some((f) => f.size > maxFile) ||
     files.reduce((n, f) => n + f.size, 0) > maxTotal
   )
-    fail('文件数量或体积超限。', 'File count or size limit exceeded.');
+    fail("general.fileCountOrSizeLimitExceeded");
 }
 export function boundedText(text: string, max = 500000) {
-  if (text.length > max) fail('文本过长。', 'Text is too long.');
+  if (text.length > max) fail("general.textIsTooLong");
 }
 export function integer(text: string, min: number, max: number) {
   if (
@@ -34,7 +39,7 @@ export function integer(text: string, min: number, max: number) {
     Number(text) < min ||
     Number(text) > max
   )
-    fail('无效或超限的数值。', 'Invalid or excessive value.');
+    fail("general.invalidOrExcessiveValue");
   return Number(text);
 }
 export function safeName(name: string) {

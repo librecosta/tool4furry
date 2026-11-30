@@ -1,6 +1,16 @@
-# Tool4Furry V0.8-I18N-A
+# Tool4Furry 国际化契约
 
-2026-11-30 架构审计，基于 Tool4Furry `develop` 的 `c56fca786af7`，以及 LibreCosta Website `master` 的 `1ed8ff06f207`。参考仓库用 Git 固定对象只读核对。附图作为菜单结构与视觉参考。本文档目录记录拟在后续阶段实现的契约，现行路径、工具和语种资格仍以源码为准。
+2026-11-30 的 I18N-A 架构审计基于 Tool4Furry `develop` 的 `c56fca786af7` 及 LibreCosta Website `master` 的 `1ed8ff06f207`。官网以固定 Git 对象只读核对，附图为菜单结构与视觉参考。I18N-B 实现九语注册、现有简中/英文基础和按页投影。路径、工具及语种资格以源码为准。
+
+## I18N-B 实现索引
+
+| 职责 | 当前实现 |
+| --- | --- |
+| 语言和地区资格 | [Locale Registry](../../../src/i18n/locale-registry.ts)、[Region Registry](../../../src/config/region.ts)、[静态路径](../../../src/i18n/locale.ts) |
+| 字典、消息及投影 | [翻译器](../../../src/i18n/translator.ts)、[回退与检查](../../../src/i18n/projection.ts)、[工具投影](../../../src/i18n/tool-messages.ts)、[目录投影](../../../src/site/catalog-copy.ts) |
+| 同页切换、地区回退 | [链接数据](../../../src/site/language.ts)、[共享菜单](../../../src/components/site/LanguageMenu.tsx) |
+| Canonical、hreflang、发现 | [页面图](../../../src/site/page-variants.ts)、[部署快照](../../../src/config/alternate-publication.ts)、[Sitemap 与 llms](../../../src/site/discovery.ts) |
+| 检查与证据 | `pnpm i18n:check`、[正式产物守卫](../../../scripts/verify-build.mjs)、[I18N-B 验收](../../evidence/i18n-b/README.md) |
 
 ## 审计摘要
 
@@ -22,7 +32,6 @@
 | 实现共享语言菜单及站点切换 | [语言菜单契约](language-menu-contract.md) |
 | 进入 I18N-B 或审核后续发布 | [实施顺序与验收](implementation-plan.md) |
 
-I18N-A 包含文档和审计。新增语言、翻译迁移、菜单与 SEO 的运行时实施从 I18N-B 起分批验收。
-## 本轮验证
+## I18N-A 审计验证
 
 固定 Git 基线核对参考源码和许可证，检查两区现有静态产物和 Chromium 字体请求。现有语言、导航、目录、SEO、发布和字体定向测试，8 个文件共 91 项通过。线上域名从本次环境未能解析，跨域索引测试在后续取得上线资格时执行。

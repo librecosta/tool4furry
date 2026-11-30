@@ -68,7 +68,7 @@ export class ImagesPdfCollection {
     void this.exclusive(`inspect-${page.id}`, this.life.signal, async () => {
       try {
         const source = await inspectComic(page.file, imagesPdfLimits);
-        if (source.info.format !== 'png' && source.info.format !== 'jpeg') fail('仅支持静态 PNG / JPEG 图片。', 'Only static PNG / JPEG images are supported.');
+        if (source.info.format !== 'png' && source.info.format !== 'jpeg') fail("images-to-pdf.onlyStaticPngJpegImagesAreSupported");
         if (this.life.signal.aborted || !this.view.pages.some(p => p.id === page.id)) return;
         this.patch(page.id, {source, status: 'ready'});
         this.thumbnail(page.id);

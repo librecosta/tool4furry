@@ -2,9 +2,9 @@
 import styles from './CatalogEmpty.module.scss';
 import { type Locale } from '../../i18n/locale';
 import type { Region } from '../../config/region';
-import { messages } from '../../i18n/messages';
+import { getSiteMessages } from '../../i18n/messages';
 interface Props { region: Region; locale: Locale }
-const t = messages[Astro.props.locale];
+const t = getSiteMessages(Astro.props.locale);
 ---
 <div data-catalog-empty class={styles.empty}>
   <svg class={styles.emptyArt} width="80" height="80" viewBox="0 0 80 80" fill="none" aria-hidden="true">

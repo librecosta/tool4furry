@@ -1,3 +1,4 @@
+import type { QrLabelKey } from '../labels';
 import { defaultQrBackgroundColor } from '../background';
 import { engineRegistry, type EngineId } from '../engines/catalog';
 import type { ModuleBody, ModuleShape, ModuleSize } from '../engines/module';
@@ -16,7 +17,7 @@ const ink = { kind: 'solid', color: '#000000' } as const;
 const appearance = { body: ink, finder: ink, syncFinder: false, light: defaultQrBackgroundColor, opacity: 1 } as const;
 const sample = 'https://example.com';
 
-function candidate<const Id extends string>(id: Id, title: { zh: string; en: string },
+function candidate<const Id extends string>(id: Id, title: QrLabelKey,
   shape: ModuleShape, size: ModuleSize, recommendedEcc: Ecc, recommendedFinder: FinderId,
   { opacity = 1, paint = ink, pointExpansion = 1 }: { opacity?: number; paint?: Paint; pointExpansion?: 1 | 1.01 } = {}) {
   return {
@@ -35,7 +36,7 @@ function candidate<const Id extends string>(id: Id, title: { zh: string; en: str
   } as const;
 }
 
-function enginePreset<const Id extends string>(id: Id, title: { zh: string; en: string },
+function enginePreset<const Id extends string>(id: Id, title: QrLabelKey,
   engine: Exclude<EngineId, 'module'>, recommendedEcc: Ecc, recommendedFinder: FinderId,
   { finderColor = appearance.finder.color, defaultVersion = 'auto' }: {
     finderColor?: HexColor;
@@ -57,23 +58,23 @@ const a1Point = { pointExpansion: 1.01 } as const;
 
 export const styleRegistry = {
   standard: {
-    id: 'standard', revision: 1, title: { zh: '标准二维码', en: 'Standard QR' },
+    id: 'standard', revision: 1, title: "qr-code-generator.standardQr",
     sample, recommendedEcc: 'M', recommendedFinder: 'standard-square', defaultVersion: 'auto', status: 'foundation',
     engine: engineRegistry.module.id,
     defaults() {
       return { ...common, style: { id: 'standard', revision: 1 }, body: engineRegistry.module.defaults, appearance } as const;
     },
   },
-  a1: candidate('a1', { zh: '基础方阵', en: 'Basic square' }, 'square', fixed(0.75), 'M', 'square', a1Point),
-  a1c: candidate('a1c', { zh: '轻圆点', en: 'Light dots' }, 'circle', fixed(0.75), 'M', 'ring', { ...a1Point, opacity: 0.5 }),
-  a1p: candidate('a1p', { zh: '行星点阵', en: 'Planet dots' }, 'circle', { kind: 'seeded', min: 0.3, max: 1 }, 'M', 'planet', a1Point),
-  r1: candidate('r1', { zh: '柔方', en: 'Soft squares' }, 'rounded', fixed(0.75), 'M', 'soft'),
-  c1: candidate('c1', { zh: '流线', en: 'Flow' }, 'connected', fixed(1), 'M', 'soft'),
-  h1: candidate('h1', { zh: '六角', en: 'Hexagons' }, 'hexagon', fixed(0.75), 'H', 'cut'),
-  a2: enginePreset('a2', { zh: '交错线', en: 'Lines' }, 'line', 'Q', 'soft'),
-  sp1: enginePreset('sp1', { zh: '构成派', en: 'Composition' }, 'composition', 'M', 'dsj', { finderColor: '#0B2D97' }),
-  c2: enginePreset('c2', { zh: '图像半调', en: 'Image halftone' }, 'halftone', 'H', 'pixel', { defaultVersion: 8 }),
-  g1: candidate('g1', { zh: '渐变', en: 'Gradient' }, 'circle', fixed(0.86), 'H', 'soft',
+  a1: candidate('a1', "qr-code-generator.basicSquare", 'square', fixed(0.75), 'M', 'square', a1Point),
+  a1c: candidate('a1c', "qr-code-generator.lightDots", 'circle', fixed(0.75), 'M', 'ring', { ...a1Point, opacity: 0.5 }),
+  a1p: candidate('a1p', "qr-code-generator.planetDots", 'circle', { kind: 'seeded', min: 0.3, max: 1 }, 'M', 'planet', a1Point),
+  r1: candidate('r1', "qr-code-generator.softSquares", 'rounded', fixed(0.75), 'M', 'soft'),
+  c1: candidate('c1', "qr-code-generator.flow", 'connected', fixed(1), 'M', 'soft'),
+  h1: candidate('h1', "qr-code-generator.hexagons", 'hexagon', fixed(0.75), 'H', 'cut'),
+  a2: enginePreset('a2', "qr-code-generator.lines", 'line', 'Q', 'soft'),
+  sp1: enginePreset('sp1', "qr-code-generator.composition", 'composition', 'M', 'dsj', { finderColor: '#0B2D97' }),
+  c2: enginePreset('c2', "qr-code-generator.imageHalftone", 'halftone', 'H', 'pixel', { defaultVersion: 8 }),
+  g1: candidate('g1', "qr-code-generator.gradient", 'circle', fixed(0.86), 'H', 'soft',
     { paint: { ...defaultGradient, space: 'whole' } }),
 } as const;
 

@@ -1,5 +1,6 @@
 import type { CatalogEntry } from './catalog';
 import type { Locale } from '../i18n/locale';
+import { getLocalized } from '../i18n/localized';
 import { domains, type DomainId } from './taxonomy';
 import { roles, type RoleId } from './roles';
 
@@ -30,7 +31,7 @@ export function addCatalogFixture(real: CatalogEntry[], realSections: CatalogDis
       id: `catalog-fixture-${sequence}`, fixture: true, status: 'draft',
       title: locale === 'zh' ? `目录样本 ${sequence} · ${group.keyword}` : `Catalog sample ${sequence} · ${group.keyword} layout verification`,
       summary, description: summary,
-      categoryId: group.category, category: domains[group.category][locale], groupId: group.id, group: group[locale],
+      categoryId: group.category, category: getLocalized(domains[group.category], locale), groupId: group.id, group: getLocalized(group, locale),
       roles: [roleIds[index % roleIds.length], roleIds[(index + 1) % roleIds.length]],
     };
   });

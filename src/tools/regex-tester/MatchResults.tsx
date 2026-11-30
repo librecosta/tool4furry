@@ -24,7 +24,7 @@ function Captures({ match, analysis, locate, measure, t }: {
     return () => observer.disconnect();
   }, [measure]);
   const groups = match.groups.map((value, index) => ({
-    title: analysis?.captures?.[index]?.name ?? t('组 ', 'Group ') + (index + 1),
+    title: analysis?.captures?.[index]?.name ?? t("regex-tester.group") + (index + 1),
     range: match.ranges?.[index], value, color: index + 1,
   }));
   if (!analysis?.captures) for (const [name, value] of Object.entries(match.named)) {
@@ -48,10 +48,10 @@ function Captures({ match, analysis, locate, measure, t }: {
     })}
     <Pager t={t} page={page} size={pageSize} count={groups.length} onChange={setPage} />
     <Button size="sm" variant="ghost" className={s.compactButton} aria-expanded={indices}
-      onClick={() => showIndices(value => !value)}>{t('详细索引', 'Detailed indices')}{indices ? <CaretDownIcon /> : <CaretRightIcon />}</Button>
+      onClick={() => showIndices(value => !value)}>{t("regex-tester.detailedIndices")}{indices ? <CaretDownIcon /> : <CaretRightIcon />}</Button>
     {indices && <p className={s.note}>
-      {t('匹配范围', 'Match range')} <code>{rangeLabel([match.index, match.end])}</code> · {t('UTF-16 索引', 'UTF-16 indices')}
-      {!match.ranges && <> · {t('浏览器未提供捕获范围', 'Capture ranges unavailable in this browser')}</>}
+      {t("regex-tester.matchRange")} <code>{rangeLabel([match.index, match.end])}</code> · {t("regex-tester.utf16Indices")}
+      {!match.ranges && <> · {t("regex-tester.captureRangesUnavailableInThisBrowser")}</>}
     </p>}
   </div>;
 }
@@ -64,12 +64,12 @@ export function MatchResults({ result, text, active, analysis, onSelect, locate,
     ? () => result.matches.map(match => match.value).join('\n') : undefined;
   return <div className={s.resultPane}>
     <header className={s.paneHeader}>
-      <strong>{t('匹配结果', 'Matches')}</strong>
-      <CopyAction label={t('复制全部结果', 'Copy all matches')} value={copyValue} t={t} />
+      <strong>{t("regex-tester.matches")}</strong>
+      <CopyAction label={t("regex-tester.copyAllMatches")} value={copyValue} t={t} />
     </header>
     {!!result?.matches.length && <MatchList {...{ result, text, active, analysis, onSelect, locate, t }} />}
     {!result?.matches.length && <div className={s.resultEmpty}>{result?.count === 0
-      ? t('未找到匹配。', 'No matches found.') : t('匹配结果将在这里显示。', 'Matches will appear here.')}</div>}
+      ? t("regex-tester.noMatchesFound") : t("regex-tester.matchesWillAppearHere")}</div>}
   </div>;
 }
 
@@ -117,7 +117,7 @@ function MatchList({ result, text, active, analysis, onSelect, locate, t }: {
   });
 
   return <div className={s.matchScroll} ref={scrollRef} data-match-scroll tabIndex={active < start || active >= end ? 0 : undefined}
-    role="region" aria-label={t('匹配结果列表', 'Match list')} onScroll={event => setScroll(event.currentTarget.scrollTop)}
+    role="region" aria-label={t("regex-tester.matchList")} onScroll={event => setScroll(event.currentTarget.scrollTop)}
     onKeyDown={event => {
       const element = event.target as HTMLElement;
       if (element !== event.currentTarget && !element.hasAttribute('data-match-row')) return;
@@ -147,8 +147,8 @@ function MatchList({ result, text, active, analysis, onSelect, locate, t }: {
               {String(index + 1).padStart(2, '0')}
             </span>
             <code title={match.value.length <= 512 ? match.value : undefined}
-              data-empty={!match.value || undefined}>{match.value ? valueLabel(match.value, t, 120) : t('零长度匹配', 'Zero-width match')}</code>
-            <small>{t('第 ' + lines[index] + ' 行', 'Line ' + lines[index])}</small>
+              data-empty={!match.value || undefined}>{match.value ? valueLabel(match.value, t, 120) : t("regex-tester.zeroWidthMatch")}</code>
+            <small>{t("regex-tester.line", { value: (lines[index]) })}</small>
           </button>
           {open && <Captures key={index} {...{ match, analysis, locate, measure, t }} />}
         </li>;

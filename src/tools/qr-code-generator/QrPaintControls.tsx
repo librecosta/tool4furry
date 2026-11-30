@@ -1,8 +1,9 @@
+import { translator } from '../../i18n/runtime';
 import type { Locale } from '../../i18n/locale';
 import { CheckboxField } from '../../ui/CheckboxField';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
-import { tr } from '../general/ui';
+
 import { QrColorPicker } from './QrColorPicker';
 import { QrOptionRow } from './QrOptionRow';
 import styles from './qr-parameters.module.scss';
@@ -19,11 +20,11 @@ type Props = {
 
 export function QrPaintControls(props: Props) {
   const { locale, paint, onPaint, target } = props;
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const finder = target === 'finder';
   const authoredColors = props.target === 'body' && props.authoredColors;
-  const startColor = t('起始颜色', 'Start color');
-  const endColor = t('终止颜色', 'End color');
+  const startColor = t("qr-code-generator.startColor");
+  const endColor = t("qr-code-generator.endColor");
   const whole = paint.kind !== 'solid' && paint.space === 'whole';
 
   function changeKind(kind: Paint['kind']) {
@@ -36,25 +37,25 @@ export function QrPaintControls(props: Props) {
   }
 
   return <div className={styles.creativeControls}>
-    <QrOptionRow label={finder ? t('定位材料', 'Finder material') : t('填充材料', 'Fill material')} value={paint.kind}
+    <QrOptionRow label={finder ? t("qr-code-generator.finderMaterial") : t("qr-code-generator.fillMaterial")} value={paint.kind}
       options={[
-        { value: 'solid', label: authoredColors ? t('原始配色', 'Original colors') : t('纯色', 'Solid') },
-        { value: 'linear', label: t('线性渐变', 'Linear gradient') },
-        { value: 'radial', label: t('径向渐变', 'Radial gradient') },
+        { value: 'solid', label: authoredColors ? t("qr-code-generator.originalColors") : t("qr-code-generator.solid") },
+        { value: 'linear', label: t("qr-code-generator.linearGradient") },
+        { value: 'radial', label: t("qr-code-generator.radialGradient") },
       ]} onValueChange={changeKind} />
     {paint.kind === 'solid' ? !authoredColors && <QrColorPicker locale={locale}
-      label={finder ? t('定位颜色', 'Finder color') : t('主体颜色', 'Body color')}
+      label={finder ? t("qr-code-generator.finderColor") : t("qr-code-generator.bodyColor")}
       value={paint.color} onChange={color => onPaint({ ...paint, color })} /> : <>
-      {!finder && <SelectField label={t('渐变范围', 'Gradient range')} value={paint.space}
+      {!finder && <SelectField label={t("qr-code-generator.gradientRange")} value={paint.space}
         options={[
-          { value: 'primitive', label: t('逐图元', 'Per shape') },
-          { value: 'symbol', label: t('整个内容区', 'Entire body') },
-          { value: 'whole', label: t('整张二维码', 'Entire QR code') },
+          { value: 'primitive', label: t("qr-code-generator.perShape") },
+          { value: 'symbol', label: t("qr-code-generator.entireBody") },
+          { value: 'whole', label: t("qr-code-generator.entireQrCode") },
         ]}
         onValueChange={space => {
           if (space === 'symbol' || space === 'primitive' || space === 'whole') onPaint({ ...paint, space });
         }} />}
-      <div className={styles.paintColors} role="group" aria-label={t('渐变颜色', 'Gradient colors')}>
+      <div className={styles.paintColors} role="group" aria-label={t("qr-code-generator.gradientColors")}>
         <span>{startColor}</span>
         <span>{endColor}</span>
         <div className={styles.paintGradient} data-qr-gradient style={{ backgroundImage: `linear-gradient(to right, ${paint.from}, ${paint.to})` }}>
@@ -64,19 +65,19 @@ export function QrPaintControls(props: Props) {
             trigger={<button type="button" className={styles.gradientStop}><span style={{ backgroundColor: paint.to }} aria-hidden /></button>} />
         </div>
       </div>
-      {paint.kind === 'linear' && <SliderField label={t('渐变方向', 'Gradient angle')} value={paint.angle}
+      {paint.kind === 'linear' && <SliderField label={t("qr-code-generator.gradientAngle")} value={paint.angle}
         min={0} max={360} unit="°" onValueChange={angle => onPaint({ ...paint, angle })} />}
       {paint.kind === 'radial' && <>
-        <SliderField label={t('中心 X', 'Center X')} value={paint.x * 100} min={0} max={100} unit="%"
+        <SliderField label={t("qr-code-generator.centerX")} value={paint.x * 100} min={0} max={100} unit="%"
           onValueChange={value => onPaint({ ...paint, x: value / 100 })} />
-        <SliderField label={t('中心 Y', 'Center Y')} value={paint.y * 100} min={0} max={100} unit="%"
+        <SliderField label={t("qr-code-generator.centerY")} value={paint.y * 100} min={0} max={100} unit="%"
           onValueChange={value => onPaint({ ...paint, y: value / 100 })} />
-        <SliderField label={t('渐变半径', 'Gradient radius')} value={paint.radius * 100} min={1} max={150} unit="%"
+        <SliderField label={t("qr-code-generator.gradientRadius")} value={paint.radius * 100} min={1} max={150} unit="%"
           onValueChange={value => onPaint({ ...paint, radius: value / 100 })} />
       </>}
     </>}
     {props.target === 'body' && !whole && (!authoredColors || paint.kind !== 'solid') && <div className={styles.paintLink}>
-      <CheckboxField label={t('与定位图案同步', 'Sync with finder patterns')} checked={props.syncFinder} onCheckedChange={props.onSyncFinder} />
+      <CheckboxField label={t("qr-code-generator.syncWithFinderPatterns")} checked={props.syncFinder} onCheckedChange={props.onSyncFinder} />
     </div>}
   </div>;
 }

@@ -1,7 +1,7 @@
 import type { ToolPageContent } from './tool-content';
-import type { Locale } from '../i18n/locale';
+import type { Localized } from '../i18n/localized';
 // Astro-only guide. Do not import this module from the interactive editor.
-export const imageResizeCropContent: Record<Locale, ToolPageContent> = {
+export const imageResizeCropContent = {
   zh: {
     title: '在线图片裁剪与尺寸调整 - 批量缩放 | Tool4Furry',
     h1: '图片尺寸与裁剪',
@@ -109,4 +109,4 @@ export const imageResizeCropContent: Record<Locale, ToolPageContent> = {
       },
     ],
   },
-};
+} satisfies Localized<ToolPageContent>;

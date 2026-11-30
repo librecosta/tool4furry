@@ -4,9 +4,9 @@ import type { NativeImageFormat } from '../image/types';
 import c from '../image-converter/converter.styles.module.scss';
 import form from '../../workbench/form-tool-layout.module.scss';
 import s from './resize.styles.module.scss';
-import type { resizeMessages } from './messages';
+import type { ResizeMessages } from './messages';
 
-export type ResizeMessages = (typeof resizeMessages)['zh'];
+export type { ResizeMessages } from './messages';
 
 export function ParameterChoices<Value extends string>({
   label, value, options, disabled, onValueChange,

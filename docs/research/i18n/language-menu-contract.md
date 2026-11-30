@@ -49,6 +49,14 @@ I18N-B 使用一个 LanguageMenu 组件为 CN、Global 和现有工具导航提�
 
 I18N-B 验收包含当前两地区双语、静态输出与禁用 JavaScript、主题和键盘全流程、点击外部、焦点复位、屏幕阅读器名称、嵌套 Popover、320/390 px 与桌面视口、长标签和九项纯测试数据。生产静态守卫验证本地区菜单的语言及实际链接与 Registry 投影一致。候选测试数据与 Draft 不进入正式菜单或发现体系。
 
+## I18N-B 实现
+
+Astro 静态导航和 React 工具导航共用一个原生披露组件。构建侧生成当前页面的本地化无障碍名称、语言选项及站点回退提示，再将结果传给组件。Canvas 工作区沿用已有的溢出浮层，语言菜单在其中复用同一份组件。 [语言菜单](../../../src/components/site/LanguageMenu.tsx) · [页面语言投影](../../../src/site/language.ts)
+
+静态页面通过原生披露和链接提供基础导航。共享增强脚本负责方向键、焦点、视口内定位和退场状态。退场开始时链接立即退出键盘和指针交互。点击地区链接直接导航至静态投影的 HTTPS 目标。目录筛选、查询和片段留在来源页面。 [导航增强](../../../src/styles/navigation-disclosure.js) · [交互测试](../../../tests/navigation-disclosure.test.mjs)
+
 ## 上游许可
 
 官网原始代码按 BSD 3-Clause 发布，菜单源码明确标注其动效轨道派生自 TuneShape Dropdown Menu。官网随附完整 MIT 文本，版权为 `Copyright (c) 2026 TuneShape contributors`。已对照 TuneShape `abc0b5c2d8db8cc39e61e9cc255fadf9b6d5d0d2` 的 MIT 许可证。官网当前文件未固定 TuneShape 动效所取的原始上游提交，该哈希仅用于许可证核对。如 I18N-B 采用实际代码或转写其动画轨道，保留源文件归属注释、完整 MIT 和来源链接，纳入项目现有第三方许可分发清单。复制官网原创源码时一并保留其 BSD-3-Clause 声明。I18N-A 只记录设计依据。 [官网许可声明](https://github.com/librecosta/website/blob/1ed8ff06f207bf60ed32e72263e2c48b8a62077a/LICENSE-STATEMENT.md) · [官网所附 TuneShape MIT](https://github.com/librecosta/website/blob/1ed8ff06f207bf60ed32e72263e2c48b8a62077a/public/License/tuneshape-dropdown.txt) · [TuneShape 上游许可证](https://github.com/orocoa/TuneShape/blob/abc0b5c2d8db8cc39e61e9cc255fadf9b6d5d0d2/LICENSE)
+
+I18N-B 以官网作为交互与结构参考，使用 Tool4Furry 的原生披露增强及独立编写的 SCSS 动画。 [菜单样式](../../../src/components/site/LanguageMenu.module.scss)

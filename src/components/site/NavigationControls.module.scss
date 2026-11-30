@@ -14,7 +14,7 @@
   padding: 8px;
   gap: var(--t4f-space-4);
   color: var(--t4f-nav-text);
-  background-color: transparent;
+  background-color: var(--nav-control-background, transparent);
   outline-color: var(--t4f-nav-focus);
   border-width: 0;
   border-radius: var(--t4f-radius-md);
@@ -40,16 +40,6 @@
   @media (prefers-reduced-motion: reduce) {
     transition-duration: 0ms;
   }
-}
-
-.currentLanguage {
-  color: var(--t4f-nav-text);
-  font-weight: 700;
-}
-
-.targetLanguage {
-  color: var(--t4f-nav-secondary);
-  font-weight: 400;
 }
 
 .github {

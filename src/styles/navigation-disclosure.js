@@ -129,3 +129,120 @@
       document.querySelectorAll(`${selector}[data-tool-motion="closing"]`).forEach(finish);
   });
 })();
+
+// Language navigation shares the native disclosure enhancement entry.
+(() => {
+  const selector = 'details[data-language-menu]';
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const exits = new WeakMap();
+  const from = target => target instanceof Element ? target.closest(selector) : null;
+  const trigger = menu => menu.querySelector('[data-language-trigger]');
+  const panel = menu => menu.querySelector('[data-language-panel]');
+  const opened = () => document.querySelectorAll(`${selector}[open]`);
+  const closing = menu => menu.hasAttribute('data-language-closing');
+
+  function fit(menu) {
+    const box = panel(menu);
+    box.style.removeProperty('--language-shift');
+    const bounds = box.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const left = (viewport?.offsetLeft ?? 0) + 16;
+    const right = left + (viewport?.width ?? window.innerWidth) - 32;
+    const bottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight) - 16;
+    const shift = Math.max(left - bounds.left, Math.min(0, right - bounds.right));
+    if (shift) box.style.setProperty('--language-shift', `${Math.ceil(shift)}px`);
+    box.style.setProperty('--language-space', `${Math.max(0, Math.floor(bottom - bounds.top))}px`);
+  }
+
+  function finish(menu) {
+    clearTimeout(exits.get(menu));
+    menu.open = false;
+    menu.removeAttribute('data-language-closing');
+    const box = panel(menu);
+    box.removeAttribute('inert');
+    box.removeAttribute('aria-hidden');
+    box.style.removeProperty('--language-shift');
+    box.style.removeProperty('--language-space');
+  }
+
+  function close(menu, restore = false) {
+    if (!menu.open || closing(menu)) return;
+    const summary = trigger(menu);
+    if (restore) summary.focus({ preventScroll: true });
+    summary.setAttribute('aria-expanded', 'false');
+    if (reducedMotion.matches) { finish(menu); return; }
+    const box = panel(menu);
+    box.setAttribute('inert', '');
+    box.setAttribute('aria-hidden', 'true');
+    menu.setAttribute('data-language-closing', '');
+    exits.set(menu, setTimeout(() => finish(menu), 120));
+  }
+
+  function open(menu) {
+    for (const other of opened()) if (other !== menu) close(other);
+    clearTimeout(exits.get(menu));
+    menu.removeAttribute('data-language-closing');
+    menu.open = true;
+    const box = panel(menu);
+    box.removeAttribute('inert');
+    box.removeAttribute('aria-hidden');
+    trigger(menu).setAttribute('aria-expanded', 'true');
+    fit(menu);
+  }
+
+  document.addEventListener('click', event => {
+    const menu = from(event.target);
+    if (!menu || event.defaultPrevented) return;
+    if (event.target.closest('[data-language-trigger]')) {
+      event.preventDefault();
+      if (menu.open && !closing(menu)) close(menu);
+      else open(menu);
+    } else if (event.button === 0 && !event.altKey && !event.ctrlKey && !event.shiftKey && !event.metaKey &&
+        event.target.closest('a[data-language-link][aria-current="true"]')) {
+      event.preventDefault();
+      close(menu, true);
+    }
+  });
+
+  document.addEventListener('pointerdown', event => {
+    for (const menu of opened()) if (!menu.contains(event.target)) close(menu);
+  });
+
+  document.addEventListener('focusout', event => {
+    const menu = from(event.target);
+    if (menu && !menu.contains(event.relatedTarget)) close(menu);
+  });
+
+  // Window capture gives the inner disclosure the first Escape in a canvas
+  // overflow popover. A second Escape reaches the outer popover normally.
+  window.addEventListener('keydown', event => {
+    const menu = from(event.target);
+    if (!menu) return;
+    const active = menu.open && !closing(menu);
+    const { key } = event;
+    if (key === 'Escape' && active) {
+      event.preventDefault();
+      event.stopPropagation();
+      close(menu, true);
+      return;
+    }
+    if (key !== 'ArrowDown' && key !== 'ArrowUp' && !(active && (key === 'Home' || key === 'End'))) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!active) open(menu);
+    const links = [...menu.querySelectorAll('[data-language-choice]')];
+    const index = links.indexOf(document.activeElement);
+    let next;
+    if (key === 'Home' || (index < 0 && key === 'ArrowDown')) next = 0;
+    else if (key === 'End' || (index < 0 && key === 'ArrowUp')) next = links.length - 1;
+    else next = (index + (key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+    links[next]?.focus();
+  }, true);
+
+  const refit = () => { for (const menu of opened()) if (!closing(menu)) fit(menu); };
+  window.addEventListener('resize', refit);
+  window.visualViewport?.addEventListener('resize', refit);
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) for (const menu of opened()) if (closing(menu)) finish(menu);
+  });
+})();

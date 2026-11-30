@@ -1,3 +1,4 @@
+import type { UiMessage } from '../../i18n/runtime';
 import { useEffect, useMemo, useState } from 'react';
 import type { WorkRequest, WorkResponse } from './protocol';
 import type { Conversion, Source, SourcePreview, TableResult } from './settings';
@@ -8,7 +9,7 @@ type Stage = {
   input?: SourcePreview;
   percent: number;
   finished?: { worker: Worker; result: TableResult };
-  error?: { zh: string; en: string };
+  error?: UiMessage;
 };
 
 export function useConversion(source: Source, conversion: Conversion) {
@@ -32,10 +33,7 @@ export function useConversion(source: Source, conversion: Conversion) {
     };
     const error = () => {
       worker?.terminate();
-      update({ finished: undefined, error: {
-        zh: '无法启动或继续转换任务。请重试。',
-        en: 'Could not start or continue conversion. Try again.',
-      } });
+      update({ finished: undefined, error: { key: "csv-json-converter.couldNotStartOrContinueConversionTry" } });
     };
     const timer = setTimeout(() => {
       try {
@@ -52,7 +50,7 @@ export function useConversion(source: Source, conversion: Conversion) {
           else if (data.type === 'result') update({ finished: { worker: session, result: data.result } });
           else if (data.type === 'error' && data.id === undefined) {
             session.terminate();
-            update({ error: data });
+            update({ error: data.detail });
           }
         };
         session.postMessage({ type: 'convert', ...request } satisfies WorkRequest);

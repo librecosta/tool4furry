@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { CropEditor } from '../src/tools/image-resize-crop/CropEditor';
 import { initialView, type ResizeView } from '../src/tools/image-resize-crop/session';
-import { resizeMessages } from '../src/tools/image-resize-crop/messages';
+import { getResizeMessages } from '../src/tools/image-resize-crop/messages';
 import { UiProvider } from '../src/ui/UiProvider';
-import { messages } from '../src/i18n/messages';
+import { getSiteMessages } from '../src/i18n/messages';
 import { setViewport } from './setup';
 
 let viewport = {width: 640, height: 420};
@@ -41,7 +41,7 @@ beforeEach(() => {
     return original.call(this);
   });
 });
-const t = resizeMessages.en;
+const t = getResizeMessages('en');
 const initial = (): ResizeView => ({
   ...initialView(), status: 'ready',
   source: {file: new File(['source'], 'large.png'), blob: new Blob(['source']), width: 4000, height: 2000, info: {format: 'png', width: 4000, height: 2000, orientation: 1}},
@@ -50,7 +50,7 @@ const initial = (): ResizeView => ({
 });
 function Example({start = initial}: {start?: () => ResizeView}) {
   const [view, setView] = useState(start);
-  return <UiProvider labels={messages.en}>
+  return <UiProvider labels={getSiteMessages('en')}>
     <CropEditor view={view} url="blob:bounded" t={t} onReset={() => {}} onCrop={crop => {
       changed(crop);
       setView(current => ({...current, crop}));

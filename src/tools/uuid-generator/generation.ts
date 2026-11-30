@@ -24,9 +24,9 @@ export async function generateBatch(settings: GenerationSettings): Promise<UuidB
     return { version, values: [parse(version === 'nil' ? NIL : MAX)] };
   if (version === 'v3' || version === 'v5') {
     const ns = namespace.length <= 45 ? decodeUuid(namespace) : undefined;
-    if (!ns) fail('请输入 128 位命名空间 UUID。', 'Enter a 128-bit namespace UUID.');
+    if (!ns) fail("uuid-generator.enterA128BitNamespaceUuid");
     const inputs = multiline ? uuidLines(names) : [names];
-    if (!inputs.length) fail('请输入至少一个名称。', 'Enter at least one name.');
+    if (!inputs.length) fail("uuid-generator.enterAtLeastOneName");
     const encoder = new TextEncoder();
     const encoded = inputs.map(name => {
       if (name.length > uuidLimits.nameBytes) failName();
@@ -39,7 +39,7 @@ export async function generateBatch(settings: GenerationSettings): Promise<UuidB
   }
   checkCount(count);
   if (!globalThis.crypto?.getRandomValues)
-    fail('浏览器不支持安全随机数。', 'Secure random numbers are unavailable.');
+    fail("uuid-generator.secureRandomNumbersAreUnavailable");
   const values = await mapUuidBatch(Array.from({ length: count }), () => {
     if (version === 'v4') return randomUuid();
     if (version === 'v7') return timeOrderedUuid();
@@ -49,5 +49,5 @@ export async function generateBatch(settings: GenerationSettings): Promise<UuidB
 }
 
 function failName(): never {
-  return fail('每个名称最多 4 KiB UTF-8。', 'Each name is limited to 4 KiB of UTF-8.');
+  return fail("uuid-generator.eachNameIsLimitedTo4Kib");
 }

@@ -21,7 +21,7 @@ export class OutputBuffer {
   bytes = 0;
 
   ensureFits(bytes: number) {
-    if (this.bytes + bytes > outputLimit) fail('转换结果超过 64 MiB。', 'The converted output exceeds 64 MiB.');
+    if (this.bytes + bytes > outputLimit) fail("csv-json-converter.theConvertedOutputExceeds64Mib");
   }
 
   append(text: string) {

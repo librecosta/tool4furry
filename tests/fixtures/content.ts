@@ -8,8 +8,8 @@ export const fixtureContents: ToolContentMap = Object.fromEntries(
       (['zh', 'en'] as const).map((locale) => [
         locale,
         {
-          title: `${tool.copy[locale].title} — Tool4Furry`,
-          description: tool.copy[locale].description,
+          title: `${tool.copy[locale]!.title} — Tool4Furry`,
+          description: tool.copy[locale]!.description,
           h1:
             locale === 'zh' ? `测试标题 ${tool.id}` : `Test heading ${tool.id}`,
           intro:

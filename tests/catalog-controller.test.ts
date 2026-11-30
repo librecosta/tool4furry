@@ -1,3 +1,4 @@
+import { getCatalogMessages } from '../src/site/catalog-copy';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import { initCatalog } from '../src/site/catalog-controller';
@@ -28,6 +29,7 @@ function fixture(n = 121, query = '', desktop = true) {
     dialog.close = vi.fn(function(this: HTMLDialogElement) { this.open = false; this.dispatchEvent(new Event('close')); });
   }
   const root = document.querySelector<HTMLElement>('main')!;
+  root.dataset.catalogMessages = JSON.stringify(getCatalogMessages('en').interactive);
   dispose = initCatalog(root);
   return { root, resize, search: root.querySelector<HTMLInputElement>('input[type="search"]')!, results: root.querySelector<HTMLElement>('[data-catalog-results]')! };
 }
@@ -36,11 +38,11 @@ const visibleIds = () => [...document.querySelectorAll<HTMLElement>('[data-catal
 afterEach(() => { dispose?.(); dispose = undefined; document.body.innerHTML = ''; });
 
 describe('catalog browser controller with isolated fixtures', () => {
-  it('restores and clamps direct URL state, discards junk and keeps locale links local', () => {
-    fixture(37, '?group=image-processing&page=999&role=painter&redirect=https://bad.test');
+  it('restores and clamps direct URL state without passing filters or search to a locale link', () => {
+    fixture(37, '?group=image-processing&page=999&q=PNG&role=painter&redirect=https://bad.test');
     expect(visibleIds()).toEqual(['item-25','item-27','item-29','item-31','item-33','item-35']);
-    expect(window.location.search).toBe('?group=image-processing&role=painter&page=2');
-    expect(document.querySelector('[data-language-link]')?.getAttribute('href')).toBe('/en/tools/?group=image-processing&role=painter&page=2');
+    expect(window.location.search).toBe('?group=image-processing&role=painter&q=PNG&page=2');
+    expect(document.querySelector('[data-language-link]')?.getAttribute('href')).toBe('/en/tools/');
     expect(document.querySelector('[data-filter="category"][data-value="images"]')?.getAttribute('aria-expanded')).toBe('true');
   });
   it('opens and selects whole parent rows, but collapsing preserves filters, page and scrolling', () => {

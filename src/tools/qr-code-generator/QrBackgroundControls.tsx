@@ -1,10 +1,11 @@
+import { translator } from '../../i18n/runtime';
 import { ImagesIcon, TrashIcon } from '@phosphor-icons/react';
 import { lazy, Suspense, useRef, useState, type RefObject } from 'react';
 import type { CreativeAsset } from '../../assets/creative';
 import type { Locale } from '../../i18n/locale';
 import { Button, IconButton } from '../../ui/Button';
 import { SliderField } from '../../ui/SliderField';
-import { ErrorText, tr } from '../general/ui';
+import { ErrorText } from '../general/ui';
 import { defaultQrBackgroundColor, defaultQrPhotoPlacement, qrPhotoMaxZoom, type QrBackground, type QrBackgroundPhoto, type QrPhotoSource } from './background';
 import { PresetCarousel } from './QrArtworkControls';
 import { QrColorPicker } from './QrColorPicker';
@@ -17,17 +18,17 @@ import styles from './qr-background-controls.module.scss';
 const CreativeAssetPicker = lazy(() => import('../../ui/creative-assets/CreativeAssetPicker'));
 
 const presets = {
-  '#FFFFFF': { zh: '纯白', en: 'White' },
-  '#FAF4E8': { zh: '奶油', en: 'Cream' },
-  [defaultQrBackgroundColor]: { zh: '浅沙', en: 'Sand' },
-  '#F4DFAD': { zh: '蜂蜜', en: 'Honey' },
-  '#F8DFE6': { zh: '花瓣粉', en: 'Petal' },
-  '#EAE5F7': { zh: '薰衣草', en: 'Lavender' },
-  '#E3EDF8': { zh: '冰蓝', en: 'Ice blue' },
-  '#E2F0E9': { zh: '薄荷', en: 'Mint' },
-  '#E3EBDC': { zh: '鼠尾草', en: 'Sage' },
-  '#46566D': { zh: '岩蓝', en: 'Slate' },
-  '#32283E': { zh: '深梅紫', en: 'Plum' },
+  '#FFFFFF': "qr-code-generator.white",
+  '#FAF4E8': "qr-code-generator.cream",
+  [defaultQrBackgroundColor]: "qr-code-generator.sand",
+  '#F4DFAD': "qr-code-generator.honey",
+  '#F8DFE6': "qr-code-generator.petal",
+  '#EAE5F7': "qr-code-generator.lavender",
+  '#E3EDF8': "qr-code-generator.iceBlue",
+  '#E2F0E9': "qr-code-generator.mint",
+  '#E3EBDC': "qr-code-generator.sage",
+  '#46566D': "qr-code-generator.slate",
+  '#32283E': "qr-code-generator.plum",
 } as const;
 type PresetColor = keyof typeof presets;
 const colors = Object.keys(presets) as PresetColor[];
@@ -47,14 +48,14 @@ export function QrBackgroundControls({ locale, color, onColor, background, onBac
   source: ReturnType<typeof useQrBackground>;
   container?: RefObject<HTMLDivElement | null>;
 }) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerRequested, setPickerRequested] = useState(false);
   const pickerButton = useRef<HTMLButtonElement>(null);
   const { base, photo } = background;
   const selected = colors.find(preset => preset === color.toUpperCase());
-  const photoLabel = photo ? t('更换图片', 'Replace image') : t('选择图片', 'Choose image');
-  const removeLabel = t('移除背景图片', 'Remove background image');
+  const photoLabel = photo ? t("qr-code-generator.replaceImage") : t("qr-code-generator.chooseImage");
+  const removeLabel = t("qr-code-generator.removeBackgroundImage");
 
   function usePhoto(next: QrPhotoSource) {
     onBackground({ ...background, photo: { ...(photo ?? defaultQrPhotoPlacement), source: next } });
@@ -74,18 +75,18 @@ export function QrBackgroundControls({ locale, color, onColor, background, onBac
   }
 
   return <>
-    <QrOptionRow label={t('背景底色', 'Background base')} value={base} options={[
-      { value: 'solid', label: t('纯色', 'Solid') },
-      { value: 'transparent', label: t('透明', 'Transparent') },
+    <QrOptionRow label={t("qr-code-generator.backgroundBase")} value={base} options={[
+      { value: 'solid', label: t("qr-code-generator.solid") },
+      { value: 'transparent', label: t("qr-code-generator.transparent") },
     ]} onValueChange={value => onBackground({ ...background, base: value })} />
     {base === 'solid' && <>
-      <PresetCarousel label={t('背景色预设', 'Background presets')} ids={colors} selected={selected}
-        images={thumbnails} titleOf={id => presets[id][locale]} onSelect={onColor} />
-      <QrColorPicker locale={locale} label={t('自定义颜色', 'Custom color')} value={color} onChange={onColor} />
+      <PresetCarousel label={t("qr-code-generator.backgroundPresets")} ids={colors} selected={selected}
+        images={thumbnails} titleOf={id => t(presets[id])} onSelect={onColor} />
+      <QrColorPicker locale={locale} label={t("qr-code-generator.customColor")} value={color} onChange={onColor} />
     </>}
     <div className={styles.photo} data-qr-background-picker-open={pickerOpen || undefined}>
       <div className={styles.photoHeading}>
-        <span>{t('背景图片', 'Background image')}</span>
+        <span>{t("qr-code-generator.backgroundImage")}</span>
         <div className={styles.actions}>
           {photo && <IconButton label={removeLabel} title={removeLabel} variant="ghost" size="sm" onClick={() => {
             source.clearLocal();
@@ -100,24 +101,24 @@ export function QrBackgroundControls({ locale, color, onColor, background, onBac
           </Button>
         </div>
       </div>
-      {source.status === 'loading' && <p className={styles.pending} role="status">{t('正在加载背景图片…', 'Loading background image…')}</p>}
+      {source.status === 'loading' && <p className={styles.pending} role="status">{t("qr-code-generator.loadingBackgroundImage")}</p>}
       {source.status === 'error' && <div className={styles.photoHeading}>
         <ErrorText error={source.error} />
-        {source.retry && <Button variant="ghost" size="sm" onClick={source.retry}>{t('重试', 'Retry')}</Button>}
+        {source.retry && <Button variant="ghost" size="sm" onClick={source.retry}>{t("qr-code-generator.retry")}</Button>}
       </div>}
       {photo && <>
-        <QrOptionRow label={t('图片适应', 'Image fit')} value={photo.fit} options={[
-          { value: 'cover', label: t('填满画布', 'Cover') },
-          { value: 'contain', label: t('完整显示', 'Contain') },
+        <QrOptionRow label={t("qr-code-generator.imageFit")} value={photo.fit} options={[
+          { value: 'cover', label: t("qr-code-generator.cover") },
+          { value: 'contain', label: t("qr-code-generator.contain") },
         ]} onValueChange={fit => setPhotoSettings({ fit })} />
         <div className={styles.sliders}>
-          <SliderField label={t('图片不透明度', 'Image opacity')} value={Math.round(photo.opacity * 100)} unit="%"
+          <SliderField label={t("qr-code-generator.imageOpacity")} value={Math.round(photo.opacity * 100)} unit="%"
             onValueChange={value => setPhotoSettings({ opacity: value / 100 })} />
-          <SliderField label={t('缩放', 'Zoom')} value={photo.zoom} min={1} max={qrPhotoMaxZoom} step={0.1} unit="×"
+          <SliderField label={t("qr-code-generator.zoom")} value={photo.zoom} min={1} max={qrPhotoMaxZoom} step={0.1} unit="×"
             onValueChange={zoom => setPhotoSettings({ zoom })} />
-          <SliderField label={t('水平位置', 'Horizontal position')} value={Math.round(photo.x * 100)} min={-100} max={100} step={5} unit="%"
+          <SliderField label={t("qr-code-generator.horizontalPosition")} value={Math.round(photo.x * 100)} min={-100} max={100} step={5} unit="%"
             onValueChange={value => setPhotoSettings({ x: value / 100 })} />
-          <SliderField label={t('垂直位置', 'Vertical position')} value={Math.round(photo.y * 100)} min={-100} max={100} step={5} unit="%"
+          <SliderField label={t("qr-code-generator.verticalPosition")} value={Math.round(photo.y * 100)} min={-100} max={100} step={5} unit="%"
             onValueChange={value => setPhotoSettings({ y: value / 100 })} />
         </div>
       </>}

@@ -5,14 +5,14 @@ import controls from '../../ui/controls.module.scss';
 import { ImageThumbnail } from '../image/ImageThumbnail';
 import { useOwnedUrl } from '../image-converter/use-owned-url';
 import type { MetadataSession, MetadataTask } from './session';
-import type { messages } from './messages';
+import type { MetadataLabels } from './messages';
 import s from './styles.module.scss';
 
 export const previewButtonId = (id: string) => `metadata-preview-${id}`;
 
 /** The row owns only its original thumbnail URL; cleanup results stay in the session. */
 export function MetadataTaskRow({ task, owner, selected, t, status, error, onMutate, onPreview }: {
-  task: MetadataTask; owner: MetadataSession; selected: boolean; t: (typeof messages)['zh'];
+  task: MetadataTask; owner: MetadataSession; selected: boolean; t: MetadataLabels;
   status: string; error?: string; onMutate: (action: () => void) => void; onPreview: () => void;
 }) {
   const sourceUrl = useOwnedUrl(task.source?.blob, owner.resources);

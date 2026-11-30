@@ -4,7 +4,7 @@ import { Popover } from '@base-ui/react/popover';
 import { DotsThreeIcon } from '@phosphor-icons/react';
 import type { Region } from '../config/region';
 import type { WorkspaceMode } from './types';
-import { messages } from '../i18n/messages';
+import type { ToolChromeMessages } from '../i18n/messages';
 import c from '../ui/controls.module.scss';
 import menu from '../styles/menu.module.scss';
 import site from '../layouts/SiteLayout.module.scss';
@@ -14,7 +14,8 @@ import n from '../components/site/NavigationControls.module.scss';
 import s from './ToolPageFrame.module.scss';
 import { NavigationControls } from '../components/site/NavigationControls';
 import { ToolboxDisclosure } from '../components/site/ToolboxDisclosure';
-import { languageLink, type LanguageLink } from '../site/language';
+import type { LanguageMenuData } from '../site/language';
+import type { ToolboxDisclosureData } from '../site/toolbox-navigation';
 
 // Product navigation belongs to page composition, never to a tool's local modes.
 export default function ToolPageFrame({
@@ -27,6 +28,8 @@ export default function ToolPageFrame({
   children,
   intro,
   navigation,
+  toolbox,
+  labels: t,
 }: {
   region: Region; locale: Locale;
   mode: WorkspaceMode;
@@ -35,11 +38,11 @@ export default function ToolPageFrame({
   debug?: ReactNode;
   children: ReactNode;
   intro?: ReactNode;
-  navigation?: LanguageLink;
+  navigation: LanguageMenuData;
+  toolbox: ToolboxDisclosureData;
+  labels: ToolChromeMessages;
 }) {
-  const t = messages[locale];
   const floating = mode === 'canvas' && !intro;
-  const alternate = navigation ?? languageLink(localizedPath('/tools/', region, locale), region);
   return (
     <div className={[s.frame, floating && s.canvasFrame].filter(Boolean).join(' ')}>
       <header
@@ -84,7 +87,7 @@ export default function ToolPageFrame({
               <span data-brand-wordmark className={brand.brandFull}>Tool4Furry</span>
               <span aria-hidden className={brand.brandShort}>T4F</span>
             </a>
-            <ToolboxDisclosure region={region} locale={locale} currentToolId={currentToolId} compact={floating} />
+            <ToolboxDisclosure toolbox={toolbox} currentToolId={currentToolId} compact={floating} />
           </div>
           {floating && (
             <h1 title={title} className={s.title}>
@@ -93,7 +96,7 @@ export default function ToolPageFrame({
           )}
           {!floating && (
             <div className={n.actions}>
-              <NavigationControls region={region} locale={locale} link={alternate} />
+              <NavigationControls navigation={navigation} labels={t} />
               {debug && <div className={s.debug}>{debug}</div>}
             </div>
           )}
@@ -113,9 +116,9 @@ export default function ToolPageFrame({
                 >
                   <Popover.Popup
                     aria-label={t.navigationOptions}
-                    className={[menu.popup, n.chrome].filter(Boolean).join(' ')}
+                    className={[menu.popup, s.canvasOverflow, n.chrome].filter(Boolean).join(' ')}
                   >
-                    <NavigationControls region={region} locale={locale} link={alternate} />
+                    <NavigationControls navigation={navigation} labels={t} inPopover />
                   </Popover.Popup>
                 </Popover.Positioner>
               </Popover.Portal>

@@ -3,11 +3,11 @@ import styles from './InformationPage.module.scss';
 import { localizedPath, type Locale } from '../../i18n/locale';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { region } from '../../config/site';
-import { informationContent, type InformationKind } from '../../site/information-content';
+import { getInformationContent, type InformationKind } from '../../site/information-content';
 
 interface Props { kind: InformationKind; locale: Locale }
 const { kind, locale } = Astro.props;
-const content = informationContent[region][locale][kind];
+const content = getInformationContent(region, locale, kind);
 ---
 <SiteLayout locale={locale} title={content.h1} fullTitle={content.title} description={content.description}>
   <main id="main-content" class:list={[styles.fluid, styles.main]}>

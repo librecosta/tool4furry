@@ -70,7 +70,7 @@ export function Stage({ t, editing, scene, font, scale, size, status, error, pho
     (space.width - 32) / (scene.width * scale), (space.height - 32) / (scene.height * scale), 1));
   const ratio = zoom ?? fit ?? 0.5;
   const adjust = (delta: number) => setZoom(+Math.max(0.1, Math.min(2, ratio + delta)).toFixed(2));
-  const expandLabel = fullscreen ? t('退出全屏', 'Exit full screen') : t('全屏', 'Full screen');
+  const expandLabel = fullscreen ? t("code-image-generator.exitFullScreen") : t("code-image-generator.fullScreen");
   const photo = dragTarget === 'canvas' ? scene?.canvasPhoto : dragTarget === 'window' ? scene?.windowPhoto : undefined;
   const repositioning = !!photo && (photo.travelX > 0.01 || photo.travelY > 0.01);
 
@@ -107,12 +107,12 @@ export function Stage({ t, editing, scene, font, scale, size, status, error, pho
     if (drag.current?.id === event.pointerId) drag.current = undefined;
   }
 
-  return <section className={s.stage} aria-label={t('画布', 'Canvas')} data-code-stage tabIndex={-1}>
+  return <section className={s.stage} aria-label={t("code-image-generator.canvas")} data-code-stage tabIndex={-1}>
     <div className={s.stageHeader}>
-      <span>{editing ? t('代码编辑器', 'Code editor') : t('画布', 'Canvas')}</span>
+      <span>{editing ? t("code-image-generator.codeEditor") : t("code-image-generator.canvas")}</span>
       <span>{!editing && (repositioning
-        ? dragTarget === 'canvas' ? t('拖动画布背景', 'Drag the canvas background') : t('拖动窗口背景', 'Drag the window background')
-        : zoom === undefined ? t('自动适应', 'Auto fit') : `${Math.round(zoom * 100)}%`)}</span>
+        ? dragTarget === 'canvas' ? t("code-image-generator.dragTheCanvasBackground") : t("code-image-generator.dragTheWindowBackground")
+        : zoom === undefined ? t("code-image-generator.autoFit") : `${Math.round(zoom * 100)}%`)}</span>
     </div>
     <div className={s.stageBody}>
       <div className={s.editorMount} hidden={!editing}>{editor}</div>
@@ -120,7 +120,7 @@ export function Stage({ t, editing, scene, font, scale, size, status, error, pho
         <div className={s.artboard} hidden={!scene || !!error}
           data-transparent={scene?.background.kind === 'transparent' || !!scene?.canvasPhoto || undefined}
           style={scene ? { width: scene.width * scale * ratio, height: scene.height * scale * ratio } : undefined}>
-          <canvas ref={preview} aria-label={t('代码图片预览', 'Code image preview')}
+          <canvas ref={preview} aria-label={t("code-image-generator.codeImagePreview")}
             data-logical-width={scene?.width} data-logical-height={scene?.height}
             data-repositioning={repositioning || undefined}
             onPointerDown={startDrag} onPointerMove={updateDrag}
@@ -136,23 +136,23 @@ export function Stage({ t, editing, scene, font, scale, size, status, error, pho
         </div>
         {photoPrompt ? <div className={`${s.stageNotice} ${s.stagePhotoPrompt}`}>
           {photoPrompt.error && <span role="alert" className={s.photoError}>{photoPrompt.error}</span>}
-          {photoPrompt.pending && <span role="status">{t('正在读取背景图片…', 'Reading background image…')}</span>}
+          {photoPrompt.pending && <span role="status">{t("code-image-generator.readingBackgroundImage")}</span>}
           <Button className={s.stageImport} variant="primary" aria-haspopup="dialog" onClick={event => photoPrompt.choose(event.currentTarget)}>
-            <ImageSquareIcon size={18} aria-hidden="true" /> {t('选择背景图片', 'Choose background image')}
+            <ImageSquareIcon size={18} aria-hidden="true" /> {t("code-image-generator.chooseBackgroundImage")}
           </Button>
         </div> : (!scene || error) && <div role={error ? 'alert' : 'status'} className={s.stageNotice}>{error || status}</div>}
       </div>
     </div>
     <div className={s.stageFooter}>
       <output aria-live="polite">{size ? `${size.width} × ${size.height} px` : '—'}</output>
-      <div className={s.zoomControls} aria-label={t('画布视图控制', 'Canvas view controls')}>
-        <Tooltip borderless content={t('缩小', 'Zoom out')}>
-          <IconButton variant="ghost" size="sm" label={t('缩小', 'Zoom out')} disabled={editing || !scene} onClick={() => adjust(-0.15)}><MinusIcon size={15} /></IconButton>
+      <div className={s.zoomControls} aria-label={t("code-image-generator.canvasViewControls")}>
+        <Tooltip borderless content={t("code-image-generator.zoomOut")}>
+          <IconButton variant="ghost" size="sm" label={t("code-image-generator.zoomOut")} disabled={editing || !scene} onClick={() => adjust(-0.15)}><MinusIcon size={15} /></IconButton>
         </Tooltip>
-        <Button variant="ghost" size="sm" disabled={editing || !scene} aria-pressed={zoom === undefined} onClick={() => setZoom(undefined)}>{t('适应', 'Fit')}</Button>
+        <Button variant="ghost" size="sm" disabled={editing || !scene} aria-pressed={zoom === undefined} onClick={() => setZoom(undefined)}>{t("code-image-generator.fit")}</Button>
         <Button variant="ghost" size="sm" disabled={editing || !scene} aria-pressed={zoom === 1} onClick={() => setZoom(1)}>100%</Button>
-        <Tooltip borderless content={t('放大', 'Zoom in')}>
-          <IconButton variant="ghost" size="sm" label={t('放大', 'Zoom in')} disabled={editing || !scene} onClick={() => adjust(0.15)}><PlusIcon size={15} /></IconButton>
+        <Tooltip borderless content={t("code-image-generator.zoomIn")}>
+          <IconButton variant="ghost" size="sm" label={t("code-image-generator.zoomIn")} disabled={editing || !scene} onClick={() => adjust(0.15)}><PlusIcon size={15} /></IconButton>
         </Tooltip>
         <Tooltip borderless content={expandLabel}>
           <IconButton variant="ghost" size="sm" label={expandLabel} onClick={toggleFullscreen}>

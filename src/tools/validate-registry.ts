@@ -1,6 +1,6 @@
 import { domains, groups, audiences, contexts } from '../site/taxonomy';
 import { roles } from '../site/roles';
-import { locales } from '../i18n/locale';
+import { publishedLocales } from '../i18n/locale';
 import { regions, type Region } from '../config/region';
 import type { ToolDefinition } from './types';
 
@@ -58,7 +58,8 @@ export function registryIssues(
         (!Object.hasOwn(loaders, tool.id) || typeof loaders[tool.id] !== 'function')
       )
         issues.push(`${tool.id}: missing loader`);
-      for (const locale of Object.keys(locales) as (keyof typeof locales)[]) {
+      const requiredLocales = new Set(tool.regions.filter(id => Object.hasOwn(regions, id)).flatMap(publishedLocales));
+      for (const locale of requiredLocales) {
         const copy = tool.copy[locale];
         if (!copy?.title?.trim() || !copy?.description?.trim())
           issues.push(`${tool.id}: missing ${locale} copy`);

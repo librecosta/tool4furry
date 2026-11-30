@@ -1,3 +1,4 @@
+import { translate, translator } from '../../i18n/runtime';
 import { Dialog } from '@base-ui/react/dialog';
 import { Menu } from '@base-ui/react/menu';
 import { Popover } from '@base-ui/react/popover';
@@ -10,7 +11,7 @@ import { CheckboxField } from '../../ui/CheckboxField';
 import { DatePickerField } from '../../ui/date-time/DatePickerField';
 import { TimePickerField } from '../../ui/date-time/TimePickerField';
 import { TextAreaField, TextField, type TextFieldProps } from '../../ui/TextField';
-import { tr } from '../general/ui';
+
 import { qrContentFields, qrContentKinds, qrContentRegistry, type QrContentKind } from './content/registry';
 import type { QrContent } from './content/types';
 import { displayMultilineQrText, editMultilineQrText, replaceQrText } from './qr-input';
@@ -27,9 +28,9 @@ export function QrContentTypePicker({ locale, kind, onSelect, container }: {
 }) {
   const currentType = qrContentRegistry[kind];
   const SelectedIcon = currentType.icon;
-  const label = tr(locale, '内容类型', 'Content type');
+  const label = translate(locale, "qr-code-generator.contentType");
   return <Menu.Root>
-    <Menu.Trigger render={<IconButton label={label} title={label} aria-description={currentType[locale]}
+    <Menu.Trigger render={<IconButton label={label} title={label} aria-description={translate(locale, currentType.title)}
       className={s.typeTrigger} variant="ghost" size="sm">
       <SelectedIcon size={19} aria-hidden />
       <CaretDownIcon size={11} aria-hidden />
@@ -42,7 +43,7 @@ export function QrContentTypePicker({ locale, kind, onSelect, container }: {
               const { icon: Icon } = qrContentRegistry[type];
               return <Menu.RadioItem key={type} value={type} closeOnClick className={s.menuItem}>
                 <Icon size={18} aria-hidden />
-                <span>{qrContentRegistry[type][locale]}</span>
+                <span>{translate(locale, qrContentRegistry[type].title)}</span>
                 <Menu.RadioItemIndicator><CheckIcon size={16} aria-hidden /></Menu.RadioItemIndicator>
               </Menu.RadioItem>;
             })}
@@ -74,17 +75,15 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
   const [rawTextVisible, setRawTextVisible] = useState(false);
   const [dateDrafts, setDateDrafts] = useState<Partial<Record<CalendarField, string>>>({});
   const pasted = useRef<{ input: HTMLTextAreaElement; position: number }>(null);
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const contentType = qrContentRegistry[draft.kind];
   const TypeIcon = contentType.icon;
-  const title = contentType[locale];
-  const label = (name: string) => t(...qrContentFields[name]);
+  const title = t(contentType.title);
+  const label = (name: string) => t(qrContentFields[name] ?? qrContentFields.value);
   const protectedText = initial.kind === 'text' && /^\s*wifi:/i.test(initial.value);
-  const close = t('关闭', 'Close');
-  const wifiHint = t('任何获得该二维码的人都可能读取其中的网络密码。',
-    'Anyone with this QR code may be able to read the network password.');
-  const phoneHint = t('请输入含国家或地区区号的国际号码。部分地区的本地号码需补充区号。',
-    'Include the international country code. Local numbers may need a country code.');
+  const close = t("qr-code-generator.close");
+  const wifiHint = t("qr-code-generator.anyoneWithThisQrCodeMayBe");
+  const phoneHint = t("qr-code-generator.includeTheInternationalCountryCodeLocalNumbers");
 
   useLayoutEffect(() => {
     const caret = pasted.current;
@@ -150,21 +149,21 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
     case 'text':
       fields = protectedText && !rawTextVisible ? <div className={s.wide}>
         <p className={s.note}>{wifiHint}</p>
-        <Button variant="ghost" onClick={() => setRawTextVisible(true)}>{t('显示待编辑内容', 'Reveal content to edit')}</Button>
+        <Button variant="ghost" onClick={() => setRawTextVisible(true)}>{t("qr-code-generator.revealContentToEdit")}</Button>
       </div> : area('value', draft.value, 7, true);
       break;
     case 'wifi':
       fields = <>
         <div className={s.wide}>{field('ssid', draft.ssid, { required: true })}</div>
-        <QrOptionRow label={t('加密方式', 'Security')} value={draft.encryption} options={[
+        <QrOptionRow label={t("qr-code-generator.security")} value={draft.encryption} options={[
           { value: 'WPA', label: 'WPA / WPA2 Personal' },
-          { value: 'WEP', label: t('WEP（旧式）', 'WEP (legacy)') },
-          { value: 'nopass', label: t('无密码', 'No password') },
+          { value: 'WEP', label: t("qr-code-generator.wepLegacy") },
+          { value: 'nopass', label: t("qr-code-generator.noPassword") },
         ]} onValueChange={value => { setShowPassword(false); write('encryption', value); }} />
         {draft.encryption !== 'nopass' && <>
           <div className={s.password}>
             {field('password', draft.password, { type: showPassword ? 'text' : 'password', required: true })}
-            <IconButton label={showPassword ? t('隐藏密码', 'Hide password') : t('显示密码', 'Show password')}
+            <IconButton label={showPassword ? t("qr-code-generator.hidePassword") : t("qr-code-generator.showPassword")}
               type="button" variant="ghost" size="sm" className={s.passwordToggle}
               onClick={() => setShowPassword(!showPassword)}>
               {showPassword ? <EyeSlashIcon size={18} aria-hidden /> : <EyeIcon size={18} aria-hidden />}
@@ -172,7 +171,7 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
           </div>
           <p className={`${s.note} ${s.wifiWarning}`}>{wifiHint}</p>
         </>}
-        <div className={s.toggle}><CheckboxField label={t('隐藏网络', 'Hidden network')} checked={draft.hidden}
+        <div className={s.toggle}><CheckboxField label={t("qr-code-generator.hiddenNetwork")} checked={draft.hidden}
           onCheckedChange={value => write('hidden', value)} /></div>
       </>;
       break;
@@ -180,7 +179,7 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
       fields = <>
         {vcardFields.map(name => field(name, draft[name], {
           inputMode: name === 'phone' || name === 'mobile' ? 'tel' : name === 'email' ? 'email' : name === 'website' ? 'url' : undefined,
-          hint: name === 'displayName' ? t('留空时按名字和姓氏组合。', 'Leave blank to combine the given and family names.') : undefined,
+          hint: name === 'displayName' ? t("qr-code-generator.leaveBlankToCombineTheGivenAnd") : undefined,
         }))}
         {area('note', draft.note)}
       </>;
@@ -212,19 +211,18 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
     case 'event':
       fields = <>
         <div className={s.wide}>{field('title', draft.title, { required: true })}</div>
-        <div className={s.toggle}><CheckboxField label={t('全天活动', 'All-day event')} checked={draft.allDay}
+        <div className={s.toggle}><CheckboxField label={t("qr-code-generator.allDayEvent")} checked={draft.allDay}
           onCheckedChange={value => write('allDay', value)} /></div>
         <div className={s.timeline}>
           {calendarField('startDate', draft.startDate)}
           {!draft.allDay && calendarField('startTime', draft.startTime)}
           {calendarField('endDate', draft.endDate, draft.allDay
-            ? t('填写活动结束后的第一天。', 'Enter the first day after the event.') : undefined)}
+            ? t("qr-code-generator.enterTheFirstDayAfterTheEvent") : undefined)}
           {!draft.allDay && calendarField('endTime', draft.endTime)}
         </div>
         {!draft.allDay && <div className={s.wide}>
           {field('timeZone', draft.timeZone, { required: true,
-            hint: t('填写 UTC、local（浏览器时区）或 IANA 时区，例如 Asia/Shanghai。',
-              'Enter UTC, local for the browser time zone, or an IANA zone such as Asia/Shanghai.'),
+            hint: t("qr-code-generator.enterUtcLocalForTheBrowserTime"),
           })}
         </div>}
         <div className={s.wide}>{field('location', draft.location)}</div>
@@ -252,8 +250,8 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
           <footer className={s.dialogFooter}>
             {error && <p className={s.error} role="alert">{error}</p>}
             <div className={s.actions}>
-              <Dialog.Close render={<Button variant="ghost" />}>{t('取消', 'Cancel')}</Dialog.Close>
-              <Button type="submit" variant="primary">{t('应用', 'Apply')}</Button>
+              <Dialog.Close render={<Button variant="ghost" />}>{t("qr-code-generator.cancel")}</Dialog.Close>
+              <Button type="submit" variant="primary">{t("qr-code-generator.apply")}</Button>
             </div>
           </footer>
         </form>
@@ -268,7 +266,7 @@ export function QrEncodedContent({ locale, payload, sensitive, container }: {
   sensitive: boolean;
   container?: Container;
 }) {
-  const label = tr(locale, '查看编码内容', 'View encoded content');
+  const label = translate(locale, "qr-code-generator.viewEncodedContent");
   return <Popover.Root>
     <Popover.Trigger disabled={payload === undefined} render={
       <IconButton label={label} title={label} variant="ghost" size="sm" className={s.payloadTrigger}>
@@ -292,10 +290,10 @@ function EncodedPayload({ locale, payload, sensitive }: {
   const [revealed, setRevealed] = useState(false);
   const [feedback, setFeedback] = useState<{ copied: boolean }>();
   const copyButton = useRef<HTMLButtonElement>(null);
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const copied = feedback?.copied;
-  const copyLabel = t('复制编码内容', 'Copy encoded content');
-  const copiedLabel = t('已复制', 'Copied');
+  const copyLabel = t("qr-code-generator.copyEncodedContent");
+  const copiedLabel = t("qr-code-generator.copied");
 
   useEffect(() => {
     if (!feedback?.copied) return;
@@ -318,21 +316,21 @@ function EncodedPayload({ locale, payload, sensitive }: {
 
   if (sensitive && !revealed) return <div className={s.payloadPrivate}>
     <LockSimpleIcon size={17} aria-hidden />
-    <span>{t('可能含网络密码', 'May contain a network password')}</span>
+    <span>{t("qr-code-generator.mayContainANetworkPassword")}</span>
     <Button size="sm" variant="ghost" className={s.reveal} onClick={() => setRevealed(true)}>
-      {t('显示编码内容', 'Reveal encoded content')}
+      {t("qr-code-generator.revealEncodedContent")}
     </Button>
   </div>;
 
   return <>
     <div className={s.payloadReadout}>
-      <pre className={s.payload} tabIndex={0} aria-label={t('编码内容', 'Encoded content')}>{payload}</pre>
+      <pre className={s.payload} tabIndex={0} aria-label={t("qr-code-generator.encodedContent")}>{payload}</pre>
       <IconButton ref={copyButton} label={copyLabel} title={copied ? copiedLabel : copyLabel} size="sm" variant="ghost"
         className={s.copy} data-copied={copied || undefined} onClick={() => void copy()}>
         {copied ? <CheckIcon size={18} aria-hidden /> : <CopyIcon size={18} aria-hidden />}
       </IconButton>
     </div>
     <span role="status" className={s.copyStatus}>{copied && copiedLabel}</span>
-    {copied === false && <p role="alert" className={s.copyError}>{t('复制失败，请选中文本后复制。', 'Copy failed. Select the text to copy it.')}</p>}
+    {copied === false && <p role="alert" className={s.copyError}>{t("qr-code-generator.copyFailedSelectTheTextToCopy")}</p>}
   </>;
 }

@@ -25,7 +25,7 @@ describe('native toolbox selections', () => {
         const tool = tools.find(tool => tool.id === entry.id)!;
         expect(tool.regions).toContain(region);
         expect(dev || tool.status === 'published').toBe(true);
-        expect(entry.title).toBe(tool.copy[locale].title);
+        expect(entry.title).toBe(tool.copy[locale]!.title);
       }
       expect(getHomepageEntries(region, undefined, undefined, dev, locale).slice(0, 4).map(entry => entry.id))
         .toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor']);

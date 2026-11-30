@@ -5,6 +5,7 @@ import svgSample from '../src/tools/svg-converter/librecosta-black-white.svg?raw
 import { mergePixelRegions, tracePixelArt, tracingSize, tracePresets } from '../src/tools/svg-converter/vector';
 import { traceColor } from '../src/tools/svg-converter/color-trace';
 import { getAvailableTools, tools } from '../src/tools/registry';
+import { localizedError } from './fixtures/localized-error';
 
 const svg = (body: string, attributes = 'viewBox="-8 -4 80 40"') =>
   '<svg xmlns="http://www.w3.org/2000/svg" ' + attributes + '>' + body + '</svg>';
@@ -42,15 +43,15 @@ describe('SVG Converter static SVG policy', () => {
     '<filter><feGaussianBlur stdDeviation="999"/></filter>',
     '<rect xmlns:x="https://example.invalid/ns" x:test="value"/>',
   ])('rejects unsafe or unsupported static content %s', async body => {
-    await expect(validateSvg(svg(body))).rejects.toThrow(/SVG cannot be processed/);
+    await expect(validateSvg(svg(body))).rejects.toThrow(localizedError(/SVG cannot be processed/));
   });
   it('rejects declarations, malformed XML and reference expansion', async () => {
-    await expect(validateSvg('<!DOCTYPE svg>' + svg(''))).rejects.toThrow(/DTD/);
-    await expect(validateSvg(svg('<path>'))).rejects.toThrow(/Invalid XML/);
+    await expect(validateSvg('<!DOCTYPE svg>' + svg(''))).rejects.toThrow(localizedError(/DTD/));
+    await expect(validateSvg(svg('<path>'))).rejects.toThrow(localizedError(/Invalid XML/));
     const defs = ['<rect id="a0" width="1" height="1"/>'];
     for (let i = 1; i <= 9; i++)
       defs.push('<g id="a' + i + '">' + ('<use href="#a' + (i - 1) + '"/>').repeat(4) + '</g>');
-    await expect(validateSvg(svg('<defs>' + defs.join('') + '</defs><use href="#a9"/>'))).rejects.toThrow(/complexity/);
+    await expect(validateSvg(svg('<defs>' + defs.join('') + '</defs><use href="#a9"/>'))).rejects.toThrow(localizedError(/complexity/));
   });
   it('resolves absolute units and retains viewBox, viewport and aspect semantics', async () => {
     const doc = await validateSvg(svg('<path d="M0 0L80 40"/>', 'width="2in" height="2.54cm" preserveAspectRatio="xMaxYMin meet"'));

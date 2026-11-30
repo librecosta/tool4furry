@@ -4,12 +4,12 @@ import { CheckSquareIcon, EyeIcon, FileImageIcon, SquareIcon, TrashIcon } from '
 import { IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
 import type { ComicPage } from './session';
-import type { comicMessages } from './messages';
+import type { ComicLabels } from './messages';
 import { galleryLayout } from './gallery-layout';
 import { useGalleryDrag } from './use-gallery-drag';
 import s from './styles.module.scss';
 
-type Labels = typeof comicMessages.en;
+type Labels = ComicLabels;
 function GalleryImage({page, labels}: {page: ComicPage; labels: Labels}) {
   const [loaded, setLoaded] = useState<string>(), [failed, setFailed] = useState<string>();
   const available = page.status === 'ready' && page.url && failed !== page.url;

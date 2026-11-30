@@ -1,10 +1,19 @@
 import styles from '../components/site/ToolsCatalog.module.scss';
-import { catalogCopy } from './catalog-copy';
-import { catalogLanguageHref, catalogPage, catalogQuery, emptyCatalogState, pageNumbers, parseCatalogState, validJump, type CatalogState, type SearchEntry } from './catalog-state';
+import { createTranslator, type MessageProjection } from '../i18n/translator';
+import type { CatalogInteractiveSource } from './catalog-copy';
+import { catalogPage, catalogQuery, emptyCatalogState, pageNumbers, parseCatalogState, validJump, type CatalogState, type SearchEntry } from './catalog-state';
 
 /** One page-local enhancement. Static cards remain usable if this module fails. */
 export function initCatalog(root: HTMLElement, win: Window = window) {
-  const t = catalogCopy[root.dataset.locale === 'zh' ? 'zh' : 'en'];
+  const { catalogMessages, locale } = root.dataset;
+  if (!catalogMessages || !locale) return;
+  let projection: MessageProjection;
+  try {
+    projection = JSON.parse(catalogMessages);
+  } catch {
+    return;
+  }
+  const t = createTranslator<CatalogInteractiveSource>(locale, projection);
   const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const input = find<HTMLInputElement>('input[type="search"]'), results = find<HTMLElement>('[data-catalog-results]');
   const chips = find<HTMLElement>('[data-catalog-chips]'), count = find<HTMLElement>('[data-result-count]');
@@ -16,8 +25,6 @@ export function initCatalog(root: HTMLElement, win: Window = window) {
   const trigger = find<HTMLButtonElement>('[data-open-filters]'), searchAll = find<HTMLButtonElement>('[data-search-all]');
   const filters = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
   const parents = filters.filter(button => button.dataset.filter === 'category' && button.hasAttribute('aria-controls'));
-  const language = root.ownerDocument.querySelector<HTMLAnchorElement>('[data-language-link]');
-  const languagePath = language?.getAttribute('href') ?? '';
   const items = [...root.querySelectorAll<HTMLElement>('[data-catalog-item]')].map(element => ({
     element, id: element.dataset.id!, categoryId: element.dataset.category!, groupId: element.dataset.group!,
     roles: (element.dataset.roles ?? '').split(' '), search: element.dataset.search ?? '',
@@ -47,7 +54,7 @@ export function initCatalog(root: HTMLElement, win: Window = window) {
     for (const item of items) item.element.hidden = !visible.has(item.id);
     if (!preserveInput) input.value = state.q;
     find<HTMLButtonElement>('[data-clear-search]').disabled = !state.q;
-    count.textContent = page.total === 1 ? t.countOne : t.count.replace('{count}', String(page.total));
+    count.textContent = t('count', { count: page.total });
     find<HTMLElement>('[data-catalog-no-match]').hidden = items.length === 0 || page.total > 0;
     searchAll.hidden = !(state.category || state.group || state.role);
     for (const button of filters) {
@@ -64,28 +71,27 @@ export function initCatalog(root: HTMLElement, win: Window = window) {
     chips.replaceChildren();
     for (const key of ['category', 'group', 'role', 'q'] as const) {
       if (!state[key]) continue;
-      const name = key === 'q' ? t.keyword.replace('{name}', state.q)
+      const name = key === 'q' ? t('keyword', { name: state.q })
         : filters.find(button => button.dataset.filter === key && button.dataset.value === state[key])!.dataset.label!;
-      const chip = elementButton(`${name} ×`, { 'data-remove': key, 'aria-label': t.remove.replace('{name}', name) });
+      const chip = elementButton(`${name} ×`, { 'data-remove': key, 'aria-label': t('remove', { name }) });
       chip.className = `${styles.button} ${styles.chip}`; chips.append(chip);
     }
-    if (chips.childElementCount) chips.append(elementButton(t.clear, { 'data-clear-all': '' }));
+    if (chips.childElementCount) chips.append(elementButton(t('clear'), { 'data-clear-all': '' }));
     chips.hidden = !chips.childElementCount;
     pagination.hidden = page.total <= 12;
     pages.replaceChildren();
     if (!pagination.hidden) {
-      const previous = elementButton(t.previous, { 'data-page': String(state.page - 1) }); previous.disabled = state.page === 1; pages.append(previous);
+      const previous = elementButton(t('previous'), { 'data-page': String(state.page - 1) }); previous.disabled = state.page === 1; pages.append(previous);
       let precedingPage = 0;
       for (const value of pageNumbers(state.page, page.totalPages)) {
-        if (value === '…') { pages.append(elementButton(value, { 'data-open-jump': '', 'aria-haspopup': 'dialog', 'aria-label': precedingPage < state.page ? t.jumpEarlier : t.jumpLater })); continue; }
-        pages.append(elementButton(String(value), { 'data-page': String(value), 'aria-label': t.page.replace('{page}', String(value)), ...(value === state.page ? { 'aria-current': 'page' } : {}) }));
+        if (value === '…') { pages.append(elementButton(value, { 'data-open-jump': '', 'aria-haspopup': 'dialog', 'aria-label': precedingPage < state.page ? t('jumpEarlier') : t('jumpLater') })); continue; }
+        pages.append(elementButton(String(value), { 'data-page': String(value), 'aria-label': t('page', { page: value }), ...(value === state.page ? { 'aria-current': 'page' } : {}) }));
         precedingPage = value;
       }
-      const next = elementButton(t.next, { 'data-page': String(state.page + 1) }); next.disabled = state.page === page.totalPages; pages.append(next);
+      const next = elementButton(t('next'), { 'data-page': String(state.page + 1) }); next.disabled = state.page === page.totalPages; pages.append(next);
     }
-    find<HTMLElement>('[data-page-range]').textContent = t.range.replace('{start}', String(page.start)).replace('{end}', String(page.end)).replace('{total}', String(page.total));
+    find<HTMLElement>('[data-page-range]').textContent = t('range', { start: page.start, end: page.end, total: page.total });
     jumpInput.removeAttribute('aria-invalid'); error.hidden = true;
-    if (language && languagePath.startsWith('/')) language.setAttribute('href', catalogLanguageHref(languagePath, state));
   }
   function update(next: CatalogState, mode: 'pushState' | 'replaceState', resetScroll = true, preserveInput = false) {
     const wasJumpOpen = jumpDialog.open;
@@ -120,7 +126,7 @@ export function initCatalog(root: HTMLElement, win: Window = window) {
     dialog.inert = hidden;
     sidebar.setAttribute('aria-hidden', String(hidden));
     toggleSidebar.setAttribute('aria-expanded', String(!collapsed));
-    toggleSidebar.setAttribute('aria-label', collapsed ? t.expandSidebar : t.collapseSidebar);
+    toggleSidebar.setAttribute('aria-label', collapsed ? t('expandSidebar') : t('collapseSidebar'));
     if (media.matches) {
       dialog.setAttribute('open', '');
       if (wasModal) (hidden ? toggleSidebar : input).focus({ preventScroll: true });
@@ -133,7 +139,7 @@ export function initCatalog(root: HTMLElement, win: Window = window) {
     if (target.hasAttribute('data-close-filters')) { closeDrawer(); return; }
     if (target.hasAttribute('data-open-jump')) {
       closeDrawer(false); jumpTrigger = target;
-      find<HTMLElement>('[data-jump-context]').textContent = t.jumpContext.replace('{page}', String(state.page)).replace('{total}', String(totalPages));
+      find<HTMLElement>('[data-jump-context]').textContent = t('jumpContext', { page: state.page, total: totalPages });
       jumpInput.value = String(state.page); jumpInput.removeAttribute('aria-invalid'); error.hidden = true;
       jumpDialog.showModal(); jumpInput.focus(); jumpInput.select(); return;
     }
@@ -169,7 +175,7 @@ export function initCatalog(root: HTMLElement, win: Window = window) {
   jump.addEventListener('submit', event => {
     event.preventDefault(); if (!jumpDialog.open) return;
     const page = validJump(jumpInput.value, totalPages);
-    if (page === null) { jumpInput.setAttribute('aria-invalid', 'true'); error.textContent = t.jumpError.replace('{total}', String(totalPages)); error.hidden = false; return; }
+    if (page === null) { jumpInput.setAttribute('aria-invalid', 'true'); error.textContent = t('jumpError', { total: totalPages }); error.hidden = false; return; }
     closeJump(false); typing = false; update({ ...state, page }, 'pushState'); results.focus({ preventScroll: true });
   }, options);
   jumpDialog.addEventListener('cancel', event => { event.preventDefault(); closeJump(); }, options);

@@ -1,3 +1,5 @@
+import { translate } from '../../i18n/runtime';
+import type { Locale } from '../../i18n/locale';
 import DOMPurify from 'dompurify';
 import { Marked, type Token, type Tokens, type TokenizerAndRendererExtension } from 'marked';
 import { LocalError } from '../general/bounds';
@@ -43,8 +45,8 @@ const renderTokenLimit = 8_000;
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => entities[character]);
 const alerts = {
-  NOTE: ['Note', '备注'], TIP: ['Tip', '提示'], IMPORTANT: ['Important', '重要'],
-  WARNING: ['Warning', '警告'], CAUTION: ['Caution', '注意'],
+  NOTE: "markdown-editor.note", TIP: "markdown-editor.tip", IMPORTANT: "markdown-editor.important",
+  WARNING: "markdown-editor.warning", CAUTION: "markdown-editor.caution",
 } as const;
 // Regular Phosphor 2.1.10 glyphs for sanitized preview and offline HTML.
 const alertIcons = {
@@ -134,12 +136,12 @@ const anchorOffset = (source: string, token: Token, cursor: number) => {
 const lineBreaks = (text: string) => (text.match(/\n/g) ?? []).length;
 
 function budgetError() {
-  return new LocalError('此文档超出 HTML 渲染预算，仍可编辑或导出 Markdown。', 'This document exceeds the HTML rendering budget. You can still edit or export Markdown.');
+  return new LocalError("markdown-editor.thisDocumentExceedsTheHtmlRenderingBudget");
 }
 
 export async function renderMarkdown(input: string, {
   preview = false, allowImages = false, locale = 'en',
-}: { preview?: boolean; allowImages?: boolean; locale?: 'en' | 'zh' } = {}) {
+}: { preview?: boolean; allowImages?: boolean; locale?: Locale } = {}) {
   if (input.length > renderSourceLimit) throw budgetError();
   const source = input.replace(/\r\n?/g, '\n');
   const compiler = new Marked({ gfm: true, async: false });
@@ -167,16 +169,16 @@ export async function renderMarkdown(input: string, {
         const url = preview && allowImages ? remoteImage(href) : null;
         const alt = escapeHtml(text);
         if (url) return `<img src="${escapeHtml(url)}" alt="${alt}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
-        const label = locale === 'zh' ? '图片占位' : 'Image placeholder';
+        const label = translate(locale, "markdown-editor.imagePlaceholder");
         return `<span class="md-image-placeholder" role="img" aria-label="${label}${alt ? ` (${alt})` : ''}">${alt || label}</span>`;
       },
       code({ text, lang }) {
         const language = lang?.trim().split(/\s+/, 1)[0]?.slice(0, 32);
-        const label = escapeHtml(language || (locale === 'zh' ? '纯文本' : 'Plain text'));
+        const label = escapeHtml(language || (translate(locale, "markdown-editor.plainText")));
         const canHighlight = language && text.length <= 30_000 && highlightedLength + text.length <= 80_000;
         if (canHighlight) highlightedLength += text.length;
         const code = (canHighlight && highlighter?.highlight(text, language)) || escapeHtml(text);
-        const copy = locale === 'zh' ? '复制代码' : 'Copy code';
+        const copy = translate(locale, "markdown-editor.copyCode");
         return `<div class="md-code"><div class="md-code-label"><span>${label}</span>${
           preview ? `<button type="button" data-md-copy="true">${copy}</button>` : ''
         }</div><pre><code>${code}</code></pre></div>`;
@@ -185,12 +187,12 @@ export async function renderMarkdown(input: string, {
         const match = /^ {0,3}>[ \t]?\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*(?:\n|$)/.exec(token.raw);
         if (!match) return false;
         const kind = match[1] as keyof typeof alerts;
-        const [en, zh] = alerts[kind];
+        const label = translate(locale, alerts[kind]);
         const body = token.text.replace(/^\[![A-Z]+\][ \t]*(?:\n|$)/, '');
         const lexer = new compiler.Lexer(compiler.defaults);
         lexer.tokens.links = links;
         const icon = `<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="${alertIcons[kind]}"></path></svg>`;
-        return `<aside class="md-alert md-alert-${kind.toLowerCase()}"><p class="md-alert-label">${icon}${locale === 'zh' ? zh : en}</p>${this.parser.parse(lexer.lex(body))}</aside>`;
+        return `<aside class="md-alert md-alert-${kind.toLowerCase()}"><p class="md-alert-label">${icon}${label}</p>${this.parser.parse(lexer.lex(body))}</aside>`;
       },
     },
   });

@@ -4,6 +4,7 @@ import { createCodeNamer } from '../src/tools/code-image-generator/delivery';
 import { highlightCode } from '../src/tools/code-image-generator/highlight';
 import { plainHighlight } from '../src/tools/code-image-generator/highlight-data';
 import { defaultPhotoPlacement, defaults, defaultWindowLayers, languageForFile, presets, sampleCode, themes } from '../src/tools/code-image-generator/settings';
+import { localizedError } from './fixtures/localized-error';
 
 const measure: Measure = (text, size) => ({
   width: [...text].reduce((sum, char) => sum + (/\p{Script=Han}/u.test(char) ? size : size / 2), 0),
@@ -104,9 +105,9 @@ describe('Code Image layout and delivery', () => {
     expect(scene.width * 5).toBe(scene.height * 4);
     expect(outputSize(scene.width, scene.height, 3)).toEqual({ width: scene.width * 3, height: scene.height * 3 });
     expect(outputSize(8000, 5000, 1)).toEqual({ width: 8000, height: 5000 });
-    expect(() => outputSize(8192, 8192, 1)).toThrow(/40 megapixels/);
-    expect(() => outputSize(2100, 200, 4)).toThrow(/8,192/);
-    expect(() => layoutCode(text, { ...defaults, size: 'custom', width: 240, height: 160 }, measure)).toThrow(/does not fit/);
+    expect(() => outputSize(8192, 8192, 1)).toThrow(localizedError(/40 megapixels/));
+    expect(() => outputSize(2100, 200, 4)).toThrow(localizedError(/8,192/));
+    expect(() => layoutCode(text, { ...defaults, size: 'custom', width: 240, height: 160 }, measure)).toThrow(localizedError(/does not fit/));
     expect(() => layoutCode(plainHighlight('x\n'.repeat(1000)), defaults, measure)).toThrow();
   });
   it('uses proportional cover and consistent orientation for linear backgrounds', () => {

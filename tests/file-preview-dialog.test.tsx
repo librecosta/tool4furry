@@ -4,12 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { FilePreviewDialog } from '../src/ui/FilePreviewDialog';
 import { UiProvider } from '../src/ui/UiProvider';
-import { messages } from '../src/i18n/messages';
+import { getSiteMessages } from '../src/i18n/messages';
 
 function Fixture() {
   const [open, setOpen] = useState(false);
   return (
-    <UiProvider labels={messages.en}>
+    <UiProvider labels={getSiteMessages('en')}>
       <button id="open-preview" onClick={() => setOpen(true)}>
         Open
       </button>

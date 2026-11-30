@@ -10,7 +10,7 @@ import { SliderField } from '../../ui/SliderField';
 import { Tooltip } from '../../ui/Tooltip';
 import { ImageThumbnail } from '../image/ImageThumbnail';
 import { ImageComparisonDialog } from '../image/ImageComparisonDialog';
-import { imagePreviewMessages } from '../image/preview-messages';
+import { getImagePreviewMessages } from '../image/preview-messages';
 import { useOwnedUrl } from '../image-converter/use-owned-url';
 import type { ImageOutputFormat } from '../image/types';
 import { recommendations } from '../image-converter/presets';
@@ -20,13 +20,13 @@ import pickerNotice from '../palette-extractor/react-colorful.NOTICE.txt?url';
 import { defaults, validSettings, type WatermarkSettings } from './render';
 import { WatermarkSession, type View } from './session';
 import { WatermarkPreview } from './WatermarkPreview';
-import { messages } from './messages';
+import { getWatermarkMessages } from './messages';
 import s from './styles.module.scss';
 import { ColorField } from './ColorField';
 
 const accept = 'image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.jpeg,.webp,.avif';
 export default function ImageWatermark({locale}: ToolProps) {
-  const t = messages[locale], [session, setSession] = useState<WatermarkSession>();
+  const t = getWatermarkMessages(locale), [session, setSession] = useState<WatermarkSession>();
   const [view, setView] = useState<View>({tasks: [], settings: defaults, assetBusy: false, version: 0});
   const [previewId, setPreviewId] = useState<string>(), [packing, setPacking] = useState(false), [deliveryError, setDeliveryError] = useState(false);
   const [text, setText] = useState(defaults.text), [color, setColor] = useState(defaults.color), [background, setBackground] = useState(defaults.background);
@@ -121,7 +121,7 @@ export default function ImageWatermark({locale}: ToolProps) {
           {advanced && <Button variant="ghost" className={s.secondary} onClick={reset}>{t.reset}</Button>}
         </div>
       </div>
-      {current?.source && <ImageComparisonDialog open={!!previewId} onOpenChange={open => {if (!open) setPreviewId(undefined);}} name={current.file.name} labels={imagePreviewMessages[locale]} finalFocus={() => document.getElementById(`${buttonPrefix}-${current.id}`)} source={{url: sourceUrl, width: current.source.width, height: current.source.height, format: current.source.info.format, onError: () => setDeliveryError(true)}} output={current.status === 'ready' && current.result && !hasDraftError ? {url: outputUrl, width: current.source.width, height: current.source.height, format: settings.format, onError: () => setDeliveryError(true)} : undefined}/>}
+      {current?.source && <ImageComparisonDialog open={!!previewId} onOpenChange={open => {if (!open) setPreviewId(undefined);}} name={current.file.name} labels={getImagePreviewMessages(locale)} finalFocus={() => document.getElementById(`${buttonPrefix}-${current.id}`)} source={{url: sourceUrl, width: current.source.width, height: current.source.height, format: current.source.info.format, onError: () => setDeliveryError(true)}} output={current.status === 'ready' && current.result && !hasDraftError ? {url: outputUrl, width: current.source.width, height: current.source.height, format: settings.format, onError: () => setDeliveryError(true)} : undefined}/>}
     </div>
   </WorkbenchShell>;
 }

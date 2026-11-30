@@ -1,3 +1,4 @@
+import { formatMessage, translator } from '../../i18n/runtime';
 import { useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { CopyIcon, DownloadSimpleIcon, FolderOpenIcon, TrashIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
@@ -5,7 +6,7 @@ import { TextEditor } from '../../ui/text-editor/TextEditor';
 import { TextEditorPane } from '../../ui/text-editor/TextEditorPane';
 import { TextWorkbench } from '../../ui/text-editor/TextWorkbench';
 import { Tooltip } from '../../ui/Tooltip';
-import { ErrorText, Frame, saveBlob, tr } from '../general/ui';
+import { ErrorText, Frame, saveBlob } from '../general/ui';
 import { jsonLanguage, jsonLanguageNotice as languageNotice } from '../json-formatter/json-language';
 import type { ToolProps } from '../types';
 import { ConversionControls, Segments } from './controls';
@@ -29,7 +30,7 @@ function IconAction({ label, icon, onClick, disabled }: {
 }
 
 export default function CsvJsonConverter({ locale }: ToolProps) {
-  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const t = translator(locale);
   const [direction, setDirection] = useState<Direction>('csv-json');
   const [drafts, setDrafts] = useState<Record<Direction, Draft>>({
     'csv-json': { source: csvSample }, 'json-csv': { source: jsonSample },
@@ -51,11 +52,11 @@ export default function CsvJsonConverter({ locale }: ToolProps) {
     : job.input ?? { text: '', partial: true }, [draft.source, job.input]);
   const sourceExists = typeof draft.source !== 'string' || !!draft.source;
   const csvInput = direction === 'csv-json';
-  const inputLabel = csvInput ? t('CSV 输入', 'CSV input') : t('JSON 输入', 'JSON input');
+  const inputLabel = csvInput ? t("csv-json-converter.csvInput") : t("csv-json-converter.jsonInput");
   const outputType = csvInput ? 'JSON' : result?.delimiter === '\t' || json.delimiter === '\t' ? 'TSV' : 'CSV';
-  const outputLabel = t(outputType + ' 结果', outputType + ' result');
-  const importLabel = t('导入文件', 'Import file');
-  const downloadLabel = t('下载 ', 'Download ') + outputType;
+  const outputLabel = t("csv-json-converter.result", { outputType });
+  const importLabel = t("csv-json-converter.importFile");
+  const downloadLabel = t("csv-json-converter.download") + outputType;
   const inputLines = useMemo(() => input.text ? input.text.split(/\r\n|[\r\n]/).length : 0, [input.text]);
 
   function replace(mode: Direction, next: Draft) {
@@ -66,13 +67,13 @@ export default function CsvJsonConverter({ locale }: ToolProps) {
 
   function importFiles(files: File[]) {
     if (files.length !== 1) {
-      setFileError(t('请一次导入一个文件。', 'Import one file at a time.'));
+      setFileError(t("csv-json-converter.importOneFileAtATime"));
       return;
     }
     const file = files[0];
     const ext = /\.([^.]+)$/.exec(file.name)?.[1].toLowerCase();
     if (ext !== 'csv' && ext !== 'tsv' && ext !== 'json') {
-      setFileError(t('请选择 .csv、.tsv 或 .json 文件。', 'Choose a .csv, .tsv or .json file.'));
+      setFileError(t("csv-json-converter.chooseACsvTsvOrJsonFile"));
       return;
     }
     const next = ext === 'json' ? 'json-csv' : 'csv-json';
@@ -85,9 +86,9 @@ export default function CsvJsonConverter({ locale }: ToolProps) {
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      setClipboard({ token, message: t('已复制', 'Copied') });
+      setClipboard({ token, message: t("csv-json-converter.copied") });
     } catch {
-      setClipboard({ token, message: t('无法写入剪贴板。', 'Could not write to the clipboard.') });
+      setClipboard({ token, message: t("csv-json-converter.couldNotWriteToTheClipboard") });
     }
   }
 
@@ -97,12 +98,12 @@ export default function CsvJsonConverter({ locale }: ToolProps) {
   };
 
   const delimiterName = result && {
-    ',': t('逗号', 'Comma'), ';': t('分号', 'Semicolon'), '\t': 'Tab', '|': t('竖线', 'Pipe'),
+    ',': t("csv-json-converter.comma"), ';': t("csv-json-converter.semicolon"), '\t': 'Tab', '|': t("csv-json-converter.pipe"),
   }[result.delimiter];
-  const status = job.error ? t('转换失败', 'Conversion failed')
-    : job.stopped ? t('任务已取消', 'Conversion cancelled')
-    : job.busy ? t('正在转换… ', 'Converting… ') + job.percent + '%'
-    : result ? t('转换完成', 'Converted') : t('等待输入', 'Waiting for input');
+  const status = job.error ? t("csv-json-converter.conversionFailed")
+    : job.stopped ? t("csv-json-converter.conversionCancelled")
+    : job.busy ? t("csv-json-converter.converting") + job.percent + '%'
+    : result ? t("csv-json-converter.converted") : t("csv-json-converter.waitingForInput");
 
   return <Frame locale={locale}>
     <div className={s.workspace} data-csv-json-converter data-csv-license={papaNotice} data-json-language-license={languageNotice}>
@@ -118,18 +119,18 @@ export default function CsvJsonConverter({ locale }: ToolProps) {
           <Button size="sm" variant="ghost" className={s.surfaceButton} aria-label={importLabel} onClick={() => fileField.current?.click()}>
             <FolderOpenIcon size={16} aria-hidden="true" /><span className={s.actionName}>{importLabel}</span>
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => replace(direction, { source: samples[direction] })}>{t('示例', 'Sample')}</Button>
-          <IconAction label={t('清空输入', 'Clear input')} icon={<TrashIcon size={16} aria-hidden="true" />}
+          <Button size="sm" variant="ghost" onClick={() => replace(direction, { source: samples[direction] })}>{t("csv-json-converter.sample")}</Button>
+          <IconAction label={t("csv-json-converter.clearInput")} icon={<TrashIcon size={16} aria-hidden="true" />}
             disabled={!sourceExists} onClick={() => replace(direction, { source: '' })} />
-          <IconAction label={t('复制输入', 'Copy input')} icon={<CopyIcon size={16} aria-hidden="true" />}
+          <IconAction label={t("csv-json-converter.copyInput")} icon={<CopyIcon size={16} aria-hidden="true" />}
             disabled={input.partial || !input.text} onClick={() => void copy(input.text, draft)} />
         </>} status={<>
           <div className={s.footer}>
-            <span>{(result?.inputLines ?? inputLines) + t(' 行', ' lines')}{result && ' · ' + result.columns + t(' 列', ' columns')}</span>
-            <span>{delimiterName && csvInput && t('分隔符 ', 'Delimiter ') + delimiterName + ' · '}UTF-8</span>
+            <span>{(result?.inputLines ?? inputLines) + t("csv-json-converter.lines")}{result && ' · ' + result.columns + t("csv-json-converter.columns")}</span>
+            <span>{delimiterName && csvInput && t("csv-json-converter.delimiter") + delimiterName + ' · '}UTF-8</span>
           </div>
           {draft.name && <div className={s.filename} title={draft.name}>{draft.name}</div>}
-          {input.partial && input.text && <div>{t('局部源码预览，转换使用完整输入。', 'Partial source preview. Conversion uses the full input.')}</div>}
+          {input.partial && input.text && <div>{t("csv-json-converter.partialSourcePreviewConversionUsesTheFull")}</div>}
           {clipboard?.token === draft && <span role="status">{clipboard.message}</span>}
           <ErrorText error={fileError} />
         </>}>
@@ -146,37 +147,34 @@ export default function CsvJsonConverter({ locale }: ToolProps) {
             }}>
             <TextEditor key={direction} value={input.text} ariaLabel={inputLabel} preserveCarriageReturns lineWrapping={false}
               readOnly={input.partial} extensions={csvInput ? undefined : jsonLanguage}
-              placeholder={t('输入、粘贴或拖入文件', 'Type, paste or drop a file')}
+              placeholder={t("csv-json-converter.typePasteOrDropAFile")}
               onChange={text => replace(direction, { source: text, name: draft.name })} />
           </div>
         </TextEditorPane>
         <TextEditorPane title={outputLabel} actions={<>
-          <Segments label={t('结果视图', 'Result view')} value={view} onChange={setView}
-            choices={[[ 'source', t('源码', 'Source') ], ['table', t('表格', 'Table')]]} />
-          <IconAction label={t('复制结果', 'Copy result')} icon={<CopyIcon size={16} aria-hidden="true" />}
+          <Segments label={t("csv-json-converter.resultView")} value={view} onChange={setView}
+            choices={[[ 'source', t("csv-json-converter.source") ], ['table', t("csv-json-converter.table")]]} />
+          <IconAction label={t("csv-json-converter.copyResult")} icon={<CopyIcon size={16} aria-hidden="true" />}
             disabled={!result?.preview.text || result.preview.partial} onClick={() => result && void copy(result.preview.text, result)} />
           <Button size="sm" variant="primary" disabled={!result} aria-label={downloadLabel} onClick={download}>
             <DownloadSimpleIcon size={16} aria-hidden="true" /><span className={s.actionName}>{downloadLabel}</span>
           </Button>
         </>} status={<>
           <div className={s.footer}>
-            <span>{result && t(
-              result.records + ' 条 · ' + result.columns + ' 列 · ' + (result.records * result.columns) + ' 单元格',
-              result.records + ' records · ' + result.columns + ' columns · ' + (result.records * result.columns) + ' cells',
-            )}</span>
+            <span>{result && t("csv-json-converter.recordsColumnsCells", { records: (result.records), columns: (result.columns), value: ((result.records * result.columns)) })}</span>
             <span className={result ? s.success : undefined} role="status">{status}</span>
           </div>
 
-          {result?.preview.partial && <div>{t('结果仅预览。下载可获取完整文件。', 'Partial result preview. Download the complete file.')}</div>}
-          {job.busy && <Button size="sm" variant="ghost" className={s.task} onClick={job.cancel}>{t('取消转换', 'Cancel conversion')}</Button>}
-          {job.stopped && <Button size="sm" variant="ghost" className={s.task} onClick={job.retry}>{t('重新转换', 'Convert again')}</Button>}
+          {result?.preview.partial && <div>{t("csv-json-converter.partialResultPreviewDownloadTheCompleteFile")}</div>}
+          {job.busy && <Button size="sm" variant="ghost" className={s.task} onClick={job.cancel}>{t("csv-json-converter.cancelConversion")}</Button>}
+          {job.stopped && <Button size="sm" variant="ghost" className={s.task} onClick={job.retry}>{t("csv-json-converter.convertAgain")}</Button>}
           {result && clipboard?.token === result && <span role="status">{clipboard.message}</span>}
-          <ErrorText error={job.error && t(job.error.zh, job.error.en)} />
+          <ErrorText error={job.error && formatMessage(locale, job.error)} />
         </>}>
           {view === 'source' ? <TextEditor value={result?.preview.text ?? ''} ariaLabel={outputLabel}
             readOnly lineWrapping={false} preserveCarriageReturns extensions={csvInput ? jsonLanguage : undefined} />
             : result && job.finished ? <TablePreview worker={job.finished.worker} result={result} locale={locale} />
-              : <p className={s.empty}>{t('转换完成后会显示表格。', 'The table appears after conversion.')}</p>}
+              : <p className={s.empty}>{t("csv-json-converter.theTableAppearsAfterConversion")}</p>}
         </TextEditorPane>
       </TextWorkbench>
     </div>

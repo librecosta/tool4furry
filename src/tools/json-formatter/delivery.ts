@@ -7,23 +7,23 @@ export const maxJsonFile = 32 * MiB;
 export type OutputStyle = 'formatted' | 'minified';
 
 export async function readJsonFile(file: File) {
-  if (!/\.json$/i.test(file.name)) fail('请选择 .json 文件。', 'Choose a .json file.');
-  if (file.size > maxJsonFile) fail('JSON 文件不能超过 32 MiB。', 'JSON files must be 32 MiB or smaller.');
+  if (!/\.json$/i.test(file.name)) fail("json-formatter.chooseAJsonFile2");
+  if (file.size > maxJsonFile) fail("json-formatter.jsonFilesMustBe32MibOr");
   let bytes: ArrayBuffer;
   try {
     bytes = await file.arrayBuffer();
   } catch {
-    return fail('无法读取此文件。', 'This file could not be read.');
+    return fail("json-formatter.thisFileCouldNotBeRead");
   }
   let text: string;
   try {
     // The default BOM behavior removes only the first UTF-8 BOM.
     text = new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/\r\n?/g, '\n');
   } catch {
-    return fail('文件不是有效的 UTF-8。', 'The file is not valid UTF-8.');
+    return fail("json-formatter.theFileIsNotValidUtf8");
   }
   if (text.length > maxJsonInput)
-    fail('文件解码后的文本超出处理范围。', 'The decoded file exceeds the JSON input limit.');
+    fail("json-formatter.theDecodedFileExceedsTheJsonInput");
   return text;
 }
 

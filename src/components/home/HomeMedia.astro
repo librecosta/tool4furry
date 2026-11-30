@@ -1,4 +1,5 @@
 ---
+import { getLocalized } from '../../i18n/localized';
 import styles from './HomeMedia.module.scss';
 import { hasHomeMedia, hasHomeMediaSource, type HomeMedia } from '../../site/homepage-showcase';
 import type { Locale } from '../../i18n/locale';
@@ -18,6 +19,6 @@ const sources = (['avif', 'webp'] as const).map(format => ({
 {hasHomeMedia(media) && <div data-home-media={kind} class:list={[styles.media, styles[kind]]}>
   <picture class={styles.picture}>
     {sources.map(source => <source type={source.type} srcset={source.srcset} sizes={media.sizes ?? '100vw'} />)}
-    <img src={media.src} alt={decorative ? '' : media.alt[locale]} width={media.width} height={media.height} loading="lazy" decoding="async" style={{objectPosition: media.focus ?? 'center'}} class:list={[styles.image, kind === 'portrait' && styles.portraitImage]} />
+    <img src={media.src} alt={decorative ? '' : getLocalized(media.alt, locale)} width={media.width} height={media.height} loading="lazy" decoding="async" style={{objectPosition: media.focus ?? 'center'}} class:list={[styles.image, kind === 'portrait' && styles.portraitImage]} />
   </picture>
 </div>}

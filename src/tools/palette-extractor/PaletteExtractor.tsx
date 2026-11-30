@@ -27,7 +27,7 @@ import {
   type Mode,
   type Swatch,
 } from './palette';
-import { messages, type Labels } from './messages';
+import { getPaletteMessages, type Labels } from './messages';
 import s from './styles.module.scss';
 import { ImageSampler, type SamplePreview } from './ImageSampler';
 import { ShareDialog } from './ShareDialog';
@@ -111,7 +111,7 @@ export function AddColor({ disabled, add, t }: { disabled: boolean; add: (hex: s
 }
 
 export default function PaletteExtractor({ locale }: ToolProps) {
-  const t = messages[locale],
+  const t = getPaletteMessages(locale),
     { notify } = useToast();
   const [session, setSession] = useState<PaletteSession>();
   const [view, setView] = useState<PaletteView>({

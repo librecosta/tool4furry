@@ -1,0 +1,94 @@
+import { describe, expect, it, vi } from 'vitest';
+import { auditMessages, defineTranslations, intentionalEnglish, projectMessages } from '../src/i18n/projection';
+import { createTranslator, defineMessages, plural, type MessageProjection } from '../src/i18n/translator';
+
+const source = defineMessages({
+  'export.download': 'Download',
+  'example.info': '{subject} is {{structured}}. {value} · {subject}',
+  'selection.count': plural('count', { one: 'One file', other: '{count} files' }),
+  'file.type': 'SVG',
+  'engine.name': 'WebGPU',
+});
+
+describe('message projection and translation', () => {
+  it('formats named arguments in translation order, preserves literals and never interprets parameter values', () => {
+    const zh = defineTranslations(source, {
+      'export.download': '下载',
+      'example.info': '{value} · {subject} · {{示例}} · {subject}',
+      'file.type': 'SVG',
+      'engine.name': intentionalEnglish('WebGPU is a protocol name.'),
+    });
+    const result = projectMessages(source, zh, 'zh-Hans');
+    expect(result.counts).toEqual({ translated: 3, intentionalEnglish: 1, fallback: 1, missingSource: 0 });
+    expect(result.fallbackKeys).toEqual(['selection.count']);
+    expect(result.statuses['file.type']).toBe('translated');
+
+    const shipped = JSON.parse(JSON.stringify(result.projection)) as MessageProjection;
+    const t = createTranslator<typeof source>('zh-Hans', shipped);
+    expect(t('example.info', { subject: '<text>{name}</text>', value: 0 }))
+      .toBe('0 · <text>{name}</text> · {示例} · <text>{name}</text>');
+    expect(t('engine.name')).toBe('WebGPU');
+    expect(t('selection.count', { count: 1 })).toBe('One file');
+
+    const en = createTranslator<typeof source>('en', projectMessages(source, undefined, 'en').projection);
+    expect(en('example.info', { subject: 'JSON', value: false })).toBe('JSON is {structured}. false · JSON');
+  });
+
+  it('uses runtime cardinal rules for translated forms and English rules for fallback', () => {
+    const ja = { 'selection.count': plural('count', { other: '{count} 件' }) };
+    const translated = createTranslator<typeof source>('ja', projectMessages(source, ja, 'ja').projection);
+    const fallback = createTranslator<typeof source>('ja', projectMessages(source, undefined, 'ja').projection);
+    for (const count of [0, 1, 2, 1.5]) {
+      expect(translated('selection.count', { count })).toBe(`${count} 件`);
+    }
+    expect(fallback('selection.count', { count: 1 })).toBe('One file');
+    expect(fallback('selection.count', { count: 1.5 })).toBe('1.5 files');
+  });
+
+  it('reports missing English coverage independently of invalid translations', () => {
+    const result = auditMessages(
+      { ...source, 'empty.source': ' ', 'invalid.source': '{wrong placeholder}' },
+      { 'export.download': ' ', 'example.info': '{subject} {missing}', unknown: 'Extra' },
+      'fr',
+      ['consumer.missing'],
+    );
+    expect(result.counts.missingSource).toBe(4);
+    expect(result.diagnostics).toContainEqual({ locale: 'en', key: 'consumer.missing', code: 'missingSource' });
+    expect(result.diagnostics).toContainEqual({ locale: 'fr', key: 'example.info', code: 'interpolation' });
+    expect(result.diagnostics).toContainEqual({ locale: 'fr', key: 'export.download', code: 'empty' });
+    expect(result.statuses['example.info']).toBeUndefined();
+    expect(result.projection['example.info']).toBeUndefined();
+  });
+
+  it('rejects empty translations, malformed braces, invalid plural branches and missing reasons', () => {
+    expect(() => projectMessages(source, { 'export.download': '  ' }, 'zh')).toThrow('zh/export.download (empty)');
+    expect(() => projectMessages(source, { 'export.download': 'Invalid }' }, 'zh'))
+      .toThrow('zh/export.download (interpolation)');
+    expect(() => projectMessages(source, { 'selection.count': plural('count', { one: 'Not valid', other: '{count}' }) }, 'ja'))
+      .toThrow('ja/selection.count (plural)');
+    expect(() => projectMessages(source, { 'file.type': intentionalEnglish(' ') }, 'zh'))
+      .toThrow('zh/file.type (intentionalEnglish)');
+  });
+
+  it('keeps unexpected runtime misses safe and diagnostic keys deduplicated', () => {
+    const onMissing = vi.fn();
+    const t = createTranslator<typeof source>('en', {}, { onMissing, unavailable: 'Content unavailable' });
+    expect(t('file.type')).toBe('Content unavailable');
+    expect(t('file.type')).toBe('Content unavailable');
+    expect(onMissing).toHaveBeenCalledExactlyOnceWith('file.type');
+  });
+
+  it('derives each key and its parameters from the English source', () => {
+    const t = createTranslator<typeof source>('en', projectMessages(source, undefined, 'en').projection);
+    // @ts-expect-error unknown message key
+    t('export.unknown');
+    // @ts-expect-error a message with no parameters rejects extra arguments
+    t('export.download', { count: 2 });
+    // @ts-expect-error a plural selector must be a number
+    t('selection.count', { count: '2' });
+    // @ts-expect-error every required named parameter must be provided
+    t('example.info', { value: 2 });
+    // @ts-expect-error misspelled translation key
+    defineTranslations(source, { 'engine.names': 'WebGPU' });
+  });
+});

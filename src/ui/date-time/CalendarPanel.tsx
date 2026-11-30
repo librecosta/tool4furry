@@ -1,6 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import type { Locale } from '../../i18n/locale';
+import { locales } from '../../i18n/locale-registry';
+import { translator } from '../../i18n/runtime';
 import { Button, IconButton } from '../Button';
 import controls from '../controls.module.scss';
 import {
@@ -10,7 +12,17 @@ import {
 import s from './date-time.module.scss';
 
 const format = (locale: Locale, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-US', { ...options, timeZone: 'UTC' });
+  new Intl.DateTimeFormat(locales[locale].intlLocale, { ...options, timeZone: 'UTC', calendar: 'gregory' });
+
+const weekdayKeys = [
+  'ui-date-time.calendar.monday',
+  'ui-date-time.calendar.tuesday',
+  'ui-date-time.calendar.wednesday',
+  'ui-date-time.calendar.thursday',
+  'ui-date-time.calendar.friday',
+  'ui-date-time.calendar.saturday',
+  'ui-date-time.calendar.sunday',
+] as const;
 
 export function CalendarPanel({ value, locale, range, focusRef, select }: {
   value: string;
@@ -28,16 +40,16 @@ export function CalendarPanel({ value, locale, range, focusRef, select }: {
   const headingId = useId();
   const jumpId = useId();
   const year = Number(day.slice(0, 4)), month = Number(day.slice(5, 7));
-  const zh = locale === 'zh';
+  const t = translator(locale);
   const heading = dayLabel(day, format(locale, { month: 'long', year: 'numeric' }));
   const spokenDay = format(locale, { dateStyle: 'full' });
   const monthShort = format(locale, { month: 'short' });
   const weekdayLabels = format(locale, { weekday: 'long' });
-  const weekdays = zh ? ['一', '二', '三', '四', '五', '六', '日'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const dayNumber = new Intl.NumberFormat(locales[locale].intlLocale, { useGrouping: false });
   const yearNumber = Number(jumpYear);
   const yearValid = /^\d{1,4}$/.test(jumpYear) && yearNumber >= Number(range.min.slice(0, 4))
     && yearNumber <= Number(range.max.slice(0, 4));
-  const yearError = zh ? '请输入可选择的年份。' : 'Enter a year within the available range.';
+  const yearError = t('ui-date-time.calendar.yearRange');
 
   useLayoutEffect(() => {
     if (!needsFocus.current) return;
@@ -92,7 +104,7 @@ export function CalendarPanel({ value, locale, range, focusRef, select }: {
   return (
     <div data-date-time-picker="calendar">
       <header className={s.calendarHeader}>
-        <IconButton label={zh ? '上个月' : 'Previous month'} variant="ghost" size="sm" className={s.navigate}
+        <IconButton label={t('ui-date-time.calendar.previousMonth')} variant="ghost" size="sm" className={s.navigate}
           disabled={!monthOverlaps(year, month - 1, range)} onClick={() => moveMonth(-1)}>
           <CaretLeftIcon size={16} aria-hidden />
         </IconButton>
@@ -104,7 +116,7 @@ export function CalendarPanel({ value, locale, range, focusRef, select }: {
               setJump(!jump);
             }}>{heading}</Button>
         </div>
-        <IconButton label={zh ? '下个月' : 'Next month'} variant="ghost" size="sm" className={s.navigate}
+        <IconButton label={t('ui-date-time.calendar.nextMonth')} variant="ghost" size="sm" className={s.navigate}
           disabled={!monthOverlaps(year, month + 1, range)} onClick={() => moveMonth(1)}>
           <CaretRightIcon size={16} aria-hidden />
         </IconButton>
@@ -112,7 +124,7 @@ export function CalendarPanel({ value, locale, range, focusRef, select }: {
       {jump ? (
         <div id={jumpId} className={s.jump}>
           <label className={s.year}>
-            <span>{zh ? '年份' : 'Year'}</span>
+            <span>{t('ui-date-time.calendar.year')}</span>
             <input ref={yearRef} className={controls.input} inputMode="numeric" value={jumpYear}
               onChange={event => setJumpYear(event.target.value)} aria-invalid={!yearValid || undefined}
               aria-describedby={!yearValid ? jumpId + '-error' : undefined}
@@ -123,7 +135,7 @@ export function CalendarPanel({ value, locale, range, focusRef, select }: {
               }} />
           </label>
           {!yearValid && <p id={jumpId + '-error'} role="alert" className={s.error}>{yearError}</p>}
-          <div className={s.months} role="group" aria-label={zh ? '月份' : 'Months'}>
+          <div className={s.months} role="group" aria-label={t('ui-date-time.calendar.months')}>
             {Array.from({ length: 12 }, (_, index) => {
               const number = index + 1;
               const monthDay = `2024-${String(number).padStart(2, '0')}-01`;
@@ -138,8 +150,8 @@ export function CalendarPanel({ value, locale, range, focusRef, select }: {
         <>
           <table role="grid" aria-labelledby={headingId} className={s.grid}>
             <thead><tr>
-              {weekdays.map((name, index) =>
-                <th key={name} scope="col" abbr={dayLabel(`2024-01-0${index + 1}`, weekdayLabels)}>{name}</th>)}
+              {weekdayKeys.map((key, index) =>
+                <th key={key} scope="col" abbr={dayLabel(`2024-01-0${index + 1}`, weekdayLabels)}>{t(key)}</th>)}
             </tr></thead>
             <tbody>
               {monthRows(year, month).map((week, index) => (
@@ -152,7 +164,7 @@ export function CalendarPanel({ value, locale, range, focusRef, select }: {
                           className={s.day} data-adjacent={cell.slice(0, 7) !== day.slice(0, 7) || undefined}
                           aria-label={dayLabel(cell, spokenDay)} aria-current={cell === today ? 'date' : undefined}
                           disabled={!inRange(cell, range)}
-                          onKeyDown={navigateGrid} onClick={() => select(cell)}>{Number(cell.slice(8))}</button>
+                          onKeyDown={navigateGrid} onClick={() => select(cell)}>{dayNumber.format(Number(cell.slice(8)))}</button>
                       )}
                     </td>
                   ))}
@@ -162,7 +174,7 @@ export function CalendarPanel({ value, locale, range, focusRef, select }: {
           </table>
           <div className={s.calendarFooter}>
             <Button variant="ghost" size="sm" disabled={!inRange(today, range)}
-              onClick={() => select(today)}>{zh ? '今天' : 'Today'}</Button>
+              onClick={() => select(today)}>{t('ui-date-time.calendar.today')}</Button>
           </div>
         </>
       )}
