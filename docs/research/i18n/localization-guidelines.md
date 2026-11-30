@@ -44,3 +44,17 @@
 | 导出 | 匯出 | 書き出し | 내보내기 |
 
 IPv4、JSON、PNG、SVG、UUID 等保留标准拼写。术语用于建立一致预期，界面短标签及 SEO 可以根据上下文调整。I18N-C 译文以 I18N-B 现行英文和相应地区页面为依据。维护者与目标语言审阅者需优先核对较长 SEO、错误提示、CJK 换行与输入法，以及隐私条款的本地处理、权利义务、许可范围和联系渠道；法务译文须单独复核。
+
+## 欧洲及全球语言术语
+
+| 概念 | Español | Português (Brasil) | Deutsch | Français |
+| --- | --- | --- | --- | --- |
+| 文件 | Archivo | Arquivo | Datei | Fichier |
+| 下载 | Descargar | Baixar | Herunterladen | Télécharger |
+| 预览 | Vista previa | Visualização | Vorschau | Aperçu |
+| 设置 | Configuración | Configurações | Einstellungen | Paramètres |
+| 正则表达式 | Expresión regular | Expressão regular | Regulärer Ausdruck | Expression régulière |
+| 时间戳 | Marca de tiempo | Timestamp / carimbo de data e hora | Zeitstempel | Horodatage |
+| QR 生成 | Generador de códigos QR | Gerador de QR Code | QR-Code-Generator | Générateur de QR codes |
+
+候选审阅按实际任务核对长标签、零与小数的复数行为、文件限制及错误提示。格式、按键、协议、品牌和现有样例的文字保真。由目标语言审阅者在 I18N-E 核对术语一致性、SEO 自然度，并单独确认法务译文。 [I18N-D 验收](../../evidence/i18n-d/README.md)

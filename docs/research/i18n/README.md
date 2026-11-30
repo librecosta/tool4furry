@@ -38,4 +38,4 @@
 
 ## 当前实施状态
 
-[I18N-B 验收](../../evidence/i18n-b/README.md)记录统一消息、菜单、路由和替代关系的上线前基线。[I18N-C 验收](../../evidence/i18n-c/README.md)记录繁體中文、日本語和한국어的翻译覆盖、真实页面、字体与发布隔离。Global DEV 可直接访问 `/zh-hant/`、`/ja/`、`/ko/`。两站的已发布语言仍为简体中文和英文。
+[I18N-B 验收](../../evidence/i18n-b/README.md)记录统一消息、菜单、路由和替代关系的上线前基线。[I18N-C 验收](../../evidence/i18n-c/README.md)记录繁體中文、日本語和한국어的翻译覆盖、真实页面、字体与发布隔离。[I18N-D 验收](../../evidence/i18n-d/README.md)记录 Español、Português (Brasil)、Deutsch、Français 的运行时与静态本地化、候选构建和浏览器结果。Global DEV 可直接访问七种候选语言。两站的已发布语言仍为简体中文和英文。

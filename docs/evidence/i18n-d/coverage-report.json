@@ -1,0 +1,2420 @@
+{
+  "scope": "I18N-D Global language candidates. Product messages count each scope once and include Draft QR. The independent DEV Lab is counted separately.",
+  "source": {
+    "uniqueRuntimeKeys": 2757,
+    "directRuntimeReferences": 2728,
+    "creativeAssetReferences": 29,
+    "retiredTrCalls": 0,
+    "unreferencedKeys": []
+  },
+  "domainCountColumns": [
+    "keys",
+    "translated",
+    "intentionalEnglish",
+    "fallback",
+    "missingSource"
+  ],
+  "toolColumns": [
+    "status",
+    "registryFields",
+    "seoFields",
+    "keys",
+    "translated",
+    "intentionalEnglish",
+    "fallback",
+    "missingSource"
+  ],
+  "published": {
+    "cn": {
+      "zh": {
+        "pages": 33,
+        "tools": 28,
+        "messages": {
+          "keys": 2533,
+          "translated": 2531,
+          "intentionalEnglish": 2,
+          "fallback": 0,
+          "missingSource": 0
+        },
+        "fallbackKeys": []
+      },
+      "en": {
+        "pages": 33,
+        "tools": 28,
+        "messages": {
+          "keys": 2533,
+          "translated": 2533,
+          "intentionalEnglish": 0,
+          "fallback": 0,
+          "missingSource": 0
+        },
+        "fallbackKeys": []
+      }
+    },
+    "global": {
+      "en": {
+        "pages": 33,
+        "tools": 28,
+        "messages": {
+          "keys": 2533,
+          "translated": 2533,
+          "intentionalEnglish": 0,
+          "fallback": 0,
+          "missingSource": 0
+        },
+        "fallbackKeys": []
+      },
+      "zh": {
+        "pages": 33,
+        "tools": 28,
+        "messages": {
+          "keys": 2533,
+          "translated": 2531,
+          "intentionalEnglish": 2,
+          "fallback": 0,
+          "missingSource": 0
+        },
+        "fallbackKeys": []
+      }
+    }
+  },
+  "candidates": {
+    "es": {
+      "productMessages": {
+        "keys": 2817,
+        "translated": 2815,
+        "intentionalEnglish": 2,
+        "fallback": 0,
+        "missingSource": 0
+      },
+      "domains": {
+        "site": [
+          79,
+          79,
+          0,
+          0,
+          0
+        ],
+        "catalog": [
+          38,
+          38,
+          0,
+          0,
+          0
+        ],
+        "audio-trimmer": [
+          49,
+          49,
+          0,
+          0,
+          0
+        ],
+        "batch-file-renamer": [
+          33,
+          33,
+          0,
+          0,
+          0
+        ],
+        "code-image-generator": [
+          130,
+          130,
+          0,
+          0,
+          0
+        ],
+        "color-contrast": [
+          38,
+          38,
+          0,
+          0,
+          0
+        ],
+        "comic-page-organizer": [
+          83,
+          83,
+          0,
+          0,
+          0
+        ],
+        "csv-json-converter": [
+          102,
+          102,
+          0,
+          0,
+          0
+        ],
+        "exif-metadata": [
+          91,
+          90,
+          1,
+          0,
+          0
+        ],
+        "file-hash": [
+          39,
+          39,
+          0,
+          0,
+          0
+        ],
+        "general": [
+          32,
+          32,
+          0,
+          0,
+          0
+        ],
+        "image-compressor": [
+          88,
+          88,
+          0,
+          0,
+          0
+        ],
+        "image-converter": [
+          93,
+          93,
+          0,
+          0,
+          0
+        ],
+        "image-resize-crop": [
+          129,
+          129,
+          0,
+          0,
+          0
+        ],
+        "image-watermark": [
+          82,
+          82,
+          0,
+          0,
+          0
+        ],
+        "image": [
+          18,
+          18,
+          0,
+          0,
+          0
+        ],
+        "images-to-pdf": [
+          35,
+          35,
+          0,
+          0,
+          0
+        ],
+        "json-formatter": [
+          79,
+          79,
+          0,
+          0,
+          0
+        ],
+        "markdown-editor": [
+          94,
+          94,
+          0,
+          0,
+          0
+        ],
+        "palette-extractor": [
+          69,
+          69,
+          0,
+          0,
+          0
+        ],
+        "pdf-merge": [
+          13,
+          13,
+          0,
+          0,
+          0
+        ],
+        "pdf-split": [
+          51,
+          51,
+          0,
+          0,
+          0
+        ],
+        "qr-code-generator": [
+          284,
+          284,
+          0,
+          0,
+          0
+        ],
+        "regex-tester": [
+          290,
+          289,
+          1,
+          0,
+          0
+        ],
+        "subtitle-tools": [
+          89,
+          89,
+          0,
+          0,
+          0
+        ],
+        "svg-converter": [
+          182,
+          182,
+          0,
+          0,
+          0
+        ],
+        "text-cleaner": [
+          22,
+          22,
+          0,
+          0,
+          0
+        ],
+        "text-diff": [
+          53,
+          53,
+          0,
+          0,
+          0
+        ],
+        "timestamp-converter": [
+          45,
+          45,
+          0,
+          0,
+          0
+        ],
+        "ui-creative-assets": [
+          44,
+          44,
+          0,
+          0,
+          0
+        ],
+        "ui-date-time": [
+          32,
+          32,
+          0,
+          0,
+          0
+        ],
+        "url-base64": [
+          46,
+          46,
+          0,
+          0,
+          0
+        ],
+        "uuid-generator": [
+          125,
+          125,
+          0,
+          0,
+          0
+        ],
+        "video-frame-extractor": [
+          100,
+          100,
+          0,
+          0,
+          0
+        ],
+        "zip-manager": [
+          40,
+          40,
+          0,
+          0,
+          0
+        ]
+      },
+      "tools": {
+        "image-converter": [
+          "published",
+          3,
+          24,
+          93,
+          93,
+          0,
+          0,
+          0
+        ],
+        "image-resize-crop": [
+          "published",
+          3,
+          27,
+          129,
+          129,
+          0,
+          0,
+          0
+        ],
+        "palette-extractor": [
+          "published",
+          3,
+          25,
+          69,
+          69,
+          0,
+          0,
+          0
+        ],
+        "image-compressor": [
+          "published",
+          3,
+          21,
+          88,
+          88,
+          0,
+          0,
+          0
+        ],
+        "comic-page-organizer": [
+          "published",
+          3,
+          21,
+          83,
+          83,
+          0,
+          0,
+          0
+        ],
+        "image-watermark": [
+          "published",
+          3,
+          21,
+          82,
+          82,
+          0,
+          0,
+          0
+        ],
+        "exif-metadata": [
+          "published",
+          3,
+          21,
+          91,
+          90,
+          1,
+          0,
+          0
+        ],
+        "pdf-merge": [
+          "published",
+          3,
+          20,
+          13,
+          13,
+          0,
+          0,
+          0
+        ],
+        "pdf-split": [
+          "published",
+          3,
+          22,
+          51,
+          51,
+          0,
+          0,
+          0
+        ],
+        "images-to-pdf": [
+          "published",
+          3,
+          22,
+          35,
+          35,
+          0,
+          0,
+          0
+        ],
+        "zip-manager": [
+          "published",
+          3,
+          22,
+          40,
+          40,
+          0,
+          0,
+          0
+        ],
+        "batch-file-renamer": [
+          "published",
+          3,
+          22,
+          33,
+          33,
+          0,
+          0,
+          0
+        ],
+        "file-hash": [
+          "published",
+          3,
+          22,
+          39,
+          39,
+          0,
+          0,
+          0
+        ],
+        "text-cleaner": [
+          "published",
+          3,
+          22,
+          22,
+          22,
+          0,
+          0,
+          0
+        ],
+        "text-diff": [
+          "published",
+          3,
+          22,
+          53,
+          53,
+          0,
+          0,
+          0
+        ],
+        "subtitle-tools": [
+          "published",
+          3,
+          22,
+          89,
+          89,
+          0,
+          0,
+          0
+        ],
+        "json-formatter": [
+          "published",
+          3,
+          22,
+          79,
+          79,
+          0,
+          0,
+          0
+        ],
+        "url-base64": [
+          "published",
+          3,
+          22,
+          46,
+          46,
+          0,
+          0,
+          0
+        ],
+        "timestamp-converter": [
+          "published",
+          3,
+          22,
+          45,
+          45,
+          0,
+          0,
+          0
+        ],
+        "qr-code-generator": [
+          "draft",
+          3,
+          25,
+          284,
+          284,
+          0,
+          0,
+          0
+        ],
+        "color-contrast": [
+          "published",
+          3,
+          25,
+          38,
+          38,
+          0,
+          0,
+          0
+        ],
+        "audio-trimmer": [
+          "published",
+          3,
+          22,
+          49,
+          49,
+          0,
+          0,
+          0
+        ],
+        "markdown-editor": [
+          "published",
+          3,
+          22,
+          94,
+          94,
+          0,
+          0,
+          0
+        ],
+        "video-frame-extractor": [
+          "published",
+          3,
+          22,
+          100,
+          100,
+          0,
+          0,
+          0
+        ],
+        "csv-json-converter": [
+          "published",
+          3,
+          22,
+          102,
+          102,
+          0,
+          0,
+          0
+        ],
+        "code-image-generator": [
+          "published",
+          3,
+          22,
+          130,
+          130,
+          0,
+          0,
+          0
+        ],
+        "svg-converter": [
+          "published",
+          3,
+          22,
+          182,
+          182,
+          0,
+          0,
+          0
+        ],
+        "regex-tester": [
+          "published",
+          3,
+          22,
+          290,
+          289,
+          1,
+          0,
+          0
+        ],
+        "uuid-generator": [
+          "published",
+          3,
+          23,
+          125,
+          125,
+          0,
+          0,
+          0
+        ]
+      },
+      "fallbackKeys": [],
+      "intentionalEnglishKeys": [
+        "exif-metadata.fields.ISO",
+        "regex-tester.dotall"
+      ],
+      "lab": {
+        "keys": 57,
+        "translated": 57,
+        "intentionalEnglish": 0,
+        "fallback": 0,
+        "missingSource": 0,
+        "fallbackKeys": [],
+        "intentionalEnglishKeys": []
+      },
+      "static": {
+        "calculatedIndexPages": 33,
+        "publishedTools": 28,
+        "draftTools": [
+          "qr-code-generator"
+        ],
+        "registryFields": 87,
+        "toolSeoFields": 649,
+        "informationFieldsByPage": {
+          "about": 12,
+          "privacy": 13,
+          "terms": 14
+        },
+        "homepageFields": 50,
+        "taxonomyFields": 31
+      }
+    },
+    "pt-BR": {
+      "productMessages": {
+        "keys": 2817,
+        "translated": 2805,
+        "intentionalEnglish": 12,
+        "fallback": 0,
+        "missingSource": 0
+      },
+      "domains": {
+        "site": [
+          79,
+          78,
+          1,
+          0,
+          0
+        ],
+        "catalog": [
+          38,
+          38,
+          0,
+          0,
+          0
+        ],
+        "audio-trimmer": [
+          49,
+          49,
+          0,
+          0,
+          0
+        ],
+        "batch-file-renamer": [
+          33,
+          33,
+          0,
+          0,
+          0
+        ],
+        "code-image-generator": [
+          130,
+          130,
+          0,
+          0,
+          0
+        ],
+        "color-contrast": [
+          38,
+          38,
+          0,
+          0,
+          0
+        ],
+        "comic-page-organizer": [
+          83,
+          83,
+          0,
+          0,
+          0
+        ],
+        "csv-json-converter": [
+          102,
+          102,
+          0,
+          0,
+          0
+        ],
+        "exif-metadata": [
+          91,
+          90,
+          1,
+          0,
+          0
+        ],
+        "file-hash": [
+          39,
+          39,
+          0,
+          0,
+          0
+        ],
+        "general": [
+          32,
+          32,
+          0,
+          0,
+          0
+        ],
+        "image-compressor": [
+          88,
+          88,
+          0,
+          0,
+          0
+        ],
+        "image-converter": [
+          93,
+          93,
+          0,
+          0,
+          0
+        ],
+        "image-resize-crop": [
+          129,
+          129,
+          0,
+          0,
+          0
+        ],
+        "image-watermark": [
+          82,
+          82,
+          0,
+          0,
+          0
+        ],
+        "image": [
+          18,
+          18,
+          0,
+          0,
+          0
+        ],
+        "images-to-pdf": [
+          35,
+          35,
+          0,
+          0,
+          0
+        ],
+        "json-formatter": [
+          79,
+          79,
+          0,
+          0,
+          0
+        ],
+        "markdown-editor": [
+          94,
+          94,
+          0,
+          0,
+          0
+        ],
+        "palette-extractor": [
+          69,
+          69,
+          0,
+          0,
+          0
+        ],
+        "pdf-merge": [
+          13,
+          13,
+          0,
+          0,
+          0
+        ],
+        "pdf-split": [
+          51,
+          51,
+          0,
+          0,
+          0
+        ],
+        "qr-code-generator": [
+          284,
+          281,
+          3,
+          0,
+          0
+        ],
+        "regex-tester": [
+          290,
+          289,
+          1,
+          0,
+          0
+        ],
+        "subtitle-tools": [
+          89,
+          87,
+          2,
+          0,
+          0
+        ],
+        "svg-converter": [
+          182,
+          182,
+          0,
+          0,
+          0
+        ],
+        "text-cleaner": [
+          22,
+          22,
+          0,
+          0,
+          0
+        ],
+        "text-diff": [
+          53,
+          53,
+          0,
+          0,
+          0
+        ],
+        "timestamp-converter": [
+          45,
+          45,
+          0,
+          0,
+          0
+        ],
+        "ui-creative-assets": [
+          44,
+          44,
+          0,
+          0,
+          0
+        ],
+        "ui-date-time": [
+          32,
+          32,
+          0,
+          0,
+          0
+        ],
+        "url-base64": [
+          46,
+          46,
+          0,
+          0,
+          0
+        ],
+        "uuid-generator": [
+          125,
+          121,
+          4,
+          0,
+          0
+        ],
+        "video-frame-extractor": [
+          100,
+          100,
+          0,
+          0,
+          0
+        ],
+        "zip-manager": [
+          40,
+          40,
+          0,
+          0,
+          0
+        ]
+      },
+      "tools": {
+        "image-converter": [
+          "published",
+          3,
+          24,
+          93,
+          93,
+          0,
+          0,
+          0
+        ],
+        "image-resize-crop": [
+          "published",
+          3,
+          27,
+          129,
+          129,
+          0,
+          0,
+          0
+        ],
+        "palette-extractor": [
+          "published",
+          3,
+          25,
+          69,
+          69,
+          0,
+          0,
+          0
+        ],
+        "image-compressor": [
+          "published",
+          3,
+          21,
+          88,
+          88,
+          0,
+          0,
+          0
+        ],
+        "comic-page-organizer": [
+          "published",
+          3,
+          21,
+          83,
+          83,
+          0,
+          0,
+          0
+        ],
+        "image-watermark": [
+          "published",
+          3,
+          21,
+          82,
+          82,
+          0,
+          0,
+          0
+        ],
+        "exif-metadata": [
+          "published",
+          3,
+          21,
+          91,
+          90,
+          1,
+          0,
+          0
+        ],
+        "pdf-merge": [
+          "published",
+          3,
+          20,
+          13,
+          13,
+          0,
+          0,
+          0
+        ],
+        "pdf-split": [
+          "published",
+          3,
+          22,
+          51,
+          51,
+          0,
+          0,
+          0
+        ],
+        "images-to-pdf": [
+          "published",
+          3,
+          22,
+          35,
+          35,
+          0,
+          0,
+          0
+        ],
+        "zip-manager": [
+          "published",
+          3,
+          22,
+          40,
+          40,
+          0,
+          0,
+          0
+        ],
+        "batch-file-renamer": [
+          "published",
+          3,
+          22,
+          33,
+          33,
+          0,
+          0,
+          0
+        ],
+        "file-hash": [
+          "published",
+          3,
+          22,
+          39,
+          39,
+          0,
+          0,
+          0
+        ],
+        "text-cleaner": [
+          "published",
+          3,
+          22,
+          22,
+          22,
+          0,
+          0,
+          0
+        ],
+        "text-diff": [
+          "published",
+          3,
+          22,
+          53,
+          53,
+          0,
+          0,
+          0
+        ],
+        "subtitle-tools": [
+          "published",
+          3,
+          22,
+          89,
+          87,
+          2,
+          0,
+          0
+        ],
+        "json-formatter": [
+          "published",
+          3,
+          22,
+          79,
+          79,
+          0,
+          0,
+          0
+        ],
+        "url-base64": [
+          "published",
+          3,
+          22,
+          46,
+          46,
+          0,
+          0,
+          0
+        ],
+        "timestamp-converter": [
+          "published",
+          3,
+          22,
+          45,
+          45,
+          0,
+          0,
+          0
+        ],
+        "qr-code-generator": [
+          "draft",
+          3,
+          25,
+          284,
+          281,
+          3,
+          0,
+          0
+        ],
+        "color-contrast": [
+          "published",
+          3,
+          25,
+          38,
+          38,
+          0,
+          0,
+          0
+        ],
+        "audio-trimmer": [
+          "published",
+          3,
+          22,
+          49,
+          49,
+          0,
+          0,
+          0
+        ],
+        "markdown-editor": [
+          "published",
+          3,
+          22,
+          94,
+          94,
+          0,
+          0,
+          0
+        ],
+        "video-frame-extractor": [
+          "published",
+          3,
+          22,
+          100,
+          100,
+          0,
+          0,
+          0
+        ],
+        "csv-json-converter": [
+          "published",
+          3,
+          22,
+          102,
+          102,
+          0,
+          0,
+          0
+        ],
+        "code-image-generator": [
+          "published",
+          3,
+          22,
+          130,
+          130,
+          0,
+          0,
+          0
+        ],
+        "svg-converter": [
+          "published",
+          3,
+          22,
+          182,
+          182,
+          0,
+          0,
+          0
+        ],
+        "regex-tester": [
+          "published",
+          3,
+          22,
+          290,
+          289,
+          1,
+          0,
+          0
+        ],
+        "uuid-generator": [
+          "published",
+          3,
+          23,
+          125,
+          121,
+          4,
+          0,
+          0
+        ]
+      },
+      "fallbackKeys": [],
+      "intentionalEnglishKeys": [
+        "footerCompany",
+        "exif-metadata.fields.ISO",
+        "qr-code-generator.url",
+        "qr-code-generator.vcard",
+        "qr-code-generator.wiFi",
+        "regex-tester.label",
+        "subtitle-tools.label",
+        "subtitle-tools.label2",
+        "uuid-generator.label",
+        "uuid-generator.randA",
+        "uuid-generator.randB",
+        "uuid-generator.txt"
+      ],
+      "lab": {
+        "keys": 57,
+        "translated": 56,
+        "intentionalEnglish": 1,
+        "fallback": 0,
+        "missingSource": 0,
+        "fallbackKeys": [],
+        "intentionalEnglishKeys": [
+          "lab.jpeg70"
+        ]
+      },
+      "static": {
+        "calculatedIndexPages": 33,
+        "publishedTools": 28,
+        "draftTools": [
+          "qr-code-generator"
+        ],
+        "registryFields": 87,
+        "toolSeoFields": 649,
+        "informationFieldsByPage": {
+          "about": 12,
+          "privacy": 13,
+          "terms": 14
+        },
+        "homepageFields": 50,
+        "taxonomyFields": 31
+      }
+    },
+    "de": {
+      "productMessages": {
+        "keys": 2817,
+        "translated": 2806,
+        "intentionalEnglish": 11,
+        "fallback": 0,
+        "missingSource": 0
+      },
+      "domains": {
+        "site": [
+          79,
+          79,
+          0,
+          0,
+          0
+        ],
+        "catalog": [
+          38,
+          38,
+          0,
+          0,
+          0
+        ],
+        "audio-trimmer": [
+          49,
+          49,
+          0,
+          0,
+          0
+        ],
+        "batch-file-renamer": [
+          33,
+          33,
+          0,
+          0,
+          0
+        ],
+        "code-image-generator": [
+          130,
+          130,
+          0,
+          0,
+          0
+        ],
+        "color-contrast": [
+          38,
+          38,
+          0,
+          0,
+          0
+        ],
+        "comic-page-organizer": [
+          83,
+          83,
+          0,
+          0,
+          0
+        ],
+        "csv-json-converter": [
+          102,
+          102,
+          0,
+          0,
+          0
+        ],
+        "exif-metadata": [
+          91,
+          90,
+          1,
+          0,
+          0
+        ],
+        "file-hash": [
+          39,
+          39,
+          0,
+          0,
+          0
+        ],
+        "general": [
+          32,
+          32,
+          0,
+          0,
+          0
+        ],
+        "image-compressor": [
+          88,
+          87,
+          1,
+          0,
+          0
+        ],
+        "image-converter": [
+          93,
+          93,
+          0,
+          0,
+          0
+        ],
+        "image-resize-crop": [
+          129,
+          129,
+          0,
+          0,
+          0
+        ],
+        "image-watermark": [
+          82,
+          82,
+          0,
+          0,
+          0
+        ],
+        "image": [
+          18,
+          18,
+          0,
+          0,
+          0
+        ],
+        "images-to-pdf": [
+          35,
+          35,
+          0,
+          0,
+          0
+        ],
+        "json-formatter": [
+          79,
+          79,
+          0,
+          0,
+          0
+        ],
+        "markdown-editor": [
+          94,
+          94,
+          0,
+          0,
+          0
+        ],
+        "palette-extractor": [
+          69,
+          69,
+          0,
+          0,
+          0
+        ],
+        "pdf-merge": [
+          13,
+          13,
+          0,
+          0,
+          0
+        ],
+        "pdf-split": [
+          51,
+          51,
+          0,
+          0,
+          0
+        ],
+        "qr-code-generator": [
+          284,
+          281,
+          3,
+          0,
+          0
+        ],
+        "regex-tester": [
+          290,
+          288,
+          2,
+          0,
+          0
+        ],
+        "subtitle-tools": [
+          89,
+          88,
+          1,
+          0,
+          0
+        ],
+        "svg-converter": [
+          182,
+          182,
+          0,
+          0,
+          0
+        ],
+        "text-cleaner": [
+          22,
+          22,
+          0,
+          0,
+          0
+        ],
+        "text-diff": [
+          53,
+          53,
+          0,
+          0,
+          0
+        ],
+        "timestamp-converter": [
+          45,
+          45,
+          0,
+          0,
+          0
+        ],
+        "ui-creative-assets": [
+          44,
+          44,
+          0,
+          0,
+          0
+        ],
+        "ui-date-time": [
+          32,
+          32,
+          0,
+          0,
+          0
+        ],
+        "url-base64": [
+          46,
+          46,
+          0,
+          0,
+          0
+        ],
+        "uuid-generator": [
+          125,
+          122,
+          3,
+          0,
+          0
+        ],
+        "video-frame-extractor": [
+          100,
+          100,
+          0,
+          0,
+          0
+        ],
+        "zip-manager": [
+          40,
+          40,
+          0,
+          0,
+          0
+        ]
+      },
+      "tools": {
+        "image-converter": [
+          "published",
+          3,
+          24,
+          93,
+          93,
+          0,
+          0,
+          0
+        ],
+        "image-resize-crop": [
+          "published",
+          3,
+          27,
+          129,
+          129,
+          0,
+          0,
+          0
+        ],
+        "palette-extractor": [
+          "published",
+          3,
+          25,
+          69,
+          69,
+          0,
+          0,
+          0
+        ],
+        "image-compressor": [
+          "published",
+          3,
+          21,
+          88,
+          87,
+          1,
+          0,
+          0
+        ],
+        "comic-page-organizer": [
+          "published",
+          3,
+          21,
+          83,
+          83,
+          0,
+          0,
+          0
+        ],
+        "image-watermark": [
+          "published",
+          3,
+          21,
+          82,
+          82,
+          0,
+          0,
+          0
+        ],
+        "exif-metadata": [
+          "published",
+          3,
+          21,
+          91,
+          90,
+          1,
+          0,
+          0
+        ],
+        "pdf-merge": [
+          "published",
+          3,
+          20,
+          13,
+          13,
+          0,
+          0,
+          0
+        ],
+        "pdf-split": [
+          "published",
+          3,
+          22,
+          51,
+          51,
+          0,
+          0,
+          0
+        ],
+        "images-to-pdf": [
+          "published",
+          3,
+          22,
+          35,
+          35,
+          0,
+          0,
+          0
+        ],
+        "zip-manager": [
+          "published",
+          3,
+          22,
+          40,
+          40,
+          0,
+          0,
+          0
+        ],
+        "batch-file-renamer": [
+          "published",
+          3,
+          22,
+          33,
+          33,
+          0,
+          0,
+          0
+        ],
+        "file-hash": [
+          "published",
+          3,
+          22,
+          39,
+          39,
+          0,
+          0,
+          0
+        ],
+        "text-cleaner": [
+          "published",
+          3,
+          22,
+          22,
+          22,
+          0,
+          0,
+          0
+        ],
+        "text-diff": [
+          "published",
+          3,
+          22,
+          53,
+          53,
+          0,
+          0,
+          0
+        ],
+        "subtitle-tools": [
+          "published",
+          3,
+          22,
+          89,
+          88,
+          1,
+          0,
+          0
+        ],
+        "json-formatter": [
+          "published",
+          3,
+          22,
+          79,
+          79,
+          0,
+          0,
+          0
+        ],
+        "url-base64": [
+          "published",
+          3,
+          22,
+          46,
+          46,
+          0,
+          0,
+          0
+        ],
+        "timestamp-converter": [
+          "published",
+          3,
+          22,
+          45,
+          45,
+          0,
+          0,
+          0
+        ],
+        "qr-code-generator": [
+          "draft",
+          3,
+          25,
+          284,
+          281,
+          3,
+          0,
+          0
+        ],
+        "color-contrast": [
+          "published",
+          3,
+          25,
+          38,
+          38,
+          0,
+          0,
+          0
+        ],
+        "audio-trimmer": [
+          "published",
+          3,
+          22,
+          49,
+          49,
+          0,
+          0,
+          0
+        ],
+        "markdown-editor": [
+          "published",
+          3,
+          22,
+          94,
+          94,
+          0,
+          0,
+          0
+        ],
+        "video-frame-extractor": [
+          "published",
+          3,
+          22,
+          100,
+          100,
+          0,
+          0,
+          0
+        ],
+        "csv-json-converter": [
+          "published",
+          3,
+          22,
+          102,
+          102,
+          0,
+          0,
+          0
+        ],
+        "code-image-generator": [
+          "published",
+          3,
+          22,
+          130,
+          130,
+          0,
+          0,
+          0
+        ],
+        "svg-converter": [
+          "published",
+          3,
+          22,
+          182,
+          182,
+          0,
+          0,
+          0
+        ],
+        "regex-tester": [
+          "published",
+          3,
+          22,
+          290,
+          288,
+          2,
+          0,
+          0
+        ],
+        "uuid-generator": [
+          "published",
+          3,
+          23,
+          125,
+          122,
+          3,
+          0,
+          0
+        ]
+      },
+      "fallbackKeys": [],
+      "intentionalEnglishKeys": [
+        "exif-metadata.fields.ISO",
+        "image-compressor.comparison.viewer.actual",
+        "qr-code-generator.sms",
+        "qr-code-generator.url",
+        "qr-code-generator.vcard",
+        "regex-tester.label",
+        "regex-tester.unicode",
+        "subtitle-tools.label2",
+        "uuid-generator.randA",
+        "uuid-generator.randB",
+        "uuid-generator.txt"
+      ],
+      "lab": {
+        "keys": 57,
+        "translated": 57,
+        "intentionalEnglish": 0,
+        "fallback": 0,
+        "missingSource": 0,
+        "fallbackKeys": [],
+        "intentionalEnglishKeys": []
+      },
+      "static": {
+        "calculatedIndexPages": 33,
+        "publishedTools": 28,
+        "draftTools": [
+          "qr-code-generator"
+        ],
+        "registryFields": 87,
+        "toolSeoFields": 649,
+        "informationFieldsByPage": {
+          "about": 12,
+          "privacy": 13,
+          "terms": 14
+        },
+        "homepageFields": 50,
+        "taxonomyFields": 31
+      }
+    },
+    "fr": {
+      "productMessages": {
+        "keys": 2817,
+        "translated": 2811,
+        "intentionalEnglish": 6,
+        "fallback": 0,
+        "missingSource": 0
+      },
+      "domains": {
+        "site": [
+          79,
+          79,
+          0,
+          0,
+          0
+        ],
+        "catalog": [
+          38,
+          38,
+          0,
+          0,
+          0
+        ],
+        "audio-trimmer": [
+          49,
+          49,
+          0,
+          0,
+          0
+        ],
+        "batch-file-renamer": [
+          33,
+          33,
+          0,
+          0,
+          0
+        ],
+        "code-image-generator": [
+          130,
+          130,
+          0,
+          0,
+          0
+        ],
+        "color-contrast": [
+          38,
+          38,
+          0,
+          0,
+          0
+        ],
+        "comic-page-organizer": [
+          83,
+          83,
+          0,
+          0,
+          0
+        ],
+        "csv-json-converter": [
+          102,
+          102,
+          0,
+          0,
+          0
+        ],
+        "exif-metadata": [
+          91,
+          90,
+          1,
+          0,
+          0
+        ],
+        "file-hash": [
+          39,
+          39,
+          0,
+          0,
+          0
+        ],
+        "general": [
+          32,
+          32,
+          0,
+          0,
+          0
+        ],
+        "image-compressor": [
+          88,
+          87,
+          1,
+          0,
+          0
+        ],
+        "image-converter": [
+          93,
+          93,
+          0,
+          0,
+          0
+        ],
+        "image-resize-crop": [
+          129,
+          129,
+          0,
+          0,
+          0
+        ],
+        "image-watermark": [
+          82,
+          82,
+          0,
+          0,
+          0
+        ],
+        "image": [
+          18,
+          18,
+          0,
+          0,
+          0
+        ],
+        "images-to-pdf": [
+          35,
+          35,
+          0,
+          0,
+          0
+        ],
+        "json-formatter": [
+          79,
+          79,
+          0,
+          0,
+          0
+        ],
+        "markdown-editor": [
+          94,
+          94,
+          0,
+          0,
+          0
+        ],
+        "palette-extractor": [
+          69,
+          69,
+          0,
+          0,
+          0
+        ],
+        "pdf-merge": [
+          13,
+          13,
+          0,
+          0,
+          0
+        ],
+        "pdf-split": [
+          51,
+          51,
+          0,
+          0,
+          0
+        ],
+        "qr-code-generator": [
+          284,
+          282,
+          2,
+          0,
+          0
+        ],
+        "regex-tester": [
+          290,
+          290,
+          0,
+          0,
+          0
+        ],
+        "subtitle-tools": [
+          89,
+          89,
+          0,
+          0,
+          0
+        ],
+        "svg-converter": [
+          182,
+          182,
+          0,
+          0,
+          0
+        ],
+        "text-cleaner": [
+          22,
+          22,
+          0,
+          0,
+          0
+        ],
+        "text-diff": [
+          53,
+          53,
+          0,
+          0,
+          0
+        ],
+        "timestamp-converter": [
+          45,
+          45,
+          0,
+          0,
+          0
+        ],
+        "ui-creative-assets": [
+          44,
+          44,
+          0,
+          0,
+          0
+        ],
+        "ui-date-time": [
+          32,
+          32,
+          0,
+          0,
+          0
+        ],
+        "url-base64": [
+          46,
+          46,
+          0,
+          0,
+          0
+        ],
+        "uuid-generator": [
+          125,
+          123,
+          2,
+          0,
+          0
+        ],
+        "video-frame-extractor": [
+          100,
+          100,
+          0,
+          0,
+          0
+        ],
+        "zip-manager": [
+          40,
+          40,
+          0,
+          0,
+          0
+        ]
+      },
+      "tools": {
+        "image-converter": [
+          "published",
+          3,
+          24,
+          93,
+          93,
+          0,
+          0,
+          0
+        ],
+        "image-resize-crop": [
+          "published",
+          3,
+          27,
+          129,
+          129,
+          0,
+          0,
+          0
+        ],
+        "palette-extractor": [
+          "published",
+          3,
+          25,
+          69,
+          69,
+          0,
+          0,
+          0
+        ],
+        "image-compressor": [
+          "published",
+          3,
+          21,
+          88,
+          87,
+          1,
+          0,
+          0
+        ],
+        "comic-page-organizer": [
+          "published",
+          3,
+          21,
+          83,
+          83,
+          0,
+          0,
+          0
+        ],
+        "image-watermark": [
+          "published",
+          3,
+          21,
+          82,
+          82,
+          0,
+          0,
+          0
+        ],
+        "exif-metadata": [
+          "published",
+          3,
+          21,
+          91,
+          90,
+          1,
+          0,
+          0
+        ],
+        "pdf-merge": [
+          "published",
+          3,
+          20,
+          13,
+          13,
+          0,
+          0,
+          0
+        ],
+        "pdf-split": [
+          "published",
+          3,
+          22,
+          51,
+          51,
+          0,
+          0,
+          0
+        ],
+        "images-to-pdf": [
+          "published",
+          3,
+          22,
+          35,
+          35,
+          0,
+          0,
+          0
+        ],
+        "zip-manager": [
+          "published",
+          3,
+          22,
+          40,
+          40,
+          0,
+          0,
+          0
+        ],
+        "batch-file-renamer": [
+          "published",
+          3,
+          22,
+          33,
+          33,
+          0,
+          0,
+          0
+        ],
+        "file-hash": [
+          "published",
+          3,
+          22,
+          39,
+          39,
+          0,
+          0,
+          0
+        ],
+        "text-cleaner": [
+          "published",
+          3,
+          22,
+          22,
+          22,
+          0,
+          0,
+          0
+        ],
+        "text-diff": [
+          "published",
+          3,
+          22,
+          53,
+          53,
+          0,
+          0,
+          0
+        ],
+        "subtitle-tools": [
+          "published",
+          3,
+          22,
+          89,
+          89,
+          0,
+          0,
+          0
+        ],
+        "json-formatter": [
+          "published",
+          3,
+          22,
+          79,
+          79,
+          0,
+          0,
+          0
+        ],
+        "url-base64": [
+          "published",
+          3,
+          22,
+          46,
+          46,
+          0,
+          0,
+          0
+        ],
+        "timestamp-converter": [
+          "published",
+          3,
+          22,
+          45,
+          45,
+          0,
+          0,
+          0
+        ],
+        "qr-code-generator": [
+          "draft",
+          3,
+          25,
+          284,
+          282,
+          2,
+          0,
+          0
+        ],
+        "color-contrast": [
+          "published",
+          3,
+          25,
+          38,
+          38,
+          0,
+          0,
+          0
+        ],
+        "audio-trimmer": [
+          "published",
+          3,
+          22,
+          49,
+          49,
+          0,
+          0,
+          0
+        ],
+        "markdown-editor": [
+          "published",
+          3,
+          22,
+          94,
+          94,
+          0,
+          0,
+          0
+        ],
+        "video-frame-extractor": [
+          "published",
+          3,
+          22,
+          100,
+          100,
+          0,
+          0,
+          0
+        ],
+        "csv-json-converter": [
+          "published",
+          3,
+          22,
+          102,
+          102,
+          0,
+          0,
+          0
+        ],
+        "code-image-generator": [
+          "published",
+          3,
+          22,
+          130,
+          130,
+          0,
+          0,
+          0
+        ],
+        "svg-converter": [
+          "published",
+          3,
+          22,
+          182,
+          182,
+          0,
+          0,
+          0
+        ],
+        "regex-tester": [
+          "published",
+          3,
+          22,
+          290,
+          290,
+          0,
+          0,
+          0
+        ],
+        "uuid-generator": [
+          "published",
+          3,
+          23,
+          125,
+          123,
+          2,
+          0,
+          0
+        ]
+      },
+      "fallbackKeys": [],
+      "intentionalEnglishKeys": [
+        "exif-metadata.fields.ISO",
+        "image-compressor.comparison.viewer.actual",
+        "qr-code-generator.vcard",
+        "qr-code-generator.wiFi",
+        "uuid-generator.label",
+        "uuid-generator.txt"
+      ],
+      "lab": {
+        "keys": 57,
+        "translated": 57,
+        "intentionalEnglish": 0,
+        "fallback": 0,
+        "missingSource": 0,
+        "fallbackKeys": [],
+        "intentionalEnglishKeys": []
+      },
+      "static": {
+        "calculatedIndexPages": 33,
+        "publishedTools": 28,
+        "draftTools": [
+          "qr-code-generator"
+        ],
+        "registryFields": 87,
+        "toolSeoFields": 649,
+        "informationFieldsByPage": {
+          "about": 12,
+          "privacy": 13,
+          "terms": 14
+        },
+        "homepageFields": 50,
+        "taxonomyFields": 31
+      }
+    }
+  }
+}

@@ -74,11 +74,14 @@ describe('four-slot featured presentation', () => {
 });
 
 describe('homepage editorial role projection', () => {
-  it('uses the revised bilingual identity labels with stable role IDs', () => {
+  it('uses the localized identity labels with stable role IDs', () => {
     for (const region of ['cn', 'global'] as const) {
       for (const locale of ['zh', 'en'] as const) {
         const entries = getRoleShowcases(region, locale);
-        expect(entries.find(role => role.id === 'painter')?.label).toEqual({ zh: '画师', en: 'Artists', 'zh-Hant': '畫師', ja: 'イラスト制作者', ko: '일러스트레이터' });
+        expect(entries.find(role => role.id === 'painter')?.label).toEqual({
+          zh: '画师', en: 'Artists', 'zh-Hant': '畫師', ja: 'イラスト制作者', ko: '일러스트레이터',
+          es: 'Artistas', 'pt-BR': 'Artistas', de: 'Illustration', fr: 'Artistes',
+        });
         expect(entries.find(role => role.id === 'composer')?.label).toMatchObject({ zh: '调音师', en: 'Audio Engineers' });
       }
     }

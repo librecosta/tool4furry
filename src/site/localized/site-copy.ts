@@ -382,6 +382,518 @@ export const localizedInformation = {
         }
       ]
     }
+  },
+  "es": {
+    "about": {
+      "title": "Acerca de Tool4Furry",
+      "description": "Conoce Tool4Furry, las herramientas en el navegador para creadores furry que desarrolla LibreCosta, y cómo mantenemos el proyecto de código abierto.",
+      "h1": "Acerca de Tool4Furry",
+      "sections": [
+        {
+          "heading": "Las tareas creativas del día a día",
+          "paragraphs": [
+            "Tool4Furry reúne herramientas en el navegador para la comunidad furry, con un enfoque en la creación y el procesamiento de recursos. Queremos reducir los pasos repetitivos y explicar para qué sirve cada herramienta, cuáles son sus límites y qué resultados ofrece."
+          ]
+        },
+        {
+          "heading": "Herramientas y mantenimiento",
+          "paragraphs": [
+            "LibreCosta desarrolla y mantiene Tool4Furry. Mejoramos las herramientas en función de necesidades reales. Las funciones disponibles y su alcance se describen en el catálogo y en la página de cada herramienta."
+          ],
+          "links": [
+            {
+              "label": "Explorar las herramientas",
+              "href": "/tools/"
+            }
+          ]
+        },
+        {
+          "heading": "Código y comentarios",
+          "paragraphs": [
+            "En el repositorio de GitHub puedes consultar el código y el avance del proyecto o informar de un problema. El código se ofrece con la licencia BSD-3-Clause, sujeto a sus condiciones de uso y redistribución. Esta licencia no cambia la titularidad de tus recursos ni de los resultados procesados."
+          ],
+          "links": [
+            {
+              "label": "Repositorio en GitHub",
+              "href": "https://github.com/librecosta/tool4furry"
+            },
+            {
+              "label": "Licencia BSD-3-Clause",
+              "href": "https://github.com/librecosta/tool4furry/blob/master/LICENSE"
+            }
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacidad | Tool4Furry",
+      "description": "Cómo procesa Tool4Furry los archivos en tu navegador, guarda las preferencias de apariencia y distingue el tratamiento de archivos de los registros de acceso al sitio.",
+      "h1": "Privacidad",
+      "sections": [
+        {
+          "heading": "Archivos que procesas con las herramientas",
+          "paragraphs": [
+            "En las funciones que se describen expresamente como locales, el navegador lee, comprueba, procesa y previsualiza los archivos que seleccionas. Estas operaciones no suben los originales a un servidor de aplicaciones de Tool4Furry. El funcionamiento y los límites se describen en la página de cada herramienta. Actualmente el sitio no ofrece cuentas ni una biblioteca de archivos en la nube.",
+            "En estas funciones locales, el espacio de trabajo guarda los archivos y los resultados en la memoria y usa URL de objeto temporales para las miniaturas, las vistas previas y las descargas. Eliminar un archivo o salir de la página libera los recursos que mantiene la aplicación. No constituyen almacenamiento permanente ni copias de seguridad en la nube. Al actualizar o cerrar la página se pierden las tareas del espacio de trabajo. Descarga y guarda los resultados que quieras conservar."
+          ]
+        },
+        {
+          "heading": "Preferencia de apariencia",
+          "paragraphs": [
+            "Si eliges el tema claro u oscuro, el sitio guarda tu elección en localStorage con la clave t4f.appearance para restaurarla al recargar o navegar. Puedes cambiarla con el control de apariencia o eliminarla borrando los datos del sitio en la configuración del navegador. Los sitios de China e internacional guardan sus preferencias por separado. Si el almacenamiento no está disponible, el cambio sigue funcionando en la página actual."
+          ]
+        },
+        {
+          "heading": "Registros de acceso al sitio",
+          "paragraphs": [
+            "El alojamiento, la CDN u otros servicios de distribución de contenido pueden tratar registros de acceso, como direcciones IP, horas de las peticiones e identificadores del navegador, para servir las páginas, mantener la seguridad e investigar fallos. El alcance y la conservación dependen del servicio y de su configuración. El código actual de las páginas no integra scripts de analítica de tráfico de terceros. Esto no significa que el alojamiento carezca de registros ni que el procesamiento local incluya tus archivos en los registros de acceso."
+          ]
+        },
+        {
+          "heading": "Enlaces externos y contacto",
+          "paragraphs": [
+            "Al abrir GitHub u otros enlaces externos, se accede a sitios de terceros con sus propias prácticas de tratamiento de la información. Para consultas de privacidad o para solicitar acceso, rectificación o supresión de información personal que efectivamente tengamos, escribe a contact@librecosta.com. No publiques imágenes, direcciones IP, documentos de identidad u otra información sensible en las incidencias públicas de GitHub."
+          ],
+          "links": [
+            {
+              "label": "Correo de contacto sobre privacidad",
+              "href": "mailto:contact@librecosta.com"
+            }
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Condiciones de uso | Tool4Furry",
+      "description": "Alcance de uso, derechos sobre tus recursos, licencia del código, límites del procesamiento en el navegador y formas de contactar con el equipo de Tool4Furry.",
+      "h1": "Condiciones de uso",
+      "sections": [
+        {
+          "heading": "Alcance de uso",
+          "paragraphs": [
+            "Tool4Furry proporciona las herramientas actualmente disponibles en el navegador. Cada página describe sus funciones. Procesa solo archivos que sean tuyos o que tengas autorización para usar. Utiliza las herramientas conforme a la ley y respeta los derechos de autor, la privacidad y los demás derechos de otras personas."
+          ]
+        },
+        {
+          "heading": "Tus recursos y la licencia del código",
+          "paragraphs": [
+            "El uso de una herramienta no transfiere a Tool4Furry tus derechos sobre los recursos originales o los resultados convertidos, ni te otorga derechos sobre materiales de terceros que no tuvieras ya. La licencia BSD-3-Clause del repositorio rige el uso y la redistribución de ese código. Tus recursos y tus archivos convertidos no quedan sujetos a esa licencia por usar el sitio."
+          ],
+          "links": [
+            {
+              "label": "Leer la licencia del código",
+              "href": "https://github.com/librecosta/tool4furry/blob/master/LICENSE"
+            }
+          ]
+        },
+        {
+          "heading": "Límites del procesamiento y responsabilidad",
+          "paragraphs": [
+            "Los formatos de salida dependen de las capacidades del navegador. Los archivos también deben ajustarse a los límites de formato, dimensiones y recursos de cada herramienta. Al volver a codificar un archivo pueden cambiar sus colores, transparencia o tamaño, y pueden eliminarse metadatos. Conserva los originales y comprueba los resultados antes de usarlos para algo importante. No se garantiza la disponibilidad en todos los dispositivos ni un procesamiento sin errores. Nada de lo indicado excluye o limita responsabilidades que la ley aplicable no permita excluir o limitar, ni afecta a tus derechos reconocidos por ley."
+          ]
+        },
+        {
+          "heading": "Cambios y contacto",
+          "paragraphs": [
+            "Las funciones y estas explicaciones pueden cambiar a medida que avance el proyecto. Consulta el contenido disponible al utilizar la página. Para preguntas sobre los resultados o estas condiciones, puedes abrir una incidencia en GitHub. Si se trata de archivos sensibles o datos personales, escribe en privado a contact@librecosta.com en lugar de publicarlos en una incidencia."
+          ],
+          "links": [
+            {
+              "label": "Informar de un problema en GitHub",
+              "href": "https://github.com/librecosta/tool4furry/issues"
+            },
+            {
+              "label": "Correo de contacto privado",
+              "href": "mailto:contact@librecosta.com"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "pt-BR": {
+    "about": {
+      "title": "Sobre o Tool4Furry",
+      "description": "Conheça o Tool4Furry, uma caixa de ferramentas no navegador criada pela LibreCosta para a comunidade furry, e saiba como mantemos o projeto e seu código aberto.",
+      "h1": "Sobre o Tool4Furry",
+      "sections": [
+        {
+          "heading": "Ferramentas para criar no dia a dia",
+          "paragraphs": [
+            "O Tool4Furry reúne ferramentas no navegador para criadores furry, com foco em criação e edição de materiais. Queremos reduzir tarefas repetitivas e deixar claros o propósito, os limites e os resultados de cada ferramenta. Assim sobra mais tempo para criar."
+          ]
+        },
+        {
+          "heading": "Ferramentas e manutenção",
+          "paragraphs": [
+            "A LibreCosta desenvolve e mantém o Tool4Furry. Melhoramos a caixa de ferramentas de acordo com necessidades reais. O catálogo e a página de cada ferramenta descrevem os recursos disponíveis e seu alcance."
+          ],
+          "links": [
+            {
+              "label": "Explorar a caixa de ferramentas",
+              "href": "/tools/"
+            }
+          ]
+        },
+        {
+          "heading": "Código e sugestões",
+          "paragraphs": [
+            "O repositório no GitHub registra a implementação e o andamento do projeto. Lá você também pode relatar problemas. O código do repositório é disponibilizado sob a licença BSD-3-Clause, sujeito às suas condições de uso e redistribuição. A licença não altera a titularidade dos seus materiais nem dos resultados processados."
+          ],
+          "links": [
+            {
+              "label": "Repositório no GitHub",
+              "href": "https://github.com/librecosta/tool4furry"
+            },
+            {
+              "label": "Licença BSD-3-Clause",
+              "href": "https://github.com/librecosta/tool4furry/blob/master/LICENSE"
+            }
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacidade · Tool4Furry",
+      "description": "Saiba como o Tool4Furry processa arquivos no navegador e armazena preferências de aparência. Conheça também os registros de acesso ao site.",
+      "h1": "Privacidade",
+      "sections": [
+        {
+          "heading": "Arquivos processados pela ferramenta",
+          "paragraphs": [
+            "Nos recursos descritos expressamente como locais, os arquivos selecionados são lidos, verificados, processados e visualizados no seu navegador. Essas operações não enviam os arquivos originais a um servidor do aplicativo Tool4Furry. A página de cada ferramenta descreve como funciona o processamento e o que ela aceita. Hoje o site não oferece contas nem armazenamento de arquivos na nuvem.",
+            "Nesses recursos locais, a área de trabalho mantém arquivos e resultados na memória e usa URLs de objeto temporárias para miniaturas, prévias e downloads. Ao remover arquivos ou sair da página, o aplicativo libera os recursos que usava. Esses recursos não são armazenamento permanente nem backup em nuvem. Recarregar ou fechar a página encerra as tarefas da área de trabalho. Baixe e salve os resultados de que precisar."
+          ]
+        },
+        {
+          "heading": "Preferência de aparência",
+          "paragraphs": [
+            "Ao escolher o tema claro ou escuro, o site salva essa opção em localStorage, na chave t4f.appearance, para aplicá-la de novo após recarregar a página ou navegar pelo site. Você pode trocar de tema pelo controle de aparência ou remover a preferência limpando os dados do site nas configurações do navegador. Os sites da China e internacional armazenam as preferências separadamente. Se o armazenamento estiver indisponível, ainda será possível trocar de tema na página atual."
+          ]
+        },
+        {
+          "heading": "Registros de acesso ao site",
+          "paragraphs": [
+            "Serviços de hospedagem, CDN ou distribuição de conteúdo podem tratar registros de acesso, como endereços IP, horários de requisição e identificadores de navegador, para entregar páginas, manter a segurança e investigar falhas. O alcance e o prazo de retenção dependem do serviço e das configurações utilizados. O código atual das páginas não integra scripts de análise de tráfego de terceiros. Isso não significa que os serviços de hospedagem não mantenham registros, nem que os arquivos processados no navegador sejam incluídos nos registros de acesso."
+          ]
+        },
+        {
+          "heading": "Links externos e contato",
+          "paragraphs": [
+            "Links para o GitHub e outros serviços externos levam a sites de terceiros, que seguem suas próprias práticas de tratamento de informações. Se tiver dúvidas sobre privacidade ou quiser solicitar acesso, correção ou exclusão de informações pessoais que de fato mantemos, escreva para contact@librecosta.com. Não publique imagens, endereços IP, documentos de identidade ou outras informações sensíveis nas discussões públicas do GitHub Issues."
+          ],
+          "links": [
+            {
+              "label": "E-mail para questões de privacidade",
+              "href": "mailto:contact@librecosta.com"
+            }
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Termos de uso · Tool4Furry",
+      "description": "Consulte as condições de uso, os direitos sobre seus materiais, a licença do código, os limites de processamento e os canais de contato do Tool4Furry.",
+      "h1": "Termos de uso",
+      "sections": [
+        {
+          "heading": "Condições de uso",
+          "paragraphs": [
+            "O Tool4Furry oferece ferramentas no navegador conforme disponíveis no momento, com os recursos descritos nas respectivas páginas. Processe apenas arquivos que sejam seus ou que você tenha autorização para usar. Use as ferramentas de acordo com a lei e respeite os direitos autorais, a privacidade e os demais direitos de terceiros."
+          ]
+        },
+        {
+          "heading": "Seus materiais e a licença do código",
+          "paragraphs": [
+            "Usar uma ferramenta não transfere ao Tool4Furry seus direitos sobre os materiais originais ou os arquivos convertidos, nem concede direitos que você não possua sobre material de terceiros. A licença BSD-3-Clause rege o uso e a redistribuição do código do repositório. Seus materiais e arquivos convertidos não ficam sujeitos a essa licença."
+          ],
+          "links": [
+            {
+              "label": "Ler a licença do código",
+              "href": "https://github.com/librecosta/tool4furry/blob/master/LICENSE"
+            }
+          ]
+        },
+        {
+          "heading": "Limites de processamento e responsabilidade",
+          "paragraphs": [
+            "Os formatos de saída disponíveis dependem dos recursos do navegador. Os arquivos precisam atender aos limites de formato, dimensões e recursos de cada ferramenta. A recodificação pode alterar cores, transparência e tamanho de arquivo e pode remover metadados. Guarde os originais e confira os resultados antes de um uso importante. Não garantimos disponibilidade em todos os dispositivos nem processamento sem erros. Nada nestes termos exclui ou limita uma responsabilidade que a lei aplicável proíba excluir ou limitar, nem afeta os direitos que a lei assegura a você."
+          ]
+        },
+        {
+          "heading": "Alterações e contato",
+          "paragraphs": [
+            "Os recursos e estas explicações podem mudar conforme o projeto evolui. Consulte o conteúdo disponível na página quando for usar a ferramenta. Dúvidas sobre resultados ou sobre estes termos podem ser encaminhadas pelo GitHub Issues. Para tratar de arquivos sensíveis ou informações pessoais, escreva em particular para contact@librecosta.com, sem publicá-los em discussões abertas."
+          ],
+          "links": [
+            {
+              "label": "Relatar um problema (GitHub Issues)",
+              "href": "https://github.com/librecosta/tool4furry/issues"
+            },
+            {
+              "label": "E-mail para contato privado",
+              "href": "mailto:contact@librecosta.com"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "de": {
+    "about": {
+      "title": "Über Tool4Furry",
+      "description": "Tool4Furry ist eine Browser-Toolbox für die Furry-Community. Erfahre mehr über LibreCosta, die Weiterentwicklung der Werkzeuge und den offenen Quellcode.",
+      "h1": "Über Tool4Furry",
+      "sections": [
+        {
+          "heading": "Werkzeuge für den kreativen Alltag",
+          "paragraphs": [
+            "Tool4Furry ist eine Browser-Toolbox für die Furry-Community. Im Mittelpunkt stehen kreative Aufgaben und die Bearbeitung von Materialien. Wir möchten wiederkehrende Arbeitsschritte verkürzen und klar zeigen, wofür jedes Werkzeug gedacht ist, wo seine Grenzen liegen und welche Ergebnisse es liefert. So bleibt mehr Zeit fürs Gestalten."
+          ]
+        },
+        {
+          "heading": "Werkzeuge und Weiterentwicklung",
+          "paragraphs": [
+            "LibreCosta entwickelt und betreut Tool4Furry. Wir verbessern die Toolbox anhand konkreter Bedürfnisse. Der Katalog und die einzelnen Tool-Seiten beschreiben die verfügbaren Funktionen und ihren Einsatzbereich."
+          ],
+          "links": [
+            {
+              "label": "Toolbox durchsuchen",
+              "href": "/tools/"
+            }
+          ]
+        },
+        {
+          "heading": "Quellcode und Rückmeldungen",
+          "paragraphs": [
+            "Im GitHub-Repository dokumentieren wir den Entwicklungsstand und nehmen Fehlermeldungen entgegen. Für den Quellcode gilt die BSD-3-Clause-Lizenz mit ihren Bedingungen für Nutzung und Weitergabe. Deine Rechte an eigenen Materialien und verarbeiteten Ergebnissen bleiben unberührt."
+          ],
+          "links": [
+            {
+              "label": "GitHub-Repository",
+              "href": "https://github.com/librecosta/tool4furry"
+            },
+            {
+              "label": "BSD-3-Clause-Lizenz",
+              "href": "https://github.com/librecosta/tool4furry/blob/master/LICENSE"
+            }
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Datenschutz · Tool4Furry",
+      "description": "Wie Tool4Furry Dateien lokal im Browser verarbeitet, Einstellungen zur Darstellung speichert und Dateiverarbeitung von Website-Zugriffsprotokollen unterscheidet.",
+      "h1": "Datenschutz",
+      "sections": [
+        {
+          "heading": "Dateiverarbeitung in den Tools",
+          "paragraphs": [
+            "Bei Funktionen, die ausdrücklich als lokal im Browser beschrieben sind, liest, prüft, verarbeitet und zeigt dein Browser die ausgewählten Dateien an. Dabei werden die Originaldateien nicht an ein Anwendungs-Backend von Tool4Furry übertragen. Die jeweilige Tool-Seite erläutert die Verarbeitung und den Funktionsumfang. Die Website bietet derzeit keine Konten oder Cloud-Dateibibliothek.",
+            "Bei diesen lokalen Funktionen hält der Arbeitsbereich Dateien und Ergebnisse im Arbeitsspeicher und verwendet vorübergehende Objekt-URLs für Miniaturansichten, Vorschauen und Downloads. Wenn du Dateien entfernst oder die Seite verlässt, gibt die Anwendung ihre Ressourcen frei. Eine dauerhafte Speicherung oder Cloud-Sicherung findet dabei nicht statt. Beim Neuladen oder Schließen gehen die laufenden Aufgaben verloren. Lade Ergebnisse herunter, die du behalten möchtest."
+          ]
+        },
+        {
+          "heading": "Einstellung zur Darstellung",
+          "paragraphs": [
+            "Wenn du das helle oder dunkle Design auswählst, speichert die Website deine Auswahl unter t4f.appearance im localStorage. Dadurch bleibt sie beim Neuladen oder beim Wechsel zwischen Seiten erhalten. Du kannst sie in der Darstellung ändern oder in den Browsereinstellungen die Daten dieser Website löschen. Die China- und die internationale Website speichern die Einstellung getrennt. Wenn der Speicher nicht verfügbar ist, gilt der Wechsel für die geöffnete Seite."
+          ]
+        },
+        {
+          "heading": "Website-Zugriffsprotokolle",
+          "paragraphs": [
+            "Hosting-, CDN- oder andere Auslieferungsdienste können Zugriffsdaten wie IP-Adressen, Anfragezeiten und Browserkennungen verarbeiten, um Seiten bereitzustellen, die Sicherheit zu wahren und Störungen zu untersuchen. Umfang und Speicherdauer richten sich nach Dienst und Konfiguration. Der aktuelle Seitencode bindet keine Skripte von Drittanbietern zur Reichweitenanalyse ein. Hosting-Dienste können dennoch Zugriffe protokollieren. Die lokale Dateiverarbeitung im Browser legt deine Dateien nicht in solchen Protokollen ab."
+          ]
+        },
+        {
+          "heading": "Externe Links und Kontakt",
+          "paragraphs": [
+            "Wenn du GitHub oder einen anderen externen Link öffnest, gelten auf der Zielseite die Datenschutzregeln des jeweiligen Anbieters. Bei Fragen zum Datenschutz oder zu Auskunft, Berichtigung oder Löschung personenbezogener Daten, die uns tatsächlich vorliegen, erreichst du uns unter contact@librecosta.com. Veröffentliche keine Bilder, IP-Adressen, Ausweisdokumente oder anderen vertraulichen Informationen in öffentlichen GitHub-Issues."
+          ],
+          "links": [
+            {
+              "label": "Kontakt zum Datenschutz",
+              "href": "mailto:contact@librecosta.com"
+            }
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Nutzungsbedingungen · Tool4Furry",
+      "description": "Nutzungsumfang, Rechte an deinen Materialien, Lizenz des Quellcodes, Grenzen der Verarbeitung im Browser und Kontakt zu den Projektverantwortlichen.",
+      "h1": "Nutzungsbedingungen",
+      "sections": [
+        {
+          "heading": "Nutzungsumfang",
+          "paragraphs": [
+            "Tool4Furry stellt Browser-Werkzeuge in ihrem jeweils verfügbaren Stand bereit. Die Funktionen sind auf den jeweiligen Tool-Seiten beschrieben. Verarbeite nur Dateien, die dir gehören oder die du verwenden darfst. Nutze die Werkzeuge im Rahmen des geltenden Rechts und achte Urheberrechte, Privatsphäre und sonstige Rechte Dritter."
+          ]
+        },
+        {
+          "heading": "Deine Materialien und die Lizenz des Quellcodes",
+          "paragraphs": [
+            "Wenn du ein Werkzeug verwendest, gehen deine Rechte an Originaldateien oder umgewandelten Ergebnissen nicht auf Tool4Furry über. Dir werden dadurch keine zusätzlichen Rechte an Material Dritter eingeräumt. Für die Nutzung und Weitergabe des Quellcodes im Repository gilt die BSD-3-Clause-Lizenz. Sie erstreckt sich nicht auf deine Materialien oder die umgewandelten Dateien."
+          ],
+          "links": [
+            {
+              "label": "Lizenz des Quellcodes lesen",
+              "href": "https://github.com/librecosta/tool4furry/blob/master/LICENSE"
+            }
+          ]
+        },
+        {
+          "heading": "Grenzen der Verarbeitung und Verantwortung",
+          "paragraphs": [
+            "Die verfügbaren Ausgabeformate hängen von den tatsächlichen Fähigkeiten deines Browsers ab. Dateien müssen die Format-, Abmessungs- und Ressourcenlimits des jeweiligen Werkzeugs erfüllen. Eine erneute Kodierung kann Farben, Transparenz oder Dateigröße verändern und Metadaten entfernen. Bewahre Originale auf und prüfe Ergebnisse vor einer wichtigen Verwendung. Wir garantieren weder die Verfügbarkeit auf jedem Gerät noch eine fehlerfreie Verarbeitung. Diese Bedingungen schließen keine Haftung aus und beschränken keine Haftung, soweit dies gesetzlich unzulässig ist. Deine gesetzlichen Rechte bleiben unberührt."
+          ]
+        },
+        {
+          "heading": "Änderungen und Kontakt",
+          "paragraphs": [
+            "Funktionen und Erläuterungen können sich mit dem Projekt ändern. Maßgeblich sind die zum Zeitpunkt der Nutzung verfügbaren Seiteninhalte. Fragen zu Ergebnissen oder zu diesen Bedingungen kannst du über GitHub-Issues stellen. Wende dich mit vertraulichen Dateien oder personenbezogenen Daten direkt an contact@librecosta.com und veröffentliche sie nicht in öffentlichen Issues."
+          ],
+          "links": [
+            {
+              "label": "Anliegen über GitHub melden",
+              "href": "https://github.com/librecosta/tool4furry/issues"
+            },
+            {
+              "label": "Vertrauliche Anfragen per E-Mail",
+              "href": "mailto:contact@librecosta.com"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "fr": {
+    "about": {
+      "title": "À propos de Tool4Furry",
+      "description": "Découvrez Tool4Furry, une boîte à outils pour les créateurs furry développée par LibreCosta, et notre approche de la maintenance et du logiciel libre.",
+      "h1": "À propos de Tool4Furry",
+      "sections": [
+        {
+          "heading": "Les tâches créatives du quotidien",
+          "paragraphs": [
+            "Tool4Furry est une boîte à outils pour les créateurs furry, centrée sur le travail créatif et le traitement de fichiers dans le navigateur. Nous cherchons à réduire les tâches répétitives et à expliquer le rôle, les limites et les résultats de chaque outil, pour vous laisser plus de temps pour créer."
+          ]
+        },
+        {
+          "heading": "Outils et maintenance",
+          "paragraphs": [
+            "LibreCosta développe et maintient Tool4Furry. Nous améliorons la boîte à outils en fonction des besoins rencontrés. Le catalogue et les pages des outils décrivent les fonctionnalités disponibles et leur périmètre."
+          ],
+          "links": [
+            {
+              "label": "Parcourir la boîte à outils",
+              "href": "/tools/"
+            }
+          ]
+        },
+        {
+          "heading": "Code et retours",
+          "paragraphs": [
+            "Le dépôt GitHub rassemble le code et le suivi du projet. Vous pouvez y signaler les problèmes rencontrés. Le code du dépôt est fourni sous licence BSD-3-Clause, selon ses conditions d’utilisation et de redistribution. Cette licence ne change pas la propriété de vos fichiers ni celle des résultats du traitement."
+          ],
+          "links": [
+            {
+              "label": "Dépôt GitHub",
+              "href": "https://github.com/librecosta/tool4furry"
+            },
+            {
+              "label": "Licence BSD-3-Clause",
+              "href": "https://github.com/librecosta/tool4furry/blob/master/LICENSE"
+            }
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Confidentialité · Tool4Furry",
+      "description": "Comprendre comment Tool4Furry traite les fichiers dans votre navigateur, mémorise vos préférences d’apparence et distingue le traitement local des journaux d’accès au site.",
+      "h1": "Confidentialité",
+      "sections": [
+        {
+          "heading": "Fichiers traités par les outils",
+          "paragraphs": [
+            "Pour les fonctions explicitement décrites comme locales, votre navigateur lit, vérifie et traite les fichiers sélectionnés, puis affiche un aperçu. Ces opérations n’envoient pas les fichiers originaux à un serveur d’application de Tool4Furry. Chaque page d’outil précise le fonctionnement et le périmètre pris en charge. Le site ne propose actuellement ni compte utilisateur ni bibliothèque de fichiers dans le cloud.",
+            "Pour ces fonctions locales, l’espace de travail conserve les fichiers et les résultats en mémoire et utilise des URL d’objet temporaires pour les miniatures, les aperçus et les téléchargements. Lorsque vous retirez un fichier ou quittez la page, l’application libère les ressources qu’elle détient. Elles ne constituent ni un stockage permanent ni une sauvegarde dans le cloud. Actualiser ou fermer la page ne conserve pas le travail en cours. Téléchargez et enregistrez les résultats dont vous avez besoin."
+          ]
+        },
+        {
+          "heading": "Préférence d’apparence",
+          "paragraphs": [
+            "Lorsque vous choisissez le thème clair ou sombre, le site mémorise votre choix dans localStorage sous la clé t4f.appearance pour le rétablir après une actualisation ou un changement de page. Vous pouvez le modifier avec la commande d’apparence ou le supprimer en effaçant les données du site dans les paramètres du navigateur. Le site chinois et le site international enregistrent ces préférences séparément. Si le stockage est indisponible, le changement reste possible pour la page en cours."
+          ]
+        },
+        {
+          "heading": "Journaux d’accès au site",
+          "paragraphs": [
+            "Les services d’hébergement, les CDN et les services de diffusion peuvent traiter des données d’accès telles que les adresses IP, les heures de requête et les identifiants de navigateur pour servir les pages, assurer la sécurité et rechercher l’origine de dysfonctionnements. Les données concernées et leur durée de conservation varient selon le service et sa configuration. Le code actuel des pages n’intègre aucun script tiers de mesure du trafic. Les hébergeurs peuvent toutefois conserver leurs propres journaux. Le traitement local dans le navigateur n’inscrit pas vos fichiers dans les journaux d’accès."
+          ]
+        },
+        {
+          "heading": "Liens externes et contact",
+          "paragraphs": [
+            "Ouvrir un lien vers GitHub ou un autre site externe vous conduit sur un site tiers régi par ses propres pratiques de traitement des données. Pour toute question de confidentialité, ou pour demander l’accès, la rectification ou la suppression des données personnelles que nous détenons effectivement, écrivez à contact@librecosta.com. Ne publiez pas d’images, d’adresses IP, de pièces d’identité ni d’autres informations sensibles dans les tickets publics de GitHub."
+          ],
+          "links": [
+            {
+              "label": "Contact pour les questions de confidentialité",
+              "href": "mailto:contact@librecosta.com"
+            }
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Conditions d’utilisation · Tool4Furry",
+      "description": "Périmètre d’utilisation, droits sur vos fichiers, licence du code, limites du traitement dans le navigateur et contact avec l’équipe de Tool4Furry.",
+      "h1": "Conditions d’utilisation",
+      "sections": [
+        {
+          "heading": "Périmètre d’utilisation",
+          "paragraphs": [
+            "Tool4Furry fournit des outils pour navigateur dans leur état actuel. Les pages de chaque outil décrivent les fonctions disponibles. Traitez uniquement les fichiers qui vous appartiennent ou que vous êtes autorisé à utiliser. Utilisez les outils conformément à la loi et respectez les droits d’auteur, la vie privée et les autres droits d’autrui."
+          ]
+        },
+        {
+          "heading": "Vos fichiers et la licence du code",
+          "paragraphs": [
+            "L’utilisation d’un outil ne transfère à Tool4Furry aucun de vos droits sur les fichiers originaux ou les résultats convertis, et ne vous accorde aucun droit supplémentaire sur les contenus de tiers. Le code du dépôt relève de la licence BSD-3-Clause, qui régit son utilisation et sa redistribution. Vos fichiers et leurs versions converties ne sont pas soumis à cette licence du seul fait de l’utilisation d’un outil."
+          ],
+          "links": [
+            {
+              "label": "Consulter la licence du code",
+              "href": "https://github.com/librecosta/tool4furry/blob/master/LICENSE"
+            }
+          ]
+        },
+        {
+          "heading": "Limites du traitement et responsabilité",
+          "paragraphs": [
+            "Les formats de sortie dépendent des capacités réelles du navigateur. Les fichiers doivent également respecter les limites de format, de dimensions et de ressources de l’outil. Le réencodage peut modifier les couleurs, la transparence ou la taille des fichiers et supprimer des métadonnées. Conservez les originaux et vérifiez les résultats avant tout usage important. La disponibilité sur tous les appareils et un traitement sans erreur ne sont pas garantis. Rien dans les présentes conditions n’exclut ni ne limite une responsabilité lorsque la loi applicable l’interdit, ni ne porte atteinte à vos droits légaux."
+          ]
+        },
+        {
+          "heading": "Modifications et contact",
+          "paragraphs": [
+            "Les fonctionnalités et les présentes explications peuvent évoluer avec le projet. Consultez le contenu en vigueur sur la page au moment de votre utilisation. Vous pouvez poser des questions sur les résultats d’un outil ou sur ces conditions dans les tickets GitHub. Pour des fichiers sensibles ou des données personnelles, écrivez en privé à contact@librecosta.com au lieu de les publier dans un ticket."
+          ],
+          "links": [
+            {
+              "label": "Signaler un problème sur GitHub",
+              "href": "https://github.com/librecosta/tool4furry/issues"
+            },
+            {
+              "label": "Contact privé par e-mail",
+              "href": "mailto:contact@librecosta.com"
+            }
+          ]
+        }
+      ]
+    }
   }
 } as const;
 
@@ -543,6 +1055,218 @@ export const localizedTaxonomy = {
       "animator": "애니메이터",
       "operations": "운영 담당자",
       "studio": "스튜디오"
+    }
+  },
+  "es": {
+    "domains": {
+      "images": "Imágenes y recursos",
+      "creative": "Creación y diseño",
+      "characters": "Personajes y creación de mundos",
+      "text": "Texto y escritura",
+      "documents": "Documentos y oficina",
+      "development": "Desarrollo y datos",
+      "files": "Archivos y productividad"
+    },
+    "groups": {
+      "pdf-tools": "Herramientas PDF",
+      "file-operations": "Gestión de archivos",
+      "text-processing": "Procesamiento de texto",
+      "subtitles": "Subtítulos",
+      "developer-utilities": "Utilidades de desarrollo",
+      "design-utilities": "Utilidades de diseño",
+      "audio-processing": "Procesamiento de audio",
+      "image-processing": "Procesamiento de imágenes"
+    },
+    "audiences": {
+      "creator": {
+        "label": "Creador",
+        "reason": "Busque herramientas para los activos y el trabajo creativo."
+      },
+      "developer": {
+        "label": "Desarrollador",
+        "reason": "Busque herramientas para los flujos de trabajo y formatos de desarrollo."
+      },
+      "operator": {
+        "label": "Operaciones",
+        "reason": "Busca herramientas para operaciones de contenido y gestión diaria."
+      }
+    },
+    "contexts": {
+      "studio": {
+        "label": "Studio",
+        "reason": "Busque herramientas para la producción y la entrega de clientes."
+      },
+      "community": {
+        "label": "Comunidad",
+        "reason": "Encuentre herramientas para contenido y recursos comunitarios."
+      }
+    },
+    "roles": {
+      "painter": "Artistas",
+      "composer": "Profesionales de audio",
+      "developer": "Desarrolladores",
+      "animator": "Animadores",
+      "operations": "Equipos comunitarios",
+      "studio": "Estudios"
+    }
+  },
+  "pt-BR": {
+    "domains": {
+      "images": "Imagens e materiais",
+      "creative": "Criação e design",
+      "characters": "Personagens e criação de mundos",
+      "text": "Texto e escrita",
+      "documents": "Documentos e escritório",
+      "development": "Desenvolvimento e dados",
+      "files": "Arquivos e produtividade"
+    },
+    "groups": {
+      "pdf-tools": "Ferramentas de PDF",
+      "file-operations": "Operações com arquivos",
+      "text-processing": "Processamento de texto",
+      "subtitles": "Legendas",
+      "developer-utilities": "Ferramentas para desenvolvimento",
+      "design-utilities": "Ferramentas de design",
+      "audio-processing": "Processamento de áudio",
+      "image-processing": "Processamento de imagens"
+    },
+    "audiences": {
+      "creator": {
+        "label": "Criação",
+        "reason": "Encontre ferramentas para preparar materiais e criar."
+      },
+      "developer": {
+        "label": "Desenvolvimento",
+        "reason": "Encontre ferramentas para fluxos de desenvolvimento e formatos de dados."
+      },
+      "operator": {
+        "label": "Operações",
+        "reason": "Encontre ferramentas para trabalhar com conteúdo e organizar tarefas do dia a dia."
+      }
+    },
+    "contexts": {
+      "studio": {
+        "label": "Estúdio",
+        "reason": "Encontre ferramentas para produção e entrega a clientes."
+      },
+      "community": {
+        "label": "Comunidade",
+        "reason": "Encontre ferramentas para conteúdo e recursos da comunidade."
+      }
+    },
+    "roles": {
+      "painter": "Artistas",
+      "composer": "Profissionais de áudio",
+      "developer": "Desenvolvedores",
+      "animator": "Animadores",
+      "operations": "Operações",
+      "studio": "Estúdios"
+    }
+  },
+  "de": {
+    "domains": {
+      "images": "Bilder und Materialien",
+      "creative": "Kreativität und Design",
+      "characters": "Figuren und Weltenbau",
+      "text": "Text und Schreiben",
+      "documents": "Dokumente und Büro",
+      "development": "Entwicklung und Daten",
+      "files": "Dateien und Produktivität"
+    },
+    "groups": {
+      "pdf-tools": "PDF-Werkzeuge",
+      "file-operations": "Dateiverwaltung",
+      "text-processing": "Textverarbeitung",
+      "subtitles": "Untertitel",
+      "developer-utilities": "Entwicklerwerkzeuge",
+      "design-utilities": "Designwerkzeuge",
+      "audio-processing": "Audiobearbeitung",
+      "image-processing": "Bildbearbeitung"
+    },
+    "audiences": {
+      "creator": {
+        "label": "Kreativschaffende",
+        "reason": "Werkzeuge für kreative Projekte und Materialien."
+      },
+      "developer": {
+        "label": "Entwicklung",
+        "reason": "Werkzeuge für Entwicklungsabläufe und technische Formate."
+      },
+      "operator": {
+        "label": "Redaktion und Organisation",
+        "reason": "Werkzeuge für Inhalte und Organisation im Alltag."
+      }
+    },
+    "contexts": {
+      "studio": {
+        "label": "Studio",
+        "reason": "Werkzeuge für Produktion und Kundenprojekte."
+      },
+      "community": {
+        "label": "Community",
+        "reason": "Werkzeuge für Inhalte und Materialien der Community."
+      }
+    },
+    "roles": {
+      "painter": "Illustration",
+      "composer": "Audioproduktion",
+      "developer": "Entwicklung",
+      "animator": "Animation",
+      "operations": "Redaktion und Organisation",
+      "studio": "Studios"
+    }
+  },
+  "fr": {
+    "domains": {
+      "images": "Images et ressources",
+      "creative": "Création et design",
+      "characters": "Personnages et univers",
+      "text": "Texte et rédaction",
+      "documents": "Documents et bureautique",
+      "development": "Développement et données",
+      "files": "Fichiers et productivité"
+    },
+    "groups": {
+      "pdf-tools": "Outils PDF",
+      "file-operations": "Gestion de fichiers",
+      "text-processing": "Traitement de texte",
+      "subtitles": "Sous-titres",
+      "developer-utilities": "Outils de développement",
+      "design-utilities": "Outils de design",
+      "audio-processing": "Traitement audio",
+      "image-processing": "Traitement d’images"
+    },
+    "audiences": {
+      "creator": {
+        "label": "Création",
+        "reason": "Trouvez des outils pour vos ressources et vos travaux créatifs."
+      },
+      "developer": {
+        "label": "Développement",
+        "reason": "Trouvez des outils pour vos flux de développement et vos formats de données."
+      },
+      "operator": {
+        "label": "Opérations",
+        "reason": "Trouvez des outils pour gérer vos contenus et les tâches du quotidien."
+      }
+    },
+    "contexts": {
+      "studio": {
+        "label": "Studio",
+        "reason": "Trouvez des outils pour la production et les livrables clients."
+      },
+      "community": {
+        "label": "Communauté",
+        "reason": "Trouvez des outils pour préparer des contenus et ressources destinés à votre communauté."
+      }
+    },
+    "roles": {
+      "painter": "Artistes",
+      "composer": "Ingénieurs du son",
+      "developer": "Développeurs",
+      "animator": "Animateurs",
+      "operations": "Équipes opérationnelles",
+      "studio": "Studios"
     }
   }
 } as const;
@@ -929,6 +1653,518 @@ export const localizedHomepage = {
         "title": "퍼리 웹사이트를 찾아보세요",
         "description": "갤러리, 커뮤니티, 게임 등 퍼리 웹사이트를 한곳에서 찾아보세요.",
         "action": "GoFurry 둘러보기"
+      }
+    }
+  },
+  "es": {
+    "copy": {
+      "draft": "Vista previa sin publicar",
+      "roleEmpty": "Pronto habrá herramientas para esta sección.",
+      "more": "Ver más",
+      "principlesTitle": "Tecnología e ingeniería",
+      "principlesSubtitle": "",
+      "principlesIntro": "Tool4Furry usa Astro, React y SCSS Modules para ofrecer herramientas prácticas para la comunidad furry. Empezamos con el procesamiento de imágenes en el navegador y queremos cubrir más tareas del proceso creativo.",
+      "principlesDetail": "Exploraremos WebAssembly, WebGL, WebGPU y Three.js cuando hagan falta para ampliar el procesamiento de imágenes, el renderizado en tiempo real y las posibilidades de creación interactiva.",
+      "principlesSource": "Ver código fuente"
+    },
+    "stories": [
+      {
+        "id": "feedback",
+        "title": "Comentarios y mejoras",
+        "body": "Seguimos mejorando las funciones y la facilidad de uso de Tool4Furry. Si encuentras un problema, tienes una sugerencia o quieres pedir una herramienta, cuéntanoslo.",
+        "link": {
+          "label": "Enviar comentarios",
+          "href": "https://github.com/librecosta/tool4furry/issues"
+        }
+      },
+      {
+        "id": "collaboration",
+        "title": "Contacto y colaboración",
+        "body": "Queremos hablar con creadores, desarrolladores y organizaciones de la comunidad. Para colaborar, desarrollar herramientas o proponer un proyecto, escríbenos por correo.",
+        "link": {
+          "label": "Contactar",
+          "href": "mailto:contact@librecosta.com"
+        }
+      }
+    ],
+    "pillars": [
+      {
+        "id": "experience",
+        "title": "Una experiencia cuidada",
+        "description": "Cuidamos cada paso del uso de las herramientas. Las interfaces claras y las respuestas oportunas y precisas hacen que sea más fácil trabajar con ellas.",
+        "links": [
+          {
+            "label": "Ver herramientas",
+            "href": "/tools/"
+          },
+          {
+            "label": "Acerca del proyecto",
+            "href": "/about/"
+          }
+        ]
+      },
+      {
+        "id": "safety",
+        "title": "Seguridad",
+        "description": "Seguimos las prácticas de desarrollo seguro del sector, desde la gestión de cuentas y los pagos hasta los límites de acceso a los servicios. Revisamos y actualizamos los servicios de forma activa.",
+        "links": [
+          {
+            "label": "Informar de un problema",
+            "href": "https://github.com/librecosta/tool4furry/issues"
+          },
+          {
+            "label": "Informar de una vulnerabilidad",
+            "href": "mailto:contact@librecosta.com"
+          }
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "Privacidad",
+        "description": "Recogemos la menor cantidad de datos posible, priorizamos procesar los recursos en el navegador y mantenemos abierto el código principal. Tienes derecho a saber cómo se usan, almacenan y protegen tus datos.",
+        "links": [
+          {
+            "label": "Privacidad",
+            "href": "/privacy/"
+          },
+          {
+            "label": "Condiciones de uso",
+            "href": "/terms/"
+          }
+        ]
+      }
+    ],
+    "roles": {
+      "painter": {
+        "label": "Artistas",
+        "description": "Del lienzo a la obra terminada"
+      },
+      "composer": {
+        "label": "Profesionales de audio",
+        "description": "Herramientas para el trabajo diario con sonido"
+      },
+      "developer": {
+        "label": "Desarrolladores",
+        "description": "Donde la creación se encuentra con el código"
+      },
+      "animator": {
+        "label": "Animadores",
+        "description": "Cada fotograma cuenta."
+      },
+      "operations": {
+        "label": "Equipos comunitarios",
+        "description": "Da color a los contenidos y a tus comunidades."
+      },
+      "studio": {
+        "label": "Estudios",
+        "description": "Los detalles marcan la diferencia."
+      }
+    },
+    "community": {
+      "qq": {
+        "title": "QQ Group",
+        "description": "Hable de herramientas, comparta ideas creativas y envíe comentarios.",
+        "note": "Escanear con QQ para unirse",
+        "qrAlt": "Código QQ Group QR"
+      },
+      "telegram": {
+        "title": "Telegram Grupo",
+        "description": "Discutir las características de la herramienta, intercambiar ideas y mantenerse conectado.",
+        "action": "Únete Telegram"
+      },
+      "gofurry": {
+        "title": "Descubre la web de la piel",
+        "description": "Encuentra galerías de arte furioso, comunidades y juegos en un solo directorio.",
+        "action": "Explorar GoFurry"
+      },
+      "discord": {
+        "title": "Discord Comunidad",
+        "description": "Hable herramientas, comparta ideas creativas y dé retroalimentación junto con otros creadores.",
+        "action": "Únete Discord"
+      }
+    }
+  },
+  "pt-BR": {
+    "copy": {
+      "draft": "Prévia do rascunho",
+      "roleEmpty": "As ferramentas desta seção estão a caminho.",
+      "more": "Ver mais",
+      "principlesTitle": "Tecnologia e engenharia",
+      "principlesSubtitle": "",
+      "principlesIntro": "O Tool4Furry usa Astro, React e SCSS Modules para criar ferramentas práticas no navegador para criadores furry. Começamos pelo processamento de imagens no navegador e buscamos atender a mais etapas do trabalho criativo.",
+      "principlesDetail": "Quando necessário, vamos explorar WebAssembly, WebGL, WebGPU e Three.js para oferecer processamento de imagens mais avançado, renderização em tempo real e criação interativa.",
+      "principlesSource": "Ver código-fonte"
+    },
+    "stories": [
+      {
+        "id": "feedback",
+        "title": "Sugestões e melhorias",
+        "body": "Continuamos melhorando os recursos e a facilidade de uso do Tool4Furry. Se encontrar um problema, tiver uma sugestão ou quiser pedir uma ferramenta, conte para a gente.",
+        "link": {
+          "label": "Enviar sugestão",
+          "href": "https://github.com/librecosta/tool4furry/issues"
+        }
+      },
+      {
+        "id": "collaboration",
+        "title": "Contato e colaboração",
+        "body": "Estamos abertos a conversar com criadores, desenvolvedores e organizações da comunidade. Para desenvolver ferramentas, colaborar tecnicamente ou propor um projeto, fale com a gente por e-mail.",
+        "link": {
+          "label": "Entre em contato",
+          "href": "mailto:contact@librecosta.com"
+        }
+      }
+    ],
+    "pillars": [
+      {
+        "id": "experience",
+        "title": "Cuidado com a experiência",
+        "description": "Aprimoramos cada ferramenta pensando em quem usa. Interfaces claras e intuitivas e respostas precisas na hora certa tornam cada etapa mais simples.",
+        "links": [
+          {
+            "label": "Explorar ferramentas",
+            "href": "/tools/"
+          },
+          {
+            "label": "Sobre o projeto",
+            "href": "/about/"
+          }
+        ]
+      },
+      {
+        "id": "safety",
+        "title": "Segurança em primeiro lugar",
+        "description": "Seguimos padrões de desenvolvimento seguro, da gestão de contas e pagamentos aos limites de acesso a serviços. Também mantemos e atualizamos os serviços de forma proativa.",
+        "links": [
+          {
+            "label": "Relatar um problema",
+            "href": "https://github.com/librecosta/tool4furry/issues"
+          },
+          {
+            "label": "Relatar uma vulnerabilidade",
+            "href": "mailto:contact@librecosta.com"
+          }
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "Privacidade em primeiro lugar",
+        "description": "Buscamos coletar o mínimo de dados, priorizar o processamento de materiais no navegador e manter o código principal aberto. Você tem direito de saber como seus dados são usados, armazenados e protegidos.",
+        "links": [
+          {
+            "label": "Privacidade",
+            "href": "/privacy/"
+          },
+          {
+            "label": "Termos de uso",
+            "href": "/terms/"
+          }
+        ]
+      }
+    ],
+    "roles": {
+      "painter": {
+        "label": "Artistas",
+        "description": "Da tela em branco aos materiais prontos"
+      },
+      "composer": {
+        "label": "Profissionais de áudio",
+        "description": "Para o trabalho diário com som"
+      },
+      "developer": {
+        "label": "Desenvolvedores",
+        "description": "Onde a criação encontra o código"
+      },
+      "animator": {
+        "label": "Animadores",
+        "description": "Cuide de cada quadro."
+      },
+      "operations": {
+        "label": "Equipes de comunidade",
+        "description": "Mais cor para conteúdos e comunidades."
+      },
+      "studio": {
+        "label": "Estúdios",
+        "description": "Os detalhes fazem a diferença."
+      }
+    },
+    "community": {
+      "qq": {
+        "title": "Grupo no QQ",
+        "description": "Converse sobre ferramentas, compartilhe ideias criativas e envie sugestões.",
+        "note": "Leia o código com o QQ para entrar",
+        "qrAlt": "Código QR do grupo no QQ"
+      },
+      "telegram": {
+        "title": "Grupo no Telegram",
+        "description": "Converse sobre os recursos das ferramentas, troque ideias e mantenha contato.",
+        "action": "Entrar no Telegram"
+      },
+      "gofurry": {
+        "title": "Explore a internet furry",
+        "description": "Encontre galerias de arte furry, comunidades e jogos em um só diretório.",
+        "action": "Explorar o GoFurry"
+      },
+      "discord": {
+        "title": "Comunidade no Discord",
+        "description": "Converse sobre ferramentas, compartilhe ideias criativas e troque sugestões com outros criadores.",
+        "action": "Entrar no Discord"
+      }
+    }
+  },
+  "de": {
+    "copy": {
+      "draft": "Entwurfsvorschau",
+      "roleEmpty": "Werkzeuge für diesen Bereich sind in Arbeit.",
+      "more": "Mehr entdecken",
+      "principlesTitle": "Technik und Entwicklung",
+      "principlesSubtitle": "",
+      "principlesIntro": "Tool4Furry setzt auf Astro, React und SCSS Modules, um praktische Browser-Werkzeuge für die Furry-Community zu entwickeln. Den Anfang macht die native Bildverarbeitung im Browser. Weitere Aufgaben aus dem kreativen Alltag sollen folgen.",
+      "principlesDetail": "Je nach Bedarf wollen wir WebAssembly, WebGL, WebGPU und Three.js einsetzen, um anspruchsvollere Bildberechnungen, Echtzeit-Rendering und interaktives Gestalten zu ermöglichen.",
+      "principlesSource": "Quellcode ansehen"
+    },
+    "stories": [
+      {
+        "id": "feedback",
+        "title": "Feedback und Verbesserungen",
+        "body": "Wir entwickeln die Funktionen und Bedienbarkeit von Tool4Furry weiter. Wenn du einen Fehler entdeckst, eine Idee hast oder dir ein neues Werkzeug wünschst, freuen wir uns über deine Rückmeldung.",
+        "link": {
+          "label": "Feedback geben",
+          "href": "https://github.com/librecosta/tool4furry/issues"
+        }
+      },
+      {
+        "id": "collaboration",
+        "title": "Kontakt und Zusammenarbeit",
+        "body": "Wir tauschen uns gerne mit Kreativschaffenden, Entwicklerinnen und Entwicklern sowie Community-Organisationen aus. Schreib uns per E-Mail, wenn du ein Werkzeug mitentwickeln, technisch zusammenarbeiten oder ein Projekt vorschlagen möchtest.",
+        "link": {
+          "label": "Kontakt aufnehmen",
+          "href": "mailto:contact@librecosta.com"
+        }
+      }
+    ],
+    "pillars": [
+      {
+        "id": "experience",
+        "title": "Gute Bedienung",
+        "description": "Wir entwickeln jedes Werkzeug aus Sicht der Menschen, die es verwenden. Klare Oberflächen und verständliche Rückmeldungen helfen bei jedem Arbeitsschritt.",
+        "links": [
+          {
+            "label": "Toolbox durchsuchen",
+            "href": "/tools/"
+          },
+          {
+            "label": "Über das Projekt",
+            "href": "/about/"
+          }
+        ]
+      },
+      {
+        "id": "safety",
+        "title": "Sicherheit",
+        "description": "Bei Konten, Zahlungen und Dienstzugriffen halten wir uns an branchenübliche Standards für sichere Entwicklung. Unsere Dienste werden regelmäßig gepflegt und aktualisiert.",
+        "links": [
+          {
+            "label": "Problem melden",
+            "href": "https://github.com/librecosta/tool4furry/issues"
+          },
+          {
+            "label": "Sicherheitslücke melden",
+            "href": "mailto:contact@librecosta.com"
+          }
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "Privatsphäre",
+        "description": "Wir beschränken die Datenerhebung, verarbeiten Materialien möglichst lokal im Browser und halten unseren Kerncode offen. Du hast das Recht zu erfahren, wie deine Daten verwendet, gespeichert und geschützt werden.",
+        "links": [
+          {
+            "label": "Datenschutz",
+            "href": "/privacy/"
+          },
+          {
+            "label": "Nutzungsbedingungen",
+            "href": "/terms/"
+          }
+        ]
+      }
+    ],
+    "roles": {
+      "painter": {
+        "label": "Illustration",
+        "description": "Von der Leinwand bis zum fertigen Material"
+      },
+      "composer": {
+        "label": "Audioproduktion",
+        "description": "Für die tägliche Arbeit mit Klang"
+      },
+      "developer": {
+        "label": "Entwicklung",
+        "description": "Wo kreative Arbeit auf Code trifft"
+      },
+      "animator": {
+        "label": "Animation",
+        "description": "Jedes Einzelbild verdient Aufmerksamkeit."
+      },
+      "operations": {
+        "label": "Community-Teams",
+        "description": "Für lebendige Inhalte und Communitys."
+      },
+      "studio": {
+        "label": "Studios",
+        "description": "Die Details machen den Unterschied."
+      }
+    },
+    "community": {
+      "qq": {
+        "title": "QQ-Gruppe",
+        "description": "Tausche dich über Werkzeuge und kreative Ideen aus und gib Feedback.",
+        "note": "Mit QQ scannen und beitreten",
+        "qrAlt": "QR-Code der QQ-Gruppe"
+      },
+      "telegram": {
+        "title": "Telegram-Gruppe",
+        "description": "Sprich über Tool-Funktionen, teile Ideen und bleib in Kontakt.",
+        "action": "Telegram-Gruppe beitreten"
+      },
+      "gofurry": {
+        "title": "Das Furry-Web entdecken",
+        "description": "Finde Galerien, Communitys und Spiele rund um Furrys in einem Verzeichnis.",
+        "action": "GoFurry erkunden"
+      },
+      "discord": {
+        "title": "Discord-Community",
+        "description": "Sprich mit anderen Kreativschaffenden über Werkzeuge, teile Ideen und gib Feedback.",
+        "action": "Discord beitreten"
+      }
+    }
+  },
+  "fr": {
+    "copy": {
+      "draft": "Aperçu de développement",
+      "roleEmpty": "De nouveaux outils arriveront dans cette section.",
+      "more": "Voir plus",
+      "principlesTitle": "Technologie et ingénierie",
+      "principlesSubtitle": "",
+      "principlesIntro": "Tool4Furry s’appuie sur Astro, React et SCSS Modules pour créer des outils pratiques destinés aux créateurs furry. À partir du traitement natif des images dans le navigateur, nous souhaitons couvrir davantage d’étapes de la création.",
+      "principlesDetail": "Selon les besoins, nous explorerons WebAssembly, WebGL, WebGPU et Three.js pour proposer des traitements d’image plus avancés, du rendu en temps réel et des outils de création interactifs.",
+      "principlesSource": "Voir le code source"
+    },
+    "stories": [
+      {
+        "id": "feedback",
+        "title": "Retours et améliorations",
+        "body": "Nous continuons à améliorer les fonctions et l’ergonomie de Tool4Furry. Vous avez rencontré un problème, une idée d’amélioration ou besoin d’un nouvel outil ? Faites-nous part de votre retour.",
+        "link": {
+          "label": "Envoyer un retour",
+          "href": "https://github.com/librecosta/tool4furry/issues"
+        }
+      },
+      {
+        "id": "collaboration",
+        "title": "Contact et collaboration",
+        "body": "Nous serions ravis d’échanger avec des créateurs, des développeurs et des associations. Pour proposer un outil, une collaboration technique ou un projet, écrivez-nous par e-mail.",
+        "link": {
+          "label": "Nous contacter",
+          "href": "mailto:contact@librecosta.com"
+        }
+      }
+    ],
+    "pillars": [
+      {
+        "id": "experience",
+        "title": "Priorité à l’expérience",
+        "description": "Nous prenons soin de chaque étape du parcours et améliorons les outils du point de vue de leurs utilisateurs. Des interfaces claires et des retours précis aident à chaque interaction.",
+        "links": [
+          {
+            "label": "Voir la boîte à outils",
+            "href": "/tools/"
+          },
+          {
+            "label": "À propos du projet",
+            "href": "/about/"
+          }
+        ]
+      },
+      {
+        "id": "safety",
+        "title": "Priorité à la sécurité",
+        "description": "De la gestion des comptes et des paiements aux limites d’accès aux services, nous suivons les normes du secteur pour le développement sécurisé et assurons la maintenance et la mise à jour de nos services.",
+        "links": [
+          {
+            "label": "Signaler un problème",
+            "href": "https://github.com/librecosta/tool4furry/issues"
+          },
+          {
+            "label": "Signaler une vulnérabilité",
+            "href": "mailto:contact@librecosta.com"
+          }
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "Priorité à la confidentialité",
+        "description": "Nous limitons les données collectées, privilégions le traitement local de vos fichiers dans le navigateur et gardons notre code principal ouvert. Les utilisateurs ont le droit de savoir comment leurs données sont utilisées, stockées et protégées.",
+        "links": [
+          {
+            "label": "Confidentialité",
+            "href": "/privacy/"
+          },
+          {
+            "label": "Conditions d’utilisation",
+            "href": "/terms/"
+          }
+        ]
+      }
+    ],
+    "roles": {
+      "painter": {
+        "label": "Artistes",
+        "description": "Du premier trait aux ressources finales"
+      },
+      "composer": {
+        "label": "Ingénieurs du son",
+        "description": "Les outils pour le travail du son au quotidien"
+      },
+      "developer": {
+        "label": "Développeurs",
+        "description": "Quand la création rencontre le code"
+      },
+      "animator": {
+        "label": "Animateurs",
+        "description": "Chaque image mérite du soin."
+      },
+      "operations": {
+        "label": "Équipes communautaires",
+        "description": "Donnez plus de couleur à vos contenus et à vos communautés."
+      },
+      "studio": {
+        "label": "Studios",
+        "description": "Tout se joue dans les détails."
+      }
+    },
+    "community": {
+      "qq": {
+        "title": "Groupe QQ",
+        "description": "Discutez des outils, partagez vos idées et donnez votre avis.",
+        "note": "Scannez avec QQ pour rejoindre le groupe",
+        "qrAlt": "QR code du groupe QQ"
+      },
+      "telegram": {
+        "title": "Groupe Telegram",
+        "description": "Discutez des outils, partagez vos idées et restez en contact.",
+        "action": "Rejoindre Telegram"
+      },
+      "gofurry": {
+        "title": "Découvrez le web furry",
+        "description": "Parcourez des galeries, des communautés et des jeux furry au même endroit.",
+        "action": "Explorer GoFurry"
+      },
+      "discord": {
+        "title": "Communauté Discord",
+        "description": "Parlez des outils, partagez vos idées créatives et donnez votre avis avec d’autres créateurs.",
+        "action": "Rejoindre Discord"
       }
     }
   }

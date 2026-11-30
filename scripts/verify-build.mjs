@@ -4,7 +4,7 @@ import { extname, resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { createHash } from 'node:crypto';
 import ts from 'typescript';
-import { staticData } from './static-data.mjs';
+import { staticData, unpackAstroObject } from './static-data.mjs';
 
 const { imageConverterContent } = await staticData('src/site/image-converter-content.ts');
 const { imageResizeCropContent } = await staticData('src/site/image-resize-crop-content.ts');
@@ -90,13 +90,6 @@ function assertToolContent(dom, locale, contents, faqCount = 6, instructionCount
 }
 
 // The translation payload uses Astro's serialized plain strings and records.
-function unpackMessageRecord(record) {
-  return Object.fromEntries(Object.entries(record).map(([key, [kind, value]]) => {
-    assert.equal(kind, 0, 'A projected message must use only plain records and values');
-    return [key, value !== null && typeof value === 'object' ? unpackMessageRecord(value) : value];
-  }));
-}
-
 const appearanceSource = (await readFile('src/styles/appearance-controller.js', 'utf8')).replace(/\r\n?/g, '\n');
 const navigationSource = (await readFile('src/styles/navigation-disclosure.js', 'utf8')).replace(/\r\n?/g, '\n');
 const pillarsSource = (await readFile('src/styles/pillars-reveal.js', 'utf8')).replace(/\r\n?/g, '\n');
@@ -1050,8 +1043,8 @@ for (const page of htmlFiles) {
     const props = JSON.parse(dom.querySelector('astro-island').getAttribute('props'));
     const [projectionKind, serializedMessages] = props.messageProjection;
     assert.equal(projectionKind, 0);
-    assert.deepEqual(unpackMessageRecord(serializedMessages), projectToolMessages(tool.id, locale), 'Island gets only its tool and shared messages in the page language');
-    assert.deepEqual(unpackMessageRecord(props.labels[1]), getToolChromeMessages(locale), 'Island chrome excludes editorial and long SEO messages');
+    assert.deepEqual(unpackAstroObject(serializedMessages), projectToolMessages(tool.id, locale), 'Island gets only its tool and shared messages in the page language');
+    assert.deepEqual(unpackAstroObject(props.labels[1]), getToolChromeMessages(locale), 'Island chrome excludes editorial and long SEO messages');
     const titleRow = intro.querySelector('[data-tool-title]');
     assert.equal(titleRow?.querySelector('h1')?.id, 'tool-heading', 'Title and icon share one static row');
     await assertToolIcon(titleRow, tool.id, 40);

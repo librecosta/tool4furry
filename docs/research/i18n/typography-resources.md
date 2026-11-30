@@ -46,3 +46,7 @@
 Noto Sans TC、JP、KR 使用固定版本的 Fontsource Variable `5.3.1`。语言页按 Font Profile 链接对应的 `/_fonts/{tc|jp|kr}/wght.css`，复用包中的 Unicode Range、`font-display: swap` 和 WOFF2 分片。每个 Profile 附同包完整 OFL 和版权声明。DM Sans 仍优先负责拉丁字符，工具创作字体继续使用各自资源契约。
 
 普通 CN 和 Global 构建不复制三个候选 Profile。Global DEV 提供全部三个 Profile，页面只请求对应样式。单语言隔离构建只复制该 Profile，可用 `node scripts/verify-locale-preview.mjs <Locale>` 检查样式、分片和 OFL。磁盘产物内的分片总量与浏览器按实际字符请求的体积分别计量。
+
+## I18N-D 拉丁字形
+
+西班牙语、巴西葡萄牙语、德语和法语沿用 Latin Profile。隔离构建校验既有 DM Sans Latin / Latin Extended WOFF2 与 CSS 的 Unicode Range 和 `font-display`。Chromium 验收分开记录实际页面的请求和补充字形样本触发的 Latin Extended 请求。Code Image Generator 创作字体、KaTeX 及东亚补充字体沿用各自既有交付路径。 [I18N-D 验收](../../evidence/i18n-d/README.md)

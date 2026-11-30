@@ -113,6 +113,158 @@ export const localizedToolSeo = {
           "answer": "아니요. 파일 읽기, 파형 생성, 재생, 트리밍 및 인코딩은 브라우저에서 로컬로 이동합니다."
         }
       ]
+    },
+    "es": {
+      "title": "Recortador de audio en línea – Recortar y exportar sin subir archivos | Tool4Furry",
+      "description": "Selecciona, escucha y exporta un fragmento de audio con precisión.",
+      "h1": "Recortador de audio",
+      "intro": "Recorta audio con una forma de onda interactiva. Conserva lo que necesitas, elimina las partes que sobran, escucha el resultado y expórtalo en el formato que prefieras.",
+      "steps": [
+        "Importar audio: Elija o suelte un archivo de audio local y espere a que aparezca su forma de onda.",
+        "Seleccione una gama: Arrastre las manijas de selección o introduzca los tiempos de inicio y final precisos. Elija si desea guardar o eliminar el rango seleccionado.",
+        "Vista previa y ajuste: Audición del audio editado, zoom en la forma de onda, reproducción de bucle y ajuste de modas cuando sea necesario.",
+        "Exportar audio: Elija un formato de salida y calidad de codificación, a continuación, guardar el archivo de audio procesado."
+      ],
+      "limitations": [
+        "Admite archivos locales de hasta 512 MiB, sin límite fijo de tres minutos. La capacidad de procesamiento depende del navegador y del dispositivo.",
+        "Admite audio mono y estéreo que puedan decodificar el navegador y el motor multimedia.",
+        "Puedes conservar o eliminar un tramo continuo, introducir tiempos con precisión de milisegundos y aplicar fundidos lineales. No admite edición multipista.",
+        "Admite MP3, WAV PCM16 y FLAC. M4A/AAC y OGG/Opus están disponibles si el navegador es compatible. Los formatos dependen del entorno de ejecución.",
+        "La exportación en memoria admite hasta 256 MiB. Para exportar archivos mayores es necesario que el navegador permita escribirlos directamente. Los codificadores con pérdida pueden añadir un pequeño retardo o relleno.",
+        "El audio se procesa en tu navegador. El archivo de origen no se sube ni se guarda de forma permanente."
+      ],
+      "faq": [
+        {
+          "question": "¿Puedo recortar audio más de tres minutos?",
+          "answer": "Sí. La herramienta utiliza la decodificación de audio recortada sin un límite fijo de tres minutos y acepta archivos hasta 512 MiB. La capacidad de procesamiento real depende de su dispositivo y formato de audio."
+        },
+        {
+          "question": "¿Cuál es la diferencia entre mantener y eliminar una selección?",
+          "answer": "Mantener una selección exporta sólo el rango seleccionado. La eliminación de una selección elimina ese rango y se une al audio restante en su orden original."
+        },
+        {
+          "question": "¿El recortado reduce la calidad del audio?",
+          "answer": "MP3, AAC y Opus usan la codificación perdida. WAV y FLAC evitan la compresión de pérdida adicional, pero la conversión de bits o el muestreo necesario puede cambiar las muestras originales. La preservación de byte-for-byte no está garantizada."
+        },
+        {
+          "question": "¿Mis archivos de audio se suben a un servidor?",
+          "answer": "No. La lectura de archivos, generación de ondas, reproducción, recortado y codificación tienen lugar localmente en su navegador."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Cortar áudio online em MP3, WAV e FLAC | Tool4Furry",
+      "description": "Corte áudio pela forma de onda, selecione trechos com precisão, ouça a prévia e exporte em vários formatos. Processe até 512 MiB no navegador.",
+      "h1": "Cortar áudio",
+      "intro": "Corte áudio com uma forma de onda interativa. Mantenha os trechos desejados, remova o restante, ouça a prévia e salve no formato preferido.",
+      "steps": [
+        "Importação de áudio: Escolha ou deixe cair um arquivo de áudio local e espere que sua forma de onda apareça.",
+        "Selecione um trecho. Arraste as alças de seleção ou digite os horários exatos de início e fim. Escolha se deseja manter ou remover o trecho selecionado.",
+        "Análise e ajuste: Auditar o áudio editado, ampliar a forma de onda, reproduzir o circuito e ajustar os apagamentos quando necessário.",
+        "Exportar áudio: Escolha um formato de saída e qualidade de codificação, em seguida, salve o arquivo de áudio processado."
+      ],
+      "limitations": [
+        "Suporta arquivos de áudio locais até 512 MiB sem um limite de duração fixo de três minutos. A capacidade de processamento depende do seu navegador e dispositivo.",
+        "Suporta áudio mono e estéreo que pode ser decodificado pelo navegador e pelo motor de processamento de mídia.",
+        "Permite manter ou remover um único trecho contínuo, ajustar o tempo com precisão de milissegundos e aplicar transições lineares de volume. A ferramenta não faz edição de várias faixas.",
+        "Oferece MP3, WAV PCM16 e FLAC. M4A/AAC e OGG/Opus também ficam disponíveis quando o navegador oferece suporte. Os formatos podem variar conforme o ambiente de execução.",
+        "O limite para exportações em memória é de 256 MiB. Exportações maiores exigem um navegador que permita gravar diretamente no arquivo. A codificação com perdas pode acrescentar um pequeno atraso e preenchimento.",
+        "O processamento de áudio é executado localmente no seu navegador sem carregar ou armazenar persistentemente o áudio de origem."
+      ],
+      "faq": [
+        {
+          "question": "Posso cortar áudio por mais de três minutos?",
+          "answer": "Sim. A ferramenta usa decodificação de áudio em pedaços sem um limite fixo de três minutos e aceita arquivos até 512 MiB. A capacidade de processamento real depende do seu dispositivo e formato de áudio."
+        },
+        {
+          "question": "Qual é a diferença entre manter uma seleção e removê-la?",
+          "answer": "Manter uma seleção exporta apenas o intervalo selecionado. Remover uma seleção elimina esse intervalo e junta o áudio restante em sua ordem original."
+        },
+        {
+          "question": "O corte reduz a qualidade do áudio?",
+          "answer": "MP3, AAC e Opus usam codificação de perdas. WAV e FLAC evitam compressão de perdas adicionais, mas a conversão de profundidade de bits ou a repetição necessária ainda podem alterar as amostras originais."
+        },
+        {
+          "question": "Os meus arquivos de áudio estão carregados num servidor?",
+          "answer": "A leitura de arquivos, a geração de forma de onda, a reprodução, o corte e a codificação ocorrem localmente no seu navegador."
+        }
+      ]
+    },
+    "de": {
+      "title": "Audio online schneiden – MP3, WAV und FLAC | Tool4Furry",
+      "description": "Schneide Audio mit einer interaktiven Wellenform, präziser Auswahl und Blenden. Verarbeite Dateien bis 512 MiB lokal im Browser und exportiere den Ausschnitt im gewünschten Format.",
+      "h1": "Audio schneiden",
+      "intro": "Wähle in der interaktiven Wellenform den gewünschten Abschnitt. Höre die Vorschau an, füge Blenden hinzu und exportiere den Ausschnitt.",
+      "steps": [
+        "Audio importieren. Wähle eine lokale Audiodatei oder ziehe sie in den Arbeitsbereich. Warte, bis die Wellenform erscheint.",
+        "Abschnitt auswählen. Ziehe an den Auswahlgriffen oder gib genaue Start- und Endzeiten ein. Lege fest, ob der ausgewählte Abschnitt behalten oder entfernt wird.",
+        "Anhören und anpassen. Höre den Schnitt in der Vorschau an, zoome in die Wellenform, wiederhole die Wiedergabe oder passe die Blenden an.",
+        "Audio exportieren. Wähle Ausgabeformat und Kodierqualität und speichere die bearbeitete Datei."
+      ],
+      "limitations": [
+        "Unterstützt lokale Audiodateien bis 512 MiB ohne feste Dreiminutengrenze. Die Kapazität hängt vom Browser und Gerät ab.",
+        "Unterstützt Mono und Stereo, soweit der Browser und die Medienverarbeitung das Format dekodieren können.",
+        "Ein zusammenhängender Abschnitt lässt sich behalten oder entfernen. Zeiten sind millisekundengenau einstellbar und lineare Blenden möglich. Mehrspurbearbeitung wird nicht unterstützt.",
+        "Unterstützt MP3, PCM16-WAV und FLAC. M4A/AAC und OGG/Opus sind je nach Browser verfügbar.",
+        "Exporte im Arbeitsspeicher sind auf 256 MiB begrenzt. Größere Exporte erfordern direktes Speichern durch den Browser. Verlustbehaftete Formate können kleine Verzögerungen und Auffüllungen erzeugen.",
+        "Die Verarbeitung läuft lokal im Browser. Die ursprüngliche Audiodatei wird nicht hochgeladen oder dauerhaft gespeichert."
+      ],
+      "faq": [
+        {
+          "question": "Kann ich Audio schneiden, das länger als drei Minuten ist?",
+          "answer": "Ja. Das Tool dekodiert Audio abschnittsweise und akzeptiert Dateien bis 512 MiB ohne feste Dreiminutengrenze. Die praktische Kapazität hängt vom Gerät und Format ab."
+        },
+        {
+          "question": "Was ist der Unterschied zwischen „Auswahl behalten“ und „Auswahl entfernen“?",
+          "answer": "„Auswahl behalten“ exportiert nur den ausgewählten Abschnitt. „Auswahl entfernen“ lässt ihn aus und fügt die übrigen Teile in ihrer ursprünglichen Reihenfolge zusammen."
+        },
+        {
+          "question": "Verringert der Schnitt die Audioqualität?",
+          "answer": "MP3, AAC und Opus sind verlustbehaftet. WAV und FLAC vermeiden zusätzliche verlustbehaftete Komprimierung. Änderungen der Bittiefe oder Abtastrate können die Samples dennoch verändern. Eine bytegenaue Kopie ist nicht garantiert."
+        },
+        {
+          "question": "Werden meine Audiodateien auf einen Server hochgeladen?",
+          "answer": "Nein. Lesen, Wellenform, Wiedergabe, Schnitt und Kodierung finden lokal im Browser statt."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Couper des fichiers audio MP3, WAV et FLAC en ligne | Tool4Furry",
+      "description": "Sélectionnez un extrait sur la forme d’onde, écoutez-le, ajustez les fondus et exportez dans un format pris en charge.",
+      "h1": "Découpe audio",
+      "intro": "Découpez un fichier audio à l’aide d’une forme d’onde interactive. Conservez les passages voulus, supprimez un passage indésirable, écoutez le résultat et exportez-le dans le format de votre choix.",
+      "steps": [
+        "Importer de l’audio : Choisissez ou laissez tomber un fichier audio local et attendez que sa forme d’onde apparaisse.",
+        "Sélectionnez une plage : faites glisser les poignées de sélection ou saisissez les horaires de début et de fin précis. Choisissez de conserver ou de supprimer la plage sélectionnée.",
+        "Prévisualisation et réglage : Auditionner l’audio modifié, zoomer dans la forme d’onde, la lecture en boucle et régler les fondus si nécessaire.",
+        "Exporter l’audio : Choisissez un format de sortie et une qualité de codage, puis enregistrez le fichier audio traité."
+      ],
+      "limitations": [
+        "Prend en charge les fichiers audio locaux jusqu’à 512 MiB sans limite de durée fixe de trois minutes. La capacité de traitement dépend de votre navigateur et de votre appareil.",
+        "Prend en charge l’audio mono et stéréo qui peut être décodé par le navigateur et le moteur de traitement des médias.",
+        "Prend en charge le maintien ou la suppression d’une seule sélection continue, d’une entrée de temps de précision de millisecondes et d’une fuite linéaire. L’édition multitrack n’est pas prise en charge.",
+        "Prend en charge MP3, PCM16 WAV et FLAC, avec M4A/AAC et OGG/Opus disponibles lorsque le navigateur le prend en charge. Les formats disponibles dépendent de l’environnement d’exécution.",
+        "Les exportations en mémoire ont un budget de 256 MiB. Les exportations plus importantes nécessitent une prise en charge du navigateur pour la rédaction directe de fichiers. Les encodeurs perdus peuvent entraîner des retards mineurs et un rembourrage.",
+        "Le traitement audio s’exécute localement dans votre navigateur sans envoyer à un serveur ni conserver durablement l’audio source."
+      ],
+      "faq": [
+        {
+          "question": "Je peux couper l’audio plus de trois minutes ?",
+          "answer": "- Oui, c’est vrai. L’outil utilise le décodage audio en morceaux sans limite fixe de trois minutes et accepte des fichiers jusqu’à 512 MiB. La capacité de traitement réelle dépend de votre appareil et du format audio."
+        },
+        {
+          "question": "Quelle est la différence entre garder une sélection et l’enlever ?",
+          "answer": "La conservation d’une sélection n’exporte que la gamme sélectionnée. La suppression d’une sélection supprime cette plage et rejoint l’audio restant dans son ordre original."
+        },
+        {
+          "question": "La coupe réduit- elle la qualité de l’audio ?",
+          "answer": "MP3, AAC et Opus utilisent le codage à perte. Le WAV et le FLAC évitent une compression de perte supplémentaire, mais la conversion à la profondeur des bits ou le reéchantillonnage nécessaire peuvent toujours modifier les échantillons originaux. La conservation octet par octet n’est pas garantie."
+        },
+        {
+          "question": "Mes fichiers audio sont-ils envoyés à un serveur ?",
+          "answer": "Non. La lecture de fichiers, la génération de formes d’onde, la lecture, le découpage et le codage ont lieu localement dans votre navigateur."
+        }
+      ]
     }
   },
   "batch-file-renamer": {
@@ -229,6 +381,158 @@ export const localizedToolSeo = {
           "answer": "아니요. 파일 읽기, 파일명 미리보기와 ZIP 생성은 모두 브라우저에서 진행합니다. Tool4Furry는 파일을 받거나 영구 저장하지 않습니다."
         }
       ]
+    },
+    "es": {
+      "title": "Renombrar archivos por lotes en línea – Cambiar nombres y descargar en ZIP | Tool4Furry",
+      "description": "Previsualiza los nombres nuevos y descarga un ZIP con el contenido de los archivos intacto.",
+      "h1": "Renombrar archivos por lotes",
+      "intro": "Dar sus archivos nombres consistentes. Establezca un patrón opcional de nombre y numeración, previsualice los resultados y descarguelos juntos.",
+      "steps": [
+        "**Agregar archivos** Seleccione o suelte los archivos que desea renombrar. Agregue más archivos en cualquier momento.",
+        "**Elija un nombre** Introduzca un nombre compartido opcional y active o desactive los números de secuencia en modo rápido.",
+        "**Vista previa y refinada** Revise los nuevos nombres de archivo al instante. Utilice el modo Avanzado para ajustar el número de inicio, relleno y separador.",
+        "**Crear y descargar** Compruebe los conflictos, crear un ZIP y descargar sus archivos con sus nuevos nombres."
+      ],
+      "limitations": [
+        "Renombrar lotes de archivos ordinarios preservando cada extensión de archivo original.",
+        "El nombre compartido es opcional. La numeración se puede utilizar solo, y desactivar ambas opciones conserva los nombres de archivo originales.",
+        "El modo avanzado es compatible con un número de inicio, el número de relleno y separadores: hifeno, subrayado, espacio o ninguno.",
+        "Se admiten hasta 100 archivos, con un 32 MiB per-file y 96 límite total de entrada MiB. ZIP salida también está sujeta a la capacidad real y los recursos del navegador.",
+        "Los nombres de archivo de salida inválidos, excesivamente largos, inseguros o duplicados impiden la exportación. Los archivos no son silenciosamente sobrescritos o renombrados automáticamente para resolver conflictos.",
+        "El procesamiento tiene lugar localmente en su navegador. Los archivos se empaquetan bajo sus nuevos nombres en un descargable ZIP; los archivos originales en disco no se cambian, y nada se carga o se almacena constantemente."
+      ],
+      "faq": [
+        {
+          "question": "¿Esto renombra archivos directamente en mi computadora?",
+          "answer": "No. La herramienta crea un ZIP que contiene copias de sus archivos bajo sus nuevos nombres. Sus archivos originales permanecen inalterados."
+        },
+        {
+          "question": "¿Puedo usar sólo números sin entrar en un nombre?",
+          "answer": "Sí. Deje el nombre compartido vacío y siga numerando habilitado para crear nombres como 001.png y 002.jpg. Desactivar ambas opciones preserva los nombres de archivo originales."
+        },
+        {
+          "question": "¿Por qué no puedo exportar algunos nombres de archivo?",
+          "answer": "Un nombre generado puede ser inválido, demasiado largo o duplicado. Revise los conflictos destacados y ajuste su nombre o configuración de numeración."
+        },
+        {
+          "question": "¿Están cargados mis archivos?",
+          "answer": "No. Lectura de archivos, previsualizaciones de nombre de archivo y ZIP creación todo tiene lugar localmente en su navegador. Tool4Furry no recibe o almacena constantemente sus archivos."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Renomear arquivos em lote online com numeração | Tool4Furry",
+      "description": "Renomeie vários arquivos no navegador. Defina um nome comum opcional, use números em sequência, confira a prévia e baixe um ZIP sem enviar arquivos.",
+      "h1": "Renomear arquivos em lote",
+      "intro": "Padronize os nomes dos seus arquivos. Se quiser, defina um nome e um padrão de numeração, confira o resultado e baixe tudo junto.",
+      "steps": [
+        "**Adicionar arquivos** Selecione ou solte os arquivos que deseja renomear. Adicione mais arquivos a qualquer momento.",
+        "**Escolha um nome** Introduza um nome compartilhado opcional e ativa ou desative os números de sequência no modo rápido.",
+        "**Confira e ajuste.** Veja os novos nomes de arquivo na hora. No modo Avançado, ajuste o número inicial, os zeros à esquerda e o separador.",
+        "**Criar e baixar** Verifique se há conflitos, crie um ZIP e baixe os seus arquivos com os seus novos nomes."
+      ],
+      "limitations": [
+        "Renomear lotes de arquivos comuns, preservando cada extensão de arquivo original.",
+        "O nome compartilhado é opcional. A numeração pode ser usada sozinha, e desativar ambas as opções preserva os nomes de arquivos originais.",
+        "O modo avançado suporta um número de partida, um enchimento de números e separadores: hífen, underscore, espaço ou nenhum.",
+        "Até 100 arquivos são suportados, com um limite de entrada total de 32 MiB por arquivo e 96 MiB. A saída ZIP também está sujeita a capacidade real e recursos do navegador.",
+        "A exportação é interrompida quando os nomes gerados são inválidos, longos demais, inseguros ou duplicados. A ferramenta não sobrescreve arquivos nem renomeia itens automaticamente para resolver conflitos.",
+        "O processamento ocorre no seu navegador. Os arquivos com os novos nomes são reunidos em um ZIP para download. Os originais permanecem intactos no disco. Os arquivos não são enviados a servidores nem armazenados de forma persistente."
+      ],
+      "faq": [
+        {
+          "question": "Este renome de arquivos diretamente no meu computador?",
+          "answer": "Não. A ferramenta cria um ZIP com cópias dos seus arquivos usando os novos nomes. Os arquivos originais são preservados."
+        },
+        {
+          "question": "Posso usar apenas números sem inserir um nome?",
+          "answer": "Deixe o nome compartilhado vazio e mantenha a numeração habilitada para criar nomes como 001.png e 002.jpg. Desativar ambas as opções preserva os nomes de arquivos originais."
+        },
+        {
+          "question": "Por que não posso exportar alguns nomes de arquivos?",
+          "answer": "Um nome gerado pode ser inválido, longo demais ou duplicado. Confira os conflitos destacados e ajuste as opções de nome ou numeração."
+        },
+        {
+          "question": "Os meus arquivos estão carregados?",
+          "answer": "Não. A leitura dos arquivos, as prévias dos nomes e a criação do ZIP ocorrem localmente, no seu navegador. O Tool4Furry não recebe nem armazena seus arquivos de forma persistente."
+        }
+      ]
+    },
+    "de": {
+      "title": "Dateien online stapelweise umbenennen und nummerieren | Tool4Furry",
+      "description": "Gib mehreren Dateien einen gemeinsamen Namen und fortlaufende Nummern. Prüfe die Vorschau und lade sie ohne Upload als ZIP herunter.",
+      "h1": "Dateien stapelweise umbenennen",
+      "intro": "Benenne deine Dateien einheitlich. Lege bei Bedarf einen Namen und ein Nummerierungsmuster fest, prüfe das Ergebnis und speichere die Dateien zusammen.",
+      "steps": [
+        "**Dateien hinzufügen** Wähle Dateien aus oder ziehe sie zum Umbenennen in den Arbeitsbereich. Weitere Dateien kannst du jederzeit hinzufügen.",
+        "**Namen festlegen** Gib im Schnellmodus bei Bedarf einen gemeinsamen Namen ein und schalte die Nummerierung ein oder aus.",
+        "**Namen in der Vorschau prüfen** Prüfe die neuen Dateinamen. Im erweiterten Modus kannst du Startnummer, Stellenzahl und Trennzeichen einstellen.",
+        "**Erstellen und herunterladen** Prüfe Namenskonflikte und speichere die Dateien mit den neuen Namen als ZIP."
+      ],
+      "limitations": [
+        "Benennt gewöhnliche Dateien im Stapel um. Die ursprünglichen Dateiendungen bleiben erhalten.",
+        "Der gemeinsame Name ist optional. Nummerierung funktioniert auch allein. Ohne Namen und ohne Nummerierung bleiben die ursprünglichen Dateinamen erhalten.",
+        "Im erweiterten Modus kannst du Startnummer, führende Nullen und Trennzeichen einstellen. Zur Wahl stehen Bindestrich, Unterstrich, Leerzeichen oder kein Trennzeichen.",
+        "Bis zu 100 Dateien, 32 MiB pro Datei und 96 MiB Eingabe insgesamt. Beim ZIP-Export gelten zusätzlich die tatsächlichen Browser- und Gerätegrenzen.",
+        "Ungültige, zu lange, unsichere oder doppelte Ausgabedateinamen verhindern den Export. Dateien werden bei einem Konflikt weder überschrieben noch automatisch umbenannt.",
+        "Die Verarbeitung läuft lokal im Browser. Das ZIP enthält Dateien mit den neuen Namen. Die Originale auf dem Gerät bleiben unverändert. Es findet kein Upload oder dauerhaftes Speichern statt."
+      ],
+      "faq": [
+        {
+          "question": "Werden die Dateien direkt auf meinem Gerät umbenannt?",
+          "answer": "Das Tool erstellt ein ZIP mit Kopien der Dateien unter ihren neuen Namen. Die Originale bleiben unverändert."
+        },
+        {
+          "question": "Kann ich nur eine Nummerierung ohne Namen verwenden?",
+          "answer": "Ja. Lasse den gemeinsamen Namen leer und aktiviere die Nummerierung. So entstehen Namen wie 001.png und 002.jpg. Ohne beide Optionen bleiben die Dateinamen erhalten."
+        },
+        {
+          "question": "Warum kann ich manche Dateinamen nicht exportieren?",
+          "answer": "Ein erzeugter Name kann ungültig, zu lang oder doppelt sein. Prüfe markierte Konflikte und passe Namen oder Nummerierung an."
+        },
+        {
+          "question": "Werden meine Dateien hochgeladen?",
+          "answer": "Nein. Lesen, Vorschau und ZIP-Erstellung finden im Browser statt. Tool4Furry erhält die Dateien nicht und speichert sie nicht dauerhaft."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Renommer plusieurs fichiers en ligne, avec aperçu et numérotation | Tool4Furry",
+      "description": "Préparez une règle de nommage, vérifiez les nouveaux noms et téléchargez une archive ZIP qui conserve les octets des fichiers d’origine.",
+      "h1": "Renommage de fichiers par lot",
+      "intro": "Donnez des noms cohérents à vos fichiers. Définissez un nom et une numérotation si nécessaire, prévisualisez le résultat et téléchargez les fichiers ensemble.",
+      "steps": [
+        "**Ajouter des fichiers** Sélectionnez ou supprimez les fichiers que vous souhaitez renommer. Ajoutez plus de fichiers à tout moment.",
+        "**Choisissez un nom** Entrez un nom partagé en option et activez ou désactivez les numéros de séquence en mode rapide.",
+        "**Prévisualisation et raffinage** Vérifiez instantanément les nouveaux noms de fichiers. Utilisez le mode Avancé pour régler le numéro de départ, le rembourrage et le séparateur.",
+        "**Créer et télécharger** Vérifiez les conflits, créez un ZIP et téléchargez vos fichiers avec leurs nouveaux noms."
+      ],
+      "limitations": [
+        "Renommer des lots de fichiers ordinaires tout en préservant chaque extension de fichier d’origine.",
+        "Le nom commun est facultatif. La numérotation peut être utilisée seule, et la désactivation des deux options préserve les noms de fichiers originaux.",
+        "Le mode avancé prend en charge un numéro de départ, un rembourrage de numéros et des séparateurs : hyphen, underscore, espace ou pas.",
+        "Jusqu’à 100 fichiers sont pris en charge, avec une limite d’entrée totale de 32 MiB par fichier et de 96 MiB. La sortie ZIP est également soumise à la capacité réelle et aux ressources du navigateur.",
+        "Les noms de fichiers de sortie invalides, trop longs, dangereux ou dupliqués empêchent l’exportation. Les fichiers ne sont pas écrasés ou renommés automatiquement pour résoudre les conflits.",
+        "Le traitement a lieu localement dans votre navigateur. Les fichiers sont emballés sous leurs nouveaux noms dans un ZIP téléchargeable ; les fichiers originaux sur le disque sont inchangés, et aucun fichier n’est envoyé à un serveur ni conservé de façon permanente."
+      ],
+      "faq": [
+        {
+          "question": "Est-ce que ce renom est directement sur mon ordinateur ?",
+          "answer": "Non, l’outil crée un ZIP contenant des copies de vos fichiers sous leurs nouveaux noms. Vos dossiers restent inchangés."
+        },
+        {
+          "question": "Je peux utiliser seulement des chiffres sans entrer un nom ?",
+          "answer": "- Oui, c’est vrai. Laissez le nom partagé vide et la numérotation activée pour créer des noms tels que 001.png et 002.jpg. La désactivation des deux options préserve les noms de fichiers originaux."
+        },
+        {
+          "question": "Pourquoi je ne peux pas exporter des noms de fichiers ?",
+          "answer": "Un nom généré peut être invalide, trop long ou dupliqué. Examinez les conflits mis en évidence et ajustez vos paramètres de nom ou de numérotation."
+        },
+        {
+          "question": "Mes fichiers sont-ils envoyés à un serveur ?",
+          "answer": "La lecture de fichiers, les prévisualisations de noms de fichiers et la création de ZIP ont tous lieu localement dans votre navigateur. Tool4Furry ne reçoit pas ou ne stocke pas constamment vos fichiers."
+        }
+      ]
     }
   },
   "code-image-generator": {
@@ -343,6 +647,158 @@ export const localizedToolSeo = {
         {
           "question": "코드 이미지가 서버로 업로드되나요?",
           "answer": "아니오. Syntax 강조, 구성, 렌더링 및 내보내기는 브라우저에서 로컬로 배치합니다. 내장 자산을 선택하면 코드를 업로드하거나 로컬 이미지없이 해당 정적 이미지를로드합니다."
+        }
+      ]
+    },
+    "es": {
+      "title": "Generador de imágenes de código en línea – Capturas de código personalizadas | Tool4Furry",
+      "description": "Diseña y exporta imágenes de código personalizadas y de alta resolución.",
+      "h1": "Generador de imágenes de código",
+      "intro": "Diseña imágenes de código para blogs técnicos, notas de desarrollo, presentaciones de proyectos y redes sociales. Combina estilos predefinidos, temas de sintaxis, tipografías para código y fondos creativos.",
+      "steps": [
+        "**Introduzca su código** Pruebe, escriba o importe un archivo de origen local y seleccione su lenguaje de programación.",
+        "**Personalizar la apariencia** Elija un preset de arte y ajuste los temas de sintaxis, fuentes, estilos de ventana, fondos y espaciamiento.",
+        "**Refinar la composición** Utilizar activos incorporados o imágenes locales para los fondos de ventana de lienzos y códigos. Ajuste las dimensiones de lienzo, los puntos de interés de la línea y la tipografía según sea necesario.",
+        "**Guarda tus obras de arte** Revise la imagen final, elija un formato de exportación y escala, luego copiar o descargar su obra de arte."
+      ],
+      "limitations": [
+        "Resalta la sintaxis de 23 lenguajes, incluidos TypeScript, JavaScript, Go, Rust, Python y C++. También admite texto plano. El código que introduces nunca se ejecuta.",
+        "Incluye ocho diseños predefinidos, doce temas de sintaxis y varias tipografías para código y estilos de ventana. El fondo, la tipografía y la composición se ajustan por separado.",
+        "Incluye 23 fondos creativos y admite imágenes locales PNG, JPEG, WebP y AVIF. Cada fondo importado admite hasta 24 MiB y 24 megapíxeles.",
+        "Exporta a PNG, JPEG, WebP y SVG cuando procede. Las imágenes rasterizadas se pueden ampliar de 1× a 4×, hasta 8192 píxeles en el lado mayor y 40 megapíxeles. La codificación WebP y el acceso al portapapeles de imágenes dependen del navegador.",
+        "La exportación a SVG requiere las tipografías incluidas y caracteres latinos básicos. Los fondos se incrustan como imágenes rasterizadas. Para diseños con caracteres chinos, emojis o tipografías de sustitución del sistema, se recomienda PNG u otro formato de mapa de bits.",
+        "Los archivos de código importados admiten hasta 12 MiB. El resaltado de sintaxis y el renderizado tienen límites independientes. El código y las imágenes locales se procesan en tu navegador sin subirse ni guardarse de forma permanente. Los recursos incluidos se cargan según se necesitan."
+      ],
+      "faq": [
+        {
+          "question": "¿Qué lenguajes de programación son compatibles?",
+          "answer": "Admite lenguajes de uso común como TypeScript, JavaScript, Go, Rust, Python, Java, C, C++, SQL, HTML y CSS, además de JSON, YAML, Markdown y texto plano."
+        },
+        {
+          "question": "¿Puedo usar mis propias imágenes de fondo?",
+          "answer": "Sí. Tanto el lienzo como el código de ventana soportan activos incorporados o imágenes locales, con fijación de imagen independiente, escalado y posicionamiento. Las imágenes de ventana también tienen opacidad ajustable."
+        },
+        {
+          "question": "¿Cómo puedo crear capturas de pantalla de código de alta resolución?",
+          "answer": "Elija las dimensiones, fuentes y tipografía adecuadas de tela, luego seleccione un 2 ×, 3 × o 4 × escala de exportación de mapas. Las escalas superiores aumentan la resolución de salida, sujeto al tamaño de la imagen y los límites de recursos del dispositivo."
+        },
+        {
+          "question": "¿Mis imágenes de código son subidas a un servidor?",
+          "answer": "No. Destacación sintaxis, composición, renderización y exportación tienen lugar localmente en su navegador. Seleccione un activo incorporado carga la imagen estática correspondiente sin subir su código o imágenes locales."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Criar imagens de código personalizadas online | Tool4Furry",
+      "description": "Transforme código em imagem com destaque de sintaxe, temas, fontes, fundos, estilos de janela e destaque por linha. Exporte PNG, JPEG, WebP ou SVG.",
+      "h1": "Gerador de imagens de código",
+      "intro": "Dê uma apresentação visual ao seu código. Crie imagens personalizadas com estilos, temas de sintaxe, fontes de programação e fundos criativos, para blogs, notas, apresentações de projetos e redes sociais.",
+      "steps": [
+        "**Digite o seu código.** Colar, escrever ou importar um arquivo fonte local e selecionar a sua linguagem de programação.",
+        "**Personalizar a aparência** Escolha um pré-conjunto de arte e ajuste temas de sintaxe, fontes, estilos de janelas, fundos e espaçamento.",
+        "**Refinar a composição** Use recursos incorporados ou imagens locais para os fundos da tela e da janela de código. Ajuste as dimensões da tela, os destaques das linhas e a tipografia conforme necessário.",
+        "**Salva a tua arte.** Reveja a imagem final, escolha um formato de exportação e escala, depois copie ou baixe a sua obra de arte."
+      ],
+      "limitations": [
+        "Oferece destaque de sintaxe para 23 linguagens, entre elas TypeScript, JavaScript, Go, Rust, Python e C++, além de texto simples. A ferramenta nunca executa o código inserido.",
+        "Inclui oito predefinições visuais, doze temas de sintaxe, várias fontes para programação e estilos de janela. É possível personalizar o fundo, a tipografia e o layout de forma independente.",
+        "Inclui 23 recursos de fundo criativo e suporta imagens locais PNG, JPEG, WebP e AVIF. Cada fundo importado é limitado a 24 MiB e 24 megapixels.",
+        "Exporta em PNG, JPEG, WebP e em SVG nos casos compatíveis. Os formatos raster oferecem escala de 1× a 4×, com limite de 8.192 pixels por lado e 40 megapixels. A codificação WebP e a cópia de imagens para a área de transferência dependem do navegador.",
+        "As exportações de SVG exigem fontes fechadas e caracteres latinos básicos. Os fundos de imagem são incorporados como conteúdo raster. PNG ou outros formatos raster são recomendados para obras de arte que contenham caracteres chineses, emoji ou fontes de fallback do sistema.",
+        "Arquivos de código-fonte importados podem ter até 12 MiB. O destaque de sintaxe e a renderização têm limites próprios. O código e as imagens locais são processados no navegador, sem envio a servidores nem armazenamento persistente. Os recursos visuais incluídos são carregados sob demanda."
+      ],
+      "faq": [
+        {
+          "question": "Quais linguagens de programação são suportadas?",
+          "answer": "O gerador suporta linguagens comuns como TypeScript, JavaScript, Go, Rust, Python, Java, C, C++, SQL, HTML e CSS, juntamente com JSON, YAML, Markdown e texto comum."
+        },
+        {
+          "question": "Posso usar as minhas próprias imagens de fundo?",
+          "answer": "Sim. Tanto a tela quanto a janela de código suportam ativos incorporados ou imagens locais, com montagem independente de imagens, escalagem e posicionamento."
+        },
+        {
+          "question": "Como posso criar captura de tela de código de alta resolução?",
+          "answer": "Escolha dimensões de tela, fontes e tipografia adequadas, em seguida, selecione uma escala de exportação de raster de 2×, 3× ou 4×. As escalas mais altas aumentam a resolução de saída, sujeita ao tamanho da imagem e aos limites de recursos do dispositivo."
+        },
+        {
+          "question": "As minhas imagens de código estão carregadas num servidor?",
+          "answer": "Não. O destaque de sintaxe, composição, renderização e exportação ocorrem localmente no seu navegador. Selecionar um ativo incorporado carrega a imagem estática correspondente sem carregar seu código ou imagens locais."
+        }
+      ]
+    },
+    "de": {
+      "title": "Code-Bild-Generator – individuelle Code-Screenshots | Tool4Furry",
+      "description": "Gestalte Code-Screenshots mit Syntaxhervorhebung, Designvorlagen, Schriftarten, Hintergründen, Fensterstilen und hervorgehobenen Zeilen. Exportiere PNG, JPEG, WebP oder SVG.",
+      "h1": "Code-Bild-Generator",
+      "intro": "Gestalte Code-Bilder für technische Blogs, Projektvorstellungen, Notizen und soziale Medien. Wähle Designvorlagen, Syntaxfarben, Schriftarten und kreative Hintergründe.",
+      "steps": [
+        "**Code eingeben** Füge Code ein, tippe ihn oder importiere eine lokale Quelldatei. Wähle die Programmiersprache.",
+        "**Darstellung anpassen** Wähle eine Designvorlage und passe Syntaxfarben, Schriftarten, Fensterstil, Hintergründe und Abstände an.",
+        "**Bildausschnitt gestalten** Verwende integrierte Motive oder lokale Bilder für Leinwand und Code-Fenster. Passe Leinwandgröße, Zeilenmarkierungen und Typografie an.",
+        "**Code-Bild speichern** Prüfe das Ergebnis, wähle Exportformat und Skalierung und kopiere das Bild oder lade es herunter."
+      ],
+      "limitations": [
+        "Hebt die Syntax für 23 Sprachen wie TypeScript, JavaScript, Go, Rust, Python und C++ hervor und unterstützt Klartext. Der eingegebene Code wird nicht ausgeführt.",
+        "Enthält acht Designvorlagen, zwölf Syntax-Farbschemata, mehrere Code-Schriftarten und Fensterstile. Hintergründe, Typografie und Layout lassen sich separat einstellen.",
+        "Enthält 23 Hintergrundmotive und erlaubt lokale PNG-, JPEG-, WebP- und AVIF-Dateien. Pro importiertem Hintergrund sind bis zu 24 MiB und 24 Megapixel möglich.",
+        "Exportiert PNG, JPEG, WebP und geeignete SVG-Dateien. Rasterbilder lassen sich mit Faktor 1× bis 4× exportieren, bis 8.192 px pro Seite und 40 Megapixel. WebP und das Kopieren von Bildern hängen vom Browser ab.",
+        "SVG benötigt mitgelieferte Schriftarten und lateinische Grundzeichen. Hintergrundbilder werden als Rastergrafik eingebettet. Verwende für chinesische Schriftzeichen, Emojis oder System-Ersatzschriftarten PNG oder ein anderes Rasterformat.",
+        "Quelldateien dürfen bis 12 MiB groß sein. Für Syntaxhervorhebung und Bilddarstellung gelten separate Ressourcenlimits. Code und lokale Bilder bleiben ohne Upload oder dauerhafte Speicherung im Browser. Integrierte Motive werden bei Bedarf geladen."
+      ],
+      "faq": [
+        {
+          "question": "Welche Programmiersprachen werden unterstützt?",
+          "answer": "Unter anderem TypeScript, JavaScript, Go, Rust, Python, Java, C, C++, SQL, HTML und CSS sowie JSON, YAML, Markdown und Klartext."
+        },
+        {
+          "question": "Kann ich eigene Hintergrundbilder verwenden?",
+          "answer": "Ja. Leinwand und Code-Fenster unterstützen integrierte Motive oder lokale Bilder. Passe Bildanpassung, Skalierung und Position unabhängig an. Für das Fensterbild lässt sich auch die Deckkraft einstellen."
+        },
+        {
+          "question": "Wie erstelle ich hochauflösende Code-Screenshots?",
+          "answer": "Wähle passende Leinwandmaße, Schrift und Typografie. Exportiere ein Rasterbild mit 2×, 3× oder 4×. Die Auflösung wächst im Rahmen der Bild- und Gerätelimits."
+        },
+        {
+          "question": "Werden meine Code-Bilder auf einen Server hochgeladen?",
+          "answer": "Nein. Syntaxhervorhebung, Gestaltung, Darstellung und Export laufen lokal im Browser. Bei Auswahl eines integrierten Motivs lädt der Browser das statische Bild, ohne Code oder lokale Bilder hochzuladen."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Créer des images de code personnalisées en ligne | Tool4Furry",
+      "description": "Transformez un extrait de code en image. Ajustez la coloration, la typographie et l’arrière-plan, puis exportez votre composition.",
+      "h1": "Images de code",
+      "intro": "Mettez votre code en valeur avec des visuels personnalisables. Choisissez une composition, un thème de coloration, une police et un arrière-plan pour vos articles techniques, notes, présentations et publications.",
+      "steps": [
+        "**Entrez votre code** Collez, écrivez ou importez un fichier source local et sélectionnez son langage de programmation.",
+        "**Personnaliser l’apparence** Choisissez une art prédéfinie et ajustez les thèmes de syntaxe, les polices, les styles de fenêtres, les arrière-plans et l’espacement.",
+        "**Réfinition de la composition** Utilisez des actifs intégrés ou des images locales pour les arrière-plans des fenêtres de toile et de code. Ajustez les dimensions de la toile, les points forts des lignes et la typographie selon les besoins.",
+        "**Gardez votre œuvre d’art** Revoir l’image finale, choisir un format d’exportation et l’échelle, puis copier ou télécharger votre œuvre d’art."
+      ],
+      "limitations": [
+        "Prend en charge la mise en évidence de la syntaxe pour 23 langues, y compris TypeScript, JavaScript, Go, Rust, Python et C++, ainsi que du texte ordinaire. Le code soumis n’est jamais exécuté.",
+        "Il comprend huit presets d’art, douze thèmes de syntaxe, plusieurs polices de codage et styles de fenêtre. Les arrière-plans, la typographie et la mise en page peuvent être personnalisés indépendamment.",
+        "Il comprend 23 actifs d’arrière-plan créatifs et prend en charge des images locales PNG, JPEG, WebP et AVIF. Chaque arrière-plan importé est limité à 24 MiB et 24 mégapixels.",
+        "Prend en charge les exportations PNG, JPEG, WebP et SVG éligibles. Les exportations de Raster prennent en charge une mise à l’échelle de 1× à 4×, avec une longueur maximale du bord de 8192 pixels et un budget de 40 mégapixels. Le codage WebP et l’accès au clipboard d’image dépendent des capacités du navigateur.",
+        "Les exportations de SVG nécessitent des polices et des caractères latins de base regroupés. Les arrière-plans d’images sont intégrés comme contenu raster. PNG ou d’autres formats raster sont recommandés pour les œuvres d’art contenant des caractères chinois, des emojis ou des polices de retour du système.",
+        "Les importations de fichiers sources sont limitées à 12 MiB. La mise en évidence de la syntaxe et le rendu d’images ont des budgets de ressources distincts. Le code et les images locales sont traités dans votre navigateur sans envoi à un serveur ni stockage permanent. Les actifs intégrés sont chargés sur demande."
+      ],
+      "faq": [
+        {
+          "question": "Quels langages de programmation sont pris en charge ?",
+          "answer": "Le générateur prend en charge des langages communs tels que TypeScript, JavaScript, Go, Rust, Python, Java, C, C++, SQL, HTML et CSS, ainsi que JSON, YAML, Markdown et texte ordinaire."
+        },
+        {
+          "question": "Je peux utiliser mes propres images de fond ?",
+          "answer": "- Oui, c’est vrai. Les fenêtres de toile et de code prennent en charge les actifs intégrés ou les images locales, avec un ajustement, une mise à l’échelle et un positionnement indépendants des images. Les images de fenêtre ont également une opacité réglable."
+        },
+        {
+          "question": "Comment puis-je créer des captures d’écran de code haute résolution ?",
+          "answer": "Choisissez les dimensions de toile, les polices et la typographie appropriées, puis sélectionnez une échelle d’exportation raster 2×, 3× ou 4×. Des échelles plus élevées augmentent la résolution de sortie, sous réserve de la taille de l’image et des limites des ressources du dispositif."
+        },
+        {
+          "question": "Mes images de code sont-elles envoyées à un serveur ?",
+          "answer": "La mise en évidence, la composition, le rendu et l’exportation de la syntaxe ont lieu localement dans votre navigateur. La sélection d’un actif intégré charge l’image statique correspondante sans envoyer votre code à un serveur ou vos images locales."
         }
       ]
     }
@@ -476,6 +932,178 @@ export const localizedToolSeo = {
           "answer": "No. 색상 대비는 접근성의 한 가지 측면입니다. 글꼴 크기, 폰트 무게, 구성 요소 상태, 키보드 상호 작용, 화면 리더 지원 및 기타 요구 사항도 고려해야합니다."
         }
       ]
+    },
+    "es": {
+      "title": "Color y contraste en línea – Comprobar la legibilidad de tus colores | Tool4Furry",
+      "description": "Combina colores, comprueba su legibilidad y ajusta el contraste al instante.",
+      "h1": "Color y contraste",
+      "intro": "Explore las combinaciones de primer plano y color de fondo, convierta formatos de color, compruebe las tasas de contraste de accesibilidad y encuentre ajustes para diseños más legibles.",
+      "headings": {
+        "steps": "Cómo se usa",
+        "limitations": "Compatibilidad y límites",
+        "faq": "Preguntas frecuentes"
+      },
+      "steps": [
+        "**Elija colores** Introduzca HEX, RGB o valores HSL, o utilice el selector de color para establecer colores de primer plano y fondo.",
+        "**Previsualice su diseño** Vea cómo los encabezados, texto corporal, botones y gráficos se ven juntos. Trague el primer plano y colores de fondo cuando sea necesario.",
+        "**Comprobar contraste** Revisión WCAG 2.2 resultados de contraste para texto normal, texto grande y gráficos esenciales.",
+        "**Ajuste y copia** Seleccione una relación de contraste objetivo, aplique una sugerencia de color adecuada y copie su formato de color preferido."
+      ],
+      "limitations": [
+        "Soporta colores opacos sRGB en HEX, RGB y HSL, incluyendo la sintaxis tradicional de CSS separada por coma y moderna.",
+        "Los colores están representados en 8 -bit sRGB. La transparencia alfa, los colores de gama amplia y las expresiones complejas de color CSS no son compatibles.",
+        "Los coeficientes de contraste siguen la fórmula relativa de luminancia WCAG 2.2 y varían de 1:1 a 21:1. Los controles de alcance utilizan valores no redondeados.",
+        "El texto grande generalmente significa texto regular de al menos 24 píxeles CSS o texto audaz de aproximadamente 18.67 píxeles CSS. El contraste no-texto se aplica a componentes significativos de la UI y gráficos esenciales, no cumplimiento completo del sitio web.",
+        "Sugerencias de color ajustan la ligereza HSL mientras mantienen fijada el casco y la saturación. Algunos objetivos no se pueden alcanzar cambiando sólo un color.",
+        "La selección de colores de pantalla depende del soporte del navegador para la API de EyeDropper. Conversión de color, previsualizaciones y cheques de contraste funcionan localmente sin subidas o almacenamiento persistente."
+      ],
+      "faq": [
+        {
+          "question": "¿Cuál es la diferencia entre HEX, RGB y HSL?",
+          "answer": "HEX representa colores usando notación hexadecimal, RGB utiliza canales rojos, verdes y azules, y HSL describe el hue, la saturación y la ligereza. Los tres pueden representar el mismo color del sRGB."
+        },
+        {
+          "question": "¿Qué ratios de contraste son necesarias para WCAG AA y AAA?",
+          "answer": "El texto normal requiere por lo menos 4.5:1 para AA y 7:1 para AAA. El texto grande requiere 3:1 y 4.5:1 respectivamente. Los gráficos esenciales y los componentes UI significativos generalmente requieren una relación de contraste no-texto de al menos 3:1."
+        },
+        {
+          "question": "¿Cómo puedo mejorar una relación de contraste insuficiente?",
+          "answer": "Elija un objetivo de 3:1, 4.5:1 o 7:1. La herramienta sugiere ajustes en el primer plano o fondo manteniendo el otro color sin cambios. Usted puede aplicar una sugerencia adecuada directamente."
+        },
+        {
+          "question": "¿Pasa una garantía de verificación de contraste WCAG cumplimiento?",
+          "answer": "No. El contraste de color es sólo un aspecto de la accesibilidad. El tamaño de la fuente, el peso de la fuente, los estados del componente, la interacción del teclado, el soporte del lector de pantalla y otros requisitos también deben ser considerados."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Verificar contraste de cores e converter HEX, RGB e HSL | Tool4Furry",
+      "description": "Converta cores HEX, RGB e HSL, confira os contrastes da WCAG 2.2 e simule cores em textos e interfaces. Encontre ajustes para o contraste desejado.",
+      "h1": "Cor e contraste",
+      "intro": "Explore combinações de cores de texto e fundo, converta formatos, confira proporções de contraste para acessibilidade e encontre ajustes para facilitar a leitura.",
+      "headings": {
+        "steps": "Como usar",
+        "limitations": "Formatos e limitações",
+        "faq": "Perguntas frequentes"
+      },
+      "steps": [
+        "**Escolha cores** Digite valores HEX, RGB ou HSL, ou use o selector de cores para definir cores de primeiro plano e fundo.",
+        "**Confira seu design.** Veja como títulos, texto, botões e elementos gráficos aparecem em conjunto. Se necessário, inverta as cores de primeiro plano e fundo.",
+        "**Verificar o contraste** Revisar os resultados de contraste do WCAG 2.2 para o texto normal, o texto grande e os gráficos essenciais.",
+        "**Ajustar e copiar** Selecione uma relação de contraste alvo, aplique uma sugestão de cor adequada e copie o formato de cor que preferir."
+      ],
+      "limitations": [
+        "Suporta cores sRGB opacas em HEX, RGB e HSL, incluindo sintaxe CSS tradicional separada por vírgula e moderna separada por espaço.",
+        "As cores são representadas em 8 bits sRGB. Transparência alfa, cores de gama larga e expressões de cores CSS complexas não são suportadas.",
+        "As razões de contraste seguem a fórmula de luminância relativa da WCAG 2.2 e variam de 1:1 a 21:1. A verificação usa os valores sem arredondamento.",
+        "O texto grande geralmente significa texto regular de pelo menos 24 pixels CSS ou texto em negrito de aproximadamente 18,67 pixels CSS. O contraste não-texto se aplica a componentes significativos da UI e gráficos essenciais, não a conformidade completa do site.",
+        "As sugestões de cores ajustam a luminosidade em HSL e mantêm o matiz e a saturação. Em alguns casos, é preciso alterar as duas cores para atingir o contraste desejado.",
+        "A escolha de cores da tela depende do suporte do navegador para a API EyeDropper. A conversão de cores, as previsões e as verificações de contraste são executadas localmente sem uploads ou armazenamento persistente."
+      ],
+      "faq": [
+        {
+          "question": "Qual é a diferença entre HEX, RGB e HSL?",
+          "answer": "HEX representa a cor em notação hexadecimal, RGB usa os canais vermelho, verde e azul e HSL descreve matiz, saturação e luminosidade. Os três formatos podem representar a mesma cor sRGB."
+        },
+        {
+          "question": "Quais são as proporções de contraste necessárias para a WCAG AA e AAA?",
+          "answer": "O texto normal requer pelo menos 4,5:1 para AA e 7:1 para AAA. O texto grande requer 3:1 e 4,5:1 respectivamente. Os gráficos essenciais e os componentes significativos da UI geralmente exigem uma relação de contraste não-textual de pelo menos 3:1."
+        },
+        {
+          "question": "Como posso melhorar uma relação de contraste insuficiente?",
+          "answer": "Escolha uma meta de 3:1, 4,5:1 ou 7:1. A ferramenta sugere ajustes na cor de primeiro plano ou de fundo, mantendo a outra cor. Você pode aplicar uma sugestão diretamente."
+        },
+        {
+          "question": "A aprovação de uma verificação de contraste garante o cumprimento do WCAG?",
+          "answer": "Não. O contraste de cores é apenas um aspecto da acessibilidade. O tamanho da fonte, o peso da fonte, os estados dos componentes, a interação do teclado, o suporte ao leitor de tela e outros requisitos também devem ser considerados."
+        }
+      ]
+    },
+    "de": {
+      "title": "Farbkontrast prüfen und HEX, RGB und HSL umrechnen | Tool4Furry",
+      "description": "Wandle HEX, RGB und HSL ineinander um, prüfe Kontrastverhältnisse nach WCAG 2.2 und passe Text- und UI-Farben auf deinen Zielkontrast an.",
+      "h1": "Farbe und Kontrast",
+      "intro": "Probiere Vorder- und Hintergrundfarben aus, rechne Farbformate um und passe den Kontrast für besser lesbare Designs an.",
+      "headings": {
+        "steps": "So funktioniert’s",
+        "limitations": "Unterstützte Formate und Grenzen",
+        "faq": "Häufige Fragen"
+      },
+      "steps": [
+        "**Farben auswählen** Gib HEX-, RGB- oder HSL-Werte ein oder verwende die Farbauswahl für Vorder- und Hintergrund.",
+        "**Design prüfen** Sieh in der Vorschau, wie Überschriften, Fließtext, Schaltflächen und Grafiken zusammenwirken. Tausche bei Bedarf Vorder- und Hintergrund.",
+        "**Kontrast prüfen** Prüfe die Ergebnisse nach WCAG 2.2 für normalen Text, großen Text und wichtige Grafiken.",
+        "**Anpassen und kopieren** Lege einen Zielkontrast fest, übernimm einen passenden Vorschlag und kopiere das gewünschte Farbformat."
+      ],
+      "limitations": [
+        "Unterstützt deckende sRGB-Farben in HEX, RGB und HSL. Sowohl die herkömmliche CSS-Syntax mit Kommas als auch die moderne mit Leerzeichen ist möglich.",
+        "Farben werden in 8-Bit-sRGB dargestellt. Transparenz, größere Farbräume und komplexe CSS-Farbausdrücke werden nicht unterstützt.",
+        "Das Kontrastverhältnis basiert auf der relativen Luminanz nach WCAG 2.2 und reicht von 1:1 bis 21:1. Die Grenzwerte werden mit ungerundeten Werten geprüft.",
+        "Großer Text bedeutet im Allgemeinen mindestens 24 CSS-Pixel bei normaler Schriftstärke oder rund 18,67 CSS-Pixel bei Fettschrift. Der Nicht-Text-Kontrast betrifft wichtige Bedienelemente und Grafiken. Er bewertet nicht die gesamte Website.",
+        "Farbvorschläge ändern die HSL-Helligkeit und behalten Farbton und Sättigung bei. Manche Ziele lassen sich mit der Änderung nur einer Farbe nicht erreichen.",
+        "Die Bildschirmfarbauswahl erfordert Unterstützung für die EyeDropper-API. Farbumrechnung, Vorschau und Kontrastprüfung laufen lokal ohne Upload oder dauerhafte Speicherung."
+      ],
+      "faq": [
+        {
+          "question": "Worin unterscheiden sich HEX, RGB und HSL?",
+          "answer": "HEX verwendet Hexadezimalzahlen, RGB die Rot-, Grün- und Blaukanäle. HSL beschreibt Farbton, Sättigung und Helligkeit. Alle drei können dieselbe sRGB-Farbe darstellen."
+        },
+        {
+          "question": "Welche Kontrastverhältnisse setzen WCAG AA und AAA voraus?",
+          "answer": "Normaler Text benötigt mindestens 4,5:1 für AA und 7:1 für AAA. Großer Text benötigt 3:1 beziehungsweise 4,5:1. Für wichtige Grafiken und Bedienelemente sind in der Regel mindestens 3:1 erforderlich."
+        },
+        {
+          "question": "Wie verbessere ich einen zu geringen Kontrast?",
+          "answer": "Wähle 3:1, 4,5:1 oder 7:1 als Zielwert. Das Tool macht getrennte Vorschläge für Vorder- oder Hintergrund und behält dabei die jeweils andere Farbe bei. Übernimm einen passenden Vorschlag direkt."
+        },
+        {
+          "question": "Genügt eine bestandene Kontrastprüfung für WCAG-Konformität?",
+          "answer": "Nein. Farbkontrast ist ein Teil der Barrierefreiheit. Schriftgröße, Schriftstärke, Zustände der Bedienelemente, Tastaturbedienung, Screenreader-Unterstützung und weitere Anforderungen zählen ebenfalls."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Vérifier le contraste des couleurs et convertir HEX, RGB et HSL | Tool4Furry",
+      "description": "Comparez la lisibilité de deux couleurs, vérifiez leur rapport de contraste et convertissez leurs valeurs entre HEX, RGB et HSL.",
+      "h1": "Contraste des couleurs",
+      "intro": "Explorez les associations de couleurs de premier plan et d’arrière-plan, changez de format, calculez le rapport de contraste et trouvez des ajustements pour une meilleure lisibilité.",
+      "headings": {
+        "steps": "Mode d’emploi",
+        "limitations": "Formats pris en charge et limites",
+        "faq": "Questions fréquentes"
+      },
+      "steps": [
+        "**Choisissez les couleurs** Entrez les valeurs HEX, RGB ou HSL, ou utilisez le sélecteur de couleurs pour définir les couleurs de premier plan et de fond.",
+        "**Prévisualisez votre conception** Voir comment les titres, le texte du corps, les boutons et les graphismes se combinent. Changez les couleurs de l’arrière-plan et de l’arrière-plan si nécessaire.",
+        "**Vérifiez le contraste** Examen des résultats de contraste WCAG 2.2 pour le texte normal, le texte grand et les graphiques essentiels.",
+        "**Ajuster et copier** Sélectionnez un rapport de contraste cible, appliquez une suggestion de couleur appropriée et copiez le format de couleur que vous préférez."
+      ],
+      "limitations": [
+        "Prend en charge les couleurs opaques sRGB en HEX, RGB et HSL, y compris la syntaxe CSS traditionnelle séparée par la virgule et la syntaxe CSS moderne séparée par l’espace.",
+        "Les couleurs sont représentées en sRGB à 8 bits. La transparence alpha, les couleurs à large gamme et les expressions de couleurs CSS complexes ne sont pas prises en charge.",
+        "Les rapports de contraste suivent la formule de luminance relative WCAG 2.2 et vont de 1:1 à 21:1. Les contrôles de seuils utilisent des valeurs non arrondieuses.",
+        "Le texte grand signifie généralement le texte ordinaire d’au moins 24 pixels CSS ou le texte gras d’environ 18,67 pixels CSS. Le contraste non textuel s’applique aux composants significatifs de l’interface utilisateur et aux graphiques essentiels, pas à la conformité complète du site Web.",
+        "Les suggestions de couleur ajustent la légèreté du HSL tout en conservant la teinte et la saturation fixes. Certaines cibles ne peuvent pas être atteintes en changeant une seule couleur.",
+        "La sélection des couleurs de l’écran dépend du support du navigateur pour l’API EyeDropper. La conversion des couleurs, les prévisualisations et les contrôles de contraste s’exécutent localement sans envoi à un serveur ni stockage permanent."
+      ],
+      "faq": [
+        {
+          "question": "Quelle est la différence entre HEX, RGB et HSL ?",
+          "answer": "HEX représente les couleurs en utilisant la notation hexadécimale, RGB utilise les canaux rouge, vert et bleu, et HSL décrit la teinte, la saturation et la légèreté. Les trois peuvent représenter la même couleur sRGB."
+        },
+        {
+          "question": "Quels sont les rapports de contraste requis pour les WCAG AA et AAA ?",
+          "answer": "Le texte normal exige au moins 4,5:1 pour AA et 7:1 pour AAA. Le texte grand nécessite respectivement 3:1 et 4,5:1. Les graphiques essentiels et les composants significatifs de l’interface utilisateur nécessitent généralement un rapport de contraste non textuel d’au moins 3:1."
+        },
+        {
+          "question": "Comment améliorer un rapport de contraste insuffisant ?",
+          "answer": "Choisissez une cible de 3:1, 4,5:1 ou 7:1. L’outil suggère des ajustements au premier plan ou à l’arrière-plan tout en conservant l’autre couleur inchangée. Vous pouvez appliquer directement une suggestion appropriée."
+        },
+        {
+          "question": "La réussite d’une vérification des contrastes garantit-elle la conformité à la WCAG ?",
+          "answer": "Le contraste des couleurs n’est qu’un aspect de l’accessibilité. La taille de la police, le poids de la police, l’état des composants, l’interaction du clavier, la prise en charge du lecteur d’écran et d’autres exigences doivent également être prises en compte."
+        }
+      ]
     }
   },
   "comic-page-organizer": {
@@ -595,6 +1223,162 @@ export const localizedToolSeo = {
           "answer": "이미지를 Tool4Furry에 업로드하지 않으며 원본 파일은 그대로 유지합니다. 원본 형식의 압축 파일에는 원본의 메타데이터가 남습니다. 형식 변환과 PDF로도 모든 개인정보를 제거할 수는 없으므로 공유 전에 파일과 이미지에 보이는 내용을 확인하세요."
         }
       ]
+    },
+    "es": {
+      "title": "Organizador de páginas de cómic en línea – Exportar a ZIP, CBZ o PDF | Tool4Furry",
+      "description": "Ordena páginas de cómic y exporta el resultado a ZIP, CBZ o PDF.",
+      "h1": "Organizador de páginas de cómic",
+      "intro": "Arregla tus páginas cómicas e ilustraciones, y luego guarda un archivo de imagen o un PDF.",
+      "headings": {
+        "steps": "Cómo se usa",
+        "limitations": "Compatibilidad y límites",
+        "faq": "Preguntas frecuentes"
+      },
+      "steps": [
+        "**Agregar imágenes** Elija múltiples imágenes o una carpeta. Los archivos están ordenados naturalmente por nombre.",
+        "**Arreglar las páginas** Arrastre imágenes para reordenarlos, previsualice páginas individuales o retire una selección. Reset Order orden clasifica todos los nombres de archivo actuales y caminos relativos de nuevo.",
+        "**Configuración y exportación** Elija ZIP, CBZ o PDF. Para ZIP /CBZ, personalizar el nombre de la página prefijo y mantener formatos originales o convertir imágenes antes de descargar."
+      ],
+      "limitations": [
+        "Apoyos PNG, JPEG, WebP y la estática seleccionada AVIF entradas. ZIP/CBZ mantiene los bytes originales sin eliminar los metadatos fuente por defecto; las imágenes se recodifican sólo cuando usted elige un formato uniforme. JPEG, WebP y AVIF. AVIF la salida requiere un dispositivo y dimensiones compatibles; algunos lectores de CBZ no admiten WebP o AVIF.",
+        "PDF utiliza un oleoducto de exportación separado y presupuesto de recursos, con páginas tamaño a la relación de aspecto de imagen. No se aplican prefijos de archivo, formatos de imagen uniformes y ajustes de calidad. Algunos formatos fuente requieren conversión. Ni conversión de formato ni PDF pueden garantizar la eliminación de toda la información privada.",
+        "Sus archivos se procesan localmente en el navegador actual sin subirlos a ellos Tool4Furry. Grandes colecciones de página se admiten dentro de los límites de dispositivo, navegador y movimiento de exportación en el recuento de archivos, tamaño, resolución y capacidad de salida. ZIP/CBZ archivos requieren soporte de almacenamiento directo de archivos."
+      ],
+      "faq": [
+        {
+          "question": "¿La organización reduce la calidad de imagen?",
+          "answer": "ZIP /CBZ conservar formatos originales y preservar cada byte original por defecto. Elegir un formato uniforme re-encodes imágenes; los formatos de pérdida aplicables ofrecen ajustes de calidad, y los archivos pueden llegar a ser más grandes. PDF utiliza su propio proceso de embedding de imagen y no garantiza la recodificación cero para cada formato."
+        },
+        {
+          "question": "¿Cómo se elige la primera página y nombres de archivo?",
+          "answer": "La primera imagen válida en la galería se convierte en la primera página, y las exportaciones siguen el orden de la galería. ZIP /CBZ usan nombres de archivo sin igual como página- 001 por defecto, con un prefijo personalizado opcional seguro. PDF no utiliza estos ajustes de nombre de archivo."
+        },
+        {
+          "question": "¿Cuál es la diferencia entre ZIP, CBZ y PDF?",
+          "answer": "ZIP es un archivo de imagen ordenado. CBZ utiliza el mismo contenedor estándar ZIP para lectores cómicos que soportan los formatos de imagen incluidos. PDF coloca cada imagen en una página separada para la lectura directa y tiene sus propios límites de procesamiento."
+        },
+        {
+          "question": "¿Se eliminan automáticamente imágenes cargadas o privadas?",
+          "answer": "Las imágenes no se suben a Tool4Furry, y sus archivos originales permanecen inalterados. Los archivos de formato original conservan metadatos de origen. Conversión de formatos y PDF tampoco pueden garantizar la eliminación de toda la información privada, así que compruebe tanto los archivos como su contenido visible antes de compartir."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Organizar páginas de quadrinhos para ZIP, CBZ e PDF | Tool4Furry",
+      "description": "Organize páginas de quadrinhos no navegador. Reordene imagens, personalize nomes, ajuste formato e qualidade se quiser e exporte ZIP, CBZ ou PDF.",
+      "h1": "Organizador de páginas de quadrinhos",
+      "intro": "Organize suas páginas de quadrinhos e ilustrações e salve um arquivo compactado ou um PDF.",
+      "headings": {
+        "steps": "Como usar",
+        "limitations": "Formatos e limitações",
+        "faq": "Perguntas frequentes"
+      },
+      "steps": [
+        "**Adicionar imagens** Escolha várias imagens ou uma pasta. Os arquivos são naturalmente classificados por nome.",
+        "**Organize as páginas.** Arraste as imagens para reordená-las, confira prévias individuais ou remova a seleção. Restaurar ordem classifica novamente todos os nomes e caminhos relativos atuais.",
+        "**Instalação e exportação** Selecione ZIP, CBZ ou PDF. Para ZIP/CBZ, personalize o prefixo do nome da página e mantenha os formatos originais ou converta imagens antes de fazer o download."
+      ],
+      "limitations": [
+        "Suporta PNG, JPEG, WebP e entradas AVIF estáticas selecionadas. O ZIP/CBZ mantém bytes originais sem remover metadados de origem por padrão; as imagens são recodificadas apenas quando você escolhe um formato uniforme. A qualidade se aplica ao JPEG, WebP e AVIF. A saída AVIF requer um dispositivo e dimensões suportadas; alguns leitores CBZ não suportam WebP ou AVIF.",
+        "A exportação em PDF tem processamento e limites próprios. As páginas seguem as proporções das imagens. O PDF ignora prefixos de arquivo, formato de imagem uniforme e configurações de qualidade. Alguns formatos de origem exigem conversão. A conversão de formato e o PDF não garantem a remoção de todas as informações privadas.",
+        "Os seus arquivos são processados localmente no navegador atual sem carregá-los no Tool4Furry. As grandes coleções de páginas são suportadas dentro dos limites de dispositivo, navegador e modo de exportação em contagem de arquivos, tamanho, resolução e capacidade de saída. Arquivos ZIP/CBZ maiores exigem suporte direto de armazenamento de arquivos."
+      ],
+      "faq": [
+        {
+          "question": "A organização reduz a qualidade da imagem?",
+          "answer": "O ZIP/CBZ mantém os formatos originais e preserva cada byte original por padrão. Escolhendo um formato uniforme recodifica imagens; os formatos de perda aplicáveis oferecem configurações de qualidade e os arquivos podem se tornar maiores. O PDF usa seu próprio processo de incorporação de imagens e não garante recodificação zero para cada formato."
+        },
+        {
+          "question": "Como são escolhidas as primeiras páginas e os nomes dos arquivos?",
+          "answer": "A primeira imagem válida da galeria torna-se a primeira página. A exportação segue a ordem das imagens. ZIP e CBZ usam nomes com zeros à esquerda por padrão, como page-001, e aceitam um prefixo personalizado seguro. Essas opções de nome não se aplicam ao PDF."
+        },
+        {
+          "question": "Qual a diferença entre o ZIP, o CBZ e o PDF?",
+          "answer": "O ZIP é um arquivo de imagens ordenado. O CBZ usa o mesmo recipiente ZIP padrão para leitores de quadrinhos que suportam os formatos de imagem incluídos. O PDF coloca cada imagem em uma página separada para leitura direta e tem seus próprios limites de processamento."
+        },
+        {
+          "question": "As imagens são carregadas ou os dados privados são removidos automaticamente?",
+          "answer": "As imagens não são carregadas no Tool4Furry, e os seus arquivos originais permanecem inalterados. Os arquivos de formato original mantêm os metadados de origem. A conversão de formato e PDF também não podem garantir a remoção de todas as informações privadas, por isso verifique os arquivos e seu conteúdo visível antes de compartilhar."
+        }
+      ]
+    },
+    "de": {
+      "title": "Comicseiten sortieren und als ZIP, CBZ oder PDF speichern | Tool4Furry",
+      "description": "Ordne Comicseiten lokal im Browser. Passe Seitennamen an, ändere bei Bedarf Bildformat und Qualität und exportiere ZIP, CBZ oder PDF.",
+      "h1": "Comicseiten sortieren",
+      "intro": "Bringe deine Comicseiten und Illustrationen in die richtige Reihenfolge und speichere sie als Bildarchiv oder PDF.",
+      "headings": {
+        "steps": "So funktioniert’s",
+        "limitations": "Unterstützte Formate und Grenzen",
+        "faq": "Häufige Fragen"
+      },
+      "steps": [
+        "**Bilder hinzufügen** Wähle mehrere Bilder oder einen Ordner. Die Dateien werden in natürlicher Namensreihenfolge sortiert.",
+        "**Seiten anordnen** Verschiebe Bilder per Ziehen, öffne einzelne Vorschauen oder entferne Seiten. „Reihenfolge zurücksetzen“ sortiert erneut nach aktuellen Dateinamen und relativen Pfaden.",
+        "**Export einstellen** Wähle ZIP, CBZ oder PDF. Für ZIP und CBZ kannst du das Präfix anpassen, Originalformate behalten oder Bilder vor dem Download konvertieren."
+      ],
+      "limitations": [
+        "Unterstützt PNG, JPEG, WebP und ausgewählte statische AVIF-Dateien. ZIP und CBZ erhalten standardmäßig Originalbytes und Metadaten. Nur ein gewähltes einheitliches Format löst eine neue Kodierung aus. JPEG, WebP und AVIF bieten Qualitätseinstellungen. AVIF hängt von Gerät und Abmessungen ab. Manche CBZ-Reader können WebP oder AVIF nicht anzeigen.",
+        "PDF hat einen eigenen Export und separate Limits. Die Seitengröße folgt dem Seitenverhältnis der Bilder. Präfixe, einheitliche Bildformate und Qualitätseinstellungen für Archive gelten hier nicht. Manche Eingaben werden konvertiert. Formatkonvertierung und PDF garantieren keine vollständige Entfernung privater Informationen.",
+        "Die Dateien werden lokal im Browser verarbeitet und nicht an Tool4Furry übertragen. Große Sammlungen unterliegen den Datei-, Größen-, Auflösungs- und Ausgabelimits des Geräts, Browsers und Exportmodus. Größere ZIP- oder CBZ-Archive erfordern direktes Speichern."
+      ],
+      "faq": [
+        {
+          "question": "Sinkt beim Sortieren die Bildqualität?",
+          "answer": "ZIP und CBZ erhalten im Originalformat jedes Byte. Ein einheitliches Format kodiert Bilder erneut. Geeignete verlustbehaftete Formate bieten Qualitätseinstellungen, und Dateien können größer werden. PDF verwendet einen eigenen Bildimport und kann manche Formate neu kodieren."
+        },
+        {
+          "question": "Wie werden die erste Seite und die Dateinamen bestimmt?",
+          "answer": "Das erste gültige Bild in der Galerie wird zur ersten Seite. Der Export folgt der Galeriereihenfolge. ZIP und CBZ verwenden Dateinamen mit führenden Nullen, etwa page-001. Du kannst ein sicheres Präfix festlegen. Für PDF gelten diese Namen nicht."
+        },
+        {
+          "question": "Worin unterscheiden sich ZIP, CBZ und PDF?",
+          "answer": "ZIP ist ein sortiertes Bildarchiv. CBZ verwendet denselben ZIP-Container für Comic-Reader, die die enthaltenen Bildformate unterstützen. PDF zeigt jedes Bild auf einer eigenen Seite und hat eigene Verarbeitungslimits."
+        },
+        {
+          "question": "Werden Bilder hochgeladen oder private Angaben automatisch entfernt?",
+          "answer": "Tool4Furry erhält deine Bilder nicht. Die Originaldateien bleiben unverändert. Archive im Originalformat behalten die Quellmetadaten. Auch Formatkonvertierung und PDF können private Daten nicht garantiert vollständig entfernen. Prüfe vor dem Teilen die Dateien und ihren sichtbaren Inhalt."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Organiser des planches de BD et les exporter en ZIP, CBZ ou PDF | Tool4Furry",
+      "description": "Importez des planches de bande dessinée, prévisualisez et réorganisez les pages, puis exportez-les en ZIP, CBZ ou PDF.",
+      "h1": "Organisation de planches de BD",
+      "intro": "Organisez vos planches de bande dessinée et vos illustrations, puis enregistrez une archive d’images ou un PDF.",
+      "headings": {
+        "steps": "Mode d’emploi",
+        "limitations": "Formats pris en charge et limites",
+        "faq": "Questions fréquentes"
+      },
+      "steps": [
+        "**Ajouter des images** Choisissez plusieurs images ou un dossier. Les fichiers sont naturellement classés par nom.",
+        "**Arrangez les pages** Faites glisser les images pour les réorganiser, prévisualiser chaque page ou supprimer une sélection. L’ordre de réinitialisation classe à nouveau tous les noms de fichiers actuels et les chemins relatifs.",
+        "**Installation et exportation** Choisissez ZIP, CBZ ou PDF. Pour ZIP/CBZ, personnalisez le préfixe du nom de page et conservez les formats originaux ou convertissez les images avant de les télécharger."
+      ],
+      "limitations": [
+        "Prend en charge les entrées PNG, JPEG, WebP et AVIF statiques sélectionnées. ZIP/CBZ conserve les octets originaux sans supprimer les métadonnées de source par défaut ; les images ne sont recodées que lorsque vous choisissez un format uniforme. La qualité s’applique à JPEG, WebP et AVIF. La sortie AVIF nécessite un dispositif et des dimensions pris en charge ; certains lecteurs CBZ ne prennent pas en charge WebP ou AVIF.",
+        "PDF utilise un pipeline d’exportation et un budget de ressources séparés, avec des pages dimensionnées en fonction du ratio d’aspect de l’image. Les préfixes d’archives, les formats d’images uniformes et les paramètres de qualité ne s’appliquent pas. Certains formats de source nécessitent une conversion. Ni la conversion en format ni le PDF ne peuvent garantir la suppression de toutes les informations privées.",
+        "Vos fichiers sont traités localement dans le navigateur actuel sans les envoyer à un serveur Tool4Furry. Les collections de grandes pages sont prises en charge dans les limites de l’appareil, du navigateur et du mode d’exportation en ce qui concerne le nombre de fichiers, la taille, la résolution et la capacité de sortie. Les archives ZIP/CBZ plus grandes nécessitent un support direct de sauvegarde de fichiers."
+      ],
+      "faq": [
+        {
+          "question": "L’organisation réduit- elle la qualité de l’image ?",
+          "answer": "ZIP/CBZ conserve les formats originaux et conserve chaque octet d’origine par défaut. Le choix d’un format uniforme recode les images ; les formats perdus applicables offrent des paramètres de qualité et les fichiers peuvent devenir plus grands. PDF utilise son propre processus d’intégration d’images et ne garantit pas de recodage zéro pour chaque format."
+        },
+        {
+          "question": "Comment choisir la première page et les noms de fichiers ?",
+          "answer": "La première image valide dans la galerie devient la première page, et les exportations suivent l’ordre de la galerie. ZIP/CBZ utilise par défaut des noms de fichiers nuls comme page-001 avec un préfixe personnalisé sécurisé optionnel. PDF n’utilise pas ces paramètres de nom de fichier."
+        },
+        {
+          "question": "Quelle est la différence entre ZIP, CBZ et PDF ?",
+          "answer": "ZIP est une archive d’images ordonnée. CBZ utilise le même conteneur ZIP standard pour les lecteurs de bande dessinée qui prennent en charge les formats d’image inclus. Le PDF place chaque image sur une page séparée pour la lecture directe et a ses propres limites de traitement."
+        },
+        {
+          "question": "Les images sont-elles envoyées à un serveur et les données privées supprimées automatiquement ?",
+          "answer": "Les images ne sont pas envoyées à un serveur Tool4Furry, et vos fichiers originaux restent inchangés. Les archives au format original conservent les métadonnées de source. La conversion en format et le PDF ne peuvent pas non plus garantir la suppression de toutes les informations privées, alors vérifiez les fichiers et leur contenu visible avant de partager."
+        }
+      ]
     }
   },
   "csv-json-converter": {
@@ -709,6 +1493,158 @@ export const localizedToolSeo = {
         {
           "question": "CSV를 다시 JSON으로 바꾸면 값이 달라지는 이유는 무엇인가요?",
           "answer": "CSV 표준에는 공통 타입 체계나 중첩 데이터 구조가 없습니다. 숫자, 불리언, null, 중첩 객체를 다시 JSON으로 변환할 때 원래 의미가 자동으로 복원되지 않을 수 있습니다."
+        }
+      ]
+    },
+    "es": {
+      "title": "Conversor CSV y JSON en línea – Convertir CSV, TSV y JSON en el navegador | Tool4Furry",
+      "description": "Convierte, inspecciona y exporta datos CSV, TSV y JSON.",
+      "h1": "Conversor CSV y JSON",
+      "intro": "Convertir datos entre CSV y JSON con configuración flexible de delimitador, encabezado y tipo de datos. Inspeccione sus resultados en vista de fuente o tabla y descargue el archivo convertido completo.",
+      "steps": [
+        "**Elija una dirección** Seleccione CSV a JSON o JSON a CSV, a continuación, introduzca, pegar o importar un archivo de datos local.",
+        "**Configurar conversión** Ajuste de delimitadores, encabezados, tipos de datos, JSON estructura y otras opciones de salida.",
+        "**Revisa tus resultados** Conversión se ejecuta automáticamente. Interruptor entre las vistas de fuentes y tablas para inspeccionar los registros y los valores celulares completos.",
+        "**Guardar la salida** Copie el resultado completo o descargue un archivo CSV, TSV o JSON. Para convertir el resultado de vuelta, cambie las direcciones y pegarlo en el panel de entrada."
+      ],
+      "limitations": [
+        "Soportes UTF-8 CSV, TSV y JSON archivos. CSV soporta coma, semicollón, delimitadores de pestañas y tuberías, citas escapadas y campos multilíneas.",
+        "CSV se puede convertir en JSON arrays de objetos o arrays bidimensionales. Los campos siguen siendo cadenas por defecto. Tipo inferencia opcional puede cambiar tipos de campo y representaciones numéricas.",
+        "JSON entrada soporta un solo objeto, arrays de objetos y arrays rectangulares. Los objetos anidados pueden ser serializados como cadenas JSON o aplanados en columnas. Los arrays anidados no se expanden en múltiples filas.",
+        "JSON literales numéricos conservan sus representaciones originales en CSV salida. CSV carece de un sistema completo JSON tipo, por lo que la conversión de ida y vuelta no puede garantizar la preservación de cada estructura original, tipo o valor nulo.",
+        "CSV entrada se limita a 64 MiB. JSON entrada se limita a 16 unidades de código Mi UTF-16 y 500,000 nodos pares. La salida convertida se limita a 64 MiB. Grandes resultados pueden tener previsiones de fuente parcial mientras que las descargas completas permanecen disponibles después de la conversión exitosa.",
+        "Los datos se procesan localmente sin cargas ni almacenamiento persistente. La protección de la inyección de la hoja de cálculo opcional modifica valores de campo potencialmente peligrosos. XLSX La conversión no es compatible."
+      ],
+      "faq": [
+        {
+          "question": "¿La conversión CSV a JSON elimina los ceros principales?",
+          "answer": "No por defecto. CSV campos siguen siendo cadenas, por lo que un valor como 001 se conserva como \" 001 \". La inferencia de tipo opcional también preserva valores con ceros líderes o riesgos de precisión numérica identificados."
+        },
+        {
+          "question": "¿Puedo convertir objetos anidados JSON a CSV?",
+          "answer": "Sí. Los objetos anidados se serializan como JSON cadenas por defecto o se pueden aplanar en columnas separadas. Los arrays anidados permanecen JSON cadenas en lugar de crear filas adicionales."
+        },
+        {
+          "question": "¿Puedo convertir archivos grandes?",
+          "answer": "Sí. La conversión se ejecuta localmente en un Worker y soporta CSV archivos hasta 64 MiB. JSON entrada y salida convertida tienen presupuestos de recursos separados. Grandes resultados se pueden inspeccionar utilizando tablas paginadas y descargar en su totalidad."
+        },
+        {
+          "question": "¿Por qué la conversión CSV de nuevo a JSON produce diferentes datos?",
+          "answer": "CSV no define un sistema de tipo universal o estructura de datos anidados. Los números, booleanos, valores nulos y objetos anidados pueden no recuperar su semántica original JSON automáticamente."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Converter CSV para JSON e JSON para CSV online | Tool4Furry",
+      "description": "Converta CSV para JSON ou JSON para CSV e TSV. Detecte delimitadores, infira tipos e mantenha precisão numérica, com prévia em tabela no navegador.",
+      "h1": "Conversor CSV e JSON",
+      "intro": "Converta dados entre CSV e JSON com opções de delimitador, cabeçalho e tipo. Inspecione a saída como texto ou tabela e baixe o resultado completo.",
+      "steps": [
+        "**Escolha uma direcção** Selecione CSV para JSON ou JSON para CSV, em seguida, introduzir, colar ou importar um arquivo de dados local.",
+        "**Configuração de conversão** Ajustar delimitadores, cabeçalhos, tipos de dados, estrutura JSON e outras opções de saída.",
+        "**Revisem os seus resultados** A conversão é executada automaticamente. Passe entre as visualizações da fonte e da tabela para inspecionar os registos e completar os valores da célula.",
+        "**Salvar a saída** Copiar o resultado completo ou baixar um arquivo CSV, TSV ou JSON. Para converter o resultado de volta, alterar as direções e colar no painel de entrada."
+      ],
+      "limitations": [
+        "Suporta arquivos UTF-8 CSV, TSV e JSON. CSV suporta vírgula, semicolon, fichas e delimitadores de tubo, citações escapadas e campos multilínea.",
+        "O CSV pode ser convertido em arranjos de objetos JSON ou arranjos bidimensionais. Por padrão, os campos continuam como strings. A inferência opcional pode alterar os tipos dos campos e as representações numéricas.",
+        "A entrada JSON aceita um objeto, uma lista de objetos ou um array retangular. Objetos aninhados podem ser serializados como texto JSON ou distribuídos em colunas. Arrays aninhados não são distribuídos em várias linhas.",
+        "Os literais numéricos JSON mantêm suas representações originais na saída do CSV. O CSV não possui um sistema completo de tipo JSON, por isso a conversão de ida e volta não pode garantir a preservação de cada estrutura, tipo ou valor nulo original.",
+        "A entrada CSV tem limite de 64 MiB. Para JSON, o limite é de 16 Mi de unidades de código UTF-16 e 500.000 nós analisados. A saída da conversão tem limite de 64 MiB. Resultados grandes podem ter prévias parciais, mas o download completo fica disponível após a conversão.",
+        "Os dados são processados localmente sem uploads ou armazenamento persistente. A proteção opcional de injeção de fórmulas de planilha modifica os valores de campo potencialmente perigosos. A conversão XLSX não é suportada."
+      ],
+      "faq": [
+        {
+          "question": "A conversão de CSV para JSON remove os zeros principais?",
+          "answer": "Por padrão, não. Os campos CSV permanecem como strings, então 001 é preservado como \"001\". A inferência opcional também preserva campos com zeros à esquerda ou que possam perder precisão numérica."
+        },
+        {
+          "question": "Posso converter objetos JSON aninhados em CSV?",
+          "answer": "Sim. Os objetos aninhados são serializados como cadeias JSON por padrão ou podem ser achatados em colunas separadas. As matrizes aninhadas permanecem como cadeias JSON em vez de criar linhas adicionais."
+        },
+        {
+          "question": "Posso converter arquivos grandes?",
+          "answer": "Sim. A conversão roda em um Worker no navegador e aceita arquivos CSV de até 64 MiB. A entrada JSON e o resultado convertido têm limites próprios. Você pode examinar resultados grandes em tabelas paginadas e baixá-los na íntegra."
+        },
+        {
+          "question": "Por que a conversão de CSV de volta para JSON produz dados diferentes?",
+          "answer": "CSV não define um sistema de tipo universal ou estrutura de dados aninhados. Números, booleanos, valores nulos e objetos aninhados podem não recuperar sua semântica JSON original automaticamente."
+        }
+      ]
+    },
+    "de": {
+      "title": "CSV in JSON und JSON in CSV oder TSV umwandeln | Tool4Furry",
+      "description": "Konvertiere CSV und JSON lokal im Browser. Mit Trennzeichenerkennung, Typableitung, verschachtelten Objekten, präzisen Zahlen und Tabellenvorschau.",
+      "h1": "CSV- und JSON-Konverter",
+      "intro": "Wandle CSV und JSON ineinander um. Stimme Trennzeichen, Kopfzeilen und Datentypen ab, prüfe das Ergebnis in der Quell- oder Tabellenansicht und speichere die vollständige Datei.",
+      "steps": [
+        "**Richtung auswählen** Wähle CSV nach JSON oder JSON nach CSV. Gib Daten ein, füge sie ein oder importiere eine lokale Datei.",
+        "**Konvertierung einstellen** Passe Trennzeichen, Kopfzeilen, Datentypen, JSON-Struktur und weitere Ausgabeeinstellungen an.",
+        "**Ergebnis prüfen** Die Konvertierung läuft automatisch. Prüfe vollständige Zellwerte und Datensätze in der Quell- und Tabellenansicht.",
+        "**Ausgabe speichern** Kopiere das vollständige Ergebnis oder lade CSV, TSV oder JSON herunter. Für die Rückkonvertierung wechsle die Richtung und füge das Ergebnis ein."
+      ],
+      "limitations": [
+        "Unterstützt UTF-8-Dateien in CSV, TSV und JSON. CSV bietet Komma, Semikolon, Tabulator und senkrechten Strich sowie maskierte Anführungszeichen und mehrzeilige Felder.",
+        "CSV kann zu JSON-Objekt-Arrays oder zweidimensionalen Arrays werden. Standardmäßig bleiben Felder Zeichenfolgen. Die optionale Typerkennung kann Datentypen und Zahlendarstellung verändern.",
+        "JSON akzeptiert ein Objekt, ein Array aus Objekten oder ein rechteckiges Array. Verschachtelte Objekte lassen sich als JSON-Zeichenfolgen serialisieren oder auf Spalten verteilen. Verschachtelte Arrays erzeugen keine weiteren Zeilen.",
+        "JSON-Zahlenliterale behalten ihre Schreibweise in der CSV-Ausgabe. CSV hat kein vollständiges JSON-Typsystem. Die Rückkonvertierung kann ursprüngliche Struktur, Typen und null-Werte nicht vollständig garantieren.",
+        "CSV-Eingabe bis 64 MiB, JSON-Eingabe bis 16 Mi UTF-16-Codeeinheiten und 500.000 gelesene Knoten. Die Ausgabe ist auf 64 MiB begrenzt. Bei großen Ergebnissen kann die Quellvorschau gekürzt sein. Der Download bleibt nach erfolgreicher Konvertierung vollständig.",
+        "Die Verarbeitung läuft lokal ohne Upload oder dauerhafte Speicherung. Der optionale Schutz vor Tabellenformeln verändert potenziell gefährliche Feldwerte. XLSX wird nicht konvertiert."
+      ],
+      "faq": [
+        {
+          "question": "Entfernt die Umwandlung von CSV zu JSON führende Nullen?",
+          "answer": "Standardmäßig bleiben CSV-Felder Zeichenfolgen. Aus 001 wird \"001\". Die optionale Typerkennung erhält auch Werte mit führenden Nullen oder erkannter Gefahr eines Präzisionsverlusts."
+        },
+        {
+          "question": "Kann ich verschachtelte JSON-Objekte in CSV umwandeln?",
+          "answer": "Ja. Verschachtelte Objekte werden standardmäßig zu JSON-Zeichenfolgen oder lassen sich auf einzelne Spalten verteilen. Verschachtelte Arrays bleiben JSON-Zeichenfolgen und erzeugen keine zusätzlichen Zeilen."
+        },
+        {
+          "question": "Kann ich große Dateien konvertieren?",
+          "answer": "Ja. Ein lokaler Worker verarbeitet CSV-Dateien bis 64 MiB. Für JSON-Eingabe und konvertierte Ausgabe gelten eigene Limits. Große Ergebnisse werden seitenweise angezeigt und lassen sich vollständig herunterladen."
+        },
+        {
+          "question": "Warum liefert die Rückkonvertierung nach JSON andere Daten?",
+          "answer": "CSV definiert kein allgemeines Typsystem und keine verschachtelte Struktur. Zahlen, boolesche Werte, null-Werte und verschachtelte Objekte erhalten ihre ursprüngliche JSON-Bedeutung nicht zwangsläufig zurück."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Convertir du CSV en JSON et du JSON en CSV en ligne | Tool4Furry",
+      "description": "Transformez des tableaux CSV et des données JSON compatibles. Ajustez les paramètres de lecture et vérifiez le résultat avant de l’enregistrer.",
+      "h1": "Convertisseur CSV et JSON",
+      "intro": "Convertissez des données entre CSV et JSON avec des paramètres de séparateur, d’en-tête et de types. Examinez les résultats en mode source ou tableau, puis téléchargez le fichier complet.",
+      "steps": [
+        "**Choisissez une direction** Sélectionnez CSV à JSON ou JSON à CSV, puis entrez, collez ou importez un fichier de données local.",
+        "**Configurer la conversion** Ajustez les délimiteurs, les en-têtes, les types de données, la structure JSON et autres options de sortie.",
+        "**Examinez vos résultats** La conversion fonctionne automatiquement. Passez entre les vues source et table pour inspecter les enregistrements et compléter les valeurs de cellules.",
+        "**Enregistrer la sortie** Copiez le résultat complet ou téléchargez un fichier CSV, TSV ou JSON. Pour convertir le résultat à nouveau, changez d’orientation et collez-le dans le panneau d’entrée."
+      ],
+      "limitations": [
+        "Prend en charge les fichiers CSV, TSV et JSON UTF-8. CSV prend en charge les délimiteurs de virgule, de demi-colonne, d’onglets et de tuyaux, des citations échappées et des champs multilines.",
+        "Le CSV peut être converti en tableaux d’objets JSON ou en tableaux bidimensionnels. Les champs restent des chaînes par défaut. L’inférence optionnelle de type peut modifier les types de champs et les représentations numériques.",
+        "L’entrée JSON prend en charge un seul objet, des matrices d’objets et des matrices rectangulaires. Les objets nichés peuvent être sérialisés sous forme de chaînes JSON ou aplatisés en colonnes. Les matrices nichées ne sont pas élargies en plusieurs rangées.",
+        "Les littéraux numériques JSON conservent leurs représentations originales dans la sortie CSV. CSV ne dispose pas d’un système complet de type JSON, de sorte que la conversion aller-retour ne peut garantir la préservation de chaque structure, type ou valeur nulle d’origine.",
+        "L’entrée CSV est limitée à 64 MiB. L’entrée JSON est limitée à 16 unités de code UTF-16 Mi et à 500 000 nœuds analysés. La sortie convertie est limitée à 64 MiB. Les grands résultats peuvent avoir des prévisualisations partielles de la source tandis que les téléchargements complets restent disponibles après une conversion réussie.",
+        "Les données sont traitées localement sans envoi à un serveur ni stockage permanent. La protection par injection de formule de feuille de calcul optionnelle modifie les valeurs de champ potentiellement dangereuses. La conversion XLSX est non prise en charge."
+      ],
+      "faq": [
+        {
+          "question": "La conversion de CSV en JSON supprime-t-elle les zéros principaux ?",
+          "answer": "Pas par défaut. Les champs CSV restent des chaînes, de sorte qu’une valeur telle que 001 est conservée comme \"001\". L’inférence de type facultative préserve également des valeurs avec des zéros principaux ou des risques de précision numérique identifiés."
+        },
+        {
+          "question": "Puis-je convertir des objets JSON en CSV ?",
+          "answer": "- Oui, c’est vrai. Les objets nichés sont sérialisés sous forme de chaînes JSON par défaut ou peuvent être aplatis dans des colonnes séparées. Les matrices nichées restent des chaînes JSON plutôt que de créer des lignes supplémentaires."
+        },
+        {
+          "question": "Je peux convertir de grands fichiers ?",
+          "answer": "- Oui, c’est vrai. La conversion se déroule localement dans un Worker et prend en charge des fichiers CSV jusqu’à 64 MiB. L’entrée JSON et la sortie convertie ont des budgets de ressources distincts. Les grands résultats peuvent être inspectés à l’aide de tableaux paginés et téléchargés dans leur intégralité."
+        },
+        {
+          "question": "Pourquoi la conversion de CSV en JSON produit-elle des données différentes ?",
+          "answer": "Le CSV ne définit pas un système de type universel ou une structure de données nichée. Les nombres, les booleans, les valeurs nulles et les objets nichés peuvent ne pas récupérer leur sémantique JSON d’origine automatiquement."
         }
       ]
     }
@@ -830,6 +1766,162 @@ export const localizedToolSeo = {
           "answer": "아니요. 인식 가능한 EXIF 및 GPS 정보를 비롯한 일반 메타데이터를 제거하지만, 알 수 없는 개인 정보 항목, 숨은 정보나 이미지 자체의 내용을 모두 지우지는 못합니다. 안전하게 정리할 수 없는 파일은 거부합니다."
         }
       ]
+    },
+    "es": {
+      "title": "Metadatos EXIF en línea – Consultar y limpiar metadatos de imágenes | Tool4Furry",
+      "description": "Consulta los datos EXIF y elimina los metadatos compatibles de varias imágenes.",
+      "h1": "Metadatos EXIF",
+      "intro": "Vea la información que sus imágenes llevan y eliminan los metadatos no deseados antes de compartir su trabajo.",
+      "headings": {
+        "steps": "Cómo se usa",
+        "limitations": "Compatibilidad y límites",
+        "faq": "Preguntas frecuentes"
+      },
+      "steps": [
+        "**Agregar imágenes** Elija imágenes o una carpeta para importar múltiples JPEG, PNG o WebP archivos.",
+        "**Inspect metadatos** Seleccione un archivo para ver la cámara reconocible, fecha, GPS y otros campos de metadatos, incluyendo detalles potencialmente privados.",
+        "**Limpiar y descargar** Eliminar metadatos de archivos individuales o de todo el lote, revisar los cambios y descargar imágenes limpias por separado o como un ZIP."
+      ],
+      "limitations": [
+        "Admite imágenes estáticas JPEG, PNG y WebP sin pérdidas AVIF limpieza de metadatos, imágenes animadas y algunos formatos especializados no son compatibles.",
+        "Sólo se eliminan los metadatos de origen que pueden ser reconocidos y procesados de forma segura. Se puede mantener la orientación necesaria y la información de color apoyada.",
+        "La limpieza no re-codifica los píxeles de imagen ni modifica los archivos originales. El procesamiento ocurre localmente en su navegador, sujeto a la cuenta de archivo del dispositivo, tamaño y límites de resolución."
+      ],
+      "faq": [
+        {
+          "question": "¿Mis imágenes están subidas a un servidor?",
+          "answer": "No. Las imágenes se leen, inspeccionan, limpian y descargan directamente en su navegador sin subirlas. Los resultados no se almacenan permanentemente."
+        },
+        {
+          "question": "¿La eliminación de metadatos EXIF reduce la calidad de imagen?",
+          "answer": "No. La limpieza de metadatos soportados no re-codifica los píxeles de imagen, por lo que no introduce ninguna compresión perdida. Los tamaños de los archivos pueden cambiar, y la información de orientación necesaria puede ser preservada."
+        },
+        {
+          "question": "¿Por qué no puedo ver coordenadas GPS o la fecha tomada?",
+          "answer": "Algunas imágenes no contienen estos campos, mientras que otras utilizan estructuras de metadatos que no pueden ser analizados fiablemente. La herramienta sólo muestra información que puede identificar."
+        },
+        {
+          "question": "¿La herramienta elimina toda la información privada?",
+          "answer": "No. Elimina los metadatos de fuentes comunes soportados, incluyendo información reconocible EXIF y GPS, pero no puede garantizar la eliminación de cada campo privado desconocido, detalles o información oculta incrustada en la imagen misma. Los archivos que no pueden ser limpiados de forma segura son explícitamente rechazados."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Visualizar e remover metadados EXIF em lote | Tool4Furry",
+      "description": "Veja metadados EXIF, câmera, data e GPS de JPEG, PNG e WebP. Remova metadados privados compatíveis sem recodificar pixels e baixe imagens ou ZIP.",
+      "h1": "Metadados EXIF",
+      "intro": "Confira quais informações suas imagens carregam e remova metadados indesejados antes de compartilhar seu trabalho.",
+      "headings": {
+        "steps": "Como usar",
+        "limitations": "Formatos e limitações",
+        "faq": "Perguntas frequentes"
+      },
+      "steps": [
+        "**Adicionar imagens** Escolha imagens ou uma pasta para importar vários arquivos JPEG, PNG ou WebP.",
+        "**Inspecção de metadados** Selecione um arquivo para visualizar câmera reconhecível, data, GPS e outros campos de metadados, incluindo detalhes potencialmente privados.",
+        "**Limpeza e download** Retire metadados de arquivos individuais ou do lote inteiro, revise as alterações e baixe imagens limpas separadamente ou como um ZIP."
+      ],
+      "limitations": [
+        "Suporta imagens estáticas JPEG, PNG e WebP. limpeza de metadados AVIF sem perda, imagens animadas e alguns formatos especializados não são suportados.",
+        "Somente os metadados de origem que podem ser reconhecidos e processados com segurança são removidos. A orientação necessária e as informações de cor suportadas podem permanecer. A remoção completa de todas as informações ocultas não pode ser garantida.",
+        "A limpeza não recodifica pixels de imagem ou modifica seus arquivos originais. O processamento ocorre localmente no seu navegador, sujeito ao número de arquivos do dispositivo, tamanho e limites de resolução."
+      ],
+      "faq": [
+        {
+          "question": "As minhas imagens são carregadas num servidor?",
+          "answer": "Não. As imagens são lidas, inspecionadas, limpas e baixadas diretamente no seu navegador sem carregá-las. Os resultados não são armazenados permanentemente."
+        },
+        {
+          "question": "A remoção de metadados EXIF reduz a qualidade da imagem?",
+          "answer": "Não. A limpeza de metadados suportada não recodifica pixels de imagem, por isso não introduz compressão de perdas. Os tamanhos de arquivos podem mudar e as informações de orientação necessárias podem ser preservadas."
+        },
+        {
+          "question": "Porque é que não consigo ver as coordenadas do GPS ou a data?",
+          "answer": "Algumas imagens não contêm esses campos. Outras usam estruturas de metadados que não podem ser interpretadas com segurança. A ferramenta exibe apenas as informações identificadas."
+        },
+        {
+          "question": "A ferramenta remove todas as informações privadas?",
+          "answer": "Não. Elimina os metadados de fonte comum suportados, incluindo informações reconhecíveis EXIF e GPS, mas não pode garantir a remoção de todos os campos privados desconhecidos, detalhes ocultos ou informações incorporadas na própria imagem."
+        }
+      ]
+    },
+    "de": {
+      "title": "EXIF-Metadaten online ansehen und entfernen | Tool4Furry",
+      "description": "Prüfe EXIF-, Kamera-, Datums- und GPS-Daten in JPEG-, PNG- und WebP-Bildern. Entferne unterstützte private Metadaten im Stapel ohne erneute Pixelkodierung und speichere Bilder oder ein ZIP.",
+      "h1": "EXIF-Metadaten",
+      "intro": "Sieh nach, welche Informationen deine Bilder enthalten und entferne unerwünschte Metadaten vor dem Teilen.",
+      "headings": {
+        "steps": "So funktioniert’s",
+        "limitations": "Unterstützte Formate und Grenzen",
+        "faq": "Häufige Fragen"
+      },
+      "steps": [
+        "**Bilder hinzufügen** Wähle Bilder oder einen Ordner mit JPEG-, PNG- oder WebP-Dateien.",
+        "**Metadaten prüfen** Wähle eine Datei und sieh lesbare Kamera-, Datums-, GPS- und andere Felder an. Darunter können private Angaben sein.",
+        "**Bereinigen und herunterladen** Entferne Metadaten einzeln oder im Stapel. Prüfe die Änderungen und lade Bilder einzeln oder als ZIP herunter."
+      ],
+      "limitations": [
+        "Unterstützt statische JPEG-, PNG- und WebP-Bilder. Verlustfreie AVIF-Metadatenbereinigung, Animationen und manche Sonderformate werden nicht unterstützt.",
+        "Es werden nur Quellmetadaten entfernt, die sicher erkannt und verarbeitet werden können. Notwendige Ausrichtungs- und unterstützte Farbinformationen können erhalten bleiben. Die Entfernung aller verborgenen Angaben ist nicht garantiert.",
+        "Die Bereinigung kodiert Bildpixel nicht erneut und verändert die Originaldateien nicht. Sie läuft lokal im Browser und unterliegt Gerätelimits für Dateianzahl, Größe und Auflösung."
+      ],
+      "faq": [
+        {
+          "question": "Werden meine Bilder auf einen Server hochgeladen?",
+          "answer": "Nein. Dateien werden im Browser gelesen, geprüft, bereinigt und heruntergeladen. Ergebnisse werden nicht dauerhaft gespeichert."
+        },
+        {
+          "question": "Verringert das Entfernen von EXIF-Metadaten die Bildqualität?",
+          "answer": "Nein, bei unterstützten Dateien bleiben die Pixel unverändert. Es findet keine verlustbehaftete Neukodierung statt. Die Dateigröße kann sich ändern und notwendige Ausrichtungsinformationen können erhalten bleiben."
+        },
+        {
+          "question": "Warum werden GPS-Koordinaten oder Aufnahmedatum nicht angezeigt?",
+          "answer": "Einige Bilder enthalten diese Felder nicht. Andere haben Metadatenstrukturen, die sich nicht zuverlässig lesen lassen. Das Tool zeigt nur erkannte Angaben."
+        },
+        {
+          "question": "Entfernt das Tool alle privaten Informationen?",
+          "answer": "Es entfernt unterstützte gängige Quellmetadaten, darunter erkannte EXIF- und GPS-Angaben. Für unbekannte Felder, versteckte Details oder im Bild selbst eingebettete Informationen kann es keine vollständige Entfernung garantieren. Dateien, die sich nicht sicher bereinigen lassen, werden abgelehnt."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Lire et supprimer les métadonnées EXIF d’images en ligne | Tool4Furry",
+      "description": "Consultez les métadonnées des images prises en charge et nettoyez plusieurs fichiers dans le navigateur. Vérifiez les résultats avant de les partager.",
+      "h1": "Métadonnées EXIF",
+      "intro": "Consultez les informations contenues dans vos images et supprimez les métadonnées indésirables avant de les partager.",
+      "headings": {
+        "steps": "Mode d’emploi",
+        "limitations": "Formats pris en charge et limites",
+        "faq": "Questions fréquentes"
+      },
+      "steps": [
+        "**Ajouter des images** Choisissez des images ou un dossier pour importer plusieurs fichiers JPEG, PNG ou WebP.",
+        "**Inspecter les métadonnées** Sélectionnez un fichier pour afficher la caméra, la date, le GPS et d’autres champs de métadonnées reconnaissables, y compris les détails potentiellement privés.",
+        "**Nettoyage et téléchargement** Retirez les métadonnées des fichiers individuels ou de l’ensemble du lot, examinez les modifications et téléchargez les images nettoyées séparément ou sous forme de ZIP."
+      ],
+      "limitations": [
+        "Prend en charge les images statiques JPEG, PNG et WebP. Le nettoyage des métadonnées AVIF sans perte, les images animées et certains formats spécialisés ne sont pas pris en charge.",
+        "Seules les métadonnées de source qui peuvent être reconnues et traitées en toute sécurité sont supprimées. Les informations d’orientation et de couleur nécessaires peuvent rester. La suppression complète de toutes les informations cachées ne peut être garantie.",
+        "Le nettoyage ne recode pas les pixels d’image ou ne modifie pas vos fichiers originaux. Le traitement se fait localement dans votre navigateur, sous réserve du nombre de fichiers de l’appareil, des limites de taille et de résolution."
+      ],
+      "faq": [
+        {
+          "question": "Mes images sont-elles envoyées à un serveur ?",
+          "answer": "Les images sont lues, inspectées, nettoyées et téléchargées directement dans votre navigateur sans les envoyer à un serveur. Les résultats ne sont pas stockés de façon permanente."
+        },
+        {
+          "question": "La suppression des métadonnées EXIF réduit-elle la qualité de l’image ?",
+          "answer": "Non. Le nettoyage de métadonnées pris en charge ne recode pas les pixels d’image, il n’introduit donc pas de compression à perte. Les tailles des fichiers peuvent changer et les informations d’orientation nécessaires peuvent être conservées."
+        },
+        {
+          "question": "Pourquoi je ne peux pas voir les coordonnées GPS ou la date prise ?",
+          "answer": "Certaines images ne contiennent pas ces champs, tandis que d’autres utilisent des structures de métadonnées qui ne peuvent pas être analysées de manière fiable. L’outil n’affiche que des informations qu’il peut réellement identifier."
+        },
+        {
+          "question": "L’outil supprime-t-il toutes les informations privées ?",
+          "answer": "Il supprime les métadonnées de source commune prises en charge, y compris les informations EXIF et GPS reconnaissables, mais ne peut garantir la suppression de tous les champs privés inconnus, détails cachés ou informations intégrées à l’image elle-même. Les fichiers qui ne peuvent pas être nettoyés en toute sécurité sont explicitement rejetés."
+        }
+      ]
     }
   },
   "file-hash": {
@@ -944,6 +2036,158 @@ export const localizedToolSeo = {
         {
           "question": "파일이 서버로 업로드되나요?",
           "answer": "아니요. 파일을 작은 단위로 읽어 브라우저에서 해시를 계산합니다. Tool4Furry는 파일 내용을 업로드하거나 영구 저장하지 않습니다. TXT 파일은 결과 다운로드를 선택할 때만 생성합니다."
+        }
+      ]
+    },
+    "es": {
+      "title": "Hash de archivos en línea – MD5, SHA y CRC32 en el navegador | Tool4Furry",
+      "description": "Calcula y compara sumas de verificación de archivos y exporta los resultados.",
+      "h1": "Hash de archivos",
+      "intro": "Suelte los archivos para calcular sus cheques automáticamente. Elija un algoritmo, compare los resultados y exporte una lista sin subir nada.",
+      "steps": [
+        "**Agregar archivos** Elija o suelte uno o más archivos. Agregue archivos adicionales cuando necesite.",
+        "**Elija un algoritmo** MD5 se selecciona por defecto. Se puede cambiar a SHA-1, SHA-256, SHA-512 o CRC32. Los archivos se cortan automáticamente.",
+        "**Examen y comparación** Vea el progreso y la suma de comprobación de cada archivo. Seleccione un archivo para copiar su hash completo o comparelo contra un valor esperado.",
+        "**Copia o exportación** Copia los hashes individuales o descarga una lista TXT de resultados completados."
+      ],
+      "limitations": [
+        "Apoyos MD5, SHA-1, SHA-256, SHA-512 y CRC32. MD5 es el algoritmo predeterminado.",
+        "Se pueden agregar y procesar múltiples archivos automáticamente. Un trabajador único maneja tareas secuencialmente con el progreso, cancelación y reingreso de los archivos por fichero.",
+        "Los archivos se leen en pedazos sin el límite fijo anterior 32 MiB. Capacidad práctica depende del acceso al archivo del navegador, soporte de Worker/ WebAssembly, recursos disponibles y rendimiento del dispositivo.",
+        "Compare los hashes individuales contra los valores hexadecimales esperados de la longitud correcta para el algoritmo seleccionado. Comparación es caso-insensible.",
+        "Las exportaciones de copias de lotes y TXT contienen sumas de comprobación completas para el algoritmo actual solamente. Los artículos pendientes, cancelados y fallidos no se incluyen en silencio como resultados exitosos.",
+        "MD5 y SHA-1 son inadecuados para aplicaciones de seguridad resistentes a colisión, y CRC32 no es criptográfico. Una suma de comprobación de coincidencia no autentica de forma independiente la fuente de un archivo. Los archivos permanecen en su navegador sin subidas ni almacenamiento persistente."
+      ],
+      "faq": [
+        {
+          "question": "¿Cuál es la diferencia entre MD5 y SHA-256?",
+          "answer": "Ambos producen un digesto de contenido de archivos. MD5 se utiliza comúnmente para las comprobaciones y comparaciones de descargas heredadas, pero no es adecuado para el uso de seguridad resistente a colisiones. Para controles de integridad sensibles a la seguridad, prefiera una SHA-256 suma de comprobación obtenida de una fuente de confianza."
+        },
+        {
+          "question": "¿Puedo calcular las sumas de comprobación para múltiples archivos?",
+          "answer": "Sí. Agregue varios archivos a la vez y la herramienta calcula automáticamente cada suma de comprobación. Puede añadir más archivos o cambiar algoritmos sin iniciar cada cálculo manualmente."
+        },
+        {
+          "question": "¿Cómo puedo comparar el chequesum de un archivo?",
+          "answer": "Seleccione el archivo y introduzca una prueba de referencia confiable en el campo Comparar hash. Un indicador verde significa que los valores coinciden; un indicador rojo significa que difieren. Los valores de coincidencia por sí solos no autentican el origen del archivo."
+        },
+        {
+          "question": "¿Están cargados mis archivos?",
+          "answer": "No. Los archivos se leen en pedazos y se cortan localmente en su navegador. Tool4Furry no sube ni almacena constantemente sus contenidos. Los archivos TXT se generan sólo cuando usted elige descargar los resultados."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Calcular hash de arquivos online com MD5 e SHA-256 | Tool4Furry",
+      "description": "Calcule MD5, SHA-1, SHA-256, SHA-512 e CRC32 em lote. Compare hashes, copie os resultados ou baixe uma lista TXT sem enviar arquivos.",
+      "h1": "Hash de arquivos",
+      "intro": "Adicione arquivos para calcular os hashes automaticamente. Escolha o algoritmo, compare valores e exporte a lista sem enviar nada.",
+      "steps": [
+        "**Adicionar arquivos** Escolha ou deixe cair um ou mais arquivos. Adicione arquivos adicionais sempre que necessário.",
+        "**Escolha um algoritmo.** O algoritmo padrão é MD5. Você pode selecionar SHA-1, SHA-256, SHA-512 ou CRC32. O cálculo dos hashes começa automaticamente.",
+        "**Revisão e comparação** Veja o progresso e a soma de verificação de cada arquivo. Selecione um arquivo para copiar seu hash completo ou compará-lo com um valor esperado.",
+        "**Copiar ou exportar** Copiar hashes individuais ou baixar uma lista TXT de resultados concluídos."
+      ],
+      "limitations": [
+        "Suporta MD5, SHA-1, SHA-256, SHA-512 e CRC32. MD5 é o algoritmo padrão.",
+        "Multiplos arquivos podem ser adicionados e processados automaticamente. Um único trabalhador lida com tarefas sequencialmente com progresso por arquivo, cancelamento e retentação.",
+        "Os arquivos são lidos em pedaços sem o limite fixado anterior de 32 MiB. A capacidade prática depende do acesso ao arquivo do navegador, do suporte ao Worker/WebAssembly, dos recursos disponíveis e do desempenho do dispositivo.",
+        "Compare hashes individuais com valores hexadecimais esperados do comprimento certo para o algoritmo selecionado. A comparação ignora diferenças entre maiúsculas e minúsculas.",
+        "A cópia em lote e a exportação em TXT incluem apenas as somas de verificação concluídas para o algoritmo atual. Itens pendentes, cancelados ou com erro não aparecem como resultados concluídos.",
+        "MD5 e SHA-1 são inadequados para aplicações de segurança resistentes a colisões, e o CRC32 não é criptográfico. Uma soma de verificação correspondente não autentica de forma independente a fonte de um arquivo. Os arquivos permanecem no seu navegador sem uploads ou armazenamento persistente."
+      ],
+      "faq": [
+        {
+          "question": "Qual é a diferença entre MD5 e SHA-256?",
+          "answer": "Ambos produzem uma digestão do conteúdo do arquivo. MD5 é comumente usado para verificações e comparações de downloads antigos, mas não é adequado para uso de segurança resistente a colisões. Para verificações de integridade sensíveis à segurança, prefira uma soma de verificação SHA-256 obtida de uma fonte confiável."
+        },
+        {
+          "question": "Posso calcular os checksums para vários arquivos?",
+          "answer": "Sim. Adicione vários arquivos ao mesmo tempo e a ferramenta calcula automaticamente cada checksum. Você pode adicionar mais arquivos ou mudar de algoritmos sem iniciar cada cálculo manualmente."
+        },
+        {
+          "question": "Como posso comparar a soma de cheques de um arquivo?",
+          "answer": "Selecione o arquivo e insira uma soma de verificação de referência confiável no campo de hash Comparar. Um indicador verde significa que os valores correspondem; um indicador vermelho significa que eles são diferentes. Os valores correspondentes sozinhos não autenticam a origem do arquivo."
+        },
+        {
+          "question": "Os meus arquivos estão carregados?",
+          "answer": "Não. Os arquivos são lidos em pedaços e hashados localmente no seu navegador. Tool4Furry não carrega ou armazena persistentemente o seu conteúdo. Arquivos TXT são gerados apenas quando você escolhe baixar os resultados."
+        }
+      ]
+    },
+    "de": {
+      "title": "Datei-Hashes online berechnen – MD5, SHA und CRC32 | Tool4Furry",
+      "description": "Berechne MD5-, SHA-1-, SHA-256-, SHA-512- und CRC32-Prüfsummen für mehrere Dateien. Vergleiche Werte, kopiere sie oder speichere eine TXT-Liste ohne Upload.",
+      "h1": "Datei-Hash berechnen",
+      "intro": "Ziehe deine Dateien in das Tool, um ihre Prüfsummen zu berechnen. Wähle einen Algorithmus, vergleiche die Werte und exportiere eine Liste.",
+      "steps": [
+        "**Dateien hinzufügen** Wähle eine oder mehrere Dateien aus oder ziehe sie in den Arbeitsbereich. Weitere Dateien kannst du jederzeit ergänzen.",
+        "**Algorithmus auswählen** Standardmäßig ist MD5 aktiv. Du kannst zu SHA-1, SHA-256, SHA-512 oder CRC32 wechseln. Die Berechnung startet automatisch.",
+        "**Prüfen und vergleichen** Sieh dir den Fortschritt und die Prüfsumme je Datei an. Wähle eine Datei, um ihren Hash zu kopieren oder mit einem erwarteten Wert zu vergleichen.",
+        "**Kopieren oder exportieren** Kopiere einzelne Hashes oder speichere abgeschlossene Ergebnisse als TXT-Liste."
+      ],
+      "limitations": [
+        "Unterstützt MD5, SHA-1, SHA-256, SHA-512 und CRC32. MD5 ist voreingestellt.",
+        "Mehrere Dateien können hinzugefügt und automatisch verarbeitet werden. Ein Worker bearbeitet sie nacheinander. Fortschritt, Abbruch und Wiederholung gibt es pro Datei.",
+        "Dateien werden abschnittsweise gelesen. Die frühere feste Grenze von 32 MiB gilt nicht mehr. Die Kapazität hängt vom Dateizugriff, Worker- und WebAssembly-Support, den verfügbaren Ressourcen und der Geräteleistung ab.",
+        "Vergleiche einzelne Hashes mit hexadezimalen Referenzwerten der zum Algorithmus passenden Länge. Groß- und Kleinschreibung spielen dabei keine Rolle.",
+        "Beim Kopieren mehrerer Werte und beim TXT-Export zählen nur abgeschlossene Ergebnisse des aktuellen Algorithmus. Ausstehende, abgebrochene oder fehlgeschlagene Aufgaben erscheinen nicht als erfolgreiche Ergebnisse.",
+        "MD5 und SHA-1 eignen sich nicht für Sicherheitsanwendungen, die Kollisionsresistenz erfordern. CRC32 ist nicht kryptografisch. Eine übereinstimmende Prüfsumme belegt für sich allein nicht die Herkunft einer Datei. Die Dateien bleiben ohne Upload oder dauerhafte Speicherung im Browser."
+      ],
+      "faq": [
+        {
+          "question": "Worin unterscheiden sich MD5 und SHA-256?",
+          "answer": "Beide berechnen aus dem Dateiinhalt einen Hash. MD5 wird für ältere Downloadprüfungen und Vergleiche verwendet. Für kollisionsresistente Sicherheitszwecke eignet es sich nicht. Verwende für sicherheitsrelevante Integritätsprüfungen eine SHA-256-Prüfsumme aus einer vertrauenswürdigen Quelle."
+        },
+        {
+          "question": "Kann ich Prüfsummen für mehrere Dateien berechnen?",
+          "answer": "Ja. Füge mehrere Dateien hinzu, damit das Tool die Prüfsummen automatisch berechnet. Du kannst weitere Dateien ergänzen oder den Algorithmus wechseln, ohne jede Berechnung einzeln anzustoßen."
+        },
+        {
+          "question": "Wie vergleiche ich die Prüfsumme einer Datei?",
+          "answer": "Wähle die Datei und gib unter „Hash vergleichen“ einen vertrauenswürdigen Referenzwert ein. Grün zeigt Übereinstimmung an, Rot einen Unterschied. Gleiche Werte allein belegen die Herkunft der Datei nicht."
+        },
+        {
+          "question": "Werden meine Dateien hochgeladen?",
+          "answer": "Nein. Dein Browser liest die Dateien abschnittsweise und berechnet die Werte lokal. Tool4Furry lädt keine Dateiinhalte hoch und speichert sie nicht dauerhaft. Die TXT-Datei entsteht erst beim Export."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Calculer les empreintes MD5 et SHA-256 de fichiers en ligne | Tool4Furry",
+      "description": "Calculez et comparez des empreintes de fichiers en lot, dont MD5 et SHA-256, directement dans le navigateur.",
+      "h1": "Calcul d’empreintes de fichiers",
+      "intro": "Déposez vos fichiers pour calculer automatiquement leurs empreintes. Choisissez un algorithme, comparez les résultats et exportez une liste, sans envoyer vos fichiers à un serveur.",
+      "steps": [
+        "**Ajouter des fichiers** Choisissez ou laissez tomber un ou plusieurs fichiers. Ajoutez des fichiers supplémentaires chaque fois que vous en avez besoin.",
+        "**Choisissez un algorithme** MD5 est sélectionné par défaut. Vous pouvez passer à SHA-1, SHA-256, SHA-512 ou CRC32. Les fichiers sont empreintesés automatiquement.",
+        "**Révision et comparaison** Voir l’état d’avancement et la somme de contrôle de chaque fichier. Sélectionnez un fichier pour copier son empreintes complet ou le comparer à une valeur attendue.",
+        "**Copie ou exportation** Copiez les empreintes individuels ou téléchargez une liste TXT des résultats complétés."
+      ],
+      "limitations": [
+        "Il prend en charge MD5, SHA-1, SHA-256, SHA-512 et CRC32. MD5 est l’algorithme par défaut.",
+        "Plusieurs fichiers peuvent être ajoutés et traités automatiquement. Un seul travailleur gère les tâches de manière séquentielle avec progression par fichier, annulation et réessayer.",
+        "Les fichiers sont lus en morceaux sans la limite précédemment fixée de 32 MiB. La capacité pratique dépend de l’accès aux fichiers du navigateur, du support Worker/WebAssembly, des ressources disponibles et des performances de l’appareil.",
+        "Comparez les empreintes individuels avec les valeurs hexadécimales attendues de la longueur correcte pour l’algorithme sélectionné. La comparaison est insensible aux cas.",
+        "Les copies de lots et les exportations de TXT ne contiennent que des sumes de contrôle complétées pour l’algorithme actuel. Les articles en attente, annulés et ratés ne sont pas inclus silencieusement comme résultats réussis.",
+        "MD5 et SHA-1 ne conviennent pas aux applications de sécurité résistantes aux collisions, et CRC32 n’est pas cryptographique. Une somme de contrôle correspondante n’a pas une authentification indépendante de la source d’un fichier. Les fichiers restent dans votre navigateur sans envoi à un serveur ni stockage permanent."
+      ],
+      "faq": [
+        {
+          "question": "Quelle est la différence entre MD5 et SHA-256 ?",
+          "answer": "Les deux produisent un digeste à partir du contenu du dossier. MD5 est couramment utilisé pour les vérifications et les comparaisons de téléchargements antérieurs, mais il n’est pas adapté à l’utilisation de la sécurité résistante aux collisions. Pour les contrôles d’intégrité sensibles à la sécurité, préférer une somme de contrôle SHA-256 obtenue d’une source fiable."
+        },
+        {
+          "question": "Puis-je calculer les montants pour plusieurs fichiers ?",
+          "answer": "- Oui, c’est vrai. Ajoutez plusieurs fichiers à la fois et l’outil calcule automatiquement chaque somme de contrôle. Vous pouvez ajouter plus de fichiers ou changer d’algorithme sans démarrer chaque calcul manuellement."
+        },
+        {
+          "question": "Comment comparer la somme d’un dossier ?",
+          "answer": "Sélectionnez le fichier et entrez une somme de vérification de référence fiable dans le champ de hachage Comparer. Un indicateur vert signifie que les valeurs correspondent ; un indicateur rouge signifie qu’elles diffèrent. Les seules valeurs correspondantes ne permettent pas d’authentifier l’origine du fichier."
+        },
+        {
+          "question": "Mes fichiers sont-ils envoyés à un serveur ?",
+          "answer": "Non. Les fichiers sont lus par blocs et leurs empreintes sont calculées dans votre navigateur. Tool4Furry n’envoie pas leur contenu à un serveur et ne le conserve pas de façon permanente. Le fichier TXT est créé seulement si vous choisissez de télécharger les résultats."
         }
       ]
     }
@@ -1063,6 +2307,162 @@ export const localizedToolSeo = {
         {
           "question": "이미지가 서버로 업로드되나요?",
           "answer": "아니. 이미지는 읽고, 압축, 미리보기 및 브라우저에서 직접 다운로드하여 업로드하지 않고. 결과는 영구적으로 페이지를 닫은 후 저장되지 않습니다."
+        }
+      ]
+    },
+    "es": {
+      "title": "Compresor de imágenes en línea – Compresión por lotes | Tool4Furry",
+      "description": "Comprime varias imágenes y compara la calidad y el tamaño antes de descargarlas.",
+      "h1": "Compresor de imágenes",
+      "intro": "Compre una imagen o un lote entero, compare la calidad y el tamaño de archivo, y descargue los resultados que desee.",
+      "headings": {
+        "steps": "Cómo se usa",
+        "limitations": "Compatibilidad y límites",
+        "faq": "Preguntas frecuentes"
+      },
+      "steps": [
+        "**Agregar imágenes** Elija imágenes o una carpeta para procesar múltiples archivos a la vez.",
+        "**Ajuste la compresión** Elija un formato de salida y la fuerza de compresión en modo rápido, o calidad fina, tamaño de objetivo y lado más largo en modo avanzado.",
+        "**Vista previa y descarga** Compruebe los tamaños de archivos reales, compare los originales con resultados comprimidos, y descargar imágenes individualmente o juntos como un ZIP."
+      ],
+      "limitations": [
+        "Soportes JPEG, PNG, WebP y entradas estáticas seleccionadas AVIF. PNG, JPEG y WebP están disponibles, con AVIF sujetos a límites de dispositivo y dimensión. No se admiten imágenes animadas y algunos formatos especializados.",
+        "Los tamaños de los archivos de destino están disponibles para JPEG y WebP pero no se pueden garantizar. PNG no tiene un ajuste de calidad perdedor, y re-encodificar algunas imágenes puede aumentar su tamaño.",
+        "Las imágenes se procesan por completo en su navegador sin ser subidas. Los límites de la cuenta de archivos, tamaño y resolución dependen de su dispositivo."
+      ],
+      "faq": [
+        {
+          "question": "¿Puedo comprimir una imagen a un tamaño de archivo específico?",
+          "answer": "Puede establecer un tamaño de objetivo para JPEG o WebP en modo Avanzado. La herramienta intenta acercarse a ese tamaño, pero el resultado no está garantizado. El tamaño real de salida siempre se muestra."
+        },
+        {
+          "question": "¿Se pueden comprimir imágenes PNG?",
+          "answer": "PNG imágenes pueden ser re-codificadas, aunque el resultado no puede ser más pequeño. Si la compresión es aceptable, puede elegir WebP o JPEG. Evite JPEG cuando necesita preservar la transparencia."
+        },
+        {
+          "question": "¿Y si la imagen comprimida es más grande?",
+          "answer": "Algunas imágenes se vuelven más grandes después de la recodificación. Pruebe un ajuste de calidad inferior, dimensiones más pequeñas u otro formato. La herramienta reporta el cambio de tamaño real y deja su archivo original intacto."
+        },
+        {
+          "question": "¿Mis imágenes están subidas a un servidor?",
+          "answer": "No. Las imágenes se leen, comprimen, previsualizan y descargan directamente en su navegador sin subirlas. Los resultados no se almacenan permanentemente después de cerrar la página."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Comprimir imagens online e em lote | Tool4Furry",
+      "description": "Comprima JPEG, PNG, WebP e AVIF estático compatível no navegador. Ajuste intensidade, qualidade, tamanho-alvo ou dimensões e baixe imagens ou ZIP.",
+      "h1": "Compressor de imagens",
+      "intro": "Comprima uma imagem ou um lote inteiro, compare qualidade e tamanho e baixe os resultados que preferir.",
+      "headings": {
+        "steps": "Como usar",
+        "limitations": "Formatos e limitações",
+        "faq": "Perguntas frequentes"
+      },
+      "steps": [
+        "**Adicionar imagens** Escolha imagens ou uma pasta para processar vários arquivos ao mesmo tempo.",
+        "**Ajustar a compressão** Escolha um formato de saída e força de compressão no modo rápido, ou ajuste a qualidade, tamanho do alvo e lado mais longo no modo avançado.",
+        "**Confira e baixe.** Veja os tamanhos reais dos arquivos, compare as imagens originais com as versões comprimidas e baixe o resultado por imagem ou em um ZIP."
+      ],
+      "limitations": [
+        "Suporta JPEG, PNG, WebP e selecionadas entradas estáticas AVIF. PNG, JPEG e saídas WebP estão disponíveis, com saída AVIF sujeita a limites de dispositivo e dimensão. Imagens animadas e alguns formatos especializados não são suportados.",
+        "Os tamanhos de arquivos-alvo estão disponíveis para JPEG e WebP, mas não podem ser garantidos. PNG não tem configuração de qualidade de perda, e a recodificação de algumas imagens pode aumentar seu tamanho.",
+        "As imagens são completamente processadas no seu navegador sem serem carregadas. O número de arquivos, tamanho e limites de resolução dependem do seu dispositivo. Os metadados de privacidade de fonte comuns são removidos por padrão."
+      ],
+      "faq": [
+        {
+          "question": "Posso comprimir uma imagem para um tamanho de arquivo específico?",
+          "answer": "Você pode definir um tamanho-alvo para JPEG ou WebP no modo Avançado. A ferramenta tenta chegar perto desse tamanho, mas o resultado não é garantido. O tamanho de saída real é sempre mostrado."
+        },
+        {
+          "question": "As imagens PNG podem ser comprimidas?",
+          "answer": "As imagens PNG podem ser recodificadas, embora o resultado possa não ser menor. Se a compressão de perdas for aceitável, você pode escolher WebP ou JPEG. Evite JPEG quando precisar preservar a transparência."
+        },
+        {
+          "question": "E se a imagem comprimida for maior?",
+          "answer": "Algumas imagens tornam-se maiores após a recodificação. Tente uma configuração de qualidade menor, dimensões menores ou outro formato. A ferramenta relata a mudança de tamanho real e deixa seu arquivo original intocado."
+        },
+        {
+          "question": "As minhas imagens são carregadas num servidor?",
+          "answer": "Não. As imagens são lidas, comprimidas, visualizadas e baixadas diretamente no seu navegador sem carregá-las. Os resultados não são armazenados permanentemente após fechar a página."
+        }
+      ]
+    },
+    "de": {
+      "title": "Bilder online komprimieren – einzeln oder im Stapel | Tool4Furry",
+      "description": "Komprimiere JPEG, PNG, WebP und unterstützte statische AVIF-Bilder direkt im Browser. Passe Stärke, Qualität, Zielgröße oder Abmessungen an und speichere Bilder oder ein ZIP.",
+      "h1": "Bilder komprimieren",
+      "intro": "Komprimiere ein Bild oder eine ganze Serie, vergleiche Qualität und Dateigröße und speichere die gewünschten Ergebnisse.",
+      "headings": {
+        "steps": "So funktioniert’s",
+        "limitations": "Unterstützte Formate und Grenzen",
+        "faq": "Häufige Fragen"
+      },
+      "steps": [
+        "**Bilder hinzufügen** Wähle Bilder oder einen Ordner aus, um mehrere Dateien auf einmal zu bearbeiten.",
+        "**Komprimierung einstellen** Wähle im Schnellmodus Format und Stärke oder optimiere im erweiterten Modus Qualität, Zielgröße und längste Seite.",
+        "**Vergleichen und herunterladen** Prüfe die tatsächlichen Dateigrößen, vergleiche Originale mit Ergebnissen und lade Bilder einzeln oder als ZIP herunter."
+      ],
+      "limitations": [
+        "Unterstützt JPEG, PNG, WebP und ausgewählte statische AVIF-Dateien. Ausgabe als PNG, JPEG und WebP. AVIF hängt von Gerät und Abmessungen ab. Animationen und manche Sonderformate werden nicht unterstützt.",
+        "Für JPEG und WebP ist eine Zielgröße einstellbar. Ihre Einhaltung ist nicht garantiert. PNG hat keine verlustbehaftete Qualitätseinstellung. Manche Bilder werden beim erneuten Kodieren größer.",
+        "Bilder werden direkt im Browser ohne Upload verarbeitet. Anzahl, Dateigröße und Auflösung hängen vom Gerät ab. Gängige private Metadaten der Quelle werden standardmäßig entfernt."
+      ],
+      "faq": [
+        {
+          "question": "Kann ich auf eine bestimmte Dateigröße komprimieren?",
+          "answer": "Im erweiterten Modus kannst du für JPEG und WebP eine Zielgröße festlegen. Das Tool versucht sie zu erreichen und zeigt die tatsächliche Größe immer an."
+        },
+        {
+          "question": "Kann ich PNG-Bilder komprimieren?",
+          "answer": "Du kannst PNG erneut kodieren. Die Datei wird dadurch nicht unbedingt kleiner. Wenn verlustbehaftete Komprimierung ausreicht, wähle WebP oder JPEG. Für Transparenz ist JPEG ungeeignet."
+        },
+        {
+          "question": "Warum ist das komprimierte Bild größer?",
+          "answer": "Manche Bilder werden beim Kodieren größer. Versuche eine niedrigere Qualität, kleinere Abmessungen oder ein anderes Format. Das Tool zeigt die tatsächliche Größenänderung. Die Originaldatei bleibt erhalten."
+        },
+        {
+          "question": "Werden meine Bilder auf einen Server hochgeladen?",
+          "answer": "Nein. Lesen, Komprimieren, Vorschau und Download erfolgen vollständig im Browser. Nach dem Schließen der Seite speichert das Tool die Ergebnisse nicht dauerhaft."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Compresser des images en ligne par lot | Tool4Furry",
+      "description": "Réduisez le poids de plusieurs images directement dans le navigateur. Ajustez les paramètres de compression, comparez les résultats et téléchargez-les.",
+      "h1": "Compresseur d’images",
+      "intro": "Compressez une image ou un lot, comparez la qualité et la taille des fichiers, puis téléchargez les résultats qui vous conviennent.",
+      "headings": {
+        "steps": "Mode d’emploi",
+        "limitations": "Formats pris en charge et limites",
+        "faq": "Questions fréquentes"
+      },
+      "steps": [
+        "**Ajouter des images** Choisissez des images ou un dossier pour traiter plusieurs fichiers à la fois.",
+        "**Ajustez la compression** Choisissez un format de sortie et une résistance à la compression en mode rapide, ou affiner la qualité, la taille de la cible et le côté le plus long en mode avancé.",
+        "**Prévisualisation et téléchargement** Vérifiez les tailles réelles des fichiers, comparez les originaux avec les résultats compressés et téléchargez les images individuellement ou ensemble sous forme de ZIP."
+      ],
+      "limitations": [
+        "Prend en charge les entrées JPEG, PNG, WebP et AVIF statiques sélectionnées. Les sorties PNG, JPEG et WebP sont disponibles, avec des sorties AVIF soumises à des limites de périphériques et de dimensions. Les images animées et certains formats spécialisés ne sont pas pris en charge.",
+        "Les tailles de fichiers cibles sont disponibles pour JPEG et WebP mais ne peuvent pas être garanties. PNG n’a pas de paramètre de qualité de perte, et le re-encodage de certaines images peut augmenter leur taille.",
+        "Les images sont entièrement traitées dans votre navigateur sans être envoyées à un serveur. Le nombre de fichiers, la taille et les limites de résolution dépendent de votre appareil. Les métadonnées de confidentialité de la source commune sont supprimées par défaut."
+      ],
+      "faq": [
+        {
+          "question": "Puis-je compresser une image à une taille de fichier spécifique ?",
+          "answer": "Vous pouvez définir une taille cible pour JPEG ou WebP en mode avancé. L’outil tente de se rapprocher de cette taille, mais le résultat n’est pas garanti. La taille de sortie réelle est toujours affichée."
+        },
+        {
+          "question": "Les images PNG peuvent-elles être compressées ?",
+          "answer": "Les images PNG peuvent être recodées, bien que le résultat ne soit pas plus petit. Si la compression à perte est acceptable, vous pouvez choisir WebP ou JPEG. Évitez JPEG lorsque vous avez besoin de préserver la transparence."
+        },
+        {
+          "question": "Et si l’image comprimée est plus grande ?",
+          "answer": "Certaines images deviennent plus grandes après le re-encodage. Essayez un réglage de qualité inférieure, des dimensions plus petites ou un autre format. L’outil rapporte le changement de taille réel et laisse votre fichier original intact."
+        },
+        {
+          "question": "Mes images sont-elles envoyées à un serveur ?",
+          "answer": "Les images sont lues, compressées, prévisualisées et téléchargées directement dans votre navigateur sans les envoyer à un serveur. Les résultats ne sont pas stockés définitivement après la fermeture de la page."
         }
       ]
     }
@@ -1197,6 +2597,182 @@ export const localizedToolSeo = {
         {
           "question": "일부 이미지나 출력 형식을 사용할 수 없는 이유는 무엇인가요?",
           "answer": "손상되거나 방향이 틀리거나 불완전한 결과를 피하기 위해 파일 구조, 브라우저 기능, 처리 리소스를 확인합니다. 애니메이션, 일부 특수 이미지 형식과 AVIF 출력 한도를 초과한 이미지는 변환하지 못할 수 있습니다. 이런 경우 지원되는 다른 출력 형식을 선택해 보세요."
+        }
+      ]
+    },
+    "es": {
+      "title": "Conversor de imágenes en línea – PNG, JPEG, WebP y AVIF | Tool4Furry",
+      "h1": "Conversor de imágenes",
+      "description": "Convierte imágenes PNG, JPEG, WebP y AVIF desde tu navegador.",
+      "intro": "Convierte imágenes PNG, JPEG, WebP y AVIF directamente en el navegador.",
+      "steps": [
+        "**Añade imágenes**: Selecciona o arrastra imágenes PNG, JPEG, WebP o AVIF, o añade una carpeta. Puedes convertir varias imágenes juntas. Las que añadas después se incorporan a la lista.",
+        "**Elige el formato de salida**: El modo rápido convierte las imágenes con los ajustes recomendados. El avanzado permite ajustar la calidad, el fondo JPEG y opciones como la conservación de bordes de color en AVIF.",
+        "**Revisa los resultados**: Compara los originales con las imágenes convertidas, su tamaño y su resolución. Cada imagen muestra su estado. Puedes volver a intentar la conversión de cada archivo que falle.",
+        "**Descarga las imágenes**: Descarga cada resultado o reúne las imágenes convertidas correctamente en un ZIP cuando termine el lote."
+      ],
+      "limitations": [
+        "Convierte imágenes estáticas a y desde **PNG, JPEG, WebP y AVIF**. No se admiten GIF, APNG, otros formatos animados, HEIC, TIFF, SVG ni otros formatos. Consulta «Formatos admitidos y límites» en la herramienta para ver el número máximo de archivos, el tamaño y la resolución.",
+        "**AVIF tiene límites propios**: solo se admiten como entrada imágenes SDR estáticas de 8 bits verificadas. Solo se puede exportar desde equipos de escritorio compatibles, hasta 4.194.304 píxeles y 4096 px por lado. Las imágenes no se redimensionan automáticamente al convertirlas.",
+        "JPEG no admite fondos transparentes. Las zonas transparentes se rellenan con el color elegido, blanco de forma predeterminada. El formato y la calidad pueden afectar al detalle, al color y al tamaño. La imagen convertida puede ocupar más que el original.",
+        "Los datos personales habituales de origen, como EXIF y GPS, se eliminan de forma predeterminada. En el modo avanzado pueden conservarse campos compatibles de autoría y derechos al convertir de JPEG a JPEG, PNG o WebP. Puede conservarse la información necesaria de orientación y color. No se garantiza conservar todos los metadatos, las credenciales de procedencia ni la fidelidad de color profesional."
+      ],
+      "faq": [
+        {
+          "question": "¿Mis imágenes se suben a un servidor?",
+          "answer": "No. El navegador lee, convierte y previsualiza las imágenes. Algunos formatos necesitan descargar componentes de codificación adicionales, pero los archivos de imagen no se suben."
+        },
+        {
+          "question": "¿Las imágenes convertidas ocupan siempre menos?",
+          "answer": "No. Depende del contenido, el formato y la calidad de salida. AVIF y WebP suelen comprimir bien, pero un ajuste de mayor calidad puede aumentar el tamaño."
+        },
+        {
+          "question": "¿Por qué tarda más la conversión a AVIF?",
+          "answer": "Codificar AVIF suele exigir más recursos, en especial en imágenes de alta resolución. La primera vez el navegador también puede tener que descargar componentes de codificación. Las visitas posteriores suelen reutilizar esos componentes de la caché."
+        },
+        {
+          "question": "¿Qué ocurre con el fondo transparente al convertir de PNG a JPEG?",
+          "answer": "JPEG no admite un canal alfa. Las zonas transparentes se componen sobre un fondo blanco de forma predeterminada. Puedes elegir otro color en el modo avanzado."
+        },
+        {
+          "question": "¿Se eliminan los datos EXIF y GPS al convertir?",
+          "answer": "Los metadatos de ubicación, dispositivo y privacidad habituales se eliminan de forma predeterminada. En algunas imágenes JPEG, el modo avanzado puede conservar la autoría y los derechos, pero no el GPS, la hora de captura ni todos los datos EXIF. La limpieza de metadatos no elimina marcas de agua ni información oculta en la imagen."
+        },
+        {
+          "question": "¿Por qué no están disponibles algunas imágenes o formatos de salida?",
+          "answer": "La herramienta comprueba la estructura, las capacidades del navegador y los recursos para evitar salidas dañadas, mal orientadas o incompletas. Puede que no consiga convertir animaciones, variantes especiales o imágenes que superen los límites de salida de AVIF. En ese caso, elige otro formato compatible."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Converter imagens PNG, JPG, WebP e AVIF online | Tool4Furry",
+      "h1": "Conversor de imagens",
+      "description": "Converta PNG, JPG, WebP e AVIF em lote no navegador, sem enviar arquivos. Ajuste a qualidade, confira prévias e baixe ZIP. Metadados privados comuns são removidos por padrão.",
+      "intro": "Converta PNG, JPEG, WebP e AVIF no próprio navegador.",
+      "steps": [
+        "**Adicionar imagens** Selecione ou arrastre imagens PNG, JPEG, WebP ou AVIF, ou adicione uma pasta. O processamento em lote é suportado, e quaisquer imagens adicionadas posteriormente são anexadas à lista.",
+        "**Escolha um formato de saída** O modo rápido converte automaticamente usando as configurações recomendadas. O modo avançado permite ajustar a qualidade de codificação, a cor de fundo JPEG e opções como preservação de borda de cor AVIF.",
+        "**Revisão dos resultados** Visualize as imagens originais e convertidas e compare o tamanho e a resolução do arquivo. Cada imagem tem o seu próprio estado de processamento e as tarefas falhadas podem ser retomadas individualmente.",
+        "**Baixar imagens** Baixar imagens individualmente ou, uma vez que o processamento de lote seja concluído, baixar as imagens convertidas com sucesso juntas como um ZIP."
+      ],
+      "limitations": [
+        "Converte imagens estáticas de e para **PNG, JPEG, WebP e AVIF**. O suporte atual exclui GIF, APNG e outros formatos animados, além de HEIC, TIFF, SVG e outros formatos. Consulte “Formatos e limitações” na ferramenta para conferir os limites de quantidade, tamanho e resolução.",
+        "**O AVIF tem limites de transformação separados** A entrada suporta apenas imagens SDR estáticas de 8 bits verificadas. A saída está atualmente disponível apenas em dispositivos de desktop suportados, até 4.194.304 pixels e 4096px em ambos os lados. As imagens não são redimensionadas automaticamente durante a conversão.",
+        "JPEG não suporta fundos transparentes. Áreas transparentes são preenchidas com a cor selecionada, que é branca por padrão. Formatos e configurações de qualidade podem afetar detalhes, cor e tamanho de arquivo; imagens convertidas podem não ser menores.",
+        "Informações de privacidade de fontes comuns, como dados EXIF e GPS, são removidas por padrão. O modo avançado pode preservar os campos de autor e direitos autorais suportados, atualmente apenas quando se convertem fontes JPEG para JPEG, PNG ou WebP. A orientação e a informação de cor necessárias podem permanecer; metadados completos, fidelidade profissional à cor e credenciais de origem não são garantidas para ser preservadas."
+      ],
+      "faq": [
+        {
+          "question": "As minhas imagens são carregadas num servidor?",
+          "answer": "Não. As imagens são lidas, convertidas e visualizadas inteiramente no seu navegador. Alguns formatos podem exigir o download de componentes de codificação adicionais, mas os próprios arquivos de imagem não são carregados."
+        },
+        {
+          "question": "As imagens convertidas serão sempre menores?",
+          "answer": "Não. A compressão depende do conteúdo da imagem, do formato de saída e das configurações de qualidade. AVIF e WebP geralmente oferecem boa eficiência de compressão, mas os requisitos de qualidade mais elevados também podem aumentar o tamanho do arquivo."
+        },
+        {
+          "question": "Por que a conversão de AVIF demora mais tempo?",
+          "answer": "A codificação AVIF geralmente requer mais potência de processamento, especialmente para imagens de alta resolução. O primeiro uso também pode exigir que o navegador baixe componentes de codificação. Visitas subsequentes geralmente podem usar recursos em cache para evitar o download da mesma versão novamente."
+        },
+        {
+          "question": "O que acontece com o fundo transparente ao converter PNG para JPEG?",
+          "answer": "O JPEG não suporta um canal alfa. As áreas transparentes são compostas com a cor de fundo, que é branca por padrão. Você pode escolher uma cor de fundo diferente no modo Avançado."
+        },
+        {
+          "question": "Os dados EXIF e GPS são removidos durante a conversão?",
+          "answer": "Metadados comuns de localização, dispositivo e outras fontes de privacidade são removidos por padrão. O modo avançado pode preservar informações de autor e direitos autorais de algumas imagens JPEG, mas isso não retém GPS, tempo de captura ou dados EXIF completos. A limpeza de metadados não remove marcas de água ou informações ocultas dentro da própria imagem."
+        },
+        {
+          "question": "Por que algumas imagens ou formatos de saída não estão disponíveis?",
+          "answer": "Para evitar imagens corrompidas, incompletas ou com orientação incorreta, a ferramenta verifica a estrutura dos arquivos, os recursos do navegador e a capacidade de processamento. Algumas animações, variantes especiais de imagem e imagens acima do limite de saída AVIF podem não ser convertidas. Se isso acontecer, tente outro formato compatível."
+        }
+      ]
+    },
+    "de": {
+      "title": "Bilder online konvertieren – PNG, JPG, WebP und AVIF | Tool4Furry",
+      "h1": "Bildkonverter",
+      "description": "Konvertiere PNG, JPG, WebP und AVIF im Browser. Passe die Qualität an, prüfe die Vorschau und lade die Dateien einzeln oder als ZIP herunter. Gängige private Metadaten werden standardmäßig entfernt.",
+      "intro": "Wandle PNG-, JPEG-, WebP- und AVIF-Bilder direkt im Browser um.",
+      "steps": [
+        "**Bilder hinzufügen** Wähle PNG-, JPEG-, WebP- oder AVIF-Dateien aus, ziehe sie in den Arbeitsbereich oder füge einen Ordner hinzu. Du kannst mehrere Bilder verarbeiten und die Liste später erweitern.",
+        "**Ausgabeformat wählen** Der Schnellmodus konvertiert automatisch mit empfohlenen Einstellungen. Im erweiterten Modus kannst du Kodierqualität, JPEG-Hintergrund und Optionen wie „Farbige Kanten erhalten“ für AVIF einstellen.",
+        "**Ergebnisse prüfen** Vergleiche Original und Ergebnis anhand von Vorschau, Dateigröße und Auflösung. Jedes Bild hat einen eigenen Status. Fehlgeschlagene Aufgaben lassen sich einzeln wiederholen.",
+        "**Bilder herunterladen** Speichere einzelne Dateien oder nach Abschluss alle erfolgreichen Ergebnisse als ZIP."
+      ],
+      "limitations": [
+        "Konvertiert statische Bilder in und aus **PNG, JPEG, WebP und AVIF**. GIF, APNG und andere animierte Formate sowie HEIC, TIFF, SVG und weitere Formate werden derzeit nicht unterstützt. Dateianzahl, Dateigröße und Auflösung findest du unter „Unterstützte Formate und Limits“ im Tool.",
+        "**Für AVIF gelten eigene Grenzen** Akzeptiert geprüfte statische 8-Bit-SDR-Bilder. Die Ausgabe ist derzeit auf unterstützten Desktop-Geräten möglich und auf 4.194.304 Pixel sowie 4.096 px pro Seite begrenzt. Bilder werden bei der Konvertierung nicht automatisch skaliert.",
+        "JPEG unterstützt keine Transparenz. Durchsichtige Bereiche werden mit der gewählten Farbe gefüllt, standardmäßig Weiß. Format und Qualität können Bilddetails, Farben und Dateigröße verändern. Konvertierte Bilder werden nicht zwangsläufig kleiner.",
+        "Gängige private Metadaten wie EXIF- und GPS-Angaben werden standardmäßig entfernt. Erweitert können unterstützte Urheber- und Urheberrechtsfelder von JPEG-Quellen für JPEG, PNG oder WebP erhalten werden. Notwendige Ausrichtungs- und Farbwerte können bleiben. Vollständige Metadaten, professionelle Farbtreue und Herkunftsnachweise sind nicht garantiert."
+      ],
+      "faq": [
+        {
+          "question": "Werden meine Bilder auf einen Server hochgeladen?",
+          "answer": "Nein. Lesen, Konvertieren und Vorschau laufen im Browser. Für manche Formate lädt der Browser zusätzliche Kodierkomponenten. Deine Bilddateien werden dabei nicht hochgeladen."
+        },
+        {
+          "question": "Sind konvertierte Bilder immer kleiner?",
+          "answer": "Nein. Die Größe hängt von Bildinhalt, Ausgabeformat und Qualität ab. AVIF und WebP komprimieren häufig effizient. Eine höhere Qualität kann aber größere Dateien ergeben."
+        },
+        {
+          "question": "Warum dauert AVIF länger?",
+          "answer": "AVIF-Kodierung braucht üblicherweise mehr Rechenleistung, besonders bei hoher Auflösung. Bei der ersten Nutzung kann der Browser Komponenten nachladen. Bei weiteren Besuchen kommt dieselbe Version meist aus dem Browser-Cache."
+        },
+        {
+          "question": "Was geschieht bei PNG zu JPEG mit dem transparenten Hintergrund?",
+          "answer": "JPEG unterstützt keinen Alphakanal. Durchsichtige Bereiche werden mit der Hintergrundfarbe kombiniert, standardmäßig Weiß. Im erweiterten Modus kannst du eine andere Farbe wählen."
+        },
+        {
+          "question": "Werden EXIF und GPS bei der Konvertierung entfernt?",
+          "answer": "Gängige Standort-, Geräte- und andere private Metadaten werden standardmäßig entfernt. Erweitert lassen sich bei manchen JPEG-Bildern Angaben zu Urheber und Urheberrecht erhalten. GPS, Aufnahmezeit und vollständige EXIF-Daten bleiben dabei nicht erhalten. Wasserzeichen oder versteckte Bildinhalte werden nicht entfernt."
+        },
+        {
+          "question": "Warum sind manche Bilder oder Ausgabeformate nicht verfügbar?",
+          "answer": "Das Tool prüft Dateistruktur, Browser und Ressourcen, damit es keine beschädigten, falsch ausgerichteten oder unvollständigen Bilder erzeugt. Animationen, Sondervarianten und Bilder jenseits der AVIF-Limits können abgelehnt werden. Versuche dann ein anderes unterstütztes Ausgabeformat."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Convertir des images PNG, JPG, WebP et AVIF en ligne | Tool4Furry",
+      "h1": "Convertisseur d’images",
+      "description": "Convertissez des images PNG, JPG, WebP et AVIF compatibles directement dans le navigateur. Réglez la qualité, vérifiez l’aperçu et téléchargez les résultats par lot.",
+      "intro": "Convertissez des images PNG, JPEG, WebP et AVIF directement dans votre navigateur.",
+      "steps": [
+        "**Ajouter des images** Sélectionnez ou faites glisser des images PNG, JPEG, WebP ou AVIF, ou ajoutez un dossier. Le traitement par lots est pris en charge et les images ajoutées ultérieurement sont ajoutées à la liste.",
+        "**Choisissez un format de sortie** Le mode rapide se convertit automatiquement en utilisant les paramètres recommandés. Le mode avancé vous permet d’ajuster la qualité du codage, la couleur d’arrière-plan JPEG et des options telles que la conservation des bords de couleur AVIF.",
+        "**Examiner les résultats** Prévisualisez les images originales et converties, et comparez la taille et la résolution du fichier. Chaque image a son propre statut de traitement, et les tâches ratées peuvent être réessayées individuellement.",
+        "**Télécharger des images** Téléchargez les images individuellement ou, une fois le traitement par lots terminé, téléchargez les images converties avec succès ensemble sous forme de ZIP."
+      ],
+      "limitations": [
+        "Convertir des images statiques vers et depuis **PNG, JPEG, WebP et AVIF**. GIF, APNG et autres formats d’animation, ainsi que HEIC, TIFF, SVG et autres formats, ne sont pas actuellement pris en charge. Voir –Formats et limites pris en charge– dans l’outil pour le nombre de fichiers, la taille et les limites de résolution.",
+        "**AVIF dispose de limites de traitement distinctes** L’entrée ne prend en charge que des images statiques SDR à 8 bits vérifiées. La sortie est actuellement disponible uniquement sur les appareils de bureau pris en charge, jusqu’à 4 194 304 pixels et 4096 pixels des deux côtés. Les images ne sont pas automatiquement redimensionnées lors de la conversion.",
+        "Le JPEG ne prend pas en charge les fonds transparents. Les zones transparentes sont remplies de la couleur sélectionnée, qui est blanche par défaut. Les paramètres de format et de qualité peuvent affecter les détails, la couleur et la taille du fichier ; les images converties ne peuvent pas être plus petites.",
+        "Les informations de confidentialité des sources communes, telles que les données EXIF et GPS, sont supprimées par défaut. Le mode avancé peut préserver les champs d’auteur et de droits d’auteur pris en charge, actuellement uniquement lors de la conversion des sources JPEG en JPEG, PNG ou WebP. Les informations d’orientation et de couleur nécessaires peuvent rester ; la conservation des métadonnées complètes, de la fidélité des couleurs professionnelles et des informations d’origine ne sont pas garanties."
+      ],
+      "faq": [
+        {
+          "question": "Mes images sont-elles envoyées à un serveur ?",
+          "answer": "Les images sont lues, converties et prévisualisées dans votre navigateur. Certains formats peuvent demander le téléchargement de composants d’encodage supplémentaires. Les images elles-mêmes ne sont pas envoyées à un serveur."
+        },
+        {
+          "question": "Les images converties seront-elles toujours plus petites ?",
+          "answer": "La compression dépend du contenu de l’image, du format de sortie et des paramètres de qualité. AVIF et WebP offrent souvent une bonne efficacité de compression, mais des exigences de qualité plus élevées peuvent également augmenter la taille du fichier."
+        },
+        {
+          "question": "Pourquoi la conversion d’AVIF prend-elle plus de temps ?",
+          "answer": "Le codage AVIF nécessite généralement plus de puissance de traitement, en particulier pour les images haute résolution. La première utilisation peut également exiger que le navigateur télécharge les composants de codage. Les visites ultérieures peuvent généralement utiliser des ressources cachées pour éviter de télécharger à nouveau la même version."
+        },
+        {
+          "question": "Qu’arrive-t-il au fond transparent lors de la conversion de PNG en JPEG ?",
+          "answer": "JPEG ne prend pas en charge un canal alpha. Les zones transparentes sont composées de la couleur de fond, qui est blanche par défaut. Vous pouvez choisir une couleur d’arrière-plan différente en mode avancé."
+        },
+        {
+          "question": "Les données EXIF et GPS sont-elles supprimées lors de la conversion ?",
+          "answer": "Les métadonnées communes sur l’emplacement, l’appareil et d’autres sources de confidentialité sont supprimées par défaut. Le mode avancé peut préserver les informations de l’auteur et des droits d’auteur de certaines images JPEG, mais cela ne conserve pas les données GPS, de capture de temps ou complètes EXIF. Le nettoyage des métadonnées ne supprime pas les filigranes ou les informations cachées dans l’image elle-même."
+        },
+        {
+          "question": "Pourquoi certaines images ou formats de sortie ne sont-ils pas disponibles ?",
+          "answer": "Pour éviter la production d’images corrompues, incorrectement orientées ou incomplètes, l’outil vérifie la structure des fichiers, les capacités du navigateur et les ressources de traitement. Les animations, certaines variantes d’images spéciales et les images dépassant les limites de sortie AVIF peuvent ne pas être convertibles. Si cela se produit, essayez un autre format de sortie pris en charge."
         }
       ]
     }
@@ -1348,6 +2924,202 @@ export const localizedToolSeo = {
           "answer": "PNG와 WebP는 원본과 출력 형식에 따라 투명도를 지원합니다. JPEG는 투명도를 지원하지 않아 선택한 배경색으로 투명 영역을 채웁니다. 기본 배경색은 흰색입니다."
         }
       ]
+    },
+    "es": {
+      "title": "Recortar y redimensionar imágenes en línea – Edición individual y por lotes | Tool4Furry",
+      "h1": "Recortar y redimensionar imágenes",
+      "description": "Recorta, cambia el tamaño de una imagen o redimensiona varias a la vez.",
+      "intro": "Recorta, redimensiona o procesa varias imágenes a la vez directamente en tu navegador.",
+      "headings": {
+        "steps": "Cómo se usa",
+        "limitations": "Compatibilidad y límites",
+        "faq": "Preguntas frecuentes"
+      },
+      "steps": [
+        "**Agregar imágenes** Elija imágenes de su dispositivo o arrástrelas en la herramienta. Edite imágenes individualmente o procese múltiples archivos en modo de lote.",
+        "**Cultivos y tamaño** Arrastre el área de cultivo para ajustar la composición, elija una relación de aspecto, y establezca sus dimensiones de salida y formato preferidos.",
+        "**Redimensionado de lotes** Redimensione múltiples imágenes por ancho, altura, lado más largo o porcentaje, luego comience el procesamiento.",
+        "**Vista previa y descarga** Compare las imágenes originales con sus resultados. Descargar imágenes individualmente o guardar archivos procesados con éxito juntos como un ZIP."
+      ],
+      "limitations": [
+        "Importa PNG, JPEG, WebP y AVIF estáticos compatibles. Exporta a PNG, JPEG o WebP. No se admiten imágenes animadas ni algunos formatos HDR o de alta profundidad de bits.",
+        "Al redimensionar por lotes se conserva el encuadre completo y la relación de aspecto de cada imagen. Si quieres cambiar el encuadre, edita cada imagen por separado.",
+        "Hay límites de número de archivos, tamaño y resolución. Consulta los detalles en la herramienta. Ampliar una imagen no recupera los detalles que faltan.",
+        "Los metadatos habituales del original, como la ubicación y los datos de la cámara, se eliminan de forma predeterminada. No se garantiza la eliminación completa de información oculta ni la conservación exacta de los datos de color originales."
+      ],
+      "faq": [
+        {
+          "question": "¿Mis imágenes están subidas a un servidor?",
+          "answer": "No. Las imágenes se leen, procesan y exportan directamente en su navegador sin subirlas. Sus ediciones no se guardan permanentemente y se pierden cuando cierra la página."
+        },
+        {
+          "question": "¿Puedo recortar y redimensionar una imagen en una sola vez?",
+          "answer": "Sí. En modo de una sola imagen, seleccione el área que desea mantener y establecer su ancho y altura deseadas. La herramienta combina el recorte y el redimensionamiento en una sola exportación."
+        },
+        {
+          "question": "¿Me recortarán mis imágenes?",
+          "answer": "No. El modo Batch preserva toda la imagen y su relación de aspecto original. Para ajustar la composición de una imagen en particular, cambie a la edición de una imagen única."
+        },
+        {
+          "question": "¿Qué significa \"no imágenes a escala\"?",
+          "answer": "Si sus dimensiones de destino son mayores que la imagen original, la herramienta mantiene sus dimensiones pixel originales en lugar de ampliarla. Por ejemplo, una imagen 800 × 600 permanece en 800 × 600 cuando el lado máximo se establece a 1200 píxeles."
+        },
+        {
+          "question": "¿La exportación utiliza la imagen de vista previa más pequeña?",
+          "answer": "No. El espacio de trabajo puede usar una vista previa más pequeña para mantener la edición sensible, pero la imagen final se genera desde el archivo original utilizando su cultivo actual y ajustes de tamaño."
+        },
+        {
+          "question": "¿Mi imagen mantendrá su fondo transparente?",
+          "answer": "PNG y WebP apoyan la transparencia, dependiendo de la imagen fuente y el formato de salida seleccionado. JPEG no admite la transparencia, por lo que las áreas transparentes están llenas de un color de fondo, que es blanco por defecto."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Redimensionar e recortar imagens online em lote | Tool4Furry",
+      "h1": "Redimensionar e recortar imagens",
+      "description": "Recorte ou redimensione imagens por largura, altura, lado maior ou porcentagem. Aceita PNG, JPEG, WebP e AVIF estático compatível no navegador.",
+      "intro": "Recorte, redimensione ou processe várias imagens diretamente no navegador.",
+      "headings": {
+        "steps": "Como usar",
+        "limitations": "Formatos e limitações",
+        "faq": "Perguntas frequentes"
+      },
+      "steps": [
+        "**Adicionar imagens** Escolha imagens do seu dispositivo ou arrastre-as para a ferramenta. Edite imagens individualmente ou processar vários arquivos em modo batch.",
+        "**Crop e redimensionamento** Arraste a área da colheita para ajustar a composição, escolha uma proporção de aspecto e defina as dimensões e o formato de saída preferidos.",
+        "**Dimensão de lote** Redimensionar múltiplas imagens por largura, altura, lado mais longo ou porcentagem, em seguida, começar o processamento.",
+        "**Confira e baixe.** Compare as imagens originais com o resultado. Baixe cada imagem ou reúna as imagens processadas com sucesso em um ZIP."
+      ],
+      "limitations": [
+        "Importar PNG, JPEG, WebP e suportadas imagens AVIF estáticas. Exportar para PNG, JPEG ou WebP. Imagens animadas e alguns formatos HDR ou de alta profundidade de bits não são suportados.",
+        "O redimensionamento em lote preserva todo o enquadramento e as proporções de cada imagem, sem cortes. Para ajustar a composição, use a edição individual.",
+        "Há limites de quantidade de arquivos, tamanho e resolução. Consulte os detalhes na ferramenta. Ampliar a imagem não recupera detalhes ausentes.",
+        "Metadados comuns da imagem original, como localização e informações da câmera, são removidos por padrão. A remoção de todos os dados ocultos e a preservação exata dos dados de cor originais não são garantidas."
+      ],
+      "faq": [
+        {
+          "question": "As minhas imagens são carregadas num servidor?",
+          "answer": "Não. As imagens são lidas, processadas e exportadas diretamente no seu navegador sem carregá-las. As suas edições não são salvas permanentemente e são perdidas quando você fecha a página."
+        },
+        {
+          "question": "Posso cortar e redimensionar uma imagem de uma só vez?",
+          "answer": "Sim. No modo de edição individual, selecione a área que deseja manter e defina a largura e a altura. A ferramenta recorta e redimensiona na mesma exportação."
+        },
+        {
+          "question": "A mudança de tamanho de lote irá cortar as minhas imagens?",
+          "answer": "Não. O modo batch preserva toda a imagem e sua relação de aspecto original. Para ajustar a composição de uma imagem particular, mude para a edição de imagem única."
+        },
+        {
+          "question": "O que significa \"Não exalte imagens\"?",
+          "answer": "Se as suas dimensões-alvo forem maiores que a imagem original, a ferramenta mantém as suas dimensões originais de pixels em vez de ampliá-la. Por exemplo, uma imagem de 800×600 permanece em 800×600 quando o lado máximo é definido para 1200px."
+        },
+        {
+          "question": "A exportação usa a imagem de antevisão menor?",
+          "answer": "Não. O espaço de trabalho pode usar uma prévia menor para manter a edição responsiva, mas a imagem final é gerada a partir do arquivo original usando suas configurações atuais de colheita e tamanho."
+        },
+        {
+          "question": "A minha imagem manterá o fundo transparente?",
+          "answer": "PNG e WebP suportam transparência, dependendo da imagem fonte e do formato de saída selecionado. JPEG não suporta transparência, então áreas transparentes são preenchidas com uma cor de fundo, que é branca por padrão."
+        }
+      ]
+    },
+    "de": {
+      "title": "Bilder online zuschneiden und skalieren – Stapelverarbeitung | Tool4Furry",
+      "h1": "Bilder zuschneiden und skalieren",
+      "description": "Schneide Bilder zu und skaliere sie einzeln oder im Stapel nach Breite, Höhe, längster Seite oder Prozent. Mit PNG, JPEG, WebP und ausgewählten statischen AVIF-Dateien.",
+      "intro": "Schneide Bilder zu, skaliere sie oder verarbeite mehrere auf einmal direkt im Browser.",
+      "headings": {
+        "steps": "So funktioniert’s",
+        "limitations": "Unterstützte Formate und Grenzen",
+        "faq": "Häufige Fragen"
+      },
+      "steps": [
+        "**Bilder hinzufügen** Wähle Bilder oder ziehe sie in den Arbeitsbereich. Bearbeite einzelne Bilder oder mehrere Dateien im Stapel.",
+        "**Zuschneiden und skalieren** Ziehe den Zuschnittbereich an die gewünschte Stelle, wähle ein Seitenverhältnis und lege Größe und Format fest.",
+        "**Stapel skalieren** Skaliere mehrere Bilder nach Breite, Höhe, längster Seite oder Prozent und starte die Verarbeitung.",
+        "**Prüfen und herunterladen** Vergleiche Originale und Ergebnisse. Lade Bilder einzeln oder erfolgreich verarbeitete Dateien als ZIP herunter."
+      ],
+      "limitations": [
+        "Importiert PNG, JPEG, WebP und unterstütztes statisches AVIF. Exportiert PNG, JPEG und WebP. Animationen sowie manche HDR-Formate und Formate mit hoher Bittiefe werden nicht unterstützt.",
+        "Beim Stapelskalieren bleiben das gesamte Bild und sein Seitenverhältnis erhalten. Verwende die Einzelbildbearbeitung für einen anderen Bildausschnitt.",
+        "Dateianzahl, Dateigröße und Auflösung sind begrenzt. Die geltenden Limits stehen im Tool. Vergrößern erzeugt keine fehlenden Details.",
+        "Gängige Quellmetadaten wie Standort- und Kameradaten werden standardmäßig entfernt. Vollständige Entfernung verborgener Informationen und exakte Farbtreue sind nicht garantiert."
+      ],
+      "faq": [
+        {
+          "question": "Werden meine Bilder auf einen Server hochgeladen?",
+          "answer": "Nein. Import, Verarbeitung und Export finden lokal im Browser statt. Änderungen werden nicht dauerhaft gespeichert und gehen beim Schließen der Seite verloren."
+        },
+        {
+          "question": "Kann ich ein Bild in einem Schritt zuschneiden und skalieren?",
+          "answer": "Ja. Wähle bei der Einzelbildbearbeitung den gewünschten Ausschnitt und lege die Zielbreite und -höhe fest. Beide Schritte fließen in denselben Export ein."
+        },
+        {
+          "question": "Werden Bilder beim Skalieren im Stapel zugeschnitten?",
+          "answer": "Nein. Der Stapelmodus erhält das vollständige Bild und sein Seitenverhältnis. Wechsle zur Einzelbildbearbeitung, wenn du den Ausschnitt ändern willst."
+        },
+        {
+          "question": "Was bedeutet „Bilder nicht vergrößern“?",
+          "answer": "Ist das Ziel größer als das Original, bleiben die ursprünglichen Pixelmaße erhalten. Ein Bild mit 800 × 600 Pixeln bleibt zum Beispiel bei 800 × 600, wenn du 1.200 px als längste Seite einstellst."
+        },
+        {
+          "question": "Verwendet der Export das kleinere Vorschaubild?",
+          "answer": "Nein. Für eine flüssige Bearbeitung kann die Vorschau kleiner sein. Die endgültige Datei wird mit den aktuellen Zuschnitt- und Skalierungseinstellungen aus dem Original erzeugt."
+        },
+        {
+          "question": "Bleibt der transparente Hintergrund erhalten?",
+          "answer": "PNG und WebP unterstützen Transparenz abhängig von Quelle und Ausgabeformat. JPEG füllt transparente Bereiche mit einer Hintergrundfarbe. Standardmäßig ist sie weiß."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Recadrer et redimensionner des images en ligne | Tool4Furry",
+      "h1": "Recadrage et redimensionnement d’images",
+      "description": "Redimensionnez vos images par lot ou recadrez-les avec des proportions précises. Prévisualisez le résultat et enregistrez les fichiers dans le navigateur.",
+      "intro": "Recadrez, redimensionnez ou traitez des images par lot directement dans votre navigateur.",
+      "headings": {
+        "steps": "Mode d’emploi",
+        "limitations": "Formats pris en charge et limites",
+        "faq": "Questions fréquentes"
+      },
+      "steps": [
+        "**Ajouter des images** Choisissez des images de votre appareil ou faites-les glisser dans l’outil. Modifiez les images individuellement ou traitez plusieurs fichiers en mode lot.",
+        "**Récolte et taille** Faites glisser la surface de la culture pour ajuster la composition, choisissez un rapport d’aspect et définissez vos dimensions et format de sortie préférés.",
+        "**Taille du lot** Rédimensionnez plusieurs images en fonction de la largeur, de la hauteur, du côté le plus long ou du pourcentage, puis commencez le traitement.",
+        "**Prévisualisation et téléchargement** Comparez les images originales avec leurs résultats. Télécharger des images individuellement ou enregistrer ensemble des fichiers traités avec succès sous forme de ZIP."
+      ],
+      "limitations": [
+        "Importer des images PNG, JPEG, WebP et AVIF statiques pris en charge. Exporter à PNG, JPEG ou WebP. Les images animées et certains formats HDR ou à haute profondeur de bits ne sont pas pris en charge.",
+        "Le redimensionnement de lots préserve le cadre complet et le rapport d’aspect de chaque image sans découpage. Utilisez l’édition d’une seule image lorsque vous devez ajuster la composition.",
+        "Les limites s’appliquent au nombre, à la taille et à la résolution des fichiers. Voir l’outil pour plus de détails. L’agrandissement d’une image ne rétablit pas les détails manquants.",
+        "Les métadonnées de source communes, telles que les informations sur l’emplacement et la caméra, sont supprimées par défaut. La suppression complète des informations cachées ou la conservation exacte des données de couleur originales ne peuvent être garanties."
+      ],
+      "faq": [
+        {
+          "question": "Mes images sont-elles envoyées à un serveur ?",
+          "answer": "Non. Les images sont lues, traitées et exportées directement dans votre navigateur sans les envoyer à un serveur. Vos modifications ne sont pas sauvegardées définitivement et sont perdues lorsque vous fermez la page."
+        },
+        {
+          "question": "Puis-je couper et redimensionner une image en une seule fois ?",
+          "answer": "- Oui, c’est vrai. Dans le mode image unique, sélectionnez la zone que vous souhaitez conserver et définissez la largeur et la hauteur souhaitées. L’outil combine la culture et le redimensionnement en une seule exportation."
+        },
+        {
+          "question": "Le changement de taille des lots va-t-il couper mes images ?",
+          "answer": "Le mode lot préserve l’ensemble de l’image et son rapport d’aspect original. Pour ajuster la composition d’une image particulière, passez à l’édition d’une seule image."
+        },
+        {
+          "question": "Qu’est-ce que cela signifie ?",
+          "answer": "Si vos dimensions cibles sont plus grandes que l’image d’origine, l’outil conserve ses dimensions originales de pixels au lieu de l’agrandir. Par exemple, une image de 800×600 reste à 800×600 lorsque le côté maximum est fixé à 1200px."
+        },
+        {
+          "question": "L’exportation utilise-t-elle l’image d’aperçu plus petite ?",
+          "answer": "Non. L’espace de travail peut utiliser une vue d’avance plus petite pour garder l’édition réactive, mais l’image finale est générée à partir du fichier original en utilisant vos paramètres de culture et de redimensionnement actuels."
+        },
+        {
+          "question": "Mon image conservera- t- elle son fond transparent ?",
+          "answer": "PNG et WebP prennent en charge la transparence, en fonction de l’image source et du format de sortie sélectionné. Le JPEG ne prend pas en charge la transparence, de sorte que les zones transparentes sont remplies d’une couleur de fond, qui est blanche par défaut."
+        }
+      ]
     }
   },
   "image-watermark": {
@@ -1467,6 +3239,162 @@ export const localizedToolSeo = {
           "answer": "아니요. 이미지는 읽고, 미리 보이며, 처리하고 브라우저에서 직접 내보냅니다. 원본 파일은 변경되지 않으며 결과를 저장할 위치를 선택하십시오."
         }
       ]
+    },
+    "es": {
+      "title": "Marca de agua en imágenes en línea – Texto y logotipos por lotes | Tool4Furry",
+      "description": "Aplica marcas de agua de texto o logotipos, incluso en mosaico y por lotes.",
+      "h1": "Marca de agua en imágenes",
+      "intro": "Añadir texto o logo marcadores de agua a su obra de arte, ajustar el resultado, y guardar múltiples imágenes con facilidad.",
+      "headings": {
+        "steps": "Cómo se usa",
+        "limitations": "Compatibilidad y límites",
+        "faq": "Preguntas frecuentes"
+      },
+      "steps": [
+        "**Agregar imágenes** Elige una o más PNG, JPEG, WebP o imágenes estáticas soportadas AVIF.",
+        "**Personalice su marca de agua** Añadir texto o cargar un logotipo, luego ajustar el color, la opacidad y la colocación. El modo avanzado también ofrece rotación, patrones de baldosas y tamaño de marca de agua.",
+        "**Vista previa y descarga** Vea el resultado en directo, elija un formato de salida y procesar sus imágenes. Descargar archivos individualmente o juntos como un ZIP."
+      ],
+      "limitations": [
+        "Soporta marcas de agua de texto y marcadores de imagen utilizando PNG, JPEG, WebP, logos estáticos seleccionados AVIF y logotipos estáticos seguros SVG. Complejo SVG archivos, animaciones y algunos formatos especializados no son compatibles.",
+        "Exportaciones PNG, JPEG, WebP y AVIF en dispositivos compatibles dentro de los límites de salida. JPEG no soporta la transparencia, por lo que las áreas transparentes se llenan con el color de fondo seleccionado.",
+        "El procesamiento se realiza localmente en su navegador, sujeto a la cuenta de archivo del dispositivo, tamaño y límites de resolución. Los metadatos de privacidad de la fuente común se eliminan por defecto. Los marcadores de agua pueden identificar su trabajo pero no pueden garantizar la protección contra la copia o eliminación."
+      ],
+      "faq": [
+        {
+          "question": "¿Puedo marcar varias imágenes a la vez?",
+          "answer": "Sí. Agregue múltiples imágenes y aplique el mismo texto o marca de agua al lote. Descargue los resultados individuales o guárdalos juntos como un ZIP."
+        },
+        {
+          "question": "¿Puedo crear marcas de agua rotas o de baldosas?",
+          "answer": "Sí. El modo avanzado admite diseños individuales y de baldosas, rotación y tres densidades de nivel: Sparse, Standard y Dense. Estas opciones funcionan tanto con marcadores de texto como de imagen."
+        },
+        {
+          "question": "¿Puedo usar un logotipo SVG como marca de agua?",
+          "answer": "Los gráficos estáticos SVG soportados pueden utilizarse como logotipos. Se aceptan formas, caminos y algunos gradientes, mientras que los scripts, animaciones, recursos externos y estructuras complejas SVG. Si su SVG no es compatible, conviértelo a PNG primero."
+        },
+        {
+          "question": "¿Mis imágenes están subidas a un servidor?",
+          "answer": "No. Las imágenes se leen, previsualizan, procesan y exportan directamente en su navegador sin subirlas. Sus archivos originales permanecen inalterados, y usted elige dónde guardar los resultados."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Adicionar marca-d’água a imagens online e em lote | Tool4Furry",
+      "description": "Aplique marcas-d’água de texto ou logotipo em lote, com rotação, repetição, posição e opacidade. Exporte PNG, JPEG, WebP e AVIF compatível. Aceita logotipos SVG estáticos seguros.",
+      "h1": "Marca-d’água em imagens",
+      "intro": "Adicione uma marca-d’água de texto ou logotipo às suas imagens. Ajuste o resultado e salve várias imagens de uma vez.",
+      "headings": {
+        "steps": "Como usar",
+        "limitations": "Formatos e limitações",
+        "faq": "Perguntas frequentes"
+      },
+      "steps": [
+        "**Adicionar imagens** Escolha uma ou mais imagens PNG, JPEG, WebP ou AVIF estáticas suportadas.",
+        "**Personalize a marca-d’água.** Adicione texto ou selecione um logotipo e ajuste a cor, a opacidade e a posição. O modo avançado também oferece rotação, repetição e ajuste do tamanho da marca-d’água.",
+        "**Confira e baixe.** Veja o resultado ao vivo, selecione um formato de saída e processe as imagens. Baixe os arquivos separados ou em um ZIP."
+      ],
+      "limitations": [
+        "Suporta marcas de água de texto e marcas de água de imagem usando PNG, JPEG, WebP, AVIF estático selecionado e logos SVG estáticos seguros suportados. Arquivos SVG complexos, animações e alguns formatos especializados não são suportados.",
+        "Exporta PNG, JPEG, WebP e AVIF em dispositivos suportados dentro dos limites de saída. JPEG não suporta transparência, por isso áreas transparentes são preenchidas com a cor de fundo selecionada.",
+        "O processamento ocorre localmente no seu navegador, sujeito a limites de número de arquivos, tamanho e resolução do dispositivo. Os metadados de privacidade de fonte comum são removidos por padrão. As marcas de água podem identificar o seu trabalho, mas não podem garantir proteção contra cópia ou remoção."
+      ],
+      "faq": [
+        {
+          "question": "Posso marcar várias imagens ao mesmo tempo?",
+          "answer": "Sim. Adicione as imagens e aplique as mesmas configurações de marca-d’água de texto ou logotipo a todo o lote. Baixe os resultados separados ou em um ZIP."
+        },
+        {
+          "question": "Posso criar marcas de água rotadas ou azulejos?",
+          "answer": "Sim. O modo avançado suporta layouts simples e azulejos, rotação e três densidades de azulejos: Sparse, Standard e Dense. Estas opções funcionam com marcas de água de texto e imagem."
+        },
+        {
+          "question": "Posso usar um logotipo em SVG como marca-d’água?",
+          "answer": "Você pode usar como logotipo um SVG estático compatível. A ferramenta aceita formas comuns, caminhos e alguns gradientes. Scripts, animações, recursos externos e estruturas complexas de SVG são rejeitados. Se o seu SVG não for aceito, converta-o primeiro para PNG."
+        },
+        {
+          "question": "As minhas imagens são carregadas num servidor?",
+          "answer": "Não. As imagens são lidas, visualizadas, processadas e exportadas diretamente no seu navegador sem carregá-las. Os seus arquivos originais permanecem inalterados e você escolhe onde salvar os resultados."
+        }
+      ]
+    },
+    "de": {
+      "title": "Wasserzeichen online hinzufügen – Text, Logo und Stapelverarbeitung | Tool4Furry",
+      "description": "Füge Bildern Text- oder Logo-Wasserzeichen hinzu. Passe Drehung, Kachelung, Position und Deckkraft an und exportiere PNG, JPEG, WebP oder unterstütztes AVIF. Sichere statische SVG-Logos werden unterstützt.",
+      "h1": "Wasserzeichen für Bilder",
+      "intro": "Versieh deine Bilder mit Text- oder Logo-Wasserzeichen, passe das Ergebnis in der Vorschau an und speichere mehrere Dateien auf einmal.",
+      "headings": {
+        "steps": "So funktioniert’s",
+        "limitations": "Unterstützte Formate und Grenzen",
+        "faq": "Häufige Fragen"
+      },
+      "steps": [
+        "**Bilder hinzufügen** Wähle PNG-, JPEG-, WebP- oder unterstützte statische AVIF-Bilder aus.",
+        "**Wasserzeichen gestalten** Füge Text oder ein Logo hinzu und passe Farbe, Deckkraft und Position an. Im erweiterten Modus gibt es zusätzlich Drehung, Kachelung und Größe.",
+        "**Prüfen und herunterladen** Prüfe die Live-Vorschau, wähle ein Ausgabeformat und verarbeite die Bilder. Lade die Dateien einzeln oder als ZIP herunter."
+      ],
+      "limitations": [
+        "Unterstützt Text und Bilder als Wasserzeichen sowie PNG, JPEG, WebP, ausgewählte statische AVIF-Dateien und sichere statische SVG-Logos. Komplexe SVGs, Animationen und manche Sonderformate werden nicht unterstützt.",
+        "Gibt PNG, JPEG, WebP und je nach Gerät und Abmessungen AVIF aus. JPEG unterstützt keine Transparenz. Transparente Flächen werden mit der gewählten Hintergrundfarbe gefüllt.",
+        "Die Verarbeitung läuft lokal im Browser und unterliegt den Gerätelimits für Dateianzahl, Größe und Auflösung. Gängige private Quellmetadaten werden standardmäßig entfernt. Wasserzeichen können Werke kennzeichnen, garantieren aber keinen Schutz vor Kopieren oder Entfernen."
+      ],
+      "faq": [
+        {
+          "question": "Kann ich mehrere Bilder mit demselben Wasserzeichen versehen?",
+          "answer": "Ja. Füge mehrere Bilder hinzu und wende dieselben Text- oder Logo-Einstellungen auf alle an. Lade Ergebnisse einzeln oder als ZIP herunter."
+        },
+        {
+          "question": "Kann ich ein Wasserzeichen drehen oder kacheln?",
+          "answer": "Ja. Im erweiterten Modus stehen Einzel- und Kachellayout, Drehung und drei Dichten zur Wahl. Die Einstellungen gelten für Text und Bild."
+        },
+        {
+          "question": "Kann ich ein SVG-Logo als Wasserzeichen verwenden?",
+          "answer": "Ja, wenn es eine unterstützte statische SVG-Grafik ist. Gängige Formen, Pfade und manche Farbverläufe werden unterstützt. Skripte, Animationen, externe Ressourcen und komplexe Strukturen werden abgelehnt. Wandle ein nicht unterstütztes SVG zuerst in PNG um."
+        },
+        {
+          "question": "Werden meine Bilder auf einen Server hochgeladen?",
+          "answer": "Nein. Import, Vorschau, Verarbeitung und Export laufen direkt im Browser. Die Originaldateien bleiben unverändert und du legst fest, wo die Ergebnisse gespeichert werden."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Ajouter un filigrane texte ou logo à des images en ligne | Tool4Furry",
+      "description": "Ajoutez du texte ou un logo en filigrane, ajustez sa taille, sa position et son opacité, puis traitez vos images par lot.",
+      "h1": "Filigrane sur image",
+      "intro": "Ajoutez un texte ou un logo en filigrane à vos créations, affinez le résultat et enregistrez plusieurs images à la fois.",
+      "headings": {
+        "steps": "Mode d’emploi",
+        "limitations": "Formats pris en charge et limites",
+        "faq": "Questions fréquentes"
+      },
+      "steps": [
+        "**Ajouter des images** Choisissez une ou plusieurs images PNG, JPEG, WebP ou AVIF statiques prises en charge.",
+        "**Personnalisez votre filigrane** Ajoutez du texte ou importez un logo, puis ajustez la couleur, l’opacité et le placement. Le mode avancé offre également une rotation, des motifs en carreaux et une taille de filigranes.",
+        "**Prévisualisation et téléchargement** Voir le résultat en direct, choisir un format de sortie, et traiter vos images. Télécharger des fichiers individuellement ou ensemble sous forme de ZIP."
+      ],
+      "limitations": [
+        "Prend en charge les filigranes de texte et les filigranes d’image en utilisant PNG, JPEG, WebP, AVIF statique sélectionné et les logos SVG statiques sécurisés pris en charge. Les fichiers SVG complexes, les animations et certains formats spécialisés ne sont pas pris en charge.",
+        "Exporte PNG, JPEG, WebP et AVIF sur les appareils pris en charge dans les limites de sortie. Le JPEG ne supporte pas la transparence, de sorte que les zones transparentes sont remplies de la couleur de fond sélectionnée.",
+        "Le traitement a lieu localement dans votre navigateur, sous réserve du nombre de fichiers de l’appareil, des limites de taille et de résolution. Les métadonnées de confidentialité de la source commune sont supprimées par défaut. Les filigranes peuvent identifier votre travail mais ne peuvent pas garantir une protection contre la copie ou la suppression."
+      ],
+      "faq": [
+        {
+          "question": "Puis-je marquer plusieurs images à la fois ?",
+          "answer": "- Oui, c’est vrai. Ajoutez plusieurs images et appliquez les mêmes paramètres de filigranes du texte ou du logo au lot. Télécharger des résultats individuels ou les enregistrer ensemble sous forme de ZIP."
+        },
+        {
+          "question": "Puis-je créer des jetons d’eau tournés ou en carreaux ?",
+          "answer": "- Oui, c’est vrai. Le mode avancé prend en charge la mise en page simple et en carreaux, la rotation et trois densités de carreaux : Sparse, Standard et Dense. Ces options fonctionnent à la fois avec des filigranes de texte et d’image."
+        },
+        {
+          "question": "Puis-je utiliser un logo SVG comme filigranes ?",
+          "answer": "Les graphiques SVG statiques pris en charge peuvent être utilisés comme logos. Des formes, des chemins et certains dégradés communs sont pris en charge, tandis que des scripts, des animations, des ressources externes et des structures SVG complexes sont rejetés. Si votre SVG n’est pas pris en charge, convertissez-le en PNG en premier."
+        },
+        {
+          "question": "Mes images sont-elles envoyées à un serveur ?",
+          "answer": "Non. Les images sont lues, prévisualisées, traitées et exportées directement dans votre navigateur sans les envoyer à un serveur. Vos fichiers originaux restent inchangés, et vous choisissez où enregistrer les résultats."
+        }
+      ]
     }
   },
   "images-to-pdf": {
@@ -1581,6 +3509,158 @@ export const localizedToolSeo = {
         {
           "question": "일부 이미지로 PDF를 만들 수 없는 이유는 무엇인가요?",
           "answer": "파일이 손상되었거나 지원하지 않는 방식으로 인코딩되었거나, 브라우저의 디코딩, 메모리 또는 PDF 생성 한도를 초과했을 수 있습니다. 문제가 있는 이미지를 제거하고 다시 시도하세요. 이전에 안내하던 권장 일괄 처리 크기는 파일을 거부하는 고정 기준이 아닙니다."
+        }
+      ]
+    },
+    "es": {
+      "title": "Imágenes a PDF en línea – Convertir PNG y JPEG en documentos PDF | Tool4Furry",
+      "description": "Crea un PDF de varias páginas respetando las proporciones de tus imágenes.",
+      "h1": "Imágenes a PDF",
+      "intro": "Arregle sus imágenes en el orden que desee, previsualicelas y conviertalas en un solo PDF en su navegador.",
+      "steps": [
+        "**Agregar imágenes** Elija o suelte imágenes PNG o JPEG. Agregue múltiples archivos de inmediato o anexa más tarde.",
+        "**Arreglar las páginas** Arrastre imágenes para reordenarlos, abra una vista previa más grande, o retire imágenes no deseadas.",
+        "**Crear un PDF** Seleccione Crear PDF para combinar las imágenes en su orden actual.",
+        "**Descargar** Al terminar el procesamiento, seleccione Descargar para guardar su PDF."
+      ],
+      "limitations": [
+        "Admite imágenes estáticas PNG y JPEG. Cada imagen se convierte en una página PDF.",
+        "Las imágenes siguen el orden de la galería. Se conserva la orientación y la transparencia compatibles, junto con la relación de aspecto de cada imagen.",
+        "Las páginas muy grandes pueden tener sus PDF dimensiones coordinadas escaladas proporcionalmente sin minimizar los píxeles de imagen fuente.",
+        "No se impone una cuota fija de imagen o tamaño total. La capacidad práctica depende de la decodificación del navegador, la memoria disponible y PDF las capacidades de biblioteca.",
+        "Las imágenes dañadas, no soportadas o excesivamente exigentes pueden fallar. Su selección y orden de imagen se conservan para que pueda volver a entrar.",
+        "Los archivos se procesan localmente en su navegador sin cargas ni almacenamiento persistente. Algunos datos de imagen fuente o metadatos pueden permanecer incrustados en el PDF."
+      ],
+      "faq": [
+        {
+          "question": "¿Mis imágenes están subidas a un servidor?",
+          "answer": "No. La lectura de imágenes, previsualizaciones, pedidos y PDF generación todo sucede localmente en su navegador. Tool4Furry no recibe o almacena constantemente sus archivos."
+        },
+        {
+          "question": "¿Puedo cambiar el orden de las páginas PDF?",
+          "answer": "Sí. Arrastre imágenes en su orden preferido en la galería. Puede prever o eliminar imágenes individuales antes de crear el PDF. La salida sigue el orden actual de la galería."
+        },
+        {
+          "question": "¿La herramienta comprime, recorta o redimensiona mis imágenes?",
+          "answer": "No recorta automáticamente ni reduce los píxeles de imagen fuente para caber en una página. Las páginas muy grandes PDF pueden usar coordenadas de página proporcionalmente escaladas. PNG y JPEG archivos siguen el proceso de creación directa existente."
+        },
+        {
+          "question": "¿Por qué no puedo crear un PDF de algunas imágenes?",
+          "answer": "Un archivo puede ser dañado, utilizar una codificación no soportada, o exceder las capacidades de decodificación, memoria o PDF de su navegador. Eliminar la imagen problemática e intentar de nuevo. Los antiguos umbrales sugeridos para el tamaño del lote no son límites de rechazo duro."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Converter imagens em PDF e organizar páginas | Tool4Furry",
+      "description": "Reúna imagens PNG e JPEG em um PDF. Confira as prévias, arraste para reordenar e baixe o resultado no navegador, sem enviar os arquivos.",
+      "h1": "Imagens para PDF",
+      "intro": "Organize e confira suas imagens na ordem desejada. Depois, reúna todas em um PDF no próprio navegador.",
+      "steps": [
+        "**Adicionar imagens** Escolha ou solte imagens PNG ou JPEG. Adicione vários arquivos de uma só vez ou adicione mais mais depois.",
+        "**Arranjar páginas** Arraste imagens para reordená-las, abra uma prévia maior ou remova imagens indesejadas.",
+        "**Criar um PDF** Selecione Criar PDF para combinar as imagens na ordem atual.",
+        "**Baixar** Quando o processamento terminar, selecione Baixar para salvar o PDF."
+      ],
+      "limitations": [
+        "Suporta imagens estáticas PNG e JPEG. Cada imagem se torna uma página PDF.",
+        "As imagens seguem a ordem da galeria. A orientação e a transparência suportadas são preservadas, juntamente com a relação de aspecto de cada imagem.",
+        "Páginas muito grandes podem ter as suas dimensões de coordenadas PDF dimensionadas proporcionalmente sem diminuir a amostragem dos pixels da imagem fonte.",
+        "Não é imposta uma quantidade fixa de imagens ou uma quota de tamanho total de arquivo. A capacidade prática depende da decodificação do navegador, da memória disponível e das capacidades da biblioteca PDF.",
+        "Imagens danificadas, incompatíveis ou que exigem recursos demais podem falhar. A seleção e a ordem das imagens são mantidas para uma nova tentativa.",
+        "Os arquivos são processados localmente no seu navegador sem uploads ou armazenamento persistente. Alguns dados de imagem de origem ou metadados podem permanecer incorporados no PDF."
+      ],
+      "faq": [
+        {
+          "question": "As minhas imagens são carregadas num servidor?",
+          "answer": "Não. A leitura das imagens, as prévias, a organização e a geração do PDF ocorrem localmente, no seu navegador. O Tool4Furry não recebe nem armazena seus arquivos de forma persistente."
+        },
+        {
+          "question": "Posso alterar a ordem das páginas PDF?",
+          "answer": "Sim. Arraste imagens na sua ordem preferida na galeria. Você pode visualizar ou remover imagens individuais antes de criar o PDF. A saída segue a ordem atual da galeria."
+        },
+        {
+          "question": "A ferramenta comprime, corta ou redimensiona as minhas imagens?",
+          "answer": "Não corta ou diminui automaticamente os pixels de imagem fonte para se encaixar em uma página. Páginas PDF muito grandes podem usar coordenadas de página proporcionalmente dimensionadas."
+        },
+        {
+          "question": "Por que não posso criar um PDF a partir de algumas imagens?",
+          "answer": "Um arquivo pode ser danificado, usar uma codificação não suportada ou exceder as capacidades de decodificação, memória ou geração de PDF do seu navegador. Retire a imagem problemática e tente novamente. Os velhos limites de tamanho de lote sugeridos não são limites de rejeição rígidos."
+        }
+      ]
+    },
+    "de": {
+      "title": "Bilder in PDF umwandeln – Vorschau und Seitenreihenfolge | Tool4Furry",
+      "description": "Kombiniere PNG- und JPEG-Bilder zu einem PDF. Prüfe die Vorschau, sortiere die Seiten per Ziehen und speichere das PDF lokal im Browser.",
+      "h1": "Bilder in PDF umwandeln",
+      "intro": "Bring deine Bilder in die gewünschte Reihenfolge, prüfe die Vorschau und erstelle daraus ein PDF.",
+      "steps": [
+        "**Bilder hinzufügen** Wähle PNG- oder JPEG-Dateien aus oder ziehe sie in den Arbeitsbereich. Du kannst mehrere Dateien auf einmal und später weitere hinzufügen.",
+        "**Seiten sortieren** Ändere die Reihenfolge per Ziehen, öffne eine größere Vorschau oder entferne einzelne Bilder.",
+        "**PDF erstellen** Klicke auf „PDF erstellen“, um die Bilder in der aktuellen Reihenfolge zusammenzufügen.",
+        "**Herunterladen** Sobald die Verarbeitung fertig ist, kannst du dein PDF speichern."
+      ],
+      "limitations": [
+        "Unterstützt statische PNG- und JPEG-Bilder. Jedes Bild ergibt eine PDF-Seite.",
+        "Die Reihenfolge der Galerie bestimmt die Seitenfolge. Unterstützte Ausrichtung und Transparenz sowie das Seitenverhältnis jedes Bildes bleiben erhalten.",
+        "Bei sehr großen Seiten kann das Tool die PDF-Seitenkoordinaten proportional verkleinern. Die Pixelauflösung der Quellbilder bleibt erhalten.",
+        "Es gibt keine feste Quote für Bildanzahl oder Gesamtgröße. Die Kapazität hängt von der Dekodierung im Browser, dem freien Speicher und der PDF-Bibliothek ab.",
+        "Beschädigte, nicht unterstützte oder zu aufwendige Bilder können fehlschlagen. Auswahl und Reihenfolge bleiben für einen weiteren Versuch erhalten.",
+        "Die Dateien werden lokal im Browser verarbeitet und weder hochgeladen noch dauerhaft gespeichert. Teile der ursprünglichen Bilddaten oder Metadaten können im PDF eingebettet bleiben."
+      ],
+      "faq": [
+        {
+          "question": "Werden meine Bilder auf einen Server hochgeladen?",
+          "answer": "Nein. Bildimport, Vorschau, Sortierung und PDF-Erstellung finden im Browser statt. Tool4Furry erhält deine Dateien nicht und speichert sie nicht dauerhaft."
+        },
+        {
+          "question": "Kann ich die Seitenreihenfolge ändern?",
+          "answer": "Ja. Ziehe die Bilder in der Galerie in die gewünschte Reihenfolge. Vor der Erstellung kannst du Bilder einzeln ansehen oder entfernen. Die Ausgabe folgt der aktuellen Galeriereihenfolge."
+        },
+        {
+          "question": "Verändert das Tool den Ausschnitt, die Auflösung oder die Komprimierung meiner Bilder?",
+          "answer": "Das Tool schneidet Bilder für die Seite nicht automatisch zu und verringert ihre Pixelauflösung nicht. Sehr große PDF-Seiten können proportional skalierte Seitenkoordinaten verwenden. PNG und JPEG werden direkt eingebettet."
+        },
+        {
+          "question": "Warum kann ich manche Bilder nicht in PDF umwandeln?",
+          "answer": "Eine Datei kann beschädigt, anders kodiert oder zu groß für die Dekodierung, den Speicher oder die PDF-Erstellung deines Browsers sein. Entferne das betroffene Bild und versuche es erneut. Frühere Richtwerte für die Stapelgröße sind keine festen Grenzwerte."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Convertir des images en PDF en ligne et organiser les pages | Tool4Furry",
+      "description": "Créez un PDF à partir de plusieurs images. Vérifiez leur ordre, ajustez la présentation des pages et téléchargez le document.",
+      "h1": "Images vers PDF",
+      "intro": "Placez vos images dans l’ordre souhaité, prévisualisez-les et réunissez-les dans un seul PDF directement dans votre navigateur.",
+      "steps": [
+        "**Ajouter des images** Choisissez ou laissez tomber les images PNG ou JPEG. Ajoutez plusieurs fichiers à la fois ou ajoutez plus tard.",
+        "**Arrangez les pages** Faites glisser les images pour les réorganiser, ouvrez une vue d’avance plus grande ou supprimez les images indésirables.",
+        "**Créer un PDF** Sélectionnez Créer PDF pour combiner les images dans leur ordre actuel.",
+        "**Télécharger** Lorsque le traitement est terminé, sélectionnez Télécharger pour enregistrer votre PDF."
+      ],
+      "limitations": [
+        "Prend en charge les images PNG et JPEG statiques. Chaque image devient une page PDF.",
+        "Les images suivent l’ordre de la galerie. L’orientation et la transparence soutenues sont préservées, ainsi que le rapport d’aspect de chaque image.",
+        "Les pages très grandes peuvent avoir leurs dimensions de coordonnées PDF dimensionnées proportionnellement sans réduire les pixels d’image source.",
+        "Il n’y a pas de quota fixe pour le nombre d’images ou la taille totale des fichiers. La capacité pratique dépend du décodage du navigateur, de la mémoire disponible et des capacités de la bibliothèque PDF.",
+        "Des images endommagées, non prises en charge ou trop exigeantes peuvent échouer. Votre sélection d’image et votre ordre sont conservés pour que vous puissiez réessayer.",
+        "Les fichiers sont traités localement dans votre navigateur sans envoi à un serveur ni stockage permanent. Certaines données d’image source ou métadonnées peuvent rester intégrées dans le PDF."
+      ],
+      "faq": [
+        {
+          "question": "Mes images sont-elles envoyées à un serveur ?",
+          "answer": "Non. La lecture d’images, les prévisualisations, la commande et la génération de PDF se produisent tous localement dans votre navigateur. Tool4Furry ne reçoit pas ou ne stocke pas constamment vos fichiers."
+        },
+        {
+          "question": "Puis-je modifier l’ordre des pages PDF ?",
+          "answer": "- Oui, c’est vrai. Tirez les images dans votre ordre préféré dans la galerie. Vous pouvez prévisualiser ou supprimer des images individuelles avant de créer le PDF. La sortie suit l’ordre actuel de la galerie."
+        },
+        {
+          "question": "L’outil comprime, coupe ou redimensionne mes images ?",
+          "answer": "Il ne coupe ni ne diminue automatiquement les pixels d’image source pour correspondre à une page. Les pages PDF très grandes peuvent utiliser des coordonnées de pages à l’échelle proportionnelle. Les fichiers PNG et JPEG suivent le processus d’intégration directe existant."
+        },
+        {
+          "question": "Pourquoi je ne peux pas créer un PDF à partir de certaines images ?",
+          "answer": "Un fichier peut être endommagé, utiliser un codage non pris en charge ou dépasser les capacités de décodage, de mémoire ou de génération de PDF de votre navigateur. Supprimez l’image problématique et réessayez. Les anciens seuils de taille de lot suggérés ne sont pas des limites de rejet dures."
         }
       ]
     }
@@ -1699,6 +3779,158 @@ export const localizedToolSeo = {
           "answer": "아니요. 가져오기, 편집, 검증, 서식 지정, 구조 보기와 JSON 파일 생성은 브라우저에서 합니다. Tool4Furry는 JSON을 받거나 영구 저장하지 않습니다."
         }
       ]
+    },
+    "es": {
+      "title": "Formateador de JSON en línea – Formatear, validar y minificar JSON | Tool4Furry",
+      "description": "Edita JSON, revisa errores y explora su estructura en un árbol desplegable.",
+      "h1": "Formateador de JSON",
+      "intro": "Pegar o importar JSON para validar su sintaxis, formato o minificar el contenido, y explorar su estructura en un árbol legible.",
+      "steps": [
+        "**Add JSON** Pegar o escribir JSON en el editor, importar un archivo.json, o comenzar con el ejemplo incorporado.",
+        "**Sintaxis de verificación** La validación se ejecuta automáticamente. Revise cualquier error y utilice la ubicación reportada para navegar al texto afectado.",
+        "**Formato o exploración** Elija Formato o Minificar. El modo avanzado también proporciona ajustes de indentación y un árbol de sólo lectura JSON.",
+        "**Copiar o descargar** Una vez que el JSON sea válido, copie el resultado completo o descarguelo como un archivo.json."
+      ],
+      "limitations": [
+        "Soporta validación, formato y minificación de estándar JSON, incluyendo objetos, arrays, cadenas, números, booleanos y null. Comentarios, comas de trailing y sintaxis JSON5 no son compatibles.",
+        "Formato preserva literales numéricos originales, escapes válidos de cadena, orden de propiedad y llaves duplicadas sin redondear silenciosamente grandes números a través de conversión numérica JavaScript.",
+        "Formatos de modo rápido con indentación de dos espacios por defecto. El modo avanzado admite dos o cuatro espacios y un árbol estructural de sólo lectura. Los nodos de árbol no pueden ser editados directamente.",
+        "UTF-8 JSON las importaciones de archivos se limitan a 32 MiB. Procesamiento soporta hasta 16,777,216 UTF-16 unidades de código de entrada, 33,554,432 unidades de código de salida y 500,000 indexado JSON valores.",
+        "Los errores de sintaxis incluyen información de línea y columna cuando hay una ubicación precisa. Grandes estructuras cargan hasta 40 nodos directos de niños por página. Las entradas complejas todavía pueden exceder los recursos del dispositivo o el tiempo de procesamiento.",
+        "La herramienta valida JSON sintaxis y estructura, no JSON Schema, y no repara automáticamente los datos inválidos. Los archivos se procesan localmente en su navegador sin cargas ni almacenamiento persistente."
+      ],
+      "faq": [
+        {
+          "question": "¿Cuál es la diferencia entre formatear y minificar JSON?",
+          "answer": "El formato añade indentación y rupturas de línea para hacer JSON más fácil de leer. La minería elimina el espacio estructural innecesario para producir un resultado más compacto. Ni la operación cambia intencionalmente datos válidos JSON."
+        },
+        {
+          "question": "¿Los números grandes JSON perderán precisión?",
+          "answer": "El formatter conserva las fichas numéricas originales en lugar de convertirlas en números JavaScript y serializarlas de nuevo. Esto conserva la ortografía original de grandes enteros, exponentes, valores negativos cero y decimales."
+        },
+        {
+          "question": "¿Cómo puedo encontrar JSON errores de sintaxis?",
+          "answer": "La validación se ejecuta automáticamente a medida que se edita. Cuando se detecta un error, la herramienta muestra un mensaje de diagnóstico y, cuando está disponible, una línea y ubicación de columna que puede seleccionar para navegar al problema."
+        },
+        {
+          "question": "¿Mi JSON está subido a un servidor?",
+          "answer": "No. Importar, editar, validar, formatear, explorar y generar JSON archivos todos ocurren localmente en su navegador. Tool4Furry no recibe o almacena constantemente su JSON."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Formatar, validar e minificar JSON online | Tool4Furry",
+      "description": "Formate, minifique e valide JSON no navegador. Localize erros por linha e coluna e navegue pela árvore sem alterar números literais, ordem ou chaves duplicadas.",
+      "h1": "Formatador de JSON",
+      "intro": "Cole ou importe JSON para validar a sintaxe, formatar ou minificar o conteúdo e navegar pela estrutura em uma árvore.",
+      "steps": [
+        "**Adicionar JSON** Passe ou digite JSON no editor, importa um arquivo.json ou comece com o exemplo incorporado.",
+        "**Verifique a sintaxe** A validação é executada automaticamente. Verifique quaisquer erros e use o local relatado para navegar para o texto afetado.",
+        "**Formatar ou explorar** Escolha Format ou Minify. O modo avançado também fornece configurações de inserção e uma árvore JSON somente para leitura.",
+        "**Copiar ou baixar** Uma vez que o JSON seja válido, copie o resultado completo ou baixe-o como um arquivo.json."
+      ],
+      "limitations": [
+        "Suporta validação, formatação e minificação de JSON padrão, incluindo objetos, matrizes, cadeias, números, booleanos e null. Comentários, vírgulas traseiras e sintaxe JSON5 não são suportados.",
+        "A formatação preserva os literais numéricos originais, escapes de cadeia válidas, ordem de propriedade e chaves duplicadas sem arredondar silenciosamente grandes números através da conversão numérica JavaScript.",
+        "O modo rápido usa recuo de dois espaços por padrão. O modo avançado oferece recuo de dois ou quatro espaços e uma árvore de estrutura somente para leitura. Os nós da árvore não podem ser editados diretamente.",
+        "As importações de arquivos UTF-8 JSON são limitadas a 32 MiB. O processamento suporta até 16.777.216 unidades de código UTF-16 de entrada, 33.554.432 unidades de código de saída e 500.000 valores JSON indexados.",
+        "Os erros de sintaxe incluem informações de linha e coluna quando um local preciso está disponível. Grandes estruturas carregam até 40 nós menores diretos por página. As entradas complexas ainda podem exceder os recursos do dispositivo ou o tempo de processamento.",
+        "A ferramenta valida a sintaxe e a estrutura do JSON, não o JSON Schema, e não repara automaticamente dados inválidos. Os arquivos são processados localmente no seu navegador sem uploads ou armazenamento persistente."
+      ],
+      "faq": [
+        {
+          "question": "Qual é a diferença entre formatar e minimizar o JSON?",
+          "answer": "A formatação adiciona incisões e interrupções de linha para facilitar a leitura do JSON. A minificação remove o espaço branco estrutural desnecessário para produzir um resultado mais compacto. Nenhuma operação altera intencionalmente os dados JSON válidos."
+        },
+        {
+          "question": "Os grandes números JSON perderão a precisão?",
+          "answer": "O formatador mantém os tokens numéricos originais, sem convertê-los em números JavaScript nem serializá-los novamente. Assim, preserva a grafia original de inteiros grandes, expoentes, zero negativo e valores decimais."
+        },
+        {
+          "question": "Como posso encontrar erros de sintaxe JSON?",
+          "answer": "A validação é executada automaticamente ao editar. Quando um erro é detectado, a ferramenta exibe uma mensagem de diagnóstico e, quando disponível, um local de linha e coluna que você pode selecionar para navegar para o problema."
+        },
+        {
+          "question": "O meu JSON está carregado para um servidor?",
+          "answer": "Não. Importação, edição, validação, formatação, exploração e geração de arquivos JSON todos acontecem localmente no seu navegador. Tool4Furry não recebe ou armazena persistentemente seu JSON."
+        }
+      ]
+    },
+    "de": {
+      "title": "JSON online formatieren, minifizieren und validieren | Tool4Furry",
+      "description": "Formatiere, minifiziere und validiere JSON im Browser. Finde Syntaxfehler mit Zeilen- und Spaltenangabe und erkunde die Struktur in der Baumansicht. Zahlenliterale, Reihenfolge und doppelte Schlüssel bleiben erhalten.",
+      "h1": "JSON-Formatierer",
+      "intro": "Füge JSON ein oder importiere eine Datei. Prüfe die Syntax, formatiere oder minifiziere den Inhalt und erkunde ihn in der Baumansicht.",
+      "steps": [
+        "**JSON hinzufügen** Gib JSON ein, füge es ein, importiere eine .json-Datei oder starte mit dem integrierten Beispiel.",
+        "**Syntax prüfen** Die Prüfung läuft automatisch. Mit der gemeldeten Position gelangst du zum betroffenen Text.",
+        "**Formatieren oder erkunden** Wähle „Formatieren“ oder „Minifizieren“. Der erweiterte Modus bietet Einstellungen zur Einrückung und einen schreibgeschützten Strukturbaum.",
+        "**Kopieren oder herunterladen** Sobald das JSON gültig ist, kopiere das vollständige Ergebnis oder speichere es als .json-Datei."
+      ],
+      "limitations": [
+        "Prüft, formatiert und minifiziert JSON mit Objekten, Arrays, Zeichenfolgen, Zahlen, booleschen Werten und null. Kommentare, abschließende Kommas und JSON5-Syntax werden nicht unterstützt.",
+        "Zahlenliterale, gültige Escape-Sequenzen, Eigenschaftsreihenfolge und doppelte Schlüssel bleiben erhalten. Große Zahlen werden bei der Verarbeitung nicht in JavaScript-Zahlen umgewandelt und gerundet.",
+        "Im Schnellmodus wird mit zwei Leerzeichen eingerückt. Der erweiterte Modus bietet zwei oder vier Leerzeichen und einen schreibgeschützten Strukturbaum. Knoten lassen sich nicht direkt bearbeiten.",
+        "UTF-8-JSON-Dateien dürfen bis zu 32 MiB groß sein. Die Verarbeitung unterstützt bis zu 16.777.216 UTF-16-Codeeinheiten Eingabe, 33.554.432 Codeeinheiten Ausgabe und 500.000 indizierte JSON-Werte.",
+        "Syntaxfehler enthalten Zeilen- und Spaltenangaben, wenn sich die Position genau bestimmen lässt. Eine Seite zeigt bis zu 40 direkte Kindknoten. Komplexe Inhalte können Ressourcen oder Zeitlimits überschreiten.",
+        "Das Tool prüft JSON-Syntax und -Struktur. JSON Schema wird nicht geprüft. Fehlerhafte Daten werden nicht automatisch repariert. Dateien bleiben ohne Upload oder dauerhafte Speicherung im Browser."
+      ],
+      "faq": [
+        {
+          "question": "Worin unterscheiden sich Formatieren und Minifizieren?",
+          "answer": "Formatieren ergänzt Einrückungen und Zeilenumbrüche. Minifizieren entfernt überflüssigen Leerraum für eine kompakte Ausgabe. Gültige JSON-Daten bleiben dabei erhalten."
+        },
+        {
+          "question": "Verlieren große JSON-Zahlen an Genauigkeit?",
+          "answer": "Zahlenliterale werden in ihrer ursprünglichen Schreibweise erhalten und nicht als JavaScript-Zahlen erneut serialisiert. Das gilt etwa für große Ganzzahlen, Exponenten, negative Null und Dezimalzahlen."
+        },
+        {
+          "question": "Wie finde ich JSON-Syntaxfehler?",
+          "answer": "Beim Bearbeiten prüft das Tool die Syntax automatisch. Gibt es einen Fehler, erscheint eine Meldung. Sind Zeile und Spalte bekannt, kannst du direkt zur betroffenen Stelle springen."
+        },
+        {
+          "question": "Wird mein JSON auf einen Server hochgeladen?",
+          "answer": "Nein. Import, Bearbeitung, Prüfung, Formatierung, Strukturansicht und Export finden lokal im Browser statt. Tool4Furry erhält und speichert dein JSON nicht dauerhaft."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Formater, valider et minifier du JSON en ligne | Tool4Furry",
+      "description": "Validez des données JSON, rendez-les plus lisibles ou minifiez-les, puis explorez la structure du document dans le navigateur.",
+      "h1": "Mise en forme JSON",
+      "intro": "Collez ou importez du JSON pour valider sa syntaxe, le mettre en forme ou le minifier, et explorer sa structure dans une arborescence.",
+      "steps": [
+        "**Ajouter JSON** Collez ou tapez JSON dans l’éditeur, importez un fichier .json ou commencez par l’exemple intégré.",
+        "**Vérifiez la syntaxe** La validation est automatique. Examinez les erreurs et utilisez l’emplacement indiqué pour accéder au texte affecté.",
+        "**Formatation ou exploration** Choisissez Format ou Minify. Le mode avancé fournit également des paramètres d’indentation et un arbre JSON à lecture seule.",
+        "**Copier ou télécharger** Une fois que le JSON est valide, copiez le résultat complet ou téléchargez-le sous forme de fichier .json."
+      ],
+      "limitations": [
+        "Prend en charge la validation, la mise en forme et la minification de JSON standard, y compris les objets, les matrices, les chaînes, les nombres, les booléans et le null. Les commentaires, les virgules arrière et la syntaxe JSON5 ne sont pas pris en charge.",
+        "Le formatage préserve les littéraux numériques originaux, les échappatoires de chaîne valides, l’ordre de la propriété et les clés dupliquées sans arrondir silencieusement les grands nombres grâce à la conversion numérique JavaScript.",
+        "Format de mode rapide avec indentation de deux espaces par défaut. Le mode avancé prend en charge deux ou quatre espaces et un arbre structural à lecture seule. Les nœuds d’arbres ne peuvent pas être modifiés directement.",
+        "Les importations de fichiers UTF-8 JSON sont limitées à 32 MB. Le traitement prend en charge jusqu’à 16 777 216 unités de code UTF-16 d’entrée, 33 554 432 unités de code de sortie et 500 000 valeurs JSON indexées.",
+        "Les erreurs de syntaxe comprennent les informations de ligne et de colonne lorsqu’un emplacement précis est disponible. Les grandes structures chargent jusqu’à 40 nœuds enfants directs par page. Les entrées complexes peuvent encore dépasser les ressources du dispositif ou le temps de traitement.",
+        "L’outil valide la syntaxe et la structure JSON, pas le schéma JSON, et ne répare pas automatiquement les données invalides. Les fichiers sont traités localement dans votre navigateur sans envoi à un serveur ni stockage permanent."
+      ],
+      "faq": [
+        {
+          "question": "Quelle est la différence entre le formatage et la minification de JSON ?",
+          "answer": "Le formatage ajoute l’indentation et les ruptures de lignes pour rendre JSON plus facile à lire. La minification élimine l’espace blanc structurel inutile pour produire un résultat plus compact. Aucune opération ne modifie intentionnellement les données JSON valides."
+        },
+        {
+          "question": "Les grands nombres JSON vont-ils perdre leur précision ?",
+          "answer": "Le formatteur conserve les jetons numériques originaux au lieu de les convertir en numéros JavaScript et de les sérialiser à nouveau. Cela conserve l’orthographe originale des grands nombres entiers, des exponents, des valeurs zéro négatives et décimales."
+        },
+        {
+          "question": "Comment puis-je trouver des erreurs de syntaxe JSON ?",
+          "answer": "La validation s’exécute automatiquement lorsque vous modifiez. Lorsqu’une erreur est détectée, l’outil affiche un message de diagnostic et, lorsqu’il est disponible, un emplacement de ligne et de colonne que vous pouvez sélectionner pour naviguer vers le problème."
+        },
+        {
+          "question": "Mon JSON est-il envoyé à un serveur ?",
+          "answer": "Non. L’importation, l’édition, la validation, le formatage, l’exploration et la génération de fichiers JSON se font tous localement dans votre navigateur. Tool4Furry ne reçoit pas ou ne stocke pas constamment votre JSON."
+        }
+      ]
     }
   },
   "markdown-editor": {
@@ -1813,6 +4045,158 @@ export const localizedToolSeo = {
         {
           "question": "Markdown 문서가 업로드되거나 자동으로 저장되나요?",
           "answer": "문서는 자동 업로드 또는 영구 저장없이 브라우저에서 처리됩니다. 원격 이미지 미리보기가 활성화되면 브라우저는 타사 이미지 서버에 연락 할 수 있습니다. 해당 요청을 방지하기 위해 원격 이미지를 비활성화하십시오."
+        }
+      ]
+    },
+    "es": {
+      "title": "Editor de Markdown en línea – Vista previa y exportación en el navegador | Tool4Furry",
+      "description": "Edita, previsualiza y guarda documentos Markdown en un mismo espacio.",
+      "h1": "Editor de Markdown",
+      "intro": "Escribir, editar y previsualizar documentos en un espacio de trabajo unificado Markdown. Formato de su contenido con herramientas de edición y guardar su trabajo como Markdown o HTML.",
+      "steps": [
+        "**Escribe o importa** Ingrese Markdown directamente o abra un documento local.md,.markdown o.txt.",
+        "**Edita tu contenido** Utiliza herramientas de formato, atajos de teclado y encuentra y reemplaza a los encabezados, listas, enlaces, bloques de código y tablas de edición.",
+        "**Previsualice su documento** Interruptor entre los modos de editor, división y vista previa para revisar el resaltado de sintaxis, fórmulas matemáticas y formato de documento.",
+        "**Guarda tu trabajo** Establecer un nombre de archivo, copiar Markdown o HTML, o descargar el documento en su formato preferido."
+      ],
+      "limitations": [
+        "Soporta la sintaxis común Markdown y GFM, incluyendo tablas, listas de tareas, strikethrough, bloques de código y GitHub Alertas.",
+        "Soporta la sintaxis para lenguajes comunes de programación y fórmulas de matemáticas LaTeX. Los diagramas de sirena, ejecución arbitraria del script HTML y edición de texto rico no son compatibles.",
+        "Importaciones UTF-8.md,.markdown y.txt archivos y exportaciones Markdown o HTML. Markdown salida utiliza finales de línea LF.",
+        "Los documentos grandes siguen editables y exportables como Markdown. Pausas de vista previa automática por encima 160,000 UTF-16 unidades de código. La vista previa manual y la exportación HTML permanecen sujetas a la longitud de la fuente, analizando la complejidad y los presupuestos del tamaño HTML.",
+        "Las descargas HTML contienen estilos de tipografía en línea y MathML nativo para la visualización offline. Las imágenes remotas están representadas por los marcadores de posición.",
+        "Los documentos se procesan localmente sin cargas o almacenamiento persistente. Las previsiones de imagen remota están habilitadas por defecto y hacen solicitudes a los servidores de imagen correspondientes. Esta opción puede ser deshabilitada en la barra de herramientas."
+      ],
+      "faq": [
+        {
+          "question": "¿Cuál Markdown sintaxis es soportada?",
+          "answer": "El editor soporta la sintaxis común Markdown y GitHub Flavored Markdown, incluyendo encabezados, listas, citas, enlaces, tablas, listas de tareas y bloques de código, junto con GitHub Alertas, sintaxis de fórmulas de resaltado y matemáticas."
+        },
+        {
+          "question": "¿Puedo convertir Markdown a HTML?",
+          "answer": "Sí. Puede copiar HTML sanitario o descargar un documento HTML completo con estilos de tipografía en línea."
+        },
+        {
+          "question": "¿Por qué vive la pausa de vista previa para documentos grandes?",
+          "answer": "Parsing documentos grandes Markdown y renderizar su HTML pueden requerir recursos significativos. La vista previa automática se detiene por encima de su presupuesto configurado, mientras que la edición de fuentes y la exportación Markdown permanecen disponibles. También puede intentar refrescar la vista previa manualmente."
+        },
+        {
+          "question": "¿Son mis documentos Markdown cargados o guardados automáticamente?",
+          "answer": "No. Los documentos se procesan en su navegador sin cargas automáticas o almacenamiento persistente. Cuando se activan las previsiones de imagen remota, su navegador puede ponerse en contacto con servidores de imagen de terceros."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Editor Markdown online com prévia e exportação HTML | Tool4Furry",
+      "description": "Escreva Markdown com prévia, destaque de sintaxe, ferramentas de formatação, tabelas GFM, fórmulas e rolagem sincronizada. Exporte Markdown ou HTML.",
+      "h1": "Editor Markdown",
+      "intro": "Escreva, edite e visualize documentos Markdown em uma só área de trabalho. Use os controles de formatação e salve seu trabalho em Markdown ou HTML.",
+      "steps": [
+        "**Escrever ou importar** Digite Markdown diretamente ou abra um documento local.md,.markdown ou.txt.",
+        "**Editar o seu conteúdo** Use ferramentas de formatação, atalhos de teclado e encontrar e substituir para editar cabeçalhos, listas, links, blocos de código e tabelas.",
+        "**Visualizar o documento** Troque entre os modos editor, split e preview para revisar a sublinhação de sintaxe, fórmulas matemáticas e formatamento de documento.",
+        "**Salva o teu trabalho.** Configure um nome de arquivo, copie o Markdown ou o HTML, ou baixe o documento no formato preferido."
+      ],
+      "limitations": [
+        "Suporta a sintaxe comum de Markdown e GFM, incluindo tabelas, listas de tarefas, greve, blocos de código e alertas GitHub.",
+        "Suporta destaque de sintaxe para linguagens de programação comuns e fórmulas matemáticas LaTeX. Diagramas de sereia, execução arbitrária de script HTML e edição de texto rico não são suportados.",
+        "Importa arquivos .md, .markdown e .txt em UTF-8 e exporta em Markdown ou HTML. O Markdown exportado usa quebras de linha LF.",
+        "Documentos grandes continuam editáveis e podem ser exportados como Markdown. A prévia automática pausa acima de 160.000 unidades de código UTF-16. A prévia manual e a exportação HTML continuam sujeitas a limites de tamanho do texto de origem, complexidade da análise e tamanho do HTML.",
+        "Os downloads de HTML contêm estilos de tipografia inline e MathML nativo para visualização offline. Imagens remotas são representadas por placeholders.",
+        "Os documentos são processados localmente sem carregamentos ou armazenamento persistente. Previsões remotas de imagens são habilitadas por padrão e fazem solicitações aos servidores de imagens correspondentes. Esta opção pode ser desativada na barra de ferramentas."
+      ],
+      "faq": [
+        {
+          "question": "Qual sintaxe de Markdown é suportada?",
+          "answer": "O editor suporta a sintaxe comum Markdown e GitHub Flavored Markdown, incluindo cabeçalhos, listas, citações, links, tabelas, listas de tarefas e blocos de código, juntamente com Alertas GitHub, destaque de sintaxe e fórmulas matemáticas."
+        },
+        {
+          "question": "Posso converter o Markdown para HTML?",
+          "answer": "Sim. Você pode copiar HTML desinfectado ou baixar um documento completo com estilos de tipografia."
+        },
+        {
+          "question": "Porque é que a prévia ao vivo faz pausa para documentos grandes?",
+          "answer": "Analisar documentos Markdown grandes e renderizar o HTML pode exigir muitos recursos. A prévia automática pausa acima do limite configurado. Você ainda pode editar o código-fonte, exportar como Markdown ou atualizar a prévia manualmente."
+        },
+        {
+          "question": "Os meus documentos do Markdown são carregados ou guardados automaticamente?",
+          "answer": "Não. Os documentos são processados no seu navegador sem carregamentos automáticos ou armazenamento persistente. Quando as prévias remotas de imagens são habilitadas, o seu navegador pode entrar em contato com servidores de imagens de terceiros. Desativar imagens remotas para evitar esses pedidos."
+        }
+      ]
+    },
+    "de": {
+      "title": "Markdown-Editor online – Live-Vorschau und HTML-Export | Tool4Furry",
+      "description": "Schreibe Markdown mit Live-Vorschau, Syntaxhervorhebung, GFM-Tabellen, Formeln und synchronem Scrollen. Importiere Dateien und exportiere Markdown oder HTML.",
+      "h1": "Markdown-Editor",
+      "intro": "Schreibe, bearbeite und prüfe Markdown in einem Arbeitsbereich. Nutze Formatierungswerkzeuge und speichere dein Dokument als Markdown oder HTML.",
+      "steps": [
+        "**Schreiben oder importieren** Gib Markdown ein oder öffne eine lokale .md-, .markdown- oder .txt-Datei.",
+        "**Inhalt bearbeiten** Nutze Formatierungswerkzeuge, Tastenkürzel oder Suche und Ersetzung für Überschriften, Listen, Links, Codeblöcke und Tabellen.",
+        "**Vorschau prüfen** Wechsle zwischen Editor, geteilter Ansicht und Vorschau, um Syntaxhervorhebung, Formeln und Formatierung zu prüfen.",
+        "**Dokument speichern** Lege einen Dateinamen fest, kopiere Markdown oder HTML oder lade eines der Formate herunter."
+      ],
+      "limitations": [
+        "Unterstützt gängiges Markdown und GFM mit Tabellen, Aufgabenlisten, Durchstreichungen, Codeblöcken und GitHub Alerts.",
+        "Unterstützt Syntaxhervorhebung für gängige Programmiersprachen und LaTeX-Formeln. Mermaid-Diagramme, beliebige HTML-Skripte und Rich-Text-Bearbeitung werden nicht unterstützt.",
+        "Importiert UTF-8-Dateien mit .md, .markdown und .txt. Exportiert Markdown oder HTML. Markdown verwendet LF-Zeilenenden.",
+        "Große Dokumente bleiben bearbeitbar und als Markdown exportierbar. Über 160.000 UTF-16-Codeeinheiten pausiert die automatische Vorschau. Manuelle Vorschau und HTML-Export unterliegen weiter den Grenzen für Quelllänge, Komplexität und HTML-Größe.",
+        "HTML-Dateien enthalten eingebettete Typografiestile und natives MathML für die Offline-Ansicht. Externe Bilder erscheinen als Platzhalter. Die Darstellung von Formeln hängt vom Browser ab.",
+        "Dokumente werden lokal verarbeitet, weder hochgeladen noch dauerhaft gespeichert. Die Vorschau externer Bilder ist standardmäßig aktiv und sendet Anfragen an die betreffenden Bildserver. Sie lässt sich in der Werkzeugleiste abschalten."
+      ],
+      "faq": [
+        {
+          "question": "Welche Markdown-Syntax wird unterstützt?",
+          "answer": "Gängiges Markdown und GitHub Flavored Markdown mit Überschriften, Listen, Zitaten, Links, Tabellen, Aufgabenlisten und Codeblöcken. Hinzu kommen GitHub Alerts, Syntaxhervorhebung und mathematische Formeln."
+        },
+        {
+          "question": "Kann ich Markdown in HTML umwandeln?",
+          "answer": "Ja. Kopiere bereinigtes HTML oder lade ein vollständiges HTML-Dokument mit eingebetteten Typografiestilen herunter."
+        },
+        {
+          "question": "Warum pausiert die Live-Vorschau bei großen Dokumenten?",
+          "answer": "Das Lesen großer Markdown-Dokumente und die HTML-Darstellung können viele Ressourcen beanspruchen. Oberhalb des Limits pausiert die automatische Vorschau. Du kannst den Quelltext bearbeiten, Markdown exportieren und die Vorschau von Hand aktualisieren."
+        },
+        {
+          "question": "Werden meine Dokumente hochgeladen oder automatisch gespeichert?",
+          "answer": "Nein. Die Verarbeitung läuft lokal ohne automatischen Upload oder dauerhafte Speicherung. Wenn externe Bildvorschauen aktiv sind, kann dein Browser die Server der jeweiligen Anbieter kontaktieren. Deaktiviere externe Bilder, um diese Anfragen zu verhindern."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Éditer du Markdown en ligne avec aperçu et export HTML | Tool4Furry",
+      "description": "Rédigez du Markdown, vérifiez le rendu en direct et exportez le résultat au format HTML.",
+      "h1": "Éditeur Markdown",
+      "intro": "Rédigez, modifiez et prévisualisez vos documents dans un même espace Markdown. Mettez le contenu en forme et enregistrez-le en Markdown ou en HTML.",
+      "steps": [
+        "**Écrire ou importer** Entrez directement Markdown ou ouvrez un document local .md, .markdown ou .txt.",
+        "**Modifiez votre contenu** Utilisez des outils de formatage, des raccourcis de clavier et trouvez et remplacez pour modifier les en-têtes, les listes, les liens, les blocs de code et les tables.",
+        "**Prévisualisez votre document** Passez entre les modes d’édition, de division et d’aperçu pour revoir la mise en évidence de la syntaxe, les formules mathématiques et la mise en forme du document.",
+        "**Gardez votre travail.** Définir un nom de fichier, copier Markdown ou HTML, ou télécharger le document dans le format que vous préférez."
+      ],
+      "limitations": [
+        "Prend en charge la syntaxe commune Markdown et GFM, y compris les tables, les listes de tâches, la mise à jour, les blocs de code et les alertes GitHub.",
+        "Prend en charge la mise en évidence de la syntaxe pour les langages de programmation courants et les formules mathématiques LaTeX. Les diagrammes de sirènes, l’exécution arbitraire de scripts HTML et l’édition de texte riche ne sont pas pris en charge.",
+        "Importe les fichiers UTF-8 .md, .markdown et .txt et exporte Markdown ou HTML. La sortie de marquage utilise des extrémités de lignes LF.",
+        "Les grands documents restent éditables et exportables comme Markdown. Des pauses d’aperçu automatiques au-dessus de 160 000 unités de code UTF-16. L’aperçu manuel et l’exportation HTML restent sujets à la longueur de la source, à la complexité de l’analyse et aux budgets de taille HTML.",
+        "Les téléchargements HTML contiennent des styles de typographie en ligne et MathML natif pour la visualisation hors ligne. Les images à distance sont représentées par des placeholders. Le rendu mathématique dépend du support du navigateur.",
+        "Les documents sont traités localement sans envoi à un serveur ni stockage permanent. Les prévisualisations à distance d’images sont activées par défaut et font des requêtes aux serveurs d’images correspondants. Cette option peut être désactivée dans la barre d’outils."
+      ],
+      "faq": [
+        {
+          "question": "Quelle syntaxe Markdown est prise en charge ?",
+          "answer": "L’éditeur prend en charge la syntaxe commune Markdown et GitHub Flavored Markdown, y compris les en-têtes, les listes, les citations, les liens, les tables, les listes de tâches et les blocs de code, ainsi que les alertes GitHub, la mise en évidence de la syntaxe et les formules mathématiques."
+        },
+        {
+          "question": "Je peux convertir Markdown en HTML ?",
+          "answer": "- Oui, c’est vrai. Vous pouvez copier HTML désinfecté ou télécharger un document HTML complet avec des styles de typographie en ligne."
+        },
+        {
+          "question": "Pourquoi l’aperçu en direct s’arrête-t-il pour les grands documents ?",
+          "answer": "L’analyse de grands documents Markdown et le rendu de leur HTML peuvent nécessiter des ressources importantes. L’aperçu automatique s’arrête au-dessus de son budget configuré, tandis que l’édition source et l’exportation Markdown restent disponibles. Vous pouvez également essayer de rafraîchir l’aperçu manuellement."
+        },
+        {
+          "question": "Mes documents Markdown sont-ils envoyés à un serveur ou sauvegardés automatiquement ?",
+          "answer": "Les documents sont traités dans votre navigateur sans envoi automatique à un serveur ni stockage permanent. Lorsque les prévisualisations d’images à distance sont activées, votre navigateur peut contacter les serveurs d’images tiers. Désactivez les images à distance pour empêcher ces demandes."
         }
       ]
     }
@@ -1952,6 +4336,186 @@ export const localizedToolSeo = {
           "answer": "원본 이미지 옵션은 지원된 출력 제한 내의 전체 구성을 보존합니다. 고정 측면 비율은 작품을 작을 수 있지만 미리보기에 이미지를 이동하거나 확대 할 수 있습니다 PNG ."
         }
       ]
+    },
+    "es": {
+      "title": "Extractor de paletas en línea – Colores y paletas a partir de imágenes | Tool4Furry",
+      "description": "Extrae colores de una imagen, edita la paleta y crea una lámina para compartir.",
+      "h1": "Extractor de paletas",
+      "intro": "Descubre los colores en tu obra de arte, afina tu paleta y reúne tu imagen y colores en una carta de compartir.",
+      "headings": {
+        "steps": "Cómo se usa",
+        "limitations": "Compatibilidad y límites",
+        "faq": "Preguntas frecuentes"
+      },
+      "steps": [
+        "**Añadir una imagen** Elija o arrastre en una imagen. La herramienta extrae automáticamente sus colores principales.",
+        "**Extraiga su paleta** Elija una dirección de color, como Balanced, Colorful o Bright, y seleccione 3 – 10 colores de destino.",
+        "**Refina tus colores** Escoja los colores directamente de la imagen, utilice el selector de color o introduzca los valores HEX. Agregue, retire, reordene o copie los swatches según sea necesario.",
+        "**Descargue su paleta** Guardar una simple tarjeta de paleta, o combinar su arte con una tira de color. Elija el diseño, la relación de salida y el número de colores, luego descargar un PNG."
+      ],
+      "limitations": [
+        "Soportes PNG, JPEG, WebP y imágenes estáticas seleccionadas AVIF. Una imagen a la vez. Animaciones y algunos formatos de imagen especializados no son compatibles.",
+        "El tamaño de archivo y los límites de resolución dependen de su dispositivo. Compruebe la herramienta para los límites aplicables.",
+        "No se pueden analizar imágenes totalmente transparentes. Se ignoran las áreas transparentes y se pueden combinar colores similares. Los colores extractados están destinados a referencia creativa en lugar de trabajo crítico con colores.",
+        "Todo el procesamiento ocurre localmente en su navegador, sin almacenamiento persistente. Las tarjetas de participación están destinadas a presentar obras de arte y su paleta, no reemplazar la imagen original. Las ratios de salida fija pueden recortar partes de la obra de arte."
+      ],
+      "faq": [
+        {
+          "question": "¿Mis imágenes están subidas a un servidor?",
+          "answer": "No. Sus imágenes son leídas, analizadas, editadas y renderizadas directamente en su navegador sin subirlas."
+        },
+        {
+          "question": "¿Por qué he conseguido menos colores de lo solicitado?",
+          "answer": "Si una imagen tiene sólo unos pocos colores distintos, la herramienta evita llenar su paleta con cerca de duplicados. Puede añadir colores manualmente, con hasta 10 swatches en su paleta editada."
+        },
+        {
+          "question": "¿Puedo elegir o editar los colores yo mismo?",
+          "answer": "Sí. Arrastre los marcadores de muestreo sobre su imagen para elegir colores, o utilice el selector de color y la entrada HEX para ajustar los relojes individuales."
+        },
+        {
+          "question": "¿Volverá a extraír mis ediciones?",
+          "answer": "Sí. Reextracting genera una nueva paleta. Si ha editado sus colores, la herramienta pide confirmación antes de reemplazarlos. Cancelar para mantener su paleta actual."
+        },
+        {
+          "question": "¿Creará una tarjeta de compartir mi obra de arte?",
+          "answer": "La opción Imagen Original conserva la composición completa dentro de los límites de salida soportados. Las ratios de aspecto fijo pueden recortar la obra de arte, pero puede mover o ampliar la imagen en la vista previa antes de descargar su PNG."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Extrair paleta de cores de uma imagem online | Tool4Furry",
+      "description": "Extraia cores de imagens, edite amostras, copie HEX ou RGB e monte cartões de paleta em PNG. Todo o processamento ocorre no navegador.",
+      "h1": "Extrator de paleta de cores",
+      "intro": "Descubra as cores da sua imagem, ajuste a paleta e reúna a imagem e suas cores em um cartão compartilhável.",
+      "headings": {
+        "steps": "Como usar",
+        "limitations": "Formatos e limitações",
+        "faq": "Perguntas frequentes"
+      },
+      "steps": [
+        "**Adicionar uma imagem** Escolha ou arrasta uma imagem. A ferramenta extrai automaticamente as cores principais.",
+        "**Extraia sua paleta.** Escolha uma preferência de cores, como Equilibrada, Colorida ou Brilhante, e selecione de 3 a 10 cores.",
+        "**Refinem as suas cores** Escolha cores diretamente da imagem, use o selector de cores ou introduz valores HEX. Adicione, remova, reordene ou copie as amostras conforme necessário.",
+        "**Baixe a sua paleta** Salve um cartão de paleta simples, ou junte a sua obra de arte com uma faixa de cores. Escolha o layout, a relação de saída e o número de cores, e depois baixe uma PNG."
+      ],
+      "limitations": [
+        "Suporta PNG, JPEG, WebP e imagens AVIF estáticas selecionadas. Uma imagem por vez. Animações e alguns formatos de imagem especializados não são suportados.",
+        "O tamanho do arquivo e os limites de resolução dependem do seu dispositivo. Verifique na ferramenta os limites aplicáveis.",
+        "Imagens totalmente transparentes não podem ser analisadas. A ferramenta ignora regiões transparentes e pode agrupar cores semelhantes. As cores extraídas servem como referência criativa e não são adequadas a trabalhos que exigem alta precisão cromática.",
+        "Todos os processamentos ocorrem localmente no seu navegador, sem armazenamento persistente. Os cartões de compartilhamento são destinados a apresentar a obra e sua paleta, não substituem a imagem original."
+      ],
+      "faq": [
+        {
+          "question": "As minhas imagens são carregadas num servidor?",
+          "answer": "Não. As suas imagens são lidas, analisadas, editadas e renderizadas diretamente no seu navegador sem carregá-las."
+        },
+        {
+          "question": "Por que recebi menos cores do que pediram?",
+          "answer": "Se uma imagem tem apenas algumas cores distintas, a ferramenta evita preencher sua paleta com quase duplicados. Você pode adicionar cores manualmente, com até 10 exibições na sua paleta editada."
+        },
+        {
+          "question": "Posso escolher ou editar cores sozinho?",
+          "answer": "Sim. Arraste os marcadores de amostragem sobre a imagem para escolher cores, ou use o selector de cores e a entrada HEX para ajustar as amostras individuais."
+        },
+        {
+          "question": "A extracção de novo vai sobreescrever as minhas edições?",
+          "answer": "Sim, a re-extração gera uma nova paleta. Se você modificou suas cores, a ferramenta pede confirmação antes de substituí-las. Cancela para manter a sua paleta atual."
+        },
+        {
+          "question": "A criação de um cartão de compartilhamento vai cortar a minha arte?",
+          "answer": "A opção Imagem Original preserva a composição completa dentro dos limites de saída suportados. As proporções de aspecto fixas podem cortar a obra de arte, mas você pode mover ou ampliar a imagem na prévia antes de baixar sua PNG."
+        }
+      ]
+    },
+    "de": {
+      "title": "Farbpalette aus Bildern erstellen und Farben auswählen | Tool4Furry",
+      "description": "Extrahiere Farben aus Bildern, bearbeite Farbfelder, kopiere HEX- oder RGB-Werte und erstelle PNG-Palettenkarten. Alles läuft lokal im Browser.",
+      "h1": "Farbpalette aus Bildern",
+      "intro": "Entdecke die Farben deines Bildes, passe die Palette an und gestalte daraus eine Karte zum Teilen.",
+      "headings": {
+        "steps": "So funktioniert’s",
+        "limitations": "Unterstützte Formate und Grenzen",
+        "faq": "Häufige Fragen"
+      },
+      "steps": [
+        "**Bild hinzufügen** Wähle ein Bild oder ziehe es in den Arbeitsbereich. Seine Hauptfarben werden automatisch ermittelt.",
+        "**Palette erstellen** Wähle eine Farbstimmung wie „Ausgewogen“, „Farbenfroh“ oder „Hell“ und lege 3–10 Zielfarben fest.",
+        "**Farben bearbeiten** Nimm Farben direkt aus dem Bild auf, nutze die Farbauswahl oder gib HEX-Werte ein. Füge Farbfelder hinzu, entferne, sortiere oder kopiere sie.",
+        "**Palette herunterladen** Speichere eine einfache Palettenkarte oder ergänze das Bild um eine Farbleiste. Wähle Anordnung, Seitenverhältnis und Farbanzahl und speichere die PNG-Datei."
+      ],
+      "limitations": [
+        "Unterstützt PNG, JPEG, WebP und ausgewählte statische AVIF-Bilder, jeweils ein Bild zurzeit. Animationen und manche Sonderformate sind nicht möglich.",
+        "Die Grenzen für Dateigröße und Auflösung hängen vom Gerät ab. Die geltenden Limits stehen im Tool.",
+        "Vollständig transparente Bilder lassen sich nicht analysieren. Transparente Bereiche werden ignoriert und ähnliche Farben können zusammengefasst werden. Die Ergebnisse dienen als Gestaltungshilfe und sind nicht für farbkritische Aufgaben gedacht.",
+        "Die Verarbeitung läuft lokal im Browser ohne dauerhafte Speicherung. Palettenkarten präsentieren das Bild mit seiner Palette. Sie ersetzen die Originaldatei nicht. Feste Seitenverhältnisse können Ausschnitte abschneiden."
+      ],
+      "faq": [
+        {
+          "question": "Werden meine Bilder auf einen Server hochgeladen?",
+          "answer": "Nein. Lesen, Analyse, Bearbeitung und Darstellung finden ohne Upload direkt im Browser statt."
+        },
+        {
+          "question": "Warum enthält die Palette weniger Farben als gewählt?",
+          "answer": "Bei wenigen unterschiedlichen Farben vermeidet das Tool fast identische Farbfelder. Du kannst Farben selbst hinzufügen, insgesamt bis zu zehn Farbfelder."
+        },
+        {
+          "question": "Kann ich Farben selbst auswählen und bearbeiten?",
+          "answer": "Ja. Ziehe die Markierungen über das Bild, um Farben aufzunehmen. Einzelne Farbfelder lassen sich auch über die Farbauswahl oder per HEX-Wert ändern."
+        },
+        {
+          "question": "Werden meine Änderungen beim erneuten Extrahieren ersetzt?",
+          "answer": "Ja. Das Tool erstellt eine neue Palette. Nach manueller Bearbeitung fragt es vor dem Ersetzen nach. Mit „Abbrechen“ behältst du die aktuelle Palette."
+        },
+        {
+          "question": "Wird mein Bild für die Palettenkarte zugeschnitten?",
+          "answer": "„Originalbild“ erhält den gesamten Bildausschnitt innerhalb der Ausgabelimits. Feste Seitenverhältnisse können das Bild beschneiden. Vor dem PNG-Download kannst du das Bild in der Vorschau verschieben oder zoomen."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Extraire une palette de couleurs d’une image | Tool4Furry",
+      "description": "Repérez les couleurs dominantes d’une image et prélevez des couleurs précises pour composer une palette.",
+      "h1": "Extraction de palettes",
+      "intro": "Repérez les couleurs de votre création, affinez votre palette et associez l’image et les couleurs sur une carte à partager.",
+      "headings": {
+        "steps": "Mode d’emploi",
+        "limitations": "Formats pris en charge et limites",
+        "faq": "Questions fréquentes"
+      },
+      "steps": [
+        "**Ajouter une image** Choisissez ou faites glisser une image. L’outil extrait automatiquement ses couleurs principales.",
+        "**Extraire votre palette** Choisissez une direction de couleur, comme équilibrée, colorée ou brillante, et sélectionnez 3–10 couleurs cibles.",
+        "**Raffinons nos couleurs** Choisissez les couleurs directement à partir de l’image, utilisez le sélecteur de couleurs ou entrez des valeurs HEX. Ajouter, supprimer, réorganiser ou copier les échantillons selon les besoins.",
+        "**Téléchargez votre palette** Conservez une simple carte de palette, ou combinez vos œuvres avec une bande de couleurs. Choisissez la mise en page, le rapport de sortie et le nombre de couleurs, puis téléchargez un PNG."
+      ],
+      "limitations": [
+        "Prend en charge les images PNG, JPEG, WebP et AVIF statiques sélectionnées. Une image à la fois. Les animations et certains formats d’images spécialisés ne sont pas pris en charge.",
+        "La taille des fichiers et les limites de résolution dépendent de votre appareil. Vérifiez dans l’outil les limites applicables.",
+        "Les images entièrement transparentes ne peuvent pas être analysées. Les zones transparentes sont ignorées et des couleurs similaires peuvent être combinées. Les couleurs extraites sont destinées à une référence créative plutôt qu’à un travail critique des couleurs.",
+        "Tout le traitement se fait localement dans votre navigateur, sans stockage permanent. Les cartes de partage sont destinées à présenter l’œuvre d’art et sa palette, et non à remplacer l’image originale. Les ratios de sortie fixes peuvent réduire certaines parties de l’œuvre."
+      ],
+      "faq": [
+        {
+          "question": "Mes images sont-elles envoyées à un serveur ?",
+          "answer": "Vos images sont lues, analysées, éditées et rendues directement dans votre navigateur sans les envoyer à un serveur."
+        },
+        {
+          "question": "Pourquoi j’ai obtenu moins de couleurs ?",
+          "answer": "Si une image n’a que quelques couleurs distinctes, l’outil évitera de remplir votre palette de presque des copies. Vous pouvez ajouter des couleurs manuellement, avec jusqu’à 10 échantillons dans votre palette modifiée."
+        },
+        {
+          "question": "Puis-je choisir ou modifier les couleurs moi-même ?",
+          "answer": "- Oui, c’est vrai. Tirez les marqueurs d’échantillonnage sur votre image pour choisir les couleurs, ou utilisez le sélecteur de couleurs et l’entrée HEX pour ajuster les échantillons individuels."
+        },
+        {
+          "question": "L’extraction de nouveau va-t-elle écraser mes modifications ?",
+          "answer": "- Oui, c’est vrai. L’extraction génère une nouvelle palette. Si vous avez modifié vos couleurs, l’outil demande une confirmation avant de les remplacer. Annuler pour garder votre palette actuelle."
+        },
+        {
+          "question": "La création d’une carte de partage va-t-elle détruire mes œuvres d’art ?",
+          "answer": "L’option Image originale préserve la composition complète dans les limites de sortie prises en charge. Des ratios d’aspect fixes peuvent couper l’œuvre d’art, mais vous pouvez déplacer ou zoomer l’image dans l’aperçu avant de télécharger votre PNG."
+        }
+      ]
     }
   },
   "pdf-merge": {
@@ -2054,6 +4618,142 @@ export const localizedToolSeo = {
         {
           "question": "일부 PDF를 합칠 수 없는 이유는 무엇인가요?",
           "answer": "암호화되거나 손상되었거나 지원하지 않는 파일, 또는 한도를 초과한 파일은 처리할 수 없습니다. 원본이 정상적으로 열리는지와 파일 및 페이지 한도를 확인하세요."
+        }
+      ]
+    },
+    "es": {
+      "title": "Unir PDF en línea – Combinar documentos sin subirlos | Tool4Furry",
+      "description": "Ordena y combina documentos PDF en el navegador, sin subirlos a un servidor.",
+      "h1": "Unir PDF",
+      "intro": "Reúne varios archivos PDF en un documento. Añádelos, ordénalos y descarga el PDF combinado.",
+      "steps": [
+        "**Agregar PDFs** Elija o suelte los archivos PDF que desea combinar.",
+        "**Arreglar archivos** Arrastre archivos para cambiar su orden, o eliminar archivos que ya no necesita.",
+        "**Merge** Seleccione Merge y deje que su navegador procese los documentos.",
+        "**Descargar** Cuando el fusionado PDF está listo, seleccione Descargar para guardarlo."
+      ],
+      "limitations": [
+        "Combina archivos PDF estándar directamente en el navegador.",
+        "Hasta 100 archivos, 96 MiB en total, 32 MiB por archivo y 1.000 páginas combinadas.",
+        "El archivo de salida admite hasta 128 MiB.",
+        "No se pueden procesar archivos PDF cifrados, dañados o incompatibles.",
+        "Tool4Furry no sube los archivos ni los almacena de forma permanente.",
+        "El tiempo y la capacidad de procesamiento dependen del navegador y del dispositivo."
+      ],
+      "faq": [
+        {
+          "question": "¿Son mis archivos PDF subidos a un servidor?",
+          "answer": "No. Los archivos son leídos, reordenados y fusionados en su navegador. Tool4Furry no los recibe o almacena constantemente."
+        },
+        {
+          "question": "¿Puedo cambiar el orden de mis PDF?",
+          "answer": "Sí. Arrastre las filas de archivos en el orden que desee. El fusionado PDF sigue esa lista. Reordenar los archivos invalida el resultado anterior, así que fusionarse nuevamente antes de descargar."
+        },
+        {
+          "question": "¿Por qué no se pueden fusionar algunos PDF?",
+          "answer": "Los archivos cifrados, dañados, inparables o sobredimensionados pueden ser rechazados. Compruebe que los originales se abren correctamente y permanezcan dentro de los límites de archivo y página."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Juntar PDFs online e reorganizar páginas | Tool4Furry",
+      "description": "Junte vários PDFs gratuitamente na ordem que quiser e baixe o resultado. Tudo acontece no seu navegador, sem enviar arquivos.",
+      "h1": "Juntar PDFs",
+      "intro": "Reúna vários PDFs em um só documento. Adicione os arquivos, escolha a ordem e baixe o PDF final.",
+      "steps": [
+        "**Adicionar PDFs** Escolha ou solte os arquivos PDF que deseja combinar.",
+        "**Arranjar arquivos** Arraste arquivos para alterar sua ordem, ou remova arquivos que não precisam mais.",
+        "**Fusão** Selecione Merger e deixe o seu navegador processar os documentos.",
+        "**Baixar** Quando o PDF combinado estiver pronto, selecione Download para salvá-lo."
+      ],
+      "limitations": [
+        "Combina arquivos PDF padrão localmente no seu navegador.",
+        "Até 100 arquivos, 96 MiB no total, 32 MiB por arquivo e 1.000 páginas combinadas.",
+        "Tamanho máximo de saída: 128 MiB.",
+        "Os PDFs criptografados, danificados ou não suportados não podem ser processados.",
+        "Os arquivos não são carregados ou armazenados persistentemente pelo Tool4Furry.",
+        "O tempo de processamento e a capacidade disponível dependem do navegador e do dispositivo."
+      ],
+      "faq": [
+        {
+          "question": "Os meus arquivos PDF estão carregados num servidor?",
+          "answer": "Não. A leitura, a reorganização e a junção dos arquivos ocorrem no navegador. O Tool4Furry não recebe nem armazena seus arquivos de forma persistente."
+        },
+        {
+          "question": "Posso alterar a ordem dos meus PDFs?",
+          "answer": "Sim. Arraste as linhas de arquivo na ordem que você deseja. O PDF combinado segue essa lista. Reordem de arquivos inválida o resultado anterior, por isso, combine novamente antes de fazer o download."
+        },
+        {
+          "question": "Por que alguns PDFs não podem ser fundidos?",
+          "answer": "Os arquivos criptografados, danificados, imperdíveis ou de tamanho excessivo podem ser rejeitados. Verifique se os originais se abrem corretamente e permaneçam dentro dos limites do arquivo e da página."
+        }
+      ]
+    },
+    "de": {
+      "title": "PDF-Dateien online zusammenführen und sortieren | Tool4Furry",
+      "description": "Füge kostenlos mehrere PDF-Dateien zusammen und bringe sie in die gewünschte Reihenfolge. Die Verarbeitung läuft lokal im Browser.",
+      "h1": "PDF zusammenführen",
+      "intro": "Führe mehrere PDF-Dateien zusammen. Füge deine Dateien hinzu, sortiere sie und lade das fertige Dokument herunter.",
+      "steps": [
+        "**PDFs hinzufügen** Wähle die gewünschten PDF-Dateien aus oder ziehe sie in den Arbeitsbereich.",
+        "**Dateien sortieren** Ziehe die Dateien in die richtige Reihenfolge oder entferne die, die du nicht mehr brauchst.",
+        "**Zusammenführen** Klicke auf „Zusammenführen“. Der Browser verarbeitet die Dokumente.",
+        "**Speichern** Lade das fertige PDF herunter."
+      ],
+      "limitations": [
+        "Führt gewöhnliche PDF-Dateien lokal in deinem Browser zusammen.",
+        "Bis zu 100 Dateien, 96 MiB insgesamt, 32 MiB pro Datei und zusammen höchstens 1.000 Seiten.",
+        "Die Ausgabedatei darf höchstens 128 MiB groß sein.",
+        "Verschlüsselte, beschädigte oder nicht unterstützte PDFs lassen sich nicht verarbeiten.",
+        "Tool4Furry lädt deine Dateien nicht hoch und speichert sie nicht dauerhaft.",
+        "Verarbeitungszeit und verfügbare Kapazität hängen vom Browser und Gerät ab."
+      ],
+      "faq": [
+        {
+          "question": "Werden meine PDF-Dateien auf einen Server hochgeladen?",
+          "answer": "Nein. Dein Browser liest und sortiert die Dateien und führt sie zusammen. Tool4Furry erhält sie nicht und speichert sie nicht dauerhaft."
+        },
+        {
+          "question": "Kann ich die Reihenfolge der PDFs ändern?",
+          "answer": "Ja. Ziehe die Dateizeilen in die gewünschte Reihenfolge. Das PDF übernimmt diese Reihenfolge. Wenn du sie nachträglich änderst, führe die Dateien vor dem Download erneut zusammen."
+        },
+        {
+          "question": "Warum lassen sich manche PDFs nicht zusammenführen?",
+          "answer": "Verschlüsselte, beschädigte, nicht lesbare oder zu große Dateien können abgelehnt werden. Prüfe, ob sich die Originale öffnen lassen und die Datei- und Seitenlimits einhalten."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Fusionner des PDF en ligne et réorganiser les fichiers | Tool4Furry",
+      "description": "Combinez plusieurs PDF, réorganisez les fichiers et téléchargez le PDF fusionné. Le traitement s’effectue dans le navigateur.",
+      "h1": "Fusion de PDF",
+      "intro": "Réunissez plusieurs fichiers PDF dans un seul document. Ajoutez vos fichiers, placez-les dans l’ordre souhaité et téléchargez le PDF fusionné.",
+      "steps": [
+        "**Ajouter des fichiers PDF** Choisissez ou laissez tomber les fichiers PDF que vous souhaitez combiner.",
+        "**Arrangez les fichiers** Faites glisser des fichiers pour modifier leur ordre ou supprimez des fichiers dont vous n’avez plus besoin.",
+        "**Fusion** Sélectionnez fusionner et laissez votre navigateur traiter les documents.",
+        "**Télécharger** Lorsque le PDF fusionné est prêt, sélectionnez Télécharger pour le sauvegarder."
+      ],
+      "limitations": [
+        "Combine des fichiers PDF standard localement dans votre navigateur.",
+        "Jusqu’à 100 fichiers, 96 MiB au total, 32 MiB par fichier, et 1000 pages combinées.",
+        "Taille de sortie maximale : 128 MiB.",
+        "Les fichiers PDF chiffrés, endommagés ou non pris en charge ne peuvent pas être traités.",
+        "Les fichiers ne sont ni envoyés à un serveur ni conservés de façon permanente par Tool4Furry.",
+        "Le temps de traitement et la capacité disponible dépendent du navigateur et de l’appareil."
+      ],
+      "faq": [
+        {
+          "question": "Mes fichiers PDF sont-ils envoyés à un serveur ?",
+          "answer": "Les fichiers sont lus, réorganisés et fusionnés dans votre navigateur. Tool4Furry ne les reçoit pas ou ne les stocke pas constamment."
+        },
+        {
+          "question": "Puis-je modifier l’ordre de mes fichiers PDF ?",
+          "answer": "- Oui, c’est vrai. Tirez les rangées de fichiers dans l’ordre que vous voulez. Le PDF fusionné suit cette liste. Réorganiser les fichiers annule le résultat précédent, donc fusionner à nouveau avant le téléchargement."
+        },
+        {
+          "question": "Pourquoi certains fichiers PDF ne peuvent-ils pas être fusionnés ?",
+          "answer": "Les fichiers cryptés, endommagés, imperceptibles ou surdimensionnés peuvent être rejetés. Vérifiez que les originaux s’ouvrent correctement et restez dans les limites du fichier et de la page."
         }
       ]
     }
@@ -2170,6 +4870,158 @@ export const localizedToolSeo = {
         {
           "question": "일부 페이지를 미리 볼 수 없는 이유는 무엇인가요?",
           "answer": "일부 문서는 브라우저에서 미리보기를 제대로 렌더링하지 못합니다. 원본 PDF의 구조를 읽을 수 있다면 추출은 가능할 수 있습니다."
+        }
+      ]
+    },
+    "es": {
+      "title": "Dividir PDF en línea – Extraer páginas en el navegador | Tool4Furry",
+      "description": "Elige las páginas de un PDF y extráelas en un documento o en un ZIP con un PDF por página.",
+      "h1": "Dividir PDF",
+      "intro": "Ver cada página antes de dividir. Elige lo que necesites, luego descarga una PDF o páginas separadas en un ZIP.",
+      "steps": [
+        "**Añádase un PDF** Seleccione o suelte un PDF para cargar sus previsiones de página.",
+        "**Seleccione páginas** Haga clic en miniaturas de la página o introduzca un rango como 1 - 3, 5.",
+        "**Elija una salida** Seleccione Single PDF para combinar las páginas elegidas, o Per-page ZIP para guardarlas por separado.",
+        "**Generar y descargar** Seleccione Extracto o Crear ZIP, a continuación, descargar el archivo terminado."
+      ],
+      "limitations": [
+        "Extraer páginas seleccionadas en una PDF o exportarlas como PDF individuales en un ZIP.",
+        "La entrada se limita a 32 MiB y 1,000 páginas. No se admiten PDFs cifrados, dañados o no legibles.",
+        "La salida única PDF se limita a 128 MiB. Por página ZIP soporta hasta 200 páginas seleccionadas y 96 MiB de salida.",
+        "Las selecciones de página inválidas, duplicadas o fuera de rango son rechazadas.",
+        "Página prevea render localmente. Algunas páginas pueden no tener vista previa incluso cuando la extracción es posible.",
+        "Los archivos se procesan localmente en su navegador y no se cargan o almacenan persistentemente. El rendimiento depende de su dispositivo."
+      ],
+      "faq": [
+        {
+          "question": "¿Están cargados mis archivos PDF?",
+          "answer": "No. Lectura, vista previa, extracción y creación de archivos ZIP todos ocurren localmente en su navegador."
+        },
+        {
+          "question": "¿Cómo puedo seleccionar páginas?",
+          "answer": "Haga clic en miniaturas o escriba los números y rangos de página. Por ejemplo, 1 - 3 selecciona páginas 1 a través 3. Se conserva un orden de entrada manual válido; selección de miniaturas sigue el orden de página original."
+        },
+        {
+          "question": "¿Cuál es la diferencia entre Single PDF y Per-page ZIP?",
+          "answer": "Single PDF combina páginas seleccionadas en un solo documento. Por página ZIP guarda cada página seleccionada como una página separada PDF, preservando su número de página original en el nombre de archivo."
+        },
+        {
+          "question": "¿Por qué no puedo prever algunas páginas?",
+          "answer": "Algunos documentos no pueden ser renderizados correctamente por el motor de vista previa del navegador. La extracción todavía puede funcionar cuando el original PDF puede ser analizado."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Dividir PDF online e extrair páginas | Tool4Furry",
+      "description": "Visualize as páginas, escolha as desejadas ou informe intervalos e baixe um PDF ou ZIP com páginas separadas. O processamento ocorre no navegador.",
+      "h1": "Dividir PDF",
+      "intro": "Confira cada página antes de separar. Escolha o que precisa e baixe um PDF ou um ZIP com as páginas individuais.",
+      "steps": [
+        "**Adicionar um PDF** Selecione ou solte um PDF para carregar as prévias da página.",
+        "**Selecionar páginas** Clique em miniaturas de páginas ou inserir um intervalo como 1-3,5.",
+        "**Escolha uma saída** Selecione PDF único para combinar as páginas escolhidas, ou ZIP por página para salvá-las separadamente.",
+        "**Gerar e baixar** Selecione Extrair ou Criar ZIP, e depois baixar o arquivo acabado."
+      ],
+      "limitations": [
+        "Extrair páginas selecionadas em um PDF ou exportá-las como PDFs individuais em um ZIP.",
+        "A entrada é limitada a 32 MiB e 1.000 páginas. PDFs criptografados, danificados ou ilegíveis não são suportados.",
+        "A saída de PDF única é limitada a 128 MiB. Por página, o ZIP suporta até 200 páginas selecionadas e 96 MiB de saída.",
+        "As seleções de páginas inválidas, duplicadas ou fora de alcance são rejeitadas.",
+        "As prévias de página são geradas no dispositivo. Algumas páginas podem ser extraídas mesmo quando a prévia falha.",
+        "Os arquivos são processados localmente no seu navegador e não são carregados ou armazenados persistentemente."
+      ],
+      "faq": [
+        {
+          "question": "Os meus arquivos PDF estão carregados?",
+          "answer": "A leitura, a visualização, a extração e a criação de arquivos ZIP acontecem localmente no seu navegador."
+        },
+        {
+          "question": "Como posso selecionar páginas?",
+          "answer": "Clique em miniaturas ou introduzir números e intervalos de páginas. Por exemplo, 1-3 seleciona páginas 1 a 3. Uma ordem válida inserida manualmente é preservada; a seleção de miniatura segue a ordem original da página."
+        },
+        {
+          "question": "Qual a diferença entre PDF único e ZIP por página?",
+          "answer": "Single PDF combina páginas selecionadas em um documento. Por página, o ZIP salva cada página selecionada como um PDF separado, preservando seu número de página original no nome do arquivo."
+        },
+        {
+          "question": "Porque é que não posso ver algumas páginas?",
+          "answer": "Alguns documentos não podem ser renderizados corretamente pelo mecanismo de prévia do navegador. A extração ainda pode funcionar quando o PDF original pode ser analisado."
+        }
+      ]
+    },
+    "de": {
+      "title": "PDF online teilen und Seiten extrahieren | Tool4Furry",
+      "description": "Sieh dir PDF-Seiten in der Vorschau an, wähle einzelne Seiten oder Seitenbereiche und lade ein PDF oder einzelne Seiten als ZIP herunter.",
+      "h1": "PDF teilen",
+      "intro": "Sieh dir jede Seite an, bevor du das PDF teilst. Wähle die gewünschten Seiten und lade sie als PDF oder ZIP herunter.",
+      "steps": [
+        "**PDF hinzufügen** Wähle eine PDF-Datei aus oder ziehe sie in den Arbeitsbereich, um die Seitenvorschau zu laden.",
+        "**Seiten auswählen** Klicke auf Miniaturansichten oder gib einen Seitenbereich wie 1-3,5 ein.",
+        "**Ausgabe wählen** „Ein PDF“ fasst die ausgewählten Seiten zusammen. „Einzelne Seiten als ZIP“ speichert jede Seite separat.",
+        "**Erstellen und herunterladen** Klicke auf „Extrahieren“ oder „ZIP erstellen“ und lade dann die fertige Datei herunter."
+      ],
+      "limitations": [
+        "Speichere ausgewählte Seiten als ein PDF oder als einzelne PDFs in einem ZIP.",
+        "Die Eingabe ist auf 32 MiB und 1.000 Seiten begrenzt. Verschlüsselte, beschädigte und nicht lesbare PDFs werden nicht unterstützt.",
+        "Die Ausgabe als einzelnes PDF ist auf 128 MiB begrenzt. Das ZIP für Einzelseiten unterstützt bis zu 200 Seiten und 96 MiB Ausgabe.",
+        "Ungültige oder doppelte Seitennummern und Seiten außerhalb des gültigen Bereichs werden abgelehnt.",
+        "Seitenvorschauen werden lokal erstellt. Manche Seiten lassen sich extrahieren, auch wenn ihre Vorschau fehlschlägt.",
+        "Dein Browser verarbeitet die Dateien lokal. Sie werden weder hochgeladen noch dauerhaft gespeichert. Die Leistung hängt vom Gerät ab."
+      ],
+      "faq": [
+        {
+          "question": "Werden meine PDF-Dateien hochgeladen?",
+          "answer": "Nein. Lesen, Vorschau, Extraktion und ZIP-Erstellung finden lokal im Browser statt."
+        },
+        {
+          "question": "Wie wähle ich die Seiten aus?",
+          "answer": "Klicke auf Miniaturansichten oder gib Seitenzahlen und Bereiche ein. 1-3 wählt zum Beispiel Seite 1 bis 3. Die gültige Reihenfolge einer manuellen Eingabe bleibt erhalten. Die Miniaturansichten folgen der ursprünglichen Seitenreihenfolge."
+        },
+        {
+          "question": "Wann wähle ich „Ein PDF“ und wann „Einzelne Seiten als ZIP“?",
+          "answer": "„Ein PDF“ fasst die Seiten zu einem Dokument zusammen. „Einzelne Seiten als ZIP“ speichert jede Seite als eigenes PDF. Der Dateiname enthält die ursprüngliche Seitennummer."
+        },
+        {
+          "question": "Warum sehe ich für manche Seiten keine Vorschau?",
+          "answer": "Einige Dokumente kann der Browser in der Vorschau nicht richtig darstellen. Wenn sich das Original lesen lässt, kann die Extraktion trotzdem funktionieren."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Scinder un PDF et extraire des pages en ligne | Tool4Furry",
+      "description": "Affichez les pages d’un PDF, choisissez celles à extraire et téléchargez le résultat directement dans le navigateur.",
+      "h1": "Extraction de pages PDF",
+      "intro": "Prévisualisez chaque page, sélectionnez celles qui vous intéressent et téléchargez-les dans un seul PDF ou séparément dans une archive ZIP.",
+      "steps": [
+        "**Ajouter un PDF** Sélectionnez ou laissez tomber un PDF pour charger ses prévisualisations de page.",
+        "**Sélectionner les pages** Cliquez sur les thumbnails de la page ou entrez une plage telle que 1-3,5.",
+        "**Choisissez une sortie** Sélectionnez PDF unique pour combiner les pages choisies, ou ZIP par page pour les enregistrer séparément.",
+        "**Générer et télécharger** Sélectionnez Extraire ou Créer ZIP, puis téléchargez le fichier fini."
+      ],
+      "limitations": [
+        "Extraire des pages sélectionnées dans un PDF ou les exporter en PDF individuels dans un ZIP.",
+        "L’entrée est limitée à 32 MiB et à 1 000 pages. Les fichiers PDF chiffrés, endommagés ou illisibles ne sont pas pris en charge.",
+        "Une seule sortie PDF est limitée à 128 MiB. ZIP par page prend en charge jusqu’à 200 pages sélectionnées et 96 MiB de sortie.",
+        "Les sélections de pages non valides, dupliquées ou hors de portée sont rejetées.",
+        "Les prévisualisations des pages sont rendues localement. Certaines pages peuvent ne pas être prévisualisées même lorsque l’extraction est possible.",
+        "Les fichiers sont traités localement dans votre navigateur et ne sont ni envoyés à un serveur ni conservés de façon permanente. Les performances dépendent de votre appareil."
+      ],
+      "faq": [
+        {
+          "question": "Mes fichiers PDF sont-ils envoyés à un serveur ?",
+          "answer": "La lecture, l’aperçu, l’extraction et la création de fichiers ZIP se font localement dans votre navigateur."
+        },
+        {
+          "question": "Comment puis-je sélectionner les pages ?",
+          "answer": "Cliquez sur les miniatures ou entrez les numéros de page et les rangs. Par exemple, 1-3 sélectionne les pages 1 à 3. Un ordre manuellement entré valide est conservé ; la sélection de la miniature suit l’ordre de la page d’origine."
+        },
+        {
+          "question": "Quelle est la différence entre un PDF unique et un ZIP par page ?",
+          "answer": "Un seul PDF combine des pages sélectionnées en un seul document. ZIP par page sauvegarde chaque page sélectionnée en PDF séparé, conservant son numéro de page d’origine dans le nom du fichier."
+        },
+        {
+          "question": "Pourquoi je ne peux pas prévisualiser quelques pages ?",
+          "answer": "Certains documents ne peuvent pas être rendus correctement par le moteur de prévisualisation du navigateur. L’extraction peut encore fonctionner lorsque le PDF d’origine peut être analysé."
         }
       ]
     }
@@ -2303,6 +5155,178 @@ export const localizedToolSeo = {
           "answer": "도형이 너무 작거나, 명암 대비가 낮거나, 위치 검출 패턴이 크게 변형되었거나, 배경이 복잡하거나, QR 격자가 너무 촘촘하면 읽기 어려울 수 있습니다. 출력 크기를 늘리거나, 도형을 조정하거나, 대비를 높이거나, 더 잘 인식되는 위치 검출 패턴을 선택해 보세요. 소프트웨어 검사 결과만으로 모든 기기와 환경에서의 인식을 보장할 수는 없습니다."
         }
       ]
+    },
+    "es": {
+      "title": "Generador de códigos QR en línea – Códigos QR personalizados y creativos | Tool4Furry",
+      "description": "Genera códigos QR gratis para enlaces, texto, Wi-Fi y más. Personaliza formas, colores y fondos y descarga el resultado en PNG, SVG o JPEG.",
+      "h1": "Generador de códigos QR",
+      "intro": "Convierte enlaces, texto, datos de Wi-Fi, contactos y mucho más en códigos QR personalizados. Elige un QR sencillo o explora estilos con líneas, formas geométricas, degradados y semitonos. Ajusta los motivos, los colores y el fondo para integrar el QR en tu diseño. Todo se hace en tu navegador.",
+      "headings": {
+        "steps": "Cómo se usa",
+        "limitations": "Compatibilidad y límites",
+        "faq": "Preguntas frecuentes"
+      },
+      "steps": [
+        "**Elige el tipo de contenido** Escribe una URL o un texto, o rellena los datos de Wi-Fi, contacto, correo electrónico, teléfono, SMS, ubicación o evento.",
+        "**Elige un estilo** Selecciona un código QR estándar o explora los estilos creativos.",
+        "**Personaliza tu diseño** Ajusta los motivos, los patrones de posición, los colores, los degradados, el fondo y la codificación con una vista previa en tiempo real.",
+        "**Comprueba y descarga** Consulta la lectura orientativa y escanea el diseño con el móvil. Elige el tamaño de salida y descarga un PNG, SVG o JPEG."
+      ],
+      "limitations": [
+        "Admite nueve tipos de contenido: URL, texto, Wi-Fi, contactos (vCard 3.0), correo, teléfono, SMS, ubicaciones y eventos de calendario. Las acciones disponibles tras escanear dependen del dispositivo y de su aplicación de lectura.",
+        "Incluye un código QR estándar y diez estilos creativos. Puedes personalizar formas geométricas, líneas, composición, semitonos de imagen, patrones de posición, colores, degradados y fondos. Los controles dependen del estilo.",
+        "El contenido codificado admite hasta 2.000 unidades de código UTF-16, incluidos el formato, los escapes y la serialización. La capacidad real depende del contenido, de la versión y del nivel de corrección de errores.",
+        "Admite niveles de corrección L, M, Q y H, versiones 1–40, ocho máscaras y un margen de seguridad ajustable. Usar un nivel o una versión más altos puede aumentar la densidad del patrón.",
+        "Exporta PNG, SVG o JPEG de 128 a 2400 píxeles. Puedes descargar el diseño completo o solo el código QR. PNG y SVG admiten transparencia; JPEG se compone sobre un fondo opaco.",
+        "La lectura de la vista previa es orientativa. El motivo, el contraste, la transparencia, el tamaño de salida y el entorno pueden influir en la lectura. Comprueba el QR final con el móvil antes de compartirlo o imprimirlo."
+      ],
+      "faq": [
+        {
+          "question": "¿Puedo crear códigos QR artísticos gratis?",
+          "answer": "Sí. Las funciones de creación 2D disponibles son gratuitas y no requieren cuenta. Elige un estilo, personaliza los motivos, los patrones de posición, los colores, los degradados y el fondo, y descarga el diseño."
+        },
+        {
+          "question": "¿Puedo generar códigos QR para Wi-Fi y contactos?",
+          "answer": "Sí. Elige el tipo de contenido y completa sus campos. El QR de Wi-Fi admite configuraciones personales habituales. Los contactos usan vCard 3.0. Las acciones dependen del dispositivo de lectura. Cualquiera que acceda al QR de Wi-Fi podría leer su contraseña."
+        },
+        {
+          "question": "¿Caducan los códigos QR?",
+          "answer": "Los códigos QR son estáticos y no dependen de un servicio de redirección de Tool4Furry. No caducan automáticamente si dejas de usar la herramienta. La URL, la contraseña u otros datos codificados sí pueden cambiar o dejar de estar disponibles."
+        },
+        {
+          "question": "¿Por qué cuesta escanear algunos códigos QR artísticos?",
+          "answer": "Los motivos pequeños, el contraste insuficiente, los patrones de posición modificados, un fondo recargado o una matriz densa pueden dificultar la lectura. Prueba una salida mayor, ajusta las formas, refuerza el contraste o elige patrones de posición más reconocibles. La comprobación por software no garantiza la lectura con cualquier dispositivo o en cualquier entorno."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Gerador de código QR online gratuito e personalizável | Tool4Furry",
+      "description": "Crie códigos QR padrão ou artísticos para URLs, texto, Wi-Fi, contatos e mais. Personalize padrões, marcadores, degradês e fundos e baixe PNG, SVG ou JPEG.",
+      "h1": "Gerador de código QR",
+      "intro": "Transforme URLs, texto, credenciais de Wi-Fi, contatos e outros dados em códigos QR personalizados. Use desde o padrão simples até linhas, formas geométricas, degradês e imagens em meio-tom. Combine formas, cores e fundos no próprio navegador.",
+      "headings": {
+        "steps": "Como usar",
+        "limitations": "Recursos e limitações",
+        "faq": "Perguntas frequentes"
+      },
+      "steps": [
+        "**Escolha um tipo de conteúdo** Introduza um URL ou texto, ou forneça credenciais Wi-Fi, dados de contato, e-mail, telefone, SMS, localização ou informações do evento do calendário.",
+        "**Escolha um estilo criativo** Selecione um código QR padrão ou explore diferentes estilos artísticos.",
+        "**Personalize o seu projeto** Ajustar os padrões do corpo, as formas do buscador, as cores, os gradientes, os fundos e as configurações de codificação com uma visualização ao vivo.",
+        "**Revisão e download** Verifique o resultado da visualização, teste o design com o seu telefone, escolha um tamanho de saída e baixe PNG, SVG ou JPEG."
+      ],
+      "limitations": [
+        "Suporta nove tipos de conteúdo: URLs, texto, Wi-Fi, contatos (vCard 3.0), e-mail, telefone, SMS, locais e eventos de calendário. Ações disponíveis após a digitalização dependem do dispositivo e da aplicação de digitalização.",
+        "Inclui um código QR padrão e dez estilos criativos, com padrões geométricos, linhas, arte de composição, meios-tones de imagem, encontradores personalizáveis, cores, gradientes e fundos.",
+        "O conteúdo codificado é limitado a 2.000 unidades de código UTF-16, incluindo formatamento, escape e serialização. A capacidade real de QR depende do conteúdo, versão e nível de correção de erro.",
+        "Oferece quatro níveis de correção de erros (L, M, Q e H), versões de 1 a 40, oito máscaras e zonas de silêncio ajustáveis. Níveis de correção ou versões mais altos podem aumentar a densidade do código.",
+        "Suporta exportações de PNG, SVG e JPEG de 128 a 2400 pixels, incluindo obras de arte completas e saída apenas em QR. PNG e SVG suportam transparência, enquanto o JPEG usa um matado opaco.",
+        "Os padrões artísticos, o contraste, os fundos transparentes, o tamanho da saída e as condições do mundo real podem afetar a legibilidade. Teste a arte final com o seu telefone antes de compartilhar ou imprimir."
+      ],
+      "faq": [
+        {
+          "question": "Posso criar códigos QR artísticos gratuitamente?",
+          "answer": "Sim. Todos os recursos de criação 2D atualmente disponíveis são gratuitos e não exigem conta. Escolha entre vários estilos artísticos, personalize padrões, formas, cores, gradientes e fundos, e baixe seu design."
+        },
+        {
+          "question": "Posso gerar códigos QR Wi-Fi e cartões de contato?",
+          "answer": "Sim. Selecione o tipo de conteúdo apropriado e digite as informações necessárias. Códigos QR Wi-Fi suportam configurações comuns de rede pessoal, enquanto os contatos usam vCard 3.0. Ações disponíveis dependem do dispositivo de digitalização. Qualquer pessoa com acesso a um código QR Wi-Fi pode ser capaz de ler sua senha."
+        },
+        {
+          "question": "Os códigos QR gerados expiram?",
+          "answer": "Esta ferramenta cria códigos QR estáticos sem depender de um serviço de redirecionamento Tool4Furry. Eles não expiram automaticamente quando você parar de usar a ferramenta. No entanto, o URL codificado, senha de rede ou outras informações podem mudar ou ficar indisponíveis."
+        },
+        {
+          "question": "Por que alguns códigos QR são difíceis de escanear?",
+          "answer": "Pequenas formas, contraste insuficiente, padrões de buscador modificados, fundos distraentes ou matrizes QR densas podem afetar a legibilidade. Tente um tamanho de saída maior, configurações de forma diferentes, contraste mais forte ou um padrão de buscador mais reconhecível. Verificações de digitalização do software não podem garantir a legibilidade em todos os dispositivos ou em todos os ambientes."
+        }
+      ]
+    },
+    "de": {
+      "title": "Kostenloser QR-Code-Generator – individuelle und kreative QR-Codes | Tool4Furry",
+      "description": "Erstelle kostenlose Standard- und Design-QR-Codes für URLs, Text, WLAN, Kontakte und mehr. Gestalte Formen, Positionsmuster, Farbverläufe und Hintergründe. Exportiere PNG, SVG oder JPEG.",
+      "h1": "QR-Code-Generator",
+      "intro": "Erstelle persönliche QR-Codes für URLs, Text, WLAN-Zugangsdaten, Kontakte und mehr. Wähle zwischen schlichten Standard-Codes, ausdrucksstarken Linien, geometrischen Mustern, Farbverläufen und Bildrastern. Passe Formen, Farben und Hintergründe direkt im Browser an dein Design an.",
+      "headings": {
+        "steps": "So funktioniert’s",
+        "limitations": "Funktionen und Grenzen",
+        "faq": "Häufige Fragen"
+      },
+      "steps": [
+        "**Inhaltstyp wählen** Gib eine URL oder Text ein. Weitere Typen sind WLAN, Kontakt, E-Mail, Telefon, SMS, Standort und Kalendereintrag.",
+        "**Stil wählen** Verwende einen Standard-QR-Code oder probiere die kreativen Stile aus.",
+        "**Design anpassen** Ändere Modulformen, Positionsmuster, Farben, Farbverläufe, Hintergrund und Kodierung mit Live-Vorschau.",
+        "**Prüfen und herunterladen** Sieh dir das Ergebnis der Vorschauprüfung an und teste den Code mit deinem Handy. Wähle eine Größe und lade PNG, SVG oder JPEG herunter."
+      ],
+      "limitations": [
+        "Unterstützt neun Inhaltstypen: URL, Text, WLAN, Kontakt (vCard 3.0), E-Mail, Telefon, SMS, Standort und Kalendereintrag. Die Aktionen nach dem Scannen hängen vom Gerät und von der App ab.",
+        "Ein Standard-QR-Code und zehn kreative Stile bieten geometrische Muster, Linien, Kompositionskunst, Bildraster, Positionsmuster, Farben, Farbverläufe und Hintergründe. Die Einstellungen hängen vom Stil ab.",
+        "Der kodierte Inhalt darf einschließlich Formatierung, Maskierung und Serialisierung höchstens 2.000 UTF-16-Codeeinheiten umfassen. Die tatsächliche Kapazität hängt von Inhalt, Version und Fehlerkorrektur ab.",
+        "Unterstützt die Stufen L, M, Q und H, die Versionen 1–40, acht Maskenmuster und einstellbare Ruhezonen. Höhere Fehlerkorrektur oder Versionen können zu dichteren Mustern führen.",
+        "Exportiert PNG, SVG und JPEG von 128 bis 2.400 Pixeln als vollständiges Design oder nur den QR-Code. PNG und SVG unterstützen Transparenz. JPEG verwendet eine deckende Hintergrundfarbe.",
+        "Die Prüfung der Vorschau dient als Orientierung. Muster, Kontrast, Transparenz, Größe und Umgebung können die Lesbarkeit beeinflussen. Teste die endgültige Datei mit deinem Handy, bevor du sie teilst oder druckst."
+      ],
+      "faq": [
+        {
+          "question": "Kann ich kreative QR-Codes kostenlos erstellen?",
+          "answer": "Ja. Alle derzeit verfügbaren 2D-Funktionen sind kostenlos und erfordern kein Konto. Wähle einen Stil, passe Muster, Positionsmuster, Farben, Verläufe und Hintergrund an und lade das Design herunter."
+        },
+        {
+          "question": "Kann ich WLAN-QR-Codes und Kontaktkarten erstellen?",
+          "answer": "Ja. Wähle den passenden Inhaltstyp und fülle die Angaben aus. WLAN-QR-Codes unterstützen gängige private Netzwerke, Kontakte verwenden vCard 3.0. Die Aktionen hängen vom Scanner ab. Wer den WLAN-Code erhält, kann unter Umständen das Passwort lesen."
+        },
+        {
+          "question": "Laufen erstellte QR-Codes ab?",
+          "answer": "Das Tool erzeugt statische QR-Codes ohne Weiterleitungsdienst von Tool4Furry. Sie laufen nicht automatisch ab. Eine kodierte URL, ein WLAN-Passwort oder andere enthaltene Daten können sich jedoch ändern oder nicht mehr verfügbar sein."
+        },
+        {
+          "question": "Warum lassen sich manche kreativen QR-Codes schwer scannen?",
+          "answer": "Kleine Formen, schwacher Kontrast, veränderte Positionsmuster, auffällige Hintergründe oder dichte QR-Matrizen können das Scannen erschweren. Versuche eine größere Ausgabe, andere Formen, stärkeren Kontrast oder ein besser erkennbares Positionsmuster. Softwareprüfungen garantieren keine Lesbarkeit auf allen Geräten und unter allen Bedingungen."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Générateur gratuit de QR codes personnalisés et créatifs en ligne | Tool4Furry",
+      "description": "Créez des QR codes pour neuf types de contenu. Personnalisez les motifs, les repères, les dégradés et l’arrière-plan, puis exportez en PNG, SVG ou JPEG.",
+      "h1": "Générateur de QR codes",
+      "intro": "Transformez une URL, du texte, des identifiants Wi-Fi, des coordonnées ou d’autres informations en QR code personnalisé. Choisissez un code standard ou explorez des lignes, des motifs géométriques, des dégradés et des images en demi-teintes. Ajustez les formes, les couleurs et l’arrière-plan directement dans votre navigateur.",
+      "headings": {
+        "steps": "Mode d’emploi",
+        "limitations": "Fonctionnalités prises en charge et limites",
+        "faq": "Questions fréquentes"
+      },
+      "steps": [
+        "**Choisir le type de contenu** Saisissez une URL ou un texte, des identifiants Wi-Fi, les coordonnées d’un contact, un e-mail, un numéro de téléphone, un SMS, un lieu ou un événement de calendrier.",
+        "**Choisir un style** Sélectionnez un QR code standard ou explorez les styles créatifs.",
+        "**Personnaliser le visuel** Ajustez le motif principal, les repères, les couleurs, les dégradés, l’arrière-plan et les paramètres d’encodage. Vérifiez le résultat dans l’aperçu en direct.",
+        "**Tester et télécharger** Consultez le résultat du test logiciel, essayez de scanner le QR code avec votre téléphone, choisissez une taille et téléchargez le fichier en PNG, SVG ou JPEG."
+      ],
+      "limitations": [
+        "Neuf types de contenu sont pris en charge : URL, texte, Wi-Fi, contacts (vCard 3.0), e-mail, téléphone, SMS, localisation et événements de calendrier. Les actions proposées après la lecture dépendent de l’appareil et de l’application.",
+        "Un QR code standard et dix styles créatifs sont proposés : motifs géométriques, lignes, composition, images en demi-teintes, repères personnalisables, couleurs, dégradés et arrière-plans. Les réglages disponibles varient selon le style.",
+        "Le contenu encodé est limité à 2 000 unités de code UTF-16, formatage, échappement et sérialisation compris. La capacité réelle du QR code dépend du contenu, de la version et du niveau de correction d’erreurs.",
+        "Les niveaux de correction d’erreurs L, M, Q et H, les versions 1 à 40, les huit masques et les marges silencieuses réglables sont pris en charge. Augmenter le niveau de correction ou la version peut densifier le motif.",
+        "Export en PNG, SVG et JPEG de 128 à 2400 pixels, pour la composition complète ou le QR code seul. Le PNG et le SVG prennent en charge la transparence. Le JPEG utilise un fond opaque.",
+        "Le test logiciel est indicatif. Les motifs, le contraste, la transparence, la taille et les conditions réelles peuvent affecter la lecture. Testez le résultat avec votre téléphone avant de le partager ou de l’imprimer."
+      ],
+      "faq": [
+        {
+          "question": "Puis-je créer des QR codes artistiques gratuitement ?",
+          "answer": "Oui. Toutes les fonctions de création 2D actuellement disponibles sont gratuites et accessibles sans compte. Vous pouvez choisir un style, ajuster les motifs, les repères, les couleurs, les dégradés et l’arrière-plan, puis télécharger votre création."
+        },
+        {
+          "question": "Puis-je créer des QR codes Wi-Fi et des fiches de contact ?",
+          "answer": "Oui. Choisissez le type de contenu et renseignez les informations. Les QR codes Wi-Fi prennent en charge les configurations courantes des réseaux personnels. Les contacts utilisent le format vCard 3.0. Les actions proposées dépendent de l’appareil. Toute personne possédant le QR code Wi-Fi peut en lire le mot de passe."
+        },
+        {
+          "question": "Les QR codes générés expirent-ils ?",
+          "answer": "L’outil crée des QR codes statiques qui ne dépendent d’aucun service de redirection Tool4Furry. Ils n’expirent pas automatiquement lorsque vous cessez d’utiliser l’outil. L’URL, le mot de passe du réseau ou les autres informations encodées peuvent toutefois changer ou devenir indisponibles."
+        },
+        {
+          "question": "Pourquoi certains QR codes artistiques sont-ils difficiles à scanner ?",
+          "answer": "Des motifs trop petits, un contraste faible, des repères modifiés, un arrière-plan chargé ou une grille dense peuvent gêner la lecture. Essayez une taille plus grande, d’autres paramètres de forme, un meilleur contraste ou des repères plus faciles à reconnaître. Un test logiciel ne garantit pas la lecture sur tous les appareils ni dans toutes les conditions."
+        }
+      ]
     }
   },
   "regex-tester": {
@@ -2417,6 +5441,158 @@ export const localizedToolSeo = {
         {
           "question": "일부 정규식이 실행 시간 한도를 초과하는 이유는 무엇인가요?",
           "answer": "복잡한 패턴은 광범위한 백트랙킹을 요구할 수 있습니다. 이 도구는 별도의 작업자 및 실행 마감일을 사용하여 타임 아웃 작업을 종료합니다. 패턴을 단순화하고 입력을 단축하거나 실행 설정을 조정하십시오."
+        }
+      ]
+    },
+    "es": {
+      "title": "Probador de expresiones regulares en línea – Comprobar, buscar y reemplazar texto | Tool4Furry",
+      "description": "Prueba expresiones regulares, busca coincidencias, reemplaza y extrae texto.",
+      "h1": "Probador de expresiones regulares",
+      "intro": "Encuentra patrones en un texto, reemplaza coincidencias o extrae datos como correos, URL y números. Prueba expresiones regulares con resaltado en tiempo real, explicaciones, ejemplos y casos de prueba.",
+      "steps": [
+        "**Introduzca una expresión regular** Escribe tu propio patrón o comienza con un ejemplo integrado para explorar reglas comunes de juego.",
+        "**Agregar texto de prueba** Pruebe, edite o importe un archivo de texto local para ver partidos destacados y resultados correspondientes.",
+        "**Elija una operación** Encontrar coincidencias, reemplazar texto, extraer contenido o ejecutar casos de prueba. Ajustar opciones de emparejamiento según sea necesario.",
+        "**Revisar y guardar resultados** Inspeccione partidos, grupos de captura y explicaciones de patrón, luego copie resultados o descargue archivos de sustitución y extracción."
+      ],
+      "limitations": [
+        "Usa el motor RegExp de JavaScript del navegador, con grupos de captura con o sin nombre, aserciones, referencias inversas y las opciones compatibles. La sintaxis y el comportamiento pueden diferir de los de otros motores.",
+        "Admite coincidencias en tiempo real, reemplazos, extracción y casos de prueba. Los reemplazos se descargan como TXT, y los datos extraídos como TXT, JSON o CSV.",
+        "El patrón, el texto de prueba y la expresión de reemplazo admiten hasta 16 Ki, 2 Mi y 64 Ki unidades de código UTF-16, respectivamente. Los archivos locales UTF-8 admiten hasta 8 MiB y el texto decodificado debe ajustarse al límite correspondiente.",
+        "Conserva hasta 10.000 coincidencias, sujeto a los límites de captura acumulada y de búsqueda. Los resultados de reemplazo y extracción admiten hasta 16 Mi unidades de código UTF-16. Se indican los resultados parciales o que superan los límites.",
+        "Incluye explicaciones, diagramas estructurales y una referencia de sintaxis. Los patrones complejos pueden superar los límites de las explicaciones o los diagramas. Los diagramas muestran la estructura sintáctica, no la ejecución real del motor.",
+        "Las expresiones regulares se ejecutan en un Worker independiente con un límite predeterminado de 1,5 segundos. Se detienen las tareas que superan el límite. El texto se procesa en tu navegador y el sitio no lo sube ni lo guarda de forma permanente."
+      ],
+      "faq": [
+        {
+          "question": "¿Para qué se pueden usar expresiones regulares?",
+          "answer": "Las expresiones regulares encuentran texto que sigue un patrón particular. Los usos comunes incluyen encontrar números, extraer direcciones de correo electrónico y URL, identificar campos de registro, eliminar espacios adicionales y reemplazar texto."
+        },
+        {
+          "question": "¿Puedo usar esta herramienta sin conocer expresiones regulares?",
+          "answer": "Sí. Comience con un ejemplo incorporado y observe los partidos y resultados destacados. Breves explicaciones, diagramas estructurales y referencias de sintaxis le ayudan a entender y modificar patrones."
+        },
+        {
+          "question": "¿Puedo extraer direcciones de correo electrónico, URL u otro contenido del texto?",
+          "answer": "Sí. Elija modo Extracto e introduzca un patrón adecuado para extraer partidos completos o grupos seleccionados de captura. La herramienta admite la deduplicación, separadores de texto personalizados y las exportaciones TXT JSON o CSV."
+        },
+        {
+          "question": "¿Por qué algunas expresiones regulares pasan el tiempo fuera?",
+          "answer": "Los patrones complejos pueden requerir un retroceso extenso. La herramienta utiliza un Trabajador separado y un plazo de ejecución para terminar las tareas de timed-out. Trate de simplificar el patrón, acortar la entrada o ajustar la configuración de ejecución."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Testador de expressões regulares online | Tool4Furry",
+      "description": "Teste expressões regulares JavaScript em tempo real, com grupos de captura, prévia de substituição, extração, casos de teste e referência de sintaxe.",
+      "h1": "Testador de regex",
+      "intro": "Encontre padrões no texto, substitua trechos ou extraia e-mails, URLs e números. Explore expressões regulares com destaque em tempo real, explicações e exemplos. Você também pode validar padrões com casos de teste.",
+      "steps": [
+        "**Introduza uma expressão regular** Escreva seu próprio padrão ou comece com um exemplo incorporado para explorar regras comuns de correspondência.",
+        "**Adicionar texto de teste** Pegar, editar ou importar um arquivo de texto local para ver correspondências destacadas e resultados correspondentes.",
+        "**Escolha uma operação** Encontrar correspondências, substituir texto, extrair conteúdo ou executar casos de teste. Ajustar as opções de correspondência conforme necessário.",
+        "**Revisão e armazenamento de resultados** Inspectar correspondências, capturar grupos e explicações de padrões, depois copiar os resultados ou baixar arquivos de substituição e extracção."
+      ],
+      "limitations": [
+        "Usa o mecanismo JavaScript RegExp nativo do navegador, com grupos de captura comuns e nomeados, asserções, referências a grupos e flags compatíveis. A sintaxe e o comportamento podem ser diferentes de outros mecanismos de expressões regulares.",
+        "Suporta a combinação ao vivo, substituição de string, extração de texto e casos de teste. Os resultados de substituição podem ser baixados como TXT, enquanto a extração suporta TXT, JSON e CSV.",
+        "Os limites para padrões, texto de teste e expressões de substituição são, respectivamente, 16 Ki, 2 Mi e 64 Ki de unidades de código UTF-16. Arquivos UTF-8 importados podem ter até 8 MiB e também precisam respeitar o limite para o texto decodificado.",
+        "Mantém até 10.000 registros de correspondência, sujeitos aos limites acumulados de capturas e busca. A saída de substituição e extração é limitada a 16 Mi de unidades de código UTF-16. Resultados parciais ou acima do limite recebem uma indicação.",
+        "Inclui explicações de padrões, diagramas estruturais e referências de sintaxe. Padrões complexos podem exceder os limites de explicação ou diagrama. Os diagramas ilustram a estrutura da sintaxe e não representam a execução do mecanismo.",
+        "As expressões regulares são executadas em um Worker separado com um prazo de execução padrão de 1,5 segundos. As tarefas temporizadas são terminadas. Todo o texto é processado localmente no seu navegador sem carregamentos ou armazenamento persistente pelo site."
+      ],
+      "faq": [
+        {
+          "question": "Para que podem ser usadas expressões regulares?",
+          "answer": "Expressões regulares encontram texto que segue um padrão específico. Usos comuns incluem encontrar números, extrair endereços de e-mail e URLs, identificar campos de registro, remover espaços extras e substituir texto."
+        },
+        {
+          "question": "Posso usar esta ferramenta sem saber expressões regulares?",
+          "answer": "Sim. Comece com um exemplo incorporado e observe as correspondências e resultados destacados. Explicações breves, diagramas estruturais e referências de sintaxe ajudam a entender e modificar padrões."
+        },
+        {
+          "question": "Posso extrair endereços de e-mail, URLs ou outro conteúdo do texto?",
+          "answer": "Sim. Escolha o modo Extrair e insira um padrão adequado para extrair correspondências completas ou grupos de captura selecionados. A ferramenta suporta deduplicação, separadores de texto personalizados e exportações de TXT, JSON ou CSV."
+        },
+        {
+          "question": "Por que algumas expressões regulares passam o tempo?",
+          "answer": "Os padrões complexos podem exigir uma extensa retrocessão. A ferramenta usa um Worker separado e um prazo de execução para terminar tarefas agotadas. Tente simplificar o padrão, reduzir a entrada ou ajustar as configurações de execução."
+        }
+      ]
+    },
+    "de": {
+      "title": "Regex-Tester online – Text finden, ersetzen und extrahieren | Tool4Furry",
+      "description": "Teste reguläre Ausdrücke für JavaScript mit Live-Treffern, Gruppen, Ersetzungsvorschau, Testfällen, Erläuterungen und Syntaxreferenz. Die Daten bleiben im Browser.",
+      "h1": "Regex-Tester",
+      "intro": "Finde Muster in Texten, ersetze Treffer oder extrahiere E-Mail-Adressen, URLs und Zahlen. Nutze Live-Hervorhebung, Erklärungen und Beispiele, um reguläre Ausdrücke mit eigenen Testfällen zu prüfen.",
+      "steps": [
+        "**Regulären Ausdruck eingeben** Schreibe ein eigenes Muster oder probiere die Suchregeln mit einem integrierten Beispiel aus.",
+        "**Testtext hinzufügen** Füge Text ein, bearbeite ihn oder importiere eine lokale Textdatei, um markierte Treffer und Ergebnisse zu sehen.",
+        "**Aktion wählen** Finde Treffer, ersetze Text, extrahiere Inhalte oder führe Testfälle aus. Passe die Suchoptionen bei Bedarf an.",
+        "**Prüfen und speichern** Sieh Treffer, Erfassungsgruppen und Erklärungen an. Kopiere die Ergebnisse oder lade Ersetzung und Extraktion als Datei herunter."
+      ],
+      "limitations": [
+        "Verwendet die JavaScript-RegExp-Engine des Browsers einschließlich normaler und benannter Erfassungsgruppen, Positionsprüfungen, Rückverweisen und unterstützten Flags. Syntax und Verhalten können von anderen Regex-Engines abweichen.",
+        "Bietet Live-Suche, Ersetzung, Textextraktion und Testfälle. Ersetzungen können als TXT gespeichert werden, Extraktionen als TXT, JSON oder CSV.",
+        "Muster, Testtext und Ersetzung sind auf 16 Ki, 2 Mi beziehungsweise 64 Ki UTF-16-Codeeinheiten begrenzt. UTF-8-Importe dürfen höchstens 8 MiB groß sein und müssen dekodiert das Textlimit einhalten.",
+        "Behält bis zu 10.000 Treffer unter Berücksichtigung der Limits für Gruppeninhalte und Suche. Ersetzungs- und Extraktionsergebnisse sind auf 16 Mi UTF-16-Codeeinheiten begrenzt. Teilresultate und Limitüberschreitungen werden angezeigt.",
+        "Erklärt Muster mit Syntaxdiagrammen und Referenzen. Komplexe Muster können die Grenzen für Erklärung und Diagramm überschreiten. Diagramme erklären die Syntaxstruktur und bilden den tatsächlichen Ausführungspfad nicht ab.",
+        "Reguläre Ausdrücke laufen in einem separaten Worker. Das Standard-Zeitlimit beträgt 1,5 Sekunden. Aufgaben über diesem Limit werden beendet. Texte bleiben ohne Upload oder dauerhafte Speicherung im Browser."
+      ],
+      "faq": [
+        {
+          "question": "Wofür kann ich reguläre Ausdrücke verwenden?",
+          "answer": "Sie finden Text, der zu einem Muster passt. Damit kannst du Zahlen suchen, E-Mail-Adressen und URLs extrahieren, Felder in Protokollen finden, überflüssigen Leerraum entfernen oder Text ersetzen."
+        },
+        {
+          "question": "Kann ich das Tool ohne Regex-Kenntnisse verwenden?",
+          "answer": "Ja. Starte mit einem Beispiel und prüfe die hervorgehobenen Treffer. Kurze Erklärungen, Diagramme und die Syntaxreferenz helfen beim Verstehen und Anpassen."
+        },
+        {
+          "question": "Kann ich E-Mail-Adressen, URLs oder andere Inhalte aus Text extrahieren?",
+          "answer": "Ja. Wähle „Extrahieren“ und gib ein passendes Muster ein. Du kannst alle Treffer oder einzelne Erfassungsgruppen extrahieren, Duplikate entfernen, Trennzeichen ändern und als TXT, JSON oder CSV exportieren."
+        },
+        {
+          "question": "Warum überschreiten manche regulären Ausdrücke das Zeitlimit?",
+          "answer": "Komplexe Muster können sehr viele Möglichkeiten durchsuchen. Ein separater Worker beendet Aufgaben nach Ablauf des Zeitlimits. Versuche ein einfacheres Muster, weniger Testtext oder andere Ausführungseinstellungen."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Tester des expressions régulières en ligne | Tool4Furry",
+      "description": "Testez un motif sur votre texte, inspectez les correspondances et leurs groupes, puis essayez les fonctions de remplacement ou d’extraction.",
+      "h1": "Testeur d’expressions régulières",
+      "intro": "Recherchez des motifs dans un texte, remplacez les correspondances ou extrayez des e-mails, des URL et des nombres. Testez vos expressions régulières avec la surbrillance, les explications, les exemples intégrés et les cas de test.",
+      "steps": [
+        "**Entrez une expression régulière** Écrivez votre propre modèle ou commencez par un exemple intégré pour explorer les règles communes de correspondance.",
+        "**Ajouter du texte de test** Passez, modifiez ou importez un fichier texte local pour voir les correspondances mises en évidence et les résultats correspondants.",
+        "**Choisissez une opération** Trouver des correspondances, remplacer du texte, extraire du contenu ou exécuter des cas d’essai. Ajustez les options de correspondance selon les besoins.",
+        "**Révision et sauvegarde des résultats** Inspectez les correspondances, capturez les groupes et les explications des modèles, puis copiez les résultats ou téléchargez des fichiers de remplacement et d’extraction."
+      ],
+      "limitations": [
+        "Utilise le moteur RegExp JavaScript natif du navigateur, y compris les groupes de capture ordinaires et nommés, les affirmations, les références et les drapeaux pris en charge. La syntaxe et le comportement peuvent différer des autres moteurs regex.",
+        "Prend en charge la correspondance en direct, le remplacement des chaînes, l’extraction de texte et les cas d’essai. Les résultats de remplacement peuvent être téléchargés sous forme de TXT, tandis que l’extraction prend en charge TXT, JSON et CSV.",
+        "Les modèles, le texte d’essai et les expressions de remplacement prennent en charge respectivement jusqu’à 16 unités de code UTF-16 Ki, 2 Mi et 64 Ki. Les importations locales de fichiers UTF-8 sont limitées à 8 MiB et doivent également correspondre au budget du texte décodé.",
+        "Conserve jusqu’à 10 000 enregistrements de correspondance, sous réserve des données de capture cumulées et des budgets de numérisation. Les sorties de remplacement et d’extraction sont limitées à 16 unités de code UTF-16 Mi. Des résultats partiels ou dépassant le budget sont clairement indiqués.",
+        "Inclut les explications des modèles, les diagrammes structurels et les références de syntaxe. Les modèles complexes peuvent dépasser les budgets d’explication ou de diagramme. Les diagrammes illustrent la structure de la syntaxe plutôt que le chemin d’exécution réel du moteur.",
+        "Les expressions régulières s’exécutent dans un Worker distinct, avec un délai maximal par défaut de 1,5 seconde. Toute tâche qui dépasse ce délai est arrêtée. Le texte est traité localement dans votre navigateur, sans envoi à un serveur ni stockage permanent par le site."
+      ],
+      "faq": [
+        {
+          "question": "À quoi les expressions régulières peuvent- elles servir ?",
+          "answer": "Les expressions régulières trouvent un texte qui suit un modèle particulier. Les utilisations courantes comprennent la recherche de numéros, l’extraction d’adresses e-mail et d’URL, l’identification de champs de journaux, la suppression d’espaces supplémentaires et le remplacement du texte."
+        },
+        {
+          "question": "Puis-je utiliser cet outil sans connaître les expressions régulières ?",
+          "answer": "- Oui, c’est vrai. Commencez par un exemple intégré et observez les correspondances et les résultats mis en évidence. Des explications courtes, des diagrammes structurels et des références de syntaxe vous aident à comprendre et à modifier les schémas."
+        },
+        {
+          "question": "Puis-je extraire des adresses e-mail, des URL ou d’autres contenus du texte ?",
+          "answer": "- Oui, c’est vrai. Choisissez le mode Extrait et entrez un schéma approprié pour extraire des correspondances complètes ou des groupes de capture sélectionnés. L’outil prend en charge la déduplication, les séparateurs de texte personnalisés et les exportations TXT, JSON ou CSV."
+        },
+        {
+          "question": "Pourquoi certaines expressions régulières prennent- elles du temps ?",
+          "answer": "Des modèles complexes peuvent nécessiter un suivi approfondi. L’outil utilise un travailleur séparé et un délai d’exécution pour terminer les tâches dépassées. Essayez de simplifier le schéma, raccourcissez l’entrée ou ajustez les paramètres d’exécution."
         }
       ]
     }
@@ -2535,6 +5711,158 @@ export const localizedToolSeo = {
           "answer": "아니요. 파일 읽기, 분석, 미리보기, 편집, 변환과 출력 파일 생성은 브라우저에서 진행합니다. Tool4Furry는 자막을 받거나 영구 저장하지 않습니다."
         }
       ]
+    },
+    "es": {
+      "title": "Herramientas de subtítulos en línea – Convertir y editar SRT y WebVTT | Tool4Furry",
+      "description": "Previsualiza, ajusta y convierte subtítulos en el navegador.",
+      "h1": "Herramientas de subtítulos",
+      "intro": "Importar subtítulos, previsualizar cada ficha y convertir entre SRT y WebVTT. Ajuste el tiempo y editar texto cuando necesite.",
+      "steps": [
+        "**Importar subtítulos** Elija o suelte un archivo SRT o WebVTT, o pegar texto subtítulo. Tres cues de muestra están disponibles cuando primero abra la herramienta.",
+        "**Revisar los cues** La herramienta detecta el formato fuente y muestra el tiempo de inicio, el tiempo de finalización y el texto de cada subtítulo.",
+        "**Convertir o ajustar** Elija SRT o WebVTT como el formato de salida. El modo avanzado también le permite cambiar el tiempo, editar cues individuales o modificar el texto fuente.",
+        "**Copiar o descargar** Revise el resultado, luego copie los subtítulos convertidos o descargue el formato de archivo seleccionado."
+      ],
+      "limitations": [
+        "Admite la conversión entre subtítulos comunes SRT y WebVTT, detección automática de formato, texto de cue multilineal y una lista de cue visual. Se incluyen los subtítulos de muestra.",
+        "El modo avanzado admite el cambio de valores de milisegundos de todos los cues, la edición de los tiempos individuales y el texto, y la aplicación de ediciones validadas de fuentes.",
+        "La lectura de archivos se limita a 32 MiB, con hasta 16 millones UTF-16 unidades de código y 100,000 cues por documento. Grandes previsualizaciones están paginadas; capacidad práctica también depende de recursos del navegador y del dispositivo.",
+        "Soportes UTF-8 archivos subtítulos, incluyendo BOM y LF/ CRLF finales de línea. Output utiliza la sintaxis de tiempo del formato de destino y preserva el texto de cue multilínea compatible.",
+        "Algunos WebVTT identificadores de cue, ajustes de posicionamiento y texto de cabecera se conservan. NOTA, bloques STYLE y REGION no son compatibles. Convertir a SRT puede desechar WebVTT - información específica, que se informa al usuario.",
+        "Los horarios inválidos, los tiempos de cambio negativos, las duraciones no positivas y las estructuras no compatibles impiden la exportación. El cambio de tiempo general no está disponible para WebVTT cues con los horarios inline. Los archivos permanecen en su navegador sin subidas ni almacenamiento persistente."
+      ],
+      "faq": [
+        {
+          "question": "¿Puedo convertir SRT a VTT y VTT a SRT?",
+          "answer": "Sí. Importar el formato y la herramienta lo detecta automáticamente. Elija SRT o WebVTT como la salida y descargar el archivo convertido. También puede probar los subtítulos de muestra incorporados primero."
+        },
+        {
+          "question": "¿Cómo cambio el tiempo de subtítulos?",
+          "answer": "Abrir modo avanzado, elegir más temprano o más tarde, e introducir un tiempo compensado en segundos, como 0.25 o 1.5. La herramienta cambia los tiempos de cue sin cambiar sus duraciónes. Los tiempos inválidos o negativos resultantes evitan la exportación."
+        },
+        {
+          "question": "¿Se va a convertir WebVTT a SRT perder cualquier información?",
+          "answer": "Puede ser. Los tiempos ordinarios y el texto pueden ser convertidos, pero algunos WebVTT - posicionamiento específico, identificadores e información de cabecera no pueden ser representados en SRT. La herramienta reporta pérdidas relevantes y rechaza bloques de NOTA, STYLE y REGION no soportados en lugar de eliminarlos silenciosamente."
+        },
+        {
+          "question": "¿Están cargados mis archivos subtítulos?",
+          "answer": "No. Lectura, persiguiendo, previsualización, edición, conversión y generación de archivos subtítulos ocurren localmente en su navegador. Tool4Furry no recibe o almacena constantemente sus subtítulos."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Converter legendas SRT para VTT e VTT para SRT | Tool4Furry",
+      "description": "Converta legendas SRT e WebVTT. Visualize cada bloco, ajuste os tempos, edite texto e marcações ou baixe os arquivos convertidos no navegador.",
+      "h1": "Ferramentas de legendas",
+      "intro": "Importe suas legendas, confira cada bloco e converta entre SRT e WebVTT. Ajuste os tempos e edite o texto quando precisar.",
+      "steps": [
+        "**Importe as legendas.** Selecione ou arraste um arquivo SRT ou WebVTT, ou cole o texto. Ao abrir a ferramenta, você encontra três blocos de exemplo.",
+        "**Confira os blocos.** A ferramenta detecta o formato e exibe o início, o fim e o texto de cada bloco.",
+        "**Converta ou ajuste.** Selecione SRT ou WebVTT como formato de saída. No modo Avançado, você também pode deslocar os tempos, editar blocos separadamente ou modificar o texto original.",
+        "**Copie ou baixe.** Confira o resultado e copie as legendas convertidas ou baixe o arquivo no formato escolhido."
+      ],
+      "limitations": [
+        "Converte legendas comuns entre SRT e WebVTT, detecta o formato automaticamente, aceita blocos com várias linhas e mostra uma lista visual de blocos. Inclui legendas de exemplo.",
+        "O modo Avançado permite deslocar todos os blocos com precisão de milissegundos, editar tempos e textos individualmente e aplicar alterações validadas no texto original.",
+        "A leitura de arquivos tem limite de 32 MiB, com até 16 milhões de unidades de código UTF-16 e 100.000 blocos por documento. Prévias extensas são paginadas. A capacidade prática também depende dos recursos do navegador e do dispositivo.",
+        "Aceita arquivos de legenda em UTF-8 com ou sem BOM e quebras de linha LF ou CRLF. A saída usa a sintaxe de marcação de tempo do formato selecionado e preserva blocos de várias linhas compatíveis.",
+        "Alguns identificadores WebVTT, opções de posicionamento e textos de cabeçalho são preservados. Blocos NOTE, STYLE e REGION são incompatíveis. A conversão para SRT pode descartar informações específicas de WebVTT. Nesse caso, a ferramenta informa o que foi descartado.",
+        "Marcas de tempo inválidas, horários negativos após o deslocamento, blocos de duração zero ou negativa e estruturas incompatíveis impedem a exportação. O deslocamento global não funciona em blocos WebVTT com marcas de tempo no texto. Os arquivos permanecem no navegador, sem envio nem armazenamento persistente."
+      ],
+      "faq": [
+        {
+          "question": "Posso converter SRT em VTT e VTT em SRT?",
+          "answer": "Sim. Importe um arquivo em qualquer um dos formatos para detectá-lo automaticamente. Selecione SRT ou WebVTT como saída e baixe o resultado. Se preferir, teste as legendas de exemplo."
+        },
+        {
+          "question": "Como ajusto os tempos da legenda?",
+          "answer": "No modo Avançado, selecione Adiantar ou Atrasar e indique o deslocamento em segundos, como 0,25 ou 1,5. A ferramenta desloca os horários sem alterar a duração dos blocos. Tempos inválidos ou negativos impedem a exportação."
+        },
+        {
+          "question": "A conversão de WebVTT para SRT perde informações?",
+          "answer": "Pode perder. Tempos e textos comuns são convertidos, mas certos dados de posicionamento, identificadores e cabeçalhos WebVTT não têm equivalente em SRT. A ferramenta indica perdas relevantes e rejeita blocos NOTE, STYLE e REGION incompatíveis."
+        },
+        {
+          "question": "Meus arquivos de legenda são enviados a algum servidor?",
+          "answer": "Não. A leitura, análise, prévia, edição, conversão e geração dos arquivos ocorrem no navegador. O Tool4Furry não recebe nem armazena suas legendas de forma persistente."
+        }
+      ]
+    },
+    "de": {
+      "title": "SRT in VTT und VTT in SRT umwandeln | Tool4Furry",
+      "description": "Konvertiere Untertitel zwischen SRT und WebVTT. Prüfe einzelne Einträge, passe Zeitmarken oder Text an und lade das Ergebnis lokal herunter.",
+      "h1": "Untertitel-Tools",
+      "intro": "Importiere Untertitel, prüfe jeden Eintrag in der Vorschau und wandle SRT und WebVTT ineinander um. Zeitmarken und Text lassen sich direkt bearbeiten.",
+      "steps": [
+        "**Untertitel importieren** Wähle eine SRT- oder WebVTT-Datei aus, ziehe sie in den Arbeitsbereich oder füge Text ein. Beim ersten Öffnen stehen drei Beispieleinträge bereit.",
+        "**Einträge prüfen** Das Tool erkennt das Format und zeigt Startzeit, Endzeit und Text jedes Eintrags.",
+        "**Konvertieren oder anpassen** Wähle SRT oder WebVTT als Ausgabe. Im erweiterten Modus kannst du Zeiten verschieben, einzelne Einträge bearbeiten oder den Quelltext ändern.",
+        "**Kopieren oder herunterladen** Prüfe das Ergebnis und kopiere die konvertierten Untertitel oder lade die Datei herunter."
+      ],
+      "limitations": [
+        "Konvertiert gängige SRT- und WebVTT-Dateien, erkennt das Format automatisch und unterstützt mehrzeilige Einträge. Eine visuelle Liste und Beispieldaten sind enthalten.",
+        "Im erweiterten Modus kannst du alle Einträge millisekundengenau verschieben, einzelne Zeiten und Texte bearbeiten und geprüfte Änderungen am Quelltext übernehmen.",
+        "Die Datei darf bis zu 32 MiB groß sein. Pro Dokument sind bis zu 16 Millionen UTF-16-Codeeinheiten und 100.000 Untertiteleinträge möglich. Lange Vorschauen sind aufgeteilt. Die praktische Kapazität hängt auch von Browser und Gerät ab.",
+        "Unterstützt UTF-8-Untertiteldateien einschließlich BOM sowie LF und CRLF. Die Ausgabe verwendet die Zeitsyntax des Zielformats und erhält unterstützte mehrzeilige Texte.",
+        "Bestimmte Kennungen, Positionierungseinstellungen und Kopfzeilentexte von WebVTT bleiben erhalten. NOTE-, STYLE- und REGION-Blöcke werden nicht unterstützt. Beim Konvertieren nach SRT können WebVTT-spezifische Angaben entfallen. Das Tool weist darauf hin.",
+        "Ungültige Zeiten, negative Ergebnisse nach Verschiebung, Einträge ohne positive Dauer und nicht unterstützte Strukturen verhindern den Export. Bei WebVTT mit Zeitmarken im Text steht die gemeinsame Verschiebung nicht zur Verfügung. Dateien bleiben ohne Upload oder dauerhafte Speicherung im Browser."
+      ],
+      "faq": [
+        {
+          "question": "Kann ich SRT in VTT und VTT in SRT umwandeln?",
+          "answer": "Ja. Das Tool erkennt beim Import das Format. Wähle SRT oder WebVTT als Ausgabe und lade die Datei herunter. Du kannst zuerst die integrierten Beispiele ausprobieren."
+        },
+        {
+          "question": "Wie verschiebe ich Untertitel zeitlich?",
+          "answer": "Wähle im erweiterten Modus „Früher“ oder „Später“ und gib einen Versatz in Sekunden ein, etwa 0.25 oder 1.5. Die Dauer der Einträge bleibt erhalten. Ungültige oder negative Zeiten verhindern den Export."
+        },
+        {
+          "question": "Können bei der Konvertierung von WebVTT zu SRT Informationen verloren gehen?",
+          "answer": "Ja. Übliche Zeiten und Texte lassen sich konvertieren. Manche positionierungsbezogenen Angaben, Kennungen und Kopfzeilen aus WebVTT lassen sich in SRT nicht darstellen. Das Tool zeigt relevante Verluste an und lehnt nicht unterstützte NOTE-, STYLE- und REGION-Blöcke ab."
+        },
+        {
+          "question": "Werden meine Untertiteldateien hochgeladen?",
+          "answer": "Nein. Lesen, Prüfen, Vorschau, Bearbeitung, Konvertierung und Erstellung laufen lokal. Tool4Furry erhält deine Untertitel nicht und speichert sie nicht dauerhaft."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Convertir des sous-titres SRT en VTT et VTT en SRT | Tool4Furry",
+      "description": "Vérifiez et convertissez des sous-titres entre SRT et WebVTT directement dans le navigateur.",
+      "h1": "Convertisseur de sous-titres",
+      "intro": "Importez des sous-titres, prévisualisez chaque segment et convertissez-les entre SRT et WebVTT. Ajustez leur synchronisation et éditez le texte au besoin.",
+      "steps": [
+        "**Les sous-titres à importer** Choisissez ou laissez tomber un fichier SRT ou WebVTT, ou collez le texte de sous-titre. Trois échantillons sont disponibles lorsque vous ouvrez l’outil pour la première fois.",
+        "**Revoir les indices** L’outil détecte le format source et affiche l’heure de démarrage, l’heure de fin et le texte de chaque sous-titre.",
+        "**Convertir ou ajuster** Choisissez SRT ou WebVTT comme format de sortie. Le mode avancé vous permet également de changer le timing, de modifier les indices individuels ou de modifier le texte source.",
+        "**Copier ou télécharger** Revoir le résultat, puis copier les sous-titres convertis ou télécharger le format de fichier sélectionné."
+      ],
+      "limitations": [
+        "Prend en charge la conversion entre les sous-titres SRT et WebVTT communs, la détection automatique du format, le texte de signal multilinier et une liste de signal visuel. Des sous-titres sont inclus.",
+        "Le mode avancé prend en charge le déplacement précis de tous les signaux en millisecondes, l’édition de temps et de texte individuels et l’application de modifications de source validées.",
+        "La lecture des fichiers est limitée à 32 MiB, avec jusqu’à 16 millions d’unités de code UTF-16 et 100 000 signaux par document. Les grandes prévisualisations sont paginées ; la capacité pratique dépend également des ressources du navigateur et de l’appareil.",
+        "Prend en charge les fichiers de sous-titres UTF-8, y compris les extrémités des lignes BOM et LF/CRLF. La sortie utilise la syntaxe de chronométrage du format de destination et conserve le texte de cue multiline soutenu.",
+        "Certains identifiants WebVTT, paramètres de positionnement et texte d’en-tête sont conservés. NOTE, les blocs STYLE et REGION ne sont pas pris en charge. La conversion en SRT peut éliminer les informations spécifiques à WebVTT, qui sont communiquées à l’utilisateur.",
+        "Les horodatages invalides, les temps de déplacement négatifs, les durées non positives et les structures non soutenues empêchent l’exportation. Le changement de temps global n’est pas disponible pour les signaux WebVTT avec horodatages en ligne. Les fichiers restent dans votre navigateur sans envoi à un serveur ni stockage permanent."
+      ],
+      "faq": [
+        {
+          "question": "Je peux convertir SRT en VTT et VTT en SRT ?",
+          "answer": "- Oui, c’est vrai. Importer l’un ou l’autre format et l’outil le détecte automatiquement. Choisissez SRT ou WebVTT comme sortie et téléchargez le fichier converti. Vous pouvez aussi essayer d’abord les sous-titres de l’échantillon intégrés."
+        },
+        {
+          "question": "Comment changer le temps des sous-titres ?",
+          "answer": "Ouvrez le mode Avancé, sélectionnez Plus tôt ou plus tard, et entrez un décalage de temps en secondes, par exemple 0,25 ou 1,5. L’outil modifie les temps de signal sans modifier leur durée. Les délais invalides ou négatifs qui en résultent empêchent l’exportation."
+        },
+        {
+          "question": "La conversion de WebVTT en SRT perdra-t-elle des informations ?",
+          "answer": "C’est peut-être. Les temps de signal et le texte ordinaires peuvent être convertis, mais certains emplacements, identifiants et informations d’en-tête spécifiques WebVTT ne peuvent pas être représentés dans SRT. L’outil rapporte les pertes pertinentes et rejette les blocs NOTE, STYLE et REGION non pris en charge plutôt que de les supprimer silencieusement."
+        },
+        {
+          "question": "Mes fichiers de sous-titres sont-ils envoyés à un serveur ?",
+          "answer": "La lecture, l’analyse, l’aperçu, l’édition, la conversion et la génération de fichiers de sous-titres se produisent tous localement dans votre navigateur. Tool4Furry ne reçoit pas ou ne stocke pas constamment vos sous-titres."
+        }
+      ]
     }
   },
   "svg-converter": {
@@ -2649,6 +5977,158 @@ export const localizedToolSeo = {
         {
           "question": "SVG로 웹사이트 파비콘을 만들 수 있나요?",
           "answer": "예. 출력 형식으로 ICO를 선택하고 필요한 아이콘 크기를 선택하십시오. 단일 ICO 파일은 웹 사이트 아이콘 및 기타 호환 응용 프로그램에 대한 여러 가지 해상도를 포함 할 수 있습니다."
+        }
+      ]
+    },
+    "es": {
+      "title": "Conversor SVG en línea – Rasterizar SVG o vectorizar imágenes | Tool4Furry",
+      "description": "Convierte entre SVG y los formatos de imagen más habituales.",
+      "h1": "Conversor SVG",
+      "intro": "Convierte gráficos vectoriales e imágenes con tres modos: rasterizar SVG, vectorizar un mapa de bits e incrustar una imagen. Crea imágenes de alta resolución, iconos web y SVG editables a partir de logotipos, ilustraciones y dibujos.",
+      "steps": [
+        "**Elija un modo de conversión** Seleccione SVG rasterización, vectorización de bitmap o embedding de imagen.",
+        "**Importar su archivo** Abra un SVG o imagen de raster soportada, o pegar y editar SVG código fuente directamente.",
+        "**Ajuste los ajustes de conversión** Configure formatos de salida, dimensiones, fondos, presets de vectorización o ajuste de imagen, y revise la vista previa.",
+        "**Guardar el resultado** Descargue el archivo de imagen convertido, ICO o SVG, o utilice las funciones de portapapeles compatibles."
+      ],
+      "limitations": [
+        "Rasteriza SVG a PNG, JPEG, WebP, AVIF e ICO. La salida rasterizada estándar admite hasta 16.384 píxeles por lado y 40 megapíxeles. Los efectos complejos, la codificación AVIF y el dispositivo tienen límites propios.",
+        "Los SVG admiten hasta 32 MiB. Los documentos grandes se muestran en un modo restringido. Se aceptan formas estáticas habituales, trazados, texto, degradados, máscaras, recortes y CSS compatible. No se garantiza la compatibilidad con cualquier SVG.",
+        "Vectoriza PNG, JPEG, WebP y AVIF en color, blanco y negro o arte de píxeles. El trazado estándar trabaja con un máximo aproximado de cuatro megapíxeles. Puede reducir la resolución de las imágenes más grandes.",
+        "La vectorización reconstruye las formas y puede simplificar fotografías complejas, degradados y texturas finas. El modo de arte de píxeles busca conservar la cuadrícula. La precisión del color semitransparente depende de cómo decodifique el navegador.",
+        "Incrustar una imagen crea un SVG autónomo con los datos rasterizados en lugar de reconstruir los trazados vectoriales. Los ICO admiten tamaños de 16, 32, 48, 64, 128 y 256 píxeles.",
+        "No se admiten scripts, recursos externos, animaciones no compatibles ni SVG que superen los límites de seguridad. Los archivos se leen, convierten y exportan en tu navegador, sin subidas ni almacenamiento permanente."
+      ],
+      "faq": [
+        {
+          "question": "¿A qué formatos puedo convertir archivos SVG a?",
+          "answer": "Los archivos Static SVG se pueden convertir en PNG, JPEG, WebP, AVIF e ICO. Puede ajustar las dimensiones de salida, escalado y fondos, mientras que formatos compatibles pueden preservar la transparencia."
+        },
+        {
+          "question": "¿Cómo puedo convertir un PNG o JPG en un real SVG?",
+          "answer": "Elija la vectorización bitmap, importar su imagen y seleccionar un preset de localización adecuado. El convertidor reconstruye las rutas vectoriales de los colores de imagen y contornos en lugar de simplemente incrustar el bitmap original."
+        },
+        {
+          "question": "¿Cuál es la diferencia entre la vectorización y la incrustación de imágenes?",
+          "answer": "Vectorization reconstruye gráficos vectoriales escalables y puede cambiar su apariencia. Image embedding preserva el contenido de raster dentro de un documento SVG sin hacerlo infinitamente escalable."
+        },
+        {
+          "question": "¿Puedo generar un favicón de sitio web de un SVG?",
+          "answer": "Sí. Seleccione ICO como formato de salida y elija los tamaños de iconos requeridos. Un solo archivo ICO puede contener múltiples resoluciones para iconos del sitio web y otras aplicaciones compatibles."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Converter SVG em imagem e vetorizar imagens online | Tool4Furry",
+      "description": "Converta SVG em PNG, JPEG, WebP, AVIF ou ICO. Transforme imagens rasterizadas em vetores, preserve pixel art ou incorpore imagens a um SVG no navegador.",
+      "h1": "Conversor de SVG",
+      "intro": "Converta imagens vetoriais e raster com três modos: rasterizar SVG, vetorizar bitmap e incorporar imagens. Crie imagens em alta resolução, ícones de sites e vetores editáveis de logotipos, ilustrações, desenhos e pixel art.",
+      "steps": [
+        "**Escolha o modo de conversão.** Selecione rasterização de SVG, vetorização de imagens raster ou incorporação de imagem.",
+        "**Importar o seu arquivo** Abrir uma imagem de raster SVG ou suportada, ou colar e editar o código fonte SVG diretamente.",
+        "**Configure a conversão.** Ajuste formato, dimensões, fundo e as predefinições de vetorização ou enquadramento, conforme o modo. Confira a prévia.",
+        "**Salvar o resultado** Faça o download da imagem convertida, do arquivo ICO ou SVG, ou use os recursos do clipboard suportados."
+      ],
+      "limitations": [
+        "A rasterização de SVG oferece PNG, JPEG, WebP, AVIF e ICO. As exportações raster padrão têm limite de 16.384 pixels por lado e 40 megapixels. Efeitos complexos, codificação AVIF e recursos do dispositivo têm limites próprios.",
+        "Os arquivos SVG são limitados a 32 MiB. Grandes documentos de origem usam um modo de exibição restrito. Formas estáticas comuns, caminhos, texto, gradientes, máscaras, clipping e CSS suportados são aceites, mas a compatibilidade com cada documento SVG não é garantida.",
+        "A vetorização de imagens raster aceita PNG, JPEG, WebP e AVIF, com modos colorido, preto e branco e pixel art. A vetorização padrão trabalha com até cerca de quatro megapixels. Imagens maiores podem ter a resolução reduzida antes do processamento.",
+        "A vetorização reconstrói os gráficos e pode simplificar fotos complexas, degradês e texturas finas. O modo Pixel Art busca preservar a estrutura dos pixels. A precisão das cores semitransparentes pode variar conforme o método de decodificação do navegador.",
+        "Incorporar uma imagem gera um SVG autossuficiente com os dados raster da imagem. A exportação em ICO oferece tamanhos de 16, 32, 48, 64, 128 e 256 px.",
+        "Scripts, recursos externos, animações incompatíveis e SVGs acima dos limites de segurança são rejeitados. O navegador lê, converte e exporta os arquivos localmente, sem envio a servidores nem armazenamento persistente."
+      ],
+      "faq": [
+        {
+          "question": "Em que formatos posso converter arquivos SVG?",
+          "answer": "Os arquivos SVG estáticos podem ser convertidos em PNG, JPEG, WebP, AVIF e ICO. Você pode ajustar as dimensões de saída, escalagem e fundos, enquanto formatos compatíveis podem preservar a transparência."
+        },
+        {
+          "question": "Como posso converter uma PNG ou JPG em um SVG real?",
+          "answer": "Escolha a vetorização de imagens raster, importe a imagem e selecione uma predefinição adequada. O conversor reconstrói caminhos vetoriais a partir das cores e dos contornos da imagem."
+        },
+        {
+          "question": "Qual é a diferença entre vetorizar e incorporar uma imagem?",
+          "answer": "A vetorização reconstrói a imagem como gráficos vetoriais escaláveis e pode alterar sua aparência. Incorporar a imagem preserva os dados raster no SVG, com os mesmos limites de ampliação do original."
+        },
+        {
+          "question": "Posso gerar um favicon do site a partir de um SVG?",
+          "answer": "Sim. Selecione ICO como formato de saída e escolha os tamanhos de ícone necessários. Um único arquivo ICO pode conter várias resoluções para ícones do site e outros aplicativos compatíveis."
+        }
+      ]
+    },
+    "de": {
+      "title": "SVG online konvertieren – Rastergrafik und Vektorisierung | Tool4Furry",
+      "description": "Wandle SVG in PNG, JPEG, WebP, AVIF oder ICO um. Vektorisiere Rasterbilder, erhalte Pixel-Art oder bette Bilder in SVG ein. Alles läuft lokal im Browser.",
+      "h1": "SVG-Konverter",
+      "intro": "Wähle zwischen SVG-Rasterung, Vektorisierung und Bildeinbettung. Erstelle hochauflösende Bilder, Website-Icons und bearbeitbare SVG-Grafiken aus Logos, Illustrationen, Linienzeichnungen und Pixel-Art.",
+      "steps": [
+        "**Konvertierungsmodus wählen** Wähle SVG-Rasterung, Vektorisierung oder Bildeinbettung.",
+        "**Datei importieren** Öffne ein SVG oder ein unterstütztes Rasterbild. Du kannst SVG-Quelltext auch direkt einfügen und bearbeiten.",
+        "**Konvertierung einstellen** Lege Format, Abmessungen, Hintergrund, Vektorisierungsvorgabe oder Bildanpassung fest und prüfe die Vorschau.",
+        "**Ergebnis speichern** Lade das Bild, das ICO oder das SVG herunter oder kopiere es, wenn der Browser dies unterstützt."
+      ],
+      "limitations": [
+        "Die SVG-Rasterung unterstützt PNG, JPEG, WebP, AVIF und ICO. Standard-Rasterausgaben erlauben bis zu 16.384 px pro Seite und 40 Megapixel. Für komplexe Effekte, AVIF und Gerätefunktionen gelten eigene Grenzen.",
+        "SVG-Dateien sind auf 32 MiB begrenzt. Große Quelldateien haben eine eingeschränkte Anzeige. Unterstützt werden gängige statische Formen, Pfade, Text, Farbverläufe, Masken, Beschnitt und zulässiges CSS. Kompatibilität mit jedem SVG ist nicht garantiert.",
+        "Die Vektorisierung unterstützt PNG, JPEG, WebP und AVIF in Farbe, Schwarz-Weiß und Pixel-Art. Die Standardverarbeitung arbeitet mit bis zu etwa vier Megapixeln. Größere Bilder müssen gegebenenfalls herunterskaliert werden.",
+        "Vektorisierung rekonstruiert Grafiken und kann Fotos, Verläufe und feine Texturen vereinfachen. Pixel-Art soll die Pixelstruktur erhalten. Die Genauigkeit halbtransparenter Farben hängt auch von der Browser-Dekodierung ab.",
+        "Ein eingebettetes Bild bleibt als Rastergrafik in einem eigenständigen SVG erhalten. ICO unterstützt Größen mit 16, 32, 48, 64, 128 und 256 Pixeln.",
+        "Skripte, externe Ressourcen, nicht unterstützte Animationen und SVG-Dateien oberhalb der Sicherheitslimits werden abgelehnt. Import, Konvertierung und Export erfolgen ohne Upload oder dauerhafte Speicherung im Browser."
+      ],
+      "faq": [
+        {
+          "question": "In welche Formate kann ich SVG-Dateien konvertieren?",
+          "answer": "Statische SVGs lassen sich in PNG, JPEG, WebP, AVIF und ICO umwandeln. Ausgabeabmessungen, Skalierung und Hintergrund lassen sich einstellen. Geeignete Formate unterstützen Transparenz."
+        },
+        {
+          "question": "Wie mache ich aus PNG oder JPG eine Vektorgrafik?",
+          "answer": "Wähle „Vektorisieren“, importiere das Bild und stelle eine passende Vorgabe ein. Das Tool rekonstruiert Vektorpfade aus Farben und Konturen."
+        },
+        {
+          "question": "Worin unterscheiden sich Vektorisierung und Bildeinbettung?",
+          "answer": "Vektorisierung erzeugt skalierbare Formen und kann das Aussehen verändern. Einbettung erhält das Rasterbild im SVG und dessen begrenzte Auflösung."
+        },
+        {
+          "question": "Kann ich aus einem SVG ein Website-Favicon erstellen?",
+          "answer": "Ja. Wähle ICO und die gewünschten Symbolgrößen. Eine ICO-Datei kann mehrere Auflösungen für Website-Icons und andere kompatible Anwendungen enthalten."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Convertir des SVG en images et vectoriser des images en ligne | Tool4Furry",
+      "description": "Convertissez un fichier SVG en image matricielle ou vectorisez une image dans le navigateur. Ajustez les paramètres et prévisualisez le résultat avant le téléchargement.",
+      "h1": "Convertisseur SVG",
+      "intro": "Passez du dessin vectoriel à l’image matricielle et inversement, grâce à trois modes dédiés : rastérisation SVG, vectorisation d’image et incorporation d’image. Créez des images haute définition, des icônes et des SVG modifiables à partir de logos, d’illustrations, de dessins au trait et de pixel art.",
+      "steps": [
+        "**Choisissez un mode de conversion** Sélectionnez la rasterisation SVG, la vectorisation de la carte bit ou l’intégration d’image.",
+        "**Importer votre fichier** Ouvrez un SVG ou une image raster prise en charge, ou collez et modifiez directement le code source SVG.",
+        "**Ajuster les paramètres de conversion** Configurer les formats de sortie, les dimensions, les arrière-plans, les préréglages de vectorisation ou l’ajustement d’image, et examiner l’aperçu.",
+        "**Enregistrer le résultat** Téléchargez l’image convertie, le fichier ICO ou SVG, ou utilisez les fonctionnalités de clipboard prises en charge."
+      ],
+      "limitations": [
+        "La rasterisation SVG prend en charge PNG, JPEG, WebP, AVIF et ICO. Les exportations standard de raster supportent un bord maximal de 16 384 pixels et un budget de 40 mégapixels. Les effets complexes, le codage AVIF et les capacités du dispositif ont des limites distinctes.",
+        "Les fichiers SVG sont limités à 32 MiB. Les grands documents de source utilisent un mode d’affichage restreint. Les formes statiques communes, les chemins, le texte, les dégradés, les masques, les clips et le CSS pris en charge sont acceptés, mais la compatibilité avec chaque document SVG n’est pas garantie.",
+        "La vectorisation Bitmap accepte PNG, JPEG, WebP et AVIF, avec des modes de couleur, noir et blanc et de pixel art. Le traçage standard utilise une résolution de travail allant jusqu’à environ quatre mégapixels. Les images plus grandes peuvent nécessiter des échantillonnages.",
+        "La vectorisation reconstruit les graphiques et peut simplifier les photographies complexes, les dégradés et les textures fines. Le mode Pixel Art vise à préserver la structure des pixels, tandis que la précision des couleurs semi-transparente peut dépendre de la méthode de décodage du navigateur.",
+        "L’intégration d’image crée un SVG autonome contenant des données d’image raster plutôt que des voies vectorielles reconstituées. Les exportations ICO prennent en charge les tailles de 16, 32, 48, 64, 128 et 256 pixels.",
+        "Les scripts, les ressources externes, les animations non prises en charge et les documents SVG dépassant les budgets de sécurité ne sont pas pris en charge. Les fichiers sont lus, convertis et exportés localement dans votre navigateur sans envoi à un serveur ni stockage permanent."
+      ],
+      "faq": [
+        {
+          "question": "Dans quels formats puis-je convertir les fichiers SVG ?",
+          "answer": "Les fichiers SVG statiques peuvent être convertis en PNG, JPEG, WebP, AVIF et ICO. Vous pouvez ajuster les dimensions de sortie, l’échelle et les arrière-plans, tandis que les formats compatibles peuvent préserver la transparence."
+        },
+        {
+          "question": "Comment puis-je convertir un PNG ou un JPG en un vrai SVG ?",
+          "answer": "Choisissez la vectorisation de la carte bits, importez votre image et sélectionnez un préréglage de suivi approprié. Le convertisseur reconstruit les chemins vectoriels à partir des couleurs et des contours de l’image au lieu de simplement intégrer la carte bit originale."
+        },
+        {
+          "question": "Quelle est la différence entre la vectorisation et l’intégration d’images ?",
+          "answer": "La vectorisation reconstruit les graphismes vectoriels évolutifs et peut modifier leur apparence. L’intégration d’images préserve le contenu raster à l’intérieur d’un document SVG sans le rendre infiniment évolutif."
+        },
+        {
+          "question": "Puis-je générer un favicon de site Web à partir d’un SVG ?",
+          "answer": "- Oui, c’est vrai. Sélectionnez ICO comme format de sortie et choisissez les tailles d’icône requises. Un seul fichier ICO peut contenir plusieurs résolutions pour les icônes du site Web et d’autres applications compatibles."
         }
       ]
     }
@@ -2767,6 +6247,158 @@ export const localizedToolSeo = {
           "answer": "아니요. 편집, 정리, 미리보기와 TXT 생성은 브라우저에서 진행합니다. Tool4Furry는 텍스트를 받거나 영구 저장하지 않습니다."
         }
       ]
+    },
+    "es": {
+      "title": "Limpiador de texto en línea – Depurar y normalizar texto en línea | Tool4Furry",
+      "description": "Pega texto, revisa los cambios y elige entre saltos de línea LF y CRLF.",
+      "h1": "Limpiador de texto",
+      "intro": "Pruebe su texto y vea una versión más limpia al instante. Tidy up whitespace, líneas en blanco y finales de línea en su navegador.",
+      "steps": [
+        "Escriba texto: Escribe o pega el texto en el editor. El resultado limpio aparece junto a él.",
+        "Usar Modo rápido: Eliminar el espacio blanco que sigue, colapsar líneas en blanco consecutivas y producir finales de línea LF preservando la indentación.",
+        "Ajuste Configuración avanzada: Elija cómo deben manejarse los finales de LF/ CRLF que conducen y siguen el espacio blanco, las líneas en blanco.",
+        "Copiar o descargar: Revisar el texto limpio, copiarlo o descargar un archivo TXT UTF-8."
+      ],
+      "limitations": [
+        "Soporta la limpieza simple Unicode texto con edición multilínea, números de línea, selección y deshacer/redo.",
+        "El modo rápido recorta el espacio blanco que sigue, colapsa líneas y salidas en blanco consecutivos LF mientras preserva la indentación líder.",
+        "El modo avanzado puede recortar de forma independiente el espacio blanco que conduce y sigue, mantener/collapse/remove líneas en blanco, y la salida LF o CRLF.",
+        "Los resultados se actualizan automáticamente. Las entradas grandes pueden tardar algún tiempo, y los resultados de estalla no pueden copiarse o descargarse mientras se procesan.",
+        "Se ha eliminado el límite fijo anterior 500,000 -code-unit. La capacidad práctica depende de la memoria del navegador, el rendimiento del editor y los recursos del dispositivo.",
+        "El editor normaliza las terminaciones de línea internamente; el motor de limpieza genera la salida LF/ CRLF seleccionada. No se conservan los bytes originales de línea mixta. El texto permanece en su navegador sin subidas ni almacenamiento persistente."
+      ],
+      "faq": [
+        {
+          "question": "¿El limpiador de texto quitará mi indentación?",
+          "answer": "No en modo rápido. La indentación líder se conserva por defecto. Si desea eliminar el espacio blanco líder, active esa opción en modo avanzado."
+        },
+        {
+          "question": "¿Cuál es la diferencia entre LF y CRLF?",
+          "answer": "Son formatos comunes de línea de texto. LF utiliza un solo personaje de línea, mientras que CRLF utiliza la devolución del carro seguido por el feed de línea. El modo avanzado le permite elegir el formato de salida para su texto descargado."
+        },
+        {
+          "question": "¿Puedo limpiar texto largo?",
+          "answer": "Sí. La herramienta utiliza CodeMirror y ya no impone el límite de longitud de texto fijo anterior. El tiempo de procesamiento y la capacidad práctica todavía dependen de su navegador y dispositivo."
+        },
+        {
+          "question": "¿Mi texto está subido?",
+          "answer": "No. Editar, limpiar, previsualizar y generar TXT ocurren localmente en su navegador. Tool4Furry no recibe o almacena constantemente su texto."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Limpar texto online, espaços e quebras de linha | Tool4Furry",
+      "description": "Remova espaços finais, trate linhas em branco e ajuste as quebras. Veja as alterações na hora, preserve recuos e baixe TXT em LF ou CRLF.",
+      "h1": "Limpar texto",
+      "intro": "Cole seu texto para ver uma versão limpa na hora. Ajuste espaços, linhas em branco e quebras de linha diretamente no navegador.",
+      "steps": [
+        "Insira texto: Digite ou colete texto no editor. O resultado limpo aparece ao lado dele.",
+        "Utilize o modo rápido: Remova o espaço em branco da trail, colapse linhas em branco consecutivas e produz terminações de linhas LF, preservando a inserção.",
+        "Ajustar as configurações avançadas: Escolha como devem ser manuseados espaços brancos dianteiros e traseiros, linhas em branco e terminações LF/CRLF.",
+        "Copiar ou baixar: Revisar o texto limpo, copiá-lo ou baixar um arquivo UTF-8 TXT."
+      ],
+      "limitations": [
+        "Suporta limpeza de texto simples de Unicode com edição multilínea, números de linhas, seleção e desativação.",
+        "O modo rápido reduz o espaço em branco, desmorona linhas em branco consecutivas e produz LF, preservando a entrada principal.",
+        "O modo avançado pode cortar de forma independente os espaços brancos dianteiros e traseiros, manter/colapsar/remover as linhas em branco e emitir LF ou CRLF.",
+        "Os resultados atualizam-se automaticamente. As grandes entradas podem levar algum tempo e os resultados obsoletos não podem ser copiados ou baixados durante o processamento.",
+        "O limite anterior fixo de 500.000 unidades de código foi removido. A capacidade prática depende da memória do navegador, do desempenho do editor e dos recursos do dispositivo.",
+        "O editor normaliza os finais de linhas internamente; o motor de limpeza gera a saída LF/CRLF selecionada. Os bytes originais mistos de finais de linhas não são preservados. O texto permanece no seu navegador sem uploads ou armazenamento persistente."
+      ],
+      "faq": [
+        {
+          "question": "O Text Cleaner removerá a minha inscrição?",
+          "answer": "Não no modo rápido. A inserção principal é preservada por padrão. Se você quiser remover o espaço branco principal, ativa essa opção no modo avançado."
+        },
+        {
+          "question": "Qual é a diferença entre LF e CRLF?",
+          "answer": "Eles são formatos comuns de texto que terminam as linhas. LF usa um único caracter de alimentação de linhas, enquanto CRLF usa retorno de carregamento seguido de alimentação de linhas."
+        },
+        {
+          "question": "Posso limpar mensagens longas?",
+          "answer": "Sim. A ferramenta usa CodeMirror e não impõe mais o limite de comprimento de texto fixo anterior. O tempo de processamento e a capacidade prática ainda dependem do seu navegador e dispositivo."
+        },
+        {
+          "question": "A minha mensagem foi carregada?",
+          "answer": "Não. Edição, limpeza, prévia e geração de TXT ocorrem localmente no seu navegador. Tool4Furry não recebe ou armazena persistentemente o seu texto."
+        }
+      ]
+    },
+    "de": {
+      "title": "Text online bereinigen – Leerzeichen und Zeilenumbrüche | Tool4Furry",
+      "description": "Entferne überflüssige Leerzeichen am Zeilenende und leere Zeilen. Prüfe Änderungen sofort, erhalte Einzüge und exportiere TXT mit LF oder CRLF.",
+      "h1": "Text bereinigen",
+      "intro": "Füge Text ein und sieh das bereinigte Ergebnis in der Vorschau. Räume Leerzeichen, leere Zeilen und Zeilenenden im Browser auf.",
+      "steps": [
+        "Text eingeben. Tippe oder füge deinen Text in den Editor ein. Das bereinigte Ergebnis erscheint daneben.",
+        "Schnellmodus verwenden. Entferne Leerraum am Zeilenende, fasse aufeinanderfolgende Leerzeilen zusammen und gib Zeilenenden als LF aus. Einzüge bleiben erhalten.",
+        "Einstellungen anpassen. Im erweiterten Modus kannst du Leerraum am Zeilenanfang und -ende, Leerzeilen sowie LF oder CRLF einstellen.",
+        "Kopieren oder herunterladen. Prüfe und kopiere den bereinigten Text oder speichere ihn als UTF-8-TXT-Datei."
+      ],
+      "limitations": [
+        "Bereinigt Unicode-Klartext. Der Editor bietet mehrzeilige Eingabe, Zeilennummern, Auswahl, Rückgängig und Wiederholen.",
+        "Der Schnellmodus entfernt Leerraum am Zeilenende, fasst aufeinanderfolgende Leerzeilen zusammen und verwendet LF. Einzüge bleiben erhalten.",
+        "Im erweiterten Modus kannst du Leerraum am Zeilenanfang und -ende unabhängig entfernen, Leerzeilen behalten, zusammenfassen oder löschen und LF oder CRLF ausgeben.",
+        "Das Ergebnis aktualisiert sich automatisch. Große Eingaben können länger dauern. Währenddessen stehen veraltete Ergebnisse nicht zum Kopieren oder Download bereit.",
+        "Die frühere feste Grenze von 500.000 Codeeinheiten gilt nicht mehr. Die praktische Kapazität hängt von Browserspeicher, Editorleistung und Gerät ab.",
+        "Der Editor vereinheitlicht Zeilenenden intern. Die Ausgabe verwendet das gewählte LF- oder CRLF-Format. Gemischte ursprüngliche Zeilenenden werden nicht bytegenau erhalten. Der Text bleibt ohne Upload oder dauerhafte Speicherung im Browser."
+      ],
+      "faq": [
+        {
+          "question": "Gehen meine Einzüge beim Bereinigen verloren?",
+          "answer": "Im Schnellmodus bleiben Einzüge standardmäßig erhalten. Um Leerraum am Zeilenanfang zu entfernen, aktiviere die entsprechende Option im erweiterten Modus."
+        },
+        {
+          "question": "Was ist der Unterschied zwischen LF und CRLF?",
+          "answer": "Beide sind gebräuchliche Zeilenenden. LF besteht aus einem Zeilenvorschub. CRLF setzt davor einen Wagenrücklauf. Wähle im erweiterten Modus das gewünschte Format für den Download."
+        },
+        {
+          "question": "Kann ich lange Texte bereinigen?",
+          "answer": "Ja. Das Tool verwendet CodeMirror. Die frühere feste Längengrenze gilt nicht mehr. Verarbeitungsgeschwindigkeit und Kapazität hängen weiterhin von Browser und Gerät ab."
+        },
+        {
+          "question": "Wird mein Text hochgeladen?",
+          "answer": "Nein. Bearbeitung, Bereinigung, Vorschau und TXT-Erstellung laufen lokal im Browser. Tool4Furry erhält den Text nicht und speichert ihn nicht dauerhaft."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Nettoyer les espaces et fins de ligne d’un texte en ligne | Tool4Furry",
+      "description": "Nettoyez les espaces, les lignes vides et les fins de ligne. Prévisualisez les modifications avant de copier ou de télécharger le texte.",
+      "h1": "Nettoyage de texte",
+      "intro": "Collez un texte pour voir aussitôt une version nettoyée. Traitez les espaces, les lignes vides et les fins de ligne dans votre navigateur.",
+      "steps": [
+        "Entrez du texte : tapez ou collez du texte dans l’éditeur. Le résultat nettoyé apparaît à côté.",
+        "Utilisez le mode rapide : supprimez l’espace blanc en arrière, effondre des lignes vides consécutives et produisez des extrémités de lignes LF tout en préservant l’indentation.",
+        "Ajustez les paramètres avancés : Choisissez la manière dont les espaces blancs avant et arrière, les lignes vides et les extrémités LF/CRLF doivent être gérés.",
+        "Copier ou télécharger : Revoir le texte nettoyé, le copier ou télécharger un fichier TXT UTF-8."
+      ],
+      "limitations": [
+        "Prend en charge le nettoyage du texte Unicode simple avec l’édition multiline, les numéros de lignes, la sélection et l’annulation.",
+        "Le mode rapide réduit l’espace blanc en arrière, effondre des lignes vides consécutives et génère des sorties LF tout en préservant l’indentation avant.",
+        "Le mode avancé peut réduire indépendamment l’espace blanc avant et arrière, conserver/effondrer/enlever les lignes vides et produire LF ou CRLF.",
+        "Les résultats sont mis à jour automatiquement. Les grandes entrées peuvent prendre un certain temps, et les résultats obsolètes ne peuvent pas être copiés ou téléchargés pendant le traitement.",
+        "L’ancienne limite fixe de 500 000 unités de code a été supprimée. La capacité pratique dépend de la mémoire du navigateur, des performances de l’éditeur et des ressources de l’appareil.",
+        "L’éditeur normalise les extrémités de lignes à l’intérieur ; le moteur de nettoyage génère la sortie LF/CRLF sélectionnée. Les octets de fin de ligne mixtes originaux ne sont pas conservés. Le texte reste dans votre navigateur sans envoi à un serveur ni stockage permanent."
+      ],
+      "faq": [
+        {
+          "question": "Le nettoyeur de texte supprimera-t-il mon indentation ?",
+          "answer": "Pas en mode rapide. L’indentation principale est préservée par défaut. Si vous souhaitez supprimer l’espace blanc principal, activez cette option en mode Avancé."
+        },
+        {
+          "question": "Quelle est la différence entre LF et CRLF ?",
+          "answer": "Ce sont des formats de texte communs qui se terminent par des lignes. LF utilise un caractère unique pour l’alimentation en ligne, tandis que le CRLF utilise le retour du chargement suivi de l’alimentation en ligne. Le mode avancé vous permet de choisir le format de sortie pour votre texte téléchargé."
+        },
+        {
+          "question": "Je peux nettoyer des messages longs ?",
+          "answer": "- Oui, c’est vrai. L’outil utilise CodeMirror et n’impose plus la limite de longueur de texte fixe précédente. Le temps de traitement et la capacité pratique dépendent toujours de votre navigateur et de votre appareil."
+        },
+        {
+          "question": "Mon texte est-il envoyé à un serveur ?",
+          "answer": "L’édition, le nettoyage, l’aperçu et la génération TXT se font localement dans votre navigateur. Tool4Furry ne reçoit pas ou ne stocke pas constamment votre texte."
+        }
+      ]
     }
   },
   "text-diff": {
@@ -2881,6 +6513,158 @@ export const localizedToolSeo = {
         {
           "question": "입력한 텍스트가 서버로 업로드되나요?",
           "answer": "아니요. 두 편집기, 비교 처리와 TXT 보고서 생성은 모두 브라우저에서 실행됩니다. Tool4Furry는 텍스트를 받거나 영구 저장하지 않습니다."
+        }
+      ]
+    },
+    "es": {
+      "title": "Comparador de textos en línea – Ver diferencias línea por línea | Tool4Furry",
+      "description": "Edita ambas versiones, revisa las diferencias y exporta un informe legible.",
+      "h1": "Comparador de textos",
+      "intro": "Pruebe dos versiones de su texto y vea qué cambió. Compare líneas, encuentre adiciones y eliminaciones, y revise las diferencias al instante.",
+      "steps": [
+        "**Introduzca ambos textos** Pruebe o escriba las versiones originales y revisadas en los dos editores. Las diferencias se calculan automáticamente.",
+        "**Cambios de examen** Examinar líneas agregadas, eliminadas y sin cambios con sus correspondientes números de línea originales y revisados.",
+        "**Ajuste la vista** Cambiar entre todas las líneas y cambios solamente, o permitir la opción de ignorar el espacio blanco que sigue.",
+        "**Copiar o descargar** Copia el informe de la diferencia o descarga la vista actual como un archivo TXT UTF-8."
+      ],
+      "limitations": [
+        "Soporta la comparación line-by-line del texto llano Unicode, con dos paneles editables, números de línea coincidentes y marcadores añadidos, eliminados o no cambiados.",
+        "Ver todas las líneas o mostrar sólo cambios con dos líneas de contexto circundantes. Las líneas ocultas sin cambios no se cuentan como adiciones o absorciones.",
+        "La opción del espacio-blanco de rastreo cambia la línea que coincide sin modificar ninguna fuente. Las diferencias de línea nueva de fin de archivo pueden ser reportadas por separado.",
+        "Comparación se ejecuta en un navegador local Trabajador con tiempo de ejecución atado. El anterior 100,000 -caraacter y 4,000 - se han eliminado los límites de línea, pero las comparaciones muy complejas pueden darse tiempo o exceder los recursos disponibles del dispositivo.",
+        "Copiar y descargar produce un informe de diferencia TXT legible con números de línea, marcadores de cambio y detalles de comparación. No es un parche Git Unified Diff aplicable.",
+        "El editor normaliza los finales de la línea de entrada, por lo que esta herramienta compara el contenido de la línea en lugar de preservar la codificación original de línea de nivel secundario. El texto se procesa localmente sin cargas ni almacenamiento persistente."
+      ],
+      "faq": [
+        {
+          "question": "¿Qué tipos de diferencias pueden detectar Diff Texto?",
+          "answer": "Se identifican líneas agregadas, eliminadas y sin cambios, mostrando sus posiciones en ambas versiones. La inserción de una línea debe preservar las líneas de coincidencia alrededor en lugar de marcarlos incorrectamente como reemplazados."
+        },
+        {
+          "question": "¿Qué hace «Ignorar espacios en blanco al final»?",
+          "answer": "Evita que las diferencias de espacios o tabulaciones al final de una línea se cuenten como adiciones o eliminaciones. Ninguno de los dos textos se modifica."
+        },
+        {
+          "question": "¿Puedo descargar un parche de Git?",
+          "answer": "Actualmente no. La descarga es un reporte de diferencia TXT legible, no un parche de Diff Unificado estándar destinado a aplicación directa con Git o herramientas de parche."
+        },
+        {
+          "question": "¿Están cargados mis textos?",
+          "answer": "No. Ambos editores, la comparación y la generación de informes TXT funcionan localmente en su navegador. Tool4Furry no recibe ni almacena el texto de manera persistente."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Comparar textos online linha por linha | Tool4Furry",
+      "description": "Compare dois textos lado a lado e veja linhas adicionadas, removidas e iguais. Confira a numeração, ignore espaços finais e baixe um relatório TXT.",
+      "h1": "Comparar textos",
+      "intro": "Cole duas versões do texto e veja o que mudou. Compare as linhas, encontre inclusões e exclusões e confira as diferenças na hora.",
+      "steps": [
+        "**Insira ambos os textos** Coloque ou escreva as versões originais e revisadas nos dois editores. As diferenças são calculadas automaticamente.",
+        "**Revisão das alterações** Examinar as linhas adicionadas, removidas e inalteradas com os respectivos números de linhas originais e revisados.",
+        "**Ajustar a visão** Passe entre todas as linhas e apenas as alterações, ou ativar a opção de ignorar o espaço branco traseiro.",
+        "**Copiar ou baixar** Copiar o relatório de diferença ou baixar a visão atual como um arquivo UTF-8 TXT."
+      ],
+      "limitations": [
+        "Suporta comparação linha por linha de texto Unicode simples, com dois painéis editáveis, números de linhas correspondentes e marcadores adicionados, removidos ou inalterados.",
+        "Veja todas as linhas ou mostre apenas alterações com duas linhas de contexto circundantes. Linhas ocultas inalteradas não são contadas como adições ou removimentos.",
+        "A opção trailing-whitespace altera a correspondência de linha sem modificar nenhuma das fontes. As diferenças de linha nova no final do arquivo podem ser relatadas separadamente.",
+        "A comparação é executada em um navegador local Worker com tempo de execução limitado. Os limites anteriores de 100.000 caracteres e 4.000 linhas foram removidos, mas comparações muito complexas podem demorar ou exceder os recursos disponíveis do dispositivo.",
+        "Ao copiar ou baixar, você obtém um relatório de diferenças em TXT, com números de linha, indicadores de alterações e detalhes da comparação. O relatório não pode ser aplicado como patch Git Unified Diff.",
+        "O editor padroniza as quebras de linha na entrada. A comparação considera o conteúdo de cada linha e não preserva a codificação original das quebras no nível dos bytes. O texto é processado no navegador, sem envio a servidores nem armazenamento persistente."
+      ],
+      "faq": [
+        {
+          "question": "Que tipos de diferenças podem ser detectadas por Text Diff?",
+          "answer": "A comparação identifica linhas adicionadas, removidas e inalteradas e mostra sua posição nas duas versões. Ao inserir uma linha, o resultado mantém as linhas iguais ao redor como correspondências e evita marcá-las incorretamente como substituições."
+        },
+        {
+          "question": "O que faz a Ignorar o Espaço Branco?",
+          "answer": "Impede que diferenças em espaços ou guias nas extremidades de linhas sejam tratadas como adições ou removimentos de linhas. Nenhum texto original é modificado."
+        },
+        {
+          "question": "Posso baixar um patch Git?",
+          "answer": "O download é um relatório de diferença TXT legível, não um patch Unified Diff padrão destinado à aplicação direta com Git ou ferramentas de patch."
+        },
+        {
+          "question": "As minhas mensagens de texto estão carregadas?",
+          "answer": "Não. Os editores, a comparação e a geração do relatório TXT funcionam localmente no navegador. O Tool4Furry não recebe nem armazena o texto de forma persistente."
+        }
+      ]
+    },
+    "de": {
+      "title": "Texte online vergleichen – Unterschiede Zeile für Zeile | Tool4Furry",
+      "description": "Vergleiche zwei Texte nebeneinander. Sieh hinzugefügte, entfernte und unveränderte Zeilen, ignoriere bei Bedarf Leerzeichen am Zeilenende und exportiere einen TXT-Bericht.",
+      "h1": "Texte vergleichen",
+      "intro": "Füge zwei Textversionen ein und sieh sofort, was sich geändert hat. Vergleiche einzelne Zeilen und erkenne Ergänzungen und Löschungen.",
+      "steps": [
+        "**Beide Texte eingeben** Füge das Original und die überarbeitete Fassung in die beiden Editoren ein. Die Unterschiede werden automatisch ermittelt.",
+        "**Änderungen prüfen** Sieh hinzugefügte, entfernte und unveränderte Zeilen mit ihren Nummern in beiden Fassungen.",
+        "**Ansicht einstellen** Zeige alle Zeilen oder nur Änderungen an. Leerraum am Zeilenende kannst du beim Vergleich ignorieren.",
+        "**Kopieren oder herunterladen** Kopiere den Vergleichsbericht oder lade die aktuelle Ansicht als UTF-8-TXT-Datei herunter."
+      ],
+      "limitations": [
+        "Vergleicht Unicode-Klartext Zeile für Zeile in zwei bearbeitbaren Bereichen. Zeilennummern und Markierungen zeigen hinzugefügte, entfernte und unveränderte Zeilen.",
+        "Zeige alle Zeilen oder nur Änderungen mit zwei Kontextzeilen an. Ausgeblendete unveränderte Zeilen zählen nicht als Ergänzungen oder Löschungen.",
+        "„Leerraum am Zeilenende ignorieren“ beeinflusst den Vergleich, ohne die Quellen zu ändern. Unterschiede beim letzten Zeilenumbruch können separat angezeigt werden.",
+        "Der Vergleich läuft in einem lokalen Browser-Worker mit Zeitlimit. Die früheren Grenzen von 100.000 Zeichen und 4.000 Zeilen wurden entfernt. Aufwendige Vergleiche können dennoch Zeit- oder Geräteressourcen überschreiten.",
+        "Kopieren und Download liefern einen lesbaren TXT-Bericht mit Zeilennummern, Markierungen und Vergleichsdetails. Das Format lässt sich nicht als Unified-Diff-Patch anwenden.",
+        "Der Editor vereinheitlicht Zeilenenden. Verglichen werden Zeileninhalte, ohne die ursprüngliche Kodierung der Zeilenenden bytegenau zu erhalten. Der Text bleibt ohne Upload oder dauerhafte Speicherung im Browser."
+      ],
+      "faq": [
+        {
+          "question": "Welche Unterschiede erkennt der Textvergleich?",
+          "answer": "Er zeigt hinzugefügte, entfernte und unveränderte Zeilen mit ihrer Position in beiden Fassungen. Beim Einfügen bleiben passende Nachbarzeilen als unverändert erkennbar."
+        },
+        {
+          "question": "Wozu dient „Leerraum am Zeilenende ignorieren“?",
+          "answer": "Unterschiedliche Leerzeichen oder Tabulatoren am Zeilenende zählen damit nicht als Ergänzung oder Löschung. Die Quelltexte bleiben unverändert."
+        },
+        {
+          "question": "Kann ich einen Git-Patch herunterladen?",
+          "answer": "Der Download liefert einen lesbaren TXT-Vergleichsbericht. Er lässt sich nicht als Standard-Patch mit Git oder anderen Patch-Werkzeugen anwenden."
+        },
+        {
+          "question": "Werden meine Texte hochgeladen?",
+          "answer": "Nein. Editoren, Vergleich und TXT-Erstellung laufen lokal im Browser. Tool4Furry erhält die Texte nicht und speichert sie nicht dauerhaft."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Comparer deux textes ligne par ligne en ligne | Tool4Furry",
+      "description": "Collez deux textes et repérez les lignes ajoutées, supprimées ou modifiées dans un aperçu comparatif.",
+      "h1": "Comparaison de textes",
+      "intro": "Collez deux versions d’un texte pour voir ce qui a changé. Comparez-les ligne par ligne et repérez immédiatement les ajouts et suppressions.",
+      "steps": [
+        "**Entrez les deux textes** Collez ou tapez les versions originales et révisées dans les deux éditeurs. Les différences sont calculées automatiquement.",
+        "**Révision des modifications** Examinez les lignes ajoutées, supprimées et inchangées avec leurs numéros de lignes originaux et révisés correspondants.",
+        "**Ajustez la vue** Passer entre toutes les lignes et les changements uniquement, ou activer l’option d’ignorer l’espace blanc trail.",
+        "**Copier ou télécharger** Copiez le rapport de différence ou téléchargez la vue actuelle en tant que fichier TXT UTF-8."
+      ],
+      "limitations": [
+        "Prend en charge la comparaison ligne par ligne du texte Unicode ordinaire, avec deux panneaux éditables, des numéros de lignes correspondants et des marqueurs ajoutés, supprimés ou inchangés.",
+        "Afficher toutes les lignes ou afficher uniquement les modifications avec deux lignes de contexte environnantes. Les lignes inchangées cachées ne sont pas comptabilisées comme des ajouts ou des suppressions.",
+        "L’option espace-blanc trailing modifie la correspondance des lignes sans modifier aucune des sources. Les différences de nouvelle ligne de fin de dossier peuvent être signalées séparément.",
+        "La comparaison est exécutée dans un navigateur local Worker avec un temps d’exécution limité. Les limites précédentes de 100 000 caractères et de 4 000 lignes ont été supprimées, mais des comparaisons très complexes peuvent dépasser ou dépasser les ressources disponibles de l’appareil.",
+        "La copie et le téléchargement produisent un rapport de différence TXT lisible avec des numéros de lignes, des marqueurs de changement et des détails de comparaison. Il ne s’agit pas d’un correctif Git Unified Diff applicable.",
+        "L’éditeur normalise les extrémités des lignes d’entrée, de sorte que cet outil compare le contenu des lignes plutôt que de préserver le codage d’origine des extrémités des lignes au niveau des octets. Le texte est traité localement sans envoi à un serveur ni stockage permanent."
+      ],
+      "faq": [
+        {
+          "question": "Quels types de différences peut- on détecter ?",
+          "answer": "Il identifie les lignes ajoutées, supprimées et inchangées, montrant leurs positions dans les deux versions. L’insertion d’une ligne devrait préserver les lignes correspondantes autour de celle-ci plutôt que de les marquer incorrectement comme ayant été remplacées."
+        },
+        {
+          "question": "Qu’est-ce que fait Ignorer l’espace blanc qui suit ?",
+          "answer": "Il empêche que les différences dans les espaces ou les onglets aux extrémités des lignes soient traitées comme des ajouts ou des suppressions de lignes. Aucun des textes originaux n’a été modifié."
+        },
+        {
+          "question": "Je peux télécharger un patch Git ?",
+          "answer": "Pas pour le moment. Le téléchargement est un rapport de différence TXT lisible, pas un patch Unified Diff standard destiné à une application directe avec Git ou des outils de patch."
+        },
+        {
+          "question": "Mes textes sont-ils envoyés à un serveur ?",
+          "answer": "Non, les deux éditeurs, la génération de rapports de comparaison et TXT sont exécutés localement dans votre navigateur. Tool4Furry ne reçoit pas ou ne stocke pas constamment le texte."
         }
       ]
     }
@@ -2999,6 +6783,158 @@ export const localizedToolSeo = {
           "answer": "일광 절약 전환은 현지 시간 비효율적 또는 두 번 발생하기 위해 동일한 시계 시간을 일으킬 수 있습니다. 이 도구는 잠재적으로 잘못된 타임스탬프를 선택하는 것보다이 경우를 거부합니다. ISO 8601 값과 고급 모드를 사용하여 주변을 해결하기 위해 명시적 오프셋을 포함합니다."
         }
       ]
+    },
+    "es": {
+      "title": "Conversor de marcas de tiempo en línea – Unix, ISO 8601, UTC y hora local | Tool4Furry",
+      "description": "Convierte entre marcas de tiempo Unix y fechas ISO, UTC o locales.",
+      "h1": "Conversor de marcas de tiempo",
+      "intro": "Convierte marcas de tiempo Unix y fechas de calendario con precisión de milisegundos. Consulta UTC, hora local y otras representaciones al instante.",
+      "steps": [
+        "**Elija una dirección** Seleccione Timestamp a Fecha o Fecha a Timestamp. Comience con el ejemplo de inglés incorporado si es necesario.",
+        "**Introduzca un valor** Introduzca Unix segundos o milisegundos, o elija una fecha y hora exacta. La entrada del calendario puede usar UTC o la zona horaria local de su navegador.",
+        "**Revisar los resultados** Ver Unix segundos, milisegundos, ISO 8601, UTC y hora local. El modo avanzado también admite la entrada ISO con un offset explícito y adicional IANA de la zona horaria.",
+        "**Copiar un valor** Copiar cualquier resultado individualmente, o utilizar ahora y muestra de carga para poblar la entrada."
+      ],
+      "limitations": [
+        "Puedes elegir segundos o milisegundos Unix. Los segundos admiten hasta tres decimales. Los milisegundos deben ser números enteros. La unidad no se deduce de la cantidad de dígitos.",
+        "Admite fechas del calendario gregoriano en los años 0001–9999 y horas con precisión de milisegundos. En el modo avanzado, el valor ISO debe incluir Z o un desfase explícito ±HH:MM.",
+        "Puedes introducir la fecha en UTC o en la zona horaria del navegador. El modo avanzado permite ver una zona horaria IANA adicional válida, pero no introducir fechas locales en cualquier zona IANA.",
+        "Admite marcas de tiempo negativas dentro del intervalo de JavaScript Date de ±8.640.000.000.000.000 milisegundos. Algunas marcas válidas quedan fuera del intervalo introducible en un calendario de cuatro dígitos.",
+        "No admite segundos intercalares. Se rechazan las horas locales que no existen por el cambio de horario. Si una hora local se repite, indica un desfase ISO explícito. Las reglas históricas y futuras dependen de los datos de zonas horarias del navegador.",
+        "Todos los formatos describen el mismo instante. La zona de visualización afecta a cómo se muestra la hora, y la zona de entrada determina cómo se interpreta la fecha. El procesamiento se realiza en tu navegador, sin subidas ni almacenamiento permanente."
+      ],
+      "faq": [
+        {
+          "question": "¿Cuál es la diferencia entre Unix segundos y milisegundos?",
+          "answer": "Unix segundos cuentan los segundos transcurridos desde enero 1, 1970 en 00:00:00 UTC. Unix milisegundos cuentan milésimas de segundo desde el mismo instante. La herramienta requiere una unidad explícita en lugar de adivinar desde la longitud del valor."
+        },
+        {
+          "question": "¿La conversión de temporizador conserva milisegundos?",
+          "answer": "Sí, dentro de la gama soportada. La herramienta representa instantáneas en milisegundos enteros y acepta hasta tres lugares decimales para Unix segundos. Por ejemplo, 1704067200. 123 segundos equivale a 1704067200123 milisegundos."
+        },
+        {
+          "question": "¿Cuál es la diferencia entre UTC, hora local y IANA zonas horarias?",
+          "answer": "UTC es una referencia común para el mantenimiento de tiempo. El tiempo local utiliza la zona horaria configurada de su navegador, mientras que IANA zonas como Asia/Shanghai y América/New_York proporcionan reglas regionales nombradas. Cambiar la zona de visualización de un resultado no cambia el instante subyacente; la zona seleccionada para la entrada del calendario afecta cómo se interpreta esa fecha."
+        },
+        {
+          "question": "¿Por qué se rechazan algunas fechas o veces locales?",
+          "answer": "Las transiciones de ahorro de luz solar pueden hacer un tiempo inexistente local o causar el mismo tiempo de reloj que se produce dos veces. La herramienta rechaza estos casos en lugar de elegir silenciosamente un timetamp potencialmente incorrecto. Use Modo avanzado con un valor ISO 8601 que contiene un offset explícito para resolver la ambigüedad."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Converter timestamp Unix em data e hora | Tool4Furry",
+      "description": "Converta timestamps Unix em datas e vice-versa. Use segundos, milissegundos, ISO 8601, UTC, hora local e fusos, com cópia em um clique.",
+      "h1": "Conversor de timestamp",
+      "intro": "Converta timestamps Unix e datas com precisão de milissegundos. Confira na hora o horário UTC, o horário local e outras representações.",
+      "steps": [
+        "**Escolha uma direcção** Selecione Timestamp to Date ou Date to Timestamp. Comece com o exemplo inglês incorporado, se necessário.",
+        "**Informe um valor.** Digite segundos ou milissegundos Unix, ou escolha uma data e um horário preciso. Na entrada por calendário, você pode usar UTC ou o fuso horário local do navegador.",
+        "**Revisão dos resultados** Veja segundos Unix, milissegundos, ISO 8601, UTC e hora local. O modo avançado também suporta entrada ISO com um offset explícito e exibição adicional da zona horária IANA.",
+        "**Copiar um valor** Copie qualquer resultado individualmente, ou use a amostra Agora e Carregar para preencher a entrada."
+      ],
+      "limitations": [
+        "Suporta segundos e milissegundos Unix explicitamente selecionados. segundos permitem até três lugares decimais, enquanto milissegundos devem ser números inteiros. unidades nunca são deduzidas do número de dígitos.",
+        "Aceita datas do calendário gregoriano com ano de quatro dígitos (0001–9999) e horários com precisão de milissegundos. A entrada ISO avançada exige Z ou um deslocamento explícito no formato ±HH:MM.",
+        "A entrada de calendário pode usar UTC ou o fuso horário local do navegador. O modo avançado pode exibir um fuso horário válido adicional da IANA, mas não aceita datas locais arbitrárias da IANA como entrada.",
+        "Os timestamps negativos são suportados dentro da faixa de ±8.640.000.000.000.000 milissegundos do JavaScript Date. Alguns timestamps representáveis não podem ser inseridos através dos controles de calendário de quatro dígitos.",
+        "Segundos de salto não são suportados. Horários locais inexistentes causados por transições de poupança de luz solar são rejeitados, enquanto tempos repetidos ambíguos exigem um offset explícito ISO. Regras históricas e futuras de zonas dependem dos dados do fuso horário do navegador.",
+        "Todos os formatos de saída representam o mesmo instante. O fuso de exibição altera apenas o horário apresentado. Para datas de calendário, o fuso selecionado determina como a entrada é interpretada. O processamento ocorre no navegador, sem envio a servidores nem armazenamento persistente."
+      ],
+      "faq": [
+        {
+          "question": "Qual é a diferença entre segundos Unix e milissegundos?",
+          "answer": "Segundos Unix contam o tempo decorrido desde 1º de janeiro de 1970 às 00:00:00 UTC. Milissegundos Unix contam os milésimos de segundo desde o mesmo instante. Você precisa indicar a unidade, pois a ferramenta não a deduz pelo comprimento do valor."
+        },
+        {
+          "question": "A conversão de timestamp preserva milissegundos?",
+          "answer": "Sim, dentro do intervalo aceito. A ferramenta representa instantes com milissegundos inteiros e aceita até três casas decimais para segundos Unix. Por exemplo, 1704067200.123 segundos correspondem a 1704067200123 milissegundos."
+        },
+        {
+          "question": "Qual é a diferença entre as zonas horárias UTC, local e IANA?",
+          "answer": "UTC é uma referência comum para cronometragem. O tempo local usa o fuso horário configurado do seu navegador, enquanto as zonas IANA como Ásia / Xangai e América / Nova York fornecem regras regionais nomeadas. Alterar a zona de exibição de um resultado não muda o instante subjacente; a zona selecionada para entrada de calendário afeta a forma como essa data é interpretada."
+        },
+        {
+          "question": "Por que algumas datas ou horas locais são rejeitadas?",
+          "answer": "As transições de luz do dia podem tornar um horário local inexistente ou causar que o mesmo horário ocorra duas vezes. A ferramenta rejeita esses casos em vez de escolher silenciosamente um timestamp potencialmente incorreto. Use o modo Avançado com um valor ISO 8601 contendo um offset explícito para resolver a ambigüidade."
+        }
+      ]
+    },
+    "de": {
+      "title": "Unix-Zeitstempel umrechnen – Sekunden, Millisekunden und Datum | Tool4Furry",
+      "description": "Wandle Unix-Zeitstempel und Kalenderdaten ineinander um. Mit Sekunden, Millisekunden, ISO 8601, UTC, Ortszeit, Zeitzonen und Kopierfunktion.",
+      "h1": "Zeitstempel umrechnen",
+      "intro": "Wandle Unix-Zeitstempel und Kalenderdaten millisekundengenau ineinander um. UTC, Ortszeit und weitere Darstellungen erscheinen sofort.",
+      "steps": [
+        "**Richtung auswählen** Wähle „Zeitstempel in Datum“ oder „Datum in Zeitstempel“. Bei Bedarf hilft das integrierte englische Beispiel.",
+        "**Wert eingeben** Gib Unix-Sekunden, Unix-Millisekunden oder ein Datum mit genauer Uhrzeit ein. Die Datumseingabe kann in UTC oder in der Browserzeitzone erfolgen.",
+        "**Ergebnisse prüfen** Sieh Unix-Sekunden, Millisekunden, ISO 8601, UTC und Ortszeit. Erweitert kannst du ISO-Werte mit eindeutigem Versatz eingeben und eine zusätzliche IANA-Zeitzone anzeigen.",
+        "**Wert kopieren** Kopiere einzelne Ergebnisse oder fülle die Eingabe über „Jetzt“ oder „Beispiel laden“."
+      ],
+      "limitations": [
+        "Wähle ausdrücklich zwischen Unix-Sekunden und Unix-Millisekunden. Sekunden erlauben bis zu drei Nachkommastellen. Millisekunden müssen ganzzahlig sein. Die Einheit wird nicht aus der Ziffernzahl abgeleitet.",
+        "Unterstützt gregorianische Kalenderjahre von 0001–9999 mit millisekundengenauer Uhrzeit. Für ISO-Eingaben im erweiterten Modus sind Z oder ein eindeutiger Versatz ±HH:MM erforderlich.",
+        "Das Eingabedatum verwendet UTC oder die Browserzeitzone. Der erweiterte Modus zeigt eine zusätzliche gültige IANA-Zeitzone an. Lokale Datumseingaben für beliebige IANA-Zeitzonen werden nicht unterstützt.",
+        "Negative Zeitstempel werden innerhalb des Bereichs von JavaScript Date unterstützt, also bis ±8.640.000.000.000.000 Millisekunden. Manche darstellbaren Werte lassen sich nicht über die Datumsauswahl mit vierstelliger Jahreszahl eingeben.",
+        "Schaltsekunden werden nicht unterstützt. Durch Zeitumstellung übersprungene Ortszeiten werden abgelehnt. Doppelte Ortszeiten erfordern einen eindeutigen ISO-Versatz. Vergangene und künftige Regeln hängen von den Zeitzonendaten des Browsers ab.",
+        "Alle Ergebnisse beschreiben denselben Zeitpunkt. Die Anzeigezeitzone verändert die Darstellung. Die Zeitzone der Eingabe bestimmt, wie das eingegebene Datum interpretiert wird. Die Verarbeitung bleibt ohne Upload oder dauerhafte Speicherung im Browser."
+      ],
+      "faq": [
+        {
+          "question": "Was ist der Unterschied zwischen Unix-Sekunden und Unix-Millisekunden?",
+          "answer": "Unix-Sekunden zählen Sekunden seit dem 1. Januar 1970 um 00:00:00 UTC. Unix-Millisekunden zählen Tausendstel einer Sekunde ab demselben Zeitpunkt. Wähle die Einheit ausdrücklich aus."
+        },
+        {
+          "question": "Bleiben Millisekunden bei der Umrechnung erhalten?",
+          "answer": "Ja, innerhalb des unterstützten Bereichs. Zeitpunkte werden intern in ganzen Millisekunden dargestellt. Unix-Sekunden dürfen bis zu drei Nachkommastellen enthalten. Beispielsweise entsprechen 1704067200.123 Sekunden genau 1704067200123 Millisekunden."
+        },
+        {
+          "question": "Worin unterscheiden sich UTC, Ortszeit und IANA-Zeitzonen?",
+          "answer": "UTC ist eine gemeinsame Zeitreferenz. Die Ortszeit verwendet die im Browser eingestellte Zeitzone. IANA-Zonen wie Asia/Shanghai und America/New_York bilden regionale Regeln ab. Die Anzeigezeitzone verändert den Zeitpunkt nicht. Die Eingabezone bestimmt die Interpretation des Datums."
+        },
+        {
+          "question": "Warum werden manche Ortszeiten abgelehnt?",
+          "answer": "Bei einer Zeitumstellung kann eine Uhrzeit übersprungen werden oder doppelt auftreten. Das Tool wählt in solchen Fällen keinen möglicherweise falschen Zeitpunkt. Verwende im erweiterten Modus einen ISO-8601-Wert mit eindeutigem Versatz."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Convertir des horodatages Unix en dates, secondes ou millisecondes | Tool4Furry",
+      "description": "Convertissez des horodatages Unix et des dates. Choisissez l’unité ou le fuseau horaire et comparez les représentations de la même date.",
+      "h1": "Convertisseur d’horodatages",
+      "intro": "Convertissez des horodatages Unix et des dates calendaires avec une précision à la milliseconde. Affichez l’heure UTC, l’heure locale et d’autres représentations.",
+      "steps": [
+        "**Choisissez une direction** Sélectionnez horodatages to Date ou Date to horodatages. Commencez par l’exemple anglais intégré si nécessaire.",
+        "**Entrez une valeur** Entrez des secondes Unix ou des millisecondes, ou choisissez une date et une heure précises. L’entrée du calendrier peut utiliser l’UTC ou le fuseau horaire local de votre navigateur.",
+        "**Examiner les résultats** Voir Unix secondes, millisecondes, ISO 8601, UTC et heure locale. Le mode avancé prend également en charge l’entrée ISO avec un décalage explicite et un affichage supplémentaire des fuseaux horaires IANA.",
+        "**Copier une valeur** Copiez chaque résultat individuellement, ou utilisez l’échantillon Now et Load pour remplir l’entrée."
+      ],
+      "limitations": [
+        "Prend en charge des secondes Unix et des millisecondes spécifiquement sélectionnées. Les secondes permettent jusqu’à trois décimales, tandis que les millisecondes doivent être des nombres entiers. Les unités ne sont jamais déduites du nombre de chiffres.",
+        "Prend en charge la date du calendrier structuré et l’entrée de temps de précision en millisecondes pour les années grégoriennes à quatre chiffres 0001–9999. L’entrée ISO avancée nécessite Z ou un décalage explicite ±HH:MM.",
+        "L’entrée du calendrier peut utiliser l’UTC ou le fuseau horaire local du navigateur. Le mode avancé peut afficher un fuseau horaire IANA valide supplémentaire mais n’accepte pas les dates locales arbitraires de la zone IANA comme entrée.",
+        "Les horodatages négatifs sont pris en charge dans la plage de JavaScript Date de ±8 640 000 000 000 000 millisecondes. Certains horodatages représentatifs ne peuvent pas être saisis à travers les contrôles de calendrier à quatre chiffres.",
+        "Les sauts de seconde ne sont pas pris en charge. Les temps locaux inexistants causés par les transitions d’économie de jour sont rejetés, tandis que les temps répétés ambiguës nécessitent un décalage ISO explicite. Les règles historiques et futures de la zone dépendent des données de la zone horaire du navigateur.",
+        "Tous les formats de sortie décrivent le même instant. Les zones d’affichage affectent le temps lisible par l’homme, tandis que la zone sélectionnée pour l’entrée du calendrier détermine son interprétation. Le traitement reste dans votre navigateur sans envoi à un serveur ni stockage permanent."
+      ],
+      "faq": [
+        {
+          "question": "Quelle est la différence entre les secondes Unix et les millisecondes ?",
+          "answer": "Le nombre de secondes Unix est passé depuis le 1er janvier 1970 à 00:00:00 UTC. Les millisecondes Unix comptent les millièmes d’une seconde à partir du même instant. L’outil nécessite une unité explicite au lieu de deviner à partir de la longueur de la valeur."
+        },
+        {
+          "question": "La conversion du horodatages conserve-t-elle des millisecondes ?",
+          "answer": "Oui, dans la plage de support. L’outil représente les instants en millisecondes entières et accepte jusqu’à trois décimales pour les secondes Unix. Par exemple, 1704067200.123 secondes équivaut à 1704067200123 millisecondes."
+        },
+        {
+          "question": "Quelle est la différence entre UTC, heure locale et fuseaux horaires de l’IANA ?",
+          "answer": "L’UTC est une référence commune pour l’observation du temps. L’heure locale utilise le fuseau horaire configuré de votre navigateur, tandis que les zones IANA telles que l’Asie/Shanghai et l’Amérique/New_York fournissent des règles régionales nommées. La modification de la zone d’affichage d’un résultat ne modifie pas l’instant sous-jacent ; la zone sélectionnée pour l’entrée du calendrier affecte la façon dont cette date est interprétée."
+        },
+        {
+          "question": "Pourquoi certaines dates ou heures locales sont- elles rejetées ?",
+          "answer": "Les transitions d’économie de jour peuvent rendre l’heure locale inexistante ou provoquer la même horloge à deux reprises. L’outil rejette ces cas plutôt que de choisir silencieusement un horodatages potentiellement incorrect. Utilisez le mode Avancé avec une valeur ISO 8601 contenant un décalage explicite pour résoudre l’ambiguïté."
+        }
+      ]
     }
   },
   "url-base64": {
@@ -3113,6 +7049,158 @@ export const localizedToolSeo = {
         {
           "question": "텍스트가 서버로 업로드되나요?",
           "answer": "아니요. URL 및 Base64 처리는 브라우저에서 이루어집니다. Tool4Furry는 텍스트를 받거나 영구 저장하지 않습니다. 결과는 바로 복사하거나 다운로드할 수 있습니다."
+        }
+      ]
+    },
+    "es": {
+      "title": "Codificador URL y Base64 en línea – Codificar y decodificar en línea | Tool4Furry",
+      "description": "Codifica y decodifica texto al instante. Copia o descarga el resultado.",
+      "h1": "Codificador URL y Base64",
+      "intro": "Elija URL o Base64, seleccione Encode o Decode, y vea el resultado como escriba. Rellene el resultado de nuevo en la entrada cuando necesite.",
+      "steps": [
+        "**Elija un codec** Seleccione URL o Base64 y la dirección codificar o decodificar. La codificación del componente URL es el predeterminado.",
+        "**Escriba texto** Escribe o pega el texto en el editor, o carga la muestra de inglés incorporada. El resultado se actualiza automáticamente.",
+        "**Ajuste de las opciones** El modo avanzado admite el manejo completo de URL y valor de forma, Base64URL y el relleno opcional Base64.",
+        "**Copiar o descargar** Copia el resultado, descarga un archivo TXT UTF-8 o intercambia la salida en la entrada y revierte la dirección."
+      ],
+      "limitations": [
+        "Soporta codificación y decodificación de componentes URL. El modo avanzado también ofrece manejo completo de URI y codificación y decodificación de valores individuales de forma. No analiza, valida o repara automáticamente URLs completas.",
+        "Soporta estándar Base64 y Base64URL para UTF-8 texto. Controles avanzados de modo de relleno de salida, mientras que la decodificación acepta la entrada acolchada correctamente o válida sin empadronado.",
+        "Base64 decodificación valida el alfabeto seleccionado, relleno, bits de seguimiento y UTF-8 texto. No se admite la conversión de archivo binario arbitrario.",
+        "Usos de codificación de valor de forma + para espacios y%2B para signos literales más. Otros modos de URL siguen sus reglas URI nativas correspondientes.",
+        "Se ha eliminado el límite fijo anterior 500,000 -caracter limit. Grandes entradas pueden funcionar en un trabajador local, pero la capacidad práctica depende de los recursos del navegador y del dispositivo y del tiempo de ejecución.",
+        "La codificación URL y Base64 no proporcionan cifrado. Procesamiento, copia y generación TXT ocurre localmente en su navegador sin cargas ni almacenamiento persistente."
+      ],
+      "faq": [
+        {
+          "question": "¿Qué diferencia hay entre la codificación URL y Base64?",
+          "answer": "La codificación URL escapa determinados caracteres para poder usarlos en componentes de una URI. Base64 representa los bytes con caracteres imprimibles para transportarlos o almacenarlos. Ninguna de las dos opciones cifra los datos."
+        },
+        {
+          "question": "¿Qué modo de codificación URL debo usar?",
+          "answer": "Utilizar el componente URL para un solo valor de parámetro. URL completa sigue las reglas de codificación URI y preserva los delimitadores estructurales apropiados. Form Value utiliza la convención de codificación de formularios, incluyendo + para espacios."
+        },
+        {
+          "question": "¿Qué es Base64URL, y puedo omitir el relleno?",
+          "answer": "Base64URL reemplaza + y / por - y _ para texto URL amigable. La herramienta puede codificar con o sin seguimiento = relleno y decodificar entrada válida en cualquiera de los formularios."
+        },
+        {
+          "question": "¿Mi texto está subido?",
+          "answer": "No. URL y Base64 procesamiento se realiza localmente en su navegador. Tool4Furry no recibe o almacena constantemente su texto. Puede copiar o descargar el resultado directamente."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Codificar e decodificar URL e Base64 online | Tool4Furry",
+      "description": "Codifique ou decodifique URLs e texto UTF-8 em Base64 no navegador. Use componentes, valores de formulários, Base64URL e download em TXT.",
+      "h1": "URL e Base64",
+      "intro": "Escolha URL ou Base64, selecione Codificar ou Decodificar e veja o resultado enquanto digita. Se quiser, use o resultado como nova entrada.",
+      "steps": [
+        "**Escolha um codec** Selecione URL ou Base64 e a direção Encode ou Decode. A codificação do componente URL é o padrão.",
+        "**Insira texto** Digite ou coje texto no editor, ou carregue a amostra de inglês incorporada. O resultado é atualizado automaticamente.",
+        "**Ajustar opções** O modo avançado suporta o tratamento completo de URL e valor de formulário, Base64URL e padagem de saída base64 opcional.",
+        "**Copiar ou baixar** Copie o resultado, baixe um arquivo UTF-8 TXT, ou troque a saída para a entrada e inverte a direção."
+      ],
+      "limitations": [
+        "Suporta codificação e decodificação de componentes de URL. O modo avançado também oferece manejo completo de URI e codificação e decodificação de valores de formulários individuais. Não analisa, valida ou repara automaticamente URLs completas.",
+        "Suporta o padrão Base64 e Base64URL para texto UTF-8. O modo avançado controla o padding de saída, enquanto a decodificação aceita entrada padada corretamente ou válida sem pad.",
+        "A decodificação Base64 verifica o alfabeto selecionado, o preenchimento (padding), os bits finais e a validade do texto UTF-8. A ferramenta não converte arquivos binários arbitrários.",
+        "A codificação de valor de forma usa + para espaços e %2B para sinais mais literais. Outros modos de URL seguem suas regras nativas correspondentes de URI.",
+        "O limite anterior fixo de 500.000 caracteres foi removido. Grandes entradas podem ser executadas em um Worker local, mas a capacidade prática depende dos recursos do navegador e do dispositivo e do tempo de execução.",
+        "A codificação de URL e o Base64 não fornecem criptografia. Processamento, cópia e geração de TXT ocorrem localmente no seu navegador sem uploads ou armazenamento persistente."
+      ],
+      "faq": [
+        {
+          "question": "Qual é a diferença entre codificação de URL e Base64?",
+          "answer": "A codificação de URL torna o texto adequado para uso em componentes URI escapando a certos caracteres. Base64 representa bytes como caracteres impressíveis para transporte ou armazenamento. Nenhum fornece criptografia."
+        },
+        {
+          "question": "Que modo de codificação de URL devo usar?",
+          "answer": "Use Componente de URL para um único valor de parâmetro. Full URL segue regras de codificação URI e preserva delimitadores estruturais apropriados. Form Value usa a convenção de codificação de formulário, incluindo + para espaços."
+        },
+        {
+          "question": "O que é o Base64URL, e posso omitir o enchimento?",
+          "answer": "Base64URL substitui + e / com - e _ para texto amigável com URLs. A ferramenta pode codificar com ou sem trailing = padding e decodificar entrada válida em qualquer forma."
+        },
+        {
+          "question": "A minha mensagem foi carregada?",
+          "answer": "Não. O processamento de URL e Base64 ocorre localmente no seu navegador. Tool4Furry não recebe ou armazena persistentemente o seu texto. Você pode copiar ou baixar o resultado diretamente."
+        }
+      ]
+    },
+    "de": {
+      "title": "URL und Base64 online kodieren und dekodieren | Tool4Furry",
+      "description": "Kodiere und dekodiere URL-Text und UTF-8-Base64 im Browser. Mit URL-Komponenten, Formularwerten, Base64URL, Padding, Live-Vorschau und TXT-Download.",
+      "h1": "URL und Base64",
+      "intro": "Wähle URL oder Base64 und lege fest, ob du kodieren oder dekodieren möchtest. Das Ergebnis erscheint beim Tippen und lässt sich wieder als Eingabe übernehmen.",
+      "steps": [
+        "**Kodierung auswählen** Wähle URL oder Base64 und „Kodieren“ oder „Dekodieren“. Standardmäßig werden URL-Komponenten kodiert.",
+        "**Text eingeben** Tippe oder füge Text ein oder lade das englische Beispiel. Das Ergebnis wird automatisch aktualisiert.",
+        "**Optionen einstellen** Im erweiterten Modus stehen vollständige URLs, Formularwerte, Base64URL und optionales Base64-Padding zur Verfügung.",
+        "**Kopieren oder herunterladen** Kopiere das Ergebnis, speichere es als UTF-8-TXT-Datei oder übernimm es als Eingabe und kehre die Richtung um."
+      ],
+      "limitations": [
+        "Kodiert und dekodiert URL-Komponenten. Der erweiterte Modus verarbeitet vollständige URIs und einzelne Formularwerte. Vollständige URLs werden weder strukturell zerlegt noch geprüft oder automatisch korrigiert.",
+        "Unterstützt Standard-Base64 und Base64URL für UTF-8-Text. Der erweiterte Modus steuert das Padding in der Ausgabe. Beim Dekodieren sind gültige Eingaben mit oder ohne Padding möglich.",
+        "Die Base64-Dekodierung prüft Alphabet, Padding, die letzten Bits und UTF-8. Beliebige Binärdateien werden nicht konvertiert.",
+        "Bei Formularwerten wird ein Leerzeichen zu + und ein Pluszeichen zu %2B. Für die übrigen URL-Modi gelten die jeweiligen URI-Regeln.",
+        "Die frühere Grenze von 500.000 Zeichen gilt nicht mehr. Lange Eingaben können in einem lokalen Worker verarbeitet werden. Kapazität und Dauer hängen von Browser und Gerät ab.",
+        "URL-Kodierung und Base64 bieten keine Verschlüsselung. Konvertieren, Kopieren und TXT-Erstellung finden ohne Upload oder dauerhafte Speicherung im Browser statt."
+      ],
+      "faq": [
+        {
+          "question": "Wann brauche ich URL-Kodierung, wann Base64?",
+          "answer": "URL-Kodierung maskiert Zeichen für den Einsatz in URI-Komponenten. Base64 stellt Bytes als druckbare Zeichen für Transport oder Speicherung dar. Beide Verfahren sind unverschlüsselt."
+        },
+        {
+          "question": "Welchen URL-Modus wähle ich?",
+          "answer": "Verwende „URL-Komponente“ für einen einzelnen Parameterwert. „Vollständige URL“ folgt den URI-Regeln und erhält die erforderlichen Strukturtrennzeichen. „Formularwert“ verwendet Formularkodierung mit + für Leerzeichen."
+        },
+        {
+          "question": "Was ist Base64URL und kann ich Padding weglassen?",
+          "answer": "Base64URL verwendet für URLs geeignete Zeichen und ersetzt + und / durch - und _. Die Ausgabe ist mit oder ohne abschließende = möglich. Beide gültigen Formen lassen sich dekodieren."
+        },
+        {
+          "question": "Wird mein Text hochgeladen?",
+          "answer": "Nein. Die Verarbeitung läuft lokal im Browser. Tool4Furry erhält den Text nicht und speichert ihn nicht dauerhaft. Du kannst das Ergebnis direkt kopieren oder herunterladen."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Encoder et décoder des URL et du Base64 en ligne | Tool4Furry",
+      "description": "Encodez ou décodez du texte et des fichiers avec les modes URL et Base64 pris en charge. Le traitement se fait dans le navigateur.",
+      "h1": "Encodage URL et Base64",
+      "intro": "Choisissez URL ou Base64, puis Encoder ou Décoder. Le résultat s’affiche à mesure que vous saisissez du texte et peut être renvoyé dans le champ d’entrée.",
+      "steps": [
+        "**Choisissez un codec** Sélectionnez l’URL ou Base64 et la direction Encode ou Décode. Le codage du composant URL est par défaut.",
+        "**Entrez du texte** Tapez ou collez du texte dans l’éditeur, ou chargez l’échantillon anglais intégré. Le résultat est mis à jour automatiquement.",
+        "**Ajuster les options** Le mode avancé prend en charge le traitement complet de l’URL et de la valeur du formulaire, l’URL Base64 et le rembourrage optionnel de sortie Base64.",
+        "**Copier ou télécharger** Copiez le résultat, téléchargez un fichier TXT UTF-8, ou changez la sortie dans l’entrée et inversez la direction."
+      ],
+      "limitations": [
+        "Prend en charge le codage et le décodage des composants URL. Le mode avancé offre également la manipulation complète des URI et le codage et le décodage des valeurs de formulaire individuelles. Il n’analyse pas, ne valide pas ou ne répare pas automatiquement les URL complètes.",
+        "Les formats Base64 standard et Base64URL sont pris en charge pour le texte UTF-8. En mode avancé, vous pouvez régler le remplissage à l’encodage. Le décodage accepte une entrée valide avec ou sans remplissage.",
+        "Le décodeur Base64 valide l’alphabet sélectionné, le rembourrage, les bits trailing et le texte UTF-8. La conversion arbitraire de fichiers binaires n’est pas prise en charge.",
+        "L’encodage des valeurs de forme utilise + pour les espaces et %2B pour les signes plus littéraux. D’autres modes d’URL suivent leurs règles d’URI natives correspondantes.",
+        "La limite de 500 000 caractères précédente a été supprimée. De grandes entrées peuvent être exécutées dans un Worker local, mais la capacité pratique dépend des ressources du navigateur et des appareils et du temps d’exécution.",
+        "Le codage URL et Base64 ne fournissent pas de cryptage. Le traitement, la copie et la génération de TXT se produisent localement dans votre navigateur sans envoi à un serveur ni stockage permanent."
+      ],
+      "faq": [
+        {
+          "question": "Quelle est la différence entre le codage d’URL et Base64 ?",
+          "answer": "Le codage URL rend le texte adapté à l’utilisation dans les composants URI en évitant certains caractères. Base64 représente les octets comme caractères imprimables pour le transport ou le stockage. Aucun ne fournit de cryptage."
+        },
+        {
+          "question": "Quel mode de codage d’URL dois-je utiliser ?",
+          "answer": "Utilisez la composante URL pour une seule valeur de paramètre. L’URL complète suit les règles de codage URI et conserve les délimiteurs structurels appropriés. Form Value utilise la convention de codage de formulaire, y compris + pour les espaces."
+        },
+        {
+          "question": "Qu’est-ce que Base64URL, et puis-je omettre le rembourrage ?",
+          "answer": "Base64URL remplace + et / avec - et _ pour le texte convivial à l’URL. L’outil peut encoder avec ou sans trailing = rembourrage et décoder une entrée valide sous l’une ou l’autre forme."
+        },
+        {
+          "question": "Mon texte est-il envoyé à un serveur ?",
+          "answer": "Le traitement de l’URL et de la Base64 a lieu localement dans votre navigateur. Tool4Furry ne reçoit pas ou ne stocke pas constamment votre texte. Vous pouvez copier ou télécharger le résultat directement."
         }
       ]
     }
@@ -3240,6 +7328,170 @@ export const localizedToolSeo = {
           "answer": "UUIDv1, v6, v7에는 읽을 수 있는 시간 필드가 있습니다. UTC, 현지 시간, 원시 타임스탬프로 표시할 수 있습니다. UUIDv4에는 생성 시간이 없으며 삽입된 시간값만으로 식별자가 생성된 시점을 입증할 수는 없습니다."
         }
       ]
+    },
+    "es": {
+      "title": "Generador de UUID en línea – Generar y validar UUID v4 y v7 | Tool4Furry",
+      "description": "Genera, convierte y valida identificadores UUID.",
+      "h1": "Generador de UUID",
+      "intro": "Genera UUID para desarrollo, claves de bases de datos o datos de prueba. En modo rápido puedes copiar UUID aleatorios o basados en el tiempo. En modo avanzado puedes generarlos por lotes, cambiar de formato, validarlos e inspeccionar la marca de tiempo.",
+      "headings": {
+        "limitations": "Compatibilidad y límites"
+      },
+      "steps": [
+        "**Elija un modo de generación** Modo rápido proporciona UUIDv4 y UUIDv7, mientras que el modo Advanced ofrece versiones adicionales y ajustes personalizados.",
+        "**Generar UUIDs** Seleccione una generación contar o configurar un espacio de nombres y nombre para UUIDs deterministas.",
+        "**Personalizar el formato de salida** Elija las representaciones estándar, compactas, GUID, URN, Base64 u otras representaciones soportadas.",
+        "**Copiar, descargar o validar** Copiar UUIDs generados, descargar archivos por lotes o inspeccionar identificadores existentes utilizando validación y decodificación."
+      ],
+      "limitations": [
+        "Genera UUIDv1, v3, v4, v5, v6 y v7, además de los valores especiales Nil y Max. No genera UUIDv2 ni UUIDv8.",
+        "La generación por lotes, la generación por nombres y la validación admiten hasta 10.000 registros cada una. La entrada UTF-8 por lotes y los archivos de texto importados tienen un límite de 2 MiB por separado y 4 KiB por nombre.",
+        "UUIDv3 y UUIDv5 se generan de forma determinista a partir del espacio de nombres y el nombre. Admite espacios de nombres DNS, URL, OID, X.500 y personalizados. La misma versión, espacio de nombres y nombre producen el mismo UUID.",
+        "Admite representaciones estándar, en mayúsculas, compactas, GUID, URN, Base64 y Base64URL. Exporta los UUID como TXT, JSON, CSV o listas de cadenas SQL.",
+        "Puedes leer las marcas de tiempo de UUIDv1, v6 y v7. La garantía de orden de UUIDv7 se limita a la instancia actual y no se aplica entre dispositivos, pestañas ni recargas.",
+        "La generación, validación y conversión se realizan en tu navegador. La generación aleatoria usa una fuente segura. Los UUID no son credenciales de autenticación. La validez estructural no implica existencia ni unicidad global."
+      ],
+      "faq": [
+        {
+          "question": "¿Cuál es la diferencia entre UUIDv4 y UUIDv7?",
+          "answer": "UUIDv4 se basa principalmente en datos aleatorios y es adecuado para identificadores de uso general. UUIDv7 incluye un Unix millisecond timestamp, lo que lo hace adecuado para identificadores ordenados por tiempo, claves de bases de datos y registros de eventos."
+        },
+        {
+          "question": "¿Puedo generar varios UUIDs a la vez?",
+          "answer": "Sí. Modo rápido proporciona atajos para 1, 5, 10 o 50 UUIDs. El modo avanzado admite tamaños de lotes personalizados de hasta 10,000 registros, con opciones para copiar o descargar el resultado completo."
+        },
+        {
+          "question": "¿Cómo puedo comprobar si un UUID es válido?",
+          "answer": "Validato abierto &amp; Inspección en modo avanzado e introduce una existente UUID. La herramienta comprueba su codificación, longitud, versión y variante, y muestra información de horarios cuando está disponible. La validación del lote también detecta identificadores duplicados dentro de la entrada."
+        },
+        {
+          "question": "¿Puedo extraer un tiempo de creación de un UUID?",
+          "answer": "UUIDv1, v6 y v7 contienen campos de tiempo decodificables. La herramienta puede mostrar UTC, hora local y valores de cronogramas brutos. UUIDv4 no contiene un timetamp de creación, y un timetamp incrustado no es prueba independiente de cuándo se creó un identificador."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Gerador de UUID online em lote para UUIDv4 e UUIDv7 | Tool4Furry",
+      "description": "Gere UUIDv4, UUIDv7 e outras versões online. Gere em lote, use namespaces, converta formatos, valide, leia timestamps e exporte TXT, JSON, CSV ou SQL.",
+      "h1": "Gerador de UUID",
+      "intro": "Gere UUIDs para desenvolvimento, chaves de banco de dados e dados de teste. Use o modo rápido para gerar UUIDs aleatórios ou baseados em tempo. No modo avançado, gere em lote, converta formatos, valide e inspecione timestamps.",
+      "headings": {
+        "limitations": "Recursos e limitações"
+      },
+      "steps": [
+        "**Escolha um modo de geração** O modo rápido fornece UUIDv4 e UUIDv7, enquanto o modo avançado oferece versões adicionais e configurações personalizadas.",
+        "**Gerar UUIDs** Selecione uma contagem de geração ou configure um espaço de nomes e nome para UUIDs deterministas.",
+        "**Personalizar o formato de saída** Escolha as representações padrão, compacta, GUID, URN, Base64 ou outras suportadas.",
+        "**Copiar, baixar ou validar** Copiar os UUIDs gerados, baixar arquivos de lote ou inspecionar identificadores existentes usando validação e decodificação."
+      ],
+      "limitations": [
+        "Gera UUID nas versões v1, v3, v4, v5, v6 e v7, além dos valores especiais Nil e Max. A geração das versões v2 e v8 não é compatível.",
+        "A geração em massa, a geração por nome em lote e a validação em lote aceitam até 10.000 registros cada. O texto UTF-8 colado ou importado pode ter até 2 MiB, com limite de 4 KiB por nome.",
+        "UUIDv3 e UUIDv5 são gerados deterministicamente a partir de namespaces e nomes. DNS, URL, OID, X.500 e namespaces personalizados são suportados. versões idênticas, namespaces e nomes produzem UUIDs idênticos.",
+        "Suporta representações padrão, mayúsculas, compact, GUID, URN, Base64 e Base64URL. UUIDs gerados podem ser exportados como listas de strings TXT, JSON, CSV ou SQL.",
+        "É possível decodificar os dados de tempo incorporados nos UUID v1, v6 e v7. A ordem dos UUID v7 é garantida apenas na instância atual da ferramenta. Ela pode variar entre dispositivos, abas ou após recarregar a página.",
+        "A geração, a validação e a conversão ocorrem no navegador. A geração aleatória usa uma fonte criptograficamente segura, mas UUIDs não funcionam como credenciais de autenticação. A validade da estrutura não comprova a existência nem a exclusividade global de um identificador."
+      ],
+      "faq": [
+        {
+          "question": "Qual é a diferença entre a UUIDv4 e a UUIDv7?",
+          "answer": "UUIDv4 é baseado principalmente em dados aleatórios e é adequado para identificadores de finalidade geral. UUIDv7 inclui um timestamp Unix de milissegundos, tornando-o adequado para identificadores ordenados em tempo, chaves de banco de dados e registros de eventos."
+        },
+        {
+          "question": "Posso gerar vários UUIDs ao mesmo tempo?",
+          "answer": "Sim. O modo rápido fornece atalhos para 1, 5, 10 ou 50 UUIDs. O modo avançado suporta tamanhos personalizados de lotes de até 10.000 registros, com opções para copiar ou baixar o resultado completo."
+        },
+        {
+          "question": "Como posso verificar se um UUID é válido?",
+          "answer": "Abra Validar e inspecionar no modo Avançado e informe um UUID existente. A ferramenta confere a codificação, o comprimento, a versão e a variante e mostra informações temporais quando disponíveis. A validação em lote também detecta identificadores duplicados na entrada."
+        },
+        {
+          "question": "Posso extrair um tempo de criação de um UUID?",
+          "answer": "UUIDv1, v6 e v7 contêm campos de tempo decodificáveis. A ferramenta pode exibir valores de UTC, tempo local e timestamp bruto. UUIDv4 não contém um timestamp de criação, e um timestamp embutido não é uma prova independente de quando um identificador foi criado."
+        }
+      ]
+    },
+    "de": {
+      "title": "UUID online generieren – UUIDv4, UUIDv7 und Stapelgenerierung | Tool4Furry",
+      "description": "Erzeuge UUIDv4, UUIDv7 und weitere Versionen einzeln oder in Serie. Wähle Namensräume, ändere das Format, prüfe UUIDs, lies Zeitstempel aus und exportiere TXT, JSON, CSV oder SQL.",
+      "h1": "UUID-Generator",
+      "intro": "Erzeuge UUIDs für Entwicklung, Datenbankschlüssel und Testdaten. Generiere und kopiere im Schnellmodus zufällige oder zeitbasierte UUIDs. Im erweiterten Modus kannst du Formate ändern, UUIDs prüfen, Zeitstempel auslesen und UUIDs in Serie erzeugen.",
+      "headings": {
+        "limitations": "Funktionen und Grenzen"
+      },
+      "steps": [
+        "**Modus wählen** Im Schnellmodus gibt es UUIDv4 und UUIDv7. Der erweiterte Modus bietet weitere Versionen und Einstellungen.",
+        "**UUIDs generieren** Wähle eine Anzahl oder lege Namensraum und Name für deterministische UUIDs fest.",
+        "**Ausgabeformat wählen** Verwende Standard, kompakt, GUID, URN, Base64 oder eine andere unterstützte Darstellung.",
+        "**Kopieren, herunterladen oder prüfen** Kopiere UUIDs, lade Stapelergebnisse herunter oder prüfe und dekodiere bestehende Kennungen."
+      ],
+      "limitations": [
+        "Generiert UUIDv1, v3, v4, v5, v6 und v7 sowie die Sonderwerte Nil und Max. UUIDv2 und UUIDv8 werden nicht generiert.",
+        "Stapelgenerierung, namensbasierte Stapel und Stapelprüfung unterstützen jeweils bis zu 10.000 Datensätze. UTF-8-Stapeleingaben und importierte Textdateien dürfen jeweils bis 2 MiB groß sein, Namen jeweils bis 4 KiB.",
+        "UUIDv3 und UUIDv5 werden deterministisch aus Namensräumen und Namen erzeugt. Unterstützt DNS, URL, OID, X.500 und eigene Namensräume. Dieselbe Version mit identischem Namensraum und Namen ergibt dieselbe UUID.",
+        "Unterstützt Standard, Großbuchstaben, kompakt, GUID, URN, Base64 und Base64URL. UUIDs lassen sich als TXT, JSON, CSV oder SQL-Zeichenfolgenliste exportieren.",
+        "Eingebettete Zeitstempel lassen sich aus UUIDv1, v6 und v7 dekodieren. Die Sortierreihenfolge von UUIDv7 ist nur innerhalb der aktuellen Tool-Instanz garantiert. Sie erstreckt sich nicht auf Geräte, Tabs oder Neuladen.",
+        "Generierung, Prüfung und Konvertierung bleiben im Browser. Zufallswerte stammen aus einer sicheren Zufallsquelle. UUIDs eignen sich nicht als Zugangsdaten. Die gültige Struktur belegt weder Existenz noch weltweite Eindeutigkeit."
+      ],
+      "faq": [
+        {
+          "question": "Was unterscheidet UUIDv4 und UUIDv7?",
+          "answer": "UUIDv4 beruht vorwiegend auf Zufallsdaten und eignet sich als allgemeine Kennung. UUIDv7 enthält einen Unix-Zeitstempel in Millisekunden und eignet sich für zeitlich sortierte Kennungen, Datenbankschlüssel und Ereignisdaten."
+        },
+        {
+          "question": "Kann ich mehrere UUIDs auf einmal erzeugen?",
+          "answer": "Ja. Im Schnellmodus stehen 1, 5, 10 oder 50 UUIDs zur Wahl. Im erweiterten Modus kannst du bis zu 10.000 Datensätze generieren und das vollständige Ergebnis kopieren oder herunterladen."
+        },
+        {
+          "question": "Wie prüfe ich die Gültigkeit einer UUID?",
+          "answer": "Öffne im erweiterten Modus „Prüfen und untersuchen“ und gib eine UUID ein. Das Tool prüft Kodierung, Länge, Version und Variante und zeigt vorhandene Zeitfelder. Die Stapelprüfung erkennt auch doppelte Kennungen in der Eingabe."
+        },
+        {
+          "question": "Kann ich die Erstellungszeit aus einer UUID auslesen?",
+          "answer": "UUIDv1, v6 und v7 enthalten dekodierbare Zeitfelder. Die Werte lassen sich als UTC, Ortszeit oder Rohwert anzeigen. UUIDv4 enthält keinen Erstellungszeitstempel. Ein eingebetteter Wert beweist den tatsächlichen Erstellungszeitpunkt nicht."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Générer et valider des UUID v4, v7 et d’autres versions en ligne | Tool4Furry",
+      "description": "Générez des UUID individuellement ou par lot. Validez des valeurs existantes, inspectez leur structure et convertissez leur représentation.",
+      "h1": "Générateur d’UUID",
+      "intro": "Générez des UUID pour vos projets logiciels, clés de base de données et données de test. Utilisez le mode rapide pour les UUID aléatoires ou temporels, ou le mode avancé pour la génération par lot, la conversion, la validation et l’analyse des horodatages intégrés.",
+      "headings": {
+        "limitations": "Fonctionnalités prises en charge et limites"
+      },
+      "steps": [
+        "**Choisissez le mode génération** Le mode rapide fournit UUIDv4 et UUIDv7, tandis que le mode avancé offre des versions supplémentaires et des paramètres personnalisés.",
+        "**Générer des UUID** Sélectionnez un compte de génération ou configurer un espace de noms et un nom pour les UUID déterministes.",
+        "**Personnaliser le format de sortie** Choisissez les représentations standard, compacte, GUID, URN, Base64 ou autres représentations prises en charge.",
+        "**Copier, télécharger ou valider** Copiez les UUID générés, téléchargez des fichiers de lot ou inspectez les identifiants existants en utilisant la validation et le décodage."
+      ],
+      "limitations": [
+        "Prend en charge la génération UUIDv1, v3, v4, v5, v6 et v7, ainsi que les valeurs spéciales Nil et Max. Les générations UUIDv2 et UUIDv8 ne sont pas prises en charge.",
+        "La génération en vrac, la génération de noms de lots et la validation de lots supportent jusqu’à 10 000 enregistrements chacun. Les entrées de lot UTF-8 et les fichiers de texte importés sont chacun limités à 2 MiB, avec une limite de 4 KiB par nom.",
+        "UUIDv3 et UUIDv5 sont générés déterministiquement à partir d’espaces de noms et de noms. DNS, URL, OID, X.500 et espaces de noms personnalisés sont pris en charge. Des versions, des espaces de noms et des noms identiques produisent des UUID identiques.",
+        "Formats pris en charge : standard, majuscules, compact, GUID, URN, Base64 et Base64URL. Vous pouvez exporter les UUID en TXT, JSON, CSV ou sous forme de liste de chaînes SQL.",
+        "Les horodatages intégrés peuvent être décodés à partir de UUIDv1, v6 et v7. Les garanties de commande UUIDv7 sont limitées à l’instance actuelle de l’outil, et non à travers les appareils, les onglets du navigateur ou le chargement de la page.",
+        "La génération, la validation et la conversion ont lieu localement dans votre navigateur. La génération aléatoire utilise la sécurité aléatoire, mais les UUID ne sont pas des identifiants d’authentification. La validité structurelle n’établit pas l’existence ou l’unicité globale."
+      ],
+      "faq": [
+        {
+          "question": "Quelle est la différence entre UUIDv4 et UUIDv7 ?",
+          "answer": "UUIDv4 est principalement basé sur des données aléatoires et convient aux identifiants à usage général. UUIDv7 comprend un horodatages Unix de millisecondes, ce qui le rend approprié pour les identifiants ordonnés dans le temps, les clés de base de données et les enregistrements d’événements."
+        },
+        {
+          "question": "Je peux générer plusieurs UUID à la fois ?",
+          "answer": "- Oui, c’est vrai. Le mode rapide fournit des raccourcis pour 1, 5, 10 ou 50 UUID. Le mode avancé prend en charge des tailles de lots personnalisées allant jusqu’à 10 000 enregistrements, avec des options pour copier ou télécharger le résultat complet."
+        },
+        {
+          "question": "Comment puis-je vérifier si un UUID est valide ?",
+          "answer": "Ouvrez Valider et inspecter en mode avancé et entrez un UUID existant. L’outil vérifie son codage, sa longueur, sa version et sa variante, et affiche les informations sur les horodatages lorsqu’elles sont disponibles. La validation par lots détecte également des identifiants dupliqués dans l’entrée."
+        },
+        {
+          "question": "Puis-je extraire un temps de création d’un UUID ?",
+          "answer": "UUIDv1, v6 et v7 contiennent des champs de temps décodifiables. L’outil peut afficher les valeurs de l’UTC, de l’heure locale et du horodatages brut. UUIDv4 ne contient pas de horodatages de création et un horodatages intégré n’est pas une preuve indépendante de la création d’un identifiant."
+        }
+      ]
     }
   },
   "video-frame-extractor": {
@@ -3356,6 +7608,158 @@ export const localizedToolSeo = {
           "answer": "접촉 장은 단 하나 이미지로 선정한 영상 구조를 배열합니다. Customizable 란, 엄밀한 크기 및 타임스탬프는 발기, 수집 참고 및 시각적인 내용을 위해 그것을 유용합니다."
         }
       ]
+    },
+    "es": {
+      "title": "Extractor de fotogramas de vídeo en línea – Capturar y guardar imágenes de un vídeo | Tool4Furry",
+      "description": "Captura, organiza y exporta fotogramas de tus vídeos.",
+      "h1": "Extractor de fotogramas de vídeo",
+      "intro": "Captura fotogramas de vídeo con precisión. Extrae imágenes sueltas o secuencias, organiza las capturas y crea láminas de fotogramas.",
+      "steps": [
+        "**Importar un vídeo** Elija o suelte un archivo de vídeo local para ver sus contenidos e información de los medios.",
+        "**Elija un modo de extracción** Localice un marco individual o especifique un rango de tiempo para la extracción de intervalo, conteo o fotograma por marco.",
+        "**Configurar la salida** Seleccione un formato de imagen, resolución y calidad. Añadir marcos extraídos a la galería o exportar directamente a ZIP.",
+        "**Guarda tus marcos** Descargar imágenes individuales, empaquetar marcos seleccionados en un archivo ZIP o crear una hoja de contacto de vídeo."
+      ],
+      "limitations": [
+        "Admite vídeos locales de hasta 2 GiB, sin límite fijo de 30 minutos. Los contenedores y códecs dependen de la capacidad de decodificación del navegador y el dispositivo.",
+        "La navegación precisa usa fotogramas y marcas de tiempo reales, también en vídeos con tasa variable. Si un mismo fotograma coincide con varias muestras, se conserva una sola copia.",
+        "Exporta a PNG, JPEG y WebP con la resolución de visualización original de forma predeterminada. Las imágenes individuales y las láminas admiten hasta 40 megapíxeles, sujeto a los límites de Canvas y del dispositivo.",
+        "La galería admite hasta 300 fotogramas y 256 MiB de imágenes. Para extracciones mayores, puedes exportar solo en ZIP.",
+        "La exportación ZIP en memoria admite hasta 256 MiB. Los archivos más grandes requieren escritura directa compatible con el navegador. El ZIP clásico admite hasta 65.534 entradas y debe ocupar menos de 4 GiB. No se admite ZIP64.",
+        "El navegador decodifica el vídeo y genera las imágenes en local, sin subir ni guardar permanentemente el original. Las imágenes usan sRGB. No se garantiza conservar HDR, el espacio de color de origen ni la profundidad de bits original."
+      ],
+      "faq": [
+        {
+          "question": "¿Puedo extraer cada fotograma de un video?",
+          "answer": "Sí. Seleccione cada modo de marco y especifique un rango de tiempo para extraer los marcos de vídeo reales dentro de ese rango. ZIP - solo modo se recomienda para grandes tareas de extracción."
+        },
+        {
+          "question": "¿Puedo capturar marcos de vídeos 4K y 8K?",
+          "answer": "Sí, cuando su navegador puede decodificar el vídeo y la salida se ajusta al presupuesto de recursos. La resolución original de la pantalla es compatible, sujeto a las capacidades de dispositivo y codec."
+        },
+        {
+          "question": "¿Por qué hay menos marcos extraídos de lo solicitado?",
+          "answer": "Múltiples marcas de muestreo pueden corresponder al mismo marco de vídeo real, especialmente con bajas o variables. Las muestras duplicadas se fusionan en lugar de generar marcos artificiales."
+        },
+        {
+          "question": "¿Qué es una hoja de contacto de vídeo?",
+          "answer": "Una hoja de contacto organiza marcos de vídeo seleccionados en una sola imagen. Las columnas personalizables, tamaños de miniaturas y horarios hacen que sea útil para revisar imágenes, recoger referencias y organizar contenido visual."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Extrair quadros de vídeo online e criar folhas de contato | Tool4Furry",
+      "description": "Capture quadros exatos, extraia imagens em intervalos ou crie folhas de contato. Exporte PNG, JPEG, WebP ou ZIP no navegador para vídeos de até 2 GiB.",
+      "h1": "Extrair quadros de vídeo",
+      "intro": "Capture quadros com precisão em uma área de trabalho visual. Extraia quadros individuais ou sequências, organize as capturas e crie folhas de contato.",
+      "steps": [
+        "**Importar um vídeo** Escolha ou solte um arquivo de vídeo local para ver o seu conteúdo e informações de mídia.",
+        "**Escolha um modo de extracção** Localize um quadro individual ou especifique um intervalo de tempo para extração de intervalos, baseada em contagem ou quadro por quadro.",
+        "**Configuração de saída** Selecione um formato de imagem, resolução e qualidade. Adicione quadros extraídos à galeria ou exporta diretamente para o ZIP.",
+        "**Guarda os teus quadros.** Faça o download de imagens individuais, envie os quadros selecionados para um arquivo ZIP ou crie uma folha de contato de vídeo."
+      ],
+      "limitations": [
+        "Suporta arquivos de vídeo locais de até 2 GiB sem um limite de duração fixo de 30 minutos. Containers e codecs suportados dependem das capacidades de decodificação do navegador e dispositivo.",
+        "A navegação precisa usa os quadros reais e seus tempos de apresentação, inclusive em vídeos com taxa de quadros variável. As amostras repetidas do mesmo quadro são reunidas em um único resultado.",
+        "A exportação usa a resolução de exibição original por padrão e oferece PNG, JPEG e WebP. Imagens individuais e folhas de contato têm limite de 40 megapixels, sujeito aos recursos do Canvas e do dispositivo.",
+        "A galeria comporta até 300 quadros e 256 MiB de dados de imagem. Para extrações maiores, use o modo Somente ZIP.",
+        "A exportação ZIP em memória tem limite de 256 MiB. Arquivos maiores exigem um navegador com suporte à gravação direta em arquivo. ZIP clássico permite até 65.534 itens e deve ter menos de 4 GiB. ZIP64 é incompatível.",
+        "A decodificação de vídeo e a geração de imagens são executadas localmente sem carregar ou armazenar persistentemente o vídeo fonte. As imagens usam saída sRGB e não garantem a preservação de HDR, espaço de cores fonte ou profundidade de bits original."
+      ],
+      "faq": [
+        {
+          "question": "Posso extrair todas as imagens de um vídeo?",
+          "answer": "Sim. Selecione o modo Todos os quadros e informe um intervalo para extrair os quadros reais do vídeo nesse período. Para extrações maiores, recomendamos o modo Somente ZIP."
+        },
+        {
+          "question": "Posso capturar quadros de vídeos 4K e 8K?",
+          "answer": "Sim, desde que o navegador consiga decodificar o vídeo e o resultado respeite os limites de recursos. A resolução de exibição original é aceita conforme os recursos do dispositivo e do codec."
+        },
+        {
+          "question": "Por que são extraídos menos quadros do que o solicitado?",
+          "answer": "Vários horários de amostragem podem apontar para o mesmo quadro, principalmente quando a taxa de quadros é baixa ou variável. A ferramenta reúne amostras repetidas sem gerar quadros artificiais."
+        },
+        {
+          "question": "O que é uma folha de contato por vídeo?",
+          "answer": "Uma folha de contato organiza quadros de vídeo selecionados em uma única imagem. Colunas personalizáveis, tamanhos de miniaturas e timestamps tornam útil para revisar imagens, coletar referências e organizar conteúdo visual."
+        }
+      ]
+    },
+    "de": {
+      "title": "Einzelbilder aus Videos extrahieren – Screenshots und Kontaktbögen | Tool4Furry",
+      "description": "Extrahiere gezielt Einzelbilder, in Intervallen oder als Kontaktbogen. Exportiere PNG, JPEG, WebP oder ZIP aus Videos bis 2 GiB direkt im Browser.",
+      "h1": "Einzelbilder aus Videos",
+      "intro": "Extrahiere Einzelbilder oder ganze Bildfolgen in einem visuellen Arbeitsbereich. Sortiere deine Aufnahmen und erstelle Kontaktbögen.",
+      "steps": [
+        "**Video importieren** Wähle eine lokale Videodatei oder ziehe sie in den Arbeitsbereich, um den Inhalt und die Mediendaten zu sehen.",
+        "**Modus wählen** Suche ein Einzelbild oder lege für Intervall, Bildanzahl oder jedes Einzelbild einen Zeitbereich fest.",
+        "**Ausgabe einstellen** Wähle Bildformat, Auflösung und Qualität. Lege die Bilder in der Galerie ab oder exportiere direkt als ZIP.",
+        "**Einzelbilder speichern** Lade Bilder einzeln herunter, packe deine Auswahl in ein ZIP oder erstelle einen Kontaktbogen."
+      ],
+      "limitations": [
+        "Unterstützt lokale Videos bis 2 GiB ohne feste Grenze von 30 Minuten. Container und Codecs hängen von den Dekodierfähigkeiten des Browsers und Geräts ab.",
+        "Die präzise Navigation verwendet echte Videobilder und ihre Präsentationszeitstempel, auch bei variabler Bildrate. Doppelte Abtastungen desselben Bildes werden zusammengefasst.",
+        "Exportiert PNG, JPEG und WebP. Standard ist die ursprüngliche Anzeigeauflösung. Für Einzelbilder und Kontaktbögen gelten jeweils bis zu 40 Megapixel, abhängig von Canvas und Gerät.",
+        "Die Galerie fasst bis zu 300 Einzelbilder und 256 MiB Bilddaten. Für größere Aufgaben steht der reine ZIP-Export zur Verfügung.",
+        "ZIP-Exporte im Arbeitsspeicher sind auf 256 MiB begrenzt. Größere Archive erfordern direktes Speichern im Browser. Klassisches ZIP unterstützt höchstens 65.534 Einträge und weniger als 4 GiB. ZIP64 wird nicht unterstützt.",
+        "Videodekodierung und Bildausgabe laufen lokal ohne Upload oder dauerhafte Speicherung des Videos. Der Export verwendet sRGB. HDR, Quellfarbraum und ursprüngliche Bittiefe bleiben möglicherweise nicht erhalten."
+      ],
+      "faq": [
+        {
+          "question": "Kann ich jedes Einzelbild aus einem Video extrahieren?",
+          "answer": "Ja. Wähle „Jedes Einzelbild“ und gib einen Zeitbereich an. Das Tool verwendet die echten Einzelbilder dieses Abschnitts. Bei großen Aufgaben bietet sich „Nur ZIP exportieren“ an."
+        },
+        {
+          "question": "Kann ich Einzelbilder aus 4K- und 8K-Videos speichern?",
+          "answer": "Ja, wenn der Browser das Video dekodieren kann und die Ausgabe die Ressourcenlimits einhält. Originale Anzeigeauflösung ist abhängig von Gerät und Codec möglich."
+        },
+        {
+          "question": "Warum wurden weniger Bilder extrahiert als angefordert?",
+          "answer": "Mehrere Abtastzeitpunkte können demselben Videobild entsprechen, besonders bei niedriger oder variabler Bildrate. Doppelte Abtastungen werden zusammengefasst. Es werden keine künstlichen Bilder erzeugt."
+        },
+        {
+          "question": "Was ist ein Kontaktbogen?",
+          "answer": "Ein Kontaktbogen ordnet ausgewählte Videobilder in einem einzigen Bild an. Spalten, Vorschaubildgrößen und Zeitstempel lassen sich für die Sichtung oder das Sammeln von Referenzen einstellen."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Extraire des images d’une vidéo et créer une planche-contact | Tool4Furry",
+      "description": "Sélectionnez une image dans votre vidéo ou créez une planche-contact dans le navigateur. Prévisualisez et téléchargez les résultats.",
+      "h1": "Extraction d’images vidéo",
+      "intro": "Capturez des images vidéo précises dans un espace de travail visuel. Extrayez des images isolées ou des séquences, organisez vos captures et créez des planches-contact.",
+      "steps": [
+        "**Importer une vidéo** Choisissez ou laissez tomber un fichier vidéo local pour voir son contenu et les informations sur les médias.",
+        "**Choisissez un mode d’extraction** Localiser un image individuel ou spécifier un intervalle de temps pour l’extraction par intervalle, par compte ou par image.",
+        "**Configurer la sortie** Sélectionnez le format, la résolution et la qualité de l’image. Ajoutez des images extraits à la galerie ou exportez-les directement à ZIP.",
+        "**Gardez vos images** Téléchargez des images individuelles, emballez des images sélectionnés dans une archive ZIP ou créez une planches-contact vidéo."
+      ],
+      "limitations": [
+        "Prend en charge des fichiers vidéo locaux jusqu’à 2 GiB sans limite de durée fixe de 30 minutes. Les conteneurs et codecs pris en charge dépendent des capacités de décodage du navigateur et de l’appareil.",
+        "La navigation précise utilise des images vidéo réelles et des horodatages de présentation, y compris des images à fréquence variable. Des échantillons répétés du même image sont fusionnés.",
+        "Prend en charge la sortie PNG, JPEG et WebP, en utilisant la résolution d’affichage d’origine par défaut. Les images individuelles et les planches-contact ont un budget de 40 mégapixels, sous réserve des capacités de Canvas et de l’appareil.",
+        "La galerie d’images peut contenir jusqu’à 300 images et 256 MiB de données d’image. Les grandes tâches d’extraction peuvent utiliser le mode ZIP uniquement.",
+        "Les exportations dans la mémoire ZIP ont un budget de 256 MiB. Les archives plus grandes nécessitent un support de navigateur pour la rédaction directe de fichiers. Les archives classiques ZIP sont limitées à 65 534 entrées et à moins de 4 GiB. ZIP64 n’est pas pris en charge.",
+        "Le décodeur vidéo et la génération d’images s’exécutent localement sans envoyer à un serveur ni conserver durablement la vidéo source. Les images utilisent une sortie sRGB et ne garantissent pas la préservation de la HDR, de l’espace de couleur source ou de la profondeur de bits d’origine."
+      ],
+      "faq": [
+        {
+          "question": "Je peux extraire chaque image d’une vidéo ?",
+          "answer": "- Oui, c’est vrai. Sélectionnez le mode Chaque image et spécifiez une plage de temps pour extraire les images vidéo réelles dans cette plage. Le mode ZIP uniquement est recommandé pour les grandes tâches d’extraction."
+        },
+        {
+          "question": "Puis-je capturer des images de vidéos 4K et 8K ?",
+          "answer": "Oui, lorsque votre navigateur peut décoder la vidéo et que la sortie correspond au budget des ressources. La résolution d’affichage originale est prise en charge, sous réserve des capacités de l’appareil et du codec."
+        },
+        {
+          "question": "Pourquoi moins de images sont extraits que ce qui est demandé ?",
+          "answer": "Plusieurs horodatages d’échantillonnage peuvent correspondre à la même image vidéo réelle, en particulier avec des fréquences d’image faibles ou variables. Des échantillons dupliqués sont fusionnés au lieu de générer des images artificiels."
+        },
+        {
+          "question": "Qu’est-ce qu’une planches-contact vidéo ?",
+          "answer": "Une planches-contact organise les images sélectionnées en une seule image. Les colonnes personnalisables, les tailles des miniatures et les horodatages le rendent utile pour examiner des images, collecter des références et organiser le contenu visuel."
+        }
+      ]
     }
   },
   "zip-manager": {
@@ -3470,6 +7874,158 @@ export const localizedToolSeo = {
         {
           "question": "일부 ZIP 파일을 열 수 없는 이유는 무엇인가요?",
           "answer": "암호화된 압축 파일, ZIP64, 손상된 파일, 안전하지 않은 경로, 과도한 압축률, 지원하지 않는 형식, 호환되지 않는 파일명 인코딩이나 리소스 한도를 초과한 압축 파일은 거부될 수 있습니다."
+        }
+      ]
+    },
+    "es": {
+      "title": "Gestor de archivos ZIP en línea – Crear, explorar y extraer ZIP | Tool4Furry",
+      "description": "Crea archivos ZIP con carpetas, explora su contenido y extrae archivos.",
+      "h1": "Gestor de archivos ZIP",
+      "intro": "Crear un ZIP de sus archivos, o abrir un archivo existente para navegar y descargar lo que necesita.",
+      "steps": [
+        "**Elija un modo** Seleccione Crear ZIP para empaquetar archivos o Abrir ZIP para navegar por un archivo.",
+        "**Agregar archivos** Agregar archivos o una carpeta en el modo Crear, o elegir un existente ZIP en modo Abierto.",
+        "**Navega y selecciona** Revise el árbol de carpetas, retire archivos de un nuevo archivo, o seleccione archivos para extraer de uno existente.",
+        "**Descargar** Crear y descargar un ZIP, descargar un archivo extraído individual, o exportar contenidos seleccionados como nuevo ZIP."
+      ],
+      "limitations": [
+        "Crear archivos estándar ZIP preservando caminos de archivo relativos seguros. Creación soporta hasta 500 archivos, 32 MiB por archivo y 96 MiB de entrada.",
+        "La salida generada ZIP se limita a 128 MiB. Los archivos se envasan actualmente sin reducción de tamaño garantizado o niveles de compresión configurables.",
+        "Soportes de apertura ZIP archivos hasta 64 MiB y 500 entradas. Cada archivo extraído se limita a 32 MiB, con 128 MiB de datos totales ampliados.",
+        "Exportar archivos seleccionados los reempaca en un nuevo ZIP y permanece sujeto a límites de creación. No escribe directamente a una carpeta local.",
+        "Se rechazan archivos cifrados, ZIP64, caminos inseguros, ratios de compresión excesivas, formatos no soportados y codificación de nombres de archivo incompatibles. Se validan tamaños de archivos extracted y sumas de comprobación CRC32.",
+        "Procesar permanece en su navegador sin cargas o almacenamiento persistente. Las carpetas vacías pueden no ser preservadas, y la capacidad práctica depende de su dispositivo y navegador."
+      ],
+      "faq": [
+        {
+          "question": "¿Están cargados mis archivos ZIP?",
+          "answer": "No. Crear, leer, navegar y extraer archivos ZIP todos suceden localmente en su navegador. Tool4Furry no recibe o almacena constantemente sus archivos."
+        },
+        {
+          "question": "¿Creará un ZIP hacer mis archivos más pequeños?",
+          "answer": "No necesariamente. La herramienta actual empaqueta los bytes originales de archivos sin niveles de compresión configurables. ZIP archivos son útiles para la organización y transferencia de archivos, pero la producción más pequeña no está garantizada."
+        },
+        {
+          "question": "¿Puedo extraer sólo algunos archivos de un ZIP?",
+          "answer": "Sí. Descargue un archivo individual o seleccione archivos y carpetas para exportarlos como nuevo ZIP. La herramienta no escribe directamente el directorio extraído a su sistema de archivos local."
+        },
+        {
+          "question": "¿Por qué no puedo abrir algunos archivos ZIP?",
+          "answer": "Archivos cifrados o ZIP64, archivos dañados, caminos inseguros, ratios de compresión excesivas, formatos no soportados, codificación de nombres de archivo incompatibles y archivos más allá de los límites de recursos actuales pueden ser rechazados."
+        }
+      ]
+    },
+    "pt-BR": {
+      "title": "Criar e extrair ZIP online | Tool4Furry",
+      "description": "Crie arquivos ZIP com suas pastas, explore o conteúdo de ZIPs e baixe os arquivos selecionados no navegador, sem enviar seus dados.",
+      "h1": "Gerenciador de ZIP",
+      "intro": "Crie um ZIP com seus arquivos ou abra um ZIP existente para ver o conteúdo e baixar o que precisa.",
+      "steps": [
+        "**Escolha um modo** Selecione Crie ZIP para pacotes de arquivos ou Abra ZIP para navegar em um arquivo.",
+        "**Adicionar arquivos** Adicione arquivos ou uma pasta no modo Criar, ou escolha um ZIP existente no modo Aberto.",
+        "**Explorar e selecionar** Examine a árvore de pasta, remova arquivos de um novo arquivo ou selecione arquivos para extrair de um existente.",
+        "**Baixar** Criar e baixar um ZIP, baixar um arquivo extraído individual ou exportar conteúdos selecionados como um novo ZIP."
+      ],
+      "limitations": [
+        "Crie arquivos ZIP padrão preservando caminhos relativos seguros. Aceita até 500 arquivos, com até 32 MiB por arquivo e 96 MiB no total.",
+        "A saída ZIP gerada é limitada a 128 MiB. Os arquivos são atualmente embalados sem redução de tamanho garantida ou níveis de compressão configuráveis.",
+        "A abertura suporta arquivos ZIP até 64 MiB e 500 entradas. Cada arquivo extraído é limitado a 32 MiB, com 128 MiB de dados expandidos totais.",
+        "Exportar os arquivos selecionados cria um novo ZIP e segue os mesmos limites de criação. A ferramenta não grava diretamente em uma pasta local.",
+        "Arquivos criptografados, ZIP64, caminhos inseguros, taxas excessivas de compressão, formatos incompatíveis e codificações de nomes não reconhecidas são rejeitados. A ferramenta verifica o tamanho e o CRC32 dos arquivos extraídos.",
+        "O processamento permanece no seu navegador sem uploads ou armazenamento persistente. As pastas vazias podem não ser preservadas e a capacidade prática depende do seu dispositivo e navegador."
+      ],
+      "faq": [
+        {
+          "question": "Os meus arquivos ZIP estão carregados?",
+          "answer": "Não. Criar, ler, navegar e extrair arquivos ZIP acontecem todos localmente no seu navegador. Tool4Furry não recebe ou armazena persistentemente os seus arquivos."
+        },
+        {
+          "question": "Criar um ZIP vai tornar os meus arquivos menores?",
+          "answer": "Não necessariamente. A ferramenta atual empacotam os bytes do arquivo original sem níveis de compressão configuráveis. Arquivos ZIP são úteis para organizar e transferir arquivos, mas uma saída menor não é garantida."
+        },
+        {
+          "question": "Posso extrair apenas alguns arquivos de um ZIP?",
+          "answer": "Sim. Baixe um arquivo individual ou selecione arquivos e pastas para exportá-los como um novo ZIP. A ferramenta não escreve diretamente o diretório extraído para o seu sistema de arquivos local."
+        },
+        {
+          "question": "Porque não posso abrir alguns arquivos ZIP?",
+          "answer": "Arquivos criptografados ou ZIP64, arquivos danificados, caminhos inseguros, índices de compressão excessivos, formatos não suportados, codificações de nomes de arquivos incompatíveis e arquivos além dos limites atuais de recursos podem ser rejeitados."
+        }
+      ]
+    },
+    "de": {
+      "title": "ZIP online erstellen, öffnen und entpacken | Tool4Furry",
+      "description": "Erstelle ZIP-Archive mit Ordnerstruktur, durchsuche bestehende Archive und lade ausgewählte Dateien herunter. Alles läuft lokal im Browser.",
+      "h1": "ZIP-Manager",
+      "intro": "Erstelle aus deinen Dateien ein ZIP oder öffne ein vorhandenes Archiv und lade die gewünschten Dateien herunter.",
+      "steps": [
+        "**Modus auswählen** Wähle „ZIP erstellen“, um Dateien zu packen, oder „ZIP öffnen“, um ein Archiv zu durchsuchen.",
+        "**Dateien hinzufügen** Füge im Erstellmodus Dateien oder einen Ordner hinzu oder wähle beim Öffnen ein vorhandenes ZIP.",
+        "**Durchsuchen und auswählen** Prüfe den Ordnerbaum. Entferne Dateien aus einem neuen Archiv oder wähle Dateien zum Entpacken aus.",
+        "**Herunterladen** Erstelle ein ZIP, lade eine entpackte Datei einzeln herunter oder speichere die Auswahl als neues ZIP."
+      ],
+      "limitations": [
+        "Erstellt Standard-ZIP-Archive und erhält sichere relative Dateipfade. Unterstützt bis zu 500 Dateien, 32 MiB pro Datei und 96 MiB Eingabe insgesamt.",
+        "Das erstellte ZIP ist auf 128 MiB begrenzt. Die Kompressionsstufe lässt sich nicht einstellen. Eine kleinere Ausgabe ist nicht garantiert.",
+        "Öffnet ZIP-Archive bis 64 MiB und 500 Einträge. Jede entpackte Datei darf bis 32 MiB groß sein, insgesamt bis 128 MiB.",
+        "Eine Auswahl wird in ein neues ZIP gepackt. Es gelten dieselben Limits wie beim Erstellen. Ein direktes Entpacken in einen lokalen Ordner ist nicht möglich.",
+        "Verschlüsselte Archive, ZIP64, unsichere Pfade, übermäßige Kompressionsraten, nicht unterstützte Formate und inkompatible Dateinamenkodierungen werden abgelehnt. Dateigröße und CRC32-Prüfsumme entpackter Dateien werden überprüft.",
+        "Die Verarbeitung läuft lokal im Browser ohne Upload oder dauerhafte Speicherung. Leere Ordner können entfallen. Die praktische Kapazität hängt vom Gerät und Browser ab."
+      ],
+      "faq": [
+        {
+          "question": "Werden meine ZIP-Dateien hochgeladen?",
+          "answer": "Nein. Dein Browser erstellt, liest, durchsucht und entpackt die Archive. Tool4Furry erhält und speichert deine Dateien nicht dauerhaft."
+        },
+        {
+          "question": "Werden meine Dateien beim Erstellen eines ZIP kleiner?",
+          "answer": "Nicht unbedingt. Das ZIP enthält die ursprünglichen Dateidaten und hat keine einstellbare Kompressionsstufe. Es hilft beim Ordnen und Weitergeben, garantiert aber keine Größenersparnis."
+        },
+        {
+          "question": "Kann ich nur bestimmte Dateien aus dem ZIP entpacken?",
+          "answer": "Ja. Lade eine Datei einzeln herunter oder exportiere ausgewählte Dateien und Ordner als neues ZIP. Das Tool schreibt keine Ordner direkt in dein Dateisystem."
+        },
+        {
+          "question": "Warum lassen sich manche ZIP-Archive nicht öffnen?",
+          "answer": "Verschlüsselte ZIPs, ZIP64, beschädigte Dateien, unsichere Pfade, übermäßige Kompressionsraten, nicht unterstützte Formate, inkompatible Dateinamenkodierungen und zu große Archive werden möglicherweise abgelehnt."
+        }
+      ]
+    },
+    "fr": {
+      "title": "Créer, consulter et extraire des archives ZIP en ligne | Tool4Furry",
+      "description": "Créez des archives ZIP, parcourez leur contenu ou extrayez des fichiers directement dans le navigateur.",
+      "h1": "Gestionnaire ZIP",
+      "intro": "Créez une archive ZIP avec vos fichiers ou ouvrez une archive existante pour parcourir et télécharger son contenu.",
+      "steps": [
+        "**Choisissez un mode** Sélectionnez Créez ZIP pour emballer des fichiers ou Ouvrez ZIP pour parcourir une archive.",
+        "**Ajouter des fichiers** Ajoutez des fichiers ou un dossier en mode Créer, ou choisissez un ZIP existant en mode Ouvrir.",
+        "**Parcourir et sélectionner** Consultez l’arbre de dossier, supprimez les fichiers d’un nouvel archive ou sélectionnez les fichiers à extraire d’un archive existant.",
+        "**Télécharger** Créer et télécharger un ZIP, télécharger un fichier extrait individuel ou exporter le contenu sélectionné en tant que nouveau ZIP."
+      ],
+      "limitations": [
+        "Créer des archives ZIP standard tout en préservant des chemins de fichiers relatifs sécurisés. La création prend en charge jusqu’à 500 fichiers, 32 MiB par fichier et 96 MiB d’entrée.",
+        "La sortie ZIP générée est limitée à 128 MiB. Les fichiers sont actuellement emballés sans réduction de taille garantie ni ni niveaux de compression configurables.",
+        "L’ouverture prend en charge les archives ZIP jusqu’à 64 MiB et 500 entrées. Chaque fichier extrait est limité à 32 MiB, avec 128 MiB de données totalement étendues.",
+        "L’exportation de fichiers sélectionnés les réemballe dans un nouveau ZIP et reste soumise à des limites de création. Il n’écrit pas directement dans un dossier local.",
+        "Les archives cryptées, ZIP64, les chemins non sécurisés, les ratios de compression excessifs, les formats non pris en charge et les codes de noms de fichiers incompatibles sont rejetés. Les tailles de fichiers extraites et les sumes de contrôle CRC32 sont validées.",
+        "Le traitement reste dans votre navigateur sans envoi à un serveur ni stockage permanent. Les dossiers vides peuvent ne pas être conservés, et la capacité pratique dépend de votre appareil et de votre navigateur."
+      ],
+      "faq": [
+        {
+          "question": "Mes fichiers ZIP sont-ils envoyés à un serveur ?",
+          "answer": "La création, la lecture, la navigation et l’extraction d’archives ZIP se font tous localement dans votre navigateur. Tool4Furry ne reçoit pas ou ne stocke pas constamment vos fichiers."
+        },
+        {
+          "question": "La création d’un ZIP rendra-t-elle mes fichiers plus petits ?",
+          "answer": "Pas forcément. L’outil actuel emballe les octets du fichier original sans niveaux de compression configurables. Les archives ZIP sont utiles pour organiser et transférer des fichiers, mais une sortie plus petite n’est pas garantie."
+        },
+        {
+          "question": "Je ne peux extraire que quelques fichiers d’un ZIP ?",
+          "answer": "- Oui, c’est vrai. Téléchargez un fichier individuel ou sélectionnez des fichiers et des dossiers pour les exporter sous forme de nouveau ZIP. L’outil n’écrit pas directement le répertoire extrait dans votre système de fichiers local."
+        },
+        {
+          "question": "Pourquoi je ne peux pas ouvrir des archives postales ?",
+          "answer": "Les archives chiffrées ou ZIP64, les fichiers endommagés, les chemins non sécurisés, les ratios de compression excessifs, les formats non pris en charge, les codes de noms de fichiers incompatibles et les archives au-delà des limites des ressources actuelles peuvent être rejetées."
         }
       ]
     }

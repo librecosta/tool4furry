@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
-import { staticData } from './static-data.mjs';
+import { staticData, unpackAstroObject } from './static-data.mjs';
 
 const locale = process.argv[2];
 const [{ getPageLocalePreview }, { locales }, { createPageGraph, publicPageGraph },
@@ -13,6 +13,8 @@ const [{ getPageLocalePreview }, { locales }, { createPageGraph, publicPageGraph
 assert(locale, 'Specify the locale used in SITE_LOCALE_PREVIEW');
 const preview = getPageLocalePreview('global', false, locale);
 const { prefix, fontProfile, htmlLang, ogLocale } = locales[locale];
+const supplementalFont = fontProfile !== 'latin';
+const supplementalFontBase = `_fonts/${fontProfile}/`;
 const root = resolve('.local/i18n-preview', locale);
 const files = (await readdir(root, { recursive: true })).map(path => path.replaceAll('\\', '/'));
 const graph = createPageGraph(undefined, undefined, preview);
@@ -22,7 +24,12 @@ const htmlPath = ({ url }) => new URL(url).pathname.slice(1) + 'index.html';
 assert.deepEqual(files.filter(path => path.startsWith(prefix + '/') && path.endsWith('.html')).sort(),
   [...pages.map(htmlPath), candidate404].sort());
 assert.deepEqual(files.filter(path => path.startsWith('_fonts/') && path.endsWith('/wght.css')),
-  [`_fonts/${fontProfile}/wght.css`]);
+  supplementalFont ? [supplementalFontBase + 'wght.css'] : []);
+if (!supplementalFont) assert(!files.some(path => path.startsWith('_fonts/')));
+for (const [id, metadata] of Object.entries(locales)) {
+  if (id === 'en' || id === 'zh' || id === locale) continue;
+  assert(!files.some(path => path.startsWith(metadata.prefix + '/')), 'Candidate leakage: ' + id);
+}
 const read = path => readFile(resolve(root, path), 'utf8');
 
 for (const page of pages) {
@@ -35,7 +42,7 @@ for (const page of pages) {
   assert.equal(document.querySelector('meta[name="robots"]').content, 'noindex, nofollow');
   assert.equal(document.querySelector('meta[property="og:locale"]').content, ogLocale);
   assert.equal(document.querySelectorAll('link[rel="alternate"][hreflang]').length, 0);
-  assert(document.querySelector(`link[rel="stylesheet"][href="/_fonts/${fontProfile}/wght.css"]`));
+  assert.equal(Boolean(document.querySelector(`link[rel="stylesheet"][href="/${supplementalFontBase}wght.css"]`)), supplementalFont);
   if (page.tool) {
     const tool = page.tool;
     const copy = getToolPageContent(tool, 'global', undefined, false, locale);
@@ -44,7 +51,9 @@ for (const page of pages) {
     assert.equal(document.querySelector('h1').textContent, copy.h1);
     const props = JSON.parse(document.querySelector('astro-island[props]').getAttribute('props'));
     assert.equal(props.locale[1], locale);
-    assert.deepEqual(Object.keys(props.messageProjection[1]).sort(), Object.keys(projectToolMessages(tool.id, locale)).sort());
+    const [kind, projectedMessages] = props.messageProjection;
+    assert.equal(kind, 0);
+    assert.deepEqual(unpackAstroObject(projectedMessages), projectToolMessages(tool.id, locale));
   }
   window.close();
 }
@@ -71,15 +80,29 @@ for (const page of pages) {
   }
 }
 
-const fontBase = `_fonts/${fontProfile}/`;
-const fonts = files.filter(path => path.startsWith(fontBase) && path.endsWith('.woff2'));
-const css = await read(fontBase + 'wght.css');
-const declarations = [...css.matchAll(/url\(\.\/([^)]*)\)/g)].map(([, file]) => fontBase + file);
-assert.deepEqual(declarations.sort(), fonts.sort());
+let fonts;
+let css;
+if (supplementalFont) {
+  fonts = files.filter(path => path.startsWith(supplementalFontBase) && path.endsWith('.woff2'));
+  css = await read(supplementalFontBase + 'wght.css');
+  const declarations = [...css.matchAll(/url\(\.\/([^)]*)\)/g)].map(([, file]) => supplementalFontBase + file);
+  assert.deepEqual(declarations.sort(), fonts.sort());
+  assert.match(css, /font-display: swap/);
+  const upstream = resolve('node_modules', '@fontsource-variable', 'noto-sans-' + fontProfile, 'LICENSE');
+  assert.deepEqual(await read(supplementalFontBase + 'OFL.txt'), await readFile(upstream, 'utf8'));
+} else {
+  fonts = files.filter(path => /^_astro\/dm-sans-latin(?:-ext)?-wght-normal[.-].*\.woff2$/.test(path));
+  assert.equal(fonts.length, 2, 'Expected DM Sans Latin and Latin Extended WOFF2');
+  const sheets = await Promise.all(files.filter(path => path.endsWith('.css')).map(read));
+  const fontNames = fonts.map(file => file.slice('_astro/'.length));
+  css = sheets.find(sheet => fontNames.every(name => sheet.includes(name))) ?? '';
+  for (const file of fonts) {
+    const declaration = css.split('}').find(rule => rule.includes(file.slice('_astro/'.length)));
+    assert(declaration?.includes('unicode-range:'), file);
+    assert.match(declaration, /font-display:\s*swap/);
+  }
+}
 assert.match(css, /unicode-range:/);
-assert.match(css, /font-display: swap/);
-const upstream = resolve('node_modules', '@fontsource-variable', 'noto-sans-' + fontProfile, 'LICENSE');
-assert.deepEqual(await read(fontBase + 'OFL.txt'), await readFile(upstream, 'utf8'));
 const bytes = (await Promise.all(fonts.map(path => stat(resolve(root, path))))).reduce((sum, item) => sum + item.size, 0);
 console.log(JSON.stringify({ locale, prefix, htmlLang, ogLocale, candidates: pages.length, localized404: true,
   discoveryURLs: published.length, fontProfile, fontFiles: fonts.length, fontBytes: bytes, cssBytes: Buffer.byteLength(css) }));

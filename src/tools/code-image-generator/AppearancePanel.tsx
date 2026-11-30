@@ -1,3 +1,4 @@
+import { locales, type Locale } from '../../i18n/locale-registry';
 import { type Translate as MessageTranslator } from '../../i18n/runtime';
 import { useId, type ReactNode } from 'react';
 import { Switch } from '@base-ui/react/switch';
@@ -14,6 +15,7 @@ import s from './studio.module.scss';
 
 export type Translate = MessageTranslator;
 type Props = {
+  locale: Locale;
   t: Translate;
   settings: CodeImageSettings;
   selected?: Preset;
@@ -47,15 +49,16 @@ const swatch = (background: Background) =>
   `linear-gradient(${background.angle}deg, ${background.first}, ${background.second})`;
 
 export function AppearancePanel({
-  t, settings, selected, thumbnails, canvasPhoto, windowPhoto, windowLayers, changeWindowLayers, change, selectPreset,
+  locale, t, settings, selected, thumbnails, canvasPhoto, windowPhoto, windowLayers, changeWindowLayers, change, selectPreset,
 }: Props) {
+  const numberLocale = locales[locale].intlLocale;
   const back = settings.background;
   const background = (patch: Partial<Background>) => change({ background: { ...back, ...patch } });
   const colors = back.kind === 'linear' || back.kind === 'radial';
   const number = (key: 'fontSize' | 'radius' | 'padding' | 'lineHeight' | 'tabWidth' | 'firstLine' | 'width' | 'height' | 'shadowX' | 'shadowY',
     label: string, min: number, max: number, step = 1) =>
     <NumberStepper label={label} value={settings[key]} min={min} max={max} step={step} fractionDigits={key === 'lineHeight' ? 2 : 0}
-      locale={t("code-image-generator.en")} decreaseLabel={t("code-image-generator.decrease") + label}
+      locale={numberLocale} decreaseLabel={t("code-image-generator.decrease") + label}
       increaseLabel={t("code-image-generator.increase") + label} onValueChange={value => change({ [key]: value })} />;
   const canvasSize = <>
     <StudioChoices<CodeImageSettings['size']> label={t("code-image-generator.canvasSize")} value={settings.size}
@@ -101,7 +104,7 @@ export function AppearancePanel({
       {back.kind === 'linear' && <SliderField label={t("code-image-generator.gradientAngle")} value={back.angle} min={0} max={360} unit="°"
         onValueChange={angle => background({ angle })} />}
       {back.kind === 'image' && <>
-        <PhotoControls t={t} controls={canvasPhoto} outer />
+        <PhotoControls numberLocale={numberLocale} t={t} controls={canvasPhoto} outer />
         {canvasSize}
       </>}
       <SliderField label={t("code-image-generator.outerPadding")} value={settings.margin} min={0} max={160} unit=" px"
@@ -118,7 +121,7 @@ export function AppearancePanel({
         change={baseVisible => changeWindowLayers({ baseVisible })} />
       {windowLayers.baseVisible && <SliderField label={t("code-image-generator.baseColorOpacity")} value={windowLayers.baseOpacity}
         min={0} max={100} unit="%" onValueChange={baseOpacity => changeWindowLayers({ baseOpacity })} />}
-      <PhotoControls t={t} controls={windowPhoto}>
+      <PhotoControls numberLocale={numberLocale} t={t} controls={windowPhoto}>
         <StudioToggle label={t("code-image-generator.showWindowImage")} checked={windowLayers.photoVisible}
           change={photoVisible => changeWindowLayers({ photoVisible })} />
         {windowLayers.photoVisible && <SliderField label={t("code-image-generator.imageOpacity")} value={windowLayers.photoOpacity}

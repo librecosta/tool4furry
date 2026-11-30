@@ -416,6 +416,7 @@
     .workspace { grid-template-columns: minmax(0, 1fr); }
     .stage { position: relative; height: clamp(335px, 54vh, 520px); inset-block-start: 0; }
     .toolbar { gap: 6px; padding: 8px; }
+    .toolbarGroup { min-width: 0; flex-wrap: wrap; }
     .toolbarActions { flex-wrap: wrap; }
     .stageHeader, .stageFooter { padding-inline: 8px; }
     .appearance { padding-inline: 12px; }

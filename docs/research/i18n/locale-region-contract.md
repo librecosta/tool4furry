@@ -96,3 +96,9 @@ Global DEV 在 `src/config/locale-preview.ts` 为繁體中文 `/zh-hant/`、日�
 Global DEV 的共享菜单在五种语言的页面上都提供相同的五个语言选项。正式构建的菜单读取已发布语言资格。候选跨站导航尽量保留页面身份，并提示 CN 目标使用简体中文。对于公开 Draft 工具仍由现有目录回退规则处理。
 
 可用 `SITE_REGION=global SITE_LOCALE_PREVIEW=zh-Hant|ja|ko` 分别进行显式隔离构建，每次给 `SITE_LOCALE_PREVIEW` 传一个 Locale ID。产物位于 `.local/i18n-preview/<Locale>`，候选页面为 `noindex, nofollow`。正式输出目录、发现文件和已发布语言清单使用原有配置。
+
+## 欧洲及全球语言候选投影
+
+Global DEV 复用原有 Astro 路由，为 Español `/es/`、Português (Brasil) `/pt/`、Deutsch `/de/` 和 Français `/fr/` 投影各自的首页、目录、29 款工具、关于、隐私、条款和本地化 404。巴西葡语的 Locale ID、HTML lang 和 Intl 为 `pt-BR`，规范 URL 使用 `/pt/`。同一 Global DEV 菜单从包括英文和简体中文在内的九种页面显示九个选项。
+
+隔离构建用 `SITE_LOCALE_PREVIEW` 指定一个 Locale ID，只增加该语种的合资格页面和本地化 404，保留候选页的 `noindex, nofollow`。候选跨区导航提示简体中文回退，规划中的跨域 SEO 仍依部署快照。 [I18N-D 验收](../../evidence/i18n-d/README.md)

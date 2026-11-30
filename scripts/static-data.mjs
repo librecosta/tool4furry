@@ -34,3 +34,11 @@ async function metadataURL(path) {
   metadataURLs.set(path, url);
   return url;
 }
+
+// Astro marks plain island props and nested records with kind 0.
+export function unpackAstroObject(record) {
+  return Object.fromEntries(Object.entries(record).map(([key, [kind, value]]) => {
+    assert.equal(kind, 0, 'A projected message must use only plain records and values');
+    return [key, value !== null && typeof value === 'object' ? unpackAstroObject(value) : value];
+  }));
+}

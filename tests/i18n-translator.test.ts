@@ -45,6 +45,27 @@ describe('message projection and translation', () => {
     expect(fallback('selection.count', { count: 1.5 })).toBe('1.5 files');
   });
 
+  it.each([
+    ['es', 'other'], ['pt-BR', 'one'], ['de', 'other'], ['fr', 'one'],
+  ])('uses the Intl cardinal choice for %s and leaves parameter formatting explicit', (locale, zeroForm) => {
+    const target = { 'selection.count': plural('count', { one: 'one {count}', other: 'other {count}' }) };
+    const t = createTranslator<typeof source>(locale, projectMessages(source, target, locale).projection);
+    const fallback = createTranslator<typeof source>(locale, projectMessages(source, undefined, locale).projection);
+    expect(t('selection.count', { count: 0 })).toBe(zeroForm + ' 0');
+    expect(t('selection.count', { count: 1 })).toBe('one 1');
+    expect(t('selection.count', { count: 2 })).toBe('other 2');
+    expect(t('selection.count', { count: 1.5 })).toBe(locale === 'fr' || locale === 'pt-BR' ? 'one 1.5' : 'other 1.5');
+    expect(t('selection.count', { count: 1000000 })).toBe('other 1000000');
+    expect(t('selection.count', { count: -2 })).toBe('other -2');
+    expect(fallback('selection.count', { count: 0 })).toBe('0 files');
+    expect(fallback('selection.count', { count: 1 })).toBe('One file');
+    expect(new Intl.NumberFormat(locale).format(1.5)).toBe('1,5');
+    const timestamp = new Intl.DateTimeFormat(locale, {
+      timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric',
+    }).format(new Date('2026-12-01T00:00:00Z'));
+    expect(timestamp).toMatch(/diciembre|dezembro|Dezember|décembre/);
+  });
+
   it('reports missing English coverage independently of invalid translations', () => {
     const result = auditMessages(
       { ...source, 'empty.source': ' ', 'invalid.source': '{wrong placeholder}' },

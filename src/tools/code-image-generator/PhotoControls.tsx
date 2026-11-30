@@ -20,8 +20,8 @@ export type PhotoControlsProps = PhotoInputState & {
   panY: boolean;
 };
 
-export function PhotoControls({ t, controls, outer = false, children }: {
-  t: Translate; controls: PhotoControlsProps; outer?: boolean; children?: ReactNode;
+export function PhotoControls({ t, controls, numberLocale, outer = false, children }: {
+  t: Translate; controls: PhotoControlsProps; numberLocale: string; outer?: boolean; children?: ReactNode;
 }) {
   const { photo, pending, error, choose, placement, change, reset, dragging, drag, panX, panY } = controls;
   const title = outer
@@ -30,7 +30,7 @@ export function PhotoControls({ t, controls, outer = false, children }: {
   const label = outer ? t("code-image-generator.canvasBackgroundImage") : t("code-image-generator.windowBackgroundImage");
   const position = (axis: 'x' | 'y', label: string, available: boolean) =>
     <NumberStepper label={label} decreaseLabel={t("code-image-generator.decrease2") + label} increaseLabel={t("code-image-generator.increase2") + label}
-      value={placement[axis]} min={-100} max={100} disabled={!available} locale={t("code-image-generator.en")}
+      value={placement[axis]} min={-100} max={100} disabled={!available} locale={numberLocale}
       onValueChange={value => change({ [axis]: value })} />;
 
   return <div className={s.photoControls} role="group" aria-label={label} data-photo-target={outer ? 'canvas' : 'window'}>

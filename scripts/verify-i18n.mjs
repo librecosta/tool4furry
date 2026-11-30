@@ -100,7 +100,9 @@ for (const key of unreferenced) issues.push(`Message has no source reference: ${
 function summary(audit) {
   for (const { locale, key, code } of audit.diagnostics) issues.push(`${locale}/${key}: ${code}`);
   const { counts, fallbackKeys } = audit;
-  return { keys: Object.keys(audit.statuses).length, ...counts, fallbackKeys };
+  const statuses = Object.entries(audit.statuses);
+  const intentionalEnglishKeys = statuses.filter(([, status]) => status === 'intentionalEnglish').map(([key]) => key);
+  return { keys: statuses.length, ...counts, fallbackKeys, intentionalEnglishKeys };
 }
 
 const regionalReport = Object.fromEntries(regionIds.map(region => [region, Object.fromEntries(
@@ -132,6 +134,11 @@ const candidateGraph = createPageGraph(registry, undefined, { dev: true, locales
 const candidateTools = registry.filter(tool => tool.regions.includes('global'));
 const scripts = { 'zh-Hant': /\p{Script=Han}/u, ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, ko: /\p{Script=Hangul}/u };
 
+function assertLocalizedText(locale, target, source, path) {
+  if (Object.hasOwn(scripts, locale)) assert(scripts[locale].test(target), path);
+  else assert.notEqual(target, source, path);
+}
+
 function staticFields(target, source, path) {
   if (typeof source === 'string') {
     assert.equal(typeof target, 'string', path);
@@ -155,11 +162,12 @@ const candidates = Object.fromEntries(pageCandidateLocales.map(locale => {
   const tools = Object.fromEntries(candidateTools.map(tool => {
     const route = `global/${locale}/${tool.id}`;
     const content = getToolPageContent(tool, 'global', undefined, true, locale);
-    const { headings: _headings, ...source } = toolPageContents[tool.id].en;
+    const { headings, ...source } = toolPageContents[tool.id].en;
+    const requiredSeo = headings && !Object.hasOwn(scripts, locale) ? { ...source, headings } : source;
     const registryFields = staticFields(tool.copy[locale], tool.copy.en, `${route}/registry`);
-    const seoFields = staticFields(content, source, `${route}/seo`);
+    const seoFields = staticFields(content, requiredSeo, `${route}/seo`);
     for (const key of ['title', 'description', 'intro'])
-      assert(scripts[locale].test(content[key]), `${route}: ${key} needs target-language text`);
+      assertLocalizedText(locale, content[key], source[key], `${route}: ${key} needs target-language text`);
     assert(Object.hasOwn(tool.copy, locale), `${route}: no registry copy`);
     const sharedScopes = [...new Set(Object.keys(projectToolMessages(tool.id, locale)).map(key => sources.get(key)))].sort();
     return [tool.id, { registryFields, seoFields, status: tool.status, ownMessages: domainMessages[tool.id], scopes: sharedScopes }];
@@ -167,7 +175,7 @@ const candidates = Object.fromEntries(pageCandidateLocales.map(locale => {
   const information = Object.fromEntries(['about', 'privacy', 'terms'].map(kind => {
     const content = getInformationContent('global', locale, kind);
     assert.strictEqual(content, localizedInformation[locale]?.[kind], `${locale}/${kind}: no localized information`);
-    assert(scripts[locale].test(content.h1), `${locale}/${kind}: no localized heading`);
+    assertLocalizedText(locale, content.h1, getInformationContent('global', 'en', kind).h1, `${locale}/${kind}: no localized heading`);
     return [kind, staticFields(content, getInformationContent('global', 'en', kind), `${locale}/${kind}`)];
   }));
   const homepage = localizedHomepage[locale];

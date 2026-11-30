@@ -29,3 +29,7 @@
 ## I18N-C 验收入口
 
 在 Global DEV 访问三个候选前缀，使用真实工作区审阅。通过 `pnpm i18n:check <report-path>` 生成候选覆盖和静态结构记录，结合逐语隔离构建、正式产物和 Chromium 证据验收。I18N-D 沿用此候选投影、消息检查和隔离构建方式，补充相关语言字体及复数样本。语言正式资格留在 I18N-E。 [I18N-C 实测记录](../../evidence/i18n-c/README.md)
+
+## I18N-D 验收入口
+
+在 Global DEV 打开 `/es/`、`/pt/`、`/de/` 或 `/fr/` 审阅四种候选语言。在 I18N-E 逐语种完成母语、SEO、法务与维护者资格复核。覆盖报告、隔离构建与浏览器记录见 [I18N-D 验收](../../evidence/i18n-d/README.md)。

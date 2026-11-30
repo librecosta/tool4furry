@@ -78,4 +78,68 @@ const ko = {
   "pdf-merge.reorderingFiles": "파일 순서를 변경하는 중입니다.",
 } as const;
 
-export const translations = { zh, 'zh-Hant': zhHant, ja, ko } as const;
+const es = {
+  "pdf-merge.clear": "Borrar",
+  "pdf-merge.download": "Descargar",
+  "pdf-merge.dragToReorderOrFocusAHandle": "Arrastre para reordenar, o enfocar un mango y utilizar las teclas de flecha Up y Down. Escape cancela arrastrar.",
+  "pdf-merge.fileOrderUpdated": "Orden de archivo actualizado.",
+  "pdf-merge.merge": "Unir",
+  "pdf-merge.movedToPositionOf": "{name} se trasladó a la posición {value} de {length}.",
+  "pdf-merge.pages": "{value} páginas",
+  "pdf-merge.pdfFileOrder": "PDF orden de archivo",
+  "pdf-merge.remove": "Quitar {name}",
+  "pdf-merge.removeFile": "Eliminar el archivo",
+  "pdf-merge.reorder": "Reorden {name}",
+  "pdf-merge.reorderingCanceled": "Reordenamiento cancelado.",
+  "pdf-merge.reorderingFiles": "Reordenando archivos.",
+} as const;
+
+const ptBR = {
+  "pdf-merge.clear": "Limpar",
+  "pdf-merge.download": "Baixar",
+  "pdf-merge.dragToReorderOrFocusAHandle": "Arraste para reordenar, ou foque uma manobra e use as teclas de flecha para cima e para baixo.",
+  "pdf-merge.fileOrderUpdated": "Ordem de arquivo atualizado.",
+  "pdf-merge.merge": "Fusão",
+  "pdf-merge.movedToPositionOf": "{name} foi transferido para a posição {value} da posição {length}.",
+  "pdf-merge.pages": "{value} páginas",
+  "pdf-merge.pdfFileOrder": "Ordem de arquivo PDF",
+  "pdf-merge.remove": "Remover {name}",
+  "pdf-merge.removeFile": "Remover arquivo",
+  "pdf-merge.reorder": "Reordem {name}",
+  "pdf-merge.reorderingCanceled": "Reordenação cancelada.",
+  "pdf-merge.reorderingFiles": "Reordem arquivos.",
+} as const;
+
+const de = {
+  "pdf-merge.clear": "Leeren",
+  "pdf-merge.download": "Herunterladen",
+  "pdf-merge.dragToReorderOrFocusAHandle": "Ziehe Dateien in die gewünschte Reihenfolge oder wähle einen Griff und verwende die Pfeiltasten nach oben und unten. Escape bricht die Verschiebung ab.",
+  "pdf-merge.fileOrderUpdated": "Dateireihenfolge aktualisiert.",
+  "pdf-merge.merge": "Zusammenführen",
+  "pdf-merge.movedToPositionOf": "{name} an Position {value} von {length} verschoben.",
+  "pdf-merge.pages": "{value} Seiten",
+  "pdf-merge.pdfFileOrder": "Reihenfolge der PDFs",
+  "pdf-merge.remove": "{name} entfernen",
+  "pdf-merge.removeFile": "Datei entfernen",
+  "pdf-merge.reorder": "{name} verschieben",
+  "pdf-merge.reorderingCanceled": "Umsortieren abgebrochen.",
+  "pdf-merge.reorderingFiles": "Dateireihenfolge wird geändert.",
+} as const;
+
+const fr = {
+  "pdf-merge.clear": "Effacer",
+  "pdf-merge.download": "Télécharger",
+  "pdf-merge.dragToReorderOrFocusAHandle": "Tirez pour réorganiser, ou concentrez une poignée et utilisez les touches de flèche vers le haut et vers le bas.",
+  "pdf-merge.fileOrderUpdated": "L’ordre des dossiers mis à jour.",
+  "pdf-merge.merge": "Fusion",
+  "pdf-merge.movedToPositionOf": "{name} est passé à la position {value} de {length}.",
+  "pdf-merge.pdfFileOrder": "L’ordre du fichier PDF",
+  "pdf-merge.remove": "Retirer {name}",
+  "pdf-merge.removeFile": "Supprimer le fichier",
+  "pdf-merge.reorder": "Déplacer {name}",
+  "pdf-merge.reorderingCanceled": "La réorganisation a été annulée.",
+  "pdf-merge.reorderingFiles": "Je réorganise les dossiers.",
+  "pdf-merge.pages": "{value} pages",
+} as const;
+
+export const translations = { zh, 'zh-Hant': zhHant, ja, ko, es, 'pt-BR': ptBR, de, fr } as const;

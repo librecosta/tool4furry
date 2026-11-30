@@ -400,7 +400,7 @@ export default function CodeImageGenerator({ locale }: ToolProps) {
           fullscreen={fullscreen} toggleFullscreen={() => void toggleFullscreen()} beginEdit={edit}
           editor={<TextEditor value={code} ariaLabel={t("code-image-generator.sourceCode")} extensions={editorBindings}
             onChange={value => { sourceRead.current++; setCode(value); }} />} />
-        <AppearancePanel t={t} settings={settings} selected={preset} thumbnails={thumbnails} canvasPhoto={photoControls('canvas')}
+        <AppearancePanel locale={locale} t={t} settings={settings} selected={preset} thumbnails={thumbnails} canvasPhoto={photoControls('canvas')}
           windowPhoto={photoControls('window')} windowLayers={windowLayers} changeWindowLayers={changeWindowLayers}
           change={change} selectPreset={changePreset} />
       </div>
