@@ -5,7 +5,7 @@ import type { Locale } from '../../i18n/locale';
 import { Button, IconButton } from '../../ui/Button';
 import { SliderField } from '../../ui/SliderField';
 import { ErrorText, tr } from '../general/ui';
-import { defaultQrPhotoPlacement, qrPhotoMaxZoom, type QrBackground, type QrBackgroundPhoto, type QrPhotoSource } from './background';
+import { defaultQrBackgroundColor, defaultQrPhotoPlacement, qrPhotoMaxZoom, type QrBackground, type QrBackgroundPhoto, type QrPhotoSource } from './background';
 import { PresetCarousel } from './QrArtworkControls';
 import { QrColorPicker } from './QrColorPicker';
 import { QrOptionRow } from './QrOptionRow';
@@ -19,7 +19,7 @@ const CreativeAssetPicker = lazy(() => import('../../ui/creative-assets/Creative
 const presets = {
   '#FFFFFF': { zh: '纯白', en: 'White' },
   '#FAF4E8': { zh: '奶油', en: 'Cream' },
-  '#F2E6D6': { zh: '浅沙', en: 'Sand' },
+  [defaultQrBackgroundColor]: { zh: '浅沙', en: 'Sand' },
   '#F4DFAD': { zh: '蜂蜜', en: 'Honey' },
   '#F8DFE6': { zh: '花瓣粉', en: 'Petal' },
   '#EAE5F7': { zh: '薰衣草', en: 'Lavender' },

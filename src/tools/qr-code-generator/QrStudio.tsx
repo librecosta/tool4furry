@@ -6,6 +6,7 @@ import {
   ExportIcon, FileImageIcon, FileJpgIcon, FileSvgIcon, GearSixIcon, PaintBucketIcon, QrCodeIcon, ShapesIcon, SlidersHorizontalIcon,
   XCircleIcon, XIcon,
 } from '@phosphor-icons/react';
+import { creativeThumbnailUrl, getCreativeAsset } from '../../assets/creative';
 import type { ToolProps } from '../types';
 import { Button, IconButton } from '../../ui/Button';
 import { CheckboxField } from '../../ui/CheckboxField';
@@ -29,7 +30,7 @@ import { QrBackgroundControls } from './QrBackgroundControls';
 import { QrBodyControls } from './QrBodyControls';
 import { QrColorPicker } from './QrColorPicker';
 import { useQrBackground } from './use-qr-background';
-import { defaultQrBackground } from './background';
+import { defaultQrBackground, defaultQrBackgroundColor } from './background';
 import { QrFinderControls } from './QrFinderControls';
 import { QrImageActions, QrImageSettings } from './QrImageControls';
 import { useQrImageSource } from './engines/halftone/use-image-source';
@@ -72,7 +73,12 @@ function failure(error: unknown) {
 }
 
 const nameFile = createQrNamer();
-const defaultBackgroundColor = styleRegistry.standard.defaults().appearance.light;
+const defaultPhoto = getCreativeAsset(defaultQrBackground.photo.source.id);
+const defaultPhotoThumbnail = defaultPhoto && creativeThumbnailUrl(defaultPhoto);
+const thumbnailTint = `color-mix(in srgb, ${defaultQrBackgroundColor} ${(1 - defaultQrBackground.photo.opacity) * 100}%, transparent)`;
+const presetThumbnailBackground = defaultPhotoThumbnail
+  ? `linear-gradient(${thumbnailTint}, ${thumbnailTint}), url("${defaultPhotoThumbnail}") center / cover ${defaultQrBackgroundColor}`
+  : defaultQrBackgroundColor;
 const thumbnails = Object.fromEntries(styleIds.map(id =>
   [id, 'data:image/svg+xml,' + encodeURIComponent(renderStyleThumbnail({ id, revision: styleRegistry[id].revision }))])) as Record<StyleId, string>;
 const formatIcons = { png: FileImageIcon, svg: FileSvgIcon, jpeg: FileJpgIcon } as const;
@@ -327,12 +333,12 @@ export default function QrStudio({ locale }: ToolProps) {
     const next = applyStyle(recipe, { id, revision });
     if (reset) {
       seedExplicit.current = false;
-      backgroundSource.clearLocal();
+      if (recipe.background.photo?.source.kind === 'local') backgroundSource.clearLocal();
     }
     changeRecipe({
       ...next,
       background: reset ? defaultQrBackground : next.background,
-      appearance: reset ? { ...next.appearance, light: defaultBackgroundColor } : next.appearance,
+      appearance: reset ? { ...next.appearance, light: defaultQrBackgroundColor } : next.appearance,
       seed: reset ? sampleSeed(recipe.content.value) : recipe.seed,
       encoding: {
         ...next.encoding,
@@ -571,7 +577,8 @@ export default function QrStudio({ locale }: ToolProps) {
                 if (seed !== recipe.seed) changeRecipe({ ...recipe, seed });
               }} />}
               <PresetCarousel label={t('艺术风格', 'Art style')} ids={styleIds} selected={recipe.style.id}
-                images={thumbnails} titleOf={id => styleRegistry[id].title[locale]} onSelect={selectStyle} />
+                images={thumbnails} thumbnailBackground={presetThumbnailBackground}
+                titleOf={id => styleRegistry[id].title[locale]} onSelect={selectStyle} />
             </div>
             <div className={s.artOptions}>
               <div className={s.correction} role="group" aria-label={t('纠错等级', 'Error correction')}>

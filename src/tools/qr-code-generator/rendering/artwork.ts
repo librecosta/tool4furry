@@ -231,7 +231,7 @@ export function buildQrDesign(input: CreativeQrRecipe, field?: ImageField, photo
 }
 
 export function renderStyleThumbnail(style: StyleRef, size = qrMinPixels) {
-  return serializeArtwork(buildQrDesign(createStyleSample(readStyle(style).id)).artwork, size);
+  return serializeArtwork(buildQrDesign(createStyleSample(readStyle(style).id)).artwork, size, { onlyQr: true });
 }
 
 export function layoutArtwork(artwork: Artwork, size: number) {

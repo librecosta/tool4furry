@@ -2,6 +2,7 @@ import { Tooltip } from '@base-ui/react/tooltip';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import QrStudio from '../src/tools/qr-code-generator/QrStudio';
+import type { QrBackground, QrPhotoResource } from '../src/tools/qr-code-generator/background';
 import type { ExportedFile } from '../src/tools/qr-code-generator/delivery/files';
 import type { FileKey } from '../src/tools/qr-code-generator/delivery/spec';
 import { QrOutputError } from '../src/tools/qr-code-generator/rendering/artwork';
@@ -15,6 +16,20 @@ vi.mock('../src/tools/qr-code-generator/delivery/files', async importOriginal =>
     verifyPreview: previews,
     createExportFile: (_: unknown, key: FileKey, signal: AbortSignal) =>
       new Promise<ExportedFile>((resolve, reject) => { files.push({ key, signal, resolve, reject }); }),
+  };
+});
+
+vi.mock('../src/tools/qr-code-generator/use-qr-background', () => {
+  const photo: QrPhotoResource = {
+    href: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC',
+    width: 1, height: 1,
+  };
+  return {
+    useQrBackground: (background: QrBackground) => ({
+      photo: background.photo ? photo : undefined,
+      status: background.photo ? 'ready' : 'idle',
+      selectLocal: vi.fn(), clearLocal: vi.fn(),
+    }),
   };
 });
 
@@ -459,6 +474,36 @@ it('uses one style carousel and resets the active style from the view toolbar', 
   expect(screen.queryByRole('dialog', { name: 'Body geometry and color' })).toBeNull();
   fireEvent.click(button('Body geometry and color'));
   expect(screen.getByRole('slider', { name: 'X stroke width' })).toBeTruthy();
+});
+
+it('starts with the Twilight Bokeh background over Sand and restores it when resetting a style', () => {
+  renderStudio();
+  const background = button('Background and patterns');
+  const card = () => within(screen.getByRole('dialog', { name: 'Background and patterns' }));
+  const opacity = () => card().getByRole('slider', { name: 'Image opacity' });
+  const preset = (name: string) => within(card().getByRole('group', { name: 'Background presets' }))
+    .getByRole('button', { name });
+
+  fireEvent.click(background);
+  expect(preset('Sand').getAttribute('aria-pressed')).toBe('true');
+  expect(opacity().getAttribute('aria-valuenow')).toBe('50');
+  fireEvent.keyDown(opacity(), { key: 'ArrowRight' });
+  fireEvent.click(preset('Cream'));
+  fireEvent.click(background);
+
+  fireEvent.click(button('Basic square'));
+  fireEvent.click(background);
+  expect(preset('Cream').getAttribute('aria-pressed')).toBe('true');
+  expect(opacity().getAttribute('aria-valuenow')).toBe('51');
+  fireEvent.click(background);
+  fireEvent.click(button('Reset style'));
+
+  fireEvent.click(background);
+  expect(preset('Sand').getAttribute('aria-pressed')).toBe('true');
+  expect(opacity().getAttribute('aria-valuenow')).toBe('50');
+  fireEvent.click(background);
+  fireEvent.click(button('Download 2D SVG'));
+  expect(files[0].key.artwork.background.photo?.source).toEqual({ kind: 'asset', id: 'twilight-bokeh', revision: 1 });
 });
 
 it('lets finder paint be set independently, links it to body paint and restores the independent gradient', () => {

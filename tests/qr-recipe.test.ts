@@ -70,6 +70,17 @@ it('uses the tuned module and encoding defaults for style samples', () => {
   expect(createStyleSample('g1').appearance.body).toMatchObject({ kind: 'linear', space: 'whole' });
 });
 
+it('sets each preset sample over Sand and the shared Twilight Bokeh at half opacity', () => {
+  for (const id of styleIds) {
+    const recipe = createStyleSample(id);
+    expect(recipe.appearance.light).toBe('#F2E6D6');
+    expect(recipe.background).toEqual({
+      base: 'solid',
+      photo: { source: { kind: 'asset', id: 'twilight-bokeh', revision: 1 }, fit: 'cover', zoom: 1, x: 0, y: 0, opacity: 0.5 },
+    });
+  }
+});
+
 it('validates size, opacity, gradient coordinates and paint references at the Recipe boundary', () => {
   const recipe = createStyleSample('g1');
   const withBody = (change: object) => () => validateCreativeRecipe({ ...recipe, body: { ...recipe.body, ...change } });

@@ -1,11 +1,12 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, it, vi } from 'vitest';
-import { defaultQrBackground, type QrBackground } from '../src/tools/qr-code-generator/background';
+import type { QrBackground } from '../src/tools/qr-code-generator/background';
 import { QrBackgroundControls } from '../src/tools/qr-code-generator/QrBackgroundControls';
 import type { HexColor } from '../src/tools/qr-code-generator/rendering/paint';
 import type { useQrBackground } from '../src/tools/qr-code-generator/use-qr-background';
 
+const emptyBackground: QrBackground = { base: 'solid', photo: null };
 const source: ReturnType<typeof useQrBackground> = {
   status: 'idle', error: undefined, photo: undefined, selectLocal: vi.fn(), clearLocal: vi.fn(), retry: undefined,
 };
@@ -15,7 +16,7 @@ it('keeps a custom background through carousel alignment and lets the user choos
 
   function BackgroundPicker() {
     const [color, setColor] = useState<HexColor>('#ffffff');
-    return <QrBackgroundControls locale="en" color={color} background={defaultQrBackground} source={source} onBackground={() => {}} onColor={next => {
+    return <QrBackgroundControls locale="en" color={color} background={emptyBackground} source={source} onBackground={() => {}} onColor={next => {
       setColor(next);
       onChange(next);
     }} />;
@@ -45,7 +46,7 @@ it('keeps a custom background through carousel alignment and lets the user choos
 it('keeps the photo layer independent of the background base', async () => {
   const onBackground = vi.fn<(background: QrBackground) => void>();
   function BackgroundPicker() {
-    const [background, setBackground] = useState(defaultQrBackground);
+    const [background, setBackground] = useState(emptyBackground);
     return <QrBackgroundControls locale="en" color="#FFFFFF" onColor={() => {}} background={background}
       source={source} onBackground={next => { setBackground(next); onBackground(next); }} />;
   }

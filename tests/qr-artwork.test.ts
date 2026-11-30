@@ -43,9 +43,9 @@ it.each([1, 2, 6, 7, 14, 32, 40])('renders exact standard cells at version %i wi
   }
 });
 
-it('uses the same artwork pipeline for the Standard thumbnail and export', () => {
+it('uses the same QR geometry for the Standard thumbnail and artwork-only export', () => {
   const recipe = createStandardRecipe();
-  expect(renderStyleThumbnail(recipe.style)).toBe(serializeArtwork(buildQrDesign(recipe).artwork, 128));
+  expect(renderStyleThumbnail(recipe.style)).toBe(serializeArtwork(buildQrDesign(recipe).artwork, 128, { onlyQr: true }));
 });
 
 it.each(['a1c', 'c2'] as const)('aligns %s whole-symbol gradients through transparent Finder cutouts', async style => {
@@ -86,7 +86,11 @@ it('rejects body coverage that would cross into a protected function cell', () =
 
 it('renders the optimized standard layout deterministically at Version 7 and 2048 px', () => {
   const recipe = createStandardRecipe('QR R2-B A1', 'M');
-  const { artwork } = buildQrDesign({ ...recipe, encoding: { ...recipe.encoding, version: 7, mask: 5 } });
+  const { artwork } = buildQrDesign({
+    ...recipe, encoding: { ...recipe.encoding, version: 7, mask: 5 },
+    appearance: { ...recipe.appearance, light: '#ffffff' },
+    background: { base: 'solid', photo: null },
+  });
   expect(createHash('sha256').update(serializeArtwork(artwork, 2048)).digest('hex'))
     .toBe('fc22340b46dee9f703a58d9f905fc9e25cacf95e66bc1b063f64e2906afcbebf');
 });

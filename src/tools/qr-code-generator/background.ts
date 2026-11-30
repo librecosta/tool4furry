@@ -20,8 +20,16 @@ export type QrPhotoResource = Readonly<{
   height: number;
 }>;
 
-export const defaultQrBackground: QrBackground = Object.freeze({ base: 'solid', photo: null });
+export const defaultQrBackgroundColor = '#F2E6D6';
 export const defaultQrPhotoPlacement = { fit: 'cover', zoom: 1, x: 0, y: 0, opacity: 0.35 } as const;
+export const defaultQrBackground = {
+  base: 'solid',
+  photo: {
+    ...defaultQrPhotoPlacement,
+    source: { kind: 'asset', id: 'twilight-bokeh', revision: 1 },
+    opacity: 0.5,
+  },
+} as const satisfies QrBackground;
 export const qrPhotoMaxZoom = 4;
 export const qrPhotoMaxEdge = 1280;
 export const qrPhotoMaxBytes = 7 * 1024 * 1024;

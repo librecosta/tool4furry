@@ -1,3 +1,4 @@
+import { defaultQrBackgroundColor } from '../background';
 import { engineRegistry, type EngineId } from '../engines/catalog';
 import type { ModuleBody, ModuleShape, ModuleSize } from '../engines/module';
 import { finderRegistry, type FinderId } from '../finders/catalog';
@@ -12,7 +13,7 @@ const common = {
 } as const;
 const creativeProtection = { ...common.protection, timing: 'artistic', alignment: 'artistic' } as const;
 const ink = { kind: 'solid', color: '#000000' } as const;
-const appearance = { body: ink, finder: ink, syncFinder: false, light: '#ffffff', opacity: 1 } as const;
+const appearance = { body: ink, finder: ink, syncFinder: false, light: defaultQrBackgroundColor, opacity: 1 } as const;
 const sample = 'https://example.com';
 
 function candidate<const Id extends string>(id: Id, title: { zh: string; en: string },

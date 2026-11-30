@@ -78,11 +78,12 @@ export function OutputSize({ locale, value, onChange }: { locale: Locale; value:
   </div>;
 }
 
-export function PresetCarousel<Id extends string>({ label, ids, selected, images, titleOf, onSelect }: {
+export function PresetCarousel<Id extends string>({ label, ids, selected, images, thumbnailBackground, titleOf, onSelect }: {
   label: string;
   ids: readonly Id[];
   selected: Id | undefined;
   images: Readonly<Record<Id, string>>;
+  thumbnailBackground?: string;
   titleOf: (id: Id) => string;
   onSelect: (id: Id) => void;
 }) {
@@ -205,7 +206,8 @@ export function PresetCarousel<Id extends string>({ label, ids, selected, images
           choose(id);
         };
         const thumbnail = <>
-          <img src={images[id]} alt="" draggable={false} width={288} height={288} />
+          <img src={images[id]} alt="" draggable={false} width={288} height={288}
+            style={thumbnailBackground ? { background: thumbnailBackground } : undefined} />
           <span>{title}</span>
         </>;
         if (slot !== middleSlot(ids, id)) {
