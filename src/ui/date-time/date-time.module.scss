@@ -203,6 +203,15 @@
       outline: 2px solid var(--t4f-focus);
       outline-offset: -2px;
     }
+
+    .timeParts[data-whole-seconds] & {
+      outline: none;
+      transition: background-color 420ms ease-out;
+
+      &:focus { background-color: color-mix(in srgb, var(--t4f-accent) 24%, transparent); }
+
+      @media (prefers-reduced-motion: reduce) { transition: none; }
+    }
   }
 
   .partLabel { font-size: 12px; overflow-wrap: anywhere; }

@@ -74,6 +74,17 @@ it('debounces URL editing and preserves the exact URL in the generated preview',
   expect(previews.mock.calls[0][0].payload.text).toBe(value);
 });
 
+it('lists the nine QR content types without an image recognition action', () => {
+  renderStudio();
+  fireEvent.click(button('Content type'));
+  const menu = within(screen.getByRole('menu', { name: 'Content type' }));
+  expect(menu.getAllByRole('menuitemradio').map(option => option.textContent)).toEqual([
+    'URL', 'Text', 'Wi-Fi', 'vCard', 'Email', 'Phone', 'SMS', 'Location', 'Event',
+  ]);
+  expect(menu.queryByRole('menuitem')).toBeNull();
+  expect(screen.queryByLabelText('Image containing a QR code')).toBeNull();
+});
+
 it('keeps the current design and export when a content draft is cancelled, then invalidates the export on apply', async () => {
   renderStudio();
   fireEvent.click(button('Basic square'));
@@ -161,13 +172,23 @@ it('conceals Wi-Fi passwords and the full encoded payload until explicitly revea
     fireEvent.click(button('View encoded content'));
     let inspector = within(screen.getByRole('dialog', { name: 'View encoded content' }));
     expect(inspector.queryByLabelText('Encoded content')).toBeNull();
-    expect(inspector.queryByRole('button', { name: 'Copy' })).toBeNull();
+    expect(inspector.queryByRole('button', { name: 'Copy encoded content' })).toBeNull();
     fireEvent.click(inspector.getByRole('button', { name: 'Reveal encoded content' }));
     const payload = 'WIFI:T:WPA;S:LibreCosta-Guest;P:example\\;password;;';
     expect(inspector.getByLabelText('Encoded content').textContent).toBe(payload);
-    expect(inspector.getByText(new RegExp('^' + new TextEncoder().encode(payload).length + ' UTF-8 bytes · QR version \\d+$'))).toBeTruthy();
-    await act(async () => fireEvent.click(inspector.getByRole('button', { name: 'Copy' })));
+    expect(inspector.queryByText(/UTF-8 bytes · QR version/)).toBeNull();
+    const copy = inspector.getByRole('button', { name: 'Copy encoded content' });
+    expect(document.activeElement).toBe(copy);
+    await act(async () => fireEvent.click(copy));
     expect(writeText).toHaveBeenCalledWith(payload);
+    expect(copy.getAttribute('data-copied')).toBe('true');
+    expect(inspector.getByRole('status').textContent).toBe('Copied');
+    await advance(1500);
+    expect(copy.hasAttribute('data-copied')).toBe(false);
+    writeText.mockRejectedValueOnce(new Error('Clipboard blocked'));
+    await act(async () => fireEvent.click(copy));
+    expect(inspector.getByRole('alert').textContent).toMatch(/Select the text/);
+    expect(inspector.getByLabelText('Encoded content').textContent).toBe(payload);
 
     fireEvent.click(button('View encoded content'));
     fireEvent.click(button('View encoded content'));

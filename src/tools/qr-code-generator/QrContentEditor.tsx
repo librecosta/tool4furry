@@ -1,8 +1,8 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { Menu } from '@base-ui/react/menu';
 import { Popover } from '@base-ui/react/popover';
-import { CaretDownIcon, CheckIcon, CodeIcon, EyeIcon, EyeSlashIcon, ScanIcon, XIcon } from '@phosphor-icons/react';
-import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { CaretDownIcon, CheckIcon, CodeIcon, CopyIcon, EyeIcon, EyeSlashIcon, LockSimpleIcon, XIcon } from '@phosphor-icons/react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { Locale } from '../../i18n/locale';
 import motion from '../../styles/motion.module.scss';
 import { Button, IconButton } from '../../ui/Button';
@@ -10,7 +10,7 @@ import { CheckboxField } from '../../ui/CheckboxField';
 import { DatePickerField } from '../../ui/date-time/DatePickerField';
 import { TimePickerField } from '../../ui/date-time/TimePickerField';
 import { TextAreaField, TextField, type TextFieldProps } from '../../ui/TextField';
-import { Copy, tr } from '../general/ui';
+import { tr } from '../general/ui';
 import { qrContentFields, qrContentKinds, qrContentRegistry, type QrContentKind } from './content/registry';
 import type { QrContent } from './content/types';
 import { displayMultilineQrText, editMultilineQrText, replaceQrText } from './qr-input';
@@ -19,11 +19,10 @@ import s from './qr-content-editor.module.scss';
 
 type Container = RefObject<HTMLDivElement | null>;
 
-export function QrContentTypePicker({ locale, kind, onSelect, onImport, container }: {
+export function QrContentTypePicker({ locale, kind, onSelect, container }: {
   locale: Locale;
   kind: QrContentKind;
   onSelect: (kind: QrContentKind) => void;
-  onImport?: () => void;
   container?: Container;
 }) {
   const currentType = qrContentRegistry[kind];
@@ -48,13 +47,6 @@ export function QrContentTypePicker({ locale, kind, onSelect, onImport, containe
               </Menu.RadioItem>;
             })}
           </Menu.RadioGroup>
-          {onImport && <>
-            <Menu.Separator className={s.menuSeparator} />
-            <Menu.Item onClick={onImport} closeOnClick className={s.menuItem}>
-              <ScanIcon size={18} aria-hidden />
-              <span>{tr(locale, '识别二维码图片', 'Scan QR image')}</span>
-            </Menu.Item>
-          </>}
         </Menu.Popup>
       </Menu.Positioner>
     </Menu.Portal>
@@ -67,7 +59,7 @@ const vcardFields = [
 ] as const;
 const calendarFields = ['startDate', 'startTime', 'endDate', 'endTime'] as const;
 type CalendarField = typeof calendarFields[number];
-type FieldOptions = Pick<TextFieldProps, 'required' | 'type' | 'inputMode' | 'placeholder' | 'hint' | 'aria-describedby'>;
+type FieldOptions = Pick<TextFieldProps, 'required' | 'type' | 'inputMode' | 'placeholder' | 'hint'>;
 
 export function QrContentEditor({ locale, initial, onApply, onClose, container }: {
   locale: Locale;
@@ -81,10 +73,11 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
   const [showPassword, setShowPassword] = useState(false);
   const [rawTextVisible, setRawTextVisible] = useState(false);
   const [dateDrafts, setDateDrafts] = useState<Partial<Record<CalendarField, string>>>({});
-  const keyHintId = useId();
   const pasted = useRef<{ input: HTMLTextAreaElement; position: number }>(null);
   const t = (zh: string, en: string) => tr(locale, zh, en);
-  const title = qrContentRegistry[draft.kind][locale];
+  const contentType = qrContentRegistry[draft.kind];
+  const TypeIcon = contentType.icon;
+  const title = contentType[locale];
   const label = (name: string) => t(...qrContentFields[name]);
   const protectedText = initial.kind === 'text' && /^\s*wifi:/i.test(initial.value);
   const close = t('关闭', 'Close');
@@ -107,13 +100,13 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
   }
 
   function field(name: string, value: string, options?: FieldOptions) {
-    return <TextField key={name} label={label(name)} value={value} autoComplete="off" {...options}
+    return <TextField key={name} className={s.entry} label={label(name)} value={value} autoComplete="off" {...options}
       onChange={next => write(name, next)} />;
   }
 
   function area(name: string, value: string, rows = 4, required?: boolean) {
     return <div className={s.wide}>
-      <TextAreaField label={label(name)} value={displayMultilineQrText(value)} rows={rows}
+      <TextAreaField className={s.entry} label={label(name)} value={displayMultilineQrText(value)} rows={rows}
         autoComplete="off" spellCheck={false} required={required} onChange={next => write(name, editMultilineQrText(value, next))}
         onPaste={event => {
           const input = event.currentTarget;
@@ -129,7 +122,7 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
 
   function calendarField(name: CalendarField, value: string, hint?: string) {
     const props = {
-      locale, label: label(name), value, hint, required: true,
+      locale, className: s.entry, label: label(name), value, hint, required: true,
       draft: dateDrafts[name] ?? null,
       onDraftChange(raw: string | null) {
         setError(undefined);
@@ -149,8 +142,10 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
   let fields: ReactNode;
   switch (draft.kind) {
     case 'url':
-      fields = <TextField label={title} type="url" value={draft.value} autoComplete="off" required
-        onChange={value => write('value', value)} />;
+      fields = <div className={s.wide}>
+        <TextField className={s.entry} label={title} type="url" value={draft.value} autoComplete="off" required
+          onChange={value => write('value', value)} />
+      </div>;
       break;
     case 'text':
       fields = protectedText && !rawTextVisible ? <div className={s.wide}>
@@ -160,9 +155,7 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
       break;
     case 'wifi':
       fields = <>
-        <div className={s.wide}>{field('ssid', draft.ssid, { required: true,
-          hint: t('1–32 个 UTF-8 字节。', '1–32 UTF-8 bytes.'),
-        })}</div>
+        <div className={s.wide}>{field('ssid', draft.ssid, { required: true })}</div>
         <QrOptionRow label={t('加密方式', 'Security')} value={draft.encryption} options={[
           { value: 'WPA', label: 'WPA / WPA2 Personal' },
           { value: 'WEP', label: t('WEP（旧式）', 'WEP (legacy)') },
@@ -170,24 +163,16 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
         ]} onValueChange={value => { setShowPassword(false); write('encryption', value); }} />
         {draft.encryption !== 'nopass' && <>
           <div className={s.password}>
-            {field('password', draft.password, { type: showPassword ? 'text' : 'password', required: true,
-              'aria-describedby': keyHintId,
-            })}
+            {field('password', draft.password, { type: showPassword ? 'text' : 'password', required: true })}
             <IconButton label={showPassword ? t('隐藏密码', 'Hide password') : t('显示密码', 'Show password')}
               type="button" variant="ghost" size="sm" className={s.passwordToggle}
               onClick={() => setShowPassword(!showPassword)}>
               {showPassword ? <EyeSlashIcon size={18} aria-hidden /> : <EyeIcon size={18} aria-hidden />}
             </IconButton>
           </div>
-          <div className={s.wifiNotes}>
-            <p id={keyHintId} className={s.note}>{draft.encryption === 'WPA'
-              ? t('8–63 个 UTF-8 字节，或 64 位十六进制密钥。', '8–63 UTF-8 bytes or a 64-digit hexadecimal key.')
-              : t('5、13 或 29 个 UTF-8 字节，或 10、26 或 58 位十六进制密钥。',
-                '5, 13, or 29 UTF-8 bytes or a 10-, 26-, or 58-digit hexadecimal key.')}</p>
-            <p className={s.note}>{wifiHint}</p>
-          </div>
+          <p className={`${s.note} ${s.wifiWarning}`}>{wifiHint}</p>
         </>}
-        <div className={s.wide}><CheckboxField label={t('隐藏网络', 'Hidden network')} checked={draft.hidden}
+        <div className={s.toggle}><CheckboxField label={t('隐藏网络', 'Hidden network')} checked={draft.hidden}
           onCheckedChange={value => write('hidden', value)} /></div>
       </>;
       break;
@@ -202,9 +187,11 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
       break;
     case 'email':
       fields = <>
-        <div className={s.wide}>{field('recipient', draft.recipient, { type: 'email', required: true })}</div>
-        <div className={s.wide}>{field('subject', draft.subject)}</div>
-        {area('body', draft.body)}
+        <div className={s.mailHeader}>
+          {field('recipient', draft.recipient, { type: 'email', required: true })}
+          {field('subject', draft.subject)}
+        </div>
+        {area('body', draft.body, 5)}
       </>;
       break;
     case 'phone':
@@ -220,19 +207,20 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
       fields = <>
         {field('latitude', draft.latitude, { inputMode: 'decimal', required: true })}
         {field('longitude', draft.longitude, { inputMode: 'decimal', required: true })}
-        <p className={s.note}>{t('使用 WGS84 十进制度坐标。', 'Use WGS84 coordinates in decimal degrees.')}</p>
       </>;
       break;
     case 'event':
       fields = <>
         <div className={s.wide}>{field('title', draft.title, { required: true })}</div>
-        <div className={s.wide}><CheckboxField label={t('全天活动', 'All-day event')} checked={draft.allDay}
+        <div className={s.toggle}><CheckboxField label={t('全天活动', 'All-day event')} checked={draft.allDay}
           onCheckedChange={value => write('allDay', value)} /></div>
-        {calendarField('startDate', draft.startDate)}
-        {!draft.allDay && calendarField('startTime', draft.startTime)}
-        {calendarField('endDate', draft.endDate, draft.allDay
-          ? t('填写活动结束后的第一天。', 'Enter the first day after the event.') : undefined)}
-        {!draft.allDay && calendarField('endTime', draft.endTime)}
+        <div className={s.timeline}>
+          {calendarField('startDate', draft.startDate)}
+          {!draft.allDay && calendarField('startTime', draft.startTime)}
+          {calendarField('endDate', draft.endDate, draft.allDay
+            ? t('填写活动结束后的第一天。', 'Enter the first day after the event.') : undefined)}
+          {!draft.allDay && calendarField('endTime', draft.endTime)}
+        </div>
         {!draft.allDay && <div className={s.wide}>
           {field('timeZone', draft.timeZone, { required: true,
             hint: t('填写 UTC、local（浏览器时区）或 IANA 时区，例如 Asia/Shanghai。',
@@ -250,7 +238,7 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
       <Dialog.Backdrop className={`${s.backdrop} ${motion.backdrop}`} />
       <Dialog.Popup className={`${s.dialog} ${motion.dialog}`} data-qr-content-editor={draft.kind}>
         <header className={s.dialogHeader}>
-          <Dialog.Title className={s.dialogTitle}>{title}</Dialog.Title>
+          <Dialog.Title className={s.dialogTitle}><TypeIcon size={21} aria-hidden />{title}</Dialog.Title>
           <Dialog.Close render={<IconButton label={close} title={close} variant="ghost" size="sm" className={s.close}>
             <XIcon size={19} aria-hidden />
           </IconButton>} />
@@ -274,11 +262,9 @@ export function QrContentEditor({ locale, initial, onApply, onClose, container }
   </Dialog.Root>;
 }
 
-export function QrEncodedContent({ locale, payload, bytes, version, sensitive, container }: {
+export function QrEncodedContent({ locale, payload, sensitive, container }: {
   locale: Locale;
   payload?: string;
-  bytes?: number;
-  version?: number;
   sensitive: boolean;
   container?: Container;
 }) {
@@ -291,32 +277,62 @@ export function QrEncodedContent({ locale, payload, bytes, version, sensitive, c
     <Popover.Portal container={container}>
       <Popover.Positioner className={s.positioner} side="bottom" align="end" sideOffset={8} collisionPadding={12}>
         <Popover.Popup className={s.payloadPanel} aria-label={label}>
-          <Popover.Title className={s.payloadTitle}>{label}</Popover.Title>
-          {payload !== undefined && bytes !== undefined && version !== undefined &&
-            <EncodedPayload key={payload} {...{ locale, payload, bytes, version, sensitive }} />}
+          {payload !== undefined && <EncodedPayload key={payload} {...{ locale, payload, sensitive }} />}
         </Popover.Popup>
       </Popover.Positioner>
     </Popover.Portal>
   </Popover.Root>;
 }
 
-function EncodedPayload({ locale, payload, bytes, version, sensitive }: {
+function EncodedPayload({ locale, payload, sensitive }: {
   locale: Locale;
   payload: string;
-  bytes: number;
-  version: number;
   sensitive: boolean;
 }) {
   const [revealed, setRevealed] = useState(false);
+  const [feedback, setFeedback] = useState<{ copied: boolean }>();
+  const copyButton = useRef<HTMLButtonElement>(null);
   const t = (zh: string, en: string) => tr(locale, zh, en);
+  const copied = feedback?.copied;
+  const copyLabel = t('复制编码内容', 'Copy encoded content');
+  const copiedLabel = t('已复制', 'Copied');
+
+  useEffect(() => {
+    if (!feedback?.copied) return;
+    const timer = window.setTimeout(() => setFeedback(undefined), 1500);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
+  useLayoutEffect(() => {
+    if (sensitive && revealed) copyButton.current?.focus();
+  }, [sensitive, revealed]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(payload);
+      setFeedback({ copied: true });
+    } catch {
+      setFeedback({ copied: false });
+    }
+  }
+
+  if (sensitive && !revealed) return <div className={s.payloadPrivate}>
+    <LockSimpleIcon size={17} aria-hidden />
+    <span>{t('可能含网络密码', 'May contain a network password')}</span>
+    <Button size="sm" variant="ghost" className={s.reveal} onClick={() => setRevealed(true)}>
+      {t('显示编码内容', 'Reveal encoded content')}
+    </Button>
+  </div>;
+
   return <>
-    <p className={s.payloadMeta}>{t(`${bytes} 个 UTF-8 字节 · QR 版本 ${version}`, `${bytes} UTF-8 bytes · QR version ${version}`)}</p>
-    {sensitive && !revealed ? <>
-      <p className={s.note}>{t('编码内容可能包含网络密码。', 'The encoded content may contain a network password.')}</p>
-      <Button variant="ghost" onClick={() => setRevealed(true)}>{t('显示编码内容', 'Reveal encoded content')}</Button>
-    </> : <>
+    <div className={s.payloadReadout}>
       <pre className={s.payload} tabIndex={0} aria-label={t('编码内容', 'Encoded content')}>{payload}</pre>
-      <div className={s.payloadActions}><Copy value={payload} locale={locale} /></div>
-    </>}
+      <IconButton ref={copyButton} label={copyLabel} title={copied ? copiedLabel : copyLabel} size="sm" variant="ghost"
+        className={s.copy} data-copied={copied || undefined} onClick={() => void copy()}>
+        {copied ? <CheckIcon size={18} aria-hidden /> : <CopyIcon size={18} aria-hidden />}
+      </IconButton>
+    </div>
+    <span role="status" className={s.copyStatus}>{copied && copiedLabel}</span>
+    {copied === false && <p role="alert" className={s.copyError}>{t('复制失败，请选中文本后复制。', 'Copy failed. Select the text to copy it.')}</p>}
   </>;
 }

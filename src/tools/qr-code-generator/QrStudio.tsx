@@ -21,10 +21,8 @@ import form from '../../workbench/form-tool-layout.module.scss';
 import s from './qr-workspace.module.scss';
 import parameters from './qr-parameters.module.scss';
 import { QrMatrixError } from './matrix/classification';
-import { eccLevels, encodeText, isMask, isVersion, type Ecc, type Payload } from './matrix/creative-matrix';
+import { eccLevels, encodeText, isMask, isVersion, type Ecc } from './matrix/creative-matrix';
 import { displayQrText, editQrText, replaceQrText } from './qr-input';
-import { qrImageAccept } from './qr-image';
-import { readQrImageContent } from './content/read-image';
 import { createQrContent, qrContentErrorLabel, summarizeQrContent } from './content/registry';
 import { serializeContent } from './content/serialize';
 import type { QrContent } from './content/types';
@@ -143,12 +141,10 @@ export default function QrStudio({ locale }: ToolProps) {
   const settingsBar = useRef<HTMLDivElement>(null);
   const halftoneBar = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const imageInput = useRef<HTMLInputElement>(null);
   const pasteCaret = useRef<number>(null);
   const delivered = useRef<ExportedFile>(undefined);
   const previewJob = useJob<Blob>(locale);
   const fileJob = useJob<ExportedFile>(locale);
-  const importJob = useJob<Payload>(locale);
   const inline = content.kind === 'url' || content.kind === 'phone';
   const inlineValue = content.kind === 'url' ? content.value : content.kind === 'phone' ? content.number : undefined;
   const serialized = useMemo(() => {
@@ -273,14 +269,12 @@ export default function QrStudio({ locale }: ToolProps) {
 
   function editInline(value: string) {
     if (value === inlineValue) return;
-    importJob.invalidate();
     if (content.kind === 'url') setContent({ ...content, value });
     if (content.kind === 'phone') setContent({ ...content, number: value });
     invalidateDesign();
   }
 
   function chooseContent(kind: QrContent['kind']) {
-    importJob.invalidate();
     if (kind === content.kind && inline) {
       input.current?.focus();
       return;
@@ -310,16 +304,6 @@ export default function QrStudio({ locale }: ToolProps) {
       return contentError(error);
     }
   }
-
-  const applyImportedContent = useEffectEvent((payload: Payload) => {
-    const next = { kind: 'text', value: payload.text } as const;
-    const error = confirmContent(next);
-    if (error) setContentDraft(next);
-    importJob.invalidate();
-  });
-  useEffect(() => {
-    if (importJob.result && mode === '2d') applyImportedContent(importJob.result);
-  }, [importJob.result, mode]);
 
   const commitDraft = useEffectEvent(() => {
     if (serialized.value !== undefined) commitContent(content, serialized.value);
@@ -427,7 +411,7 @@ export default function QrStudio({ locale }: ToolProps) {
 
   const inputError = composing ? undefined : serialized.error ? contentError(serialized.error)
     : !dirty && encoded.error ? t(encoded.error.zh, encoded.error.en) : undefined;
-  const encodedContent = !dirty && !composing ? encoded.input : undefined;
+  const encodedPayload = !dirty && !composing ? encoded.input?.payload.text : undefined;
   const currentPreview = previewJob.result === preview.blob && !!preview.blob;
   const previewError = preview.error ? t(preview.error.zh, preview.error.en)
     : preview.blob === previewChecked ? previewJob.error : undefined;
@@ -471,7 +455,6 @@ export default function QrStudio({ locale }: ToolProps) {
           if (value === '2d' || value === 'ai') {
             if (value === 'ai') {
               invalidateFile();
-              importJob.invalidate();
               setContentDraft(undefined);
             }
             setMode(value);
@@ -487,13 +470,13 @@ export default function QrStudio({ locale }: ToolProps) {
           {mode === '2d' && <div className={s.composer}>
             <form className={s.compose} onSubmit={event => { event.preventDefault(); submit(); }}>
               <QrContentTypePicker locale={locale} kind={content.kind} container={settingsContainer}
-                onSelect={chooseContent} onImport={importJob.busy ? undefined : () => imageInput.current?.click()} />
+                onSelect={chooseContent} />
               {inlineValue !== undefined ? <input ref={input} type="text"
                 aria-label={content.kind === 'phone' ? t('电话号码', 'Phone number') : t('网址', 'URL')}
                 placeholder={content.kind === 'phone' ? '+12025550123' : 'https://example.com'}
                 inputMode={content.kind === 'phone' ? 'tel' : 'url'} value={displayQrText(inlineValue)}
                 autoComplete="off" autoCapitalize="off" spellCheck={false} aria-invalid={!!inputError}
-                onCompositionStart={() => { importJob.invalidate(); setComposing(true); invalidateDesign(); }}
+                onCompositionStart={() => { setComposing(true); invalidateDesign(); }}
                 onCompositionEnd={() => setComposing(false)}
                 onChange={event => editInline(editQrText(inlineValue, event.currentTarget.value))}
                 onPaste={event => {
@@ -508,29 +491,21 @@ export default function QrStudio({ locale }: ToolProps) {
                   else { pasteCaret.current = caret; editInline(next); }
                 }} /> : <button type="button" className={s.contentSummary} aria-haspopup="dialog"
                 aria-label={t('编辑二维码内容', 'Edit QR content')}
-                onClick={() => { importJob.invalidate(); setContentDraft(content); }}>
+                onClick={() => setContentDraft(content)}>
                 {summarizeQrContent(content, locale)}
               </button>}
-              <QrEncodedContent locale={locale} container={settingsContainer} payload={encodedContent?.payload.text}
-                bytes={encodedContent?.payload.bytes.length} version={encodedContent?.matrix.version}
-                sensitive={content.kind === 'wifi' || /^\s*WIFI:/i.test(encodedContent?.payload.text ?? '')} />
+              <QrEncodedContent locale={locale} container={settingsContainer} payload={encodedPayload}
+                sensitive={content.kind === 'wifi' || /^\s*WIFI:/i.test(encodedPayload ?? '')} />
               <Button type="submit" size="sm" variant="primary"
                 aria-label={cancelPreview ? t('取消二维生成', 'Cancel 2D generation') : t('生成二维码', 'Generate QR code')}
                 disabled={composing || (dirty ? serialized.value === undefined : !prepared.design)}>
                 {cancelPreview ? t('取消', 'Cancel') : t('生成', 'Generate')}
               </Button>
             </form>
-            <input ref={imageInput} hidden type="file" accept={qrImageAccept}
-              aria-label={t('包含二维码的图片', 'Image containing a QR code')} onChange={event => {
-                const file = event.currentTarget.files?.[0];
-                event.currentTarget.value = '';
-                if (file) void importJob.run(signal => readQrImageContent(file, signal));
-              }} />
             {contentDraft && <QrContentEditor key={contentDraft.kind} locale={locale} initial={contentDraft}
               container={settingsContainer} onApply={confirmContent} onClose={() => setContentDraft(undefined)} />}
-            {(inputError || fileJob.error || importJob.error || importJob.busy) && <div className={s.composeError}>
-              <ErrorText error={inputError ?? fileJob.error ?? importJob.error} />
-              {importJob.busy && <p role="status">{t('正在识别图片中的二维码…', 'Reading the QR code from the image…')}</p>}
+            {(inputError || fileJob.error) && <div className={s.composeError}>
+              <ErrorText error={inputError ?? fileJob.error} />
             </div>}
           </div>}
           {mode === '2d' && <div className={s.headerActions}>
