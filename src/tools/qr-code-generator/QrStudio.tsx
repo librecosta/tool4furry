@@ -21,8 +21,15 @@ import form from '../../workbench/form-tool-layout.module.scss';
 import s from './qr-workspace.module.scss';
 import parameters from './qr-parameters.module.scss';
 import { QrMatrixError } from './matrix/classification';
-import { eccLevels, isMask, isVersion, type Ecc } from './matrix/creative-matrix';
+import { eccLevels, encodeText, isMask, isVersion, type Ecc, type Payload } from './matrix/creative-matrix';
 import { displayQrText, editQrText, replaceQrText } from './qr-input';
+import { qrImageAccept } from './qr-image';
+import { readQrImageContent } from './content/read-image';
+import { createQrContent, qrContentErrorLabel, summarizeQrContent } from './content/registry';
+import { serializeContent } from './content/serialize';
+import type { QrContent } from './content/types';
+import { QrContentError } from './content/validate';
+import { QrContentEditor, QrContentTypePicker, QrEncodedContent } from './QrContentEditor';
 import { applyStyle, createStandardRecipe, type CreativeQrRecipe, type FunctionalPattern } from './recipe/creative';
 import { sampleSeed, styleIds, styleRegistry, type StyleId } from './styles/catalog';
 import { OutputSize, PresetCarousel, sizePresets } from './QrArtworkControls';
@@ -48,7 +55,7 @@ function failure(error: unknown) {
   if (error instanceof QrMatrixError) {
     if (error.code === 'content') return new LocalError('请输入有效的二维码文本。', 'Enter valid QR code text.');
     if (error.code === 'inputLimit') return new LocalError('内容最多为 2,000 个 UTF-16 单元。', 'Content is limited to 2,000 UTF-16 code units.');
-    if (error.code === 'capacity') return new LocalError('内容超出当前二维码容量。请缩短内容或降低容错等级。', 'This content exceeds QR capacity. Shorten it or choose a lower error correction level.');
+    if (error.code === 'capacity') return new LocalError('内容超出当前二维码容量。请缩短内容或调整版本与容错等级。', 'This content exceeds QR capacity. Shorten it or adjust the QR version and error correction.');
     return new LocalError('无法确认二维码的编码与功能区域。', 'The QR encoding and functional modules could not be verified.');
   }
   if (error instanceof QrOutputError) {
@@ -116,7 +123,9 @@ export default function QrStudio({ locale }: ToolProps) {
     const initial = createStandardRecipe();
     return { ...initial, seed: sampleSeed(initial.content.value) };
   });
-  const [draft, setDraft] = useState(recipe.content.value);
+  const [content, setContent] = useState<QrContent>({ kind: 'url', value: recipe.content.value });
+  const [contentDraft, setContentDraft] = useState<QrContent>();
+  const rememberedContent = useRef<Partial<Record<QrContent['kind'], QrContent>>>({});
   const [mode, setMode] = useState<'2d' | 'ai'>('2d');
   const [composing, setComposing] = useState(false);
   const [sizeText, setSizeText] = useState('512');
@@ -134,11 +143,23 @@ export default function QrStudio({ locale }: ToolProps) {
   const settingsBar = useRef<HTMLDivElement>(null);
   const halftoneBar = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const imageInput = useRef<HTMLInputElement>(null);
   const pasteCaret = useRef<number>(null);
   const delivered = useRef<ExportedFile>(undefined);
   const previewJob = useJob<Blob>(locale);
   const fileJob = useJob<ExportedFile>(locale);
-  const dirty = draft !== recipe.content.value;
+  const importJob = useJob<Payload>(locale);
+  const inline = content.kind === 'url' || content.kind === 'phone';
+  const inlineValue = content.kind === 'url' ? content.value : content.kind === 'phone' ? content.number : undefined;
+  const serialized = useMemo(() => {
+    if (content.kind !== 'url' && content.kind !== 'phone') return {};
+    try {
+      return { value: serializeContent(content) };
+    } catch (error) {
+      return { error };
+    }
+  }, [content]);
+  const dirty = inline && serialized.value !== recipe.content.value;
 
   useEffect(() => {
     const syncFullscreen = () => setNativeFullscreen(document.fullscreenElement === sceneElement.current);
@@ -237,27 +258,82 @@ export default function QrStudio({ locale }: ToolProps) {
     setRecipe(next);
   }
 
-  function commitContent(value: string) {
+  function contentError(error: unknown) {
+    if (error instanceof QrContentError) return qrContentErrorLabel(error, locale);
+    const message = failure(error);
+    return t(message.zh, message.en);
+  }
+
+  function commitContent(next: QrContent, value: string) {
+    rememberedContent.current[next.kind] = next;
     if (value !== recipe.content.value) {
       changeRecipe({ ...recipe, content: { kind: 'text', value }, seed: seedExplicit.current ? recipe.seed : sampleSeed(value) });
     }
   }
-  function editContent(value: string) {
-    if (value === draft) return;
+
+  function editInline(value: string) {
+    if (value === inlineValue) return;
+    importJob.invalidate();
+    if (content.kind === 'url') setContent({ ...content, value });
+    if (content.kind === 'phone') setContent({ ...content, number: value });
     invalidateDesign();
-    setDraft(value);
   }
-  const commitDraft = useEffectEvent(() => commitContent(draft));
+
+  function chooseContent(kind: QrContent['kind']) {
+    importJob.invalidate();
+    if (kind === content.kind && inline) {
+      input.current?.focus();
+      return;
+    }
+    const currentUrl = content.kind === 'url' && content.value !== createQrContent('url').value ? content.value : '';
+    const next = rememberedContent.current[kind] ??
+      (kind === 'text' && currentUrl ? { kind, value: currentUrl } as const : createQrContent(kind));
+    if (next.kind === 'url' || next.kind === 'phone') {
+      setContent(next);
+      setComposing(false);
+      const value = serializeContent(next);
+      commitContent(next, value);
+    } else {
+      setContentDraft(next);
+    }
+  }
+
+  function confirmContent(next: QrContent) {
+    try {
+      const value = serializeContent(next);
+      encodeText(value, recipe.encoding, recipe.protection.quietZone);
+      commitContent(next, value);
+      setContent(next);
+      setComposing(false);
+      setContentDraft(undefined);
+    } catch (error) {
+      return contentError(error);
+    }
+  }
+
+  const applyImportedContent = useEffectEvent((payload: Payload) => {
+    const next = { kind: 'text', value: payload.text } as const;
+    const error = confirmContent(next);
+    if (error) setContentDraft(next);
+    importJob.invalidate();
+  });
   useEffect(() => {
-    if (!dirty || composing) return;
+    if (importJob.result && mode === '2d') applyImportedContent(importJob.result);
+  }, [importJob.result, mode]);
+
+  const commitDraft = useEffectEvent(() => {
+    if (serialized.value !== undefined) commitContent(content, serialized.value);
+  });
+  useEffect(() => {
+    if (!dirty || composing || serialized.value === undefined) return;
     const timer = window.setTimeout(commitDraft, contentDelay);
     return () => window.clearTimeout(timer);
-  }, [dirty, draft, composing]);
+  }, [dirty, serialized.value, composing]);
   useLayoutEffect(() => {
     if (pasteCaret.current === null) return;
     input.current?.setSelectionRange(pasteCaret.current, pasteCaret.current);
     pasteCaret.current = null;
-  }, [draft]);
+  }, [inlineValue]);
 
   function startPreviewCheck() {
     if (!fullDesign || backgroundPending || !preview.blob || !preview.workSize || previewJob.busy) return;
@@ -282,7 +358,7 @@ export default function QrStudio({ locale }: ToolProps) {
 
   function submit() {
     if (composing) return;
-    if (dirty) commitContent(draft);
+    if (dirty && serialized.value !== undefined) commitContent(content, serialized.value);
     else if (previewJob.busy && previewChecked === preview.blob) previewJob.invalidate();
     else startPreviewCheck();
   }
@@ -349,7 +425,9 @@ export default function QrStudio({ locale }: ToolProps) {
     });
   }
 
-  const inputError = !dirty && !composing && encoded.error ? t(encoded.error.zh, encoded.error.en) : undefined;
+  const inputError = composing ? undefined : serialized.error ? contentError(serialized.error)
+    : !dirty && encoded.error ? t(encoded.error.zh, encoded.error.en) : undefined;
+  const encodedContent = !dirty && !composing ? encoded.input : undefined;
   const currentPreview = previewJob.result === preview.blob && !!preview.blob;
   const previewError = preview.error ? t(preview.error.zh, preview.error.en)
     : preview.blob === previewChecked ? previewJob.error : undefined;
@@ -391,7 +469,11 @@ export default function QrStudio({ locale }: ToolProps) {
       <Tabs.Root className={s.scene} data-qr-expanded={expanded || undefined} ref={sceneElement}
         value={mode} onValueChange={value => {
           if (value === '2d' || value === 'ai') {
-            if (value === 'ai') invalidateFile();
+            if (value === 'ai') {
+              invalidateFile();
+              importJob.invalidate();
+              setContentDraft(undefined);
+            }
             setMode(value);
           }
         }}>
@@ -404,30 +486,52 @@ export default function QrStudio({ locale }: ToolProps) {
           </Tabs.List>
           {mode === '2d' && <div className={s.composer}>
             <form className={s.compose} onSubmit={event => { event.preventDefault(); submit(); }}>
-              <input ref={input} type="text" aria-label={t('文本或网址', 'Text or URL')}
-                placeholder={t('输入文本或网址', 'Enter text or a URL')} value={displayQrText(draft)}
+              <QrContentTypePicker locale={locale} kind={content.kind} container={settingsContainer}
+                onSelect={chooseContent} onImport={importJob.busy ? undefined : () => imageInput.current?.click()} />
+              {inlineValue !== undefined ? <input ref={input} type="text"
+                aria-label={content.kind === 'phone' ? t('电话号码', 'Phone number') : t('网址', 'URL')}
+                placeholder={content.kind === 'phone' ? '+12025550123' : 'https://example.com'}
+                inputMode={content.kind === 'phone' ? 'tel' : 'url'} value={displayQrText(inlineValue)}
                 autoComplete="off" autoCapitalize="off" spellCheck={false} aria-invalid={!!inputError}
-                onCompositionStart={() => { setComposing(true); invalidateDesign(); }}
+                onCompositionStart={() => { importJob.invalidate(); setComposing(true); invalidateDesign(); }}
                 onCompositionEnd={() => setComposing(false)}
-                onChange={event => editContent(editQrText(draft, event.currentTarget.value))}
+                onChange={event => editInline(editQrText(inlineValue, event.currentTarget.value))}
                 onPaste={event => {
                   const pasted = event.clipboardData.getData('text/plain');
                   if (!/[\r\n]/.test(pasted)) return;
                   const { selectionStart, selectionEnd } = event.currentTarget;
                   if (selectionStart === null || selectionEnd === null) return;
                   event.preventDefault();
-                  const next = replaceQrText(draft, selectionStart, selectionEnd, pasted);
+                  const next = replaceQrText(inlineValue, selectionStart, selectionEnd, pasted);
                   const caret = selectionStart + displayQrText(pasted).length;
-                  if (next === draft) event.currentTarget.setSelectionRange(caret, caret);
-                  else { pasteCaret.current = caret; editContent(next); }
-                }} />
+                  if (next === inlineValue) event.currentTarget.setSelectionRange(caret, caret);
+                  else { pasteCaret.current = caret; editInline(next); }
+                }} /> : <button type="button" className={s.contentSummary} aria-haspopup="dialog"
+                aria-label={t('编辑二维码内容', 'Edit QR content')}
+                onClick={() => { importJob.invalidate(); setContentDraft(content); }}>
+                {summarizeQrContent(content, locale)}
+              </button>}
+              <QrEncodedContent locale={locale} container={settingsContainer} payload={encodedContent?.payload.text}
+                bytes={encodedContent?.payload.bytes.length} version={encodedContent?.matrix.version}
+                sensitive={content.kind === 'wifi' || /^\s*WIFI:/i.test(encodedContent?.payload.text ?? '')} />
               <Button type="submit" size="sm" variant="primary"
                 aria-label={cancelPreview ? t('取消二维生成', 'Cancel 2D generation') : t('生成二维码', 'Generate QR code')}
-                disabled={!draft.trim() || composing || (!dirty && !prepared.design)}>
+                disabled={composing || (dirty ? serialized.value === undefined : !prepared.design)}>
                 {cancelPreview ? t('取消', 'Cancel') : t('生成', 'Generate')}
               </Button>
             </form>
-            {(inputError || fileJob.error) && <div className={s.composeError}><ErrorText error={inputError ?? fileJob.error} /></div>}
+            <input ref={imageInput} hidden type="file" accept={qrImageAccept}
+              aria-label={t('包含二维码的图片', 'Image containing a QR code')} onChange={event => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = '';
+                if (file) void importJob.run(signal => readQrImageContent(file, signal));
+              }} />
+            {contentDraft && <QrContentEditor key={contentDraft.kind} locale={locale} initial={contentDraft}
+              container={settingsContainer} onApply={confirmContent} onClose={() => setContentDraft(undefined)} />}
+            {(inputError || fileJob.error || importJob.error || importJob.busy) && <div className={s.composeError}>
+              <ErrorText error={inputError ?? fileJob.error ?? importJob.error} />
+              {importJob.busy && <p role="status">{t('正在识别图片中的二维码…', 'Reading the QR code from the image…')}</p>}
+            </div>}
           </div>}
           {mode === '2d' && <div className={s.headerActions}>
             <div className={s.cameraTop} ref={settingsBar} role="group" aria-label={t('作品设置', 'Artwork settings')}>
@@ -534,7 +638,7 @@ export default function QrStudio({ locale }: ToolProps) {
         <Tabs.Panel value="2d" className={s.artPreview} data-seed={showSeed || undefined}>
           {preview.blob && url ? <img src={url} width={preview.workSize} height={preview.workSize}
             data-transparent={transparentBase || undefined} alt={t('二维码预览', 'QR preview')} /> : <p className={s.hint} role="status">
-            {dirty || composing ? t('正在等待输入完成…', 'Waiting for input…')
+            {((dirty && !serialized.error) || composing) ? t('正在等待输入完成…', 'Waiting for input…')
               : image.status === 'pending' ? t('正在处理图像…', 'Preparing image…')
                 : image.error ?? (prepared.error ? t(prepared.error.zh, prepared.error.en)
                   : t('输入有效内容后显示二维码。', 'Enter valid content to show the QR code.'))}

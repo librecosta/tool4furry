@@ -1488,7 +1488,7 @@ if (!published.some(tool => tool.id === 'csv-json-converter')) {
   assert(!/\._?tabularPreview[_-]/.test(combinedCSS), 'Draft CSV / JSON preview CSS stays private');
 }
 if (!published.some(tool => tool.id === 'qr-code-generator')) {
-  assert(!files.some(file => /(?:QrStudio|QrArtworkControls|QrBodyControls|QrColorPicker|QrFinderControls|QrImageControls|qr-(?:color-picker|image-controls|finder-controls|parameters|workspace)|qr-scan\.worker|qrcode\.NOTICE|jsqr(?:\.NOTICE)?)[.-]/i.test(file)),
+  assert(!files.some(file => /(?:QrStudio|QrArtworkControls|QrBodyControls|QrColorPicker|QrContentEditor|QrFinderControls|QrImageControls|qr-(?:color-picker|content-editor|image-controls|finder-controls|parameters|workspace)|qr-scan\.worker|qrcode\.NOTICE|jsqr(?:\.NOTICE)?)[.-]/i.test(file)),
     'Draft QR entry, scan worker, style and notices stay private');
   assert(!/\._?qrStudioPreview[_-]/.test(combinedCSS), 'Draft QR preview CSS stays private');
 }

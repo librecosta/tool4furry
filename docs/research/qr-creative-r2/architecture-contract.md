@@ -50,6 +50,8 @@ type CreativeQrRecipe = Readonly<{
 
 仓库只接受当前 Schema 与各模块的当前 revision。校验拒绝未知字段、未知 revision、非数据属性、非有限数值和旧格式。Recipe 持有作品数据，输出尺寸、格式、仅图形选项和 JPEG 质量及底色由独立的 ExportSpec 管理。文本保留原始内容与 UTF-8 字节。Seed 是 uint32，按坐标和用途 salt 派生几何尺寸。
 
+R2-F 的 `QrContent` 保存九种内容类型的编辑字段。`serializeContent` 校验并生成最终文本，确认或行内防抖提交后写入现有 `content.value`。各类型可以在页面内保留表单草稿，作品、预览验码与文件导出共用同一份 Recipe 文本和矩阵层 UTF-8 字节。载荷变化会使对应旧任务失效，并沿用自动或显式 Seed 规则。序列化后的 2,000 UTF-16 单元限制和矩阵编码容量分别校验。[各类型格式与验收](../../evidence/b13-creative-r2-f/README.md)
+
 | Registry | 当前契约 |
 | --- | --- |
 | Engine | `module` rev 3 包含整数行段 `grid` 及 5 种 `shape`，支持 Fixed 和 Seeded。 `line` rev 1 使用线型和线宽。 `composition` rev 1 使用色块和 X 笔画宽度。 `halftone` rev 1 使用源引用、构图及色调。 |

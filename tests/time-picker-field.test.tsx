@@ -6,13 +6,13 @@ import { expect, it, vi } from 'vitest';
 import { TimePickerField } from '../src/ui/date-time/TimePickerField';
 import type { Locale } from '../src/i18n/locale';
 
-function setup(initial = '13:09:42.688', locale: Locale = 'en') {
+function setup(initial = '13:09:42.688', locale: Locale = 'en', precision?: 'second') {
   const change = vi.fn();
   const drafts = vi.fn();
   function Fixture() {
     const [value, setValue] = useState(initial);
     return <Tooltip.Provider>
-      <TimePickerField label="Time" value={value} locale={locale} onDraftChange={drafts}
+      <TimePickerField label="Time" value={value} locale={locale} precision={precision} onDraftChange={drafts}
         onChange={next => { change(next); setValue(next); }} />
       <button type="button">Outside picker</button>
     </Tooltip.Provider>;
@@ -42,6 +42,20 @@ it('commits complete manual entry and leaves the prior value intact while direct
   expect(screen.getByRole('alert').textContent).toContain('HH:mm:ss.SSS');
   fireEvent.change(time(), { target: { value: '23:59:59.999' } });
   expect(change).toHaveBeenLastCalledWith('23:59:59.999');
+  expect(drafts).toHaveBeenLastCalledWith(null);
+});
+
+it('accepts minute and second input for calendar events and omits fractional seconds', async () => {
+  const { change, drafts, user } = setup('09:15', 'en', 'second');
+  fireEvent.change(time(), { target: { value: '09:30' } });
+  expect(change).toHaveBeenLastCalledWith('09:30');
+  fireEvent.change(time(), { target: { value: '09:30:12.000' } });
+  expect(drafts).toHaveBeenLastCalledWith('09:30:12.000');
+  expect(change).toHaveBeenLastCalledWith('09:30');
+  await user.click(button('Choose time'));
+  expect(screen.queryByRole('spinbutton', { name: 'Milliseconds' })).toBeNull();
+  input('Seconds', '12');
+  expect(change).toHaveBeenLastCalledWith('09:30:12');
   expect(drafts).toHaveBeenLastCalledWith(null);
 });
 

@@ -300,7 +300,7 @@ $stacked-header: 720px;
 
   .compose {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 2px;
     padding: 3px;
@@ -311,7 +311,7 @@ $stacked-header: 720px;
       background: color-mix(in srgb, var(--t4f-surface-panel), var(--t4f-focus) 16%);
     }
 
-    > input {
+    > input, .contentSummary {
       border: 0;
       border-radius: var(--t4f-radius-sm);
       background: transparent;
@@ -327,6 +327,16 @@ $stacked-header: 720px;
       @media (forced-colors: active) {
         &:focus-visible { outline: 1px solid Highlight; outline-offset: -2px; }
       }
+    }
+
+    .contentSummary {
+      overflow: hidden;
+      cursor: pointer;
+      text-align: start;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &:focus-visible { outline: 2px solid var(--t4f-focus); outline-offset: -2px; }
     }
 
     > button {

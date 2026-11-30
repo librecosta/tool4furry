@@ -1,0 +1,185 @@
+@layer t4f-tools {
+  .typeTrigger.typeTrigger, .payloadTrigger.payloadTrigger {
+    padding-inline: var(--t4f-space-8);
+    border: 0;
+    color: var(--t4f-text-secondary);
+
+    > span { gap: var(--t4f-space-4); }
+  }
+
+  .positioner { z-index: var(--t4f-layer-floating); }
+
+  .typeMenu, .payloadPanel {
+    box-sizing: border-box;
+    max-width: min(var(--available-width, 100vw), calc(100vw - 24px));
+    max-height: min(var(--available-height, 100dvh), calc(100dvh - 24px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--t4f-radius-lg);
+    background: var(--t4f-surface-floating);
+    color: var(--t4f-text-primary);
+    box-shadow: var(--t4f-shadow-floating);
+  }
+
+  .typeMenu {
+    width: 200px;
+    padding: var(--t4f-space-4);
+  }
+
+  .menuItem {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--t4f-space-8);
+    min-height: 40px;
+    padding-inline: var(--t4f-space-8);
+    border-radius: var(--t4f-radius-sm);
+    cursor: pointer;
+    font-size: 14px;
+
+    &[data-highlighted] { background: var(--t4f-surface-hover); }
+    &[data-checked] { color: var(--t4f-accent); }
+  }
+
+  .menuSeparator {
+    height: 1px;
+    margin: var(--t4f-space-4);
+    border: 0;
+    background: var(--t4f-border);
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--t4f-layer-dialog);
+    background: var(--t4f-overlay);
+  }
+
+  .dialog {
+    --qr-content-inset: var(--t4f-space-16);
+    position: fixed;
+    z-index: var(--t4f-layer-dialog);
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    width: min(580px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;
+    border-radius: var(--t4f-radius-lg);
+    background: var(--t4f-surface-floating);
+    color: var(--t4f-text-primary);
+    box-shadow: var(--t4f-shadow-floating);
+  }
+
+  .dialogHeader, .dialogFooter {
+    padding: var(--t4f-space-8) var(--qr-content-inset);
+  }
+
+  .dialogHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t4f-space-8);
+  }
+
+  .dialogTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 650;
+  }
+
+  .close.close { border: 0; }
+
+  .form {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .fieldGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--t4f-space-12);
+    align-items: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--t4f-space-4) var(--qr-content-inset) var(--t4f-space-12);
+
+    > * { min-width: 0; }
+
+    @media (max-width: 479px) { grid-template-columns: 1fr; }
+  }
+
+  .wide, .note, .password, .wifiNotes { grid-column: 1 / -1; }
+  .wifiNotes { display: grid; gap: var(--t4f-space-4); }
+  .note, .payloadMeta {
+    margin: 0;
+    color: var(--t4f-text-secondary);
+    font-size: 13px;
+  }
+
+  .password {
+    position: relative;
+
+    input { padding-inline-end: 48px; }
+  }
+
+  .passwordToggle.passwordToggle {
+    position: absolute;
+    inset-inline-end: var(--t4f-space-4);
+    inset-block-end: var(--t4f-space-4);
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+  }
+
+  .dialogFooter {
+    display: grid;
+    gap: var(--t4f-space-8);
+    border-block-start: 1px solid var(--t4f-border);
+  }
+
+  .actions, .payloadActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--t4f-space-8);
+  }
+
+  .error {
+    margin: 0;
+    color: var(--t4f-danger);
+    font-size: 14px;
+  }
+
+  .payloadPanel {
+    display: grid;
+    gap: var(--t4f-space-8);
+    width: 390px;
+    padding: var(--t4f-space-12);
+  }
+
+  .payloadTitle {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  .payload {
+    min-width: 0;
+    max-height: min(38dvh, 18rem);
+    margin: 0;
+    padding: var(--t4f-space-8);
+    overflow: auto;
+    border-radius: var(--t4f-radius-sm);
+    background: var(--t4f-surface-panel);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: ui-monospace, monospace;
+    font-size: 13px;
+  }
+}

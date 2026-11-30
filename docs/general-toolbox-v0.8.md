@@ -36,6 +36,11 @@
 - Color & Contrast 取得 CN/Global Published 源码资格。双语静态页面含专属像素图标、四项步骤、六项限制和四组 FAQ，由目录、Sitemap 和 llms.txt 收录。两地区正式产物各有 40 个工具详情页，另外九款 Draft 和 DEV 实验资源保持隔离。
 - 工作区 JS/CSS 按需交付，共享选色样式仅由 Color & Contrast、Palette Extractor 和 Image Watermark 的详情页预载，沿用 react-colorful MIT 通知。Chromium 两地区正式产物验证实际 HEX、RGB 和 HSL 剪贴板值，以及独立计算的修正比值。[验收记录与范围](evidence/b14-color-contrast/README.md#b14-d2-正式产物)
 
+## QR Code Generator — B13-2D-R2-F
+
+- 沉浸式工作台的顶部输入支持 URL、Text、Wi-Fi、vCard、Email、Phone、SMS、Location 和 Event。结构化编辑器提供确认、取消与载荷查看，Wi-Fi 信息默认遮盖。图片读回的内容可作为 Text 编辑。
+- Content Serializer 校验最终载荷并保留现有 Recipe 的文本字段。九种类型共用现有二维码编码、创意引擎、预览验码与 SVG、PNG、JPEG 导出，延续 2,000 UTF-16 单元边界。二维码工具继续保持 Draft。[格式、验收与真机清单](evidence/b13-creative-r2-f/README.md)
+
 ## QR Code Generator — B13-2D-R2-E0
 
 - 沉浸式工作台提供悬浮输入栏、模式动画、风格轮播、图标条、容错、尺寸预设和全屏。默认进入 2D，AI 为占位。右上「背景与图案」共用一张卡片调整背景、时序和校正，定位图案与背景颜色复用风格预设带。随机种子只在使用随机画法时显示于预览下方，小屏仅显示输入框和随机按钮。

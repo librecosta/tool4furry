@@ -20,7 +20,7 @@ export async function decodeQrImage(blob: Blob, resources: ImageResources, signa
   return bitmap;
 }
 
-function qrImageError(error: unknown) {
+export function qrImageError(error: unknown) {
   switch (failureCode(error)) {
     case 'empty':
       return new LocalError('所选图片为空。', 'The selected image is empty.');

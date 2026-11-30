@@ -11,8 +11,12 @@ const segments = [
   { en: 'Milliseconds', zh: '毫秒', max: 999, width: 3 },
 ] as const;
 
-function splitTime(value: string) {
+function splitTime(value: string, wholeSeconds: boolean) {
   const parts = value.split(/[:.]/);
+  if (wholeSeconds) {
+    if (parts.length === 2) return [...parts, '00'];
+    return parts.length === 3 ? parts : ['00', '00', '00'];
+  }
   return parts.length === 4 ? parts : ['00', '00', '00', '000'];
 }
 
@@ -22,21 +26,24 @@ function legal(part: string, index: number) {
 }
 
 const pad = (part: string, index: number) => part.padStart(segments[index].width, '0');
-const join = (parts: string[]) => parts.slice(0, 3).join(':') + '.' + parts[3];
+const join = (parts: string[]) => parts.length === 3 ? parts.join(':') : parts.slice(0, 3).join(':') + '.' + parts[3];
 
-export function TimePanel({ value, locale, focusRef, commit, close }: {
+export function TimePanel({ value, locale, focusRef, commit, close, precision = 'millisecond' }: {
   value: string;
   locale: Locale;
   focusRef: RefObject<HTMLInputElement | null>;
+  precision?: 'second' | 'millisecond';
   commit(value: string): void;
   close(): void;
 }) {
-  const [edit, setEdit] = useState(() => ({ basis: value, parts: splitTime(value) }));
+  const wholeSeconds = precision === 'second';
+  const activeSegments = wholeSeconds ? segments.slice(0, 3) : segments;
+  const [edit, setEdit] = useState(() => ({ basis: value, parts: splitTime(value, wholeSeconds) }));
   const [attempted, setAttempted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const errorId = useId();
   const zh = locale === 'zh';
-  if (edit.basis !== value) setEdit({ basis: value, parts: splitTime(value) });
+  if (edit.basis !== value) setEdit({ basis: value, parts: splitTime(value, wholeSeconds) });
 
   function setParts(parts: string[]) {
     if (parts.every((part, index) => part.length === segments[index].width && legal(part, index))) {
@@ -54,7 +61,7 @@ export function TimePanel({ value, locale, focusRef, commit, close }: {
 
   function step(index: number, direction: number) {
     const part = edit.parts[index];
-    const current = legal(part, index) ? Number(part) : Number(splitTime(value)[index]);
+    const current = legal(part, index) ? Number(part) : Number(splitTime(value, wholeSeconds)[index]);
     const next = Math.max(0, Math.min(current + direction, segments[index].max));
     update(index, pad(String(next), index));
   }
@@ -74,8 +81,8 @@ export function TimePanel({ value, locale, focusRef, commit, close }: {
   return (
     <div ref={panelRef} className={s.timePanel} data-date-time-picker="clock">
       <h4 className={s.timeTitle}>{zh ? '精确时间' : 'Precise time'}</h4>
-      <div className={s.timeParts}>
-        {segments.map(({ zh: chinese, en, max, width }, index) => {
+      <div className={s.timeParts} data-whole-seconds={wholeSeconds || undefined}>
+        {activeSegments.map(({ zh: chinese, en, max, width }, index) => {
           const name = zh ? chinese : en;
           const part = edit.parts[index];
           const valid = legal(part, index);
@@ -121,7 +128,7 @@ export function TimePanel({ value, locale, focusRef, commit, close }: {
           );
         })}
       </div>
-      {segments.map(({ zh: chinese, en, max }, index) =>
+      {activeSegments.map(({ zh: chinese, en, max }, index) =>
         invalidParts[index] && (
           <p key={en} id={errorId + '-' + index} role="alert" className={s.error}>
             {zh ? `${chinese}需为 0–${max} 的整数。` : `${en} must be a whole number from 0 to ${max}.`}

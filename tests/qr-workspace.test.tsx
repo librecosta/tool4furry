@@ -5,17 +5,17 @@ import QrStudio from '../src/tools/qr-code-generator/QrStudio';
 import type { QrBackground, QrPhotoResource } from '../src/tools/qr-code-generator/background';
 import type { ExportedFile } from '../src/tools/qr-code-generator/delivery/files';
 import type { FileKey } from '../src/tools/qr-code-generator/delivery/spec';
-import { QrOutputError } from '../src/tools/qr-code-generator/rendering/artwork';
+import { QrOutputError, type QrDesign } from '../src/tools/qr-code-generator/rendering/artwork';
 
-type Job = { key: FileKey; signal: AbortSignal; resolve: (value: ExportedFile) => void; reject: (error: Error) => void };
+type Job = { design: QrDesign; key: FileKey; signal: AbortSignal; resolve: (value: ExportedFile) => void; reject: (error: Error) => void };
 const { files, previews } = vi.hoisted(() => ({ files: [] as Job[], previews: vi.fn() }));
 vi.mock('../src/tools/qr-code-generator/delivery/files', async importOriginal => {
   const original = await importOriginal<typeof import('../src/tools/qr-code-generator/delivery/files')>();
   return {
     ...original,
     verifyPreview: previews,
-    createExportFile: (_: unknown, key: FileKey, signal: AbortSignal) =>
-      new Promise<ExportedFile>((resolve, reject) => { files.push({ key, signal, resolve, reject }); }),
+    createExportFile: (design: QrDesign, key: FileKey, signal: AbortSignal) =>
+      new Promise<ExportedFile>((resolve, reject) => { files.push({ design, key, signal, resolve, reject }); }),
   };
 });
 
@@ -41,6 +41,11 @@ const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAs
 const settle = (job: Job) => act(async () => job.resolve({ key: job.key, blob: new Blob(['qr'], { type: 'image/png' }) }));
 const downloaded: string[] = [];
 
+function chooseContentType(name: string) {
+  fireEvent.click(button('Content type'));
+  fireEvent.click(screen.getByRole('menuitemradio', { name }));
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
@@ -57,20 +62,163 @@ beforeEach(() => {
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-it('debounces text, generates an exact multiline payload on request and keeps its preview current', async () => {
+it('debounces URL editing and preserves the exact URL in the generated preview', async () => {
   renderStudio();
-  change('Text or URL', ' second ');
+  const value = 'https://example.com/Case%2f?x=A%2B#Part';
+  change('URL', value);
   await advance(399);
   expect(previews).not.toHaveBeenCalled();
-  const input = field('Text or URL');
-  input.select();
-  const text = ' 雪🦊\r\nA ';
-  fireEvent.paste(input, { clipboardData: { getData: () => text } });
-  expect(input.value).toBe(' 雪🦊 A ');
-  fireEvent.click(button('Generate QR code'));
+  await advance(1);
   await advance(275);
   expect(previews).toHaveBeenCalledTimes(1);
-  expect(previews.mock.calls[0][0].payload.text).toBe(text);
+  expect(previews.mock.calls[0][0].payload.text).toBe(value);
+});
+
+it('keeps the current design and export when a content draft is cancelled, then invalidates the export on apply', async () => {
+  renderStudio();
+  fireEvent.click(button('Basic square'));
+  fireEvent.click(within(screen.getByRole('group', { name: 'Error correction' })).getByRole('button', { name: 'H' }));
+  change('Output size (pixels)', '640');
+  fireEvent.click(button('Download 2D SVG'));
+  const prior = files[0];
+  expect(prior.design.payload.text).toBe('https://example.com');
+
+  chooseContentType('Email');
+  let editor = within(screen.getByRole('dialog', { name: 'Email' }));
+  fireEvent.change(editor.getByRole('textbox', { name: 'Recipient' }), { target: { value: 'draft@example.com' } });
+  await advance(275);
+  expect(previews.mock.lastCall?.[0].payload.text).toBe('https://example.com');
+  fireEvent.click(editor.getByRole('button', { name: 'Cancel' }));
+  expect(screen.queryByRole('dialog', { name: 'Email' })).toBeNull();
+  expect(field('URL').value).toBe('https://example.com');
+  expect(prior.signal.aborted).toBe(false);
+
+  await advance(300);
+  chooseContentType('Email');
+  editor = within(screen.getByRole('dialog', { name: 'Email' }));
+  const recipient = editor.getByRole<HTMLInputElement>('textbox', { name: 'Recipient' });
+  expect(recipient.value).toBe('hello@example.com');
+  fireEvent.change(recipient, { target: { value: 'confirmed@example.com' } });
+  fireEvent.click(editor.getByRole('button', { name: 'Apply' }));
+  expect(screen.queryByRole('dialog', { name: 'Email' })).toBeNull();
+  expect(button('Edit QR content').textContent).toBe('confirmed@example.com');
+  expect(prior.signal.aborted).toBe(true);
+  await settle(prior);
+  expect(downloaded).toEqual([]);
+  expect(button('Basic square').getAttribute('aria-pressed')).toBe('true');
+  expect(within(screen.getByRole('group', { name: 'Error correction' }))
+    .getByRole('button', { name: 'H' }).getAttribute('aria-pressed')).toBe('true');
+
+  fireEvent.click(button('Download 2D SVG'));
+  const current = files[1];
+  expect(current.design.payload.text).toBe('mailto:confirmed@example.com?subject=Hello&body=Welcome');
+  expect(current.key.spec).toEqual({ size: 640, format: 'svg' });
+  await settle(current);
+  expect(downloaded).toHaveLength(1);
+});
+
+it('preserves raw mixed line endings and spaces through multiline paste, editing, encoding and export', async () => {
+  renderStudio();
+  chooseContentType('Text');
+  const editor = within(screen.getByRole('dialog', { name: 'Text' }));
+  const input = editor.getByRole<HTMLTextAreaElement>('textbox', { name: 'Content' });
+  const pasted = '  第一行\rSecond\nThird\r\nFourth 🦊  ';
+  input.setSelectionRange(0, input.value.length);
+  fireEvent.paste(input, { clipboardData: { getData: () => pasted } });
+  expect(input.value).toBe('  第一行\nSecond\nThird\nFourth 🦊  ');
+  fireEvent.change(input, { target: { value: input.value.replace('Third', 'Updated') } });
+  fireEvent.click(editor.getByRole('button', { name: 'Apply' }));
+
+  const expected = pasted.replace('Third', 'Updated');
+  await advance(275);
+  expect(previews.mock.lastCall?.[0].payload.text).toBe(expected);
+  expect(previews.mock.lastCall?.[0].payload.bytes).toEqual(new TextEncoder().encode(expected));
+  fireEvent.click(button('Download 2D PNG'));
+  expect(files[0].design.payload.text).toBe(expected);
+});
+
+it('conceals Wi-Fi passwords and the full encoded payload until explicitly revealed', async () => {
+  renderStudio();
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+
+  try {
+    chooseContentType('Wi-Fi');
+    const editor = within(screen.getByRole('dialog', { name: 'Wi-Fi' }));
+    const password = editor.getByLabelText<HTMLInputElement>(/^Password/);
+    const secret = 'example;password';
+    expect(password.type).toBe('password');
+    fireEvent.change(password, { target: { value: secret } });
+    fireEvent.click(editor.getByRole('button', { name: 'Show password' }));
+    expect(password.type).toBe('text');
+    fireEvent.click(editor.getByRole('button', { name: 'Hide password' }));
+    expect(password.type).toBe('password');
+    fireEvent.click(editor.getByRole('button', { name: 'Apply' }));
+    expect(button('Edit QR content').textContent).toBe('LibreCosta-Guest');
+    expect(screen.queryByText(secret)).toBeNull();
+
+    fireEvent.click(button('View encoded content'));
+    let inspector = within(screen.getByRole('dialog', { name: 'View encoded content' }));
+    expect(inspector.queryByLabelText('Encoded content')).toBeNull();
+    expect(inspector.queryByRole('button', { name: 'Copy' })).toBeNull();
+    fireEvent.click(inspector.getByRole('button', { name: 'Reveal encoded content' }));
+    const payload = 'WIFI:T:WPA;S:LibreCosta-Guest;P:example\\;password;;';
+    expect(inspector.getByLabelText('Encoded content').textContent).toBe(payload);
+    expect(inspector.getByText(new RegExp('^' + new TextEncoder().encode(payload).length + ' UTF-8 bytes · QR version \\d+$'))).toBeTruthy();
+    await act(async () => fireEvent.click(inspector.getByRole('button', { name: 'Copy' })));
+    expect(writeText).toHaveBeenCalledWith(payload);
+
+    fireEvent.click(button('View encoded content'));
+    fireEvent.click(button('View encoded content'));
+    inspector = within(screen.getByRole('dialog', { name: 'View encoded content' }));
+    expect(inspector.queryByLabelText('Encoded content')).toBeNull();
+  } finally {
+    if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard);
+    else Reflect.deleteProperty(navigator, 'clipboard');
+  }
+});
+
+it('also treats raw Text containing a Wi-Fi payload as sensitive', () => {
+  renderStudio();
+  chooseContentType('Text');
+  const editor = within(screen.getByRole('dialog', { name: 'Text' }));
+  const payload = '  WIFI:T:WPA;S:Guest;P:example123;;';
+  fireEvent.change(editor.getByRole('textbox', { name: 'Content' }), { target: { value: payload } });
+  fireEvent.click(editor.getByRole('button', { name: 'Apply' }));
+  expect(button('Edit QR content').textContent).toBe('Wi-Fi content');
+  fireEvent.click(button('View encoded content'));
+  const inspector = within(screen.getByRole('dialog', { name: 'View encoded content' }));
+  expect(inspector.queryByLabelText('Encoded content')).toBeNull();
+  fireEvent.click(inspector.getByRole('button', { name: 'Reveal encoded content' }));
+  expect(inspector.getByLabelText('Encoded content').textContent).toBe(payload);
+});
+
+it('keeps the original payload when structured content cannot fit the pinned encoding capacity', async () => {
+  renderStudio();
+  change('URL', 'https://a.co');
+  fireEvent.click(button('Generate QR code'));
+  fireEvent.click(button('Encoding'));
+  const encoding = within(screen.getByRole('dialog', { name: 'Encoding' }));
+  fireEvent.click(encoding.getByRole('combobox', { name: 'QR version' }));
+  const option = screen.getByRole('option', { name: '1' });
+  fireEvent.pointerDown(option, { pointerType: 'mouse' });
+  fireEvent.click(option);
+  expect(encoding.getByText(/QR v1 · 21 × 21 · Mask/)).toBeTruthy();
+  fireEvent.click(button('Encoding'));
+  fireEvent.click(button('Download 2D PNG'));
+
+  chooseContentType('vCard');
+  const editor = within(screen.getByRole('dialog', { name: 'vCard' }));
+  fireEvent.click(editor.getByRole('button', { name: 'Apply' }));
+  expect(editor.getByRole('alert').textContent).toMatch(/exceeds QR capacity/);
+  expect(files[0].signal.aborted).toBe(false);
+  await advance(275);
+  expect(previews.mock.lastCall?.[0].payload.text).toBe('https://a.co');
+  fireEvent.click(editor.getByRole('button', { name: 'Cancel' }));
+  expect(field('URL').value).toBe('https://a.co');
+  await settle(files[0]);
+  expect(downloaded).toHaveLength(1);
 });
 
 it('shows the current preview verdict with focusable hover help and clears it as soon as the content changes', async () => {
@@ -92,7 +240,7 @@ it('shows the current preview verdict with focusable hover help and clears it as
   expect(screen.getByText('For reference only. Scan with your phone to confirm.')).toBeTruthy();
 
   previews.mockRejectedValueOnce(new QrOutputError('scanFailed'));
-  change('Text or URL', 'Different content');
+  change('URL', 'https://example.com/different');
   expect(screen.queryByRole('img', { name: readable })).toBeNull();
   expect(screen.queryByRole('img', { name: checking })).toBeNull();
   fireEvent.click(button('Generate QR code'));
@@ -109,14 +257,14 @@ it('ignores a preview verification that completes after the artwork changes', as
   await advance(275);
   const oldSignal = previews.mock.calls[0][3];
 
-  change('Text or URL', 'New QR');
+  change('URL', 'https://example.com/new-qr');
   fireEvent.click(button('Generate QR code'));
   expect(oldSignal.aborted).toBe(true);
   await act(async () => finishOldCheck());
   expect(screen.queryByRole('img', { name: 'QR preview can be scanned' })).toBeNull();
 
   await advance(275);
-  expect(previews.mock.calls[1][0].payload.text).toBe('New QR');
+  expect(previews.mock.calls[1][0].payload.text).toBe('https://example.com/new-qr');
   expect(screen.getByRole('img', { name: 'QR preview can be scanned' })).toBeTruthy();
 });
 
@@ -161,7 +309,7 @@ it('shares advanced export settings with quick downloads and discards stale outp
   expect(downloaded).toHaveLength(1);
   await settle(files[2]);
   expect(downloaded).toHaveLength(2);
-  change('Text or URL', 'new QR');
+  change('URL', 'https://example.com/replacement');
   expect(button('Download 2D PNG').disabled).toBe(true);
 });
 

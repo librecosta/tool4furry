@@ -1,0 +1,11 @@
+{
+  "url": "https://example.com/Case%2f?q=A%2B#Explore",
+  "text": " Creative Workshop\r\nMaterials list\rStarts at 10:00\nBring a notebook ",
+  "wifi": "WIFI:T:WPA;S:LibreCosta-Guest;P:example123;;",
+  "vcard": "BEGIN:VCARD\r\nVERSION:3.0\r\nN:Morgan;Alex;;;\r\nFN:Alex Morgan\r\nORG:LibreCosta\r\nTITLE:Developer\r\nTEL;TYPE=WORK:+12025550123\r\nEMAIL:hello@example.com\r\nURL:https://librecosta.com\r\nEND:VCARD\r\n",
+  "email": "mailto:hello@example.com?subject=Workshop%20%26%20notes&body=Hello%0D%0ABring%20your%20notes%20%2B%20a%20pen.",
+  "phone": "tel:+12025550123",
+  "sms": "sms:+12025550123?body=Hello%20there",
+  "location": "geo:30.5728,104.0668",
+  "event": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Tool4Furry//QR Code Generator//EN\r\nBEGIN:VEVENT\r\nUID:0afe478bf649e34fd951d8295e1aa410\r\nDTSTAMP:20261130T105455Z\r\nDTSTART:20261210T020000Z\r\nDTEND:20261210T030000Z\r\nSUMMARY:Creative Workshop\r\nLOCATION:North Hall\r\nDESCRIPTION:Bring a notebook.\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+}

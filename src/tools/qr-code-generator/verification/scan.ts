@@ -1,7 +1,8 @@
 import type { Payload } from '../matrix/creative-matrix';
 import { QrOutputError } from '../rendering/artwork';
 
-export type ScanRequest = { pixels: ImageData; expected: Payload };
+export type ScanRequest = { pixels: ImageData; expected?: Payload };
+export type DecodedQr = { text: string; bytes: Uint8Array };
 
 class QrScannerError extends Error {
   constructor(readonly code: 'timeout' | 'worker') {
@@ -32,7 +33,7 @@ async function scan({ pixels, expected }: ScanRequest, signal: AbortSignal) {
       worker.onerror = failure;
       worker.onmessageerror = failure;
       try {
-        worker.postMessage({ pixels, expected }, [pixels.data.buffer]);
+        worker.postMessage(expected ? { pixels, expected } : { pixels }, [pixels.data.buffer]);
       } catch {
         failure();
       }
@@ -47,6 +48,19 @@ async function scan({ pixels, expected }: ScanRequest, signal: AbortSignal) {
 export async function verifyPixels(pixels: ImageData, expected: Payload, signal: AbortSignal) {
   try {
     if (await scan({ pixels, expected }, signal) === true) return;
+  } catch {
+    signal.throwIfAborted();
+  }
+  throw new QrOutputError('scanFailed');
+}
+
+export async function readQrPixels(pixels: ImageData, signal: AbortSignal): Promise<DecodedQr> {
+  try {
+    const result = await scan({ pixels }, signal);
+    if (result instanceof Uint8Array) {
+      const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(result);
+      return { text, bytes: result };
+    }
   } catch {
     signal.throwIfAborted();
   }
