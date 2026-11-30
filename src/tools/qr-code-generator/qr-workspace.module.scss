@@ -1,3 +1,5 @@
+$stacked-header: 720px;
+
 @layer t4f-tools {
   .workspace {
     min-width: 0;
@@ -31,19 +33,20 @@
   }
 
   .sceneHeader {
+    --qr-settings-bar-width: 214px;
     position: absolute;
     inset: var(--t4f-space-16) var(--t4f-space-16) auto;
     display: grid;
-    grid-template-columns: minmax(130px, 1fr) minmax(0, 440px) minmax(130px, 1fr);
+    grid-template-columns: minmax(var(--qr-settings-bar-width), 1fr) minmax(0, 440px) minmax(var(--qr-settings-bar-width), 1fr);
     align-items: start;
     gap: var(--t4f-space-8);
     z-index: 1;
     pointer-events: none;
 
-    @media (max-width: 590px) {
+    @media (max-width: $stacked-header) {
       inset-inline: var(--t4f-space-8);
       inset-block-start: var(--t4f-space-8);
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) max-content;
     }
   }
 
@@ -66,9 +69,10 @@
     img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
     p { text-align: center; }
 
+    @media (max-width: $stacked-header) { padding-block-start: 134px; }
+
     @media (max-width: 590px) {
       --qr-preview-bottom: clamp(112px, 26vw, 126px);
-      padding-block-start: 134px;
       padding-inline: 54px;
     }
   }
@@ -196,7 +200,15 @@
 
   .cameraLeft { flex-direction: column; }
 
-  .cameraTop button { min-width: 0; }
+  .cameraTop {
+    button { min-width: 0; }
+
+    @media (max-width: 370px) {
+      gap: 1px;
+
+      button { width: clamp(30px, calc((100vw - 164px) / 5), 40px); }
+    }
+  }
 
   .previewBadge {
     position: absolute;
@@ -229,7 +241,7 @@
     gap: 4px;
     min-width: 0;
 
-    @media (max-width: 590px) { grid-column: 2; }
+    @media (max-width: $stacked-header) { grid-column: 2; }
   }
 
   .cameraTop button[data-popup-open] {
@@ -261,7 +273,7 @@
     text-align: end;
     color: var(--t4f-text-secondary);
 
-    @media (max-width: 590px) {
+    @media (max-width: $stacked-header) {
       grid-column: 1 / -1;
       grid-row: 3;
     }
@@ -274,7 +286,7 @@
     pointer-events: auto;
     min-width: 0;
 
-    @media (max-width: 590px) {
+    @media (max-width: $stacked-header) {
       grid-column: 1 / -1;
       grid-row: 2;
       justify-self: center;

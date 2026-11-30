@@ -55,7 +55,12 @@
     gap: var(--t4f-space-12);
   }
 
-  .settingsGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+  .settingsGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+
+  .exportControls {
+    display: grid;
+    gap: var(--t4f-space-12);
+  }
 
   .row {
     display: flex;

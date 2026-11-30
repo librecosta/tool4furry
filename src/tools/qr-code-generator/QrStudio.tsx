@@ -3,7 +3,8 @@ import { Popover } from '@base-ui/react/popover';
 import { Tabs } from '@base-ui/react/tabs';
 import {
   ArrowCounterClockwiseIcon, ArrowsInIcon, ArrowsOutIcon, CheckCircleIcon, CircleDashedIcon,
-  FileImageIcon, FileJpgIcon, FileSvgIcon, PaintBucketIcon, QrCodeIcon, ShapesIcon, XCircleIcon, XIcon,
+  ExportIcon, FileImageIcon, FileJpgIcon, FileSvgIcon, PaintBucketIcon, QrCodeIcon, ShapesIcon, SlidersHorizontalIcon,
+  XCircleIcon, XIcon,
 } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
 import { Button, IconButton } from '../../ui/Button';
@@ -342,6 +343,8 @@ export default function QrStudio({ locale }: ToolProps) {
   const bodyLabel = t('内容图形与颜色', 'Body geometry and color');
   const finderLabel = t('定位图案', 'Finder patterns');
   const backgroundLabel = t('背景与图案', 'Background and patterns');
+  const encodingLabel = t('编码参数', 'Encoding');
+  const exportLabel = t('高级导出', 'Advanced export');
   const settingsContainer = fullscreen ? sceneElement : undefined;
   const cancelPreview = !dirty && previewJob.busy && previewChecked === preview.blob;
   const activeStyle = styleRegistry[recipe.style.id];
@@ -418,6 +421,61 @@ export default function QrStudio({ locale }: ToolProps) {
                   value={recipe.protection[kind]} options={patternOptions} disabled={standardBody}
                   onValueChange={value => changeRecipe({ ...recipe, protection: { ...recipe.protection, [kind]: value } })} />)}
               </ArtworkSettingsCard>
+              <ArtworkSettingsCard label={encodingLabel} icon={<SlidersHorizontalIcon size={20} aria-hidden />}
+                anchor={settingsBar} container={settingsContainer}>
+                <div className={parameters.settingsGrid}>
+                  <SelectField label={t('容错等级', 'Error correction')} value={recipe.encoding.ecc}
+                    hint={activeStyle.status === 'candidate' ? t(`本风格推荐 ${activeStyle.recommendedEcc}`, `Recommended for this style: ${activeStyle.recommendedEcc}`) : undefined}
+                    options={eccLevels.map(value => ({ value, label: value }))}
+                    onValueChange={value => {
+                      const ecc = eccLevels.find(candidate => candidate === value);
+                      if (ecc) setEcc(ecc);
+                    }} />
+                  <SelectField label={t('编码版本', 'QR version')} value={String(recipe.encoding.version)}
+                    options={[{ value: 'auto', label: t('自动', 'Auto') }, ...versions.map(value => ({ value, label: value }))]}
+                    onValueChange={value => {
+                      const version = value === 'auto' ? value : Number(value);
+                      if (version === 'auto' || isVersion(version)) changeRecipe({ ...recipe, encoding: { ...recipe.encoding, version } });
+                    }} />
+                  <SelectField label={t('掩模', 'Mask')} value={String(recipe.encoding.mask)}
+                    options={[{ value: 'auto', label: t('自动', 'Auto') }, ...masks.map(value => ({ value, label: value }))]}
+                    onValueChange={value => {
+                      const mask = value === 'auto' ? value : Number(value);
+                      if (mask === 'auto' || isMask(mask)) changeRecipe({ ...recipe, encoding: { ...recipe.encoding, mask } });
+                    }} />
+                  <SliderField label={t('静区', 'Quiet zone')} value={recipe.protection.quietZone} min={4} max={16}
+                    unit={t(' 格', ' modules')} onValueChange={quietZone => changeRecipe({ ...recipe, protection: { ...recipe.protection, quietZone } })} />
+                </div>
+                {encoded.input && <p className={parameters.status}>
+                  QR v{encoded.input.matrix.version} · {encoded.input.matrix.size} × {encoded.input.matrix.size} · Mask {encoded.input.matrix.mask}
+                </p>}
+              </ArtworkSettingsCard>
+              <ArtworkSettingsCard label={exportLabel} icon={<ExportIcon size={20} aria-hidden />}
+                anchor={settingsBar} container={settingsContainer}>
+                <div className={parameters.exportControls} data-qr-exports>
+                  <div className={parameters.settingsGrid}>
+                    <TextField label={t('输出尺寸 (px)', 'Output size (px)')} value={sizeText} inputMode="numeric" error={sizeError} onChange={setOutputSize} />
+                    <TextField label={t('JPEG 质量 (%)', 'JPEG quality (%)')} value={qualityText} inputMode="numeric" error={qualityError}
+                      onChange={value => { invalidateFile(); setQualityText(value); }} />
+                  </div>
+                  <div className={parameters.row} role="group" aria-label={t('尺寸预设', 'Size presets')}>
+                    {[...sizePresets, String(qrMaxPixels)].map(value => <Button key={value} aria-pressed={sizeText === value} size="sm"
+                      variant={sizeText === value ? 'secondary' : 'ghost'} onClick={() => setOutputSize(value)}>{value} px</Button>)}
+                  </div>
+                  <div className={parameters.row}>
+                    {qrFormats.map(format => <Button key={format} disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}>
+                      {t(`下载 ${format.toUpperCase()}`, `Download ${format.toUpperCase()}`)}
+                    </Button>)}
+                    {fileJob.busy && !cancelled && <Button onClick={cancelDownload}>{t('取消验证', 'Cancel verification')}</Button>}
+                  </div>
+                  <p className={parameters.status} role="status" data-qr-preview-state={previewState}>
+                    {previewError ?? scanMessage ?? t('等待预览验码。', 'Waiting for preview verification.')}
+                  </p>
+                  <p className={parameters.status} role="status" data-qr-file-state={fileState}>
+                    {fileMessage ?? t('等待文件验码。', 'Waiting for file verification.')}
+                  </p>
+                </div>
+              </ArtworkSettingsCard>
             </div>
           </div>}
           {mode === '2d' && fileState !== 'idle' && <p className={s.notice} role="status" data-qr-scene-status>
@@ -457,8 +515,9 @@ export default function QrStudio({ locale }: ToolProps) {
               </IconButton>}
               {mode === '2d' && qrFormats.map(format => {
                 const Icon = formatIcons[format];
-                const label = t(`下载 2D ${format.toUpperCase()}`, `Download 2D ${format.toUpperCase()}`);
-                return <IconButton key={format} variant="ghost" label={label} title={label}
+                const name = format.toUpperCase();
+                return <IconButton key={format} variant="ghost" label={t(`下载 2D ${name}`, `Download 2D ${name}`)}
+                  title={t(`快速导出 ${name}`, `Quick export ${name}`)}
                   disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}><Icon size={20} aria-hidden /></IconButton>;
               })}
               {mode === '2d' && fileJob.busy && !cancelled && <IconButton variant="ghost"
@@ -486,65 +545,12 @@ export default function QrStudio({ locale }: ToolProps) {
         </div>
       </Tabs.Root>
     </div>
-    {mode === '2d' && <div className={parameters.parameters} data-qr-parameters>
-      {recipe.body.engine === 'halftone' && <section className={parameters.group} data-qr-body="halftone">
+    {mode === '2d' && body.engine === 'halftone' && <div className={parameters.parameters} data-qr-parameters>
+      <section className={parameters.group} data-qr-body="halftone">
         <h3>{t('图像与半调', 'Image and halftone')}</h3>
         <div className={parameters.creativeControls}>
-          <QrImageControls locale={locale} body={recipe.body} source={image} onBody={body => changeRecipe({ ...recipe, body })} />
+          <QrImageControls locale={locale} body={body} source={image} onBody={body => changeRecipe({ ...recipe, body })} />
         </div>
-      </section>}
-      <section className={parameters.group}>
-        <h3>{t('编码参数', 'Encoding')}</h3>
-        <div className={parameters.settingsGrid}>
-          <SelectField label={t('容错等级', 'Error correction')} value={recipe.encoding.ecc}
-            hint={activeStyle.status === 'candidate' ? t(`本风格推荐 ${activeStyle.recommendedEcc}`, `Recommended for this style: ${activeStyle.recommendedEcc}`) : undefined}
-            options={eccLevels.map(value => ({ value, label: value }))}
-            onValueChange={value => {
-              const ecc = eccLevels.find(candidate => candidate === value);
-              if (ecc) setEcc(ecc);
-            }} />
-          <SelectField label={t('编码版本', 'QR version')} value={String(recipe.encoding.version)}
-            options={[{ value: 'auto', label: t('自动', 'Auto') }, ...versions.map(value => ({ value, label: value }))]}
-            onValueChange={value => {
-              const version = value === 'auto' ? value : Number(value);
-              if (version === 'auto' || isVersion(version)) changeRecipe({ ...recipe, encoding: { ...recipe.encoding, version } });
-            }} />
-          <SelectField label={t('掩模', 'Mask')} value={String(recipe.encoding.mask)}
-            options={[{ value: 'auto', label: t('自动', 'Auto') }, ...masks.map(value => ({ value, label: value }))]}
-            onValueChange={value => {
-              const mask = value === 'auto' ? value : Number(value);
-              if (mask === 'auto' || isMask(mask)) changeRecipe({ ...recipe, encoding: { ...recipe.encoding, mask } });
-            }} />
-          <SliderField label={t('静区', 'Quiet zone')} value={recipe.protection.quietZone} min={4} max={16}
-            unit={t(' 格', ' modules')} onValueChange={quietZone => changeRecipe({ ...recipe, protection: { ...recipe.protection, quietZone } })} />
-        </div>
-        {encoded.input && <p className={parameters.status}>
-          QR v{encoded.input.matrix.version} · {encoded.input.matrix.size} × {encoded.input.matrix.size} · Mask {encoded.input.matrix.mask}
-        </p>}
-      </section>
-      <section className={parameters.group} data-qr-exports>
-        <h3>{t('导出参数', 'Export')}</h3>
-        <div className={parameters.settingsGrid}>
-          <TextField label={t('输出尺寸 (px)', 'Output size (px)')} value={sizeText} inputMode="numeric" error={sizeError} onChange={setOutputSize} />
-          <TextField label={t('JPEG 质量 (%)', 'JPEG quality (%)')} value={qualityText} inputMode="numeric" error={qualityError}
-            onChange={value => { invalidateFile(); setQualityText(value); }} />
-        </div>
-        <div className={parameters.row} role="group" aria-label={t('尺寸预设', 'Size presets')}>
-          {[...sizePresets, String(qrMaxPixels)].map(value => <Button key={value} aria-pressed={sizeText === value} size="sm"
-            variant={sizeText === value ? 'secondary' : 'ghost'} onClick={() => setOutputSize(value)}>{value} px</Button>)}
-        </div>
-        <div className={parameters.row}>
-          {qrFormats.map(format => <Button key={format} disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}>
-            {t(`下载 ${format.toUpperCase()}`, `Download ${format.toUpperCase()}`)}
-          </Button>)}
-          {fileJob.busy && !cancelled && <Button onClick={cancelDownload}>{t('取消验证', 'Cancel verification')}</Button>}
-        </div>
-        <p className={parameters.status} role="status" data-qr-preview-state={previewState}>
-          {previewError ?? scanMessage ?? t('等待预览验码。', 'Waiting for preview verification.')}
-        </p>
-        <p className={parameters.status} role="status" data-qr-file-state={fileState}>
-          {fileMessage ?? t('等待文件验码。', 'Waiting for file verification.')}
-        </p>
       </section>
     </div>}
   </Frame>;

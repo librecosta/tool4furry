@@ -105,21 +105,46 @@ it('ignores a preview verification that completes after the artwork changes', as
   expect(screen.getByRole('img', { name: 'QR preview can be scanned' })).toBeTruthy();
 });
 
-it('downloads in one action after verification and discards stale files after either size control changes', async () => {
+it('shares the advanced export settings and file verification with quick downloads', async () => {
   renderStudio();
+  const advanced = within(screen.getByRole('group', { name: 'Artwork settings' }))
+    .getByRole('button', { name: 'Advanced export' });
+  const exportCard = () => screen.getByRole('dialog', { name: 'Advanced export' });
+  expect(screen.queryByRole('dialog', { name: 'Advanced export' })).toBeNull();
+  expect(screen.queryByRole('textbox', { name: 'JPEG quality (%)' })).toBeNull();
+
   fireEvent.click(button('Download 2D PNG'));
   expect(files[0].key.spec).toEqual({ size: 512, format: 'png' });
   expect(downloaded).toEqual([]);
   change('Output size (pixels)', '513');
-  expect(field('Output size (px)').value).toBe('513');
   expect(files[0].signal.aborted).toBe(true);
   await settle(files[0]);
   expect(downloaded).toEqual([]);
-  fireEvent.click(button('Download PNG'));
+
+  fireEvent.click(advanced);
+  const card = within(exportCard());
+  expect(card.getByRole<HTMLInputElement>('textbox', { name: 'Output size (px)' }).value).toBe('513');
+  fireEvent.click(card.getByRole('button', { name: 'Download PNG' }));
   expect(files[1].key.spec).toEqual({ size: 513, format: 'png' });
   await settle(files[1]);
   expect(downloaded).toHaveLength(1);
   expect(downloaded[0]).toMatch(/^qr-\d{8}-\d{6}-\d{3}\.png$/);
+  expect(card.getByText('Actual file verified.')).toBeTruthy();
+
+  change('Output size (px)', '640');
+  change('JPEG quality (%)', '75');
+  fireEvent.click(advanced);
+  expect(screen.queryByRole('dialog', { name: 'Advanced export' })).toBeNull();
+  expect(field('Output size (pixels)').value).toBe('640');
+  fireEvent.click(button('Download 2D JPEG'));
+  expect(files[2].key.spec).toEqual({ size: 640, format: 'jpeg', quality: 0.75 });
+  expect(downloaded).toHaveLength(1);
+  await settle(files[2]);
+  expect(downloaded).toHaveLength(2);
+  fireEvent.click(advanced);
+  expect(within(exportCard()).getByText('Actual file verified.')).toBeTruthy();
+  fireEvent.click(advanced);
+
   change('Text or URL', 'new QR');
   expect(button('Download 2D PNG').disabled).toBe(true);
 });
@@ -127,11 +152,13 @@ it('downloads in one action after verification and discards stale files after ei
 it('lets the user cancel verification and retry without saving the cancelled result', async () => {
   const view = renderStudio();
   fireEvent.click(button('Download 2D SVG'));
+  fireEvent.click(button('Advanced export'));
   fireEvent.click(button('Cancel verification'));
   expect(files[0].signal.aborted).toBe(true);
   await settle(files[0]);
   expect(screen.getAllByText('File verification cancelled.').length).toBeGreaterThan(0);
   expect(downloaded).toEqual([]);
+  fireEvent.click(button('Advanced export'));
   fireEvent.click(button('Download 2D SVG'));
   expect(files).toHaveLength(2);
   view.unmount();
@@ -160,9 +187,45 @@ it('opens the finder catalog and selected parameters together from the settings 
 
   fireEvent.click(trigger);
   expect(screen.getByRole('button', { name: 'Planet' }).getAttribute('aria-pressed')).toBe('true');
-  expect(within(toolbar).getAllByRole('button')).toHaveLength(3);
+  expect(within(toolbar).getAllByRole('button')).toHaveLength(5);
   expect(within(toolbar).getByRole('button', { name: 'Background and patterns' })).toBeTruthy();
-  expect(screen.getByRole('heading', { name: 'Encoding' })).toBeTruthy();
+});
+
+it('opens encoding separately and shares its error correction with the workspace controls', () => {
+  const { container } = renderStudio();
+  const toolbar = within(screen.getByRole('group', { name: 'Artwork settings' }));
+  const encoding = toolbar.getByRole('button', { name: 'Encoding' });
+  const advanced = toolbar.getByRole('button', { name: 'Advanced export' });
+  const encodingCard = () => within(screen.getByRole('dialog', { name: 'Encoding' }));
+  const quickCorrection = within(screen.getByRole('group', { name: 'Error correction' }));
+  const select = (label: string, value: string) => {
+    fireEvent.click(encodingCard().getByRole('combobox', { name: label }));
+    const option = screen.getByRole('option', { name: value });
+    fireEvent.pointerDown(option, { pointerType: 'mouse' });
+    fireEvent.click(option);
+  };
+  expect(screen.queryByRole('combobox', { name: 'QR version' })).toBeNull();
+
+  fireEvent.click(encoding);
+  const card = encodingCard();
+  expect(screen.queryByRole('dialog', { name: 'Advanced export' })).toBeNull();
+  expect(card.getByRole('combobox', { name: 'Mask' })).toBeTruthy();
+  expect(card.getByRole('slider', { name: 'Quiet zone' })).toBeTruthy();
+  select('QR version', '10');
+  expect(card.getByText(/QR v10 · 57 × 57 · Mask [0-7]/)).toBeTruthy();
+  select('Error correction', 'H');
+  expect(quickCorrection.getByRole('button', { name: 'H' }).getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(encoding);
+
+  fireEvent.click(quickCorrection.getByRole('button', { name: 'Q' }));
+  fireEvent.click(encoding);
+  expect(encodingCard().getByRole('combobox', { name: 'Error correction' }).textContent).toBe('Q');
+  expect(encodingCard().getByRole('combobox', { name: 'QR version' }).textContent).toBe('10');
+  fireEvent.click(encoding);
+  fireEvent.click(advanced);
+  expect(screen.queryByRole('dialog', { name: 'Encoding' })).toBeNull();
+  expect(screen.getByRole('dialog', { name: 'Advanced export' })).toBeTruthy();
+  expect(container.querySelector('[data-qr-parameters]')).toBeNull();
 });
 
 it('uses inline pattern and body choices and exposes a seed only for randomized drawing', () => {
@@ -252,7 +315,9 @@ it('uses one style carousel and resets the active style from the view toolbar', 
   expect(view.container.querySelector('[data-qr-parameters] details')).toBeNull();
   fireEvent.click(button('Show size presets'));
   fireEvent.click(button('1024'));
+  fireEvent.click(button('Advanced export'));
   expect(field('Output size (px)').value).toBe('1024');
+  fireEvent.click(button('Advanced export'));
   fireEvent.click(screen.getByRole('tab', { name: 'AI' }));
   expect(screen.getByText('AI Studio is coming later')).toBeTruthy();
   fireEvent.click(screen.getByRole('tab', { name: '2D' }));
