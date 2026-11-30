@@ -1,0 +1,357 @@
+{
+  "files": {
+    "fresh-standard-svg": {
+      "size": 512,
+      "filename": "qr-20261130-213514-881.svg",
+      "bytes": 1691684,
+      "mime": "image/svg+xml",
+      "corner": [
+        249,
+        195,
+        159,
+        255
+      ],
+      "jsQR": {
+        "text": true,
+        "bytes": true
+      },
+      "name": "fresh-standard-svg.svg",
+      "format": "svg",
+      "sha256": "18e8e92172685fd19f4ef4df525d9c201d9fa8ab36f35d20072e5f2bf7f90c08",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "fresh-standard-jpeg": {
+      "size": 512,
+      "filename": "qr-20261130-213515-869.jpg",
+      "bytes": 37543,
+      "mime": "image/jpeg",
+      "corner": [
+        248,
+        196,
+        159,
+        255
+      ],
+      "jsQR": {
+        "text": true,
+        "bytes": true
+      },
+      "name": "fresh-standard-jpeg.jpeg",
+      "format": "jpeg",
+      "sha256": "760a4a45c9d63aa04f7526bb6cf81381c453d326b5e2126f462cd124e64a5d0b",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "sp1-fresh-png": {
+      "size": 512,
+      "filename": "qr-20261130-213516-714.png",
+      "bytes": 246328,
+      "mime": "image/png",
+      "corner": [
+        249,
+        195,
+        159,
+        255
+      ],
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "sp1-fresh-png.png",
+      "format": "png",
+      "sha256": "b8cca6fa89eaa6641d3c7105969a7cebff6f4c1414f420db72b31bef2c22787c",
+      "zxingCpp": {
+        "text": false,
+        "bytes": false,
+        "failure": "ChecksumError @ QRDecoder.cpp:337"
+      }
+    },
+    "standard-after-style-switch": {
+      "size": 512,
+      "filename": "qr-20261130-213517-552.png",
+      "bytes": 203143,
+      "mime": "image/png",
+      "corner": [
+        249,
+        195,
+        159,
+        255
+      ],
+      "jsQR": {
+        "text": true,
+        "bytes": true
+      },
+      "name": "standard-after-style-switch.png",
+      "format": "png",
+      "sha256": "4af88beacc71fc77212b8781eee4eaefd70d426941a7089126cfe2866ba12521",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "transparent-png": {
+      "size": 512,
+      "filename": "qr-20261130-213518-658.png",
+      "bytes": 8139,
+      "mime": "image/png",
+      "corner": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "jsQR": {
+        "text": true,
+        "bytes": true
+      },
+      "name": "transparent-png.png",
+      "format": "png",
+      "sha256": "9cd5cc8729f03bf43daa54f9304d5d58348533b03da3daeb295698274cf2226a",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "transparent-svg": {
+      "size": 512,
+      "filename": "qr-20261130-213518-952.svg",
+      "bytes": 3481,
+      "mime": "image/svg+xml",
+      "corner": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "jsQR": {
+        "text": true,
+        "bytes": true
+      },
+      "name": "transparent-svg.svg",
+      "format": "svg",
+      "sha256": "ab1158cdcf017f07d9bc14982a7599d39fbe24127a5ac6dd09eaadea3ba6cfad",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "local-background-svg": {
+      "size": 512,
+      "filename": "qr-20261130-213520-686.svg",
+      "bytes": 4234,
+      "mime": "image/svg+xml",
+      "corner": [
+        237,
+        215,
+        198,
+        255
+      ],
+      "jsQR": {
+        "text": true,
+        "bytes": true
+      },
+      "name": "local-background-svg.svg",
+      "format": "svg",
+      "sha256": "03d8430b11a1fdfa65bbf8d0397994c823fabf206c43e83648f4532117d9205d",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "qr-only-svg": {
+      "size": 512,
+      "filename": "qr-20261130-213521-230.svg",
+      "bytes": 3481,
+      "mime": "image/svg+xml",
+      "corner": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "jsQR": {
+        "text": true,
+        "bytes": true
+      },
+      "name": "qr-only-svg.svg",
+      "format": "svg",
+      "sha256": "ab1158cdcf017f07d9bc14982a7599d39fbe24127a5ac6dd09eaadea3ba6cfad",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "qr-only-jpeg-90": {
+      "size": 512,
+      "filename": "qr-20261130-213521-768.jpg",
+      "bytes": 30536,
+      "mime": "image/jpeg",
+      "corner": [
+        228,
+        187,
+        169,
+        255
+      ],
+      "jsQR": {
+        "text": true,
+        "bytes": true
+      },
+      "name": "qr-only-jpeg-90.jpeg",
+      "format": "jpeg",
+      "sha256": "fb8fbb4efe1e8cf260e55cc931af8b8519809de544fc3864f9004a29deed6af1",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "qr-only-jpeg-50": {
+      "size": 512,
+      "filename": "qr-20261130-213522-101.jpg",
+      "bytes": 18244,
+      "mime": "image/jpeg",
+      "corner": [
+        227,
+        189,
+        168,
+        255
+      ],
+      "jsQR": {
+        "text": true,
+        "bytes": true
+      },
+      "name": "qr-only-jpeg-50.jpeg",
+      "format": "jpeg",
+      "sha256": "44abb0bb3b0f72ea76000f7ca920edb1280657ba6f71623b77666ec75510d764",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "c2-local-png": {
+      "size": 512,
+      "filename": "qr-20261130-213527-941.png",
+      "bytes": 323391,
+      "mime": "image/png",
+      "corner": [
+        249,
+        195,
+        159,
+        255
+      ],
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "c2-local-png.png",
+      "format": "png",
+      "sha256": "fd5ef183342c500ad506fb79c04c07a5a568d3ac36f0c297caebbf41a6ae362b",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "a2-cross-png": {
+      "size": 512,
+      "filename": "qr-20261130-213530-399.png",
+      "bytes": 287519,
+      "mime": "image/png",
+      "corner": [
+        249,
+        195,
+        159,
+        255
+      ],
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "a2-cross-png.png",
+      "format": "png",
+      "sha256": "19cadef5cae8ee4daf715edcc765bef95a8f43c9f564a6f9d7ca3e33d59c69ff",
+      "zxingCpp": {
+        "text": false,
+        "bytes": false,
+        "failure": "ChecksumError @ QRDecoder.cpp:337"
+      }
+    },
+    "a1-finder-dsj-soft-png": {
+      "size": 512,
+      "filename": "qr-20261130-213532-430.png",
+      "bytes": 243544,
+      "mime": "image/png",
+      "corner": [
+        249,
+        195,
+        159,
+        255
+      ],
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "a1-finder-dsj-soft-png.png",
+      "format": "png",
+      "sha256": "1ab3379617fd31f24ced030f7184d25d4c8e5c57bd1b43ddfa5a4310b950f8ea",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "a1-finder-bracket-png": {
+      "size": 512,
+      "filename": "qr-20261130-213533-511.png",
+      "bytes": 233027,
+      "mime": "image/png",
+      "corner": [
+        249,
+        195,
+        159,
+        255
+      ],
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "a1-finder-bracket-png.png",
+      "format": "png",
+      "sha256": "19228d48edd538eb22826129ea98cf982bf21533c626105edce91281628d75b4",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    }
+  },
+  "checks": {
+    "c2Sources": true,
+    "aiPlaceholder": true
+  },
+  "requests": {
+    "beforePicking": [
+      "/_astro/twilight-bokeh.BPuSKre6.avif"
+    ],
+    "pickerBeforeConfirmation": [
+      "/_astro/twilight-bokeh.BPuSKre6.avif"
+    ],
+    "afterAssetConfirmation": [
+      "/_astro/twilight-bokeh.BPuSKre6.avif",
+      "/_astro/winter-wolf.U-2xAvoL.avif"
+    ]
+  },
+  "pageErrors": []
+}

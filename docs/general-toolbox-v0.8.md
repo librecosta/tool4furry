@@ -36,17 +36,24 @@
 - Color & Contrast 取得 CN/Global Published 源码资格。双语静态页面含专属像素图标、四项步骤、六项限制和四组 FAQ，由目录、Sitemap 和 llms.txt 收录。两地区正式产物各有 40 个工具详情页，另外九款 Draft 和 DEV 实验资源保持隔离。
 - 工作区 JS/CSS 按需交付，共享选色样式仅由 Color & Contrast、Palette Extractor 和 Image Watermark 的详情页预载，沿用 react-colorful MIT 通知。Chromium 两地区正式产物验证实际 HEX、RGB 和 HSL 剪贴板值，以及独立计算的修正比值。[验收记录与范围](evidence/b14-color-contrast/README.md#b14-d2-正式产物)
 
+## QR Code Generator — B13-D2 双语 SEO 与发布复核
+
+- 双语静态 SEO 包含专属像素图标、四项使用步骤、六项限制和四组 FAQ，Registry 提供目录短文案。CN/Global 两地区的发布候选各验证了中英文静态工具页及发现入口。
+- 使用 `https://example.com` 和默认背景导出的 512 px PNG 中，Standard、A1、C1 通过 jsQR 与 ZXing-C++，另七款由 ZXing-C++ 读回。SP1 默认作品的 512 px PNG、SVG、JPEG 及 1024/2400 px PNG 均未被两套解码器完整读回。Standard 的默认 SVG、JPEG 也通过双解码器复检。
+- SP1 样本交维护者确认。QR Code Generator 目前保持 Draft，正式构建仍为 29 款工具、28 Published / 1 Draft，每地区 56 个工具详情页。[实际文件、样本与 L2 复核](evidence/b13-d2-publication/README.md)
+
 ## QR Code Generator — B13-2D-R2-F
 
-- 沉浸式工作台的顶部输入支持 URL、Text、Wi-Fi、vCard、Email、Phone、SMS、Location 和 Event。结构化编辑器提供确认、取消与载荷查看，Wi-Fi 信息默认遮盖。图片读回的内容可作为 Text 编辑。
-- Content Serializer 校验最终载荷并保留现有 Recipe 的文本字段。九种类型共用现有二维码编码、创意引擎、预览验码与 SVG、PNG、JPEG 导出，延续 2,000 UTF-16 单元边界。二维码工具继续保持 Draft。[格式、验收与真机清单](evidence/b13-creative-r2-f/README.md)
+- 沉浸式工作台的顶部输入支持 URL、Text、Wi-Fi、联系人（vCard 3.0）、Email、Phone、SMS、Location 和 Event。结构化编辑器提供确认、取消与载荷查看，Wi-Fi 密码和含密码的载荷默认遮盖。
+- Content Serializer 校验并生成 Recipe 的最终文本。九种类型共用二维码编码、创意引擎、预览验码与 SVG、PNG、JPEG 导出。2,000 UTF-16 单元上限包含格式与转义开销。具体容量由 qrcode 编码器根据载荷、版本及纠错等级判断。[格式、验收与真机清单](evidence/b13-creative-r2-f/README.md)
 
 ## QR Code Generator — B13-2D-R2-E0
 
 - 沉浸式工作台提供悬浮输入栏、模式动画、风格轮播、图标条、容错、尺寸预设和全屏。默认进入 2D，AI 为占位。右上「背景与图案」共用一张卡片调整背景、时序和校正，定位图案与背景颜色复用风格预设带。随机种子只在使用随机画法时显示于预览下方，小屏仅显示输入框和随机按钮。
-- Standard、十款创意风格、七种 A2 线型、十一种 Finder 及 C2 素材共用 qrcode 分类矩阵和四种引擎。时序及校正可分别选择艺术化或标准黑白。C2 默认融入图像，静区与定位分隔带继续保护。
+- Standard、十款创意风格、七种 A2 线型及十一种 Finder 共用 qrcode 1.5.4 的分类矩阵和四种引擎。纠错等级为 L/M/Q/H，版本 1–40 和掩模 0–7 均可自动或指定，静区可选 4–16 格。时序及校正可分别选择艺术化或标准黑白，C2 默认融入图像。
 - 内容与定位图案可独立使用纯色、线性和径向渐变，也可共享材料或用同一坐标贯穿整张二维码。背景支持纯色或透明底，并可叠加素材库或本地图片。高级导出可仅保存二维码图形，SVG 和 PNG 保留透明，JPEG 使用可选底色。
-- 工作台左侧图标提供预览验码参考，建议用手机实际扫码确认。自定义背景色直接用于预览，验码会尝试明暗两种极性。右上角分别提供编码参数和高级导出卡，左下角可按当前尺寸与 JPEG 质量快速导出。两处均可下载成功生成的当前 SVG、PNG 或 JPEG，输出尺寸为 128–2400 px。图像半调风格在工作台右侧提供山景、素材选择和半调设置三个入口，本地导入由素材选择器提供。二维码继续为 Draft，正式构建隔离工具及 Lab 私有资源。[交付契约](research/qr-creative-r2/verification-contract.md) · [E0 交互和截图](evidence/b13-creative-r2-e0/README.md) · [质量清单](research/qr-creative-r2/quality-backlog.md)
+- 实际预设背景使用浅沙 `#F2E6D6`、暮色光斑（Twilight Bokeh）及 50% 图片不透明度。C2 默认使用独立的程序山景，工作台右侧提供山景、素材选择和半调设置，本地导入由素材选择器提供。
+- 工作台左侧提供 jsQR 预览验码参考，创意作品的最终识读以使用条件为准。左下角快速导出和右上角高级导出均支持 128–2400 px 的 PNG、SVG、JPEG。高级导出可调整 JPEG 质量及底色。验证文件格式与当前作品后直接下载。文件名使用固定 `qr` 前缀、本地毫秒时间戳与同毫秒防重名序号。[交付契约](research/qr-creative-r2/verification-contract.md) · [E0 交互和截图](evidence/b13-creative-r2-e0/README.md) · [质量清单](research/qr-creative-r2/quality-backlog.md)
 
 ## QR Image Fusion Lab — B13-2D-R0
 
@@ -425,6 +432,6 @@ D1 阶段保持 CN/Global Draft，正式构建排除工具及专属资产。[B21
 
 ### B22-D2 双语 SEO 与发布复核
 
-UUID 生成器取得 CN/Global Published 源码资格。每地区 56 个工具详情页，含 UUID 生成器的两个语言版本。专属像素图标、四项使用步骤、六项限制和四组 FAQ 随静态页面提供，并纳入目录、相关推荐、Sitemap 和 llms.txt。
+UUID 生成器取得 CN/Global Published 源码资格。B22-D2 时每地区有 56 个工具详情页，含 UUID 生成器的两个语言版本。专属像素图标、四项使用步骤、六项限制和四组 FAQ 随静态页面提供，并纳入目录、相关推荐、Sitemap 和 llms.txt。
 
-快速与高级模式继续使用同一份 v7 时间状态。高级生成及验证解析各自按需加载，CSV 序列化和 uuid MIT NOTICE 由高级区交付。仅 QR Code Generator 保持 Draft。[双地区正式产物及下载复核](evidence/b22-uuid-generator/README.md#b22-d2-正式产物验收)
+快速与高级模式继续使用同一份 v7 时间状态。高级生成及验证解析各自按需加载，CSV 序列化和 uuid MIT NOTICE 由高级区交付。B22-D2 时仅 QR Code Generator 保持 Draft。[双地区正式产物及下载复核](evidence/b22-uuid-generator/README.md#b22-d2-正式产物验收)

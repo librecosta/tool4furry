@@ -1,0 +1,559 @@
+{
+  "standard": {
+    "encoding": "QR v2 · 25 × 25 · Mask 2",
+    "preview": "QR preview can be scanned",
+    "default": {
+      "size": 512,
+      "filename": "qr-20261130-213228-385.png",
+      "bytes": 203143,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": true,
+        "bytes": true
+      },
+      "name": "standard.png",
+      "format": "png",
+      "sha256": "4af88beacc71fc77212b8781eee4eaefd70d426941a7089126cfe2866ba12521",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    }
+  },
+  "a1": {
+    "encoding": "QR v2 · 25 × 25 · Mask 2",
+    "preview": "QR preview can be scanned",
+    "default": {
+      "size": 512,
+      "filename": "qr-20261130-213229-800.png",
+      "bytes": 231482,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": true,
+        "bytes": true
+      },
+      "name": "a1.png",
+      "format": "png",
+      "sha256": "453ef7bc7b61d1861265f6909962c9ce748eafe2be11dfd4e9a57d543f42e9c8",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    }
+  },
+  "a1c": {
+    "encoding": "QR v2 · 25 × 25 · Mask 2",
+    "preview": "QR preview could not be read",
+    "default": {
+      "size": 512,
+      "filename": "qr-20261130-213230-689.png",
+      "bytes": 282919,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "a1c.png",
+      "format": "png",
+      "sha256": "e41ba33b5a8a37cdb9c768114d13771f97fb52d3f5fb2e289506d88bc1b4725f",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "larger": {
+      "size": 1024,
+      "filename": "qr-20261130-213245-654.png",
+      "bytes": 796095,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "a1c-1024.png",
+      "format": "png",
+      "sha256": "c7559b4dca06898673ecb3cbbb9e47de0803e14b973ae989cd5929885df9c458",
+      "zxingCpp": {
+        "text": false,
+        "bytes": false,
+        "failure": "ChecksumError @ QRDecoder.cpp:337"
+      }
+    }
+  },
+  "a1p": {
+    "encoding": "QR v2 · 25 × 25 · Mask 2",
+    "preview": "QR preview could not be read",
+    "default": {
+      "size": 512,
+      "filename": "qr-20261130-213231-968.png",
+      "bytes": 294101,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "a1p.png",
+      "format": "png",
+      "sha256": "9943a630ca5c2f146cad47a47be2663729a55cc526501a61137aac72309262ee",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "larger": {
+      "size": 1024,
+      "filename": "qr-20261130-213246-376.png",
+      "bytes": 817101,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "a1p-1024.png",
+      "format": "png",
+      "sha256": "22b6a380079c63a3a4fa806b104aa5253b635faf290a3bd43e758f0e0c118db7",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    }
+  },
+  "r1": {
+    "encoding": "QR v2 · 25 × 25 · Mask 2",
+    "preview": "QR preview could not be read",
+    "default": {
+      "size": 512,
+      "filename": "qr-20261130-213233-254.png",
+      "bytes": 253280,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "r1.png",
+      "format": "png",
+      "sha256": "cf4ea096e2c20c6bc8c2292fe7d4c2c43907cad019893fab3da4d9f70d77ae82",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "larger": {
+      "size": 1024,
+      "filename": "qr-20261130-213247-211.png",
+      "bytes": 705429,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "r1-1024.png",
+      "format": "png",
+      "sha256": "5908339c9ecb4ef70cbbdf97a2999453d5aed7ec50832f47ef56a123e42a6499",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    }
+  },
+  "c1": {
+    "encoding": "QR v2 · 25 × 25 · Mask 2",
+    "preview": "QR preview can be scanned",
+    "default": {
+      "size": 512,
+      "filename": "qr-20261130-213234-141.png",
+      "bytes": 224336,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": true,
+        "bytes": true
+      },
+      "name": "c1.png",
+      "format": "png",
+      "sha256": "49e15262288a91726210c77707b5037c83d8059dee10328b93f548f2aeaf022f",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    }
+  },
+  "h1": {
+    "encoding": "QR v3 · 29 × 29 · Mask 3",
+    "preview": "QR preview could not be read",
+    "default": {
+      "size": 512,
+      "filename": "qr-20261130-213234-987.png",
+      "bytes": 266989,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "h1.png",
+      "format": "png",
+      "sha256": "86caf0422b4dad80daa748a2ee73e9dbc8ab44d3a99bd56a30f943bafbaa0676",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "larger": {
+      "size": 1024,
+      "filename": "qr-20261130-213248-000.png",
+      "bytes": 730512,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "h1-1024.png",
+      "format": "png",
+      "sha256": "5623b9ae198bc22e0f7cceefff39e5a3b00c3f53a99baa5200f8fb679f519b4b",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    }
+  },
+  "a2": {
+    "encoding": "QR v2 · 25 × 25 · Mask 0",
+    "preview": "QR preview could not be read",
+    "default": {
+      "size": 512,
+      "filename": "qr-20261130-213236-315.png",
+      "bytes": 244395,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "a2.png",
+      "format": "png",
+      "sha256": "465682c55feaddcda9319140af016ca29b6270e0b922f7ddee9d7016c262c964",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "larger": {
+      "size": 1024,
+      "filename": "qr-20261130-213248-734.png",
+      "bytes": 687245,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "a2-1024.png",
+      "format": "png",
+      "sha256": "ca6345df9f852a67acaeb7f0c4032f6130fef8ef23c48318ecf8f14566413ac4",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    }
+  },
+  "sp1": {
+    "encoding": "QR v2 · 25 × 25 · Mask 2",
+    "preview": "QR preview could not be read",
+    "default": {
+      "size": 512,
+      "filename": "qr-20261130-213237-580.png",
+      "bytes": 246328,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "sp1.png",
+      "format": "png",
+      "sha256": "b8cca6fa89eaa6641d3c7105969a7cebff6f4c1414f420db72b31bef2c22787c",
+      "zxingCpp": {
+        "text": false,
+        "bytes": false,
+        "failure": "ChecksumError @ QRDecoder.cpp:337"
+      }
+    },
+    "larger": {
+      "size": 1024,
+      "filename": "qr-20261130-213249-410.png",
+      "bytes": 690282,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "sp1-1024.png",
+      "format": "png",
+      "sha256": "4f494a491ccaf0ec26e2d9ad003554712b9264ab535ed28021adebdbf2a4d0d3",
+      "zxingCpp": {
+        "text": false,
+        "bytes": false,
+        "failure": "ChecksumError @ QRDecoder.cpp:337"
+      }
+    }
+  },
+  "c2": {
+    "encoding": "QR v8 · 49 × 49 · Mask 4",
+    "preview": "QR preview could not be read",
+    "default": {
+      "size": 512,
+      "filename": "qr-20261130-213238-883.png",
+      "bytes": 322783,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "c2.png",
+      "format": "png",
+      "sha256": "08a489fce2921f256bca58b2cd3291ce08df7ac6665ebdaf7f33c20094e7ad08",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "larger": {
+      "size": 1024,
+      "filename": "qr-20261130-213250-122.png",
+      "bytes": 817712,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "c2-1024.png",
+      "format": "png",
+      "sha256": "6572d1fe8528a394ca9f03254edca4396db4236033d9a27812a7d632c1bd853d",
+      "zxingCpp": {
+        "text": false,
+        "bytes": false,
+        "failure": "ChecksumError @ QRDecoder.cpp:337"
+      }
+    }
+  },
+  "g1": {
+    "encoding": "QR v3 · 29 × 29 · Mask 3",
+    "preview": "QR preview could not be read",
+    "default": {
+      "size": 512,
+      "filename": "qr-20261130-213240-292.png",
+      "bytes": 330022,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "g1.png",
+      "format": "png",
+      "sha256": "20f9e8272b932147f78e2a7e0607fbe34fd03f726395bac97225b8eada174c5b",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    },
+    "larger": {
+      "size": 1024,
+      "filename": "qr-20261130-213250-998.png",
+      "bytes": 1004425,
+      "mime": "image/png",
+      "transparent": false,
+      "jsQR": {
+        "text": false,
+        "bytes": false
+      },
+      "name": "g1-1024.png",
+      "format": "png",
+      "sha256": "7ce4ff9cda58f45114259bfa9e8f6c8088f89e8141119c93bce6ceba4b250530",
+      "zxingCpp": {
+        "text": true,
+        "bytes": true,
+        "failure": null
+      }
+    }
+  },
+  "standard-svg": {
+    "size": 512,
+    "filename": "qr-20261130-213241-020.svg",
+    "bytes": 1691684,
+    "mime": "image/svg+xml",
+    "transparent": false,
+    "jsQR": {
+      "text": true,
+      "bytes": true
+    },
+    "name": "standard-svg.svg",
+    "format": "svg",
+    "sha256": "18e8e92172685fd19f4ef4df525d9c201d9fa8ab36f35d20072e5f2bf7f90c08",
+    "zxingCpp": {
+      "text": true,
+      "bytes": true,
+      "failure": null
+    }
+  },
+  "standard-jpeg": {
+    "size": 512,
+    "filename": "qr-20261130-213241-451.jpg",
+    "bytes": 37543,
+    "mime": "image/jpeg",
+    "transparent": false,
+    "jsQR": {
+      "text": true,
+      "bytes": true
+    },
+    "name": "standard-jpeg.jpeg",
+    "format": "jpeg",
+    "sha256": "760a4a45c9d63aa04f7526bb6cf81381c453d326b5e2126f462cd124e64a5d0b",
+    "zxingCpp": {
+      "text": true,
+      "bytes": true,
+      "failure": null
+    }
+  },
+  "standard-second-png": {
+    "size": 512,
+    "filename": "qr-20261130-213241-715.png",
+    "bytes": 203143,
+    "mime": "image/png",
+    "transparent": false,
+    "jsQR": {
+      "text": true,
+      "bytes": true
+    },
+    "name": "standard-second-png.png",
+    "format": "png",
+    "sha256": "4af88beacc71fc77212b8781eee4eaefd70d426941a7089126cfe2866ba12521",
+    "zxingCpp": {
+      "text": true,
+      "bytes": true,
+      "failure": null
+    }
+  },
+  "sp1-svg": {
+    "size": 512,
+    "filename": "qr-20261130-213242-964.svg",
+    "bytes": 1702042,
+    "mime": "image/svg+xml",
+    "transparent": false,
+    "jsQR": {
+      "text": false,
+      "bytes": false
+    },
+    "name": "sp1-svg.svg",
+    "format": "svg",
+    "sha256": "c8d7053dc9fd643c59556d6501979d3ff3a3a2577891821567b212300afd8556",
+    "zxingCpp": {
+      "text": false,
+      "bytes": false,
+      "failure": "ChecksumError @ QRDecoder.cpp:337"
+    }
+  },
+  "sp1-jpeg": {
+    "size": 512,
+    "filename": "qr-20261130-213243-408.jpg",
+    "bytes": 44788,
+    "mime": "image/jpeg",
+    "transparent": false,
+    "jsQR": {
+      "text": false,
+      "bytes": false
+    },
+    "name": "sp1-jpeg.jpeg",
+    "format": "jpeg",
+    "sha256": "4096d0027010ab8280cc688c1fe0524dde1df455253cf8a5d6a714b802359c48",
+    "zxingCpp": {
+      "text": false,
+      "bytes": false,
+      "failure": "ChecksumError @ QRDecoder.cpp:337"
+    }
+  },
+  "c1-svg": {
+    "size": 512,
+    "filename": "qr-20261130-213244-644.svg",
+    "bytes": 1709503,
+    "mime": "image/svg+xml",
+    "transparent": false,
+    "jsQR": {
+      "text": true,
+      "bytes": true
+    },
+    "name": "c1-svg.svg",
+    "format": "svg",
+    "sha256": "49336590cb871dfff026808a89b45070f1f6c1f8ea70e545fda8435d1287af82",
+    "zxingCpp": {
+      "text": true,
+      "bytes": true,
+      "failure": null
+    }
+  },
+  "c1-jpeg": {
+    "size": 512,
+    "filename": "qr-20261130-213245-064.jpg",
+    "bytes": 43618,
+    "mime": "image/jpeg",
+    "transparent": false,
+    "jsQR": {
+      "text": true,
+      "bytes": true
+    },
+    "name": "c1-jpeg.jpeg",
+    "format": "jpeg",
+    "sha256": "05eeac99f60f23f186e1d1e6e757ec0e5b497e458b692907a6b39d4a964a26e7",
+    "zxingCpp": {
+      "text": true,
+      "bytes": true,
+      "failure": null
+    }
+  },
+  "sp1-2400": {
+    "size": 2400,
+    "filename": "qr-20261130-213251-997.png",
+    "bytes": 1891766,
+    "mime": "image/png",
+    "transparent": false,
+    "jsQR": {
+      "text": false,
+      "bytes": false
+    },
+    "name": "sp1-2400.png",
+    "format": "png",
+    "sha256": "1af216324f34e21564c6c4112d4cfef168348cf5adc64367f89ce4c46eb1fc32",
+    "zxingCpp": {
+      "text": false,
+      "bytes": false,
+      "failure": "ChecksumError @ QRDecoder.cpp:337"
+    }
+  }
+}

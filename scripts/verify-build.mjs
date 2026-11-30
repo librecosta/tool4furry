@@ -80,7 +80,7 @@ async function assertToolIcon(container, id, size) {
   }
 }
 const plain = text => text.replaceAll('**', '').replace(/\s+/g, ' ').trim();
-const toolLongCopy = [imageConverterContent, imageResizeCropContent, paletteExtractorContent, imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent, generalToolboxContent['pdf-merge'], generalToolboxContent['pdf-split'], generalToolboxContent['images-to-pdf'], generalToolboxContent['zip-manager'], generalToolboxContent['batch-file-renamer'], generalToolboxContent['file-hash'], generalToolboxContent['text-cleaner'], generalToolboxContent['text-diff'], generalToolboxContent['subtitle-tools'], generalToolboxContent['json-formatter'], generalToolboxContent['url-base64'], generalToolboxContent['timestamp-converter'], generalToolboxContent['color-contrast'], generalToolboxContent['audio-trimmer'], generalToolboxContent['markdown-editor'], generalToolboxContent['csv-json-converter'], generalToolboxContent['code-image-generator'], generalToolboxContent['svg-converter'], generalToolboxContent['regex-tester'], generalToolboxContent['uuid-generator']].flatMap(contents => Object.values(contents)).flatMap(content => [
+const toolLongCopy = [imageConverterContent, imageResizeCropContent, paletteExtractorContent, imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent, generalToolboxContent['pdf-merge'], generalToolboxContent['pdf-split'], generalToolboxContent['images-to-pdf'], generalToolboxContent['zip-manager'], generalToolboxContent['batch-file-renamer'], generalToolboxContent['file-hash'], generalToolboxContent['text-cleaner'], generalToolboxContent['text-diff'], generalToolboxContent['subtitle-tools'], generalToolboxContent['json-formatter'], generalToolboxContent['url-base64'], generalToolboxContent['timestamp-converter'], generalToolboxContent['color-contrast'], generalToolboxContent['audio-trimmer'], generalToolboxContent['markdown-editor'], generalToolboxContent['csv-json-converter'], generalToolboxContent['code-image-generator'], generalToolboxContent['svg-converter'], generalToolboxContent['regex-tester'], generalToolboxContent['uuid-generator'], generalToolboxContent['qr-code-generator']].flatMap(contents => Object.values(contents)).flatMap(content => [
   ...content.steps, ...content.limitations, ...content.faq.flatMap(item => [item.question, item.answer]),
 ]);
 function assertToolContent(dom, locale, contents, faqCount = 6, instructionCount = 4, limitationCount = instructionCount) {
@@ -247,7 +247,7 @@ for (const prefix of ['', region === 'cn' ? 'en/' : 'zh/'])
 // Shared dependencies (pdf-lib, fflate, react-colorful) remain owned by their actual consumers.
 const sharedNoticeConsumers = {
   'pdf-lib.NOTICE.txt': ['comic-page-organizer', 'pdf-merge', 'pdf-split', 'images-to-pdf'],
-  'react-colorful.NOTICE.txt': ['palette-extractor', 'image-watermark', 'color-contrast'],
+  'react-colorful.NOTICE.txt': ['palette-extractor', 'image-watermark', 'color-contrast', 'qr-code-generator'],
 };
 for (const tool of tools.filter(tool => !published.includes(tool))) {
   const owned = await readdir(resolve('src/tools', tool.id)).catch(error => {
@@ -848,7 +848,7 @@ for (const page of htmlFiles) {
   );
   const dom = new JSDOM(content).window.document;
   const scopedToolStyles = [...dom.head.querySelectorAll('link[rel="stylesheet"]')]
-    .flatMap(link => link.getAttribute('href')?.match(/\/(JsonFormatter|SubtitleTools|UrlBase64|TimestampConverter|ColorContrast|AudioTrimmer|MarkdownEditor|VideoFrameExtractor|CsvJsonConverter|CodeImageGenerator|SvgConverter|RegexTester|UuidGenerator|CreativeAssetPicker|react-colorful|TextEditor|TextWorkbench)\.[\w-]+\.css$/)?.[1] ?? []);
+    .flatMap(link => link.getAttribute('href')?.match(/\/(JsonFormatter|SubtitleTools|UrlBase64|TimestampConverter|ColorContrast|AudioTrimmer|MarkdownEditor|VideoFrameExtractor|CsvJsonConverter|CodeImageGenerator|SvgConverter|RegexTester|UuidGenerator|QrStudio|TimePickerField|CreativeAssetPicker|react-colorful|TextEditor|TextWorkbench)\.[\w-]+\.css$/)?.[1] ?? []);
   const toolId = dom.querySelector('main[data-tool-id]')?.dataset.toolId;
   const expectedToolStyles = [];
   if (toolId === 'subtitle-tools') expectedToolStyles.push('SubtitleTools');
@@ -864,7 +864,10 @@ for (const page of htmlFiles) {
   if (toolId === 'svg-converter') expectedToolStyles.push('SvgConverter');
   if (toolId === 'regex-tester') expectedToolStyles.push('RegexTester');
   if (toolId === 'uuid-generator') expectedToolStyles.push('UuidGenerator');
-  if (['color-contrast', 'image-watermark', 'palette-extractor'].includes(toolId) && files.some(file => /\/react-colorful\.[\w-]+\.css$/.test(file)))
+  if (toolId === 'qr-code-generator') expectedToolStyles.push('QrStudio');
+  if (['timestamp-converter', 'qr-code-generator'].includes(toolId) && files.some(file => /\/TimePickerField\.[\w-]+\.css$/.test(file)))
+    expectedToolStyles.push('TimePickerField');
+  if (['color-contrast', 'image-watermark', 'palette-extractor', 'qr-code-generator'].includes(toolId) && files.some(file => /\/react-colorful\.[\w-]+\.css$/.test(file)))
     expectedToolStyles.push('react-colorful');
   if (['json-formatter', 'subtitle-tools', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester'].includes(toolId) && files.some(file => /\/TextEditor\.[\w-]+\.css$/.test(file)))
     expectedToolStyles.push('TextEditor');
@@ -993,6 +996,7 @@ for (const page of htmlFiles) {
     if (page === 'tools/svg-converter/index.html') assertToolContent(dom, locale, generalToolboxContent['svg-converter'], 4, 4, 6);
     if (page === 'tools/regex-tester/index.html') assertToolContent(dom, locale, generalToolboxContent['regex-tester'], 4, 4, 6);
     if (page === 'tools/uuid-generator/index.html') assertToolContent(dom, locale, generalToolboxContent['uuid-generator'], 4, 4, 6);
+    if (page === 'tools/qr-code-generator/index.html') assertToolContent(dom, locale, generalToolboxContent['qr-code-generator'], 4, 4, 6);
     if (page === 'tools/image-converter/index.html') assertToolContent(dom, locale, imageConverterContent);
     if (page === 'tools/image-resize-crop/index.html') assertToolContent(dom, locale, imageResizeCropContent);
     if (page === 'tools/palette-extractor/index.html') assertToolContent(dom, locale, paletteExtractorContent, 5);
@@ -1686,6 +1690,50 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const jsonEntry = entries.get('json-formatter');
   const jsonWorkers = files.filter(file => /(?:^|\/)json\.worker[.-][\w-]+\.js$/.test(file));
   const jsOwners = matches => [...scripts].filter(([, source]) => matches(source)).map(([file]) => file);
+  const qrPublished = published.some(tool => tool.id === 'qr-code-generator');
+  const qrOwners = findAsset('QrStudio', '.js');
+  const qrStyles = findAsset('QrStudio', '.css');
+  const [qrEntry] = qrOwners;
+  const qrWorkers = files.filter(file => /(?:^|\/)qr-scan\.worker[.-][\w-]+\.js$/.test(file));
+  for (const assets of [qrOwners, qrStyles, qrWorkers])
+    assert.equal(assets.length, Number(qrPublished), 'QR entry, stylesheet and scan Worker follow publication');
+  for (const marker of ['data-qr-studio', 'data-qr-content-editor', 'data-qr-finder-parameters', 'BEGIN:VCARD', 'BEGIN:VCALENDAR',
+    'The amount of data is too big to be stored in a QR Code']) {
+    assert.deepEqual(jsOwners(source => source.includes(marker)), qrOwners,
+      'QR-only editors, serializer and encoder stay in the QR Studio: ' + marker);
+  }
+  assert.deepEqual(jsOwners(source => source.includes('invertFirst') && source.includes('onlyInvert')), qrWorkers,
+    'Only the QR scan Worker ships the jsQR decoder');
+  assert.deepEqual(cssFiles.filter((_, index) => outputCSS[index].includes('--qr-preview-bottom')),
+    qrStyles, 'QR workspace styles stay in the lazy QR entry');
+  if (qrEntry) {
+    const [loader, ...otherLoaders] = importsOf(qrEntry, true);
+    assert(loader?.includes('ToolRuntime') && !otherLoaders.length && scripts.get(loader).includes(qrStyles[0]),
+      'Only ToolRuntime dynamically loads the QR workspace and styles');
+    assert.deepEqual(importsOf(qrEntry, false), [], 'No static import of the QR workspace');
+    assert(outputCSS[cssFiles.indexOf(qrStyles[0])].includes('@layer t4f-tools'), 'QR SCSS keeps its tool layer');
+    assert.deepEqual(jsOwners(source => source.includes(basenameOf(qrWorkers[0]))), qrOwners,
+      'Only the QR Studio references the local scan Worker');
+    for (const [path, installedLicense] of [
+      ['qrcode.NOTICE.txt', 'node_modules/qrcode/license'],
+      ['verification/jsqr.NOTICE.txt', 'node_modules/jsqr/LICENSE'],
+    ]) {
+      const name = basenameOf(path).replace(/\.txt$/, '');
+      const notice = await readFile('src/tools/qr-code-generator/' + path);
+      const license = await readFile(installedLicense, 'utf8');
+      assert(notice.toString('utf8').replace(/\r\n/g, '\n').includes(license.replace(/\r\n/g, '\n').trimEnd()),
+        'The QR NOTICE includes the complete pinned license: ' + name);
+      const [asset, ...otherAssets] = findAsset(name, '.txt');
+      if (asset) {
+        assert(!otherAssets.length && (await readFile(resolve(root, asset))).equals(notice),
+          'The QR NOTICE ships intact: ' + name);
+        assert.deepEqual(jsOwners(source => source.includes(basenameOf(asset))), qrOwners);
+      } else {
+        assert.deepEqual(jsOwners(source => source.includes(notice.toString('base64'))), qrOwners,
+          'Only the QR Studio ships the complete inline NOTICE: ' + name);
+      }
+    }
+  }
   let uuidAdvanced;
   if (published.some(tool => tool.id === 'uuid-generator')) {
     const [entry, ...extraEntries] = findAsset('UuidGenerator', '.js');
@@ -1786,7 +1834,9 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   }
   if (pickerEntry) {
     assert(!otherPickers.length && pickerStyle && !otherPickerStyles.length, 'One shared picker and stylesheet');
-    assert(importsOf(pickerEntry, true).length && !importsOf(pickerEntry, false).length, 'The picker has only lazy consumers');
+    assert.deepEqual(importsOf(pickerEntry, true).sort(), [codeImageEntry, qrEntry].filter(Boolean).sort(),
+      'Only Code Image and QR Studio load the shared picker on demand');
+    assert.deepEqual(importsOf(pickerEntry, false), [], 'The picker has only lazy consumers');
     assert.deepEqual(jsOwners(source => source.includes('data-creative-asset-picker')), [pickerEntry]);
   }
   const creativeRoot = 'src/assets/creative';
@@ -1875,12 +1925,28 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const timestampStyles = findAsset('TimestampConverter', '.css');
   assert.equal(timestampEntries.length, Number(timestampPublished), 'Timestamp lazy entry follows publication');
   assert.equal(timestampStyles.length, Number(timestampPublished), 'Timestamp stylesheet follows publication');
-  for (const marker of ['data-timestamp-workspace', 'data-timestamp-result', 'data-date-time-picker']) {
+  for (const marker of ['data-timestamp-workspace', 'data-timestamp-result']) {
     assert.deepEqual(jsOwners(source => source.includes(marker)), timestampEntries,
-      'Timestamp and its date/time pickers stay in the lazy tool: ' + marker);
+      'Timestamp-only workbench content stays in the lazy tool: ' + marker);
   }
-  assert.deepEqual(cssFiles.filter((_, index) => /\._?(?:calendarHeader|zoneField)[_-]/.test(outputCSS[index])),
-    timestampStyles, 'Picker and Timestamp styles stay private to the tool');
+  assert.deepEqual(cssFiles.filter((_, index) => /\._?zoneField[_-]/.test(outputCSS[index])),
+    timestampStyles, 'Timestamp workbench styles stay in the tool');
+  const dateTimeOwners = [...timestampEntries, ...qrOwners];
+  const sharedDateTime = dateTimeOwners.length === 2;
+  const dateTimeEntries = sharedDateTime ? findAsset('TimePickerField', '.js') : dateTimeOwners;
+  const dateTimeStyles = sharedDateTime ? findAsset('TimePickerField', '.css') :
+    [...timestampStyles, ...qrStyles];
+  assert.equal(dateTimeEntries.length, Number(dateTimeOwners.length > 0), 'Date/time picker follows its consumers');
+  assert.equal(dateTimeStyles.length, dateTimeEntries.length);
+  assert.deepEqual(jsOwners(source => source.includes('data-date-time-picker')), dateTimeEntries,
+    'Date/time picker stays with its actual lazy tool consumers');
+  assert.deepEqual(cssFiles.filter((_, index) => /\._?calendarHeader[_-]/.test(outputCSS[index])),
+    dateTimeStyles, 'Date/time picker styles stay with its actual tool consumers');
+  if (sharedDateTime) {
+    assert.deepEqual(importsOf(dateTimeEntries[0], false).sort(), dateTimeOwners.sort(),
+      'Only Timestamp Converter and QR Studio import the shared date/time pickers');
+    assert.deepEqual(importsOf(dateTimeEntries[0], true), [], 'Date/time picker has no other lazy owners');
+  }
   if (timestampPublished) {
     const [entry] = timestampEntries;
     const [loader, ...otherLoaders] = importsOf(entry, true);
@@ -2192,7 +2258,7 @@ if (!files.includes('tools/exif-metadata/index.html')) {
 }
 if (!files.includes('tools/palette-extractor/index.html')) {
   assert(!files.some(file => /PaletteExtractor|colorthief\.NOTICE/.test(file)), 'Draft palette asset leaked');
-  const otherPickerPublished = published.some(tool => ['image-watermark', 'color-contrast'].includes(tool.id));
+  const otherPickerPublished = published.some(tool => ['image-watermark', 'color-contrast', 'qr-code-generator'].includes(tool.id));
   for (const name of ['colorthief', 'react-colorful']) {
     if (name === 'react-colorful' && otherPickerPublished) continue;
     const notice = await readFile(`src/tools/palette-extractor/${name}.NOTICE.txt`);

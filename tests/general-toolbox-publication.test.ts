@@ -5,6 +5,37 @@ import { toolLoaders } from '../src/tools/loaders';
 import { groups } from '../src/site/taxonomy';
 import { draftIds, generalToolboxIds, firstBatchIds, secondBatchIds } from './fixtures/general-toolbox';
 
+it('keeps the QR Generator bilingual static guide aligned with its current workspace and limits', () => {
+  const tool = tools.find(tool => tool.id === 'qr-code-generator')!;
+  expect(tool).toMatchObject({
+    slug: 'qr-code-generator', category: 'creative', group: 'design-utilities',
+    roles: ['operations', 'developer'], mode: 'form', regions: ['cn', 'global'],
+    copy: {
+      zh: { title: '二维码生成器', summary: '创建与美化专属二维码。' },
+      en: { title: 'QR Code Generator', summary: 'Create and customize artistic QR codes.' },
+    },
+  });
+  const titles = {
+    zh: '免费在线二维码生成器 - 创意二维码、美化与自定义设计 | Tool4Furry',
+    en: 'Free Online QR Code Generator - Custom & Artistic QR Codes | Tool4Furry',
+  };
+  for (const region of tool.regions) for (const locale of ['zh', 'en'] as const) {
+    const content = getToolPageContent(tool, region, toolPageContents, true, locale);
+    expect(content.title).toBe(titles[locale]);
+    expect(content.h1).toBe(tool.copy[locale].title);
+    expect(content.description).toMatch(/Wi-Fi.*PNG.*SVG.*JPEG/);
+    expect(content.steps).toHaveLength(4);
+    expect(content.limitations).toHaveLength(6);
+    expect(content.limitations![0]).toContain('vCard 3.0');
+    expect(content.limitations![2]).toMatch(/2,000.*UTF-16/);
+    expect(content.limitations![4]).toMatch(/PNG.*SVG.*JPEG/);
+    expect(content.limitations![4]).toMatch(/128(?:–| to )2400/);
+    expect(content.limitations![5]).toMatch(/仅供参考|provided for reference/);
+    expect(content.faq).toHaveLength(4);
+    if (locale === 'en') expect(JSON.stringify(content)).not.toMatch(/\p{Script=Han}/u);
+  }
+});
+
 it('publishes UUID Generator in both regions with bilingual copy and accurate limits', () => {
   const tool = tools.find(tool => tool.id === 'uuid-generator')!;
   expect(tool).toMatchObject({

@@ -9,7 +9,7 @@
 | 正式构建 | 生成可独立托管的静态页面与所需资源，不执行上传或上线 |
 | 实际部署 | 将产物发布到托管环境的独立操作，需要明确授权 |
 
-Registry 当前有 29 款工具，26 款取得 CN/Global Published 源码资格，3 款处于 Draft。**两个地区均未部署**。
+Registry 当前有 29 款工具，28 款取得 CN/Global Published 源码资格，QR Code Generator 处于 Draft。**两个地区均未部署**。
 
 Image Resize & Crop (`image-resize-crop`) 已通过 A1-D2 L2 审计，并依据维护者本任务授权提升源码资格。两地区正式构建包含其双语页面、按需实现、局部裁剪 CSS 和完整 ISC 许可声明；其他 Draft、Lab 和 Fixture 继续隔离。审计证据与 L3 边界见 [模块说明](../docs/image-resize-crop-implementation.md#a1-d2-beta-资格审计2026-10-31)。
 
@@ -84,7 +84,9 @@ Regex Tester（`regex-tester`）依据 V0.8-B21-D2 授权取得 CN/Global Publis
 - 构建产物不是上线证据，localhost HTTP 缓存不等于 CDN/公网 HTTPS 已验证。备案、DNS、CDN 和搜索平台操作均需独立授权。
 - 未经维护者授权不修改发布分支、线上环境或部署服务，不自动合并、部署、创建 Release/Tag。
 
-UUID Generator（`uuid-generator`）依据 V0.8-B22-D2 授权取得 CN/Global Published 源码资格。全站共 29 款工具（28 Published / 1 Draft），每地区 56 个双语工具详情页。Quick v4 使用 Web Crypto，时间型 v7、高级生成和验证解析分别按需加载。Papa Parse 还由 UUID Advanced 用于 CSV 交付，正式构建校验它的消费范围及完整 uuid MIT NOTICE。QR Code Generator 是唯一 Draft，QR 实验、DEV Lab 和 Fixture 继续隔离。[正式产物及交付验收](../docs/evidence/b22-uuid-generator/README.md#b22-d2-正式产物验收)
+UUID Generator（`uuid-generator`）依据 V0.8-B22-D2 授权取得 CN/Global Published 源码资格。该阶段全站共 29 款工具（28 Published / 1 Draft），每地区 56 个双语工具详情页。Quick v4 使用 Web Crypto，时间型 v7、高级生成和验证解析分别按需加载。Papa Parse 还由 UUID Advanced 用于 CSV 交付，正式构建校验它的消费范围及完整 uuid MIT NOTICE。B22-D2 时 QR Code Generator 是唯一 Draft。[正式产物及交付验收](../docs/evidence/b22-uuid-generator/README.md#b22-d2-正式产物验收)
+
+QR Code Generator（`qr-code-generator`）在 B13-D2 完成双语静态 SEO 与发布候选产物复核。Standard 的当前默认作品经两套解码器读回原文与 UTF-8 字节。SP1 默认作品的 512 px PNG、SVG、JPEG 及 1024/2400 px PNG 均未完整读回，发布资格保持 Draft，待维护者确认。两地区正式构建各保留 56 个双语工具详情页，QR 路由及私有资源按 Draft 策略隔离，Image Fusion DEV Lab 和夹具沿用独立隔离规则。[样本及 L2 复核](../docs/evidence/b13-d2-publication/README.md)
 
 执行约束见 [playbook](../.agents/playbook.md)；资格审计保留 [L1/L2/L3 政策](../AGENTS.md#mvp-beta-release-policy-2026-10-10)，其中 L2 七项和维护者最终决定不能被状态字段替代。
 

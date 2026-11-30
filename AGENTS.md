@@ -19,7 +19,7 @@
 - Code Image Generator 完成 B19-D2 双语静态 SEO、Registry 文案和实际输出复核。维护者明确批准 CN/Global Published。专属 Worker、字体、预设缩图、选择器及 Creative Collection · Vol. 01 随当前地区合格消费者按需交付。[发布复核与证据](docs/evidence/b19-code-image/README.md#b19-d2-发布复核)
 - SVG Converter（`svg-converter`）完成 B20-D2 双语 SEO 与输出复核，取得 CN/Global Published 源码资格。独立静态 SVG 策略验证源码及内嵌资源，预览和导出使用隔离图片上下文。位图工作区、描摹 Worker 和 ImageTracerJS 按需加载。[转换契约与实测](docs/evidence/b20-svg-converter/README.md#b20-d2-正式产物验收)
 - Regex Tester（`regex-tester`）完成 B21-D2 双语静态 SEO 与正式产物复核，取得 CN/Global Published 源码资格。匹配列表窗口化渲染，匹配选项、解释和执行详情按需展开。专属 Worker 执行原生 JavaScript 正则，regexpp 及完整 MIT 通知和工作区按工具交付。[执行边界与实测](docs/evidence/b21-regex-tester/README.md)
-- UUID Generator 完成 B22-D2 双语静态 SEO，取得 CN/Global Published 源码资格。快速模式使用 Web Crypto，v7 与高级模式共享时间状态。高级生成、验证解析、结构图及完整 MIT NOTICE 由工具按需交付。每地区 56 个工具详情页。[正式产物验收](docs/evidence/b22-uuid-generator/README.md#b22-d2-正式产物验收)
+- UUID Generator 完成 B22-D2 双语静态 SEO，取得 CN/Global Published 源码资格。快速模式使用 Web Crypto，v7 与高级模式共享时间状态。高级生成、验证解析、结构图及完整 MIT NOTICE 由工具按需交付。B22-D2 时每地区有 56 个工具详情页。[正式产物验收](docs/evidence/b22-uuid-generator/README.md#b22-d2-正式产物验收)
 
 - JSON Formatter 完成 B10-D2 双语 SEO 与输出复核，具备 CN/Global Published 源码资格。复用 CodeMirror 双编辑器，支持严格保真的格式化与压缩、行列定位、分页只读树和完整 JSON 下载。专属同源 Worker、按需 JSON 语言包及 MIT 通知受正式产物守卫约束。验证和实际资源边界见 [通用工具说明](docs/general-toolbox-v0.8.md#json-formatter--v08-b10-d2-seo-与-beta-资格)。
 
@@ -31,7 +31,7 @@
 - Video Frame Extractor 完成 B17-D2 双语静态 SEO 与正式产物验收，取得 CN/Global Published 源码资格。使用真实帧 PTS 导航，逐帧提取排除范围起点之前及终点上的帧。视频 Worker、样式及 NOTICE 随工具按需交付。[视频取帧说明](docs/general-toolbox-v0.8.md#video-frame-extractor--v08-b17-d1)
 - Audio Trimmer 完成 B15-D2 双语 SEO 和 CN/Global Published 源码资格审计。试听与导出共用样本裁切计划，媒体 Worker、编码 Worker、WASM 与许可证按需交付。MP3 默认 192 kbps，浏览器不支持时回退至可用格式。完整 LAME 对应源码、Bridge、构建及替换材料随工具交付。[音频实现和验收](docs/general-toolbox-v0.8.md#audio-trimmer--v08-b15-波形与-beta-资格)
 
-- QR Code Generator 保持 Draft。B13-2D-R2-E0 恢复沉浸式工作台。作品参数通过工作台工具条调整，图像半调风格拥有独立的素材与设置入口。作品共用当前 Recipe 与独立时序/校正选项。预览验码供参考，SVG、PNG、JPEG 成功生成后可下载。Image Fusion DEV Lab 共用分类矩阵，正式构建隔离工具及 Lab 私有资源。[当前工作台](docs/general-toolbox-v0.8.md#qr-code-generator--b13-2d-r2-e0) · [E0 验收](docs/evidence/b13-creative-r2-e0/README.md)
+- QR Code Generator 完成 B13-D2 双语静态 SEO。Standard 默认作品的 PNG、SVG、JPEG 均通过双解码器复检。SP1 默认作品在确认的格式及尺寸中均未完整读回，发布资格保持 Draft，待维护者确认。预览验码供参考，验证文件格式与当前作品后可直接下载。Image Fusion DEV Lab 共用分类矩阵，正式构建隔离工具及 Lab 私有资源。[当前工作台](docs/general-toolbox-v0.8.md#qr-code-generator--b13-2d-r2-e0) · [D2 复检](docs/evidence/b13-d2-publication/README.md)
 
 ## Start Here
 

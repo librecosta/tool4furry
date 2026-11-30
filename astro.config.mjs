@@ -24,8 +24,10 @@ const toolStyleOwners = {
   SvgConverter: ['svg-converter'],
   RegexTester: ['regex-tester'],
   UuidGenerator: ['uuid-generator'],
+  QrStudio: ['qr-code-generator'],
+  TimePickerField: ['timestamp-converter', 'qr-code-generator'],
   CreativeAssetPicker: [], // Vite loads this stylesheet when a consumer opens the picker.
-  'react-colorful': ['color-contrast', 'image-watermark', 'palette-extractor'],
+  'react-colorful': ['color-contrast', 'image-watermark', 'palette-extractor', 'qr-code-generator'],
   TextEditor: ['json-formatter', 'subtitle-tools', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester'],
   TextWorkbench: ['json-formatter', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter'],
 };
@@ -44,7 +46,7 @@ const scopeToolStyles = {
         const headEnd = html.indexOf('</head>');
         const head = html.slice(0, headEnd);
         const scoped = head.replace(
-          /<link rel="stylesheet" href="\/_astro\/(JsonFormatter|SubtitleTools|UrlBase64|TimestampConverter|ColorContrast|AudioTrimmer|MarkdownEditor|VideoFrameExtractor|CsvJsonConverter|CodeImageGenerator|SvgConverter|RegexTester|UuidGenerator|CreativeAssetPicker|react-colorful|TextEditor|TextWorkbench)\.[\w-]+\.css">/g,
+          /<link rel="stylesheet" href="\/_astro\/(JsonFormatter|SubtitleTools|UrlBase64|TimestampConverter|ColorContrast|AudioTrimmer|MarkdownEditor|VideoFrameExtractor|CsvJsonConverter|CodeImageGenerator|SvgConverter|RegexTester|UuidGenerator|QrStudio|TimePickerField|CreativeAssetPicker|react-colorful|TextEditor|TextWorkbench)\.[\w-]+\.css">/g,
           (link, stem) => toolStyleOwners[stem].includes(tool.id) ? link : '',
         );
         if (scoped !== head) await writeFile(destination, scoped + html.slice(headEnd));
@@ -186,8 +188,8 @@ export default defineConfig({
                 if (!audioAvailable && audioPrivate.test(source)) {
                   this.error('Audio Trimmer Draft implementation in ' + chunk.fileName + ': ' + source);
                 }
-                if (!qrAvailable && qrPrivate.test(source)) {
-                  this.error('QR Draft implementation in ' + chunk.fileName + ': ' + source);
+                if (qrPrivate.test(source) && (!qrAvailable || !/(?:^|\/)QrStudio\.[\w-]+\.js$/.test(chunk.fileName))) {
+                  this.error('QR private implementation in ' + chunk.fileName + ': ' + source);
                 }
               }
             }

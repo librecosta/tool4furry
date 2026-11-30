@@ -1,0 +1,92 @@
+[
+  {
+    "port": 4321,
+    "path": "/",
+    "loaded": [],
+    "notices": []
+  },
+  {
+    "port": 4321,
+    "path": "/tools/timestamp-converter/",
+    "loaded": [],
+    "notices": []
+  },
+  {
+    "port": 4321,
+    "path": "/tools/code-image-generator/",
+    "loaded": [],
+    "notices": []
+  },
+  {
+    "port": 4321,
+    "path": "/tools/qr-code-generator/",
+    "loaded": [
+      "/_astro/QrStudio.BujdIF72.css",
+      "/_astro/twilight-bokeh.DiB91wE7.webp",
+      "/_astro/QrStudio.BINVjyhN.js",
+      "/_astro/twilight-bokeh.ClDPr8s-.js",
+      "/_astro/twilight-bokeh.BPuSKre6.avif",
+      "/_astro/qr-scan.worker-CUxQLle0.js",
+      "/_astro/jsqr.NOTICE.C8cwZRUI.txt"
+    ],
+    "notices": [
+      {
+        "key": "qrLicense",
+        "length": 1916
+      },
+      {
+        "key": "qrDecoderLicense",
+        "length": 11357
+      },
+      {
+        "key": "qrPickerLicense",
+        "length": 1525
+      }
+    ]
+  },
+  {
+    "port": 4322,
+    "path": "/",
+    "loaded": [],
+    "notices": []
+  },
+  {
+    "port": 4322,
+    "path": "/tools/timestamp-converter/",
+    "loaded": [],
+    "notices": []
+  },
+  {
+    "port": 4322,
+    "path": "/tools/code-image-generator/",
+    "loaded": [],
+    "notices": []
+  },
+  {
+    "port": 4322,
+    "path": "/tools/qr-code-generator/",
+    "loaded": [
+      "/_astro/QrStudio.BujdIF72.css",
+      "/_astro/twilight-bokeh.DiB91wE7.webp",
+      "/_astro/QrStudio.BINVjyhN.js",
+      "/_astro/twilight-bokeh.ClDPr8s-.js",
+      "/_astro/twilight-bokeh.BPuSKre6.avif",
+      "/_astro/qr-scan.worker-CUxQLle0.js",
+      "/_astro/jsqr.NOTICE.C8cwZRUI.txt"
+    ],
+    "notices": [
+      {
+        "key": "qrLicense",
+        "length": 1916
+      },
+      {
+        "key": "qrDecoderLicense",
+        "length": 11357
+      },
+      {
+        "key": "qrPickerLicense",
+        "length": 1525
+      }
+    ]
+  }
+]
