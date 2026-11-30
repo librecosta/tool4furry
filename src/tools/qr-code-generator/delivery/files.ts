@@ -1,10 +1,10 @@
 import { mime } from '../../image/types';
 import { QrOutputError, serializeArtwork, type QrDesign } from '../rendering/artwork';
-import { verifyActualFile, withSvgCanvas } from '../verification/file';
+import { verifyFileFormat, withSvgCanvas } from '../verification/file';
 import { verifyPixels } from '../verification/scan';
 import { matchesFileKey, validateExportSpec, type FileKey } from './spec';
 
-export type VerifiedFile = Readonly<{ key: FileKey; blob: Blob }>;
+export type ExportedFile = Readonly<{ key: FileKey; blob: Blob }>;
 
 export function artworkBlob(svg: string) {
   return new Blob([svg], { type: 'image/svg+xml' });
@@ -15,7 +15,7 @@ export async function verifyPreview(design: QrDesign, svg: Blob, size: number, s
   await verifyPixels(pixels, design.payload, signal);
 }
 
-export async function createVerifiedFile(design: QrDesign, key: FileKey, signal: AbortSignal): Promise<VerifiedFile> {
+export async function createExportFile(design: QrDesign, key: FileKey, signal: AbortSignal): Promise<ExportedFile> {
   signal.throwIfAborted();
   if (key.artwork !== design.artwork) throw new QrOutputError('stale');
   const spec = validateExportSpec(key.spec);
@@ -32,12 +32,12 @@ export async function createVerifiedFile(design: QrDesign, key: FileKey, signal:
       ),
     );
   }
-  await verifyActualFile(blob, spec, svg, design.payload, signal);
+  await verifyFileFormat(blob, spec, svg, signal);
   signal.throwIfAborted();
   return { key, blob };
 }
 
-export function requireCurrentFile(file: VerifiedFile, key: FileKey) {
+export function requireCurrentFile(file: ExportedFile, key: FileKey) {
   if (!matchesFileKey(file.key, key)) throw new QrOutputError('stale');
   return file.blob;
 }

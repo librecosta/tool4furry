@@ -33,7 +33,13 @@ it.each([1, 2, 6, 7, 14, 32, 40])('renders exact standard cells at version %i wi
   }
   expect(grid).toEqual(matrix.cells);
   expect(paths.length).toBeLessThan(maxSvgBytes);
-  if (minimum > 128) expect(() => layoutArtwork(artwork, minimum - 1)).toThrow(expect.objectContaining({ code: 'density', minimum }));
+  if (minimum > 128) {
+    const compact = new DOMParser().parseFromString(serializeArtwork(artwork, 128), 'image/svg+xml').documentElement;
+    expect(compact.getAttribute('width')).toBe('128');
+    expect(compact.getAttribute('height')).toBe('128');
+    expect(compact.getAttribute('viewBox')).toBe(`0 0 ${minimum} ${minimum}`);
+    expect(layoutArtwork(artwork, 128).modulePixels).toBe(2);
+  }
 });
 
 it('uses the same artwork pipeline for the Standard thumbnail and export', () => {

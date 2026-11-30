@@ -31,8 +31,8 @@ import { QrImageActions, QrImageSettings } from './QrImageControls';
 import { useQrImageSource } from './engines/halftone/use-image-source';
 import { QrOptionRow } from './QrOptionRow';
 import { QrSeedControl } from './QrSeedControl';
-import { composeQrDesign, prepareQrDesign, renderStyleThumbnail, layoutArtwork, QrOutputError, qrMaxPixels, qrMinPixels, serializeArtwork } from './rendering/artwork';
-import { artworkBlob, createVerifiedFile, requireCurrentFile, verifyPreview, type VerifiedFile } from './delivery/files';
+import { composeQrDesign, prepareQrDesign, renderStyleThumbnail, QrOutputError, qrMaxPixels, qrMinPixels, serializeArtwork } from './rendering/artwork';
+import { artworkBlob, createExportFile, requireCurrentFile, verifyPreview, type ExportedFile } from './delivery/files';
 import { createQrNamer, matchesFileKey, qrFormats, type ExportSpec, type FileKey, type QrFormat } from './delivery/spec';
 import notice from './qrcode.NOTICE.txt?url';
 import decoderNotice from './verification/jsqr.NOTICE.txt?url&no-inline';
@@ -49,8 +49,6 @@ function failure(error: unknown) {
     switch (error.code) {
       case 'size':
         return new LocalError(`输出尺寸须为 ${qrMinPixels}–${qrMaxPixels} px 的整数。`, `Use a whole output size from ${qrMinPixels} to ${qrMaxPixels} px.`);
-      case 'density':
-        return new LocalError(`模块太密，当前作品至少需要 ${error.minimum} px。`, `Modules are too dense. This design needs at least ${error.minimum} px.`);
       case 'complexity':
         return new LocalError('图形超出绘制预算。请缩短内容。', 'The artwork exceeds its rendering budget. Try shorter content.');
       case 'imageSource':
@@ -58,11 +56,11 @@ function failure(error: unknown) {
       case 'unsafeCoverage':
         return new LocalError('图形未满足模块保护要求。', 'The artwork did not meet module coverage requirements.');
       case 'scanFailed':
-        return new LocalError('未能读回完整原文与字节。可增大输出尺寸、调整定位图案、提高模块不透明度，或提高 JPEG 质量。', 'The scan could not recover the full text and bytes. Try a larger output size, a different finder, higher module opacity, or higher JPEG quality.');
+        return new LocalError('当前二维码预览未能识读', 'QR preview could not be read');
       case 'stale':
-        return new LocalError('作品已更改，请重新验证文件。', 'The design changed. Verify the current file again.');
+        return new LocalError('作品已更改，请重新导出。', 'The design changed. Export again.');
       case 'deliveryFailed':
-        return new LocalError('无法生成或重新读取该文件。请重试或选择其他格式。', 'The file could not be generated or read back. Try again or choose another format.');
+        return new LocalError('无法生成文件，请重试或更换格式。', 'Could not generate the file. Retry or try another format.');
     }
   }
   return new LocalError('处理失败，请调整内容后重试。', 'Processing failed. Adjust the input and try again.');
@@ -76,6 +74,7 @@ const previewIcons = { passed: CheckCircleIcon, failed: XCircleIcon, pending: Ci
 const contentDelay = 400;
 const versions = Array.from({ length: 40 }, (_, i) => String(i + 1));
 const masks = Array.from({ length: 8 }, (_, i) => String(i));
+const exportSizes = [...sizePresets, String(qrMaxPixels)];
 
 function ArtworkSettingsCard({ label, icon, anchor, container, wide, children }: {
   label: string;
@@ -121,9 +120,9 @@ export default function QrStudio({ locale }: ToolProps) {
   const halftoneBar = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const pasteCaret = useRef<number>(null);
-  const delivered = useRef<VerifiedFile>(undefined);
+  const delivered = useRef<ExportedFile>(undefined);
   const previewJob = useJob<Blob>(locale);
-  const fileJob = useJob<VerifiedFile>(locale);
+  const fileJob = useJob<ExportedFile>(locale);
   const dirty = draft !== recipe.content.value;
 
   useEffect(() => {
@@ -186,15 +185,9 @@ export default function QrStudio({ locale }: ToolProps) {
   const url = useBlobUrl(preview.blob);
   const qualityError = !Number.isFinite(quality) || quality < 0 || quality > 1
     ? t('JPEG 质量须为 0–100 的整数。', 'JPEG quality must be a whole number from 0 to 100.') : undefined;
-  let sizeError: string | undefined;
-  if (prepared.design) {
-    try {
-      layoutArtwork(prepared.design.artwork, size);
-    } catch (error) {
-      const message = failure(error);
-      sizeError = t(message.zh, message.en);
-    }
-  }
+  const sizeError = !Number.isInteger(size) || size < qrMinPixels || size > qrMaxPixels
+    ? t(`输出尺寸须为 ${qrMinPixels}–${qrMaxPixels} px 的整数。`, `Use a whole output size from ${qrMinPixels} to ${qrMaxPixels} px.`)
+    : undefined;
 
   function fileKey(format: QrFormat): FileKey | undefined {
     if (!prepared.design || sizeError || (format === 'jpeg' && qualityError)) return;
@@ -275,13 +268,13 @@ export default function QrStudio({ locale }: ToolProps) {
     const { design } = prepared;
     void fileJob.run(async signal => {
       try {
-        return await createVerifiedFile(design, key, signal);
+        return await createExportFile(design, key, signal);
       } catch (error) {
         throw failure(error);
       }
     });
   }
-  const deliverFile = useEffectEvent((result: VerifiedFile) => {
+  const deliverFile = useEffectEvent((result: ExportedFile) => {
     const key = fileKey(result.key.spec.format);
     if (mode !== '2d' || !key || !matchesFileKey(result.key, key) || delivered.current === result) return;
     delivered.current = result;
@@ -333,12 +326,6 @@ export default function QrStudio({ locale }: ToolProps) {
   const previewHint = previewState === 'pending' ? undefined
     : t('仅供参考，建议用手机实际扫码确认。', 'For reference only. Scan with your phone to confirm.');
   const PreviewIcon = previewIcons[previewState];
-  const scanMessage = currentPreview ? t(`预览验码通过 · ${preview.workSize} px`, `Preview verified · ${preview.workSize} px`)
-    : previewError ? t('预览验码失败', 'Preview scan failed') : preview.blob && previewJob.busy ? t('正在验证预览…', 'Checking preview…') : undefined;
-  const fileState = fileJob.result ? 'passed' : cancelled ? 'cancelled' : fileJob.busy ? 'pending' : fileJob.error ? 'failed' : 'idle';
-  const fileMessage = fileJob.result ? t('实际文件验码通过。', 'Actual file verified.')
-    : cancelled ? t('已取消文件验证。', 'File verification cancelled.')
-      : fileJob.busy ? t('正在重新读取并验证文件…', 'Reading back and verifying the file…') : fileJob.error;
   const fullscreen = nativeFullscreen || expanded;
   const fullscreenLabel = fullscreen ? t('退出全屏', 'Exit fullscreen') : t('全屏', 'Fullscreen');
   const resetStyleLabel = t('重置整个风格', 'Reset style');
@@ -402,7 +389,7 @@ export default function QrStudio({ locale }: ToolProps) {
                 {cancelPreview ? t('取消', 'Cancel') : t('生成', 'Generate')}
               </Button>
             </form>
-            {inputError && <div className={s.composeError}><ErrorText error={inputError} /></div>}
+            {(inputError || fileJob.error) && <div className={s.composeError}><ErrorText error={inputError ?? fileJob.error} /></div>}
           </div>}
           {mode === '2d' && <div className={s.headerActions}>
             <div className={s.cameraTop} ref={settingsBar} role="group" aria-label={t('作品设置', 'Artwork settings')}>
@@ -456,27 +443,30 @@ export default function QrStudio({ locale }: ToolProps) {
               <ArtworkSettingsCard label={exportLabel} icon={<ExportIcon size={20} aria-hidden />}
                 anchor={settingsBar} container={settingsContainer}>
                 <div className={parameters.exportControls} data-qr-exports>
-                  <div className={parameters.settingsGrid}>
-                    <TextField label={t('输出尺寸 (px)', 'Output size (px)')} value={sizeText} inputMode="numeric" error={sizeError} onChange={setOutputSize} />
-                    <TextField label={t('JPEG 质量 (%)', 'JPEG quality (%)')} value={qualityText} inputMode="numeric" error={qualityError}
+                  <div className={parameters.exportFields}>
+                    <TextField className={parameters.exportInput} label={t('输出尺寸 (px)', 'Output size (px)')}
+                      value={sizeText} inputMode="numeric" error={sizeError} onChange={setOutputSize} />
+                    <TextField className={parameters.exportInput} label={t('JPEG 质量 (%)', 'JPEG quality (%)')}
+                      value={qualityText} inputMode="numeric" error={qualityError}
                       onChange={value => { invalidateFile(); setQualityText(value); }} />
                   </div>
-                  <div className={parameters.row} role="group" aria-label={t('尺寸预设', 'Size presets')}>
-                    {[...sizePresets, String(qrMaxPixels)].map(value => <Button key={value} aria-pressed={sizeText === value} size="sm"
-                      variant={sizeText === value ? 'secondary' : 'ghost'} onClick={() => setOutputSize(value)}>{value} px</Button>)}
+                  <div className={parameters.exportPresets} role="group" aria-label={t('尺寸预设', 'Size presets')}>
+                    {exportSizes.map(value => <Button key={value} className={parameters.exportPreset} aria-label={`${value} px`}
+                      aria-pressed={size === Number(value)} variant="ghost" onClick={() => setOutputSize(value)}>{value}</Button>)}
                   </div>
-                  <div className={parameters.row}>
-                    {qrFormats.map(format => <Button key={format} disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}>
-                      {t(`下载 ${format.toUpperCase()}`, `Download ${format.toUpperCase()}`)}
-                    </Button>)}
-                    {fileJob.busy && !cancelled && <Button onClick={cancelDownload}>{t('取消验证', 'Cancel verification')}</Button>}
+                  <div className={parameters.exportDownloads}>
+                    {qrFormats.map(format => {
+                      const Icon = formatIcons[format];
+                      const name = format.toUpperCase();
+                      return <Button key={format} className={parameters.exportDownload} variant="ghost"
+                        aria-label={t(`下载 ${name}`, `Download ${name}`)}
+                        disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}>
+                        <Icon size={17} aria-hidden /> {name}
+                      </Button>;
+                    })}
                   </div>
-                  <p className={parameters.status} role="status" data-qr-preview-state={previewState}>
-                    {previewError ?? scanMessage ?? t('等待预览验码。', 'Waiting for preview verification.')}
-                  </p>
-                  <p className={parameters.status} role="status" data-qr-file-state={fileState}>
-                    {fileMessage ?? t('等待文件验码。', 'Waiting for file verification.')}
-                  </p>
+                  {fileJob.busy && !cancelled && <Button className={parameters.exportCancel} variant="ghost"
+                    onClick={cancelDownload}>{t('取消导出', 'Cancel export')}</Button>}
                 </div>
               </ArtworkSettingsCard>
             </div>
@@ -490,9 +480,6 @@ export default function QrStudio({ locale }: ToolProps) {
               <QrImageSettings locale={locale} body={body} source={image} onBody={body => changeRecipe({ ...recipe, body })} />
             </ArtworkSettingsCard>
           </div>}
-          {mode === '2d' && fileState !== 'idle' && <p className={s.notice} role="status" data-qr-scene-status>
-            {fileState === 'failed' ? t('文件验码失败', 'File verification failed') : fileMessage}
-          </p>}
         </div>
         <Tabs.Panel value="ai" className={s.viewport}>
           <div className={s.sceneMessage}><p>{t('AI 创作尚未开放', 'AI Studio is coming later')}</p></div>
@@ -533,7 +520,7 @@ export default function QrStudio({ locale }: ToolProps) {
                   disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}><Icon size={20} aria-hidden /></IconButton>;
               })}
               {mode === '2d' && fileJob.busy && !cancelled && <IconButton variant="ghost"
-                label={t('取消下载验证', 'Cancel download verification')} onClick={cancelDownload}><XIcon size={20} aria-hidden /></IconButton>}
+                label={t('取消下载', 'Cancel download')} onClick={cancelDownload}><XIcon size={20} aria-hidden /></IconButton>}
             </div>
           </div>
           {mode === '2d' && <>

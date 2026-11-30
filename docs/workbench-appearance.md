@@ -47,7 +47,7 @@ Audio Trimmer 使用全宽时间轴的 Wide Form 例外布局。文件信息在�
 - 日期值为 `YYYY-MM-DD`，支持 0001–9999 年和可选 min/max。日历按周一开始，支持方向键、PageUp/PageDown 和年份跳转。时间值为 `HH:mm:ss.SSS`，各段微调在其范围内停止。触控打开时间面板时焦点停在面板，选中某段后再进入文字输入。格式合法后提交，无效的直接输入草稿独立保留。调用方可通过 `draft` 与 `onDraftChange` 控制草稿并在编辑无效时暂停业务结果。
 - 时区解释、DST、业务合法性由工具核心负责。共享选择器由实际使用者按需引用。TextField 的原生 date/time 类型保留给特殊或历史场景。[Base UI Popover](https://base-ui.com/react/components/popover) · [WAI-ARIA 日期网格](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/)
 
-QR Code Generator 的 DEV 工作区左侧显示原文与预览，右侧展开几何材料和定位设置，并显示实际文件验码。定位选择器复用 Artwork 的缩略图。窄屏使用同一 DOM 和纵向布局。[当前二维码工作区](general-toolbox-v0.8.md#qr-code-generator--b13-2d-r2-c2)
+QR Code Generator 的沉浸式 DEV 工作区将内容输入与预览置于中央，右侧工具条展开设置与高级导出。左下提供快速导出和预览验码参考。定位选择器复用 Artwork 缩略图，窄屏沿用同一套控件并调整排列。[当前二维码工作区](general-toolbox-v0.8.md#qr-code-generator--b13-2d-r2-e0)
 
 ## 文本编辑工作区
 

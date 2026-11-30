@@ -2,19 +2,19 @@ import { Tooltip } from '@base-ui/react/tooltip';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import QrStudio from '../src/tools/qr-code-generator/QrStudio';
-import type { VerifiedFile } from '../src/tools/qr-code-generator/delivery/files';
+import type { ExportedFile } from '../src/tools/qr-code-generator/delivery/files';
 import type { FileKey } from '../src/tools/qr-code-generator/delivery/spec';
 import { QrOutputError } from '../src/tools/qr-code-generator/rendering/artwork';
 
-type Job = { key: FileKey; signal: AbortSignal; resolve: (value: VerifiedFile) => void };
+type Job = { key: FileKey; signal: AbortSignal; resolve: (value: ExportedFile) => void; reject: (error: Error) => void };
 const { files, previews } = vi.hoisted(() => ({ files: [] as Job[], previews: vi.fn() }));
 vi.mock('../src/tools/qr-code-generator/delivery/files', async importOriginal => {
   const original = await importOriginal<typeof import('../src/tools/qr-code-generator/delivery/files')>();
   return {
     ...original,
     verifyPreview: previews,
-    createVerifiedFile: (_: unknown, key: FileKey, signal: AbortSignal) =>
-      new Promise<VerifiedFile>(resolve => { files.push({ key, signal, resolve }); }),
+    createExportFile: (_: unknown, key: FileKey, signal: AbortSignal) =>
+      new Promise<ExportedFile>((resolve, reject) => { files.push({ key, signal, resolve, reject }); }),
   };
 });
 
@@ -105,7 +105,7 @@ it('ignores a preview verification that completes after the artwork changes', as
   expect(screen.getByRole('img', { name: 'QR preview can be scanned' })).toBeTruthy();
 });
 
-it('shares the advanced export settings and file verification with quick downloads', async () => {
+it('shares advanced export settings with quick downloads and discards stale output', async () => {
   renderStudio();
   const advanced = within(screen.getByRole('group', { name: 'Artwork settings' }))
     .getByRole('button', { name: 'Advanced export' });
@@ -124,13 +124,18 @@ it('shares the advanced export settings and file verification with quick downloa
   fireEvent.click(advanced);
   const card = within(exportCard());
   expect(card.getByRole<HTMLInputElement>('textbox', { name: 'Output size (px)' }).value).toBe('513');
+  const presets = within(card.getByRole('group', { name: 'Size presets' }));
+  expect(presets.getAllByRole('button')).toHaveLength(6);
   fireEvent.click(card.getByRole('button', { name: 'Download PNG' }));
   expect(files[1].key.spec).toEqual({ size: 513, format: 'png' });
   await settle(files[1]);
   expect(downloaded).toHaveLength(1);
   expect(downloaded[0]).toMatch(/^qr-\d{8}-\d{6}-\d{3}\.png$/);
-  expect(card.getByText('Actual file verified.')).toBeTruthy();
+  expect(card.queryByText(/file verif/i)).toBeNull();
 
+  fireEvent.click(presets.getByRole('button', { name: '1024 px' }));
+  expect(field('Output size (pixels)').value).toBe('1024');
+  expect(presets.getByRole('button', { name: '1024 px' }).getAttribute('aria-pressed')).toBe('true');
   change('Output size (px)', '640');
   change('JPEG quality (%)', '75');
   fireEvent.click(advanced);
@@ -141,28 +146,58 @@ it('shares the advanced export settings and file verification with quick downloa
   expect(downloaded).toHaveLength(1);
   await settle(files[2]);
   expect(downloaded).toHaveLength(2);
-  fireEvent.click(advanced);
-  expect(within(exportCard()).getByText('Actual file verified.')).toBeTruthy();
-  fireEvent.click(advanced);
-
   change('Text or URL', 'new QR');
   expect(button('Download 2D PNG').disabled).toBe(true);
 });
 
-it('lets the user cancel verification and retry without saving the cancelled result', async () => {
+it('lets the user cancel export and retry without saving the cancelled result', async () => {
   const view = renderStudio();
   fireEvent.click(button('Download 2D SVG'));
   fireEvent.click(button('Advanced export'));
-  fireEvent.click(button('Cancel verification'));
+  fireEvent.click(button('Cancel export'));
   expect(files[0].signal.aborted).toBe(true);
   await settle(files[0]);
-  expect(screen.getAllByText('File verification cancelled.').length).toBeGreaterThan(0);
+  expect(screen.queryByText(/verification cancelled/i)).toBeNull();
   expect(downloaded).toEqual([]);
   fireEvent.click(button('Advanced export'));
   fireEvent.click(button('Download 2D SVG'));
   expect(files).toHaveLength(2);
   view.unmount();
   expect(files[1].signal.aborted).toBe(true);
+});
+
+it('downloads from both export controls when the advisory scan cannot read the preview', async () => {
+  previews.mockRejectedValueOnce(new QrOutputError('scanFailed'));
+  renderStudio();
+  await advance(275);
+  expect(screen.getByRole('img', { name: 'QR preview could not be read' })).toBeTruthy();
+
+  fireEvent.click(button('Download 2D SVG'));
+  expect(files[0].key.spec).toEqual({ size: 512, format: 'svg' });
+  await settle(files[0]);
+  expect(downloaded[0]).toMatch(/\.svg$/);
+
+  fireEvent.click(button('Advanced export'));
+  const card = within(screen.getByRole('dialog', { name: 'Advanced export' }));
+  fireEvent.click(card.getByRole('button', { name: 'Download JPEG' }));
+  expect(files[1].key.spec).toEqual({ size: 512, format: 'jpeg', quality: 0.9 });
+  await settle(files[1]);
+  expect(downloaded[1]).toMatch(/\.jpg$/);
+  expect(card.queryByRole('status')).toBeNull();
+  expect(screen.queryByText(/could not recover the full text|file verification failed/i)).toBeNull();
+});
+
+it('shows an error when no file could be generated and allows a retry', async () => {
+  renderStudio();
+  fireEvent.click(button('Download 2D PNG'));
+  await act(async () => files[0].reject(new QrOutputError('deliveryFailed')));
+  expect(screen.getByRole('alert').textContent).toBe('Could not generate the file. Retry or try another format.');
+  expect(downloaded).toEqual([]);
+
+  fireEvent.click(button('Download 2D SVG'));
+  expect(screen.queryByRole('alert')).toBeNull();
+  await settle(files[1]);
+  expect(downloaded[0]).toMatch(/\.svg$/);
 });
 
 it('opens the finder catalog and selected parameters together from the settings toolbar', () => {
@@ -294,7 +329,8 @@ it('moves image sources and live halftone settings into the C2 workspace actions
   expect(screen.queryByRole('combobox', { name: 'Image fit' })).toBeNull();
 
   fireEvent.click(settings);
-  expect(card().getByText('Built-in mountains')).toBeTruthy();
+  expect(card().queryByText('Built-in mountains')).toBeNull();
+  expect(card().queryByText('Image source')).toBeNull();
   expect(card().getByRole<HTMLButtonElement>('combobox', { name: 'Image fit' }).disabled).toBe(true);
   expect(card().getAllByRole('slider')).toHaveLength(5);
   const brightness = () => card().getByRole('slider', { name: 'Brightness' });
@@ -315,15 +351,16 @@ it('moves image sources and live halftone settings into the C2 workspace actions
   expect(mountains.disabled).toBe(false);
 
   fireEvent.click(settings);
-  expect(card().getByText(file.name)).toBeTruthy();
+  expect(card().queryByText(file.name)).toBeNull();
   expect(card().getByText('The selected image is empty.')).toBeTruthy();
   expect(card().getByRole<HTMLButtonElement>('combobox', { name: 'Image fit' }).disabled).toBe(false);
   expect(brightness().getAttribute('aria-valuenow')).toBe('0.01');
   fireEvent.click(settings);
   fireEvent.click(mountains);
   fireEvent.click(settings);
-  expect(card().getByText('Built-in mountains')).toBeTruthy();
-  expect(card().getByText('Image ready')).toBeTruthy();
+  expect(mountains.disabled).toBe(true);
+  expect(card().getByRole<HTMLButtonElement>('combobox', { name: 'Image fit' }).disabled).toBe(true);
+  expect(card().queryByText('Image ready')).toBeNull();
   fireEvent.click(settings);
   fireEvent.click(button('Standard QR'));
   expect(screen.queryByRole('group', { name: 'Halftone actions' })).toBeNull();

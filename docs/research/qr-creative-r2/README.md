@@ -9,7 +9,7 @@
 | [编码器评估](encoder-evaluation.md) | 两个编码器、40 个 QR Version、资源开销、选型 |
 | [十款风格与十三款定位图案](style-finder-inventory.md) | 绘制规则、参数、七种线型及复跑记录 |
 | [二维架构契约](architecture-contract.md) | 矩阵、Recipe、Registry、材料、图像场和渲染 |
-| [验证与文件交付](verification-contract.md) | 编辑、实际文件、独立复检三层验码 |
+| [验证与文件交付](verification-contract.md) | 预览验码参考、文件完整性与独立扫码复检 |
 | [迁移计划](migration-plan.md) | 旧代码退出清单及 R2-B 至 D2 验收边界 |
 
 R2-B 建议沿用 `qrcode@1.5.4`，以同次编码的保留位掩码核对独立的精确分类。优先实现标准基线与统一交付，再进入风格及定位图案迁移。风格预设与几何/材料能力分离，风格或定位图案的历史解码记录不继承为产品资格。

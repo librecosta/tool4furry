@@ -28,7 +28,7 @@ async function withCanvas<T>(size: number, use: (canvas: HTMLCanvasElement, cont
   }
 }
 
-async function withSvgImage<T>(blob: Blob, size: number, signal: AbortSignal, use: (image: HTMLImageElement) => Promise<T>) {
+async function withSvgImage<T>(blob: Blob, size: number, signal: AbortSignal, use: (image: HTMLImageElement) => T | Promise<T>) {
   signal.throwIfAborted();
   const url = URL.createObjectURL(blob);
   const image = new Image();
@@ -258,22 +258,26 @@ export async function verifySvgStructure(blob: Blob, expectedSvg: string, size: 
   const defs = children[0]?.localName === 'defs' ? children.shift() : undefined;
   const body = children.shift();
   const dimension = String(size);
+  const drawingSize = Number(/^0 0 ([1-9]\d{0,3}) \1$/.exec(valueOf(root, 'viewBox'))?.[1]);
+  const drawingDimension = String(drawingSize);
   const halftone = body?.hasAttribute('transform');
   if (xml.childNodes.length !== 1 || !allows(root, 'svg', ['xmlns', 'width', 'height', 'viewBox']) ||
       root.getAttribute('width') !== dimension || root.getAttribute('height') !== dimension ||
-      root.getAttribute('viewBox') !== `0 0 ${size} ${size}` || children.length !== 0 ||
+      !(drawingSize >= size && drawingSize <= qrMaxPixels) || children.length !== 0 ||
       !allows(background, 'rect', ['width', 'height', 'fill'], true) ||
-      background.getAttribute('width') !== dimension || background.getAttribute('height') !== dimension || !solid(valueOf(background, 'fill')) ||
-      (body ? (halftone ? !!defs || !checkHalftone(body, size) : !checkCreative(defs, body, size)) : !!defs) ||
-      (finders && !checkFinderLayer(finders, size, valueOf(background, 'fill'))) ||
+      background.getAttribute('width') !== drawingDimension || background.getAttribute('height') !== drawingDimension ||
+      !solid(valueOf(background, 'fill')) ||
+      (body ? (halftone ? !!defs || !checkHalftone(body, drawingSize) : !checkCreative(defs, body, drawingSize)) : !!defs) ||
+      (finders && !checkFinderLayer(finders, drawingSize, valueOf(background, 'fill'))) ||
       !allows(layers, 'g', ['shape-rendering']) || layers.getAttribute('shape-rendering') !== 'crispEdges' ||
       layers.children.length > 5 || Array.from(layers.children).some(path =>
-        !allows(path, 'path', ['fill', 'd'], true) || !solid(valueOf(path, 'fill')) || !runPath(path, size))) {
+        !allows(path, 'path', ['fill', 'd'], true) || !solid(valueOf(path, 'fill')) || !runPath(path, drawingSize))) {
     throw new QrOutputError('deliveryFailed');
   }
 }
 
-async function rasterFilePixels(blob: Blob, format: 'png' | 'jpeg', size: number, signal: AbortSignal) {
+async function withRasterImage<T>(blob: Blob, format: 'png' | 'jpeg', size: number, signal: AbortSignal,
+  use: (bitmap: ImageBitmap) => T | Promise<T>) {
   if (blob.type !== mime[format]) throw new QrOutputError('deliveryFailed');
   try {
     const info = await inspectImage(blob, imageLimits.bytes, imageLimits);
@@ -285,10 +289,7 @@ async function rasterFilePixels(blob: Blob, format: 'png' | 'jpeg', size: number
     try {
       signal.throwIfAborted();
       if (bitmap.width !== size || bitmap.height !== size) throw new QrOutputError('deliveryFailed');
-      return await withCanvas(size, async (_, context) => {
-        context.drawImage(bitmap, 0, 0);
-        return context.getImageData(0, 0, size, size);
-      });
+      return await use(bitmap);
     } finally {
       bitmap.close();
     }
@@ -298,6 +299,18 @@ async function rasterFilePixels(blob: Blob, format: 'png' | 'jpeg', size: number
   }
 }
 
+export async function verifyFileFormat(blob: Blob, spec: ExportSpec, expectedSvg: string, signal: AbortSignal) {
+  signal.throwIfAborted();
+  const { size, format } = spec;
+  if (format === 'svg') {
+    await verifySvgStructure(blob, expectedSvg, size);
+    await withSvgImage(blob, size, signal, () => {});
+  } else {
+    await withRasterImage(blob, format, size, signal, () => {});
+  }
+}
+
+// Scan probes for research evidence use this separately from user downloads.
 export async function verifyActualFile(blob: Blob, spec: ExportSpec, expectedSvg: string, expected: Payload, signal: AbortSignal) {
   signal.throwIfAborted();
   const { size, format } = spec;
@@ -306,7 +319,10 @@ export async function verifyActualFile(blob: Blob, spec: ExportSpec, expectedSvg
     const pixels = await withSvgCanvas(blob, size, signal, async (_, context) => context.getImageData(0, 0, size, size));
     await verifyPixels(pixels, expected, signal);
   } else {
-    const pixels = await rasterFilePixels(blob, format, size, signal);
+    const pixels = await withRasterImage(blob, format, size, signal, bitmap => withCanvas(size, async (_, context) => {
+      context.drawImage(bitmap, 0, 0);
+      return context.getImageData(0, 0, size, size);
+    }));
     await verifyPixels(pixels, expected, signal);
   }
 }

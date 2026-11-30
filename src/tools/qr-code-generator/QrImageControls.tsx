@@ -5,7 +5,7 @@ import type { Locale } from '../../i18n/locale';
 import { Button, IconButton } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
-import { tr } from '../general/ui';
+import { ErrorText, tr } from '../general/ui';
 import { halftoneLimits, type HalftoneBody } from './engines/halftone/index';
 import type { useQrImageSource } from './engines/halftone/use-image-source';
 import { qrImageAccept } from './qr-image';
@@ -80,19 +80,10 @@ export function QrImageSettings({ locale, body, source, onBody }: Props) {
   ] as const;
 
   return <div className={styles.controls}>
-    <div className={styles.source}>
-      <span>{t('图像来源', 'Image source')}</span>
-      <strong className={styles.sourceName}>{source.name ?? (body.source.kind === 'mountains'
-        ? t('内置山景', 'Built-in mountains') : t('未加载图片', 'No image loaded'))}</strong>
-      <span role="status">
-        {source.status === 'pending' ? t('正在准备图片…', 'Preparing image…')
-          : source.status === 'error' ? source.error
-            : t('图像已就绪', 'Image ready')}
-      </span>
-      {source.status === 'error' && source.retry && <Button size="sm" variant="ghost" onClick={source.retry}>
-        {t('重试', 'Retry')}
-      </Button>}
-    </div>
+    {source.status === 'error' && <div className={styles.sourceError}>
+      <ErrorText error={source.error} />
+      {source.retry && <Button size="sm" variant="ghost" onClick={source.retry}>{t('重试', 'Retry')}</Button>}
+    </div>}
     <SelectField label={t('图片适应', 'Image fit')} value={body.fit} disabled={body.source.kind === 'mountains'}
       hint={body.source.kind === 'mountains' ? t('选择素材或导入图片后可调整适应方式。', 'Choose an asset or import an image to adjust the fit.') : undefined}
       onValueChange={value => {

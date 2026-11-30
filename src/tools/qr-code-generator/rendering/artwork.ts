@@ -17,8 +17,7 @@ export const maxSvgBytes = 2 * 1024 * 1024;
 export const maxHalftoneSvgBytes = 8 * 1024 * 1024;
 
 export class QrOutputError extends Error {
-  constructor(readonly code: 'size' | 'density' | 'complexity' | 'unsafeCoverage' | 'scanFailed' | 'deliveryFailed' | 'stale' | 'imageSource',
-    readonly minimum?: number) {
+  constructor(readonly code: 'size' | 'complexity' | 'unsafeCoverage' | 'scanFailed' | 'deliveryFailed' | 'stale' | 'imageSource') {
     super(code);
     this.name = 'QrOutputError';
   }
@@ -230,11 +229,11 @@ export function renderStyleThumbnail(style: StyleRef, size = qrMinPixels) {
 export function layoutArtwork(artwork: Artwork, size: number) {
   if (!Number.isInteger(size) || size < qrMinPixels || size > qrMaxPixels) throw new QrOutputError('size');
   const total = artwork.matrixSize + 2 * artwork.quietZone;
-  const minimum = total * 2;
-  if (size < minimum) throw new QrOutputError('density', minimum);
-  const modulePixels = Math.floor(size / total);
-  const quietStart = Math.floor((size - total * modulePixels) / 2);
-  return { modulePixels, quietStart, matrixStart: quietStart + artwork.quietZone * modulePixels };
+  // Keep modules pixel-aligned in drawing space even when the exported image is smaller.
+  const drawingSize = Math.max(size, total * 2);
+  const modulePixels = Math.floor(drawingSize / total);
+  const quietStart = Math.floor((drawingSize - total * modulePixels) / 2);
+  return { drawingSize, modulePixels, quietStart, matrixStart: quietStart + artwork.quietZone * modulePixels };
 }
 
 function renderPrimitive(shape: Primitive, originX: number, originY: number, scale: number, attributes = '', lineInk?: HexColor) {
@@ -285,8 +284,8 @@ function renderFinderMarks(marks: readonly FinderMark[], ink: HexColor, paper: H
   }).join('');
 }
 
-function svgImage(size: number, light: HexColor, content: string) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" fill="${readColor(light)}"/>${content}</svg>`;
+function svgImage(size: number, light: HexColor, content: string, drawingSize = size) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${drawingSize} ${drawingSize}"><rect width="${drawingSize}" height="${drawingSize}" fill="${readColor(light)}"/>${content}</svg>`;
 }
 
 export function renderFinderThumbnail(id: FinderId) {
@@ -311,7 +310,7 @@ function serializeHalftone(layer: HalftoneLayer, side: number, matrixStart: numb
 }
 
 export function serializeArtwork(artwork: Artwork, size: number) {
-  const { matrixStart, modulePixels } = layoutArtwork(artwork, size);
+  const { drawingSize, matrixStart, modulePixels } = layoutArtwork(artwork, size);
   const runPath = (rects: readonly ModuleRect[]) => rects.map(({ row, col, width, height }) => {
     if (![row, col, width, height].every(Number.isInteger) || row < 0 || col < 0 || width < 1 || height < 1 ||
         row + height > artwork.matrixSize || col + width > artwork.matrixSize) throw new QrOutputError('unsafeCoverage');
@@ -365,7 +364,7 @@ export function serializeArtwork(artwork: Artwork, size: number) {
     }).join('')}</g>`;
   }
   // All serialized tokens are ASCII. Length therefore matches UTF-8 byte count.
-  const svg = svgImage(size, artwork.light, `${definitions}${body}<g shape-rendering="crispEdges">${paths}</g>${finders}`);
+  const svg = svgImage(size, artwork.light, `${definitions}${body}<g shape-rendering="crispEdges">${paths}</g>${finders}`, drawingSize);
   if (svg.length > (artwork.halftone ? maxHalftoneSvgBytes : maxSvgBytes)) throw new QrOutputError('complexity');
   return svg;
 }

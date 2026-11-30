@@ -4,13 +4,11 @@
   gap: 0.75rem;
 }
 
-.source {
-  display: grid;
-  gap: 0.2rem;
-}
-
-.sourceName {
-  overflow-wrap: anywhere;
+.sourceError {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .sliders {

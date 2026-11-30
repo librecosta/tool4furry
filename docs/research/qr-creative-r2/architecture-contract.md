@@ -1,6 +1,6 @@
 # 二维生成架构契约
 
-R2-E0 的工作区使用下述矩阵与版本化作品契约。扫码资格继续依实际文件复核。
+R2-E0 的工作区使用下述矩阵与版本化作品契约。编辑时的预览验码供参考，风格质量继续通过实际文件及独立解码器复核。
 
 ## 矩阵与保护
 
@@ -61,7 +61,7 @@ Paint 独立管理实色和线性、径向渐变。Primitive 使用图元包围�
 
 - Finder Registry 唯一的几何来源以 7×7 模块为坐标。在三个标准原点放置同一几何，预览、缩略图和文件共用图元序列化。Standard Finder 使用同一标准行段规则生成，并逐格核对到矩阵。
 - 创意 Finder 核对实测外接边界，包括描边外缘、虚线、卫星和轨道。序列化使用对齐到整数像素的 7×7 SVG 子视区及 `overflow="hidden"`，将 Chromium 在精确边缘产生的抗锯齿限制在自身区域。
-- 矩阵独立绘制 Separator 和选择标准模式的功能区。Finder 结构、颜色及参数变化会使当前文件资格失效。读取失败时保留当前作品供调整。
+- 矩阵独立绘制 Separator 和选择标准模式的功能区。Finder 结构、颜色及参数变化会使旧的导出任务失效。预览验码失败时保留当前作品，用户仍可下载成功生成的文件。
 - 普通图元最多 31,329 个，SVG 最多 2 MiB。C2 的子格网格最多 531 × 531，紧凑 SVG 私有上限为 8 MiB。输出为 128–2400 px。Finder 每个原点最多 25 图元。独立 Worker 每次验码最多 6 秒。参见 [R2-C2 样本与扫验结果](../../evidence/b13-creative-r2-c2/README.md)。
 
 ## 图形、异步边界与资源
@@ -76,7 +76,8 @@ type Artwork = Readonly<{
   viewBox: readonly [number, number, number, number];
   layers: readonly ArtworkLayer[];
 }>;
-// encodeText -> classify -> buildArtwork -> serialize or rasterize -> verify -> deliver
+// encodeText -> classify -> buildArtwork -> serialize or rasterize -> check file -> deliver
+// buildArtwork -> render preview -> advisory scan
 ```
 
 `encodeText` 只依赖载荷和编码参数，输出预期 UTF-8 字节与实际符号信息。矩阵分类、邻域、几何、定位和材料均为纯计算。Artwork 的层使用受限 rect/run、circle、line、polygon、结构化 path 和 group，坐标有限，受控颜色、渐变及裁剪，不接收任意 XML 和用户 CSS。绘制顺序为浅底及静区、限于可艺术化模块的图像和图形、标准功能格、自定义 Finder。渲染使用同一场景和输出几何规则，普通预览可以用较低分辨率。风格缩略图使用固定样例 Recipe 并走同一渲染。标准路径整格正交、在目标像素对齐。SVG 保持自包含，PNG/JPEG 从同一图形在目标尺寸重新生成。
@@ -85,4 +86,4 @@ type Artwork = Readonly<{
 - 复用共享 CreativeAssetPicker 的缩略图和 `creativeImageUrl()`。目录以稳定 ID 加 Asset Revision 解析，未记录字节版本前不得声称可复现。只请求当前确认的高清图。内置共用 Code Image Generator 已交付素材，保持现有许可证记录。上传沿用同源加载状态、文件签名、尺寸、方向和 EXIF 处理，外部 URL 不进入 Recipe。
 - 资源层解码后持有当前位图，替换、取消及卸载关闭旧资源和 URL。构图按 fit、焦点和缩放转到规范裁切及背景合成，透明像素铺在确定的浅底上，再以加权 sRGB 得到 `3n × 3n` 灰度场。参考原型的亮度/对比度与 1.25 指数、salt 17 周围点及保留中心。缓存键为来源版本、构图和矩阵边长。Seed、颜色、亮度和对比度只影响后续计算。
 - 分离 `SourcePending`、`SourceMissing`、`DecodeFailed`、`Capacity`、`Density`、`Complexity`、`UnsafeCoverage`、`Stale`、`ScanFailed` 与 `DeliveryFailed`。资源与渲染任务绑定 revision 和 AbortSignal。Worker 有实际取消能力时终止当前任务，否则忽略迟到结果并释放临时对象。离开当前版本即停止开放旧文件。
-- R2-B 沿用现有工具 2,000 UTF-16 单元、输出 128–2400 px 的已知边界，标准密度至少 2 px/模块，仍须通过实际软件扫码。几何算法按矩阵/子格面积给出硬上界（v40 为 31,329 格、281,961 子格），并量测 SVG 路径字节、图元计数、采样和测试延迟。R2-E 将根据实测冻结创意参数和最低有效密度。不得让多分辨率 Canvas、RGBA、位图、SVG 及文件 Blob 无限制并存。
+- 工具保留 2,000 UTF-16 单元和 128–2400 px 输出边界。内部绘图空间以至少 2 px/模块保持像素对齐，可再缩放到指定文件尺寸。几何算法按矩阵/子格面积给出硬上界（v40 为 31,329 格、281,961 子格），并量测 SVG 路径字节、图元计数、采样和测试延迟。R2-E 将根据实测冻结创意参数和最低有效密度。不得让多分辨率 Canvas、RGBA、位图、SVG 及文件 Blob 无限制并存。

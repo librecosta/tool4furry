@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { artworkBlob, createVerifiedFile, requireCurrentFile, verifyPreview } from '../src/tools/qr-code-generator/delivery/files';
+import { artworkBlob, createExportFile, requireCurrentFile, verifyPreview } from '../src/tools/qr-code-generator/delivery/files';
 import { createQrNamer, type FileKey } from '../src/tools/qr-code-generator/delivery/spec';
 import { createStandardRecipe, createStyleSample } from '../src/tools/qr-code-generator/recipe/creative';
 import { buildQrDesign, serializeArtwork } from '../src/tools/qr-code-generator/rendering/artwork';
@@ -55,36 +55,58 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 const signal = () => new AbortController().signal;
 
-it('reads back the actual JPEG file after encoding with the requested quality', async () => {
-  const file = await createVerifiedFile(design, key, signal());
+it('reads back the actual JPEG file after encoding with the requested quality without scanning it', async () => {
+  const file = await createExportFile(design, key, signal());
   expect(encode).toHaveBeenCalledWith(expect.any(Function), 'image/jpeg', 0.72);
   expect(decode).toHaveBeenCalledExactlyOnceWith(validJpeg);
-  expect(draw).toHaveBeenCalledWith(bitmap, 0, 0);
-  const [{ expected }] = scan.mock.calls[0];
-  expect(expected).toEqual(design.payload);
-  expect(terminate).toHaveBeenCalledTimes(1);
+  expect(draw).toHaveBeenCalledTimes(1);
+  expect(scan).not.toHaveBeenCalled();
+  expect(terminate).not.toHaveBeenCalled();
   expect(close).toHaveBeenCalledTimes(1);
   expect(revoke).toHaveBeenCalledTimes(1);
   expect(file.blob).toBe(validJpeg);
   expect(requireCurrentFile(file, { ...key })).toBe(validJpeg);
   expect(() => requireCurrentFile(file, { ...key, spec: { ...spec, quality: 0.4 } })).toThrow('stale');
-  await expect(createVerifiedFile(design, { ...key, artwork: { ...design.artwork } }, signal())).rejects.toThrow('stale');
+  await expect(createExportFile(design, { ...key, artwork: { ...design.artwork } }, signal())).rejects.toThrow('stale');
 });
 
 it('rejects wrong actual format and decoded dimensions before delivery', async () => {
   inspectImage.mockResolvedValueOnce({ format: 'png', width: size, height: size, orientation: 1 });
-  await expect(createVerifiedFile(design, key, signal())).rejects.toThrow('deliveryFailed');
+  await expect(createExportFile(design, key, signal())).rejects.toThrow('deliveryFailed');
   expect(scan).not.toHaveBeenCalled();
   decode.mockResolvedValueOnce({ ...bitmap, height: size - 1 });
-  await expect(createVerifiedFile(design, key, signal())).rejects.toThrow('deliveryFailed');
+  await expect(createExportFile(design, key, signal())).rejects.toThrow('deliveryFailed');
   expect(close).toHaveBeenCalledTimes(1);
 });
 
-it('rejects failed scans without producing a replacement file', async () => {
+it('keeps the preview verdict independent of exporting SVG, PNG and JPEG', async () => {
   scan.mockImplementation(() => queueMicrotask(() => worker.onmessage?.(new MessageEvent('message', { data: false }))));
-  await expect(createVerifiedFile(design, key, signal())).rejects.toThrow('scanFailed');
-  expect(encode).toHaveBeenCalledTimes(1);
+  const svg = serializeArtwork(design.artwork, size);
+  await expect(verifyPreview(design, artworkBlob(svg), size, signal())).rejects.toThrow('scanFailed');
+  expect(scan).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ expected: design.payload }), expect.any(Array));
   expect(terminate).toHaveBeenCalledTimes(1);
+
+  const validPng = new Blob(['fake PNG'], { type: 'image/png' });
+  encode.mockImplementationOnce(callback => callback(validPng));
+  inspectImage.mockResolvedValueOnce({ format: 'png', width: size, height: size, orientation: 1 });
+  const png = await createExportFile(design, { ...key, spec: { format: 'png', size } }, signal());
+  const jpeg = await createExportFile(design, key, signal());
+  const vector = await createExportFile(design, { ...key, spec: { format: 'svg', size } }, signal());
+  expect(png.blob).toBe(validPng);
+  expect(jpeg.blob).toBe(validJpeg);
+  expect(await vector.blob.text()).toBe(svg);
+  expect(scan).toHaveBeenCalledTimes(1);
+});
+
+it('cancels a file while the browser is producing the actual encoded bytes', async () => {
+  const controller = new AbortController();
+  encode.mockImplementationOnce(callback => {
+    controller.abort();
+    callback(validJpeg);
+  });
+  await expect(createExportFile(design, key, controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
+  expect(decode).not.toHaveBeenCalled();
+  expect(revoke).toHaveBeenCalledTimes(1);
 });
 
 it('terminates in-flight workers and releases temporary resources on cancel', async () => {
@@ -99,16 +121,44 @@ it('terminates in-flight workers and releases temporary resources on cancel', as
 
 it('validates the exact self-contained SVG file and rejects XML with external or executable constructs', async () => {
   const svg = serializeArtwork(design.artwork, size);
-  const file = await createVerifiedFile(design, { ...key, spec: { format: 'svg', size } }, signal());
+  const file = await createExportFile(design, { ...key, spec: { format: 'svg', size } }, signal());
   expect(await file.blob.text()).toBe(svg);
   expect(encode).not.toHaveBeenCalled();
-  expect(scan).toHaveBeenCalledTimes(1);
+  expect(scan).not.toHaveBeenCalled();
   const tampered = svg.replace('<rect ', '<rect onclick="x" ');
   const withRemote = svg.replace('<path ', '<path style="fill:url(https://example.com/a)" ');
   await expect(verifySvgStructure(artworkBlob(tampered), svg, size)).rejects.toThrow('deliveryFailed');
   await expect(verifySvgStructure(artworkBlob(tampered), tampered, size)).rejects.toThrow('deliveryFailed');
   await expect(verifySvgStructure(artworkBlob(withRemote), withRemote, size)).rejects.toThrow('deliveryFailed');
   await expect(verifySvgStructure(artworkBlob(svg), svg, size + 1)).rejects.toThrow('deliveryFailed');
+});
+
+it('exports a dense QR code at the exact requested size in SVG and PNG', async () => {
+  const recipe = createStandardRecipe('Dense symbol');
+  const design = buildQrDesign({ ...recipe, encoding: { ...recipe.encoding, version: 40 } });
+  const size = 128;
+  const pixels = { width: size, height: size };
+  const svg = serializeArtwork(design.artwork, size);
+  expect(svg).toContain('width="128" height="128" viewBox="0 0 370 370"');
+  expect(svg).toContain('<rect width="370" height="370"');
+  await expect(verifySvgStructure(artworkBlob(svg), svg, size)).resolves.toBeUndefined();
+  const outside = svg.replace('viewBox="0 0 370 370"', 'viewBox="0 0 127 127"');
+  await expect(verifySvgStructure(artworkBlob(outside), outside, size)).rejects.toThrow('deliveryFailed');
+  vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(size);
+  vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(size);
+  const pngBlob = new Blob(['fake printed PNG'], { type: 'image/png' });
+  inspectImage.mockResolvedValueOnce({ format: 'png', orientation: 1, ...pixels });
+  decode.mockResolvedValueOnce({ ...pixels, close });
+  encode.mockImplementationOnce(function (this: HTMLCanvasElement, callback) {
+    expect(this.width).toBe(size);
+    expect(this.height).toBe(size);
+    callback(pngBlob);
+  });
+  const svgFile = await createExportFile(design, { artwork: design.artwork, spec: { format: 'svg', size } }, signal());
+  const pngFile = await createExportFile(design, { artwork: design.artwork, spec: { format: 'png', size } }, signal());
+  expect(await svgFile.blob.text()).toBe(svg);
+  expect(pngFile.blob).toBe(pngBlob);
+  expect(scan).not.toHaveBeenCalled();
 });
 
 it('validates gradient and clip definitions as local closed references', async () => {
