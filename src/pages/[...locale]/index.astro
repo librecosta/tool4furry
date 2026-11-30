@@ -2,7 +2,7 @@
 import styles from './index.module.scss';
 import { localePaths } from '../../i18n/locale';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { region } from '../../config/site';
+import { region, siteLocalePreview } from '../../config/site';
 import { getSiteMessages } from '../../i18n/messages';
 import { getHomepageEntries } from '../../site/catalog';
 import HomeHero from '../../components/home/HomeHero.astro';
@@ -10,7 +10,7 @@ import FeaturedTools from '../../components/home/FeaturedTools.astro';
 import RoleShowcases from '../../components/home/RoleShowcases.astro';
 import WorkflowStory from '../../components/home/WorkflowStory.astro';
 import PrinciplesStory from '../../components/home/PrinciplesStory.astro';
-export function getStaticPaths() { return localePaths(region); }
+export function getStaticPaths() { return localePaths(region, siteLocalePreview); }
 const { locale } = Astro.props;
 const t = getSiteMessages(locale);
 const tools = getHomepageEntries(region, undefined, undefined, import.meta.env.DEV, locale);

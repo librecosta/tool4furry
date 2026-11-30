@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'json-formatter',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['json-formatter'],
     zh: {
       title: 'JSON 格式化',
       description: '实时校验、格式化和压缩 JSON，支持语法诊断与树形结构查看。',

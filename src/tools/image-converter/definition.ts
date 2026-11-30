@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 // Source-level Beta accepted; both regional static builds are ready, not deployed.
 export const imageConverterDefinition: ToolDefinition = {
@@ -12,6 +13,7 @@ export const imageConverterDefinition: ToolDefinition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['image-converter'],
     zh: {
       title: '图片格式转换',
       summary: '在浏览器本地转换 PNG、JPEG、WebP 和 AVIF 图片。',

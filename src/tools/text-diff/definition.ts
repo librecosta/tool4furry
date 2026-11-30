@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'text-diff',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['text-diff'],
     zh: {
       title: '文本对比',
       description: '实时逐行对比文本，查看新增、删除和对应行号。',

@@ -1,0 +1,456 @@
+{
+  "scope": "Production and Global candidate messages. Candidate product totals include the Draft QR workspace. DEV Lab is counted separately.",
+  "columns": [
+    "keys",
+    "translated",
+    "intentionalEnglish",
+    "fallback",
+    "missingSource"
+  ],
+  "source": {
+    "uniqueRuntimeKeys": 2758,
+    "directRuntimeReferences": 2729,
+    "creativeAssetReferences": 29,
+    "retiredTrCalls": 0,
+    "unreferenced": []
+  },
+  "published": {
+    "cn": {
+      "zh": {
+        "publicIndexPages": 33,
+        "publishedTools": 28,
+        "totals": {
+          "keys": 2534,
+          "translated": 2532,
+          "intentionalEnglish": 2,
+          "fallback": 0,
+          "missingSource": 0
+        },
+        "fallbackKeys": [],
+        "intentionalEnglish": [
+          {
+            "key": "exif-metadata.fields.ISO",
+            "reason": "ISO is the conventional exposure-sensitivity label used in camera interfaces."
+          },
+          {
+            "key": "ui-creative-assets.collectionTitle",
+            "reason": "Collection name"
+          }
+        ]
+      },
+      "en": {
+        "publicIndexPages": 33,
+        "publishedTools": 28,
+        "totals": {
+          "keys": 2534,
+          "translated": 2534,
+          "intentionalEnglish": 0,
+          "fallback": 0,
+          "missingSource": 0
+        },
+        "fallbackKeys": [],
+        "intentionalEnglish": []
+      }
+    },
+    "global": {
+      "en": {
+        "publicIndexPages": 33,
+        "publishedTools": 28,
+        "totals": {
+          "keys": 2534,
+          "translated": 2534,
+          "intentionalEnglish": 0,
+          "fallback": 0,
+          "missingSource": 0
+        },
+        "fallbackKeys": [],
+        "intentionalEnglish": []
+      },
+      "zh": {
+        "publicIndexPages": 33,
+        "publishedTools": 28,
+        "totals": {
+          "keys": 2534,
+          "translated": 2532,
+          "intentionalEnglish": 2,
+          "fallback": 0,
+          "missingSource": 0
+        },
+        "fallbackKeys": [],
+        "intentionalEnglish": [
+          {
+            "key": "exif-metadata.fields.ISO",
+            "reason": "ISO is the conventional exposure-sensitivity label used in camera interfaces."
+          },
+          {
+            "key": "ui-creative-assets.collectionTitle",
+            "reason": "Collection name"
+          }
+        ]
+      }
+    }
+  },
+  "candidates": {
+    "zh-Hant": {
+      "auditedToolScopes": {
+        "publishedTools": 28,
+        "draftTools": [
+          "qr-code-generator"
+        ]
+      },
+      "productMessages": {
+        "keys": 2818,
+        "translated": 2816,
+        "intentionalEnglish": 2,
+        "fallback": 0,
+        "missingSource": 0
+      },
+      "domains": {
+        "site": [79, 79, 0, 0, 0],
+        "catalog": [38, 38, 0, 0, 0],
+        "audio-trimmer": [49, 49, 0, 0, 0],
+        "batch-file-renamer": [33, 33, 0, 0, 0],
+        "code-image-generator": [131, 131, 0, 0, 0],
+        "color-contrast": [38, 38, 0, 0, 0],
+        "comic-page-organizer": [83, 83, 0, 0, 0],
+        "csv-json-converter": [102, 102, 0, 0, 0],
+        "exif-metadata": [91, 90, 1, 0, 0],
+        "file-hash": [39, 39, 0, 0, 0],
+        "general": [32, 32, 0, 0, 0],
+        "image-compressor": [88, 88, 0, 0, 0],
+        "image-converter": [93, 93, 0, 0, 0],
+        "image-resize-crop": [129, 129, 0, 0, 0],
+        "image-watermark": [82, 82, 0, 0, 0],
+        "image": [18, 18, 0, 0, 0],
+        "images-to-pdf": [35, 35, 0, 0, 0],
+        "json-formatter": [79, 79, 0, 0, 0],
+        "markdown-editor": [94, 94, 0, 0, 0],
+        "palette-extractor": [69, 69, 0, 0, 0],
+        "pdf-merge": [13, 13, 0, 0, 0],
+        "pdf-split": [51, 51, 0, 0, 0],
+        "qr-code-generator": [284, 284, 0, 0, 0],
+        "regex-tester": [290, 290, 0, 0, 0],
+        "subtitle-tools": [89, 89, 0, 0, 0],
+        "svg-converter": [182, 182, 0, 0, 0],
+        "text-cleaner": [22, 22, 0, 0, 0],
+        "text-diff": [53, 53, 0, 0, 0],
+        "timestamp-converter": [45, 45, 0, 0, 0],
+        "ui-creative-assets": [44, 43, 1, 0, 0],
+        "ui-date-time": [32, 32, 0, 0, 0],
+        "url-base64": [46, 46, 0, 0, 0],
+        "uuid-generator": [125, 125, 0, 0, 0],
+        "video-frame-extractor": [100, 100, 0, 0, 0],
+        "zip-manager": [40, 40, 0, 0, 0]
+      },
+      "fallbackKeys": [],
+      "intentionalEnglish": [
+        {
+          "key": "exif-metadata.fields.ISO",
+          "reason": "ISO is the conventional exposure-sensitivity label used in camera interfaces."
+        },
+        {
+          "key": "ui-creative-assets.collectionTitle",
+          "reason": "Collection name"
+        }
+      ],
+      "devLab": {
+        "totals": {
+          "keys": 57,
+          "translated": 57,
+          "intentionalEnglish": 0,
+          "fallback": 0,
+          "missingSource": 0
+        },
+        "fallbackKeys": [],
+        "intentionalEnglish": []
+      },
+      "structuredContent": {
+        "registryFields": 87,
+        "toolSeoFields": 624,
+        "informationFields": {
+          "about": 12,
+          "privacy": 13,
+          "terms": 14
+        },
+        "homepageFields": 50,
+        "taxonomyFields": 31
+      }
+    },
+    "ja": {
+      "auditedToolScopes": {
+        "publishedTools": 28,
+        "draftTools": [
+          "qr-code-generator"
+        ]
+      },
+      "productMessages": {
+        "keys": 2818,
+        "translated": 2803,
+        "intentionalEnglish": 15,
+        "fallback": 0,
+        "missingSource": 0
+      },
+      "domains": {
+        "site": [79, 79, 0, 0, 0],
+        "catalog": [38, 38, 0, 0, 0],
+        "audio-trimmer": [49, 49, 0, 0, 0],
+        "batch-file-renamer": [33, 33, 0, 0, 0],
+        "code-image-generator": [131, 131, 0, 0, 0],
+        "color-contrast": [38, 38, 0, 0, 0],
+        "comic-page-organizer": [83, 83, 0, 0, 0],
+        "csv-json-converter": [102, 102, 0, 0, 0],
+        "exif-metadata": [91, 90, 1, 0, 0],
+        "file-hash": [39, 39, 0, 0, 0],
+        "general": [32, 32, 0, 0, 0],
+        "image-compressor": [88, 87, 1, 0, 0],
+        "image-converter": [93, 93, 0, 0, 0],
+        "image-resize-crop": [129, 129, 0, 0, 0],
+        "image-watermark": [82, 82, 0, 0, 0],
+        "image": [18, 18, 0, 0, 0],
+        "images-to-pdf": [35, 35, 0, 0, 0],
+        "json-formatter": [79, 78, 1, 0, 0],
+        "markdown-editor": [94, 94, 0, 0, 0],
+        "palette-extractor": [69, 69, 0, 0, 0],
+        "pdf-merge": [13, 13, 0, 0, 0],
+        "pdf-split": [51, 51, 0, 0, 0],
+        "qr-code-generator": [284, 280, 4, 0, 0],
+        "regex-tester": [290, 288, 2, 0, 0],
+        "subtitle-tools": [89, 89, 0, 0, 0],
+        "svg-converter": [182, 182, 0, 0, 0],
+        "text-cleaner": [22, 22, 0, 0, 0],
+        "text-diff": [53, 53, 0, 0, 0],
+        "timestamp-converter": [45, 45, 0, 0, 0],
+        "ui-creative-assets": [44, 43, 1, 0, 0],
+        "ui-date-time": [32, 32, 0, 0, 0],
+        "url-base64": [46, 46, 0, 0, 0],
+        "uuid-generator": [125, 121, 4, 0, 0],
+        "video-frame-extractor": [100, 99, 1, 0, 0],
+        "zip-manager": [40, 40, 0, 0, 0]
+      },
+      "fallbackKeys": [],
+      "intentionalEnglish": [
+        {
+          "key": "exif-metadata.fields.ISO",
+          "reason": "撮影感度の標準表記"
+        },
+        {
+          "key": "image-compressor.comparison.viewer.actual",
+          "reason": "表示倍率の共通表記"
+        },
+        {
+          "key": "json-formatter.null",
+          "reason": "JSON の値の標準表記"
+        },
+        {
+          "key": "qr-code-generator.sms",
+          "reason": "ショートメッセージサービスの一般的な表記"
+        },
+        {
+          "key": "qr-code-generator.url",
+          "reason": "プロトコルと入力形式の一般的な名称"
+        },
+        {
+          "key": "qr-code-generator.vcard",
+          "reason": "連絡先の標準形式名"
+        },
+        {
+          "key": "qr-code-generator.wiFi",
+          "reason": "無線 LAN の一般的な表記"
+        },
+        {
+          "key": "regex-tester.dotall",
+          "reason": "正規表現フラグの名前"
+        },
+        {
+          "key": "regex-tester.unicode",
+          "reason": "文字規格の固有名"
+        },
+        {
+          "key": "ui-creative-assets.collectionTitle",
+          "reason": "コレクションの固有名"
+        },
+        {
+          "key": "uuid-generator.label",
+          "reason": "二つの値を掛け合わせる数式表記"
+        },
+        {
+          "key": "uuid-generator.randA",
+          "reason": "RFC 9562 が定義するフィールド名"
+        },
+        {
+          "key": "uuid-generator.randB",
+          "reason": "RFC 9562 が定義するフィールド名"
+        },
+        {
+          "key": "uuid-generator.txt",
+          "reason": "テキストファイルの拡張子"
+        },
+        {
+          "key": "video-frame-extractor.label",
+          "reason": "概数を示す数学記号"
+        }
+      ],
+      "devLab": {
+        "totals": {
+          "keys": 57,
+          "translated": 56,
+          "intentionalEnglish": 1,
+          "fallback": 0,
+          "missingSource": 0
+        },
+        "fallbackKeys": [],
+        "intentionalEnglish": [
+          {
+            "key": "lab.jpeg70",
+            "reason": "JPEG 画質条件"
+          }
+        ]
+      },
+      "structuredContent": {
+        "registryFields": 87,
+        "toolSeoFields": 624,
+        "informationFields": {
+          "about": 12,
+          "privacy": 13,
+          "terms": 14
+        },
+        "homepageFields": 50,
+        "taxonomyFields": 31
+      }
+    },
+    "ko": {
+      "auditedToolScopes": {
+        "publishedTools": 28,
+        "draftTools": [
+          "qr-code-generator"
+        ]
+      },
+      "productMessages": {
+        "keys": 2818,
+        "translated": 2805,
+        "intentionalEnglish": 13,
+        "fallback": 0,
+        "missingSource": 0
+      },
+      "domains": {
+        "site": [79, 79, 0, 0, 0],
+        "catalog": [38, 38, 0, 0, 0],
+        "audio-trimmer": [49, 49, 0, 0, 0],
+        "batch-file-renamer": [33, 33, 0, 0, 0],
+        "code-image-generator": [131, 131, 0, 0, 0],
+        "color-contrast": [38, 38, 0, 0, 0],
+        "comic-page-organizer": [83, 83, 0, 0, 0],
+        "csv-json-converter": [102, 102, 0, 0, 0],
+        "exif-metadata": [91, 90, 1, 0, 0],
+        "file-hash": [39, 39, 0, 0, 0],
+        "general": [32, 32, 0, 0, 0],
+        "image-compressor": [88, 87, 1, 0, 0],
+        "image-converter": [93, 93, 0, 0, 0],
+        "image-resize-crop": [129, 129, 0, 0, 0],
+        "image-watermark": [82, 82, 0, 0, 0],
+        "image": [18, 18, 0, 0, 0],
+        "images-to-pdf": [35, 35, 0, 0, 0],
+        "json-formatter": [79, 79, 0, 0, 0],
+        "markdown-editor": [94, 94, 0, 0, 0],
+        "palette-extractor": [69, 69, 0, 0, 0],
+        "pdf-merge": [13, 13, 0, 0, 0],
+        "pdf-split": [51, 51, 0, 0, 0],
+        "qr-code-generator": [284, 281, 3, 0, 0],
+        "regex-tester": [290, 288, 2, 0, 0],
+        "subtitle-tools": [89, 87, 2, 0, 0],
+        "svg-converter": [182, 182, 0, 0, 0],
+        "text-cleaner": [22, 22, 0, 0, 0],
+        "text-diff": [53, 53, 0, 0, 0],
+        "timestamp-converter": [45, 45, 0, 0, 0],
+        "ui-creative-assets": [44, 44, 0, 0, 0],
+        "ui-date-time": [32, 32, 0, 0, 0],
+        "url-base64": [46, 46, 0, 0, 0],
+        "uuid-generator": [125, 122, 3, 0, 0],
+        "video-frame-extractor": [100, 99, 1, 0, 0],
+        "zip-manager": [40, 40, 0, 0, 0]
+      },
+      "fallbackKeys": [],
+      "intentionalEnglish": [
+        {
+          "key": "exif-metadata.fields.ISO",
+          "reason": "표준 형식, 기술 명칭 또는 기호의 원래 표기"
+        },
+        {
+          "key": "image-compressor.comparison.viewer.actual",
+          "reason": "표준 형식, 기술 명칭 또는 기호의 원래 표기"
+        },
+        {
+          "key": "qr-code-generator.url",
+          "reason": "프로토콜 및 필드 이름"
+        },
+        {
+          "key": "qr-code-generator.vcard",
+          "reason": "연락처 파일 형식 이름"
+        },
+        {
+          "key": "qr-code-generator.wiFi",
+          "reason": "무선 네트워크 표준 표기"
+        },
+        {
+          "key": "regex-tester.dotall",
+          "reason": "표준 형식, 기술 명칭 또는 기호의 원래 표기"
+        },
+        {
+          "key": "regex-tester.label",
+          "reason": "표준 형식, 기술 명칭 또는 기호의 원래 표기"
+        },
+        {
+          "key": "subtitle-tools.label",
+          "reason": "목록 항목 사이에서 통용되는 구분 기호"
+        },
+        {
+          "key": "subtitle-tools.label2",
+          "reason": "표준 형식, 기술 명칭 또는 기호의 원래 표기"
+        },
+        {
+          "key": "uuid-generator.label",
+          "reason": "곱셈 기호를 사용하는 기술 값 표기"
+        },
+        {
+          "key": "uuid-generator.randB",
+          "reason": "RFC 9562의 비트 필드 이름"
+        },
+        {
+          "key": "uuid-generator.txt",
+          "reason": "표준 형식, 기술 명칭 또는 기호의 원래 표기"
+        },
+        {
+          "key": "video-frame-extractor.label",
+          "reason": "근삿값을 나타내는 기호"
+        }
+      ],
+      "devLab": {
+        "totals": {
+          "keys": 57,
+          "translated": 56,
+          "intentionalEnglish": 1,
+          "fallback": 0,
+          "missingSource": 0
+        },
+        "fallbackKeys": [],
+        "intentionalEnglish": [
+          {
+            "key": "lab.jpeg70",
+            "reason": "파일 형식과 품질 설정의 기술 표기"
+          }
+        ]
+      },
+      "structuredContent": {
+        "registryFields": 87,
+        "toolSeoFields": 624,
+        "informationFields": {
+          "about": 12,
+          "privacy": 13,
+          "terms": 14
+        },
+        "homepageFields": 50,
+        "taxonomyFields": 31
+      }
+    }
+  }
+}

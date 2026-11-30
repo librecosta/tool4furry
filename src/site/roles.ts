@@ -8,4 +8,3 @@ export const roles = {
   studio: { zh: '工作室', en: 'Studios', icon: 'Buildings' },
 } as const;
 export type RoleId = keyof typeof roles;
-export function roleLabel(id: RoleId) { return { zh: roles[id].zh, en: roles[id].en }; }

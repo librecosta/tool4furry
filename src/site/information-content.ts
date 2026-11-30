@@ -2,6 +2,7 @@ import type { Locale } from '../i18n/locale';
 import type { Localized } from '../i18n/localized';
 import type { Region } from '../config/region';
 import { publishedLocales } from '../i18n/locale';
+import { localizedInformation } from './localized/site-copy';
 
 // Astro/build only; keep editorial and legal copy out of React navigation bundles.
 export type InformationKind = 'about' | 'privacy' | 'terms';
@@ -21,6 +22,7 @@ const feedback = `${repository}/issues`;
 const license = `${repository}/blob/master/LICENSE`;
 
 const translatedInformation: Localized<Record<InformationKind, InformationContent>> = {
+  ...localizedInformation,
   zh: {
     about: {
       title: '关于 Tool4Furry',

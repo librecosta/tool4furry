@@ -3,6 +3,7 @@ import { assertLocaleConfiguration, regions } from '../src/config/region';
 import { getLanguageMenu, regionLink } from '../src/site/language';
 import { staticPages } from '../src/site/page-variants';
 import { defaultLocale, localeCandidatePaths, localeMetadata, localePaths, localizedPath, parseLocalePath } from '../src/i18n/locale';
+import { getPageLocalePreview } from '../src/config/locale-preview';
 import { getCatalogEntries } from '../src/site/catalog';
 import { fixtureTool } from './fixtures/tools';
 
@@ -91,4 +92,20 @@ it('only generates explicit Global DEV candidate paths', () => {
   expect(localeCandidatePaths('global', true).map(({ params, props }) => [params.prefix, props.locale])).toEqual([
     ['zh-hant', 'zh-Hant'], ['ja', 'ja'], ['ko', 'ko'], ['es', 'es'], ['pt', 'pt-BR'], ['de', 'de'], ['fr', 'fr'],
   ]);
+});
+
+it('routes only enabled full candidates and keeps published language menus intact', () => {
+  const dev = getPageLocalePreview('global', true);
+  expect(dev?.locales).toEqual(['zh-Hant', 'ja', 'ko']);
+  expect(getPageLocalePreview('global', false)).toBeUndefined();
+  expect(getPageLocalePreview('cn', true)).toBeUndefined();
+  expect(getPageLocalePreview('global', false, 'ja')?.locales).toEqual(['ja']);
+  expect(() => getPageLocalePreview('cn', false, 'ja')).toThrow();
+  expect(() => getPageLocalePreview('global', false, 'fr')).toThrow();
+  expect(getLanguageMenu('/tools/shared/', 'global', registry, true, dev).options.map(({ locale }) => locale)).toEqual(['zh', 'en']);
+  const japanese = getLanguageMenu('/ja/tools/shared/?q=private#private', 'global', registry, true, dev);
+  expect(japanese.options.find(({ current }) => current)?.href).toBe('/ja/tools/shared/');
+  expect(japanese.options.find(({ locale }) => locale === 'ko')?.href).toBe('/ko/tools/shared/');
+  expect(japanese.region).toMatchObject({ locale: 'zh', languageFallback: true, href: 'http://127.0.0.1:4321/tools/shared/' });
+  expect(japanese.labels.regionFallback).toContain('简体中文');
 });

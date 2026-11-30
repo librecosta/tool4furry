@@ -1,17 +1,6 @@
 ---
-import styles from './404.module.scss';
-import { defaultLocale, localizedPath } from '../i18n/locale';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import { defaultLocale } from '../i18n/locale';
+import NotFoundPage from '../components/site/NotFoundPage.astro';
 import { region } from '../config/site';
-import { getSiteMessages } from '../i18n/messages';
-const locale = defaultLocale(region);
-const t = getSiteMessages(locale);
 ---
-<SiteLayout locale={locale} title="404" noindex>
-  <main id="main-content" class:list={[styles.fluid, styles.readable, styles.main]}>
-    <span class={styles.badge}>404</span>
-    <h1 class={styles.title}>{t.notFound}</h1>
-    <p class={styles.intro}>{t.notFoundDetail}</p>
-    <a href={localizedPath('/', region, locale)} class={styles.link}>{t.back}</a>
-  </main>
-</SiteLayout>
+<NotFoundPage locale={defaultLocale(region)} />

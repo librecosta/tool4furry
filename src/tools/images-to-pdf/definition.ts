@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'images-to-pdf',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['images-to-pdf'],
     zh: {
       title: '图片转 PDF',
       description: '按原图比例生成多页 PDF。',

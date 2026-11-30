@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'file-hash',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['file-hash'],
     zh: {
       title: '文件哈希',
       description: '批量计算 MD5、SHA 系列与 CRC32，支持本地哈希比对。',

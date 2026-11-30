@@ -19,6 +19,7 @@ export function publishedLocales(region: Region): readonly Locale[] {
 export interface LocalePreview {
   dev: boolean;
   locales: readonly Locale[];
+  showOptions?: boolean;
 }
 
 function routeLocales(region: Region, preview?: LocalePreview) {

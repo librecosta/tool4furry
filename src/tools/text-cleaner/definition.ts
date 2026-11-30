@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'text-cleaner',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['text-cleaner'],
     zh: {
       title: '文本清理',
       description: '实时清理文本空白、空行与换行符，支持快速和高级模式。',

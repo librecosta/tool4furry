@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'markdown-editor',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['markdown-editor'],
     zh: {
       title: 'Markdown 编辑器',
       summary: '在统一工作区编辑、预览并保存 Markdown 文档。',

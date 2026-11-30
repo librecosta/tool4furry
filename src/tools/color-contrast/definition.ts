@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'color-contrast',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['color-contrast'],
     zh: {
       title: '颜色与对比度',
       description: '转换 HEX、RGB、HSL，检测 WCAG 对比度并获取颜色修正建议。',

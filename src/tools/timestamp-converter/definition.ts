@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'timestamp-converter',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['timestamp-converter'],
     zh: {
       title: '时间戳转换',
       description: '双向转换 Unix 时间戳与日期，支持秒、毫秒、ISO 8601 和时区显示。',

@@ -3,6 +3,7 @@ import styles from './SiteFooter.module.scss';
 import { localizedPath, type Locale } from '../../i18n/locale';
 import { GithubLogoIcon, XLogoIcon } from '@phosphor-icons/react/ssr';
 import type { Region } from '../../config/region';
+import { siteLocalePreview } from '../../config/site';
 import { getComplianceEntries, showCompliancePreview } from '../../config/compliance';
 import { regionLink } from '../../site/language';
 import { getSiteMessages } from '../../i18n/messages';
@@ -40,7 +41,7 @@ const policePreview = showCompliancePreview(region, import.meta.env.DEV, complia
         <p class={styles.footerGroupHeading}>{t.footerProject}</p>
         <a class={styles.footerLink} href={localizedPath('/about/', region, locale)}><span class={styles.footerLinkText}>{t.about}</span></a>
         <a class={styles.footerLink} href={github} target="_blank" rel="noopener noreferrer"><span class={styles.footerLinkText}>{t.source}</span></a>
-        <a data-region-link href={regionLink(Astro.url.pathname, region, undefined, import.meta.env.DEV)} class={styles.footerLink}><span class={styles.footerLinkText}>{region === 'cn' ? t.internationalSite : t.chinaSite}</span></a>
+        <a data-region-link href={regionLink(Astro.url.pathname, region, undefined, import.meta.env.DEV, siteLocalePreview)} class={styles.footerLink}><span class={styles.footerLinkText}>{region === 'cn' ? t.internationalSite : t.chinaSite}</span></a>
       </div>
       <div class={styles.footerGroup}>
         <p class={styles.footerGroupHeading}>{t.footerSupport}</p>

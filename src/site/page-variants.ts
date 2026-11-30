@@ -30,7 +30,7 @@ function pageDefinitions(region: Region, registry: readonly ToolDefinition[], de
 }
 
 export function resolvePage(pathname: string, region: Region, registry: readonly ToolDefinition[], dev = false, preview?: LocalePreview) {
-  const parsed = parseLocalePath(pathname, region, dev ? preview : undefined);
+  const parsed = parseLocalePath(pathname, region, preview);
   if (!parsed.valid) return { locale: null, page: undefined };
   const path = parsed.path.endsWith('/') ? parsed.path : `${parsed.path}/`;
   return { locale: parsed.locale, page: pageDefinitions(region, registry, dev).find(page => page.path === path) };
@@ -54,10 +54,10 @@ function assertSnapshot(snapshot: AlternatePublicationSnapshot, variants: readon
     throw new Error('Invalid legal equivalence in alternate publication snapshot');
 }
 
-export function createPageGraph(registry: readonly ToolDefinition[] = tools, snapshot = activeSnapshot) {
+export function createPageGraph(registry: readonly ToolDefinition[] = tools, snapshot = activeSnapshot, preview?: LocalePreview) {
   const variants = regionIds.flatMap(region => {
     const pages = pageDefinitions(region, registry);
-    return localePaths(region).flatMap(({ props: { locale } }) => pages.map((page): PageVariant => ({
+    return localePaths(region, preview).flatMap(({ props: { locale } }) => pages.map((page): PageVariant => ({
       ...page, region, locale, url: new URL(localizedPath(page.path, region, locale), regions[region].origin).href,
     })));
   });
@@ -97,7 +97,7 @@ export function createPageGraph(registry: readonly ToolDefinition[] = tools, sna
       return variants.filter(page => page.region === region);
     },
     find(pathname: string, region: Region) {
-      const { locale, page } = resolvePage(pathname, region, registry);
+      const { locale, page } = resolvePage(pathname, region, registry, false, preview);
       if (locale && page) return byUrl.get(new URL(localizedPath(page.path, region, locale), regions[region].origin).href);
     },
     getSeo,

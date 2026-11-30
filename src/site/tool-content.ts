@@ -8,6 +8,7 @@ import { imageConverterContent } from './image-converter-content';
 import { imageResizeCropContent } from './image-resize-crop-content';
 import { paletteExtractorContent } from './palette-extractor-content';
 import { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent } from './image-basics-content';
+import { localizedToolSeo } from './localized/tool-seo';
 
 // Astro/build only. Never import this content module from React or the registry.
 export type ToolPageContent = {
@@ -24,7 +25,7 @@ export type ToolPageContent = {
 export type ToolContentMap = Readonly<
   Record<string, Partial<Record<Locale, ToolPageContent>>>
 >;
-export const toolPageContents: ToolContentMap = {
+const sourceContents: ToolContentMap = {
   ...generalToolboxContent,
   'image-compressor': imageCompressorContent,
   'comic-page-organizer': comicPageOrganizerContent,
@@ -34,6 +35,10 @@ export const toolPageContents: ToolContentMap = {
   'image-resize-crop': imageResizeCropContent,
   'image-converter': imageConverterContent,
 };
+const translations: ToolContentMap = localizedToolSeo;
+export const toolPageContents: ToolContentMap = Object.fromEntries(
+  Object.entries(sourceContents).map(([id, content]) => [id, { ...content, ...translations[id] }]),
+);
 
 export function getToolPageContent(
   tool: ToolDefinition,

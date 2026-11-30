@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'audio-trimmer',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['audio-trimmer'],
     zh: {
       title: '音频裁切',
       description: '通过可视化波形裁切音频，支持片段试听、淡入淡出及多格式导出。',

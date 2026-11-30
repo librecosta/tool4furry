@@ -42,7 +42,8 @@ export function getLanguageMenu(pathname: string, source: Region, registry: read
   const { locale, page } = resolvePage(pathname, source, registry, dev, preview);
   const currentLocale = locale ?? defaultLocale(source);
   const samePath = page?.path ?? staticPages.catalog;
-  const options = localePaths(source).map(({ props: { locale: id } }): LanguageOption => {
+  const browsingCandidate = preview?.showOptions && preview.locales.includes(currentLocale);
+  const options = localePaths(source, browsingCandidate ? preview : undefined).map(({ props: { locale: id } }): LanguageOption => {
     const { nativeName, abbreviation, htmlLang, hreflang } = localeMetadata(source, id);
     return { locale: id, nativeName, abbreviation, htmlLang, hreflang, href: localizedPath(samePath, source, id), current: id === currentLocale };
   });
@@ -74,6 +75,6 @@ export function getLanguageMenu(pathname: string, source: Region, registry: read
   };
 }
 
-export function regionLink(pathname: string, source: Region, registry: readonly ToolDefinition[] = tools, dev = false) {
-  return getLanguageMenu(pathname, source, registry, dev).region.href;
+export function regionLink(pathname: string, source: Region, registry: readonly ToolDefinition[] = tools, dev = false, preview?: LocalePreview) {
+  return getLanguageMenu(pathname, source, registry, dev, preview).region.href;
 }

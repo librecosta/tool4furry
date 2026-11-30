@@ -5,7 +5,7 @@ import { getLocalized } from '../i18n/localized';
 import { tools } from '../tools/registry';
 import { getNavigationEntries } from './catalog';
 import { getRoleShowcases } from './homepage-showcase';
-import { roleLabel } from './roles';
+import { roleLabel } from './role-labels';
 
 // Both navigation renderers share editorial IDs and the Registry projection.
 export function getToolboxGroups(region: Region, locale: Locale, dev = false, registry = tools) {

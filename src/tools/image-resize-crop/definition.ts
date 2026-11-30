@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const imageResizeCropDefinition: ToolDefinition = {
   id: 'image-resize-crop',
@@ -11,6 +12,7 @@ export const imageResizeCropDefinition: ToolDefinition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['image-resize-crop'],
     zh: {
       title: '图片尺寸与裁剪',
       summary: '在浏览器本地裁剪、调整尺寸或批量缩放图片。',

@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'subtitle-tools',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['subtitle-tools'],
     zh: {
       title: '字幕工具',
       description: '可视化转换 SRT 与 WebVTT，支持字幕预览、时间调整和编辑。',

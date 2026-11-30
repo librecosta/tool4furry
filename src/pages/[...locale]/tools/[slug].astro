@@ -7,7 +7,7 @@ import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { pageLanguageLink } from '../../../config/navigation';
 import ToolRuntime from '../../../tools/ToolRuntime';
 import { getAvailableTools } from '../../../tools/registry';
-import { region } from '../../../config/site';
+import { region, siteLocalePreview } from '../../../config/site';
 import { tools } from '../../../tools/registry';
 import { toolLoaders } from '../../../tools/loaders';
 import { assertValidRegistry } from '../../../tools/validate-registry';
@@ -18,7 +18,7 @@ import { getToolboxDisclosureData } from '../../../site/toolbox-navigation';
 export function getStaticPaths() {
   assertValidRegistry(tools, toolLoaders, region);
   assertPublishedContent();
-  return localePaths(region).flatMap(route => getAvailableTools(region, import.meta.env.DEV).map(tool => ({ params: { ...route.params, slug: tool.slug }, props: { ...route.props, tool } })));
+  return localePaths(region, siteLocalePreview).flatMap(route => getAvailableTools(region, import.meta.env.DEV).map(tool => ({ params: { ...route.params, slug: tool.slug }, props: { ...route.props, tool } })));
 }
 const { tool, locale } = Astro.props;
 const { title } = getLocalized(tool.copy, locale);

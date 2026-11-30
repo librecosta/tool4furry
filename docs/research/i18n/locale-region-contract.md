@@ -88,3 +88,11 @@ I18N-B 的国际区开发服务提供 `/lab/locale/{prefix}/` 候选检查页，
 当前 `src/config/region.ts` 只声明默认语言和站点 origin。`src/i18n/locale.ts` 从全部 Locale 生成两区路径，且固定解析 `zh` 和 `en` 前缀。后续先把生成、解析、目录、SEO、OG、首页及界面语言选择统一到显式注册信息，再加入字典和资格。参考官网 `parsePublication()` 已有已审阅文案验证，`pagePath()` 省略默认语言前缀。继承纯函数与校验思路，接入现有 Astro 静态生成。 [Tool4Furry 当前语言实现](../../../src/i18n/locale.ts) · [LibreCosta pinned publication validator](https://github.com/librecosta/website/blob/1ed8ff06f207/src/site/publication-config.ts)
 
 扩展 `tests/language.test.ts` 和 `tests/discovery.test.mjs`，覆盖地区不同集合、默认前缀不重复、`zh-Hant` 和 `pt-BR` ID 与路径分离、生成与解析往返、未知与候选前缀、单区工具以及 Draft。两区产物比较路径、目录、菜单、索引和资源守卫使用的有效集合，实际线上可访问性单独检查。
+
+## 东亚语言候选投影
+
+Global DEV 在 `src/config/locale-preview.ts` 为繁體中文 `/zh-hant/`、日本語 `/ja/`、한국어 `/ko/` 投影完整页面。沿用站点首页、目录、关于、隐私、条款以及工具详情的 Astro 路由，包含 Draft 工具的开发权限。挂载的本地化 404 测试页使用各语言的 `/404/` 子路径。对未知路径的托管 404 回退仍需上线环境确认。
+
+Global DEV 的候选页面可通过共享菜单在五个当前可查看的语言之间切换。已发布语言页面的菜单继续读取正式资格。候选跨站导航尽量保留页面身份，并提示 CN 目标使用简体中文。对于公开 Draft 工具仍由现有目录回退规则处理。
+
+可用 `SITE_REGION=global SITE_LOCALE_PREVIEW=zh-Hant|ja|ko` 分别进行显式隔离构建，每次给 `SITE_LOCALE_PREVIEW` 传一个 Locale ID。产物位于 `.local/i18n-preview/<Locale>`，候选页面为 `noindex, nofollow`。正式输出目录、发现文件和已发布语言清单使用原有配置。

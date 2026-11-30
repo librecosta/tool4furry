@@ -78,8 +78,8 @@ describe('homepage editorial role projection', () => {
     for (const region of ['cn', 'global'] as const) {
       for (const locale of ['zh', 'en'] as const) {
         const entries = getRoleShowcases(region, locale);
-        expect(entries.find(role => role.id === 'painter')?.label).toEqual({ zh: '画师', en: 'Artists' });
-        expect(entries.find(role => role.id === 'composer')?.label).toEqual({ zh: '调音师', en: 'Audio Engineers' });
+        expect(entries.find(role => role.id === 'painter')?.label).toEqual({ zh: '画师', en: 'Artists', 'zh-Hant': '畫師', ja: 'イラスト制作者', ko: '일러스트레이터' });
+        expect(entries.find(role => role.id === 'composer')?.label).toMatchObject({ zh: '调音师', en: 'Audio Engineers' });
       }
     }
   });
@@ -203,7 +203,7 @@ describe('homepage editorial role projection', () => {
 
   it('defines six bilingual roles and two localized editorial stories without making tools', () => {
     expect(roleShowcases.map(role => role.id)).toEqual(['painter', 'composer', 'developer', 'animator', 'operations', 'studio']);
-    expect(roleShowcases.slice(3).map(role => ({ label: role.label, description: role.description }))).toEqual([
+    expect(roleShowcases.slice(3).map(role => ({ label: role.label, description: role.description }))).toMatchObject([
       { label: { zh: '动画师', en: 'Animators' }, description: { zh: '每一帧都值得打磨', en: 'Every frame deserves care.' } },
       { label: { zh: '运营', en: 'Community teams' }, description: { zh: '为内容与社群增添色彩', en: 'Bring more color to content and communities.' } },
       { label: { zh: '工作室', en: 'Studios' }, description: { zh: '工作细节决定成败', en: 'Details make the difference.' } },
@@ -212,6 +212,10 @@ describe('homepage editorial role projection', () => {
       expect(role.label.zh).toBeTruthy();
       expect(role.label.en).toBeTruthy();
       expect(role.description.en).toBeTruthy();
+      for (const locale of ['zh-Hant', 'ja', 'ko'] as const) {
+        expect(role.label[locale]).toBeTruthy();
+        expect(role.description[locale]).toBeTruthy();
+      }
     }
     expect(Object.keys(homepageCopy.zh)).toEqual(Object.keys(homepageCopy.en));
     for (const locale of ['zh', 'en'] as const) {

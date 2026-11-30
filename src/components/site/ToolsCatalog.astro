@@ -5,6 +5,7 @@ import type { Region } from '../../config/region';
 import { localeMetadata, type Locale } from '../../i18n/locale';
 import { getCatalogEntries, getCatalogSections } from '../../site/catalog';
 import { roles } from '../../site/roles';
+import { roleLabel } from '../../site/role-labels';
 import { roleIcon } from './role-icons';
 import { getLocalized } from '../../i18n/localized';
 import { getCatalogMessages } from '../../site/catalog-copy';
@@ -37,7 +38,7 @@ const onlyDrafts = realEntries.length > 0 && realEntries.every(entry => entry.st
         </div>
         <section class:list={[styles.fixed, styles.roleSection]} aria-labelledby="catalog-roles-heading">
           <h2 id="catalog-roles-heading" class={styles.heading}>{t('roles')}</h2>
-          <div class={styles.roles}>{Object.entries(roles).map(([id, role]) => { const Icon = roleIcon(id as keyof typeof roles); return <button type="button" disabled data-catalog-control data-filter="role" data-value={id} data-label={getLocalized(role, locale)} aria-pressed="false" lang={localeMetadata(region, locale).htmlLang} class:list={[styles.button, styles.role]}><span class:list={[styles.roleIcon, styles[id as keyof typeof roles]]}><Icon size={24} weight="regular" aria-hidden /></span><span>{getLocalized(role, locale)}</span></button>; })}</div>
+          <div class={styles.roles}>{(Object.keys(roles) as (keyof typeof roles)[]).map(id => { const Icon = roleIcon(id); const label = getLocalized(roleLabel(id), locale); return <button type="button" disabled data-catalog-control data-filter="role" data-value={id} data-label={label} aria-pressed="false" lang={localeMetadata(region, locale).htmlLang} class:list={[styles.button, styles.role]}><span class:list={[styles.roleIcon, styles[id]]}><Icon size={24} weight="regular" aria-hidden /></span><span>{label}</span></button>; })}</div>
         </section>
         <section class={styles.treeArea} aria-labelledby="catalog-categories-heading">
           <h2 id="catalog-categories-heading" class={styles.heading}>{t('categories')}</h2>

@@ -1,8 +1,8 @@
 ---
 import { localePaths } from '../../i18n/locale';
 import InformationPage from '../../components/site/InformationPage.astro';
-import { region } from '../../config/site';
-export function getStaticPaths() { return localePaths(region); }
+import { region, siteLocalePreview } from '../../config/site';
+export function getStaticPaths() { return localePaths(region, siteLocalePreview); }
 const { locale } = Astro.props;
 ---
 <InformationPage locale={locale} kind="privacy" />

@@ -5,6 +5,7 @@ import qq from '../assets/community/QQ-Group.avif?url&no-inline';
 import discord from '../assets/community/discord.png?url&no-inline';
 import telegram from '../assets/community/telegram.png?url&no-inline';
 import gofurry from '../assets/community/gofurry-favicon.png?url&no-inline';
+import { localizedHomepage } from './localized/site-copy';
 
 type CommunityCard = {
   id: 'qq' | 'discord' | 'telegram' | 'gofurry';
@@ -34,11 +35,18 @@ const copy = {
 /** Region selects community platforms; Locale selects copy and the GoFurry language. */
 export function getCommunityCards(region: Region, locale: Locale): readonly CommunityCard[] {
   const c = getLocalized(copy, locale);
-  return [
+  const cards: CommunityCard[] = [
     region === 'cn'
       ? { id: 'qq', title: c.qq, description: c.qqDescription, note: c.qqHint, qr: { src: qq, width: 128, height: 128, alt: c.qqAlt } }
       : { id: 'discord', title: c.discord, description: c.discordHint, href: 'https://discord.gg/gEEgV8pkS', action: c.discordAction, logo: discord },
     { id: 'telegram', title: c.telegram, description: c.telegramHint, href: 'https://t.me/+-Fn3F3hprS8wY2M9', action: c.telegramAction, logo: telegram },
     { id: 'gofurry', title: c.gofurry, description: c.gofurryDescription, href: locale === 'zh' ? 'https://go-furry.com/zh' : 'https://go-furry.com/', action: c.gofurryAction, logo: gofurry },
   ];
+  const translated: Partial<Record<Locale, Record<CommunityCard['id'], { title: string; description: string; action?: string; note?: string; qrAlt?: string }>>> =
+    Object.fromEntries(Object.entries(localizedHomepage).map(([id, home]) => [id, home.community]));
+  const community = translated[locale];
+  return community ? cards.map(card => {
+    const { qrAlt, ...labels } = community[card.id];
+    return { ...card, ...labels, qr: card.qr && { ...card.qr, alt: qrAlt ?? card.qr.alt } };
+  }) : cards;
 }

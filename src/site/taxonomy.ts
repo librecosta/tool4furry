@@ -1,4 +1,13 @@
-export const domains = {
+import { localizedTaxonomy } from './localized/site-copy';
+
+function translatedLabel(group: 'domains' | 'groups', id: string) {
+  return Object.fromEntries(Object.entries(localizedTaxonomy).flatMap(([locale, groups]) => {
+    const label = (groups[group] as Readonly<Partial<Record<string, string>>>)[id];
+    return label ? [[locale, label]] : [];
+  }));
+}
+
+const domainCopy = {
   images: { zh: '图像与素材', en: 'Images & Assets' },
   creative: { zh: '创作与设计', en: 'Creative & Design' },
   characters: { zh: '角色与设定', en: 'Characters & Worldbuilding' },
@@ -7,8 +16,11 @@ export const domains = {
   development: { zh: '开发与数据', en: 'Development & Data' },
   files: { zh: '文件与效率', en: 'Files & Productivity' },
 } as const;
+export const domains = Object.fromEntries(Object.entries(domainCopy).map(([id, copy]) => [
+  id, { ...copy, ...translatedLabel('domains', id) },
+])) as typeof domainCopy;
 export type DomainId = keyof typeof domains;
-export const groups = {
+const groupCopy = {
   'pdf-tools': {category:'documents',zh:'PDF 工具',en:'PDF Tools'},
   'file-operations': {category:'files',zh:'文件操作',en:'File Operations'},
   'text-processing': {category:'text',zh:'文本处理',en:'Text Processing'},
@@ -26,8 +38,11 @@ export const groups = {
   string,
   { category: DomainId; zh: string; en: string }
 >;
+export const groups = Object.fromEntries(Object.entries(groupCopy).map(([id, copy]) => [
+  id, { ...copy, ...translatedLabel('groups', id) },
+])) as typeof groupCopy;
 export type GroupId = keyof typeof groups;
-export const audiences = {
+const audienceCopy = {
   creator: {
     zh: '创作者',
     en: 'Creator',
@@ -53,8 +68,21 @@ export const audiences = {
     },
   },
 } as const;
+function translatedContext<T extends { zh: string; en: string; reason: { zh: string; en: string } }>(
+  group: 'audiences' | 'contexts', id: string, copy: T,
+): T {
+  const labels = Object.entries(localizedTaxonomy).flatMap(([locale, groups]) => {
+    const value = (groups[group] as Readonly<Partial<Record<string, { label: string; reason: string }>>>)[id];
+    return value ? [{ locale, ...value }] : [];
+  });
+  return { ...copy, ...Object.fromEntries(labels.map(({ locale, label }) => [locale, label])),
+    reason: { ...copy.reason, ...Object.fromEntries(labels.map(({ locale, reason }) => [locale, reason])) } };
+}
+export const audiences = Object.fromEntries(Object.entries(audienceCopy).map(([id, copy]) => [
+  id, translatedContext('audiences', id, copy),
+])) as typeof audienceCopy;
 export type AudienceId = keyof typeof audiences;
-export const contexts = {
+const contextCopy = {
   studio: {
     zh: '工作室',
     en: 'Studio',
@@ -72,4 +100,7 @@ export const contexts = {
     },
   },
 } as const;
+export const contexts = Object.fromEntries(Object.entries(contextCopy).map(([id, copy]) => [
+  id, translatedContext('contexts', id, copy),
+])) as typeof contextCopy;
 export type ContextId = keyof typeof contexts;

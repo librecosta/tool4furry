@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const paletteExtractorDefinition: ToolDefinition = {
   id: 'palette-extractor',
@@ -11,6 +12,7 @@ export const paletteExtractorDefinition: ToolDefinition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['palette-extractor'],
     zh: {
       title: '图片调色板提取',
       summary: '发现作品中的配色，编辑色卡并制作分享图。',

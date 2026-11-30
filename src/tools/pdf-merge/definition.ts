@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'pdf-merge',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['pdf-merge'],
     zh: {
       title: 'PDF 合并',
       description: '在浏览器本地按自定顺序合并多个 PDF，无需上传。',

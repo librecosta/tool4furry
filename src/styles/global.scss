@@ -33,6 +33,15 @@
   html[data-font-profile='sc'] {
     --t4f-font-latin-fallback: 'T4F DM Mixed Fallback', 'T4F DM Sans Fallback';
   }
+  html[data-font-profile='tc'] {
+    --t4f-font-sans: 'DM Sans Variable', 'Noto Sans TC Variable', system-ui, sans-serif;
+  }
+  html[data-font-profile='jp'] {
+    --t4f-font-sans: 'DM Sans Variable', 'Noto Sans JP Variable', system-ui, sans-serif;
+  }
+  html[data-font-profile='kr'] {
+    --t4f-font-sans: 'DM Sans Variable', 'Noto Sans KR Variable', system-ui, sans-serif;
+  }
   body {
     font-family: var(--t4f-font-sans);
     font-weight: 400;

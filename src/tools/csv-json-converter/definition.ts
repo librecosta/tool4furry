@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'csv-json-converter',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['csv-json-converter'],
     zh: {
       title: 'CSV / JSON 转换',
       summary: '转换、检查并导出 CSV、TSV 和 JSON 数据。',

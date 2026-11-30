@@ -2,9 +2,9 @@
 import { localePaths } from '../../../i18n/locale';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import ToolsCatalog from '../../../components/site/ToolsCatalog.astro';
-import { region } from '../../../config/site';
+import { region, siteLocalePreview } from '../../../config/site';
 import { getSiteMessages } from '../../../i18n/messages';
-export function getStaticPaths() { return localePaths(region); }
+export function getStaticPaths() { return localePaths(region, siteLocalePreview); }
 const { locale } = Astro.props;
 const t = getSiteMessages(locale);
 ---

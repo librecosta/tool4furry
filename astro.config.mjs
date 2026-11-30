@@ -5,9 +5,18 @@ import react from '@astrojs/react';
 import { assertLocaleConfiguration, parseRegion, regions } from './src/config/region.ts';
 import { tools } from './src/tools/registry.ts';
 import { assertToolLoaderContract, toolBuildDefines } from './src/tools/build-availability.ts';
+import { getPageLocalePreview } from './src/config/locale-preview.ts';
+import { locales } from './src/i18n/locale-registry.ts';
+import { localeFontDelivery } from './scripts/locale-fonts.mjs';
 
 assertLocaleConfiguration();
 const region = parseRegion(process.env.SITE_REGION);
+const selectedLocale = process.env.SITE_LOCALE_PREVIEW;
+const isolatedPreview = getPageLocalePreview(region, false, selectedLocale);
+const cacheKey = selectedLocale ? `${region}-${selectedLocale}` : region;
+const fontProfiles = preview =>
+  [...regions[region].publishedLocales, ...(preview?.locales ?? [])].map(locale => locales[locale].fontProfile);
+const localeFonts = localeFontDelivery(fontProfiles(isolatedPreview), fontProfiles(getPageLocalePreview(region, true)));
 const toolDefines = toolBuildDefines(tools, region);
 assertToolLoaderContract(tools, readFileSync(new URL('./src/tools/loaders.ts', import.meta.url), 'utf8'));
 
@@ -21,7 +30,7 @@ function guardTranslationProjection(worker = false) {
         if (chunk.type !== 'chunk') continue;
         for (const id of Object.keys(chunk.modules)) {
           const source = id.replaceAll('\\', '/').split('?')[0];
-          if (/\/src\/(?:i18n\/(?:resources(?:\.ts|\/)|messages\.ts$|tool-messages\.ts$)|site\/(?:catalog-copy|information-content|tool-content)\.ts$)/.test(source))
+          if (/\/src\/(?:i18n\/(?:resources(?:\.ts|\/)|messages\.ts$|tool-messages\.ts$)|site\/(?:localized\/|(?:catalog-copy|information-content|tool-content|role-labels)\.ts$))/.test(source))
             this.error('Build-only language data in ' + chunk.fileName + ': ' + source);
         }
       }
@@ -77,10 +86,10 @@ const scopeToolStyles = {
 export default defineConfig({
   output: 'static',
   site: regions[region].origin,
-  outDir: `./dist/${region}`,
-  cacheDir: `./node_modules/.astro/${region}`,
+  outDir: selectedLocale ? `./.local/i18n-preview/${selectedLocale}` : `./dist/${region}`,
+  cacheDir: `./node_modules/.astro/${cacheKey}`,
   build: { inlineStylesheets: 'never' },
-  integrations: [react(), scopeToolStyles],
+  integrations: [react(), scopeToolStyles, localeFonts.integration],
   vite: {
     // Audio export loads the selected encoder from a module Worker.
     worker: { format: 'es', plugins: () => [guardTranslationProjection(true)] },
@@ -95,10 +104,11 @@ export default defineConfig({
     },
     // Vite discovers dynamic imports before cross-module status checks fold away.
     // This is a projection of Registry metadata, never a second release setting.
-    define: toolDefines,
-    cacheDir: `./node_modules/.vite/${region}`,
+    define: { ...toolDefines, 'import.meta.env.T4F_LOCALE_PREVIEW': JSON.stringify(selectedLocale ?? '') },
+    cacheDir: `./node_modules/.vite/${cacheKey}`,
     server: { strictPort: true },
     plugins: [
+      localeFonts.vite,
       guardTranslationProjection(),
       {
         // Assert module ownership even when the bundler merges an experiment into a shared chunk.

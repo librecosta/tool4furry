@@ -2,8 +2,9 @@
 import styles from './SiteLayout.module.scss';
 import { localeMetadata, type Locale } from '../i18n/locale';
 import { getLanguageMenu } from '../site/language';
-import { publicPageGraph } from '../site/page-variants';
-import { region, regionConfig } from '../config/site';
+import { publicPageGraph, resolvePage } from '../site/page-variants';
+import { region, regionConfig, siteLocalePreview } from '../config/site';
+import { tools } from '../tools/registry';
 import { getSiteMessages } from '../i18n/messages';
 import { resolvePageTheme } from '../styles/theme';
 import appearanceSource from '../styles/appearance-controller.js?raw';
@@ -27,6 +28,11 @@ const t = getSiteMessages(locale);
 const page = noindex ? undefined : publicPageGraph.find(Astro.url.pathname, region);
 const seo = page && publicPageGraph.getSeo(page);
 const language = localeMetadata(region, locale);
+const candidate = siteLocalePreview?.locales.includes(locale);
+const candidatePage = candidate && !noindex && resolvePage(Astro.url.pathname, region, tools, false, siteLocalePreview).page;
+const candidateCanonical = candidatePage && new URL(Astro.url.pathname, regionConfig.origin).href;
+const supplementalFont = ['tc', 'jp', 'kr'].includes(language.fontProfile)
+  && (candidate || !!seo) ? `/_fonts/${language.fontProfile}/wght.css` : undefined;
 const resolvedTitle = fullTitle ?? `${title} · Tool4Furry`;
 const resolvedDescription = description ?? t.intro;
 // Static data on the default-locale root only; never an executable enhancement.
@@ -46,6 +52,7 @@ const documentScrollSource = `(() => {\n${scrollMetrics.replace('export function
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" as="font" type="font/woff2" href={dmSansLatin} crossorigin="anonymous" />
+    {supplementalFont && <link rel="stylesheet" href={supplementalFont} />}
     <script is:inline id="t4f-appearance" data-default={theme.appearance} data-region-origins={regionOrigins} set:html={appearanceSource} />
     <meta name="description" content={resolvedDescription} />
     <title>{resolvedTitle}</title>
@@ -71,6 +78,8 @@ const documentScrollSource = `(() => {\n${scrollMetrics.replace('export function
       <meta name="twitter:image" content={socialImage} />
       <meta name="twitter:image:alt" content={socialImageAlt} />
     </>}
+    {candidateCanonical && <link rel="canonical" href={candidateCanonical} />}
+    {candidateCanonical && <meta property="og:locale" content={language.ogLocale} />}
     {!seo && <meta name="robots" content="noindex, nofollow" />}
   </head>
   <body class:list={[styles.body, catalogWorkbench && styles.viewport]}>
@@ -87,7 +96,7 @@ const documentScrollSource = `(() => {\n${scrollMetrics.replace('export function
             <Brand navigation locale={locale} />
             <ToolboxDisclosure locale={locale} />
           </div>
-          <NavigationControls locale={locale} navigation={getLanguageMenu(Astro.url.pathname, region, undefined, import.meta.env.DEV)} />
+          <NavigationControls locale={locale} navigation={getLanguageMenu(Astro.url.pathname, region, undefined, import.meta.env.DEV, siteLocalePreview)} />
         </nav>
       </header>}
       <slot />

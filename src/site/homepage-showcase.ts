@@ -3,7 +3,9 @@ import type { Locale } from '../i18n/locale';
 import type { Localized } from '../i18n/localized';
 import { getCatalogEntries, type CatalogEntry } from './catalog';
 import { tools } from '../tools/registry';
-import { roleLabel, type RoleId } from './roles';
+import type { RoleId } from './roles';
+import { roleLabel } from './role-labels';
+import { localizedHomepage } from './localized/site-copy';
 import luminousBlue from '../assets/illustrations/luminous-blue.avif?url&no-inline';
 import luminousPurple from '../assets/illustrations/luminous-purple.avif?url&no-inline';
 import lynxArtist from '../assets/illustrations/roles/lynx-artist.avif?url&no-inline';
@@ -57,7 +59,7 @@ export function hasHomeMedia(media?: HomeMedia): media is HomeMedia {
     && Number.isInteger(media.height) && media.height > 0;
 }
 
-export const roleShowcases: readonly RoleShowcase[] = [
+const roleShowcaseBase: readonly RoleShowcase[] = [
   { id: 'painter', label: roleLabel('painter'), description: { zh: '从画布到交付素材', en: 'From the canvas to finished assets' }, toolIds: ['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'svg-converter'], media: { src: lynxArtist, width: 1086, height: 1448, alt: { zh: '', en: '' } } },
   { id: 'composer', label: roleLabel('composer'), description: { zh: '围绕声音的创作日常', en: 'The everyday work around sound' }, toolIds: ['audio-trimmer'], media: { src: songbirdMusicProducer, width: 1086, height: 1448, alt: { zh: '', en: '' } } },
   { id: 'developer', label: roleLabel('developer'), description: { zh: '让创作与代码相遇', en: 'Where creative work meets code' }, toolIds: ['image-converter', 'image-resize-crop', 'image-compressor', 'json-formatter', 'url-base64', 'timestamp-converter', 'file-hash', 'text-diff', 'csv-json-converter', 'code-image-generator', 'regex-tester', 'uuid-generator'], media: { src: wolfDeveloper, width: 1086, height: 1448, alt: { zh: '', en: '' } } },
@@ -65,6 +67,11 @@ export const roleShowcases: readonly RoleShowcase[] = [
   { id: 'operations', label: { ...roleLabel('operations'), en: 'Community teams' }, description: { zh: '为内容与社群增添色彩', en: 'Bring more color to content and communities.' }, toolIds: ['image-converter', 'image-resize-crop', 'image-compressor', 'image-watermark', 'exif-metadata', 'qr-code-generator', 'text-cleaner', 'text-diff', 'timestamp-converter', 'markdown-editor', 'video-frame-extractor'], media: { src: tabbyCatCommunityCurator, width: 1086, height: 1448, alt: { zh: '', en: '' } } },
   { id: 'studio', label: roleLabel('studio'), description: { zh: '工作细节决定成败', en: 'Details make the difference.' }, toolIds: ['pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'markdown-editor', 'csv-json-converter'], media: { src: lionStudio, width: 1086, height: 1448, alt: { zh: '', en: '' } } },
 ];
+export const roleShowcases = roleShowcaseBase.map(role => ({
+  ...role,
+  label: { ...role.label, ...Object.fromEntries(Object.entries(localizedHomepage).map(([locale, home]) => [locale, home.roles[role.id].label])) },
+  description: { ...role.description, ...Object.fromEntries(Object.entries(localizedHomepage).map(([locale, home]) => [locale, home.roles[role.id].description])) },
+}));
 
 export function getRoleShowcases(region: Region, locale: Locale, dev = false, registry = tools, roles = roleShowcases) {
   const entries = new Map(getCatalogEntries(region, registry, dev, locale).map(entry => [entry.id, entry]));
@@ -101,10 +108,11 @@ const en: { [K in keyof typeof zh]: typeof zh[K] } = {
   principlesDetail: "On the technical side, we'll explore WebAssembly, WebGL, WebGPU, and Three.js as needed to support more advanced image computation, real-time rendering, and interactive creation.",
   principlesSource: 'View source code',
 };
-export const homepageCopy = { zh, en };
+export const homepageCopy = { zh, en, ...Object.fromEntries(Object.entries(localizedHomepage).map(([locale, home]) => [locale, home.copy])) };
 
 type EditorialStory = { id: 'feedback' | 'collaboration'; title: string; body: string; link: { label: string; href: string } };
 export const homepageStories = {
+  ...Object.fromEntries(Object.entries(localizedHomepage).map(([locale, home]) => [locale, home.stories])),
   zh: [
     { id: 'feedback', title: '反馈与改进', body: '我们持续完善 Tool4Furry 的功能与使用体验。如果你在使用过程中遇到问题，或有功能建议和新的工具需求，欢迎提交反馈。', link: { label: '提交反馈', href: 'https://github.com/librecosta/tool4furry/issues' } },
     { id: 'collaboration', title: '交流与合作', body: '我们欢迎与创作者、开发者及社群组织交流。有关工具开发、技术协作或项目合作，可通过邮件与我们联系。', link: { label: '联系我们', href: 'mailto:contact@librecosta.com' } },
@@ -117,6 +125,7 @@ export const homepageStories = {
 
 type HomepagePillar = { id: 'experience' | 'safety' | 'privacy'; title: string; description: string; links: readonly { label: string; href: string }[] };
 export const homepagePillars = {
+  ...Object.fromEntries(Object.entries(localizedHomepage).map(([locale, home]) => [locale, home.pillars])),
   zh: [
     { id: 'experience', title: '体验优先', description: '我们关心你操作的每一步，从使用者的角度出发用心打磨每一款工具。让清晰易懂的界面、及时准确的反馈带给你更好的交互体验。', links: [{ label: '浏览工具箱', href: '/tools/' }, { label: '关于项目', href: '/about/' }] },
     { id: 'safety', title: '安全优先', description: '从用户管理、支付到服务的权限边界，我们严格遵守安全开发的业界标准，积极升级、维护我们的服务。', links: [{ label: '问题反馈', href: 'https://github.com/librecosta/tool4furry/issues' }, { label: '安全漏洞报告', href: 'mailto:contact@librecosta.com' }] },

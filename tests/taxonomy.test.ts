@@ -21,7 +21,7 @@ describe('publication metadata gate', () => {
       'development',
       'files',
     ]);
-    expect(groups).toEqual({
+    expect(Object.fromEntries(Object.entries(groups).map(([id, { category, zh, en }]) => [id, { category, zh, en }]))).toEqual({
       'pdf-tools': {category:'documents',zh:'PDF 工具',en:'PDF Tools'},
       'file-operations': {category:'files',zh:'文件操作',en:'File Operations'},
       'text-processing': {category:'text',zh:'文本处理',en:'Text Processing'},
@@ -35,6 +35,9 @@ describe('publication metadata gate', () => {
         en: 'Image Processing',
       },
     });
+    for (const group of Object.values(groups)) {
+      for (const locale of ['zh-Hant', 'ja', 'ko'] as const) expect(Object.hasOwn(group, locale)).toBe(true);
+    }
     expect(() => assertValidRegistry(tools, toolLoaders)).not.toThrow();
     expect(tools.map((tool) => [tool.id, tool.status])).toEqual([
       ['image-converter', 'published'],

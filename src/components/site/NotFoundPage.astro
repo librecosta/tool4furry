@@ -1,0 +1,18 @@
+---
+import styles from '../../pages/404.module.scss';
+import { localizedPath, type Locale } from '../../i18n/locale';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { region } from '../../config/site';
+import { getSiteMessages } from '../../i18n/messages';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = getSiteMessages(locale);
+---
+<SiteLayout locale={locale} title="404" noindex>
+  <main id="main-content" class:list={[styles.fluid, styles.readable, styles.main]}>
+    <span class={styles.badge}>404</span>
+    <h1 class={styles.title}>{t.notFound}</h1>
+    <p class={styles.intro}>{t.notFoundDetail}</p>
+    <a href={localizedPath('/', region, locale)} class={styles.link}>{t.back}</a>
+  </main>
+</SiteLayout>

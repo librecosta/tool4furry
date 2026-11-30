@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'pdf-split',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['pdf-split'],
     zh: {
       title: 'PDF 拆分',
       description: '本地预览选页，提取 PDF 或将所选页面逐页打包 ZIP。',

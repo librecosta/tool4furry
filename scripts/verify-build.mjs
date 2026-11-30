@@ -222,6 +222,12 @@ const files = (await readdir(root, { recursive: true })).map((file) =>
 assert(!files.some(file => /^(?:assets\/tool-icons\/|community\/|visuals\/home\/|visuals\/wavefield\/wavefield\.avif$|brand\/creative-fragments\.svg$)/.test(file)), 'Migrated/unused component assets are not duplicated at old public URLs');
 const published = tools.filter(tool => tool.status === 'published' && tool.regions.includes(region));
 const publishedLocalePaths = localePaths(region);
+const publishedFontProfiles = new Set(publishedLocalePaths.map(({ props }) => localeMetadata(region, props.locale).fontProfile));
+for (const path of files) {
+  const family = /^_fonts\/([^/]+)/.exec(path)?.[1];
+  if (family) assert(publishedFontProfiles.has(family), `Unpublished font profile: ${path}`);
+  assert(!/^_astro\/noto-sans-(?:tc|jp|kr)-.+\.woff2$/.test(path), `Supplemental font must be page-scoped: ${path}`);
+}
 for (const { params: { locale: directory } } of publishedLocalePaths) {
   const prefix = directory ? `${directory}/` : '';
   assert.deepEqual(

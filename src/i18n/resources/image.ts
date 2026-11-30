@@ -40,4 +40,67 @@ const zh = {
   "image.viewer.error": "图片预览无法加载，请重新选择图片或生成结果。"
 } as const;
 
-export const translations = { zh } as const;
+const zhHant = {
+  "image.preview": "圖片預覽",
+  "image.original": "原圖",
+  "image.output": "結果",
+  "image.compare": "對比",
+  "image.closePreview": "關閉圖片預覽",
+  "image.maximizePreview": "全螢幕預覽",
+  "image.restorePreview": "退出全螢幕預覽",
+  "image.previewToggle": "預覽內容",
+  "image.outputUnavailable": "結果尚未就緒或已失效。",
+  "image.viewer.fit": "適應視窗",
+  "image.viewer.actual": "100% 實際尺寸",
+  "image.viewer.zoomIn": "放大圖片",
+  "image.viewer.zoomOut": "縮小圖片",
+  "image.viewer.reset": "重設檢視",
+  "image.viewer.viewport": "圖片檢視區域",
+  "image.viewer.instructions": "滾輪或雙指縮放，拖曳平移。方向鍵移動，+/- 縮放，0 適應視窗，1 實際尺寸。",
+  "image.viewer.loading": "載入預覽…",
+  "image.viewer.error": "圖片預覽無法載入，請重新選擇圖片或產生結果。",
+} as const;
+
+const ja = {
+  "image.preview": "画像プレビュー",
+  "image.original": "元画像",
+  "image.output": "出力",
+  "image.compare": "比較",
+  "image.closePreview": "画像プレビューを閉じる",
+  "image.maximizePreview": "全画面でプレビュー",
+  "image.restorePreview": "全画面プレビューを終了",
+  "image.previewToggle": "プレビュー内容",
+  "image.outputUnavailable": "出力がまだ作成されていないか、更新されていません。",
+  "image.viewer.fit": "ウィンドウに合わせる",
+  "image.viewer.actual": "実寸 100%",
+  "image.viewer.zoomIn": "拡大",
+  "image.viewer.zoomOut": "縮小",
+  "image.viewer.reset": "表示をリセット",
+  "image.viewer.viewport": "画像の表示領域",
+  "image.viewer.instructions": "スクロールやピンチで拡大縮小し、ドラッグで表示位置を移動できます。方向キーで移動、＋／－で拡大縮小、0 で画面に合わせ、1 で実寸を表示します。",
+  "image.viewer.loading": "プレビューを読み込み中…",
+  "image.viewer.error": "画像のプレビューを読み込めませんでした。画像を選び直すか、処理をやり直してください。",
+} as const;
+
+const ko = {
+  "image.preview": "이미지 미리보기",
+  "image.original": "원본",
+  "image.output": "출력",
+  "image.compare": "비교",
+  "image.closePreview": "이미지 미리보기 닫기",
+  "image.maximizePreview": "전체 화면 미리보기",
+  "image.restorePreview": "전체 화면 미리보기 종료",
+  "image.previewToggle": "내용 미리보기",
+  "image.outputUnavailable": "출력이 아직 준비되지 않았거나 이전 결과입니다.",
+  "image.viewer.fit": "창에 맞추기",
+  "image.viewer.actual": "실제 크기 100%",
+  "image.viewer.zoomIn": "확대",
+  "image.viewer.zoomOut": "축소",
+  "image.viewer.reset": "보기 초기화",
+  "image.viewer.viewport": "이미지 보기 영역",
+  "image.viewer.instructions": "스크롤이나 두 손가락으로 확대·축소하고 드래그로 이동할 수 있습니다. 방향키는 이동, +/−는 확대·축소, 0은 창에 맞추기, 1은 실제 크기입니다.",
+  "image.viewer.loading": "미리보기를 불러오는 중…",
+  "image.viewer.error": "이미지 미리보기를 불러오지 못했습니다. 이미지를 다시 선택하거나 결과를 새로 생성하세요.",
+} as const;
+
+export const translations = { zh, 'zh-Hant': zhHant, ja, ko } as const;

@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 export const definition = {
   id: 'zip-manager',
@@ -9,6 +10,7 @@ export const definition = {
   status: 'published',
   regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['zip-manager'],
     zh: {
       title: 'ZIP 管理',
       description: '创建包含目录的 ZIP，浏览并提取现有归档。',
