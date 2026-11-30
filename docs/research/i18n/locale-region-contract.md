@@ -93,6 +93,6 @@ I18N-B 的国际区开发服务提供 `/lab/locale/{prefix}/` 候选检查页，
 
 Global DEV 在 `src/config/locale-preview.ts` 为繁體中文 `/zh-hant/`、日本語 `/ja/`、한국어 `/ko/` 投影完整页面。沿用站点首页、目录、关于、隐私、条款以及工具详情的 Astro 路由，包含 Draft 工具的开发权限。挂载的本地化 404 测试页使用各语言的 `/404/` 子路径。对未知路径的托管 404 回退仍需上线环境确认。
 
-Global DEV 的候选页面可通过共享菜单在五个当前可查看的语言之间切换。已发布语言页面的菜单继续读取正式资格。候选跨站导航尽量保留页面身份，并提示 CN 目标使用简体中文。对于公开 Draft 工具仍由现有目录回退规则处理。
+Global DEV 的共享菜单在五种语言的页面上都提供相同的五个语言选项。正式构建的菜单读取已发布语言资格。候选跨站导航尽量保留页面身份，并提示 CN 目标使用简体中文。对于公开 Draft 工具仍由现有目录回退规则处理。
 
 可用 `SITE_REGION=global SITE_LOCALE_PREVIEW=zh-Hant|ja|ko` 分别进行显式隔离构建，每次给 `SITE_LOCALE_PREVIEW` 传一个 Locale ID。产物位于 `.local/i18n-preview/<Locale>`，候选页面为 `noindex, nofollow`。正式输出目录、发现文件和已发布语言清单使用原有配置。

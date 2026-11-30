@@ -102,7 +102,23 @@ it('routes only enabled full candidates and keeps published language menus intac
   expect(getPageLocalePreview('global', false, 'ja')?.locales).toEqual(['ja']);
   expect(() => getPageLocalePreview('cn', false, 'ja')).toThrow();
   expect(() => getPageLocalePreview('global', false, 'fr')).toThrow();
-  expect(getLanguageMenu('/tools/shared/', 'global', registry, true, dev).options.map(({ locale }) => locale)).toEqual(['zh', 'en']);
+  const visibleLocales = ['zh', 'en', 'zh-Hant', 'ja', 'ko'] as const;
+  for (const page of ['/', '/tools/shared/', '/tools/draft/']) {
+    for (const locale of visibleLocales) {
+      const currentPath = localizedPath(page, 'global', locale);
+      const menu = getLanguageMenu(currentPath, 'global', registry, true, dev);
+      expect(menu.options.map(option => option.locale)).toEqual(visibleLocales);
+      expect(menu.options.map(option => option.href)).toEqual(
+        visibleLocales.map(id => localizedPath(page, 'global', id)),
+      );
+      expect(menu.options.filter(option => option.current).map(option => option.href)).toEqual([currentPath]);
+    }
+  }
+  const isolated = getPageLocalePreview('global', false, 'ja');
+  expect(getLanguageMenu('/', 'global', registry, false, isolated).options.map(({ locale }) => locale))
+    .toEqual(['zh', 'en']);
+  expect(getLanguageMenu('/ja/', 'global', registry, false, isolated).options.map(({ locale }) => locale))
+    .toEqual(['zh', 'en', 'ja']);
   const japanese = getLanguageMenu('/ja/tools/shared/?q=private#private', 'global', registry, true, dev);
   expect(japanese.options.find(({ current }) => current)?.href).toBe('/ja/tools/shared/');
   expect(japanese.options.find(({ locale }) => locale === 'ko')?.href).toBe('/ko/tools/shared/');
