@@ -114,6 +114,7 @@ export default function QrStudio({ locale }: ToolProps) {
   const [nativeFullscreen, setNativeFullscreen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const eccExplicit = useRef(false);
+  const versionExplicit = useRef(false);
   const seedExplicit = useRef(false);
   const sceneElement = useRef<HTMLDivElement>(null);
   const settingsBar = useRef<HTMLDivElement>(null);
@@ -303,13 +304,17 @@ export default function QrStudio({ locale }: ToolProps) {
   function selectStyle(id: StyleId, reset = false) {
     if (id === recipe.style.id && !reset) return;
     if (recipe.body.engine === 'halftone') image.setLocalFile(undefined);
-    const { revision, recommendedEcc } = styleRegistry[id];
+    const { revision, recommendedEcc, defaultVersion } = styleRegistry[id];
     const next = applyStyle(recipe, { id, revision });
     if (reset) seedExplicit.current = false;
     changeRecipe({
       ...next,
       seed: reset ? sampleSeed(recipe.content.value) : recipe.seed,
-      encoding: { ...next.encoding, ecc: eccExplicit.current ? next.encoding.ecc : recommendedEcc },
+      encoding: {
+        ...next.encoding,
+        ecc: eccExplicit.current ? next.encoding.ecc : recommendedEcc,
+        version: versionExplicit.current ? next.encoding.version : defaultVersion,
+      },
       protection: { ...next.protection, quietZone: recipe.protection.quietZone },
     });
   }
@@ -425,7 +430,10 @@ export default function QrStudio({ locale }: ToolProps) {
                     options={[{ value: 'auto', label: t('自动', 'Auto') }, ...versions.map(value => ({ value, label: value }))]}
                     onValueChange={value => {
                       const version = value === 'auto' ? value : Number(value);
-                      if (version === 'auto' || isVersion(version)) changeRecipe({ ...recipe, encoding: { ...recipe.encoding, version } });
+                      if (version === 'auto' || isVersion(version)) {
+                        versionExplicit.current = true;
+                        changeRecipe({ ...recipe, encoding: { ...recipe.encoding, version } });
+                      }
                     }} />
                   <SelectField label={t('掩模', 'Mask')} value={String(recipe.encoding.mask)}
                     options={[{ value: 'auto', label: t('自动', 'Auto') }, ...masks.map(value => ({ value, label: value }))]}

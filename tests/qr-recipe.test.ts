@@ -59,6 +59,17 @@ it.each(styleIds.filter(id => id !== 'standard'))('round-trips candidate %s and 
   expect(validateCreativeRecipe(JSON.parse(JSON.stringify(recipe)))).toEqual(recipe);
 });
 
+it('uses the tuned module and encoding defaults for style samples', () => {
+  for (const id of ['a1', 'a1c', 'r1', 'h1'] as const) {
+    expect(createStyleSample(id).body).toMatchObject({ size: { kind: 'fixed', value: 0.75 } });
+  }
+  expect(createStyleSample('a1c').appearance.opacity).toBe(0.5);
+  expect(createStyleSample('a2').encoding).toMatchObject({ ecc: 'Q', version: 'auto' });
+  expect(createStyleSample('sp1').body).toMatchObject({ contentStroke: 0.45, xStroke: 0.45 });
+  expect(createStyleSample('c2').encoding.version).toBe(8);
+  expect(createStyleSample('g1').appearance.body).toMatchObject({ kind: 'linear', space: 'symbol' });
+});
+
 it('validates size, opacity, gradient coordinates and paint references at the Recipe boundary', () => {
   const recipe = createStyleSample('g1');
   const withBody = (change: object) => () => validateCreativeRecipe({ ...recipe, body: { ...recipe.body, ...change } });

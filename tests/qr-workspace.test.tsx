@@ -263,6 +263,52 @@ it('opens encoding separately and shares its error correction with the workspace
   expect(container.querySelector('[data-qr-parameters]')).toBeNull();
 });
 
+it('applies the style defaults until encoding settings are explicitly chosen', () => {
+  renderStudio();
+  const encoding = button('Encoding');
+  const card = () => within(screen.getByRole('dialog', { name: 'Encoding' }));
+  const version = () => card().getByRole('combobox', { name: 'QR version' });
+  const setEncoding = (field: string, value: string) => {
+    fireEvent.click(card().getByRole('combobox', { name: field }));
+    const option = screen.getByRole('option', { name: value });
+    fireEvent.pointerDown(option, { pointerType: 'mouse' });
+    fireEvent.click(option);
+  };
+  const selectStyle = (name: string) => fireEvent.click(button(name));
+
+  selectStyle('Lines');
+  const quickCorrection = within(screen.getByRole('group', { name: 'Error correction' }));
+  expect(quickCorrection.getByRole('button', { name: 'Q' }).getAttribute('aria-pressed')).toBe('true');
+  selectStyle('Image halftone');
+  fireEvent.click(button('Reset style'));
+  fireEvent.click(encoding);
+  expect(version().textContent).toBe('8');
+  expect(card().getByText(/QR v8 · 49 × 49 · Mask [0-7]/)).toBeTruthy();
+  fireEvent.click(encoding);
+
+  selectStyle('Lines');
+  fireEvent.click(encoding);
+  expect(version().textContent).toBe('Auto');
+  setEncoding('QR version', '9');
+  setEncoding('Mask', '3');
+  fireEvent.click(encoding);
+  fireEvent.click(quickCorrection.getByRole('button', { name: 'L' }));
+
+  selectStyle('Image halftone');
+  fireEvent.click(encoding);
+  expect(version().textContent).toBe('9');
+  expect(card().getByText('QR v9 · 53 × 53 · Mask 3')).toBeTruthy();
+  expect(card().getByRole('combobox', { name: 'Error correction' }).textContent).toBe('L');
+  setEncoding('QR version', 'Auto');
+  fireEvent.click(encoding);
+
+  selectStyle('Lines');
+  selectStyle('Image halftone');
+  fireEvent.click(button('Reset style'));
+  fireEvent.click(encoding);
+  expect(version().textContent).toBe('Auto');
+});
+
 it('uses inline pattern and body choices and exposes a seed only for randomized drawing', () => {
   renderStudio();
   const patterns = button('Background and patterns');

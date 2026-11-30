@@ -48,7 +48,11 @@ export function createStandardRecipe(content: string = styleRegistry.standard.sa
 export function createStyleSample(id: StyleId): CreativeQrRecipe {
   const style = styleRegistry[id];
   const recipe = createStandardRecipe(style.sample, style.recommendedEcc);
-  return applyStyle({ ...recipe, seed: id === 'standard' ? recipe.seed : sampleSeed(style.sample) }, { id, revision: style.revision });
+  return applyStyle({
+    ...recipe,
+    encoding: { ...recipe.encoding, version: style.defaultVersion },
+    seed: id === 'standard' ? recipe.seed : sampleSeed(style.sample),
+  }, { id, revision: style.revision });
 }
 
 export function validateCreativeRecipe(input: unknown): CreativeQrRecipe {

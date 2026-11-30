@@ -518,7 +518,15 @@ $stacked-header: 720px;
       color: var(--t4f-text-primary);
       text-align: center;
 
-      &:focus { border-bottom-color: var(--t4f-support-lavender); }
+      &:focus {
+        outline: none;
+        border-bottom-color: var(--t4f-support-lavender);
+        background: color-mix(in srgb, transparent, var(--t4f-focus) 12%);
+      }
+
+      @media (forced-colors: active) {
+        &:focus-visible { border-bottom-color: Highlight; }
+      }
     }
 
     span { color: var(--t4f-text-secondary); }

@@ -72,7 +72,7 @@ function generateComposition(matrix: CreativeMatrix, { contentStroke, xStroke }:
 
 export const compositionEngine = {
   id: 'composition', revision,
-  defaults: { engine: 'composition', revision, contentStroke: 0.7, xStroke: 0.7 } satisfies CompositionBody,
+  defaults: { engine: 'composition', revision, contentStroke: 0.45, xStroke: 0.45 } satisfies CompositionBody,
   validate(value: unknown): CompositionBody {
     const { engine, revision: version, contentStroke, xStroke } = readFields(value, ['engine', 'revision', 'contentStroke', 'xStroke']);
     if (engine !== 'composition' || version !== revision) throw new QrRecipeError('revision');

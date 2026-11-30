@@ -163,8 +163,13 @@ it('exports a dense QR code at the exact requested size in SVG and PNG', async (
 
 it('validates gradient and clip definitions as local closed references', async () => {
   const recipe = createStyleSample('h1');
+  if (recipe.body.engine !== 'module') throw new Error('Expected module geometry');
   const radial = { kind: 'radial', space: 'symbol', from: '#0B2D97', to: '#9A3412', x: 0.5, y: 0.5, radius: 0.72 } as const;
-  const { artwork } = buildQrDesign({ ...recipe, appearance: { ...recipe.appearance, body: radial, opacity: 0.738123456 } });
+  const { artwork } = buildQrDesign({
+    ...recipe,
+    body: { ...recipe.body, size: { kind: 'fixed', value: 1 } },
+    appearance: { ...recipe.appearance, body: radial, opacity: 0.738123456 },
+  });
   const svg = serializeArtwork(artwork, size);
   expect(svg).toContain('gradientUnits="userSpaceOnUse"');
   expect(svg).toContain('clip-path="url(#body-clip)"');
@@ -190,11 +195,14 @@ it('uses the same circles with different coordinate systems for Primitive and Sy
   const recipe = createStyleSample('g1');
   const body = recipe.appearance.body;
   if (body.kind !== 'linear') throw new Error('G1 requires a linear gradient');
-  const primitive = serializeArtwork(buildQrDesign(recipe).artwork, size);
-  const symbol = serializeArtwork(buildQrDesign({ ...recipe, appearance: { ...recipe.appearance, body: { ...body, space: 'symbol' } } }).artwork, size);
+  const symbol = serializeArtwork(buildQrDesign(recipe).artwork, size);
+  const primitive = serializeArtwork(buildQrDesign({
+    ...recipe, appearance: { ...recipe.appearance, body: { ...body, space: 'primitive' } },
+  }).artwork, size);
   expect(symbol).toContain('gradientUnits="userSpaceOnUse"');
   expect(primitive).toContain('gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="1"');
   expect(symbol.match(/<circle .*?\/>/g)).toStrictEqual(primitive.match(/<circle .*?\/>/g));
+  await expect(verifySvgStructure(artworkBlob(symbol), symbol, size)).resolves.toBeUndefined();
   await expect(verifySvgStructure(artworkBlob(primitive), primitive, size)).resolves.toBeUndefined();
 });
 

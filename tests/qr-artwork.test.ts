@@ -65,8 +65,8 @@ it('keeps original point expansion, rounded radius and the non-expanded G1 diame
   const dot = buildQrDesign(createStyleSample('a1c')).artwork.creative!.shapes[0].shape;
   const rounded = buildQrDesign(createStyleSample('r1')).artwork.creative!.shapes[0].shape;
   const gradient = buildQrDesign(createStyleSample('g1')).artwork.creative!.shapes[0].shape;
-  expect(dot).toMatchObject({ kind: 'circle', radius: 0.2525 });
-  expect(rounded).toMatchObject({ kind: 'rounded', radius: expect.closeTo(0.88 * 0.34, 10) });
+  expect(dot).toMatchObject({ kind: 'circle', radius: expect.closeTo(0.75 * 1.01 / 2, 10) });
+  expect(rounded).toMatchObject({ kind: 'rounded', radius: expect.closeTo(0.75 * 0.34, 10) });
   expect(gradient).toMatchObject({ kind: 'circle', radius: 0.43 });
 });
 
@@ -106,7 +106,9 @@ it('makes seeded geometry reproducible without recoding the payload', () => {
 });
 
 it.each(['c1', 'h1'] as const)('lets %s overflow into artistic cells while protecting Finder and separators', id => {
-  const { artwork, matrix } = buildQrDesign(createStyleSample(id));
+  const recipe = createStyleSample(id);
+  if (recipe.body.engine !== 'module') throw new Error('Expected module geometry');
+  const { artwork, matrix } = buildQrDesign({ ...recipe, body: { ...recipe.body, size: { kind: 'fixed', value: 1 } } });
   const { shapes, clip } = artwork.creative!;
   expect(shapes.some(({ shape, col }) => primitiveBounds(shape).x < col)).toBe(true);
   expect(clip?.length).toBeGreaterThan(0);

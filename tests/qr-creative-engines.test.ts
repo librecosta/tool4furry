@@ -75,9 +75,9 @@ describe('SP1 composition geometry', () => {
       ['rect', red], ['rect', red], ['rect', yellow], ['line', blue],
       ['line', blue], ['line', blue], ['line', blue], ['rect', yellow],
     ]);
-    expect(marks[0].shape).toMatchObject({ box: { width: 0.7, height: 2.7 } });
-    expect(marks[2].shape).toMatchObject({ box: { width: 1.7, height: 0.7 } });
-    expect(marks[3].shape).toMatchObject({ width: 0.7 });
+    expect(marks[0].shape).toMatchObject({ box: { width: 0.45, height: 2.45 } });
+    expect(marks[2].shape).toMatchObject({ box: { width: 1.45, height: 0.45 } });
+    expect(marks[3].shape).toMatchObject({ width: 0.45 });
   });
 
   it('claims the first row-major dense block when candidate blocks overlap', () => {
@@ -86,7 +86,7 @@ describe('SP1 composition geometry', () => {
     expect(marks.map(mark => mark.color)).toEqual([
       compositionColors.red, compositionColors.red, compositionColors.blue, compositionColors.blue,
     ]);
-    expect(marks[0].shape).toMatchObject({ box: { x: 3.15, width: 0.7, height: 2.7 } });
+    expect(marks[0].shape).toMatchObject({ box: { x: 3.275, width: 0.45, height: 2.45 } });
   });
 });
 
