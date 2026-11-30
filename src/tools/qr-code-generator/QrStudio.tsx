@@ -3,7 +3,7 @@ import { Popover } from '@base-ui/react/popover';
 import { Tabs } from '@base-ui/react/tabs';
 import {
   ArrowCounterClockwiseIcon, ArrowsInIcon, ArrowsOutIcon, CheckCircleIcon, CircleDashedIcon,
-  ExportIcon, FileImageIcon, FileJpgIcon, FileSvgIcon, PaintBucketIcon, QrCodeIcon, ShapesIcon, SlidersHorizontalIcon,
+  ExportIcon, FileImageIcon, FileJpgIcon, FileSvgIcon, GearSixIcon, PaintBucketIcon, QrCodeIcon, ShapesIcon, SlidersHorizontalIcon,
   XCircleIcon, XIcon,
 } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
@@ -27,7 +27,8 @@ import { OutputSize, PresetCarousel, sizePresets } from './QrArtworkControls';
 import { QrBackgroundControls } from './QrBackgroundControls';
 import { QrBodyControls } from './QrBodyControls';
 import { QrFinderControls } from './QrFinderControls';
-import { QrImageControls, useQrImageSource } from './QrImageControls';
+import { QrImageActions, QrImageSettings } from './QrImageControls';
+import { useQrImageSource } from './engines/halftone/use-image-source';
 import { QrOptionRow } from './QrOptionRow';
 import { QrSeedControl } from './QrSeedControl';
 import { composeQrDesign, prepareQrDesign, renderStyleThumbnail, layoutArtwork, QrOutputError, qrMaxPixels, qrMinPixels, serializeArtwork } from './rendering/artwork';
@@ -117,6 +118,7 @@ export default function QrStudio({ locale }: ToolProps) {
   const seedExplicit = useRef(false);
   const sceneElement = useRef<HTMLDivElement>(null);
   const settingsBar = useRef<HTMLDivElement>(null);
+  const halftoneBar = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const pasteCaret = useRef<number>(null);
   const delivered = useRef<VerifiedFile>(undefined);
@@ -345,6 +347,7 @@ export default function QrStudio({ locale }: ToolProps) {
   const backgroundLabel = t('背景与图案', 'Background and patterns');
   const encodingLabel = t('编码参数', 'Encoding');
   const exportLabel = t('高级导出', 'Advanced export');
+  const halftoneLabel = t('图像与半调', 'Image and halftone');
   const settingsContainer = fullscreen ? sceneElement : undefined;
   const cancelPreview = !dirty && previewJob.busy && previewChecked === preview.blob;
   const activeStyle = styleRegistry[recipe.style.id];
@@ -478,6 +481,15 @@ export default function QrStudio({ locale }: ToolProps) {
               </ArtworkSettingsCard>
             </div>
           </div>}
+          {mode === '2d' && body.engine === 'halftone' && <div className={s.cameraSpecial} ref={halftoneBar}
+            role="group" aria-label={t('半调工具', 'Halftone actions')}>
+            <QrImageActions locale={locale} body={body} source={image} container={settingsContainer}
+              onBody={body => changeRecipe({ ...recipe, body })} />
+            <ArtworkSettingsCard label={halftoneLabel} icon={<GearSixIcon size={20} aria-hidden />}
+              anchor={halftoneBar} container={settingsContainer} wide>
+              <QrImageSettings locale={locale} body={body} source={image} onBody={body => changeRecipe({ ...recipe, body })} />
+            </ArtworkSettingsCard>
+          </div>}
           {mode === '2d' && fileState !== 'idle' && <p className={s.notice} role="status" data-qr-scene-status>
             {fileState === 'failed' ? t('文件验码失败', 'File verification failed') : fileMessage}
           </p>}
@@ -545,13 +557,5 @@ export default function QrStudio({ locale }: ToolProps) {
         </div>
       </Tabs.Root>
     </div>
-    {mode === '2d' && body.engine === 'halftone' && <div className={parameters.parameters} data-qr-parameters>
-      <section className={parameters.group} data-qr-body="halftone">
-        <h3>{t('图像与半调', 'Image and halftone')}</h3>
-        <div className={parameters.creativeControls}>
-          <QrImageControls locale={locale} body={body} source={image} onBody={body => changeRecipe({ ...recipe, body })} />
-        </div>
-      </section>
-    </div>}
   </Frame>;
 }

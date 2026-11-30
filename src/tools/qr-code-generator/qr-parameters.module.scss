@@ -1,20 +1,4 @@
 @layer t4f-tools {
-  .parameters {
-    display: grid;
-    gap: var(--t4f-space-16);
-    margin-block-start: var(--t4f-space-16);
-  }
-
-  .group {
-    display: grid;
-    gap: var(--t4f-space-12);
-    min-width: 0;
-    padding-block: var(--t4f-space-12);
-    border-block-start: 1px solid var(--t4f-border);
-  }
-
-  .group h3 { margin: 0; font-size: 14px; }
-
   .settingsPositioner { z-index: var(--t4f-layer-floating); }
 
   .settingsPopup {

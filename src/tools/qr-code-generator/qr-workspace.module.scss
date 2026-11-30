@@ -180,8 +180,13 @@ $stacked-header: 720px;
     color: inherit;
   }
 
+  @media (max-width: 590px) {
+    .seedLabel { display: none; }
+  }
+
   .cameraLeft,
-  .cameraTop {
+  .cameraTop,
+  .cameraSpecial {
     display: flex;
     gap: 2px;
     padding: 3px;
@@ -207,6 +212,20 @@ $stacked-header: 720px;
       gap: 1px;
 
       button { width: clamp(30px, calc((100vw - 164px) / 5), 40px); }
+    }
+  }
+
+  .cameraSpecial {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+    flex-direction: column;
+
+    @media (max-width: $stacked-header) {
+      grid-column: 2;
+      grid-row: 3;
+
+      button { width: 36px; height: 36px; min-width: 0; }
     }
   }
 
@@ -244,7 +263,8 @@ $stacked-header: 720px;
     @media (max-width: $stacked-header) { grid-column: 2; }
   }
 
-  .cameraTop button[data-popup-open] {
+  .cameraTop button[data-popup-open],
+  .cameraSpecial button[data-popup-open] {
     background: var(--t4f-input-surface);
     color: var(--t4f-support-lavender);
   }
@@ -273,9 +293,13 @@ $stacked-header: 720px;
     text-align: end;
     color: var(--t4f-text-secondary);
 
+    .cameraSpecial + & { grid-row: 3; }
+
     @media (max-width: $stacked-header) {
       grid-column: 1 / -1;
       grid-row: 3;
+
+      .cameraSpecial + & { grid-row: 4; }
     }
   }
 

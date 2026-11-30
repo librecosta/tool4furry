@@ -278,6 +278,57 @@ it('uses inline pattern and body choices and exposes a seed only for randomized 
   expect(choice(patternRow('Alignment pattern'), 'Blend with image').getAttribute('aria-pressed')).toBe('true');
 });
 
+it('moves image sources and live halftone settings into the C2 workspace actions', async () => {
+  const { container } = renderStudio();
+  expect(screen.queryByRole('group', { name: 'Halftone actions' })).toBeNull();
+
+  fireEvent.click(button('Image halftone'));
+  const actions = within(screen.getByRole('group', { name: 'Halftone actions' }));
+  const mountains = actions.getByRole<HTMLButtonElement>('button', { name: 'Use mountains' });
+  const assets = actions.getByRole('button', { name: 'Browse creative assets' });
+  const settings = actions.getByRole('button', { name: 'Image and halftone' });
+  const card = () => within(screen.getByRole('dialog', { name: 'Image and halftone' }));
+  expect(actions.getAllByRole('button')).toHaveLength(3);
+  expect(mountains.disabled).toBe(true);
+  expect(container.querySelector('[data-qr-parameters]')).toBeNull();
+  expect(screen.queryByRole('combobox', { name: 'Image fit' })).toBeNull();
+
+  fireEvent.click(settings);
+  expect(card().getByText('Built-in mountains')).toBeTruthy();
+  expect(card().getByRole<HTMLButtonElement>('combobox', { name: 'Image fit' }).disabled).toBe(true);
+  expect(card().getAllByRole('slider')).toHaveLength(5);
+  const brightness = () => card().getByRole('slider', { name: 'Brightness' });
+  fireEvent.keyDown(brightness(), { key: 'ArrowRight' });
+  expect(brightness().getAttribute('aria-valuenow')).toBe('0.01');
+  fireEvent.click(settings);
+
+  fireEvent.click(assets);
+  await act(() => vi.dynamicImportSettled());
+  const picker = screen.getByRole('dialog', { name: 'Choose an image asset' });
+  expect(within(picker).getByRole('radiogroup', { name: 'Image assets' })).toBeTruthy();
+  expect(within(picker).getByRole('button', { name: 'Import local image' })).toBeTruthy();
+  const file = new File([], 'mountain-test.png', { type: 'image/png' });
+  await act(async () => {
+    fireEvent.change(within(picker).getByLabelText('Local image file'), { target: { files: [file] } });
+  });
+  expect(screen.queryByRole('dialog', { name: 'Choose an image asset' })).toBeNull();
+  expect(mountains.disabled).toBe(false);
+
+  fireEvent.click(settings);
+  expect(card().getByText(file.name)).toBeTruthy();
+  expect(card().getByText('The selected image is empty.')).toBeTruthy();
+  expect(card().getByRole<HTMLButtonElement>('combobox', { name: 'Image fit' }).disabled).toBe(false);
+  expect(brightness().getAttribute('aria-valuenow')).toBe('0.01');
+  fireEvent.click(settings);
+  fireEvent.click(mountains);
+  fireEvent.click(settings);
+  expect(card().getByText('Built-in mountains')).toBeTruthy();
+  expect(card().getByText('Image ready')).toBeTruthy();
+  fireEvent.click(settings);
+  fireEvent.click(button('Standard QR'));
+  expect(screen.queryByRole('group', { name: 'Halftone actions' })).toBeNull();
+});
+
 it('uses one style carousel and resets the active style from the view toolbar', () => {
   const view = renderStudio();
   const carousel = screen.getByRole('group', { name: 'Art style' });

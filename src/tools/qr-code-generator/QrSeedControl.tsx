@@ -18,11 +18,12 @@ export function QrSeedControl({ locale, value, onChange, container }: {
 }) {
   const [draft, setDraft] = useState<string>();
   const invalid = draft !== undefined && !validSeed(draft);
+  const label = tr(locale, '随机种子', 'Seed');
   const shuffle = tr(locale, '换一个种子', 'New seed');
   return <div className={s.seedControl}>
     <label>
-      <span>{tr(locale, '随机种子', 'Seed')}</span>
-      <input value={draft ?? String(value)} inputMode="numeric" maxLength={10} autoComplete="off"
+      <span className={s.seedLabel}>{label}</span>
+      <input aria-label={label} value={draft ?? String(value)} inputMode="numeric" maxLength={10} autoComplete="off"
         aria-invalid={invalid || undefined}
         aria-description={invalid ? tr(locale, '请输入 0–4294967295 的整数。', 'Use an integer from 0 to 4294967295.') : undefined}
         onBlur={() => setDraft(undefined)} onChange={event => {

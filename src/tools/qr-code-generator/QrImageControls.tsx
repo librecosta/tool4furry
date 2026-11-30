@@ -1,17 +1,15 @@
-import { FolderOpenIcon, ImagesIcon, MountainsIcon } from '@phosphor-icons/react';
-import { lazy, Suspense, useRef, useState } from 'react';
+import { ImagesIcon, MountainsIcon } from '@phosphor-icons/react';
+import { lazy, Suspense, useRef, useState, type RefObject } from 'react';
 import type { CreativeAsset } from '../../assets/creative';
 import type { Locale } from '../../i18n/locale';
-import { Button } from '../../ui/Button';
+import { Button, IconButton } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
 import { tr } from '../general/ui';
 import { halftoneLimits, type HalftoneBody } from './engines/halftone/index';
-import { useQrImageSource } from './engines/halftone/use-image-source';
+import type { useQrImageSource } from './engines/halftone/use-image-source';
 import { qrImageAccept } from './qr-image';
 import styles from './qr-image-controls.module.scss';
-
-export { useQrImageSource } from './engines/halftone/use-image-source';
 
 const CreativeAssetPicker = lazy(() => import('../../ui/creative-assets/CreativeAssetPicker'));
 
@@ -22,17 +20,19 @@ type Props = {
   onBody: (body: HalftoneBody) => void;
 };
 
-export function QrImageControls({ locale, body, source, onBody }: Props) {
+export function QrImageActions({ locale, body, source, onBody, container }: Props & {
+  container?: RefObject<HTMLDivElement | null>;
+}) {
   const t = (zh: string, en: string) => tr(locale, zh, en);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerRequested, setPickerRequested] = useState(false);
   const pickerButton = useRef<HTMLButtonElement>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const set = <Key extends keyof HalftoneBody,>(key: Key, value: HalftoneBody[Key]) => onBody({ ...body, [key]: value });
+  const mountainsLabel = t('使用山景', 'Use mountains');
+  const assetLabel = t('选择素材', 'Browse creative assets');
 
   function useMountains() {
     source.setLocalFile(undefined);
-    set('source', { kind: 'mountains' });
+    onBody({ ...body, source: { kind: 'mountains' } });
   }
 
   function selectAsset(asset: CreativeAsset) {
@@ -41,14 +41,36 @@ export function QrImageControls({ locale, body, source, onBody }: Props) {
       if (source.status === 'error') source.retry?.();
       return;
     }
-    set('source', { kind: 'asset', id: asset.id, revision: asset.revision });
+    onBody({ ...body, source: { kind: 'asset', id: asset.id, revision: asset.revision } });
   }
 
   function selectLocal(file: File) {
     source.setLocalFile(file);
-    set('source', { kind: 'local' });
+    onBody({ ...body, source: { kind: 'local' } });
   }
 
+  return <>
+    <IconButton label={mountainsLabel} title={mountainsLabel} variant="ghost"
+      disabled={body.source.kind === 'mountains'} onClick={useMountains}>
+      <MountainsIcon size={20} aria-hidden />
+    </IconButton>
+    <IconButton ref={pickerButton} label={assetLabel} title={assetLabel} variant="ghost" onClick={() => {
+      setPickerRequested(true);
+      setPickerOpen(true);
+    }}>
+      <ImagesIcon size={20} aria-hidden />
+    </IconButton>
+    {pickerRequested && <Suspense fallback={null}>
+      <CreativeAssetPicker open={pickerOpen} onOpenChange={setPickerOpen} locale={locale} target="canvas" purpose="source"
+        container={container?.current} currentId={source.asset?.id} onSelect={selectAsset} onImport={selectLocal}
+        accept={qrImageAccept} finalFocus={() => pickerButton.current} />
+    </Suspense>}
+  </>;
+}
+
+export function QrImageSettings({ locale, body, source, onBody }: Props) {
+  const t = (zh: string, en: string) => tr(locale, zh, en);
+  const set = <Key extends keyof HalftoneBody,>(key: Key, value: HalftoneBody[Key]) => onBody({ ...body, [key]: value });
   const sliders = [
     { key: 'zoom', label: t('缩放', 'Zoom'), range: halftoneLimits.zoom, unit: '×', step: 0.1 },
     { key: 'x', label: t('水平位置', 'Horizontal position'), range: halftoneLimits.offset, unit: '', step: 0.05 },
@@ -67,26 +89,6 @@ export function QrImageControls({ locale, body, source, onBody }: Props) {
           : source.status === 'error' ? source.error
             : t('图像已就绪', 'Image ready')}
       </span>
-    </div>
-    <div className={styles.actions}>
-      <Button size="sm" variant="ghost" disabled={body.source.kind === 'mountains'} onClick={useMountains}>
-        <MountainsIcon size={16} aria-hidden /> {t('使用山景', 'Use mountains')}
-      </Button>
-      <Button ref={pickerButton} size="sm" variant="ghost" onClick={() => {
-        setPickerRequested(true);
-        setPickerOpen(true);
-      }}>
-        <ImagesIcon size={16} aria-hidden /> {t('选择素材', 'Browse creative assets')}
-      </Button>
-      <Button variant="ghost" size="sm" onClick={() => input.current?.click()}>
-        <FolderOpenIcon size={16} aria-hidden /> {body.source.kind === 'mountains'
-          ? t('导入图片', 'Import image') : t('更换图片', 'Replace image')}
-      </Button>
-      <input ref={input} type="file" hidden accept={qrImageAccept} aria-label={t('导入半调图像文件', 'Import a halftone image file')} onChange={event => {
-        const file = event.currentTarget.files?.[0];
-        event.currentTarget.value = '';
-        if (file) selectLocal(file);
-      }} />
       {source.status === 'error' && source.retry && <Button size="sm" variant="ghost" onClick={source.retry}>
         {t('重试', 'Retry')}
       </Button>}
@@ -106,10 +108,5 @@ export function QrImageControls({ locale, body, source, onBody }: Props) {
         <SliderField key={key} label={label} value={body[key]} min={range[0]} max={range[1]}
           step={step} unit={unit} onValueChange={value => set(key, value)} />)}
     </div>
-    {pickerRequested && <Suspense fallback={null}>
-      <CreativeAssetPicker open={pickerOpen} onOpenChange={setPickerOpen} locale={locale} target="canvas" purpose="source"
-        currentId={source.asset?.id} onSelect={selectAsset} onImport={selectLocal}
-        accept={qrImageAccept} finalFocus={() => pickerButton.current} />
-    </Suspense>}
   </div>;
 }

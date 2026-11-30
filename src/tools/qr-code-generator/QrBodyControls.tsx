@@ -33,7 +33,7 @@ export function QrBodyControls({ locale, recipe, onChange }: {
     return <p className={styles.status}>{t('标准二维码使用固定的实心方格。', 'Standard QR uses solid square modules.')}</p>;
   }
   if (body.engine === 'halftone') {
-    return <p className={styles.status}>{t('半调图形由图像生成，可在下方「图像与半调」调整。', 'Adjust this style in Image and halftone below.')}</p>;
+    return <p className={styles.status}>{t('可在工作台右侧的「图像与半调」中调整。', 'Adjust this style in Image and halftone on the right.')}</p>;
   }
 
   const width = (label: string, value: number, [min, max]: readonly [number, number], change: (value: number) => void) =>
