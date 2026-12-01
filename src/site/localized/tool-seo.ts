@@ -44,10 +44,10 @@ export const localizedToolSeo = {
       "h1": "音声トリミング",
       "intro": "波形を見ながら音声をトリミングします。必要な部分だけ残すことも、不要な部分を取り除くこともできます。結果を試聴し、好きな形式で保存できます。",
       "steps": [
-        "オーディオをインポート:ローカルオーディオファイルを選択し、その波形が表示されるのを待ちます。",
+        "音声を読み込む：端末から音声ファイルを選ぶかドラッグし、波形が表示されるまで待ちます。",
         "範囲を選択します。選択ハンドルをドラッグするか、正確な開始時間と終了時刻を入力します。選択した範囲を維持または削除するかどうかを選択します。",
-        "プレビューと調整:編集されたオーディオをオーディション、波形にズーム、ループ再生、必要に応じてフェードを調整します。",
-        "エクスポートオーディオ:出力形式とエンコーディング品質を選択し、処理されたオーディオファイルを保存します。"
+        "試聴と調整：結果を聴きながら、必要に応じて波形の拡大、ループ再生、フェードを調整します。",
+        "書き出す：出力形式とエンコード品質を選び、処理が終わったら音声を保存します。"
       ],
       "limitations": [
         "手元の音声ファイルを最大 512 MiB まで読み込めます。3 分などの固定の再生時間制限はありません。実際の処理能力はブラウザーと端末によって異なります。",
@@ -89,11 +89,11 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "기기에 있는 오디오 파일을 최대 512 MiB까지 지원합니다. 재생 시간에 고정된 3분 제한은 없습니다. 처리 용량은 브라우저와 기기에 따라 달라집니다.",
-        "브라우저 및 미디어 프로세싱 엔진에 의해 디코딩 될 수있는 단청 및 스테레오 오디오를 지원합니다.",
+        "브라우저와 미디어 처리 엔진이 디코딩할 수 있는 모노 및 스테레오 오디오를 지원합니다.",
         "연속된 구간 하나를 남기거나 제거하고, 밀리초 단위로 시각을 지정하거나 선형 페이드를 적용할 수 있습니다. 여러 트랙을 편집하는 기능은 지원하지 않습니다.",
-        "지원 MP3, PCM16 WAV 및 FLAC, 브라우저에 의해 지원될 때 M4A/ AAC 및 OGG/Opus와 더불어. 유효한 체재는 런타임 환경에 달려 있습니다.",
+        "MP3, PCM16 WAV, FLAC로 내보낼 수 있습니다. 브라우저의 인코딩 기능에 따라 M4A/AAC와 OGG/Opus도 사용할 수 있습니다.",
         "메모리에서 만드는 출력은 256 MiB까지 지원합니다. 더 큰 파일은 직접 파일 쓰기를 지원하는 브라우저에서만 만들 수 있습니다. 손실 인코더는 작은 지연이나 패딩을 추가할 수 있습니다.",
-        "오디오 프로세싱은 소스 오디오를 저장하거나 영구적으로 저장하지 않고 브라우저에서 로컬로 실행됩니다."
+        "오디오는 모두 브라우저에서 처리하며 원본 파일을 업로드하거나 영구 저장하지 않습니다."
       ],
       "faq": [
         {
@@ -110,13 +110,13 @@ export const localizedToolSeo = {
         },
         {
           "question": "오디오 파일이 서버로 업로드되나요?",
-          "answer": "아니요. 파일 읽기, 파형 생성, 재생, 트리밍 및 인코딩은 브라우저에서 로컬로 이동합니다."
+          "answer": "아니요. 파일을 읽고 파형을 생성하는 작업부터 미리 듣기, 자르기, 인코딩까지 모두 브라우저에서 이루어집니다."
         }
       ]
     },
     "es": {
       "title": "Recortador de audio en línea – Recortar y exportar sin subir archivos | Tool4Furry",
-      "description": "Selecciona, escucha y exporta un fragmento de audio con precisión.",
+      "description": "Recorta audio con una onda interactiva, selección precisa, reproducción y fundidos. Exporta en varios formatos y procesa archivos de hasta 512 MiB en tu navegador.",
       "h1": "Recortador de audio",
       "intro": "Recorta audio con una forma de onda interactiva. Conserva lo que necesitas, elimina las partes que sobran, escucha el resultado y expórtalo en el formato que prefieras.",
       "steps": [
@@ -230,7 +230,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Couper des fichiers audio MP3, WAV et FLAC en ligne | Tool4Furry",
-      "description": "Sélectionnez un extrait sur la forme d’onde, écoutez-le, ajustez les fondus et exportez dans un format pris en charge.",
+      "description": "Découpez un fichier audio à l’aide de la forme d’onde. Écoutez l’extrait, ajoutez des fondus et exportez dans plusieurs formats. Les fichiers jusqu’à 512 MiB sont traités dans votre navigateur.",
       "h1": "Découpe audio",
       "intro": "Découpez un fichier audio à l’aide d’une forme d’onde interactive. Conservez les passages voulus, supprimez un passage indésirable, écoutez le résultat et exportez-le dans le format de votre choix.",
       "steps": [
@@ -244,7 +244,7 @@ export const localizedToolSeo = {
         "Prend en charge l’audio mono et stéréo qui peut être décodé par le navigateur et le moteur de traitement des médias.",
         "Prend en charge le maintien ou la suppression d’une seule sélection continue, d’une entrée de temps de précision de millisecondes et d’une fuite linéaire. L’édition multitrack n’est pas prise en charge.",
         "Prend en charge MP3, PCM16 WAV et FLAC, avec M4A/AAC et OGG/Opus disponibles lorsque le navigateur le prend en charge. Les formats disponibles dépendent de l’environnement d’exécution.",
-        "Les exportations en mémoire ont un budget de 256 MiB. Les exportations plus importantes nécessitent une prise en charge du navigateur pour la rédaction directe de fichiers. Les encodeurs perdus peuvent entraîner des retards mineurs et un rembourrage.",
+        "Les exports en mémoire sont limités à 256 MiB. Au-delà, le navigateur doit pouvoir écrire directement dans un fichier. L’encodage avec perte peut ajouter un léger délai et quelques échantillons de remplissage.",
         "Le traitement audio s’exécute localement dans votre navigateur sans envoyer à un serveur ni conserver durablement l’audio source."
       ],
       "faq": [
@@ -321,7 +321,7 @@ export const localizedToolSeo = {
         "各元のファイルの拡張子を保存しながら、通常のファイルのバッチの名前を変更します。",
         "共有名は任意です。 数値化は単独で使用でき、両方のオプションを無効にすると元のファイル名が保存されます。",
         "高度なモードは、開始番号、番号のパディングとセパレータをサポートしています:ハイフン、アンダースコア、スペース、またはどれも。",
-        "最大 100 ファイルがサポートされています。32 MiB per-file と 96 MiB 合計入力制限。 ZIP 出力は、実際の容量とブラウザのリソースにも含まれます。",
+        "最大 100 ファイル、1 ファイルにつき 32 MiB、入力合計 96 MiB までです。ZIP の出力は実際の処理能力とブラウザーのリソースにも左右されます。",
         "無効な、過度に長い、安全でない、または重複した出力ファイル名はエクスポートを防止します。 ファイルがサイレントに過度に過ぎず、または自動的に競合を解決するために名前を変更されていません。",
         "処理は、ブラウザでローカルに行われます。 ファイルは、ダウンロード可能なZIPで新しい名前の下にパッケージ化されます。 ディスク上の元のファイルは変更されず、アップロードまたは永続的に保存されません。"
       ],
@@ -397,7 +397,7 @@ export const localizedToolSeo = {
         "Renombrar lotes de archivos ordinarios preservando cada extensión de archivo original.",
         "El nombre compartido es opcional. La numeración se puede utilizar solo, y desactivar ambas opciones conserva los nombres de archivo originales.",
         "El modo avanzado es compatible con un número de inicio, el número de relleno y separadores: hifeno, subrayado, espacio o ninguno.",
-        "Se admiten hasta 100 archivos, con un 32 MiB per-file y 96 límite total de entrada MiB. ZIP salida también está sujeta a la capacidad real y los recursos del navegador.",
+        "Se admiten hasta 100 archivos, con un máximo de 32 MiB por archivo y 96 MiB de entrada en total. La generación del ZIP también depende de la capacidad disponible y de los recursos del navegador.",
         "Los nombres de archivo de salida inválidos, excesivamente largos, inseguros o duplicados impiden la exportación. Los archivos no son silenciosamente sobrescritos o renombrados automáticamente para resolver conflictos.",
         "El procesamiento tiene lugar localmente en su navegador. Los archivos se empaquetan bajo sus nuevos nombres en un descargable ZIP; los archivos originales en disco no se cambian, y nada se carga o se almacena constantemente."
       ],
@@ -504,13 +504,13 @@ export const localizedToolSeo = {
       "steps": [
         "**Ajouter des fichiers** Sélectionnez ou supprimez les fichiers que vous souhaitez renommer. Ajoutez plus de fichiers à tout moment.",
         "**Choisissez un nom** Entrez un nom partagé en option et activez ou désactivez les numéros de séquence en mode rapide.",
-        "**Prévisualisation et raffinage** Vérifiez instantanément les nouveaux noms de fichiers. Utilisez le mode Avancé pour régler le numéro de départ, le rembourrage et le séparateur.",
+        "**Vérifier et affiner :** consultez les nouveaux noms. En mode avancé, choisissez le premier numéro, le nombre de chiffres et le séparateur.",
         "**Créer et télécharger** Vérifiez les conflits, créez un ZIP et téléchargez vos fichiers avec leurs nouveaux noms."
       ],
       "limitations": [
         "Renommer des lots de fichiers ordinaires tout en préservant chaque extension de fichier d’origine.",
         "Le nom commun est facultatif. La numérotation peut être utilisée seule, et la désactivation des deux options préserve les noms de fichiers originaux.",
-        "Le mode avancé prend en charge un numéro de départ, un rembourrage de numéros et des séparateurs : hyphen, underscore, espace ou pas.",
+        "Le mode avancé permet de choisir le premier numéro, d’ajouter des zéros initiaux et de sélectionner un séparateur : trait d’union, tiret bas, espace ou aucun séparateur.",
         "Jusqu’à 100 fichiers sont pris en charge, avec une limite d’entrée totale de 32 MiB par fichier et de 96 MiB. La sortie ZIP est également soumise à la capacité réelle et aux ressources du navigateur.",
         "Les noms de fichiers de sortie invalides, trop longs, dangereux ou dupliqués empêchent l’exportation. Les fichiers ne sont pas écrasés ou renommés automatiquement pour résoudre les conflits.",
         "Le traitement a lieu localement dans votre navigateur. Les fichiers sont emballés sous leurs nouveaux noms dans un ZIP téléchargeable ; les fichiers originaux sur le disque sont inchangés, et aucun fichier n’est envoyé à un serveur ni conservé de façon permanente."
@@ -626,10 +626,10 @@ export const localizedToolSeo = {
       "limitations": [
         "일반 텍스트와 TypeScript, JavaScript, Go, Rust, Python, C++ 등을 포함한 23개 프로그래밍 언어의 구문 강조를 지원합니다. 입력한 코드는 실행되지 않습니다.",
         "아트 프리셋 8개, 구문 강조 테마 12개와 여러 코드 글꼴 및 창 스타일을 제공합니다. 배경, 글꼴과 간격, 레이아웃은 각각 설정할 수 있습니다.",
-        "23 창조적인 배경 자산을 포함하고 국부적으로 PNG, JPEG, WebP 및 AVIF 이미지를 지원합니다. 각 수입한 배경은 24 MiB와 24 megapixels로 제한됩니다.",
+        "배경 이미지 23개가 제공되며 기기에 있는 PNG, JPEG, WebP 또는 AVIF를 사용할 수 있습니다. 가져오는 배경은 각각 24 MiB, 2,400만 픽셀로 제한됩니다.",
         "PNG, JPEG, WebP 및 조건에 맞는 SVG로 내보낼 수 있습니다. 래스터 이미지는 1배부터 4배까지 확대할 수 있으며 한 변 최대 8192픽셀, 전체 4,000만 픽셀로 제한합니다. WebP 인코딩과 클립보드에 이미지 복사는 브라우저 지원 여부에 따라 달라집니다.",
         "SVG를 내보내려면 기본 제공 글꼴과 기본 라틴 문자를 사용해야 합니다. 배경 이미지는 래스터 데이터로 포함됩니다. 한글, 한자, 이모지나 시스템 대체 글꼴을 사용했다면 PNG 등 래스터 형식을 사용하세요.",
-        "소스 파일 가져 오기는 12 MiB로 제한됩니다. Syntax 강조 및 이미지 렌더링은 별도의 리소스 예산을 가지고 있습니다. 코드 및 로컬 이미지는 업로드 또는 영구 저장없이 브라우저에서 처리됩니다. 내장 자산은 수요에로드됩니다."
+        "소스 파일은 12 MiB까지 가져올 수 있습니다. 구문 강조와 이미지 렌더링에는 별도의 한도가 적용됩니다. 코드와 로컬 이미지는 브라우저에서 처리하며 업로드하거나 영구 저장하지 않습니다. 기본 제공 리소스는 필요할 때 불러옵니다."
       ],
       "faq": [
         {
@@ -638,7 +638,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "직접 준비한 이미지를 배경에 사용할 수 있나요?",
-          "answer": "그렇습니다. 화포와 부호 창 지원 둘 다 독립적인 이미지 이음쇠, 스케일링 및 포지셔닝과 더불어 자산 또는 국부적으로 이미지를 건축했습니다. 창 이미지에는 또한 조정가능한 불투명이 있습니다."
+          "answer": "네. 캔버스와 코드 창 모두 기본 제공 소재나 기기에 있는 이미지를 쓸 수 있습니다. 각각의 이미지 맞춤 방식, 배율과 위치를 별도로 설정할 수 있으며 코드 창 이미지의 불투명도도 조절할 수 있습니다."
         },
         {
           "question": "고해상도 코드 이미지를 어떻게 만드나요?",
@@ -652,7 +652,7 @@ export const localizedToolSeo = {
     },
     "es": {
       "title": "Generador de imágenes de código en línea – Capturas de código personalizadas | Tool4Furry",
-      "description": "Diseña y exporta imágenes de código personalizadas y de alta resolución.",
+      "description": "Diseña imágenes de código con resaltado de sintaxis, preajustes, fuentes y fondos. Personaliza las ventanas y las líneas resaltadas y exporta en PNG, JPEG, WebP o SVG.",
       "h1": "Generador de imágenes de código",
       "intro": "Diseña imágenes de código para blogs técnicos, notas de desarrollo, presentaciones de proyectos y redes sociales. Combina estilos predefinidos, temas de sintaxis, tipografías para código y fondos creativos.",
       "steps": [
@@ -676,7 +676,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "¿Puedo usar mis propias imágenes de fondo?",
-          "answer": "Sí. Tanto el lienzo como el código de ventana soportan activos incorporados o imágenes locales, con fijación de imagen independiente, escalado y posicionamiento. Las imágenes de ventana también tienen opacidad ajustable."
+          "answer": "Sí. Puedes usar recursos incluidos o imágenes de tu dispositivo tanto en el lienzo como en la ventana de código. El encuadre, la escala y la posición se ajustan por separado. También puedes ajustar la opacidad de la imagen de la ventana."
         },
         {
           "question": "¿Cómo puedo crear capturas de pantalla de código de alta resolución?",
@@ -704,7 +704,7 @@ export const localizedToolSeo = {
         "Inclui oito predefinições visuais, doze temas de sintaxe, várias fontes para programação e estilos de janela. É possível personalizar o fundo, a tipografia e o layout de forma independente.",
         "Inclui 23 recursos de fundo criativo e suporta imagens locais PNG, JPEG, WebP e AVIF. Cada fundo importado é limitado a 24 MiB e 24 megapixels.",
         "Exporta em PNG, JPEG, WebP e em SVG nos casos compatíveis. Os formatos raster oferecem escala de 1× a 4×, com limite de 8.192 pixels por lado e 40 megapixels. A codificação WebP e a cópia de imagens para a área de transferência dependem do navegador.",
-        "As exportações de SVG exigem fontes fechadas e caracteres latinos básicos. Os fundos de imagem são incorporados como conteúdo raster. PNG ou outros formatos raster são recomendados para obras de arte que contenham caracteres chineses, emoji ou fontes de fallback do sistema.",
+        "Para exportar em SVG, use as fontes incluídas e caracteres latinos básicos. As imagens de fundo são incorporadas como dados raster. Para artes com caracteres chineses, emojis ou fontes de substituição do sistema, use PNG ou outro formato raster.",
         "Arquivos de código-fonte importados podem ter até 12 MiB. O destaque de sintaxe e a renderização têm limites próprios. O código e as imagens locais são processados no navegador, sem envio a servidores nem armazenamento persistente. Os recursos visuais incluídos são carregados sob demanda."
       ],
       "faq": [
@@ -714,7 +714,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Posso usar as minhas próprias imagens de fundo?",
-          "answer": "Sim. Tanto a tela quanto a janela de código suportam ativos incorporados ou imagens locais, com montagem independente de imagens, escalagem e posicionamento."
+          "answer": "Sim. Tanto a tela quanto a janela de código aceitam recursos incluídos ou imagens locais. Você pode ajustar o encaixe, a escala e a posição de cada imagem separadamente. Também é possível ajustar a opacidade da imagem da janela de código."
         },
         {
           "question": "Como posso criar captura de tela de código de alta resolução?",
@@ -766,7 +766,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Créer des images de code personnalisées en ligne | Tool4Furry",
-      "description": "Transformez un extrait de code en image. Ajustez la coloration, la typographie et l’arrière-plan, puis exportez votre composition.",
+      "description": "Créez des images de code avec coloration syntaxique, modèles, polices et arrière-plans. Personnalisez la fenêtre et exportez votre composition en PNG, JPEG, WebP ou SVG.",
       "h1": "Images de code",
       "intro": "Mettez votre code en valeur avec des visuels personnalisables. Choisissez une composition, un thème de coloration, une police et un arrière-plan pour vos articles techniques, notes, présentations et publications.",
       "steps": [
@@ -780,7 +780,7 @@ export const localizedToolSeo = {
         "Il comprend huit presets d’art, douze thèmes de syntaxe, plusieurs polices de codage et styles de fenêtre. Les arrière-plans, la typographie et la mise en page peuvent être personnalisés indépendamment.",
         "Il comprend 23 actifs d’arrière-plan créatifs et prend en charge des images locales PNG, JPEG, WebP et AVIF. Chaque arrière-plan importé est limité à 24 MiB et 24 mégapixels.",
         "Prend en charge les exportations PNG, JPEG, WebP et SVG éligibles. Les exportations de Raster prennent en charge une mise à l’échelle de 1× à 4×, avec une longueur maximale du bord de 8192 pixels et un budget de 40 mégapixels. Le codage WebP et l’accès au clipboard d’image dépendent des capacités du navigateur.",
-        "Les exportations de SVG nécessitent des polices et des caractères latins de base regroupés. Les arrière-plans d’images sont intégrés comme contenu raster. PNG ou d’autres formats raster sont recommandés pour les œuvres d’art contenant des caractères chinois, des emojis ou des polices de retour du système.",
+        "L’export SVG exige une police fournie avec l’outil et des caractères latins de base. Les arrière-plans d’image sont intégrés au format matriciel. Pour du texte chinois, des émojis ou des polices de secours du système, privilégiez le PNG ou un autre format matriciel.",
         "Les importations de fichiers sources sont limitées à 12 MiB. La mise en évidence de la syntaxe et le rendu d’images ont des budgets de ressources distincts. Le code et les images locales sont traités dans votre navigateur sans envoi à un serveur ni stockage permanent. Les actifs intégrés sont chargés sur demande."
       ],
       "faq": [
@@ -790,7 +790,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Je peux utiliser mes propres images de fond ?",
-          "answer": "- Oui, c’est vrai. Les fenêtres de toile et de code prennent en charge les actifs intégrés ou les images locales, avec un ajustement, une mise à l’échelle et un positionnement indépendants des images. Les images de fenêtre ont également une opacité réglable."
+          "answer": "Oui. Le canevas et la fenêtre de code acceptent chacun les ressources incluses et les images locales. L’ajustement, l’échelle et la position se règlent séparément. Vous pouvez aussi modifier l’opacité de l’image de la fenêtre de code."
         },
         {
           "question": "Comment puis-je créer des captures d’écran de code haute résolution ?",
@@ -897,8 +897,8 @@ export const localizedToolSeo = {
       "intro": "전경색과 배경색을 조합해 색상 형식을 바꾸고 접근성 대비를 검사하세요. 더 읽기 쉬운 디자인에 필요한 색상 조정값을 찾을 수 있습니다.",
       "headings": {
         "steps": "사용 방법",
-        "limitations": "지원된 체재 & 제한",
-        "faq": "제품 정보"
+        "limitations": "지원 형식 및 제한",
+        "faq": "자주 묻는 질문"
       },
       "steps": [
         "**색상 선택:** HEX, RGB, HSL 값을 입력하거나 색상 선택 도구에서 전경색과 배경색을 고르세요.",
@@ -907,9 +907,9 @@ export const localizedToolSeo = {
         "**조정 및 복사:** 목표 대비율을 선택해 적합한 추천 색상을 적용한 뒤 원하는 형식으로 복사하세요."
       ],
       "limitations": [
-        "HEX, RGB 및 HSL의 opaque sRGB 색상을 지원하며 전통적인 comma-separated 및 현대 공간에 최적화 된 CSS 구문을 포함합니다.",
-        "색상은 8 -bit sRGB로 표현됩니다. 알파 투명성, 넓은 감광 색상 및 복잡한 CSS 색상 표현은 지원되지 않습니다.",
-        "대조 비율은 WCAG 2.2 관계되는 발광성 공식을 따르고 1에서 1에 범위: 21: 1. 임계값은 사용 unrounded 가치를 검사합니다.",
+        "HEX, RGB, HSL의 불투명 sRGB 색상을 지원합니다. 쉼표로 구분하는 기존 CSS 구문과 공백을 쓰는 최신 구문을 모두 사용할 수 있습니다.",
+        "색상은 8비트 sRGB로 표현합니다. 알파 투명도, 넓은 색역과 복잡한 CSS 색상 표현식은 지원하지 않습니다.",
+        "대비율은 WCAG 2.2의 상대 휘도 공식을 따르며 1:1에서 21:1 사이입니다. 기준 충족 여부는 반올림하기 전 값으로 판단합니다.",
         "큰 텍스트는 일반적으로 24 CSS 픽셀 이상의 일반 글자 또는 약 18.67 CSS 픽셀 이상의 굵은 글자를 뜻합니다. 비텍스트 대비는 의미 있는 UI 요소와 필수 그래픽에 적용되며 웹사이트 전체의 접근성 준수 여부를 검사하지는 않습니다.",
         "추천 색상은 색조와 채도를 유지하면서 HSL 명도만 조절합니다. 한 색상만 바꿔서는 일부 목표 대비를 달성할 수 없습니다.",
         "화면 색상 선택은 EyeDropper API에 대한 브라우저 지원에 따라 다릅니다. 색상 변환, 미리보기 및 대조 검사는 업로드 또는 영구 저장없이 로컬로 실행됩니다."
@@ -935,7 +935,7 @@ export const localizedToolSeo = {
     },
     "es": {
       "title": "Color y contraste en línea – Comprobar la legibilidad de tus colores | Tool4Furry",
-      "description": "Combina colores, comprueba su legibilidad y ajusta el contraste al instante.",
+      "description": "Convierte colores HEX, RGB y HSL, comprueba el contraste según WCAG 2.2 y ajusta los colores para alcanzar la relación deseada.",
       "h1": "Color y contraste",
       "intro": "Explore las combinaciones de primer plano y color de fondo, convierta formatos de color, compruebe las tasas de contraste de accesibilidad y encuentre ajustes para diseños más legibles.",
       "headings": {
@@ -945,8 +945,8 @@ export const localizedToolSeo = {
       },
       "steps": [
         "**Elija colores** Introduzca HEX, RGB o valores HSL, o utilice el selector de color para establecer colores de primer plano y fondo.",
-        "**Previsualice su diseño** Vea cómo los encabezados, texto corporal, botones y gráficos se ven juntos. Trague el primer plano y colores de fondo cuando sea necesario.",
-        "**Comprobar contraste** Revisión WCAG 2.2 resultados de contraste para texto normal, texto grande y gráficos esenciales.",
+        "**Previsualiza el diseño:** comprueba cómo combinan los encabezados, textos, botones y gráficos. Intercambia el color de primer plano y el de fondo cuando lo necesites.",
+        "**Comprueba el contraste:** revisa los resultados de WCAG 2.2 para texto normal, texto grande y elementos gráficos esenciales.",
         "**Ajuste y copia** Seleccione una relación de contraste objetivo, aplique una sugerencia de color adecuada y copie su formato de color preferido."
       ],
       "limitations": [
@@ -954,7 +954,7 @@ export const localizedToolSeo = {
         "Los colores están representados en 8 -bit sRGB. La transparencia alfa, los colores de gama amplia y las expresiones complejas de color CSS no son compatibles.",
         "Los coeficientes de contraste siguen la fórmula relativa de luminancia WCAG 2.2 y varían de 1:1 a 21:1. Los controles de alcance utilizan valores no redondeados.",
         "El texto grande generalmente significa texto regular de al menos 24 píxeles CSS o texto audaz de aproximadamente 18.67 píxeles CSS. El contraste no-texto se aplica a componentes significativos de la UI y gráficos esenciales, no cumplimiento completo del sitio web.",
-        "Sugerencias de color ajustan la ligereza HSL mientras mantienen fijada el casco y la saturación. Algunos objetivos no se pueden alcanzar cambiando sólo un color.",
+        "Las sugerencias modifican la luminosidad HSL y mantienen el tono y la saturación. Algunos objetivos requieren cambiar los dos colores.",
         "La selección de colores de pantalla depende del soporte del navegador para la API de EyeDropper. Conversión de color, previsualizaciones y cheques de contraste funcionan localmente sin subidas o almacenamiento persistente."
       ],
       "faq": [
@@ -1064,7 +1064,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Vérifier le contraste des couleurs et convertir HEX, RGB et HSL | Tool4Furry",
-      "description": "Comparez la lisibilité de deux couleurs, vérifiez leur rapport de contraste et convertissez leurs valeurs entre HEX, RGB et HSL.",
+      "description": "Convertissez les couleurs HEX, RGB et HSL, vérifiez le contraste selon WCAG 2.2 et prévisualisez le texte et les éléments d’interface.",
       "h1": "Contraste des couleurs",
       "intro": "Explorez les associations de couleurs de premier plan et d’arrière-plan, changez de format, calculez le rapport de contraste et trouvez des ajustements pour une meilleure lisibilité.",
       "headings": {
@@ -1074,14 +1074,14 @@ export const localizedToolSeo = {
       },
       "steps": [
         "**Choisissez les couleurs** Entrez les valeurs HEX, RGB ou HSL, ou utilisez le sélecteur de couleurs pour définir les couleurs de premier plan et de fond.",
-        "**Prévisualisez votre conception** Voir comment les titres, le texte du corps, les boutons et les graphismes se combinent. Changez les couleurs de l’arrière-plan et de l’arrière-plan si nécessaire.",
+        "**Aperçu du design :** vérifiez ensemble les titres, le corps du texte, les boutons et les graphismes. Intervertissez la couleur de premier plan et celle d’arrière-plan si nécessaire.",
         "**Vérifiez le contraste** Examen des résultats de contraste WCAG 2.2 pour le texte normal, le texte grand et les graphiques essentiels.",
         "**Ajuster et copier** Sélectionnez un rapport de contraste cible, appliquez une suggestion de couleur appropriée et copiez le format de couleur que vous préférez."
       ],
       "limitations": [
         "Prend en charge les couleurs opaques sRGB en HEX, RGB et HSL, y compris la syntaxe CSS traditionnelle séparée par la virgule et la syntaxe CSS moderne séparée par l’espace.",
         "Les couleurs sont représentées en sRGB à 8 bits. La transparence alpha, les couleurs à large gamme et les expressions de couleurs CSS complexes ne sont pas prises en charge.",
-        "Les rapports de contraste suivent la formule de luminance relative WCAG 2.2 et vont de 1:1 à 21:1. Les contrôles de seuils utilisent des valeurs non arrondieuses.",
+        "Les rapports de contraste suivent la formule de luminance relative WCAG 2.2 et vont de 1:1 à 21:1. La vérification des seuils utilise les valeurs avant arrondi.",
         "Le texte grand signifie généralement le texte ordinaire d’au moins 24 pixels CSS ou le texte gras d’environ 18,67 pixels CSS. Le contraste non textuel s’applique aux composants significatifs de l’interface utilisateur et aux graphiques essentiels, pas à la conformité complète du site Web.",
         "Les suggestions de couleur ajustent la légèreté du HSL tout en conservant la teinte et la saturation fixes. Certaines cibles ne peuvent pas être atteintes en changeant une seule couleur.",
         "La sélection des couleurs de l’écran dépend du support du navigateur pour l’API EyeDropper. La conversion des couleurs, les prévisualisations et les contrôles de contraste s’exécutent localement sans envoi à un serveur ni stockage permanent."
@@ -1173,7 +1173,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "最初のページとファイル名はどのように選択されますか?",
-          "answer": "ギャラリーの最初の有効な画像は最初のページになり、エクスポートはギャラリーの注文に従います。 ZIP /CBZは、オプションの安全なカスタムプレフィックスで、ページ-001などのゼロパッド付きファイル名を使用します。 PDF これらのファイル名設定を使用しません。"
+          "answer": "ギャラリーの最初の有効な画像が 1 ページ目になります。書き出す順序はギャラリーの並び順と同じです。ZIP／CBZ のファイル名は既定で page-001 のようにゼロ埋めされ、安全な接頭辞に変更できます。PDF はこれらのファイル名設定を使用しません。"
         },
         {
           "question": "ZIP、CBZとPDFの違いは何ですか?",
@@ -1192,7 +1192,7 @@ export const localizedToolSeo = {
       "intro": "만화 페이지와 일러스트를 정렬하고 이미지 압축 파일 또는 PDF로 저장하세요.",
       "headings": {
         "steps": "사용 방법",
-        "limitations": "지원된 체재 & 제한",
+        "limitations": "지원 형식 및 제한",
         "faq": "자주 묻는 질문"
       },
       "steps": [
@@ -1228,7 +1228,7 @@ export const localizedToolSeo = {
       "title": "Organizador de páginas de cómic en línea – Exportar a ZIP, CBZ o PDF | Tool4Furry",
       "description": "Ordena páginas de cómic y exporta el resultado a ZIP, CBZ o PDF.",
       "h1": "Organizador de páginas de cómic",
-      "intro": "Arregla tus páginas cómicas e ilustraciones, y luego guarda un archivo de imagen o un PDF.",
+      "intro": "Ordena viñetas e ilustraciones, ajusta los nombres y guárdalas en un archivo de imágenes o en un PDF.",
       "headings": {
         "steps": "Cómo se usa",
         "limitations": "Compatibilidad y límites",
@@ -1251,7 +1251,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "¿Cómo se elige la primera página y nombres de archivo?",
-          "answer": "La primera imagen válida en la galería se convierte en la primera página, y las exportaciones siguen el orden de la galería. ZIP /CBZ usan nombres de archivo sin igual como página- 001 por defecto, con un prefijo personalizado opcional seguro. PDF no utiliza estos ajustes de nombre de archivo."
+          "answer": "La primera imagen válida de la galería será la primera página. Los archivos se exportan en el mismo orden que en la galería. ZIP y CBZ usan nombres con ceros iniciales, como page-001, y admiten un prefijo personalizado válido. Los PDF no usan estos nombres."
         },
         {
           "question": "¿Cuál es la diferencia entre ZIP, CBZ y PDF?",
@@ -1432,7 +1432,7 @@ export const localizedToolSeo = {
         "**出力を保存** 完全な結果をコピーするか、CSV、TSVまたはJSONファイルをダウンロードします。 結果を取り戻すには、指示を切り替えて、入力ペインに貼り付けます。"
       ],
       "limitations": [
-        "サポートUTF-8CSV、TSVおよびJSONファイル。 CSVは、コンマ、セミコロン、タブ、パイプ区切り、エスケープされた引用符、マルチラインフィールドをサポートしています。",
+        "UTF-8 の CSV、TSV、JSON ファイルに対応します。CSV の区切り文字にはカンマ、セミコロン、タブ、縦棒を使用でき、引用符のエスケープと複数行のフィールドにも対応します。",
         "CSV は JSON オブジェクト配列または2次元配列に変換できます。フィールドはデフォルトで文字列のままです。オプション型の推論は、フィールドタイプと数値表現を変更することがあります。",
         "JSON 入力は、オブジェクト、オブジェクトの配列、長方形の配列をサポートしています。 ネストされたオブジェクトは、JSON 文字列としてシリアライズするか、列に平らにすることができます。 ネストされた配列は、複数の行に展開されません。",
         "JSON 数値リテラルはCSV 出力で元の表現を保持します。 CSV 完全なJSON タイプシステムが欠けているので、往復変換は、すべての元の構造、タイプまたはnull値の保存を保証することができません。",
@@ -1500,7 +1500,7 @@ export const localizedToolSeo = {
       "title": "Conversor CSV y JSON en línea – Convertir CSV, TSV y JSON en el navegador | Tool4Furry",
       "description": "Convierte, inspecciona y exporta datos CSV, TSV y JSON.",
       "h1": "Conversor CSV y JSON",
-      "intro": "Convertir datos entre CSV y JSON con configuración flexible de delimitador, encabezado y tipo de datos. Inspeccione sus resultados en vista de fuente o tabla y descargue el archivo convertido completo.",
+      "intro": "Convierte datos entre CSV y JSON. Ajusta los delimitadores, las cabeceras y los tipos de datos, revisa el resultado como texto o tabla y descarga el archivo completo.",
       "steps": [
         "**Elija una dirección** Seleccione CSV a JSON o JSON a CSV, a continuación, introduzca, pegar o importar un archivo de datos local.",
         "**Configurar conversión** Ajuste de delimitadores, encabezados, tipos de datos, JSON estructura y otras opciones de salida.",
@@ -1574,7 +1574,7 @@ export const localizedToolSeo = {
     },
     "de": {
       "title": "CSV in JSON und JSON in CSV oder TSV umwandeln | Tool4Furry",
-      "description": "Konvertiere CSV und JSON lokal im Browser. Mit Trennzeichenerkennung, Typableitung, verschachtelten Objekten, präzisen Zahlen und Tabellenvorschau.",
+      "description": "Konvertiere CSV und TSV in JSON oder JSON in CSV und TSV. Mit Trennzeichenerkennung, Typerkennung, verschachtelten Objekten, Erhalt der Zahlengenauigkeit und Tabellenvorschau. Alles lokal im Browser.",
       "h1": "CSV- und JSON-Konverter",
       "intro": "Wandle CSV und JSON ineinander um. Stimme Trennzeichen, Kopfzeilen und Datentypen ab, prüfe das Ergebnis in der Quell- oder Tabellenansicht und speichere die vollständige Datei.",
       "steps": [
@@ -1589,7 +1589,7 @@ export const localizedToolSeo = {
         "JSON akzeptiert ein Objekt, ein Array aus Objekten oder ein rechteckiges Array. Verschachtelte Objekte lassen sich als JSON-Zeichenfolgen serialisieren oder auf Spalten verteilen. Verschachtelte Arrays erzeugen keine weiteren Zeilen.",
         "JSON-Zahlenliterale behalten ihre Schreibweise in der CSV-Ausgabe. CSV hat kein vollständiges JSON-Typsystem. Die Rückkonvertierung kann ursprüngliche Struktur, Typen und null-Werte nicht vollständig garantieren.",
         "CSV-Eingabe bis 64 MiB, JSON-Eingabe bis 16 Mi UTF-16-Codeeinheiten und 500.000 gelesene Knoten. Die Ausgabe ist auf 64 MiB begrenzt. Bei großen Ergebnissen kann die Quellvorschau gekürzt sein. Der Download bleibt nach erfolgreicher Konvertierung vollständig.",
-        "Die Verarbeitung läuft lokal ohne Upload oder dauerhafte Speicherung. Der optionale Schutz vor Tabellenformeln verändert potenziell gefährliche Feldwerte. XLSX wird nicht konvertiert."
+        "Die Verarbeitung läuft lokal ohne Upload oder dauerhafte Speicherung. Der optionale Schutz vor Formelinjektion in Tabellenkalkulationen verändert potenziell gefährliche Feldwerte. XLSX wird nicht konvertiert."
       ],
       "faq": [
         {
@@ -1612,7 +1612,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Convertir du CSV en JSON et du JSON en CSV en ligne | Tool4Furry",
-      "description": "Transformez des tableaux CSV et des données JSON compatibles. Ajustez les paramètres de lecture et vérifiez le résultat avant de l’enregistrer.",
+      "description": "Convertissez des données CSV ou TSV en JSON, ou du JSON en CSV ou TSV. Détectez les séparateurs, choisissez les types et prévisualisez les données dans votre navigateur.",
       "h1": "Convertisseur CSV et JSON",
       "intro": "Convertissez des données entre CSV et JSON avec des paramètres de séparateur, d’en-tête et de types. Examinez les résultats en mode source ou tableau, puis téléchargez le fichier complet.",
       "steps": [
@@ -1626,7 +1626,7 @@ export const localizedToolSeo = {
         "Le CSV peut être converti en tableaux d’objets JSON ou en tableaux bidimensionnels. Les champs restent des chaînes par défaut. L’inférence optionnelle de type peut modifier les types de champs et les représentations numériques.",
         "L’entrée JSON prend en charge un seul objet, des matrices d’objets et des matrices rectangulaires. Les objets nichés peuvent être sérialisés sous forme de chaînes JSON ou aplatisés en colonnes. Les matrices nichées ne sont pas élargies en plusieurs rangées.",
         "Les littéraux numériques JSON conservent leurs représentations originales dans la sortie CSV. CSV ne dispose pas d’un système complet de type JSON, de sorte que la conversion aller-retour ne peut garantir la préservation de chaque structure, type ou valeur nulle d’origine.",
-        "L’entrée CSV est limitée à 64 MiB. L’entrée JSON est limitée à 16 unités de code UTF-16 Mi et à 500 000 nœuds analysés. La sortie convertie est limitée à 64 MiB. Les grands résultats peuvent avoir des prévisualisations partielles de la source tandis que les téléchargements complets restent disponibles après une conversion réussie.",
+        "L’entrée CSV est limitée à 64 MiB. L’entrée JSON peut contenir jusqu’à 16 777 216 unités de code UTF-16 et 500 000 nœuds analysés. La sortie est limitée à 64 MiB. Sur un résultat volumineux, l’aperçu peut être partiel, mais le téléchargement reste complet si la conversion réussit.",
         "Les données sont traitées localement sans envoi à un serveur ni stockage permanent. La protection par injection de formule de feuille de calcul optionnelle modifie les valeurs de champ potentiellement dangereuses. La conversion XLSX est non prise en charge."
       ],
       "faq": [
@@ -1653,7 +1653,7 @@ export const localizedToolSeo = {
     "zh-Hant": {
       "title": "線上 EXIF 檢視與批次清除工具 - 圖片中繼資料 | Tool4Furry",
       "description": "線上檢視 JPEG、PNG、WebP 圖片的 EXIF、拍攝時間、裝置和 GPS 等資訊。支援瀏覽器本機批次無損清理、清理前後欄位對照、逐張下載與 ZIP 打包，無需上傳圖片。",
-      "h1": "圖片中繼資料",
+      "h1": "EXIF 與圖片中繼資料",
       "intro": "檢視圖片攜帶的拍攝資訊，清理不需要的中繼資料，安心分享作品。",
       "steps": [
         "**新增圖片：** 選擇圖片或資料夾，可以一次匯入多張 JPEG、PNG、WebP 圖片。",
@@ -1735,7 +1735,7 @@ export const localizedToolSeo = {
       "intro": "이미지에 어떤 정보가 들어 있는지 확인하고 작품을 공유하기 전에 필요 없는 메타데이터를 제거하세요.",
       "headings": {
         "steps": "사용 방법",
-        "limitations": "지원된 체재 & 제한",
+        "limitations": "지원 형식 및 제한",
         "faq": "자주 묻는 질문"
       },
       "steps": [
@@ -1771,7 +1771,7 @@ export const localizedToolSeo = {
       "title": "Metadatos EXIF en línea – Consultar y limpiar metadatos de imágenes | Tool4Furry",
       "description": "Consulta los datos EXIF y elimina los metadatos compatibles de varias imágenes.",
       "h1": "Metadatos EXIF",
-      "intro": "Vea la información que sus imágenes llevan y eliminan los metadatos no deseados antes de compartir su trabajo.",
+      "intro": "Consulta qué datos contienen tus imágenes y elimina los metadatos que no quieras compartir.",
       "headings": {
         "steps": "Cómo se usa",
         "limitations": "Compatibilidad y límites",
@@ -1784,7 +1784,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Admite imágenes estáticas JPEG, PNG y WebP sin pérdidas AVIF limpieza de metadatos, imágenes animadas y algunos formatos especializados no son compatibles.",
-        "Sólo se eliminan los metadatos de origen que pueden ser reconocidos y procesados de forma segura. Se puede mantener la orientación necesaria y la información de color apoyada.",
+        "Solo se eliminan los metadatos de origen que se pueden reconocer y procesar de forma segura. Se puede conservar información necesaria de orientación y color. No se garantiza la eliminación de todos los datos ocultos.",
         "La limpieza no re-codifica los píxeles de imagen ni modifica los archivos originales. El procesamiento ocurre localmente en su navegador, sujeto a la cuenta de archivo del dispositivo, tamaño y límites de resolución."
       ],
       "faq": [
@@ -1841,7 +1841,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "A ferramenta remove todas as informações privadas?",
-          "answer": "Não. Elimina os metadados de fonte comum suportados, incluindo informações reconhecíveis EXIF e GPS, mas não pode garantir a remoção de todos os campos privados desconhecidos, detalhes ocultos ou informações incorporadas na própria imagem."
+          "answer": "Não. A ferramenta remove metadados de origem comuns que consegue identificar, como informações EXIF e GPS. Ela não garante a remoção de campos privados desconhecidos, dados ocultos ou informações na própria imagem. Arquivos que não podem ser limpos com segurança são rejeitados."
         }
       ]
     },
@@ -1977,7 +1977,7 @@ export const localizedToolSeo = {
       "limitations": [
         "サポートMD5、SHA-1、SHA-256、SHA-512およびCRC32。MD5はデフォルトのアルゴリズムです。",
         "複数のファイルを追加し、自動的に処理することができます。 1つのワーカーは、ファイルの進捗状況、キャンセル、および再試行で順次タスクを処理します。",
-        "ファイルは、以前の固定32のMiB制限なしでチャンクで読み込まれます。 実用的な容量は、ブラウザファイルアクセス、ワーカー/WebAssemblyのサポート、利用可能なリソースおよびデバイスパフォーマンスに依存します。",
+        "ファイルは分割して読み込むため、以前の一律 32 MiB 制限はありません。処理できる容量はブラウザーのファイルアクセス、Worker と WebAssembly への対応、利用可能なリソースや端末の性能によって異なります。",
         "選択した方式に合った桁数の 16 進数を入力して、ファイルのハッシュ値と比較できます。英字の大文字と小文字は区別しません。",
         "バッチのコピーとTXTエクスポートには、現在のアルゴリズムのみの完全なチェックサムが含まれています。 保留、取り消し、失敗した項目は、成功した結果としてサイレントに含まれていません。",
         "MD5 および SHA-1 は、衝突耐性のあるセキュリティアプリケーションに適していないため、CRC32 は暗号化されていません。 マッチングチェックサムは、独立してファイルソースを認証しません。 ファイルはアップロードまたは永続的なストレージなしでブラウザに滞在します。"
@@ -2014,7 +2014,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "지원 MD5, SHA-1, SHA-256, SHA-512 및 CRC32. MD5는 기본 알고리즘입니다.",
-        "여러 파일이 자동으로 추가되고 처리될 수 있습니다. 단일 작업자는 per-file 진행, 취소 및 재발행으로 작업을 순차적으로 처리합니다.",
+        "파일을 여러 개 추가하면 자동으로 처리됩니다. Worker 하나가 파일을 차례로 처리하며, 파일별 진행률 표시와 취소, 다시 시도를 지원합니다.",
         "파일은 이전 고정 32 MiB 제한없이 펑크에 읽습니다. 실제 용량은 브라우저 파일 액세스, Worker / WebAssembly 지원, 사용 가능한 리소스 및 장치 성능에 따라 다릅니다.",
         "선택된 알고리즘을 위한 정확한 길이의 예상된 hexadecimal 값에 대한 개별 해시 비교. 비교는 case-insensitive입니다.",
         "일괄 복사 및 TXT 내보내기에는 현재 알고리즘으로 계산을 마친 체크섬만 포함됩니다. 대기 중이거나 취소되거나 실패한 항목은 성공한 결과로 포함되지 않습니다.",
@@ -2041,9 +2041,9 @@ export const localizedToolSeo = {
     },
     "es": {
       "title": "Hash de archivos en línea – MD5, SHA y CRC32 en el navegador | Tool4Furry",
-      "description": "Calcula y compara sumas de verificación de archivos y exporta los resultados.",
+      "description": "Calcula MD5, SHA-1, SHA-256, SHA-512 y CRC32 para varios archivos. Compara y copia los valores o descarga una lista TXT sin subir archivos.",
       "h1": "Hash de archivos",
-      "intro": "Suelte los archivos para calcular sus cheques automáticamente. Elija un algoritmo, compare los resultados y exporte una lista sin subir nada.",
+      "intro": "Arrastra archivos para calcular sus sumas de comprobación automáticamente. Elige un algoritmo, compara los resultados y exporta una lista sin subir archivos.",
       "steps": [
         "**Agregar archivos** Elija o suelte uno o más archivos. Agregue archivos adicionales cuando necesite.",
         "**Elija un algoritmo** MD5 se selecciona por defecto. Se puede cambiar a SHA-1, SHA-256, SHA-512 o CRC32. Los archivos se cortan automáticamente.",
@@ -2052,11 +2052,11 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Apoyos MD5, SHA-1, SHA-256, SHA-512 y CRC32. MD5 es el algoritmo predeterminado.",
-        "Se pueden agregar y procesar múltiples archivos automáticamente. Un trabajador único maneja tareas secuencialmente con el progreso, cancelación y reingreso de los archivos por fichero.",
+        "Puedes añadir varios archivos para procesarlos de forma automática. Un solo Worker procesa los archivos en orden, muestra el progreso de cada uno y permite cancelar o reintentar cada tarea.",
         "Los archivos se leen en pedazos sin el límite fijo anterior 32 MiB. Capacidad práctica depende del acceso al archivo del navegador, soporte de Worker/ WebAssembly, recursos disponibles y rendimiento del dispositivo.",
         "Compare los hashes individuales contra los valores hexadecimales esperados de la longitud correcta para el algoritmo seleccionado. Comparación es caso-insensible.",
         "Las exportaciones de copias de lotes y TXT contienen sumas de comprobación completas para el algoritmo actual solamente. Los artículos pendientes, cancelados y fallidos no se incluyen en silencio como resultados exitosos.",
-        "MD5 y SHA-1 son inadecuados para aplicaciones de seguridad resistentes a colisión, y CRC32 no es criptográfico. Una suma de comprobación de coincidencia no autentica de forma independiente la fuente de un archivo. Los archivos permanecen en su navegador sin subidas ni almacenamiento persistente."
+        "MD5 y SHA-1 no son adecuados para aplicaciones que requieren resistencia a colisiones. CRC32 no es criptográfico. Una suma de comprobación coincidente no demuestra por sí sola el origen del archivo. Los archivos se procesan en tu navegador, sin envíos ni almacenamiento permanente."
       ],
       "faq": [
         {
@@ -2155,7 +2155,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Calculer les empreintes MD5 et SHA-256 de fichiers en ligne | Tool4Furry",
-      "description": "Calculez et comparez des empreintes de fichiers en lot, dont MD5 et SHA-256, directement dans le navigateur.",
+      "description": "Calculez des empreintes MD5, SHA-1, SHA-256, SHA-512 et CRC32 pour plusieurs fichiers. Comparez et copiez les valeurs ou téléchargez une liste TXT sans envoyer de fichiers à un serveur.",
       "h1": "Calcul d’empreintes de fichiers",
       "intro": "Déposez vos fichiers pour calculer automatiquement leurs empreintes. Choisissez un algorithme, comparez les résultats et exportez une liste, sans envoyer vos fichiers à un serveur.",
       "steps": [
@@ -2175,7 +2175,7 @@ export const localizedToolSeo = {
       "faq": [
         {
           "question": "Quelle est la différence entre MD5 et SHA-256 ?",
-          "answer": "Les deux produisent un digeste à partir du contenu du dossier. MD5 est couramment utilisé pour les vérifications et les comparaisons de téléchargements antérieurs, mais il n’est pas adapté à l’utilisation de la sécurité résistante aux collisions. Pour les contrôles d’intégrité sensibles à la sécurité, préférer une somme de contrôle SHA-256 obtenue d’une source fiable."
+          "answer": "Les deux algorithmes calculent une empreinte à partir du contenu du fichier. MD5 reste utilisé pour d’anciens contrôles de téléchargement, mais sa résistance aux collisions est insuffisante pour un usage de sécurité. Pour vérifier l’intégrité d’un fichier sensible, utilisez une somme SHA-256 provenant d’une source de confiance."
         },
         {
           "question": "Puis-je calculer les montants pour plusieurs fichiers ?",
@@ -2249,13 +2249,13 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "サポートJPEG、PNG、WebPおよび選択された静的AVIFの入力。PNG、JPEGおよびWebP出力は、AVIF出力は、デバイスと寸法制限に応じて利用可能です。アニメーション画像といくつかの特殊なフォーマットはサポートされていません。",
-        "ターゲットファイルサイズはJPEGとWebPで利用可能ですが、保証できません。 PNGには、損失の少ない品質設定がなく、一部の画像を再エンコーディングすると、サイズが増加する可能性があります。",
+        "JPEG と WebP では目標ファイルサイズを指定できます。ただし、指定したサイズになるとは限りません。PNG には非可逆圧縮の画質設定がなく、再エンコードによってファイルが大きくなることもあります。",
         "アップロードせずにブラウザで画像が完全に処理されます。 ファイル数、サイズ、解像度の制限はデバイスによって異なります。 一般的なソースプライバシーメタデータはデフォルトで削除されます。"
       ],
       "faq": [
         {
           "question": "特定のファイルサイズに画像を圧縮できますか?",
-          "answer": "対象サイズJPEGまたはWebPをアドバンストモードに設定できます。このツールは、そのサイズに近づけようとしますが、結果は保証されません。実際の出力サイズは常に表示されます。"
+          "answer": "詳細モードでは JPEG または WebP の目標サイズを指定できます。出力は目標サイズに近づくように調整しますが、そのサイズになるとは限りません。実際の出力サイズは常に表示されます。"
         },
         {
           "question": "PNG 画像を圧縮できますか?",
@@ -2278,7 +2278,7 @@ export const localizedToolSeo = {
       "intro": "이미지를 한 장 또는 여러 장 압축하고 품질과 파일 크기를 비교한 뒤 원하는 결과를 다운로드하세요.",
       "headings": {
         "steps": "사용 방법",
-        "limitations": "지원된 체재 & 제한",
+        "limitations": "지원 형식 및 제한",
         "faq": "자주 묻는 질문"
       },
       "steps": [
@@ -2294,7 +2294,7 @@ export const localizedToolSeo = {
       "faq": [
         {
           "question": "지정한 파일 크기에 맞춰 이미지를 압축할 수 있나요?",
-          "answer": "고급 모드에서 대상 크기를 설정할 수 있습니다 JPEG 또는 WebP. 이 도구는 그 크기에 가까운 것을 시도하지만 결과가 보장되지 않습니다. 실제 출력 크기는 항상 표시됩니다."
+          "answer": "고급 모드에서는 JPEG 또는 WebP의 목표 용량을 설정할 수 있습니다. 결과를 목표 용량에 가깝게 조정하지만 정확히 일치한다고 보장하지는 않습니다. 실제 출력 용량은 항상 표시됩니다."
         },
         {
           "question": "PNG 이미지도 압축할 수 있나요?",
@@ -2306,15 +2306,15 @@ export const localizedToolSeo = {
         },
         {
           "question": "이미지가 서버로 업로드되나요?",
-          "answer": "아니. 이미지는 읽고, 압축, 미리보기 및 브라우저에서 직접 다운로드하여 업로드하지 않고. 결과는 영구적으로 페이지를 닫은 후 저장되지 않습니다."
+          "answer": "아니요. 이미지를 업로드하지 않고 브라우저에서 직접 읽고 압축하며, 미리보기와 다운로드도 브라우저에서 이루어집니다. 페이지를 닫은 뒤 결과가 영구 저장되지 않습니다."
         }
       ]
     },
     "es": {
       "title": "Compresor de imágenes en línea – Compresión por lotes | Tool4Furry",
-      "description": "Comprime varias imágenes y compara la calidad y el tamaño antes de descargarlas.",
+      "description": "Comprime JPEG, PNG, WebP y AVIF estáticos compatibles en tu navegador. Ajusta la compresión, las dimensiones o el tamaño objetivo, compara resultados y descárgalos en imágenes o ZIP.",
       "h1": "Compresor de imágenes",
-      "intro": "Compre una imagen o un lote entero, compare la calidad y el tamaño de archivo, y descargue los resultados que desee.",
+      "intro": "Comprime una imagen o un lote completo. Compara la calidad y el tamaño de los archivos y descarga los resultados que prefieras.",
       "headings": {
         "steps": "Cómo se usa",
         "limitations": "Compatibilidad y límites",
@@ -2327,7 +2327,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Soportes JPEG, PNG, WebP y entradas estáticas seleccionadas AVIF. PNG, JPEG y WebP están disponibles, con AVIF sujetos a límites de dispositivo y dimensión. No se admiten imágenes animadas y algunos formatos especializados.",
-        "Los tamaños de los archivos de destino están disponibles para JPEG y WebP pero no se pueden garantizar. PNG no tiene un ajuste de calidad perdedor, y re-encodificar algunas imágenes puede aumentar su tamaño.",
+        "Puedes indicar un tamaño objetivo para JPEG o WebP, aunque el resultado puede no alcanzarlo. PNG no ofrece un ajuste de calidad con pérdida. Algunas imágenes pueden ocupar más después de volver a codificarlas.",
         "Las imágenes se procesan por completo en su navegador sin ser subidas. Los límites de la cuenta de archivos, tamaño y resolución dependen de su dispositivo."
       ],
       "faq": [
@@ -2366,7 +2366,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Suporta JPEG, PNG, WebP e selecionadas entradas estáticas AVIF. PNG, JPEG e saídas WebP estão disponíveis, com saída AVIF sujeita a limites de dispositivo e dimensão. Imagens animadas e alguns formatos especializados não são suportados.",
-        "Os tamanhos de arquivos-alvo estão disponíveis para JPEG e WebP, mas não podem ser garantidos. PNG não tem configuração de qualidade de perda, e a recodificação de algumas imagens pode aumentar seu tamanho.",
+        "É possível definir um tamanho-alvo para JPEG e WebP, mas o resultado pode ficar acima ou abaixo dele. PNG não oferece ajuste de qualidade com perdas. Algumas imagens podem ficar maiores após a recodificação.",
         "As imagens são completamente processadas no seu navegador sem serem carregadas. O número de arquivos, tamanho e limites de resolução dependem do seu dispositivo. Os metadados de privacidade de fonte comuns são removidos por padrão."
       ],
       "faq": [
@@ -2429,7 +2429,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Compresser des images en ligne par lot | Tool4Furry",
-      "description": "Réduisez le poids de plusieurs images directement dans le navigateur. Ajustez les paramètres de compression, comparez les résultats et téléchargez-les.",
+      "description": "Compressez des images JPEG, PNG, WebP et certaines images AVIF fixes dans votre navigateur. Réglez la qualité ou les dimensions, comparez les résultats et téléchargez les images ou un ZIP.",
       "h1": "Compresseur d’images",
       "intro": "Compressez une image ou un lot, comparez la qualité et la taille des fichiers, puis téléchargez les résultats qui vous conviennent.",
       "headings": {
@@ -2444,7 +2444,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Prend en charge les entrées JPEG, PNG, WebP et AVIF statiques sélectionnées. Les sorties PNG, JPEG et WebP sont disponibles, avec des sorties AVIF soumises à des limites de périphériques et de dimensions. Les images animées et certains formats spécialisés ne sont pas pris en charge.",
-        "Les tailles de fichiers cibles sont disponibles pour JPEG et WebP mais ne peuvent pas être garanties. PNG n’a pas de paramètre de qualité de perte, et le re-encodage de certaines images peut augmenter leur taille.",
+        "Vous pouvez fixer une taille cible pour JPEG et WebP, mais son respect n’est pas garanti. PNG ne propose aucun réglage de qualité avec perte. Le réencodage peut augmenter la taille de certaines images.",
         "Les images sont entièrement traitées dans votre navigateur sans être envoyées à un serveur. Le nombre de fichiers, la taille et les limites de résolution dépendent de votre appareil. Les métadonnées de confidentialité de la source commune sont supprimées par défaut."
       ],
       "faq": [
@@ -2603,7 +2603,7 @@ export const localizedToolSeo = {
     "es": {
       "title": "Conversor de imágenes en línea – PNG, JPEG, WebP y AVIF | Tool4Furry",
       "h1": "Conversor de imágenes",
-      "description": "Convierte imágenes PNG, JPEG, WebP y AVIF desde tu navegador.",
+      "description": "Convierte PNG, JPEG, WebP y AVIF por lotes en tu navegador. Ajusta la calidad, previsualiza y descarga archivos o ZIP. Se eliminan los metadatos privados habituales.",
       "intro": "Convierte imágenes PNG, JPEG, WebP y AVIF directamente en el navegador.",
       "steps": [
         "**Añade imágenes**: Selecciona o arrastra imágenes PNG, JPEG, WebP o AVIF, o añade una carpeta. Puedes convertir varias imágenes juntas. Las que añadas después se incorporan a la lista.",
@@ -2613,7 +2613,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Convierte imágenes estáticas a y desde **PNG, JPEG, WebP y AVIF**. No se admiten GIF, APNG, otros formatos animados, HEIC, TIFF, SVG ni otros formatos. Consulta «Formatos admitidos y límites» en la herramienta para ver el número máximo de archivos, el tamaño y la resolución.",
-        "**AVIF tiene límites propios**: solo se admiten como entrada imágenes SDR estáticas de 8 bits verificadas. Solo se puede exportar desde equipos de escritorio compatibles, hasta 4.194.304 píxeles y 4096 px por lado. Las imágenes no se redimensionan automáticamente al convertirlas.",
+        "**AVIF tiene límites de procesamiento propios:** Solo se admiten imágenes de entrada estáticas SDR de 8 bits verificadas. La exportación está disponible en equipos de escritorio compatibles y se limita a 4.194.304 píxeles en total y 4096 px por lado. La conversión no cambia el tamaño automáticamente.",
         "JPEG no admite fondos transparentes. Las zonas transparentes se rellenan con el color elegido, blanco de forma predeterminada. El formato y la calidad pueden afectar al detalle, al color y al tamaño. La imagen convertida puede ocupar más que el original.",
         "Los datos personales habituales de origen, como EXIF y GPS, se eliminan de forma predeterminada. En el modo avanzado pueden conservarse campos compatibles de autoría y derechos al convertir de JPEG a JPEG, PNG o WebP. Puede conservarse la información necesaria de orientación y color. No se garantiza conservar todos los metadatos, las credenciales de procedencia ni la fidelidad de color profesional."
       ],
@@ -2735,7 +2735,7 @@ export const localizedToolSeo = {
     "fr": {
       "title": "Convertir des images PNG, JPG, WebP et AVIF en ligne | Tool4Furry",
       "h1": "Convertisseur d’images",
-      "description": "Convertissez des images PNG, JPG, WebP et AVIF compatibles directement dans le navigateur. Réglez la qualité, vérifiez l’aperçu et téléchargez les résultats par lot.",
+      "description": "Convertissez PNG, JPEG, WebP et AVIF en lot dans votre navigateur. Réglez la qualité et téléchargez les images ou un ZIP. Les métadonnées privées courantes sont supprimées par défaut.",
       "intro": "Convertissez des images PNG, JPEG, WebP et AVIF directement dans votre navigateur.",
       "steps": [
         "**Ajouter des images** Sélectionnez ou faites glisser des images PNG, JPEG, WebP ou AVIF, ou ajoutez un dossier. Le traitement par lots est pris en charge et les images ajoutées ultérieurement sont ajoutées à la liste.",
@@ -2745,7 +2745,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Convertir des images statiques vers et depuis **PNG, JPEG, WebP et AVIF**. GIF, APNG et autres formats d’animation, ainsi que HEIC, TIFF, SVG et autres formats, ne sont pas actuellement pris en charge. Voir –Formats et limites pris en charge– dans l’outil pour le nombre de fichiers, la taille et les limites de résolution.",
-        "**AVIF dispose de limites de traitement distinctes** L’entrée ne prend en charge que des images statiques SDR à 8 bits vérifiées. La sortie est actuellement disponible uniquement sur les appareils de bureau pris en charge, jusqu’à 4 194 304 pixels et 4096 pixels des deux côtés. Les images ne sont pas automatiquement redimensionnées lors de la conversion.",
+        "**Limites propres à l’AVIF :** seules les images d’entrée fixes SDR 8 bits vérifiées sont acceptées. L’exportation est disponible sur les ordinateurs compatibles, jusqu’à 4 194 304 pixels au total et 4096 px par côté. Les images ne sont pas redimensionnées automatiquement.",
         "Le JPEG ne prend pas en charge les fonds transparents. Les zones transparentes sont remplies de la couleur sélectionnée, qui est blanche par défaut. Les paramètres de format et de qualité peuvent affecter les détails, la couleur et la taille du fichier ; les images converties ne peuvent pas être plus petites.",
         "Les informations de confidentialité des sources communes, telles que les données EXIF et GPS, sont supprimées par défaut. Le mode avancé peut préserver les champs d’auteur et de droits d’auteur pris en charge, actuellement uniquement lors de la conversion des sources JPEG en JPEG, PNG ou WebP. Les informations d’orientation et de couleur nécessaires peuvent rester ; la conservation des métadonnées complètes, de la fidélité des couleurs professionnelles et des informations d’origine ne sont pas garanties."
       ],
@@ -2883,7 +2883,7 @@ export const localizedToolSeo = {
       "intro": "브라우저에서 이미지를 자르고 크기를 바꾸거나 여러 이미지를 한꺼번에 처리하세요.",
       "headings": {
         "steps": "사용 방법",
-        "limitations": "지원된 체재 & 제한",
+        "limitations": "지원 형식 및 제한",
         "faq": "자주 묻는 질문"
       },
       "steps": [
@@ -2913,7 +2913,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "‘이미지를 확대하지 않기’는 어떤 설정인가요?",
-          "answer": "대상 크기가 원본 이미지보다 더 큰 경우 도구는 원래 픽셀 크기를 enlarging 대신 유지합니다. 예를 들어, 800 × 600 이미지는 800 × 600에서 최대 측면이 1200px로 설정됩니다."
+          "answer": "목표 크기가 원본보다 크더라도 이미지를 확대하지 않고 원래 픽셀 크기를 유지합니다. 예를 들어 가장 긴 변을 1,200 px로 설정해도 800 × 600 px 이미지는 그대로 유지됩니다."
         },
         {
           "question": "내보낼 때 작은 미리보기 이미지가 사용되나요?",
@@ -2928,7 +2928,7 @@ export const localizedToolSeo = {
     "es": {
       "title": "Recortar y redimensionar imágenes en línea – Edición individual y por lotes | Tool4Furry",
       "h1": "Recortar y redimensionar imágenes",
-      "description": "Recorta, cambia el tamaño de una imagen o redimensiona varias a la vez.",
+      "description": "Recorta y redimensiona imágenes o procesa lotes por ancho, alto, lado más largo o porcentaje. Admite PNG, JPEG, WebP y algunas imágenes AVIF estáticas. Todo se procesa en tu navegador.",
       "intro": "Recorta, redimensiona o procesa varias imágenes a la vez directamente en tu navegador.",
       "headings": {
         "steps": "Cómo se usa",
@@ -2962,11 +2962,11 @@ export const localizedToolSeo = {
         },
         {
           "question": "¿Qué significa \"no imágenes a escala\"?",
-          "answer": "Si sus dimensiones de destino son mayores que la imagen original, la herramienta mantiene sus dimensiones pixel originales en lugar de ampliarla. Por ejemplo, una imagen 800 × 600 permanece en 800 × 600 cuando el lado máximo se establece a 1200 píxeles."
+          "answer": "Cuando el tamaño deseado supera al del original, se mantienen las dimensiones en píxeles de la imagen. Por ejemplo, una imagen de 800 × 600 px conserva su tamaño si fijas el lado más largo en 1200 px."
         },
         {
           "question": "¿La exportación utiliza la imagen de vista previa más pequeña?",
-          "answer": "No. El espacio de trabajo puede usar una vista previa más pequeña para mantener la edición sensible, pero la imagen final se genera desde el archivo original utilizando su cultivo actual y ajustes de tamaño."
+          "answer": "No. Para que la edición sea fluida, la vista previa puede usar una imagen reducida. La exportación aplica los ajustes de recorte y redimensionamiento al archivo original."
         },
         {
           "question": "¿Mi imagen mantendrá su fondo transparente?",
@@ -3014,8 +3014,8 @@ export const localizedToolSeo = {
           "answer": "Se as suas dimensões-alvo forem maiores que a imagem original, a ferramenta mantém as suas dimensões originais de pixels em vez de ampliá-la. Por exemplo, uma imagem de 800×600 permanece em 800×600 quando o lado máximo é definido para 1200px."
         },
         {
-          "question": "A exportação usa a imagem de antevisão menor?",
-          "answer": "Não. O espaço de trabalho pode usar uma prévia menor para manter a edição responsiva, mas a imagem final é gerada a partir do arquivo original usando suas configurações atuais de colheita e tamanho."
+          "question": "A exportação usa a imagem menor da prévia?",
+          "answer": "Não. A área de trabalho pode usar uma imagem menor na prévia para manter a edição fluida. O resultado é gerado a partir do arquivo original, aplicando as configurações atuais de recorte e redimensionamento."
         },
         {
           "question": "A minha imagem manterá o fundo transparente?",
@@ -3075,7 +3075,7 @@ export const localizedToolSeo = {
     "fr": {
       "title": "Recadrer et redimensionner des images en ligne | Tool4Furry",
       "h1": "Recadrage et redimensionnement d’images",
-      "description": "Redimensionnez vos images par lot ou recadrez-les avec des proportions précises. Prévisualisez le résultat et enregistrez les fichiers dans le navigateur.",
+      "description": "Recadrez et redimensionnez des images, à l’unité ou par lot. Choisissez la largeur, la hauteur, le côté le plus long ou le pourcentage. PNG, JPEG, WebP et certaines images AVIF fixes sont traités dans votre navigateur.",
       "intro": "Recadrez, redimensionnez ou traitez des images par lot directement dans votre navigateur.",
       "headings": {
         "steps": "Mode d’emploi",
@@ -3113,7 +3113,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "L’exportation utilise-t-elle l’image d’aperçu plus petite ?",
-          "answer": "Non. L’espace de travail peut utiliser une vue d’avance plus petite pour garder l’édition réactive, mais l’image finale est générée à partir du fichier original en utilisant vos paramètres de culture et de redimensionnement actuels."
+          "answer": "Non. Pour garder une édition fluide, l’aperçu peut afficher une image réduite. Le fichier exporté est généré à partir de l’original avec vos réglages de recadrage et de redimensionnement."
         },
         {
           "question": "Mon image conservera- t- elle son fond transparent ?",
@@ -3208,7 +3208,7 @@ export const localizedToolSeo = {
       "intro": "작품에 텍스트 또는 로고 워터마크를 넣고 세부 설정을 조정하세요. 여러 이미지를 한꺼번에 저장할 수 있습니다.",
       "headings": {
         "steps": "사용 방법",
-        "limitations": "지원된 체재 & 제한",
+        "limitations": "지원 형식 및 제한",
         "faq": "자주 묻는 질문"
       },
       "steps": [
@@ -3244,7 +3244,7 @@ export const localizedToolSeo = {
       "title": "Marca de agua en imágenes en línea – Texto y logotipos por lotes | Tool4Furry",
       "description": "Aplica marcas de agua de texto o logotipos, incluso en mosaico y por lotes.",
       "h1": "Marca de agua en imágenes",
-      "intro": "Añadir texto o logo marcadores de agua a su obra de arte, ajustar el resultado, y guardar múltiples imágenes con facilidad.",
+      "intro": "Añade marcas de agua de texto o logotipo, previsualiza el resultado y guarda varias imágenes a la vez.",
       "headings": {
         "steps": "Cómo se usa",
         "limitations": "Compatibilidad y límites",
@@ -3252,13 +3252,13 @@ export const localizedToolSeo = {
       },
       "steps": [
         "**Agregar imágenes** Elige una o más PNG, JPEG, WebP o imágenes estáticas soportadas AVIF.",
-        "**Personalice su marca de agua** Añadir texto o cargar un logotipo, luego ajustar el color, la opacidad y la colocación. El modo avanzado también ofrece rotación, patrones de baldosas y tamaño de marca de agua.",
-        "**Vista previa y descarga** Vea el resultado en directo, elija un formato de salida y procesar sus imágenes. Descargar archivos individualmente o juntos como un ZIP."
+        "**Personaliza la marca de agua:** añade texto o importa un logotipo y ajusta el color, la opacidad y la posición. En el modo avanzado también puedes rotarla, repetirla en mosaico y cambiar su tamaño.",
+        "**Previsualiza y descarga:** revisa el resultado, elige un formato y procesa las imágenes. Descárgalas de una en una o juntas en un ZIP."
       ],
       "limitations": [
-        "Soporta marcas de agua de texto y marcadores de imagen utilizando PNG, JPEG, WebP, logos estáticos seleccionados AVIF y logotipos estáticos seguros SVG. Complejo SVG archivos, animaciones y algunos formatos especializados no son compatibles.",
+        "Puedes usar texto o imágenes PNG, JPEG, WebP y ciertos AVIF y SVG estáticos como marca de agua. No se admiten SVG complejos, animaciones ni algunos formatos especializados.",
         "Exportaciones PNG, JPEG, WebP y AVIF en dispositivos compatibles dentro de los límites de salida. JPEG no soporta la transparencia, por lo que las áreas transparentes se llenan con el color de fondo seleccionado.",
-        "El procesamiento se realiza localmente en su navegador, sujeto a la cuenta de archivo del dispositivo, tamaño y límites de resolución. Los metadatos de privacidad de la fuente común se eliminan por defecto. Los marcadores de agua pueden identificar su trabajo pero no pueden garantizar la protección contra la copia o eliminación."
+        "Todo se procesa en tu navegador. Los límites de cantidad, tamaño y resolución dependen de tu dispositivo. Se eliminan los metadatos privados habituales. La marca de agua identifica la obra, pero no impide que se copie ni que se elimine la marca."
       ],
       "faq": [
         {
@@ -3369,13 +3369,13 @@ export const localizedToolSeo = {
       },
       "steps": [
         "**Ajouter des images** Choisissez une ou plusieurs images PNG, JPEG, WebP ou AVIF statiques prises en charge.",
-        "**Personnalisez votre filigrane** Ajoutez du texte ou importez un logo, puis ajustez la couleur, l’opacité et le placement. Le mode avancé offre également une rotation, des motifs en carreaux et une taille de filigranes.",
+        "**Personnaliser le filigrane :** ajoutez du texte ou importez un logo, puis ajustez sa couleur, son opacité et son emplacement. En mode avancé, réglez aussi l’angle, la répétition en mosaïque et la taille.",
         "**Prévisualisation et téléchargement** Voir le résultat en direct, choisir un format de sortie, et traiter vos images. Télécharger des fichiers individuellement ou ensemble sous forme de ZIP."
       ],
       "limitations": [
         "Prend en charge les filigranes de texte et les filigranes d’image en utilisant PNG, JPEG, WebP, AVIF statique sélectionné et les logos SVG statiques sécurisés pris en charge. Les fichiers SVG complexes, les animations et certains formats spécialisés ne sont pas pris en charge.",
         "Exporte PNG, JPEG, WebP et AVIF sur les appareils pris en charge dans les limites de sortie. Le JPEG ne supporte pas la transparence, de sorte que les zones transparentes sont remplies de la couleur de fond sélectionnée.",
-        "Le traitement a lieu localement dans votre navigateur, sous réserve du nombre de fichiers de l’appareil, des limites de taille et de résolution. Les métadonnées de confidentialité de la source commune sont supprimées par défaut. Les filigranes peuvent identifier votre travail mais ne peuvent pas garantir une protection contre la copie ou la suppression."
+        "Le traitement s’effectue dans votre navigateur. Les limites de nombre de fichiers, de taille et de résolution dépendent de votre appareil. Les métadonnées privées courantes sont supprimées par défaut. Un filigrane peut identifier votre œuvre, sans garantir de protection contre la copie ou le retrait du filigrane."
       ],
       "faq": [
         {
@@ -3580,7 +3580,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "A ferramenta comprime, corta ou redimensiona as minhas imagens?",
-          "answer": "Não corta ou diminui automaticamente os pixels de imagem fonte para se encaixar em uma página. Páginas PDF muito grandes podem usar coordenadas de página proporcionalmente dimensionadas."
+          "answer": "A ferramenta não recorta nem reduz automaticamente a resolução das imagens originais para ajustá-las à página. Em páginas de PDF muito grandes, as coordenadas da página podem ser ajustadas proporcionalmente. Arquivos PNG e JPEG são incorporados diretamente."
         },
         {
           "question": "Por que não posso criar um PDF a partir de algumas imagens?",
@@ -3743,10 +3743,10 @@ export const localizedToolSeo = {
       ]
     },
     "ko": {
-      "title": "온라인 JSON 정렬·압축·검증 | Tool4Furry",
-      "description": "숫자 리터럴, 키 순서와 중복 키를 유지하며 JSON을 정렬하거나 압축합니다. 구문 오류의 줄과 열을 확인하고 접을 수 있는 트리에서 구조를 살펴보세요.",
+      "title": "온라인 JSON 포매터 · 서식 지정, 압축, 검증 | Tool4Furry",
+      "description": "숫자 리터럴, 키 순서와 중복 키를 유지하며 JSON에 서식을 지정하거나 압축합니다. 구문 오류의 줄과 열을 확인하고 접을 수 있는 트리에서 구조를 살펴보세요.",
       "h1": "JSON 포매터",
-      "intro": "JSON을 붙여 넣거나 가져오면 구문을 검사할 수 있습니다. 보기 좋게 정렬하거나 공백을 줄이고 트리에서 데이터 구조를 확인하세요.",
+      "intro": "JSON을 붙여 넣거나 가져와 구문을 확인하세요. 서식을 지정하거나 공백을 줄이고 트리에서 데이터 구조를 살펴볼 수 있습니다.",
       "steps": [
         "**JSON 추가:** 편집기에 입력하거나 붙여 넣고, .json 파일을 가져오거나 기본 예제를 불러오세요.",
         "**구문 확인:** 구문을 자동으로 검사합니다. 오류가 있다면 표시된 위치를 이용해 해당 텍스트로 이동하세요.",
@@ -3755,7 +3755,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "객체, 배열, 문자열, 숫자, 불리언, null 등 표준 JSON을 검증하고 정리하거나 압축합니다. 주석, 후행 쉼표, JSON5 문법은 지원하지 않습니다.",
-        "Formatting는 JavaScript 수치 변환을 통해 큰 숫자를 침묵적으로 돌리기 없이 원래 숫자 리터, 유효한 문자열 탈출, 재산 순서 및 중복 키를 보존합니다.",
+        "원래의 숫자 리터럴, 유효한 문자열 이스케이프, 속성 순서와 중복 키를 유지합니다. JavaScript 숫자로 변환하면서 큰 수를 반올림하지 않습니다.",
         "빠른 모드에서는 공백 두 칸으로 들여씁니다. 고급 모드에서는 공백 두 칸이나 네 칸을 선택하고 읽기 전용 구조 트리를 볼 수 있습니다. 트리 노드는 직접 편집할 수 없습니다.",
         "UTF-8 JSON 파일은 32 MiB까지 가져올 수 있습니다. 입력은 UTF-16 코드 단위 16,777,216개, 출력은 33,554,432개, 색인 가능한 JSON 값은 500,000개로 제한합니다.",
         "정확한 위치를 알 수 있는 구문 오류에는 줄과 열을 표시합니다. 큰 구조는 페이지당 바로 아래 하위 항목 최대 40개를 표시합니다. 복잡한 데이터는 기기 리소스나 처리 시간 한도를 초과할 수 있습니다.",
@@ -3768,7 +3768,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "큰 JSON 숫자의 정밀도가 줄어드나요?",
-          "answer": "formatter는 JavaScript 번호로 변환하는 대신 원래 숫자 토큰을 보존하고 다시 일관되게합니다. 이것은 큰 정수, exponents, 부정적인 제로 및 소수 값의 원래 맞춤법을 유지합니다."
+          "answer": "숫자를 JavaScript 숫자형으로 바꾸고 다시 직렬화하는 대신, 입력에 쓰인 숫자 토큰을 그대로 유지합니다. 따라서 큰 정수, 지수 표기, 음의 0과 소수의 원래 표기가 보존됩니다."
         },
         {
           "question": "JSON 구문 오류 위치를 어떻게 찾나요?",
@@ -3784,7 +3784,7 @@ export const localizedToolSeo = {
       "title": "Formateador de JSON en línea – Formatear, validar y minificar JSON | Tool4Furry",
       "description": "Edita JSON, revisa errores y explora su estructura en un árbol desplegable.",
       "h1": "Formateador de JSON",
-      "intro": "Pegar o importar JSON para validar su sintaxis, formato o minificar el contenido, y explorar su estructura en un árbol legible.",
+      "intro": "Pega o importa JSON para validar la sintaxis, dar formato al contenido, minificarlo o explorar su estructura en un árbol.",
       "steps": [
         "**Add JSON** Pegar o escribir JSON en el editor, importar un archivo.json, o comenzar con el ejemplo incorporado.",
         "**Sintaxis de verificación** La validación se ejecuta automáticamente. Revise cualquier error y utilice la ubicación reportada para navegar al texto afectado.",
@@ -3792,11 +3792,11 @@ export const localizedToolSeo = {
         "**Copiar o descargar** Una vez que el JSON sea válido, copie el resultado completo o descarguelo como un archivo.json."
       ],
       "limitations": [
-        "Soporta validación, formato y minificación de estándar JSON, incluyendo objetos, arrays, cadenas, números, booleanos y null. Comentarios, comas de trailing y sintaxis JSON5 no son compatibles.",
-        "Formato preserva literales numéricos originales, escapes válidos de cadena, orden de propiedad y llaves duplicadas sin redondear silenciosamente grandes números a través de conversión numérica JavaScript.",
+        "Valida, formatea y minifica JSON estándar, incluidos objetos, matrices, cadenas, números, booleanos y null. No admite comentarios, comas finales ni sintaxis JSON5.",
+        "El formato conserva los literales numéricos, las secuencias de escape válidas, el orden de las propiedades y las claves duplicadas. Evita redondear números grandes al no convertirlos a números de JavaScript.",
         "Formatos de modo rápido con indentación de dos espacios por defecto. El modo avanzado admite dos o cuatro espacios y un árbol estructural de sólo lectura. Los nodos de árbol no pueden ser editados directamente.",
-        "UTF-8 JSON las importaciones de archivos se limitan a 32 MiB. Procesamiento soporta hasta 16,777,216 UTF-16 unidades de código de entrada, 33,554,432 unidades de código de salida y 500,000 indexado JSON valores.",
-        "Los errores de sintaxis incluyen información de línea y columna cuando hay una ubicación precisa. Grandes estructuras cargan hasta 40 nodos directos de niños por página. Las entradas complejas todavía pueden exceder los recursos del dispositivo o el tiempo de procesamiento.",
+        "Admite archivos JSON en UTF-8 de hasta 32 MiB. El límite es de 16.777.216 unidades de código UTF-16 de entrada, 33.554.432 de salida y 500.000 valores JSON indexados.",
+        "Si se puede localizar un error de sintaxis, se indica su línea y columna. Las estructuras grandes muestran hasta 40 nodos hijos directos por página. Los datos complejos aún pueden superar los recursos disponibles o el tiempo de ejecución.",
         "La herramienta valida JSON sintaxis y estructura, no JSON Schema, y no repara automáticamente los datos inválidos. Los archivos se procesan localmente en su navegador sin cargas ni almacenamiento persistente."
       ],
       "faq": [
@@ -3806,7 +3806,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "¿Los números grandes JSON perderán precisión?",
-          "answer": "El formatter conserva las fichas numéricas originales en lugar de convertirlas en números JavaScript y serializarlas de nuevo. Esto conserva la ortografía original de grandes enteros, exponentes, valores negativos cero y decimales."
+          "answer": "Se mantienen los tokens numéricos originales sin convertirlos a números de JavaScript ni volver a serializarlos. Así se conserva la forma exacta de los enteros grandes, los exponentes, el cero negativo y los decimales."
         },
         {
           "question": "¿Cómo puedo encontrar JSON errores de sintaxis?",
@@ -3824,17 +3824,17 @@ export const localizedToolSeo = {
       "h1": "Formatador de JSON",
       "intro": "Cole ou importe JSON para validar a sintaxe, formatar ou minificar o conteúdo e navegar pela estrutura em uma árvore.",
       "steps": [
-        "**Adicionar JSON** Passe ou digite JSON no editor, importa um arquivo.json ou comece com o exemplo incorporado.",
+        "**Adicione JSON:** cole ou digite JSON no editor, importe um arquivo .json ou use o exemplo incluído.",
         "**Verifique a sintaxe** A validação é executada automaticamente. Verifique quaisquer erros e use o local relatado para navegar para o texto afetado.",
         "**Formatar ou explorar** Escolha Format ou Minify. O modo avançado também fornece configurações de inserção e uma árvore JSON somente para leitura.",
         "**Copiar ou baixar** Uma vez que o JSON seja válido, copie o resultado completo ou baixe-o como um arquivo.json."
       ],
       "limitations": [
-        "Suporta validação, formatação e minificação de JSON padrão, incluindo objetos, matrizes, cadeias, números, booleanos e null. Comentários, vírgulas traseiras e sintaxe JSON5 não são suportados.",
-        "A formatação preserva os literais numéricos originais, escapes de cadeia válidas, ordem de propriedade e chaves duplicadas sem arredondar silenciosamente grandes números através da conversão numérica JavaScript.",
+        "Valida, formata e minifica JSON padrão, incluindo objetos, arrays, strings, números, booleanos e null. Não aceita comentários, vírgulas finais nem sintaxe JSON5.",
+        "A formatação preserva os literais numéricos, as sequências de escape válidas, a ordem das propriedades e as chaves duplicadas. Como não são convertidos em números JavaScript, os números grandes não são arredondados.",
         "O modo rápido usa recuo de dois espaços por padrão. O modo avançado oferece recuo de dois ou quatro espaços e uma árvore de estrutura somente para leitura. Os nós da árvore não podem ser editados diretamente.",
         "As importações de arquivos UTF-8 JSON são limitadas a 32 MiB. O processamento suporta até 16.777.216 unidades de código UTF-16 de entrada, 33.554.432 unidades de código de saída e 500.000 valores JSON indexados.",
-        "Os erros de sintaxe incluem informações de linha e coluna quando um local preciso está disponível. Grandes estruturas carregam até 40 nós menores diretos por página. As entradas complexas ainda podem exceder os recursos do dispositivo ou o tempo de processamento.",
+        "Erros de sintaxe incluem a linha e a coluna quando é possível determinar a posição exata. Estruturas grandes carregam até 40 nós filhos diretos por página. Entradas complexas podem exceder os recursos do dispositivo ou o tempo de processamento.",
         "A ferramenta valida a sintaxe e a estrutura do JSON, não o JSON Schema, e não repara automaticamente dados inválidos. Os arquivos são processados localmente no seu navegador sem uploads ou armazenamento persistente."
       ],
       "faq": [
@@ -3906,10 +3906,10 @@ export const localizedToolSeo = {
         "**Copier ou télécharger** Une fois que le JSON est valide, copiez le résultat complet ou téléchargez-le sous forme de fichier .json."
       ],
       "limitations": [
-        "Prend en charge la validation, la mise en forme et la minification de JSON standard, y compris les objets, les matrices, les chaînes, les nombres, les booléans et le null. Les commentaires, les virgules arrière et la syntaxe JSON5 ne sont pas pris en charge.",
-        "Le formatage préserve les littéraux numériques originaux, les échappatoires de chaîne valides, l’ordre de la propriété et les clés dupliquées sans arrondir silencieusement les grands nombres grâce à la conversion numérique JavaScript.",
+        "Validez, mettez en forme et minifiez le JSON standard : objets, tableaux, chaînes, nombres, booléens et null. Les commentaires, les virgules finales et la syntaxe JSON5 ne sont pas acceptés.",
+        "La mise en forme conserve les littéraux numériques, les séquences d’échappement valides, l’ordre des propriétés et les clés en double. Les grands nombres ne sont pas arrondis, car ils ne sont pas convertis en nombres JavaScript.",
         "Format de mode rapide avec indentation de deux espaces par défaut. Le mode avancé prend en charge deux ou quatre espaces et un arbre structural à lecture seule. Les nœuds d’arbres ne peuvent pas être modifiés directement.",
-        "Les importations de fichiers UTF-8 JSON sont limitées à 32 MB. Le traitement prend en charge jusqu’à 16 777 216 unités de code UTF-16 d’entrée, 33 554 432 unités de code de sortie et 500 000 valeurs JSON indexées.",
+        "L’import de fichiers JSON en UTF-8 est limité à 32 MiB. Le traitement accepte jusqu’à 16 777 216 unités de code UTF-16 en entrée, 33 554 432 en sortie et 500 000 valeurs JSON indexées.",
         "Les erreurs de syntaxe comprennent les informations de ligne et de colonne lorsqu’un emplacement précis est disponible. Les grandes structures chargent jusqu’à 40 nœuds enfants directs par page. Les entrées complexes peuvent encore dépasser les ressources du dispositif ou le temps de traitement.",
         "L’outil valide la syntaxe et la structure JSON, pas le schéma JSON, et ne répare pas automatiquement les données invalides. Les fichiers sont traités localement dans votre navigateur sans envoi à un serveur ni stockage permanent."
       ],
@@ -3920,7 +3920,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Les grands nombres JSON vont-ils perdre leur précision ?",
-          "answer": "Le formatteur conserve les jetons numériques originaux au lieu de les convertir en numéros JavaScript et de les sérialiser à nouveau. Cela conserve l’orthographe originale des grands nombres entiers, des exponents, des valeurs zéro négatives et décimales."
+          "answer": "Les valeurs numériques gardent leur écriture d’origine sans conversion en nombres JavaScript ni nouvelle sérialisation. Cela préserve notamment les grands entiers, la notation exponentielle, le zéro négatif et les valeurs décimales."
         },
         {
           "question": "Comment puis-je trouver des erreurs de syntaxe JSON ?",
@@ -4022,11 +4022,11 @@ export const localizedToolSeo = {
         "**저장:** 파일 이름을 정하고 Markdown이나 HTML을 복사하거나 원하는 형식으로 저장하세요."
       ],
       "limitations": [
-        "일반 지원 Markdown 및 GFM 구문, 테이블 포함, 작업 목록, 파업, 코드 블록 및 GitHub 경고.",
-        "일반적인 프로그래밍 언어 및 LaTeX 수학 공식에 대한 문법 강조를 지원합니다. Mermaid 다이어그램, arbitrary HTML 스크립트 실행 및 풍부한 텍스트 편집은 지원되지 않습니다.",
+        "표, 할 일 목록, 취소선, 코드 블록과 GitHub 알림을 비롯한 일반 Markdown 및 GFM 문법을 지원합니다.",
+        "일반적인 프로그래밍 언어의 구문 강조와 LaTeX 수식을 지원합니다. Mermaid 다이어그램, 임의의 HTML 스크립트 실행, 서식 있는 텍스트 편집은 지원하지 않습니다.",
         "UTF-8 .md, .markdown, .txt 파일을 가져오고 Markdown 또는 HTML로 내보낼 수 있습니다. Markdown 출력의 줄바꿈 형식은 LF입니다.",
         "큰 문서도 계속 편집하고 Markdown으로 내보낼 수 있습니다. UTF-16 코드 단위 160,000개를 넘으면 자동 미리보기를 일시 정지합니다. 수동 미리보기와 HTML 내보내기에는 원문 길이, 파싱 복잡도, HTML 크기 한도가 별도로 적용됩니다.",
-        "HTML 다운로드에는 오프라인 보기를 위한 인라인 타이포그래피 스타일과 기본 MathML이 포함되어 있습니다. 원격 이미지는 위주에 의해 대표됩니다. Math 렌더링은 브라우저 지원에 달려 있습니다.",
+        "다운로드한 HTML에는 오프라인에서 볼 수 있도록 인라인 타이포그래피 스타일과 브라우저 기본 MathML이 포함됩니다. 원격 이미지는 자리 표시자로 바뀝니다. 수식 표시는 브라우저 지원 여부에 따라 달라집니다.",
         "문서는 업로드 또는 영구 저장없이 로컬로 처리됩니다. 원격 이미지 미리보기는 기본적으로 활성화되며 해당 이미지 서버에 요청할 수 있습니다. 이 옵션은 도구 모음에서 비활성화 될 수 있습니다."
       ],
       "faq": [
@@ -4055,16 +4055,16 @@ export const localizedToolSeo = {
       "intro": "Escribir, editar y previsualizar documentos en un espacio de trabajo unificado Markdown. Formato de su contenido con herramientas de edición y guardar su trabajo como Markdown o HTML.",
       "steps": [
         "**Escribe o importa** Ingrese Markdown directamente o abra un documento local.md,.markdown o.txt.",
-        "**Edita tu contenido** Utiliza herramientas de formato, atajos de teclado y encuentra y reemplaza a los encabezados, listas, enlaces, bloques de código y tablas de edición.",
-        "**Previsualice su documento** Interruptor entre los modos de editor, división y vista previa para revisar el resaltado de sintaxis, fórmulas matemáticas y formato de documento.",
+        "**Edita el contenido:** usa las herramientas de formato, los atajos de teclado y la función de buscar y reemplazar para editar títulos, listas, enlaces, bloques de código y tablas.",
+        "**Previsualiza el documento:** cambia entre el editor, la vista dividida y la vista previa para revisar el resaltado de sintaxis, las fórmulas y el formato.",
         "**Guarda tu trabajo** Establecer un nombre de archivo, copiar Markdown o HTML, o descargar el documento en su formato preferido."
       ],
       "limitations": [
-        "Soporta la sintaxis común Markdown y GFM, incluyendo tablas, listas de tareas, strikethrough, bloques de código y GitHub Alertas.",
-        "Soporta la sintaxis para lenguajes comunes de programación y fórmulas de matemáticas LaTeX. Los diagramas de sirena, ejecución arbitraria del script HTML y edición de texto rico no son compatibles.",
+        "Admite Markdown y GFM, incluidas las tablas, las listas de tareas, el texto tachado, los bloques de código y las alertas de GitHub.",
+        "Admite resaltado de sintaxis de lenguajes habituales y fórmulas LaTeX. No admite diagramas Mermaid, ejecución de scripts HTML arbitrarios ni edición de texto enriquecido.",
         "Importaciones UTF-8.md,.markdown y.txt archivos y exportaciones Markdown o HTML. Markdown salida utiliza finales de línea LF.",
         "Los documentos grandes siguen editables y exportables como Markdown. Pausas de vista previa automática por encima 160,000 UTF-16 unidades de código. La vista previa manual y la exportación HTML permanecen sujetas a la longitud de la fuente, analizando la complejidad y los presupuestos del tamaño HTML.",
-        "Las descargas HTML contienen estilos de tipografía en línea y MathML nativo para la visualización offline. Las imágenes remotas están representadas por los marcadores de posición.",
+        "El HTML descargado incluye estilos tipográficos en línea y MathML nativo para su consulta sin conexión. Las imágenes remotas se sustituyen por marcadores de posición. La visualización de las fórmulas depende del navegador.",
         "Los documentos se procesan localmente sin cargas o almacenamiento persistente. Las previsiones de imagen remota están habilitadas por defecto y hacen solicitudes a los servidores de imagen correspondientes. Esta opción puede ser deshabilitada en la barra de herramientas."
       ],
       "faq": [
@@ -4092,17 +4092,17 @@ export const localizedToolSeo = {
       "h1": "Editor Markdown",
       "intro": "Escreva, edite e visualize documentos Markdown em uma só área de trabalho. Use os controles de formatação e salve seu trabalho em Markdown ou HTML.",
       "steps": [
-        "**Escrever ou importar** Digite Markdown diretamente ou abra um documento local.md,.markdown ou.txt.",
+        "**Escreva ou importe:** digite Markdown ou abra um arquivo local .md, .markdown ou .txt.",
         "**Editar o seu conteúdo** Use ferramentas de formatação, atalhos de teclado e encontrar e substituir para editar cabeçalhos, listas, links, blocos de código e tabelas.",
-        "**Visualizar o documento** Troque entre os modos editor, split e preview para revisar a sublinhação de sintaxe, fórmulas matemáticas e formatamento de documento.",
+        "**Confira o documento:** alterne entre editor, visualização dividida e prévia para conferir o destaque de sintaxe, as fórmulas e a formatação.",
         "**Salva o teu trabalho.** Configure um nome de arquivo, copie o Markdown ou o HTML, ou baixe o documento no formato preferido."
       ],
       "limitations": [
-        "Suporta a sintaxe comum de Markdown e GFM, incluindo tabelas, listas de tarefas, greve, blocos de código e alertas GitHub.",
-        "Suporta destaque de sintaxe para linguagens de programação comuns e fórmulas matemáticas LaTeX. Diagramas de sereia, execução arbitrária de script HTML e edição de texto rico não são suportados.",
+        "Suporta a sintaxe comum do Markdown e GFM, incluindo tabelas, listas de tarefas, texto tachado, blocos de código e alertas do GitHub.",
+        "Oferece destaque de sintaxe para linguagens de programação comuns e fórmulas LaTeX. Não oferece diagramas Mermaid, execução de scripts HTML arbitrários nem edição de texto formatado.",
         "Importa arquivos .md, .markdown e .txt em UTF-8 e exporta em Markdown ou HTML. O Markdown exportado usa quebras de linha LF.",
         "Documentos grandes continuam editáveis e podem ser exportados como Markdown. A prévia automática pausa acima de 160.000 unidades de código UTF-16. A prévia manual e a exportação HTML continuam sujeitas a limites de tamanho do texto de origem, complexidade da análise e tamanho do HTML.",
-        "Os downloads de HTML contêm estilos de tipografia inline e MathML nativo para visualização offline. Imagens remotas são representadas por placeholders.",
+        "O arquivo HTML inclui estilos tipográficos embutidos e MathML nativo para leitura offline. Imagens remotas são substituídas por marcadores de posição. A renderização das fórmulas depende do navegador.",
         "Os documentos são processados localmente sem carregamentos ou armazenamento persistente. Previsões remotas de imagens são habilitadas por padrão e fazem solicitações aos servidores de imagens correspondentes. Esta opção pode ser desativada na barra de ferramentas."
       ],
       "faq": [
@@ -4174,11 +4174,11 @@ export const localizedToolSeo = {
         "**Gardez votre travail.** Définir un nom de fichier, copier Markdown ou HTML, ou télécharger le document dans le format que vous préférez."
       ],
       "limitations": [
-        "Prend en charge la syntaxe commune Markdown et GFM, y compris les tables, les listes de tâches, la mise à jour, les blocs de code et les alertes GitHub.",
-        "Prend en charge la mise en évidence de la syntaxe pour les langages de programmation courants et les formules mathématiques LaTeX. Les diagrammes de sirènes, l’exécution arbitraire de scripts HTML et l’édition de texte riche ne sont pas pris en charge.",
-        "Importe les fichiers UTF-8 .md, .markdown et .txt et exporte Markdown ou HTML. La sortie de marquage utilise des extrémités de lignes LF.",
+        "Prend en charge la syntaxe courante de Markdown et de GFM, notamment les tableaux, les listes de tâches, le texte barré, les blocs de code et les alertes GitHub.",
+        "Prend en charge la coloration syntaxique des langages courants et les formules LaTeX. Les diagrammes Mermaid, l’exécution de scripts HTML arbitraires et l’édition de texte enrichi ne sont pas pris en charge.",
+        "Importe les fichiers .md, .markdown et .txt en UTF-8, et exporte en Markdown ou en HTML. Le Markdown exporté utilise les fins de ligne LF.",
         "Les grands documents restent éditables et exportables comme Markdown. Des pauses d’aperçu automatiques au-dessus de 160 000 unités de code UTF-16. L’aperçu manuel et l’exportation HTML restent sujets à la longueur de la source, à la complexité de l’analyse et aux budgets de taille HTML.",
-        "Les téléchargements HTML contiennent des styles de typographie en ligne et MathML natif pour la visualisation hors ligne. Les images à distance sont représentées par des placeholders. Le rendu mathématique dépend du support du navigateur.",
+        "Le HTML téléchargé contient les styles typographiques intégrés et du MathML natif pour la lecture hors ligne. Les images distantes sont remplacées par des emplacements réservés. Le rendu des formules dépend du navigateur.",
         "Les documents sont traités localement sans envoi à un serveur ni stockage permanent. Les prévisualisations à distance d’images sont activées par défaut et font des requêtes aux serveurs d’images correspondants. Cette option peut être désactivée dans la barre d’outils."
       ],
       "faq": [
@@ -4299,7 +4299,7 @@ export const localizedToolSeo = {
       "intro": "작품에 쓰인 색을 찾아 팔레트를 다듬고 원본 이미지와 색상을 한 장의 공유용 카드에 담으세요.",
       "headings": {
         "steps": "사용 방법",
-        "limitations": "지원된 체재 & 제한",
+        "limitations": "지원 형식 및 제한",
         "faq": "자주 묻는 질문"
       },
       "steps": [
@@ -4341,23 +4341,23 @@ export const localizedToolSeo = {
       "title": "Extractor de paletas en línea – Colores y paletas a partir de imágenes | Tool4Furry",
       "description": "Extrae colores de una imagen, edita la paleta y crea una lámina para compartir.",
       "h1": "Extractor de paletas",
-      "intro": "Descubre los colores en tu obra de arte, afina tu paleta y reúne tu imagen y colores en una carta de compartir.",
+      "intro": "Descubre los colores de tu imagen y ajusta cada muestra. Combina la imagen y la paleta en una lámina para compartir.",
       "headings": {
         "steps": "Cómo se usa",
         "limitations": "Compatibilidad y límites",
         "faq": "Preguntas frecuentes"
       },
       "steps": [
-        "**Añadir una imagen** Elija o arrastre en una imagen. La herramienta extrae automáticamente sus colores principales.",
-        "**Extraiga su paleta** Elija una dirección de color, como Balanced, Colorful o Bright, y seleccione 3 – 10 colores de destino.",
-        "**Refina tus colores** Escoja los colores directamente de la imagen, utilice el selector de color o introduzca los valores HEX. Agregue, retire, reordene o copie los swatches según sea necesario.",
-        "**Descargue su paleta** Guardar una simple tarjeta de paleta, o combinar su arte con una tira de color. Elija el diseño, la relación de salida y el número de colores, luego descargar un PNG."
+        "**Añade una imagen:** selecciona o arrastra una imagen. La herramienta extrae automáticamente sus colores principales.",
+        "**Extrae la paleta:** elige un estilo de color, como Equilibrado, Colorido o Brillante, y selecciona entre 3 y 10 colores.",
+        "**Ajusta los colores:** toma muestras de la imagen, usa el selector o introduce un valor HEX. Añade, elimina, reordena o copia las muestras.",
+        "**Descarga la paleta:** guarda una tarjeta sencilla o añade una franja de colores a tu imagen. Elige la disposición, la proporción y el número de colores, y descárgala en PNG."
       ],
       "limitations": [
         "Soportes PNG, JPEG, WebP y imágenes estáticas seleccionadas AVIF. Una imagen a la vez. Animaciones y algunos formatos de imagen especializados no son compatibles.",
         "El tamaño de archivo y los límites de resolución dependen de su dispositivo. Compruebe la herramienta para los límites aplicables.",
         "No se pueden analizar imágenes totalmente transparentes. Se ignoran las áreas transparentes y se pueden combinar colores similares. Los colores extractados están destinados a referencia creativa en lugar de trabajo crítico con colores.",
-        "Todo el procesamiento ocurre localmente en su navegador, sin almacenamiento persistente. Las tarjetas de participación están destinadas a presentar obras de arte y su paleta, no reemplazar la imagen original. Las ratios de salida fija pueden recortar partes de la obra de arte."
+        "El procesamiento se realiza en tu navegador y no hay almacenamiento permanente. Las tarjetas sirven para mostrar la imagen y su paleta. Si eliges una proporción fija, puede que se recorte parte de la imagen."
       ],
       "faq": [
         {
@@ -4395,14 +4395,14 @@ export const localizedToolSeo = {
       "steps": [
         "**Adicionar uma imagem** Escolha ou arrasta uma imagem. A ferramenta extrai automaticamente as cores principais.",
         "**Extraia sua paleta.** Escolha uma preferência de cores, como Equilibrada, Colorida ou Brilhante, e selecione de 3 a 10 cores.",
-        "**Refinem as suas cores** Escolha cores diretamente da imagem, use o selector de cores ou introduz valores HEX. Adicione, remova, reordene ou copie as amostras conforme necessário.",
+        "**Ajuste as cores:** selecione cores da imagem, use o seletor ou digite um valor HEX. Adicione, remova, reordene ou copie as amostras.",
         "**Baixe a sua paleta** Salve um cartão de paleta simples, ou junte a sua obra de arte com uma faixa de cores. Escolha o layout, a relação de saída e o número de cores, e depois baixe uma PNG."
       ],
       "limitations": [
         "Suporta PNG, JPEG, WebP e imagens AVIF estáticas selecionadas. Uma imagem por vez. Animações e alguns formatos de imagem especializados não são suportados.",
         "O tamanho do arquivo e os limites de resolução dependem do seu dispositivo. Verifique na ferramenta os limites aplicáveis.",
         "Imagens totalmente transparentes não podem ser analisadas. A ferramenta ignora regiões transparentes e pode agrupar cores semelhantes. As cores extraídas servem como referência criativa e não são adequadas a trabalhos que exigem alta precisão cromática.",
-        "Todos os processamentos ocorrem localmente no seu navegador, sem armazenamento persistente. Os cartões de compartilhamento são destinados a apresentar a obra e sua paleta, não substituem a imagem original."
+        "O processamento ocorre no navegador, sem armazenamento persistente. Os cartões apresentam a obra com sua paleta de cores. Proporções fixas podem recortar partes da imagem."
       ],
       "faq": [
         {
@@ -4485,14 +4485,14 @@ export const localizedToolSeo = {
       "steps": [
         "**Ajouter une image** Choisissez ou faites glisser une image. L’outil extrait automatiquement ses couleurs principales.",
         "**Extraire votre palette** Choisissez une direction de couleur, comme équilibrée, colorée ou brillante, et sélectionnez 3–10 couleurs cibles.",
-        "**Raffinons nos couleurs** Choisissez les couleurs directement à partir de l’image, utilisez le sélecteur de couleurs ou entrez des valeurs HEX. Ajouter, supprimer, réorganiser ou copier les échantillons selon les besoins.",
+        "**Affiner les couleurs :** prélevez des couleurs dans l’image, utilisez le sélecteur ou entrez une valeur HEX. Vous pouvez ajouter, supprimer, réordonner ou copier les échantillons.",
         "**Téléchargez votre palette** Conservez une simple carte de palette, ou combinez vos œuvres avec une bande de couleurs. Choisissez la mise en page, le rapport de sortie et le nombre de couleurs, puis téléchargez un PNG."
       ],
       "limitations": [
         "Prend en charge les images PNG, JPEG, WebP et AVIF statiques sélectionnées. Une image à la fois. Les animations et certains formats d’images spécialisés ne sont pas pris en charge.",
         "La taille des fichiers et les limites de résolution dépendent de votre appareil. Vérifiez dans l’outil les limites applicables.",
         "Les images entièrement transparentes ne peuvent pas être analysées. Les zones transparentes sont ignorées et des couleurs similaires peuvent être combinées. Les couleurs extraites sont destinées à une référence créative plutôt qu’à un travail critique des couleurs.",
-        "Tout le traitement se fait localement dans votre navigateur, sans stockage permanent. Les cartes de partage sont destinées à présenter l’œuvre d’art et sa palette, et non à remplacer l’image originale. Les ratios de sortie fixes peuvent réduire certaines parties de l’œuvre."
+        "Tout le traitement s’effectue dans votre navigateur, sans stockage permanent. La carte associe l’image et sa palette pour les partager. Un format de sortie à proportions fixes peut rogner l’image."
       ],
       "faq": [
         {
@@ -4554,7 +4554,7 @@ export const localizedToolSeo = {
       ]
     },
     "ja": {
-      "title": "オンライン PDF 結合ツール - ページ順を調整して結合 | Tool4Furry",
+      "title": "オンライン PDF 結合ツール - ファイルの順番を調整 | Tool4Furry",
       "description": "複数の PDF を無料で結合し、好きな順番に並べてダウンロードできます。ファイルをアップロードせず、ブラウザー内で処理します。",
       "h1": "PDF 結合",
       "intro": "複数の PDF をひとつにまとめます。ファイルを追加して順番を調整し、結合した PDF をダウンロードできます。",
@@ -4565,17 +4565,17 @@ export const localizedToolSeo = {
         "**ダウンロード** 合併PDFの準備ができたら、ダウンロードを選択して保存します。"
       ],
       "limitations": [
-        "お使いのブラウザに標準PDFファイルをローカルに結合します。",
-        "最大 100 ファイル、96 MiB 合計、32 ファイルごとに MiB、および1,000 結合されたページ。",
-        "最高の出力サイズ:128 MiB。",
+        "標準的な PDF ファイルをブラウザー内で結合します。",
+        "最大 100 ファイル、1 ファイルにつき 32 MiB、合計 96 MiB まで。結合後は合計 1,000 ページまでです。",
+        "出力は最大 128 MiB です。",
         "暗号化、破損、または未サポートのPDF処理はできません。",
         "Tool4Furry はファイルのアップロードや永続保存を行いません。",
         "処理時間と利用可能な容量は、ブラウザやデバイスによって異なります。"
       ],
       "faq": [
         {
-          "question": "私のPDFファイルはサーバーにアップロードされていますか?",
-          "answer": "いいえ。ファイルはブラウザで読み直し、マージされます。 Tool4Furry それらを受信または永続的に保存しません。"
+          "question": "PDF ファイルはサーバーにアップロードされますか？",
+          "answer": "いいえ。読み込み、並べ替え、結合はブラウザー内で行います。Tool4Furry がファイルを受信したり、永続的に保存したりすることはありません。"
         },
         {
           "question": "PDFの注文は変更できますか?",
@@ -4588,7 +4588,7 @@ export const localizedToolSeo = {
       ]
     },
     "ko": {
-      "title": "온라인 PDF 합치기 및 페이지 순서 정리 | Tool4Furry",
+      "title": "온라인 PDF 합치기 · 파일 순서 지정 | Tool4Furry",
       "description": "여러 PDF 파일의 순서를 정하고 하나로 합쳐 무료로 다운로드하세요. 파일은 업로드 없이 브라우저에서 처리합니다.",
       "h1": "PDF 합치기",
       "intro": "여러 PDF를 한 문서로 합칩니다. 파일을 추가하고 원하는 순서로 정렬한 다음 결과를 다운로드하세요.",
@@ -4599,9 +4599,9 @@ export const localizedToolSeo = {
         "**다운로드:** 합친 PDF를 저장하세요."
       ],
       "limitations": [
-        "브라우저에서 기본적으로 표준 PDF 파일을 결합합니다.",
+        "표준 PDF 파일을 브라우저에서 합칩니다.",
         "파일은 최대 100개, 파일당 32 MiB, 전체 96 MiB까지 추가할 수 있으며 합친 문서는 최대 1,000페이지입니다.",
-        "최대 산출 크기: 128 MiB.",
+        "최대 출력 용량은 128 MiB입니다.",
         "암호화되었거나 손상되었거나 지원하지 않는 PDF는 처리할 수 없습니다.",
         "Tool4Furry는 파일을 업로드하거나 영구적으로 저장하지 않습니다.",
         "처리 시간 및 사용 가능한 용량은 브라우저와 장치에 달려 있습니다."
@@ -4642,8 +4642,8 @@ export const localizedToolSeo = {
       ],
       "faq": [
         {
-          "question": "¿Son mis archivos PDF subidos a un servidor?",
-          "answer": "No. Los archivos son leídos, reordenados y fusionados en su navegador. Tool4Furry no los recibe o almacena constantemente."
+          "question": "¿Se envían mis archivos PDF a un servidor?",
+          "answer": "No. La lectura, la reordenación y la unión se realizan en tu navegador. Tool4Furry no recibe ni almacena los archivos de forma permanente."
         },
         {
           "question": "¿Puedo cambiar el orden de mis PDF?",
@@ -4656,7 +4656,7 @@ export const localizedToolSeo = {
       ]
     },
     "pt-BR": {
-      "title": "Juntar PDFs online e reorganizar páginas | Tool4Furry",
+      "title": "Juntar PDFs online e reorganizar arquivos | Tool4Furry",
       "description": "Junte vários PDFs gratuitamente na ordem que quiser e baixe o resultado. Tudo acontece no seu navegador, sem enviar arquivos.",
       "h1": "Juntar PDFs",
       "intro": "Reúna vários PDFs em um só documento. Adicione os arquivos, escolha a ordem e baixe o PDF final.",
@@ -4671,12 +4671,12 @@ export const localizedToolSeo = {
         "Até 100 arquivos, 96 MiB no total, 32 MiB por arquivo e 1.000 páginas combinadas.",
         "Tamanho máximo de saída: 128 MiB.",
         "Os PDFs criptografados, danificados ou não suportados não podem ser processados.",
-        "Os arquivos não são carregados ou armazenados persistentemente pelo Tool4Furry.",
+        "O Tool4Furry não recebe os arquivos em um servidor nem os armazena de forma permanente.",
         "O tempo de processamento e a capacidade disponível dependem do navegador e do dispositivo."
       ],
       "faq": [
         {
-          "question": "Os meus arquivos PDF estão carregados num servidor?",
+          "question": "Meus arquivos PDF são enviados a um servidor?",
           "answer": "Não. A leitura, a reorganização e a junção dos arquivos ocorrem no navegador. O Tool4Furry não recebe nem armazena seus arquivos de forma persistente."
         },
         {
@@ -4745,7 +4745,7 @@ export const localizedToolSeo = {
       "faq": [
         {
           "question": "Mes fichiers PDF sont-ils envoyés à un serveur ?",
-          "answer": "Les fichiers sont lus, réorganisés et fusionnés dans votre navigateur. Tool4Furry ne les reçoit pas ou ne les stocke pas constamment."
+          "answer": "Non. Votre navigateur lit, réordonne et fusionne les fichiers. Tool4Furry ne reçoit pas ces fichiers et ne les stocke pas durablement."
         },
         {
           "question": "Puis-je modifier l’ordre de mes fichiers PDF ?",
@@ -4850,14 +4850,14 @@ export const localizedToolSeo = {
         "선택된 페이지를 하나의 PDF로 추출하거나 ZIP의 개별 PDF로 내보내십시오.",
         "입력 PDF는 32 MiB, 1,000페이지까지 지원합니다. 암호화되었거나 손상되었거나 읽을 수 없는 파일은 지원하지 않습니다.",
         "PDF 한 개의 출력 한도는 128 MiB입니다. 페이지별 ZIP 내보내기는 선택한 페이지 최대 200개, 출력 전체 96 MiB까지 지원합니다.",
-        "잘못된, 중복 또는 아웃 범위 페이지 선택은 거부됩니다.",
+        "올바르지 않은 페이지 번호, 중복 번호, 범위를 벗어난 번호는 선택할 수 없습니다.",
         "페이지 미리보기는 로컬에서 렌더링합니다. 일부 페이지는 추출 할 때도 미리보기가 실패할 수 있습니다.",
         "파일은 브라우저에서 처리하며 업로드하거나 영구 저장하지 않습니다. 처리 성능은 기기에 따라 달라집니다."
       ],
       "faq": [
         {
           "question": "PDF 파일이 서버로 업로드되나요?",
-          "answer": "아니. 읽기, 미리보기, 추출 및 생성 ZIP 모든 브라우저에서 로컬로 발생."
+          "answer": "아니요. PDF 읽기, 미리보기, 페이지 추출과 ZIP 생성은 모두 브라우저에서 이루어집니다."
         },
         {
           "question": "페이지를 어떻게 선택하나요?",
@@ -4880,22 +4880,22 @@ export const localizedToolSeo = {
       "intro": "Ver cada página antes de dividir. Elige lo que necesites, luego descarga una PDF o páginas separadas en un ZIP.",
       "steps": [
         "**Añádase un PDF** Seleccione o suelte un PDF para cargar sus previsiones de página.",
-        "**Seleccione páginas** Haga clic en miniaturas de la página o introduzca un rango como 1 - 3, 5.",
+        "**Selecciona las páginas:** haz clic en las miniaturas o introduce un intervalo como 1-3,5.",
         "**Elija una salida** Seleccione Single PDF para combinar las páginas elegidas, o Per-page ZIP para guardarlas por separado.",
         "**Generar y descargar** Seleccione Extracto o Crear ZIP, a continuación, descargar el archivo terminado."
       ],
       "limitations": [
         "Extraer páginas seleccionadas en una PDF o exportarlas como PDF individuales en un ZIP.",
         "La entrada se limita a 32 MiB y 1,000 páginas. No se admiten PDFs cifrados, dañados o no legibles.",
-        "La salida única PDF se limita a 128 MiB. Por página ZIP soporta hasta 200 páginas seleccionadas y 96 MiB de salida.",
+        "El PDF de salida admite hasta 128 MiB. En la opción ZIP por páginas, puedes seleccionar hasta 200 páginas y generar un archivo de hasta 96 MiB.",
         "Las selecciones de página inválidas, duplicadas o fuera de rango son rechazadas.",
-        "Página prevea render localmente. Algunas páginas pueden no tener vista previa incluso cuando la extracción es posible.",
+        "Las vistas previas se generan en tu navegador. Es posible que algunas páginas se puedan extraer aunque no se puedan previsualizar.",
         "Los archivos se procesan localmente en su navegador y no se cargan o almacenan persistentemente. El rendimiento depende de su dispositivo."
       ],
       "faq": [
         {
-          "question": "¿Están cargados mis archivos PDF?",
-          "answer": "No. Lectura, vista previa, extracción y creación de archivos ZIP todos ocurren localmente en su navegador."
+          "question": "¿Se envían mis archivos PDF a un servidor?",
+          "answer": "No. El navegador lee los archivos, genera las vistas previas, extrae las páginas y crea el ZIP en tu dispositivo."
         },
         {
           "question": "¿Cómo puedo seleccionar páginas?",
@@ -4906,7 +4906,7 @@ export const localizedToolSeo = {
           "answer": "Single PDF combina páginas seleccionadas en un solo documento. Por página ZIP guarda cada página seleccionada como una página separada PDF, preservando su número de página original en el nombre de archivo."
         },
         {
-          "question": "¿Por qué no puedo prever algunas páginas?",
+          "question": "¿Por qué no puedo ver la vista previa de algunas páginas?",
           "answer": "Algunos documentos no pueden ser renderizados correctamente por el motor de vista previa del navegador. La extracción todavía puede funcionar cuando el original PDF puede ser analizado."
         }
       ]
@@ -4925,14 +4925,14 @@ export const localizedToolSeo = {
       "limitations": [
         "Extrair páginas selecionadas em um PDF ou exportá-las como PDFs individuais em um ZIP.",
         "A entrada é limitada a 32 MiB e 1.000 páginas. PDFs criptografados, danificados ou ilegíveis não são suportados.",
-        "A saída de PDF única é limitada a 128 MiB. Por página, o ZIP suporta até 200 páginas selecionadas e 96 MiB de saída.",
+        "A saída em PDF único é limitada a 128 MiB. O ZIP por página aceita até 200 páginas selecionadas e gera um arquivo de até 96 MiB.",
         "As seleções de páginas inválidas, duplicadas ou fora de alcance são rejeitadas.",
         "As prévias de página são geradas no dispositivo. Algumas páginas podem ser extraídas mesmo quando a prévia falha.",
         "Os arquivos são processados localmente no seu navegador e não são carregados ou armazenados persistentemente."
       ],
       "faq": [
         {
-          "question": "Os meus arquivos PDF estão carregados?",
+          "question": "Meus arquivos PDF são enviados a um servidor?",
           "answer": "A leitura, a visualização, a extração e a criação de arquivos ZIP acontecem localmente no seu navegador."
         },
         {
@@ -4944,7 +4944,7 @@ export const localizedToolSeo = {
           "answer": "Single PDF combina páginas selecionadas em um documento. Por página, o ZIP salva cada página selecionada como um PDF separado, preservando seu número de página original no nome do arquivo."
         },
         {
-          "question": "Porque é que não posso ver algumas páginas?",
+          "question": "Por que não consigo visualizar algumas páginas?",
           "answer": "Alguns documentos não podem ser renderizados corretamente pelo mecanismo de prévia do navegador. A extração ainda pode funcionar quando o PDF original pode ser analisado."
         }
       ]
@@ -5001,8 +5001,8 @@ export const localizedToolSeo = {
       "limitations": [
         "Extraire des pages sélectionnées dans un PDF ou les exporter en PDF individuels dans un ZIP.",
         "L’entrée est limitée à 32 MiB et à 1 000 pages. Les fichiers PDF chiffrés, endommagés ou illisibles ne sont pas pris en charge.",
-        "Une seule sortie PDF est limitée à 128 MiB. ZIP par page prend en charge jusqu’à 200 pages sélectionnées et 96 MiB de sortie.",
-        "Les sélections de pages non valides, dupliquées ou hors de portée sont rejetées.",
+        "Un PDF unique peut atteindre 128 MiB. L’option ZIP par page accepte jusqu’à 200 pages sélectionnées et produit une archive de 96 MiB au maximum.",
+        "La sélection ne peut contenir ni page inexistante, ni doublon, ni numéro hors de la plage autorisée.",
         "Les prévisualisations des pages sont rendues localement. Certaines pages peuvent ne pas être prévisualisées même lorsque l’extraction est possible.",
         "Les fichiers sont traités localement dans votre navigateur et ne sont ni envoyés à un serveur ni conservés de façon permanente. Les performances dépendent de votre appareil."
       ],
@@ -5029,7 +5029,7 @@ export const localizedToolSeo = {
   "qr-code-generator": {
     "zh-Hant": {
       "title": "免費線上 QR Code 產生器 - 創意樣式與自訂設計 | Tool4Furry",
-      "description": "免費線上產生標準與創意 QR Code，支援網址、文字、Wi-Fi、聯絡人等九種內容類型，自訂圖形、定點陣圖樣、漸層、背景與影像半色調，下載 PNG、SVG 或 JPEG。",
+      "description": "免費在線上產生標準或創意 QR Code，支援網址、文字、Wi-Fi、聯絡人等九種內容類型。自訂圖形、定位圖樣、漸層、背景和影像半色調，匯出 PNG、SVG 或 JPEG。",
       "h1": "QR Code 產生器",
       "intro": "將網址、文字、無線網路、聯絡人等內容製作成專屬 QR Code。從簡潔的標準 QR Code 到富有表現力的線條、幾何圖形、漸層與影像半色調，自由調整圖案、顏色和背景，讓 QR Code 成為設計的一部分。所有產生與編輯操作均在瀏覽器內完成。",
       "steps": [
@@ -5049,7 +5049,7 @@ export const localizedToolSeo = {
       "faq": [
         {
           "question": "可以免費製作創意 QR Code 嗎？",
-          "answer": "可以。目前二維 QR Code 創作功能免費使用，無需賬戶。你可以選擇多種藝術風格，自訂圖形、定點陣圖樣、顏色、漸層和背景，並下載產生結果。"
+          "answer": "可以。現有的 2D QR Code 設計功能免費開放，無須帳號。選擇喜歡的樣式，自訂圖形、定位圖樣、顏色、漸層及背景，並下載產生的 QR Code。"
         },
         {
           "question": "可以產生 Wi-Fi QR Code 和聯絡人名片嗎？",
@@ -5120,8 +5120,8 @@ export const localizedToolSeo = {
       "intro": "URL, 텍스트, Wi-Fi 정보와 연락처를 나만의 QR 코드로 만드세요. 표준 코드부터 선, 기하학 패턴, 그라데이션, 이미지 하프톤까지 고르고 도형과 색상, 배경을 브라우저에서 직접 꾸밀 수 있습니다.",
       "headings": {
         "steps": "사용 방법",
-        "limitations": "지원된 특징 & 한계",
-        "faq": "제품 정보"
+        "limitations": "지원 기능 및 제한",
+        "faq": "자주 묻는 질문"
       },
       "steps": [
         "**콘텐츠 유형 선택:** URL, 텍스트, Wi-Fi, 연락처, 이메일, 전화번호, SMS, 위치, 일정 중 하나를 입력하세요.",
@@ -5130,12 +5130,12 @@ export const localizedToolSeo = {
         "**확인 및 다운로드:** 미리보기의 판독 결과를 참고하고 휴대전화로 테스트하세요. 크기를 정한 후 PNG, SVG 또는 JPEG로 저장하세요."
       ],
       "limitations": [
-        "지원 9개의 내용 유형: URL, 원본, Wi-Fi, 접촉 vCard 3.0, 이메일, 전화, SMS, 위치 및 달력 사건. 검사 후에 유효한 활동은 장치와 검사 신청에 달려 있습니다.",
-        "표준 QR 코드와 10개의 창조적인 작풍을, 기하학 본과 더불어, 선, 구성 예술, 이미지 반돌, customizable finders, 색깔, 윤활제 및 배경 포함합니다. 유효한 디자인 통제는 작풍에 따라 다릅니다.",
-        "인코딩된 콘텐츠는 포맷, escaping 및 serialization overhead를 포함하여 2,000 UTF-16 부호 단위에 제한됩니다. 실제적인 QR 수용량은 내용, 버전 및 과실 개정 수준에 달려 있습니다.",
-        "L, M, Q 및 H 오류 보정 레벨, 버전 1 - 40, 8 마스크 패턴 및 조정 가능한 조용한 영역을 지원합니다. 더 높은 보정 레벨 또는 버전은 패턴 밀도를 높일 수 있습니다.",
+        "URL, 텍스트, Wi-Fi, 연락처(vCard 3.0), 이메일, 전화, SMS, 위치, 캘린더 일정의 9가지 콘텐츠 유형을 지원합니다. 스캔 후 가능한 동작은 기기와 스캔 앱에 따라 달라집니다.",
+        "표준 QR 코드와 10가지 디자인 스타일을 제공합니다. 기하학 패턴, 선, 구성 디자인, 이미지 하프톤, 위치 탐지 패턴, 색상, 그라데이션과 배경을 조정할 수 있습니다. 설정 항목은 스타일에 따라 달라집니다.",
+        "인코딩할 콘텐츠는 형식 지정, 이스케이프와 직렬화로 추가되는 부분까지 포함해 최대 UTF-16 코드 단위 2,000개입니다. 실제 QR 용량은 콘텐츠, 버전과 오류 정정 수준에 따라 달라집니다.",
+        "오류 정정 수준 L, M, Q, H, 버전 1~40, 마스크 패턴 8개와 여백 설정을 지원합니다. 오류 정정 수준이나 버전을 높이면 패턴이 더 촘촘해질 수 있습니다.",
         "가로세로 128~2400픽셀의 PNG, SVG, JPEG로 전체 작품이나 QR 그래픽만 내보낼 수 있습니다. PNG 및 SVG는 투명도를 지원하며 JPEG에는 불투명한 바탕색을 적용합니다.",
-        "미리보기 검사 체크는 참고를 위해 제공됩니다. 예술적인 본, 대조, 투명한 배경, 산출 크기 및 진짜 세계 조건은 읽기성에 영향을 미칠 수 있습니다. 공유하거나 인쇄하기 전에 당신의 전화를 가진 마지막 삽화를 시험하십시오."
+        "미리보기의 스캔 결과는 참고용입니다. 디자인 패턴, 대비, 투명 배경, 출력 크기와 실제 사용 환경에 따라 인식 결과가 달라질 수 있습니다. 공유하거나 인쇄하기 전에 휴대전화로 최종 결과물을 스캔해 보세요."
       ],
       "faq": [
         {
@@ -5144,7 +5144,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Wi-Fi와 연락처용 QR 코드도 만들 수 있나요?",
-          "answer": "예. 적절한 콘텐츠 유형을 선택하고 필요한 정보를 입력합니다. Wi-Fi QR 코드는 일반적인 개인 네트워크 구성을 지원하며 vCard 3.0 를 사용하십시오. 사용 가능한 작업은 스캔 장치에 따라 다릅니다. Wi-Fi QR 코드에 액세스 할 수있는 사람은 암호를 읽을 수 있습니다."
+          "answer": "네. 콘텐츠 유형을 선택하고 필요한 정보를 입력하세요. Wi-Fi QR 코드는 일반적인 개인용 네트워크 설정을 지원하며 연락처는 vCard 3.0 형식을 사용합니다. 스캔 후 가능한 동작은 기기에 따라 달라집니다. Wi-Fi QR 코드를 받은 사람은 비밀번호를 읽을 수 있습니다."
         },
         {
           "question": "생성한 QR 코드는 만료되나요?",
@@ -5217,11 +5217,11 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Suporta nove tipos de conteúdo: URLs, texto, Wi-Fi, contatos (vCard 3.0), e-mail, telefone, SMS, locais e eventos de calendário. Ações disponíveis após a digitalização dependem do dispositivo e da aplicação de digitalização.",
-        "Inclui um código QR padrão e dez estilos criativos, com padrões geométricos, linhas, arte de composição, meios-tones de imagem, encontradores personalizáveis, cores, gradientes e fundos.",
+        "Inclui um código QR padrão e dez estilos criativos, com formas geométricas, linhas, composição, imagem em meio-tom, padrões de posicionamento personalizáveis, cores, degradês e fundos. Os ajustes disponíveis dependem do estilo.",
         "O conteúdo codificado é limitado a 2.000 unidades de código UTF-16, incluindo formatamento, escape e serialização. A capacidade real de QR depende do conteúdo, versão e nível de correção de erro.",
         "Oferece quatro níveis de correção de erros (L, M, Q e H), versões de 1 a 40, oito máscaras e zonas de silêncio ajustáveis. Níveis de correção ou versões mais altos podem aumentar a densidade do código.",
-        "Suporta exportações de PNG, SVG e JPEG de 128 a 2400 pixels, incluindo obras de arte completas e saída apenas em QR. PNG e SVG suportam transparência, enquanto o JPEG usa um matado opaco.",
-        "Os padrões artísticos, o contraste, os fundos transparentes, o tamanho da saída e as condições do mundo real podem afetar a legibilidade. Teste a arte final com o seu telefone antes de compartilhar ou imprimir."
+        "Exporte de 128 a 2400 pixels em PNG, SVG ou JPEG. Você pode salvar a composição completa ou apenas o código QR. PNG e SVG aceitam transparência, enquanto o JPEG usa um fundo opaco.",
+        "O teste de leitura da prévia serve de referência. Estilo, contraste, transparência, tamanho e condições reais podem afetar a leitura. Teste a arte final com o celular antes de compartilhar ou imprimir."
       ],
       "faq": [
         {
@@ -5347,7 +5347,7 @@ export const localizedToolSeo = {
         "正規表示式、測試文字和替換表示式分別支援最多 16 Ki、2 Mi 和 64 Ki UTF-16 程式碼單元。本機 UTF-8 檔案匯入上限為 8 MiB，解碼後仍受測試文字預算限制。",
         "最多保留 10,000 條比對記錄，並受累計擷取資料與掃描預算限制。替換及提取輸出最多為 16 Mi UTF-16 程式碼單元。超限或部分結果會明確提示。",
         "提供表示式解釋、結構圖及語法速查。複雜表示式可能超出解釋或結構圖預算，圖形僅用於理解語法結構，不代表引擎的實際執行路徑。",
-        "正則執行在獨立 Worker 中完成，預設執行時限為 1.5 秒，超時任務會被終止。所有文字均在瀏覽器內處理，不上傳或由本站持久儲存。"
+        "正規表示式在獨立 Worker 中執行，預設時限為 1.5 秒，超時的工作會停止。所有文字都在瀏覽器內處理，網站不會上傳或持久儲存文字。"
       ],
       "faq": [
         {
@@ -5418,12 +5418,12 @@ export const localizedToolSeo = {
         "**확인 및 저장:** 일치, 캡처 그룹과 패턴 설명을 본 다음 결과를 복사하거나 치환 및 추출 파일을 내려받으세요."
       ],
       "limitations": [
-        "브라우저의 네이티브 JavaScript RegExp 엔진을 사용하여 일반 및 캡처 그룹, assertions, backreferences 및 지원 플래그를 포함하여. Syntax 및 행동은 다른 regex 엔진과 다를 수 있습니다.",
+        "브라우저의 내장 JavaScript RegExp 엔진을 사용합니다. 일반 캡처 그룹과 이름 있는 캡처 그룹, 어서션, 역참조 및 브라우저가 지원하는 플래그를 사용할 수 있습니다. 구문과 동작은 다른 정규 표현식 엔진과 다를 수 있습니다.",
         "라이브 매칭, 문자열 교체, 텍스트 추출 및 테스트 케이스를 지원합니다. 교체 결과는 TXT로 다운로드 할 수 있으며 추출은 TXT, JSON 및 CSV를 지원합니다.",
         "정규식, 테스트 텍스트, 대체식에는 각각 UTF-16 코드 단위 16 Ki, 2 Mi, 64 Ki까지 입력할 수 있습니다. 기기에 있는 UTF-8 파일은 8 MiB 이하여야 하고, 디코딩한 문자 수도 해당 한도 안에 들어야 합니다.",
         "일치 기록은 10,000개까지 보관하며 캡처 데이터 총량과 검색 처리 한도도 적용합니다. 대체와 추출 결과는 UTF-16 코드 단위 16 Mi까지 지원합니다. 결과가 일부만 표시되거나 한도를 넘으면 알립니다.",
         "패턴 설명, 구조 다이어그램 및 구문 참조가 포함되어 있습니다. 복잡한 패턴은 설명 또는 다이어그램 예산을 초과 할 수 있습니다. 다이어그램은 엔진의 실제 실행 경로보다는 구문 구조를 보여줍니다.",
-        "정규 표현식은 기본 실행 마감일1.5 초로 별도의 작업자에서 실행됩니다. 타임 아웃 작업은 종료됩니다. 모든 텍스트는 사이트로 업로드 또는 영구 저장하지 않고 브라우저에서 로컬로 처리됩니다."
+        "별도의 Worker에서 정규 표현식을 실행하며 기본 제한 시간은 1.5초입니다. 시간을 초과한 작업은 종료합니다. 텍스트는 모두 브라우저에서 처리하며 사이트로 업로드하거나 영구 저장하지 않습니다."
       ],
       "faq": [
         {
@@ -5440,7 +5440,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "일부 정규식이 실행 시간 한도를 초과하는 이유는 무엇인가요?",
-          "answer": "복잡한 패턴은 광범위한 백트랙킹을 요구할 수 있습니다. 이 도구는 별도의 작업자 및 실행 마감일을 사용하여 타임 아웃 작업을 종료합니다. 패턴을 단순화하고 입력을 단축하거나 실행 설정을 조정하십시오."
+          "answer": "복잡한 패턴은 많은 백트래킹을 일으킬 수 있습니다. 별도의 Worker에서 실행하고 제한 시간이 지나면 종료합니다. 패턴을 단순화하거나 입력을 줄이거나 실행 설정을 바꿔 보세요."
         }
       ]
     },
@@ -5451,9 +5451,9 @@ export const localizedToolSeo = {
       "intro": "Encuentra patrones en un texto, reemplaza coincidencias o extrae datos como correos, URL y números. Prueba expresiones regulares con resaltado en tiempo real, explicaciones, ejemplos y casos de prueba.",
       "steps": [
         "**Introduzca una expresión regular** Escribe tu propio patrón o comienza con un ejemplo integrado para explorar reglas comunes de juego.",
-        "**Agregar texto de prueba** Pruebe, edite o importe un archivo de texto local para ver partidos destacados y resultados correspondientes.",
+        "**Añade texto de prueba:** pega o escribe texto, o importa un archivo local, para ver las coincidencias resaltadas y los resultados.",
         "**Elija una operación** Encontrar coincidencias, reemplazar texto, extraer contenido o ejecutar casos de prueba. Ajustar opciones de emparejamiento según sea necesario.",
-        "**Revisar y guardar resultados** Inspeccione partidos, grupos de captura y explicaciones de patrón, luego copie resultados o descargue archivos de sustitución y extracción."
+        "**Revisa y guarda los resultados:** consulta las coincidencias, los grupos de captura y la explicación del patrón. Copia o descarga los resultados de reemplazo y extracción."
       ],
       "limitations": [
         "Usa el motor RegExp de JavaScript del navegador, con grupos de captura con o sin nombre, aserciones, referencias inversas y las opciones compatibles. La sintaxis y el comportamiento pueden diferir de los de otros motores.",
@@ -5470,15 +5470,15 @@ export const localizedToolSeo = {
         },
         {
           "question": "¿Puedo usar esta herramienta sin conocer expresiones regulares?",
-          "answer": "Sí. Comience con un ejemplo incorporado y observe los partidos y resultados destacados. Breves explicaciones, diagramas estructurales y referencias de sintaxis le ayudan a entender y modificar patrones."
+          "answer": "Sí. Empieza con un ejemplo y revisa las coincidencias resaltadas y los resultados. Las explicaciones, los diagramas y la referencia de sintaxis te ayudan a comprender y modificar los patrones."
         },
         {
           "question": "¿Puedo extraer direcciones de correo electrónico, URL u otro contenido del texto?",
-          "answer": "Sí. Elija modo Extracto e introduzca un patrón adecuado para extraer partidos completos o grupos seleccionados de captura. La herramienta admite la deduplicación, separadores de texto personalizados y las exportaciones TXT JSON o CSV."
+          "answer": "Sí. Elige Extracción e introduce un patrón para obtener las coincidencias completas o los grupos de captura seleccionados. Puedes eliminar duplicados, elegir un separador y exportar como TXT, JSON o CSV."
         },
         {
           "question": "¿Por qué algunas expresiones regulares pasan el tiempo fuera?",
-          "answer": "Los patrones complejos pueden requerir un retroceso extenso. La herramienta utiliza un Trabajador separado y un plazo de ejecución para terminar las tareas de timed-out. Trate de simplificar el patrón, acortar la entrada o ajustar la configuración de ejecución."
+          "answer": "Los patrones complejos pueden requerir muchas operaciones de retroceso. Un Worker independiente detiene las tareas que superan el tiempo de ejecución. Prueba a simplificar el patrón, acortar el texto o cambiar la configuración de ejecución."
         }
       ]
     },
@@ -5495,11 +5495,11 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Usa o mecanismo JavaScript RegExp nativo do navegador, com grupos de captura comuns e nomeados, asserções, referências a grupos e flags compatíveis. A sintaxe e o comportamento podem ser diferentes de outros mecanismos de expressões regulares.",
-        "Suporta a combinação ao vivo, substituição de string, extração de texto e casos de teste. Os resultados de substituição podem ser baixados como TXT, enquanto a extração suporta TXT, JSON e CSV.",
+        "Permite verificar correspondências em tempo real, substituir cadeias de texto, extrair trechos e executar casos de teste. Baixe substituições em TXT e extrações em TXT, JSON ou CSV.",
         "Os limites para padrões, texto de teste e expressões de substituição são, respectivamente, 16 Ki, 2 Mi e 64 Ki de unidades de código UTF-16. Arquivos UTF-8 importados podem ter até 8 MiB e também precisam respeitar o limite para o texto decodificado.",
         "Mantém até 10.000 registros de correspondência, sujeitos aos limites acumulados de capturas e busca. A saída de substituição e extração é limitada a 16 Mi de unidades de código UTF-16. Resultados parciais ou acima do limite recebem uma indicação.",
         "Inclui explicações de padrões, diagramas estruturais e referências de sintaxe. Padrões complexos podem exceder os limites de explicação ou diagrama. Os diagramas ilustram a estrutura da sintaxe e não representam a execução do mecanismo.",
-        "As expressões regulares são executadas em um Worker separado com um prazo de execução padrão de 1,5 segundos. As tarefas temporizadas são terminadas. Todo o texto é processado localmente no seu navegador sem carregamentos ou armazenamento persistente pelo site."
+        "As expressões regulares são executadas em um Worker separado, com limite padrão de 1,5 segundo. As tarefas que excedem esse tempo são encerradas. O texto é processado no navegador, sem ser enviado ao site nem armazenado de forma persistente."
       ],
       "faq": [
         {
@@ -5516,7 +5516,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Por que algumas expressões regulares passam o tempo?",
-          "answer": "Os padrões complexos podem exigir uma extensa retrocessão. A ferramenta usa um Worker separado e um prazo de execução para terminar tarefas agotadas. Tente simplificar o padrão, reduzir a entrada ou ajustar as configurações de execução."
+          "answer": "Padrões complexos podem exigir muitas etapas de backtracking. O processamento usa um Worker separado e é encerrado quando ultrapassa o tempo limite. Tente simplificar o padrão, reduzir a entrada ou ajustar as configurações de execução."
         }
       ]
     },
@@ -5570,10 +5570,10 @@ export const localizedToolSeo = {
         "**Révision et sauvegarde des résultats** Inspectez les correspondances, capturez les groupes et les explications des modèles, puis copiez les résultats ou téléchargez des fichiers de remplacement et d’extraction."
       ],
       "limitations": [
-        "Utilise le moteur RegExp JavaScript natif du navigateur, y compris les groupes de capture ordinaires et nommés, les affirmations, les références et les drapeaux pris en charge. La syntaxe et le comportement peuvent différer des autres moteurs regex.",
+        "Le moteur JavaScript RegExp du navigateur prend en charge les groupes de capture nommés ou non, les assertions, les références arrière et les drapeaux compatibles. Sa syntaxe et son comportement peuvent différer de ceux d’autres moteurs.",
         "Prend en charge la correspondance en direct, le remplacement des chaînes, l’extraction de texte et les cas d’essai. Les résultats de remplacement peuvent être téléchargés sous forme de TXT, tandis que l’extraction prend en charge TXT, JSON et CSV.",
-        "Les modèles, le texte d’essai et les expressions de remplacement prennent en charge respectivement jusqu’à 16 unités de code UTF-16 Ki, 2 Mi et 64 Ki. Les importations locales de fichiers UTF-8 sont limitées à 8 MiB et doivent également correspondre au budget du texte décodé.",
-        "Conserve jusqu’à 10 000 enregistrements de correspondance, sous réserve des données de capture cumulées et des budgets de numérisation. Les sorties de remplacement et d’extraction sont limitées à 16 unités de code UTF-16 Mi. Des résultats partiels ou dépassant le budget sont clairement indiqués.",
+        "Les limites en unités de code UTF-16 sont de 16 Ki pour le motif, 2 Mi pour le texte à tester et 64 Ki pour l’expression de remplacement. Les fichiers UTF-8 importés sont limités à 8 MiB et doivent respecter la limite applicable au texte décodé.",
+        "L’outil conserve jusqu’à 10 000 correspondances, dans la limite du volume cumulé des captures et de la recherche. Le texte remplacé ou extrait est limité à 16 Mi unités de code UTF-16. Les résultats partiels ou dépassant ces limites sont signalés.",
         "Inclut les explications des modèles, les diagrammes structurels et les références de syntaxe. Les modèles complexes peuvent dépasser les budgets d’explication ou de diagramme. Les diagrammes illustrent la structure de la syntaxe plutôt que le chemin d’exécution réel du moteur.",
         "Les expressions régulières s’exécutent dans un Worker distinct, avec un délai maximal par défaut de 1,5 seconde. Toute tâche qui dépasse ce délai est arrêtée. Le texte est traité localement dans votre navigateur, sans envoi à un serveur ni stockage permanent par le site."
       ],
@@ -5588,11 +5588,11 @@ export const localizedToolSeo = {
         },
         {
           "question": "Puis-je extraire des adresses e-mail, des URL ou d’autres contenus du texte ?",
-          "answer": "- Oui, c’est vrai. Choisissez le mode Extrait et entrez un schéma approprié pour extraire des correspondances complètes ou des groupes de capture sélectionnés. L’outil prend en charge la déduplication, les séparateurs de texte personnalisés et les exportations TXT, JSON ou CSV."
+          "answer": "Oui. Choisissez Extraire et saisissez un motif pour obtenir les correspondances complètes ou certains groupes de capture. Vous pouvez supprimer les doublons, choisir un séparateur et exporter en TXT, JSON ou CSV."
         },
         {
           "question": "Pourquoi certaines expressions régulières prennent- elles du temps ?",
-          "answer": "Des modèles complexes peuvent nécessiter un suivi approfondi. L’outil utilise un travailleur séparé et un délai d’exécution pour terminer les tâches dépassées. Essayez de simplifier le schéma, raccourcissez l’entrée ou ajustez les paramètres d’exécution."
+          "answer": "Les motifs complexes peuvent demander de nombreux retours en arrière. L’exécution a lieu dans un Worker séparé et s’arrête lorsqu’elle dépasse le délai maximal. Essayez de simplifier le motif, de raccourcir le texte ou d’ajuster les paramètres d’exécution."
         }
       ]
     }
@@ -5714,9 +5714,9 @@ export const localizedToolSeo = {
     },
     "es": {
       "title": "Herramientas de subtítulos en línea – Convertir y editar SRT y WebVTT | Tool4Furry",
-      "description": "Previsualiza, ajusta y convierte subtítulos en el navegador.",
+      "description": "Convierte subtítulos SRT y WebVTT. Previsualiza cada subtítulo, ajusta los tiempos y modifica el texto. Descarga el resultado directamente desde tu navegador.",
       "h1": "Herramientas de subtítulos",
-      "intro": "Importar subtítulos, previsualizar cada ficha y convertir entre SRT y WebVTT. Ajuste el tiempo y editar texto cuando necesite.",
+      "intro": "Importa subtítulos, revisa cada bloque y convierte entre SRT y WebVTT. Ajusta los tiempos o edita el texto cuando lo necesites.",
       "steps": [
         "**Importar subtítulos** Elija o suelte un archivo SRT o WebVTT, o pegar texto subtítulo. Tres cues de muestra están disponibles cuando primero abra la herramienta.",
         "**Revisar los cues** La herramienta detecta el formato fuente y muestra el tiempo de inicio, el tiempo de finalización y el texto de cada subtítulo.",
@@ -5728,8 +5728,8 @@ export const localizedToolSeo = {
         "El modo avanzado admite el cambio de valores de milisegundos de todos los cues, la edición de los tiempos individuales y el texto, y la aplicación de ediciones validadas de fuentes.",
         "La lectura de archivos se limita a 32 MiB, con hasta 16 millones UTF-16 unidades de código y 100,000 cues por documento. Grandes previsualizaciones están paginadas; capacidad práctica también depende de recursos del navegador y del dispositivo.",
         "Soportes UTF-8 archivos subtítulos, incluyendo BOM y LF/ CRLF finales de línea. Output utiliza la sintaxis de tiempo del formato de destino y preserva el texto de cue multilínea compatible.",
-        "Algunos WebVTT identificadores de cue, ajustes de posicionamiento y texto de cabecera se conservan. NOTA, bloques STYLE y REGION no son compatibles. Convertir a SRT puede desechar WebVTT - información específica, que se informa al usuario.",
-        "Los horarios inválidos, los tiempos de cambio negativos, las duraciones no positivas y las estructuras no compatibles impiden la exportación. El cambio de tiempo general no está disponible para WebVTT cues con los horarios inline. Los archivos permanecen en su navegador sin subidas ni almacenamiento persistente."
+        "Se conservan algunos identificadores de subtítulos, ajustes de posición y textos de cabecera de WebVTT. No se admiten los bloques NOTE, STYLE ni REGION. Al convertir a SRT, se informa de la pérdida de datos específicos de WebVTT, si la hay.",
+        "Los tiempos no válidos, los tiempos negativos tras el ajuste, las duraciones nulas o negativas y las estructuras incompatibles impiden la exportación. El ajuste global no está disponible en WebVTT cuando los subtítulos contienen marcas de tiempo dentro del texto. Los archivos se procesan en tu navegador, sin envíos ni almacenamiento permanente."
       ],
       "faq": [
         {
@@ -5742,7 +5742,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "¿Se va a convertir WebVTT a SRT perder cualquier información?",
-          "answer": "Puede ser. Los tiempos ordinarios y el texto pueden ser convertidos, pero algunos WebVTT - posicionamiento específico, identificadores e información de cabecera no pueden ser representados en SRT. La herramienta reporta pérdidas relevantes y rechaza bloques de NOTA, STYLE y REGION no soportados en lugar de eliminarlos silenciosamente."
+          "answer": "Puede ocurrir. Se pueden convertir el texto y los tiempos habituales, pero SRT no permite representar algunos ajustes de posición, identificadores y cabeceras de WebVTT. La herramienta te avisa de las pérdidas relevantes y rechaza los bloques NOTE, STYLE y REGION en lugar de eliminarlos sin avisar."
         },
         {
           "question": "¿Están cargados mis archivos subtítulos?",
@@ -5964,7 +5964,7 @@ export const localizedToolSeo = {
       "faq": [
         {
           "question": "SVG를 어떤 파일 형식으로 변환할 수 있나요?",
-          "answer": "정체되는 SVG 파일은 PNG, JPEG, WebP, AVIF 및 ICO로 개조될 수 있습니다. 호환되는 체재가 투명성을 보존할 수 있는 동안 산출 차원, 스케일링 및 배경을 조정할 수 있습니다."
+          "answer": "정적 SVG 파일은 PNG, JPEG, WebP, AVIF 또는 ICO로 변환할 수 있습니다. 출력 크기, 배율과 배경을 조정할 수 있으며, 지원하는 출력 형식에서는 투명도를 유지할 수 있습니다."
         },
         {
           "question": "PNG나 JPG를 벡터 SVG로 어떻게 변환하나요?",
@@ -5982,7 +5982,7 @@ export const localizedToolSeo = {
     },
     "es": {
       "title": "Conversor SVG en línea – Rasterizar SVG o vectorizar imágenes | Tool4Furry",
-      "description": "Convierte entre SVG y los formatos de imagen más habituales.",
+      "description": "Convierte SVG a PNG, JPEG, WebP, AVIF o ICO. Vectoriza imágenes, conserva la estructura del arte de píxeles o incrusta una imagen en SVG. Todo se procesa en tu navegador.",
       "h1": "Conversor SVG",
       "intro": "Convierte gráficos vectoriales e imágenes con tres modos: rasterizar SVG, vectorizar un mapa de bits e incrustar una imagen. Crea imágenes de alta resolución, iconos web y SVG editables a partir de logotipos, ilustraciones y dibujos.",
       "steps": [
@@ -6069,7 +6069,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Die SVG-Rasterung unterstützt PNG, JPEG, WebP, AVIF und ICO. Standard-Rasterausgaben erlauben bis zu 16.384 px pro Seite und 40 Megapixel. Für komplexe Effekte, AVIF und Gerätefunktionen gelten eigene Grenzen.",
-        "SVG-Dateien sind auf 32 MiB begrenzt. Große Quelldateien haben eine eingeschränkte Anzeige. Unterstützt werden gängige statische Formen, Pfade, Text, Farbverläufe, Masken, Beschnitt und zulässiges CSS. Kompatibilität mit jedem SVG ist nicht garantiert.",
+        "SVG-Dateien sind auf 32 MiB begrenzt. Für große Quelldateien ist die Vorschau eingeschränkt. Unterstützt werden gängige statische Formen, Pfade, Text, Farbverläufe, Masken, Beschneidungspfade und zulässiges CSS. Kompatibilität mit jedem SVG ist nicht garantiert.",
         "Die Vektorisierung unterstützt PNG, JPEG, WebP und AVIF in Farbe, Schwarz-Weiß und Pixel-Art. Die Standardverarbeitung arbeitet mit bis zu etwa vier Megapixeln. Größere Bilder müssen gegebenenfalls herunterskaliert werden.",
         "Vektorisierung rekonstruiert Grafiken und kann Fotos, Verläufe und feine Texturen vereinfachen. Pixel-Art soll die Pixelstruktur erhalten. Die Genauigkeit halbtransparenter Farben hängt auch von der Browser-Dekodierung ab.",
         "Ein eingebettetes Bild bleibt als Rastergrafik in einem eigenständigen SVG erhalten. ICO unterstützt Größen mit 16, 32, 48, 64, 128 und 256 Pixeln.",
@@ -6096,7 +6096,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Convertir des SVG en images et vectoriser des images en ligne | Tool4Furry",
-      "description": "Convertissez un fichier SVG en image matricielle ou vectorisez une image dans le navigateur. Ajustez les paramètres et prévisualisez le résultat avant le téléchargement.",
+      "description": "Convertissez des SVG en PNG, JPEG, WebP, AVIF ou ICO. Vectorisez une image, préservez la structure du pixel art ou intégrez une image à un SVG dans votre navigateur.",
       "h1": "Convertisseur SVG",
       "intro": "Passez du dessin vectoriel à l’image matricielle et inversement, grâce à trois modes dédiés : rastérisation SVG, vectorisation d’image et incorporation d’image. Créez des images haute définition, des icônes et des SVG modifiables à partir de logos, d’illustrations, de dessins au trait et de pixel art.",
       "steps": [
@@ -6252,7 +6252,7 @@ export const localizedToolSeo = {
       "title": "Limpiador de texto en línea – Depurar y normalizar texto en línea | Tool4Furry",
       "description": "Pega texto, revisa los cambios y elige entre saltos de línea LF y CRLF.",
       "h1": "Limpiador de texto",
-      "intro": "Pruebe su texto y vea una versión más limpia al instante. Tidy up whitespace, líneas en blanco y finales de línea en su navegador.",
+      "intro": "Pega el texto y comprueba los cambios al instante. Limpia espacios al final de las líneas y líneas vacías, o normaliza los saltos de línea en tu navegador.",
       "steps": [
         "Escriba texto: Escribe o pega el texto en el editor. El resultado limpio aparece junto a él.",
         "Usar Modo rápido: Eliminar el espacio blanco que sigue, colapsar líneas en blanco consecutivas y producir finales de línea LF preservando la indentación.",
@@ -6265,7 +6265,7 @@ export const localizedToolSeo = {
         "El modo avanzado puede recortar de forma independiente el espacio blanco que conduce y sigue, mantener/collapse/remove líneas en blanco, y la salida LF o CRLF.",
         "Los resultados se actualizan automáticamente. Las entradas grandes pueden tardar algún tiempo, y los resultados de estalla no pueden copiarse o descargarse mientras se procesan.",
         "Se ha eliminado el límite fijo anterior 500,000 -code-unit. La capacidad práctica depende de la memoria del navegador, el rendimiento del editor y los recursos del dispositivo.",
-        "El editor normaliza las terminaciones de línea internamente; el motor de limpieza genera la salida LF/ CRLF seleccionada. No se conservan los bytes originales de línea mixta. El texto permanece en su navegador sin subidas ni almacenamiento persistente."
+        "El editor normaliza internamente los saltos de línea. La herramienta genera el texto en el formato LF o CRLF elegido y no conserva los bytes de los saltos de línea originales si están mezclados. El texto se procesa en tu navegador, sin envíos ni almacenamiento permanente."
       ],
       "faq": [
         {
@@ -6520,7 +6520,7 @@ export const localizedToolSeo = {
       "title": "Comparador de textos en línea – Ver diferencias línea por línea | Tool4Furry",
       "description": "Edita ambas versiones, revisa las diferencias y exporta un informe legible.",
       "h1": "Comparador de textos",
-      "intro": "Pruebe dos versiones de su texto y vea qué cambió. Compare líneas, encuentre adiciones y eliminaciones, y revise las diferencias al instante.",
+      "intro": "Pega dos versiones de un texto y revisa los cambios al instante. Compara línea por línea para ver qué se añadió, eliminó o conservó.",
       "steps": [
         "**Introduzca ambos textos** Pruebe o escriba las versiones originales y revisadas en los dos editores. Las diferencias se calculan automáticamente.",
         "**Cambios de examen** Examinar líneas agregadas, eliminadas y sin cambios con sus correspondientes números de línea originales y revisados.",
@@ -6531,7 +6531,7 @@ export const localizedToolSeo = {
         "Soporta la comparación line-by-line del texto llano Unicode, con dos paneles editables, números de línea coincidentes y marcadores añadidos, eliminados o no cambiados.",
         "Ver todas las líneas o mostrar sólo cambios con dos líneas de contexto circundantes. Las líneas ocultas sin cambios no se cuentan como adiciones o absorciones.",
         "La opción del espacio-blanco de rastreo cambia la línea que coincide sin modificar ninguna fuente. Las diferencias de línea nueva de fin de archivo pueden ser reportadas por separado.",
-        "Comparación se ejecuta en un navegador local Trabajador con tiempo de ejecución atado. El anterior 100,000 -caraacter y 4,000 - se han eliminado los límites de línea, pero las comparaciones muy complejas pueden darse tiempo o exceder los recursos disponibles del dispositivo.",
+        "La comparación se ejecuta en un Worker local con un tiempo de ejecución limitado. Se han eliminado los límites anteriores de 100.000 caracteres y 4.000 líneas. Una comparación compleja aún puede superar el plazo o los recursos disponibles.",
         "Copiar y descargar produce un informe de diferencia TXT legible con números de línea, marcadores de cambio y detalles de comparación. No es un parche Git Unified Diff aplicable.",
         "El editor normaliza los finales de la línea de entrada, por lo que esta herramienta compara el contenido de la línea en lugar de preservar la codificación original de línea de nivel secundario. El texto se procesa localmente sin cargas ni almacenamiento persistente."
       ],
@@ -6632,7 +6632,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Comparer deux textes ligne par ligne en ligne | Tool4Furry",
-      "description": "Collez deux textes et repérez les lignes ajoutées, supprimées ou modifiées dans un aperçu comparatif.",
+      "description": "Comparez deux textes côte à côte et repérez les lignes ajoutées, supprimées ou inchangées. Affichez les numéros de ligne, ignorez les espaces de fin et téléchargez un rapport TXT.",
       "h1": "Comparaison de textes",
       "intro": "Collez deux versions d’un texte pour voir ce qui a changé. Comparez-les ligne par ligne et repérez immédiatement les ajouts et suppressions.",
       "steps": [
@@ -6814,11 +6814,11 @@ export const localizedToolSeo = {
         },
         {
           "question": "¿Cuál es la diferencia entre UTC, hora local y IANA zonas horarias?",
-          "answer": "UTC es una referencia común para el mantenimiento de tiempo. El tiempo local utiliza la zona horaria configurada de su navegador, mientras que IANA zonas como Asia/Shanghai y América/New_York proporcionan reglas regionales nombradas. Cambiar la zona de visualización de un resultado no cambia el instante subyacente; la zona seleccionada para la entrada del calendario afecta cómo se interpreta esa fecha."
+          "answer": "UTC es una referencia común para medir el tiempo. La hora local usa la zona configurada en tu navegador. Las zonas IANA, como Asia/Shanghai y America/New_York, definen las reglas de cada región. Cambiar la zona de visualización no cambia el instante. La zona elegida para la fecha de entrada determina cómo se interpreta."
         },
         {
           "question": "¿Por qué se rechazan algunas fechas o veces locales?",
-          "answer": "Las transiciones de ahorro de luz solar pueden hacer un tiempo inexistente local o causar el mismo tiempo de reloj que se produce dos veces. La herramienta rechaza estos casos en lugar de elegir silenciosamente un timetamp potencialmente incorrecto. Use Modo avanzado con un valor ISO 8601 que contiene un offset explícito para resolver la ambigüedad."
+          "answer": "Cuando cambia el horario de verano, una hora local puede no existir o repetirse. La herramienta rechaza esos casos para evitar elegir una marca de tiempo incorrecta. En el modo avanzado puedes indicar un desplazamiento explícito en el valor ISO 8601 para resolver la ambigüedad."
         }
       ]
     },
@@ -6828,7 +6828,7 @@ export const localizedToolSeo = {
       "h1": "Conversor de timestamp",
       "intro": "Converta timestamps Unix e datas com precisão de milissegundos. Confira na hora o horário UTC, o horário local e outras representações.",
       "steps": [
-        "**Escolha uma direcção** Selecione Timestamp to Date ou Date to Timestamp. Comece com o exemplo inglês incorporado, se necessário.",
+        "**Escolha a direção:** selecione Timestamp → data ou Data → timestamp. Use o exemplo em inglês, se preferir.",
         "**Informe um valor.** Digite segundos ou milissegundos Unix, ou escolha uma data e um horário preciso. Na entrada por calendário, você pode usar UTC ou o fuso horário local do navegador.",
         "**Revisão dos resultados** Veja segundos Unix, milissegundos, ISO 8601, UTC e hora local. O modo avançado também suporta entrada ISO com um offset explícito e exibição adicional da zona horária IANA.",
         "**Copiar um valor** Copie qualquer resultado individualmente, ou use a amostra Agora e Carregar para preencher a entrada."
@@ -6852,7 +6852,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Qual é a diferença entre as zonas horárias UTC, local e IANA?",
-          "answer": "UTC é uma referência comum para cronometragem. O tempo local usa o fuso horário configurado do seu navegador, enquanto as zonas IANA como Ásia / Xangai e América / Nova York fornecem regras regionais nomeadas. Alterar a zona de exibição de um resultado não muda o instante subjacente; a zona selecionada para entrada de calendário afeta a forma como essa data é interpretada."
+          "answer": "UTC é uma referência para medir o tempo. O horário local usa o fuso configurado no navegador. Fusos IANA, como Asia/Shanghai e America/New_York, identificam regras regionais. Alterar o fuso de exibição não muda o instante. O fuso selecionado no campo de calendário determina como a data informada é interpretada."
         },
         {
           "question": "Por que algumas datas ou horas locais são rejeitadas?",
@@ -6928,7 +6928,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Quelle est la différence entre UTC, heure locale et fuseaux horaires de l’IANA ?",
-          "answer": "L’UTC est une référence commune pour l’observation du temps. L’heure locale utilise le fuseau horaire configuré de votre navigateur, tandis que les zones IANA telles que l’Asie/Shanghai et l’Amérique/New_York fournissent des règles régionales nommées. La modification de la zone d’affichage d’un résultat ne modifie pas l’instant sous-jacent ; la zone sélectionnée pour l’entrée du calendrier affecte la façon dont cette date est interprétée."
+          "answer": "L’heure UTC sert de référence. L’heure locale suit le fuseau configuré dans votre navigateur. Les fuseaux IANA, comme Asia/Shanghai et America/New_York, décrivent les règles régionales. Changer le fuseau d’affichage ne change pas l’instant. Le fuseau sélectionné pour la saisie détermine comment la date saisie est interprétée."
         },
         {
           "question": "Pourquoi certaines dates ou heures locales sont- elles rejetées ?",
@@ -7006,7 +7006,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Base64URL とは何ですか？",
-          "answer": "Base64 の + と / を - と _ に置き換え、URL で使いやすくした形式です。末尾の = によるパディングを付けるかどうかを選んでエンコードでき、どちらの形式も正しければデコードできます。"
+          "answer": "Base64URL は、URL 内で使いやすいように + を - に、/ を _ に置き換えます。末尾の = パディングを付けても付けなくてもエンコードでき、どちらの有効な形式もデコードできます。"
         },
         {
           "question": "テキストはアップロードされますか?",
@@ -7054,9 +7054,9 @@ export const localizedToolSeo = {
     },
     "es": {
       "title": "Codificador URL y Base64 en línea – Codificar y decodificar en línea | Tool4Furry",
-      "description": "Codifica y decodifica texto al instante. Copia o descarga el resultado.",
+      "description": "Codifica y decodifica texto de URL y Base64 en UTF-8. Admite componentes, valores de formulario, Base64URL, relleno opcional y descarga en TXT.",
       "h1": "Codificador URL y Base64",
-      "intro": "Elija URL o Base64, seleccione Encode o Decode, y vea el resultado como escriba. Rellene el resultado de nuevo en la entrada cuando necesite.",
+      "intro": "Selecciona URL o Base64 y elige Codificar o Decodificar. El resultado se actualiza mientras escribes. Puedes pasarlo al campo de entrada para invertir la operación.",
       "steps": [
         "**Elija un codec** Seleccione URL o Base64 y la dirección codificar o decodificar. La codificación del componente URL es el predeterminado.",
         "**Escriba texto** Escribe o pega el texto en el editor, o carga la muestra de inglés incorporada. El resultado se actualiza automáticamente.",
@@ -7068,7 +7068,7 @@ export const localizedToolSeo = {
         "Soporta estándar Base64 y Base64URL para UTF-8 texto. Controles avanzados de modo de relleno de salida, mientras que la decodificación acepta la entrada acolchada correctamente o válida sin empadronado.",
         "Base64 decodificación valida el alfabeto seleccionado, relleno, bits de seguimiento y UTF-8 texto. No se admite la conversión de archivo binario arbitrario.",
         "Usos de codificación de valor de forma + para espacios y%2B para signos literales más. Otros modos de URL siguen sus reglas URI nativas correspondientes.",
-        "Se ha eliminado el límite fijo anterior 500,000 -caracter limit. Grandes entradas pueden funcionar en un trabajador local, pero la capacidad práctica depende de los recursos del navegador y del dispositivo y del tiempo de ejecución.",
+        "Se ha eliminado el límite fijo anterior de 500.000 caracteres. Las entradas grandes pueden procesarse en un Worker local. La capacidad real depende de los recursos del navegador y del dispositivo, y del tiempo de ejecución.",
         "La codificación URL y Base64 no proporcionan cifrado. Procesamiento, copia y generación TXT ocurre localmente en su navegador sin cargas ni almacenamiento persistente."
       ],
       "faq": [
@@ -7168,19 +7168,19 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Encoder et décoder des URL et du Base64 en ligne | Tool4Furry",
-      "description": "Encodez ou décodez du texte et des fichiers avec les modes URL et Base64 pris en charge. Le traitement se fait dans le navigateur.",
+      "description": "Encodez ou décodez du texte d’URL et du Base64 UTF-8. Traitez des composants d’URL ou des valeurs de formulaire, utilisez Base64URL et téléchargez le résultat en TXT.",
       "h1": "Encodage URL et Base64",
       "intro": "Choisissez URL ou Base64, puis Encoder ou Décoder. Le résultat s’affiche à mesure que vous saisissez du texte et peut être renvoyé dans le champ d’entrée.",
       "steps": [
         "**Choisissez un codec** Sélectionnez l’URL ou Base64 et la direction Encode ou Décode. Le codage du composant URL est par défaut.",
         "**Entrez du texte** Tapez ou collez du texte dans l’éditeur, ou chargez l’échantillon anglais intégré. Le résultat est mis à jour automatiquement.",
-        "**Ajuster les options** Le mode avancé prend en charge le traitement complet de l’URL et de la valeur du formulaire, l’URL Base64 et le rembourrage optionnel de sortie Base64.",
+        "**Ajuster les options :** en mode avancé, vous pouvez traiter une URL complète, encoder des valeurs de formulaire, utiliser Base64URL ou choisir le remplissage de la sortie Base64.",
         "**Copier ou télécharger** Copiez le résultat, téléchargez un fichier TXT UTF-8, ou changez la sortie dans l’entrée et inversez la direction."
       ],
       "limitations": [
         "Prend en charge le codage et le décodage des composants URL. Le mode avancé offre également la manipulation complète des URI et le codage et le décodage des valeurs de formulaire individuelles. Il n’analyse pas, ne valide pas ou ne répare pas automatiquement les URL complètes.",
         "Les formats Base64 standard et Base64URL sont pris en charge pour le texte UTF-8. En mode avancé, vous pouvez régler le remplissage à l’encodage. Le décodage accepte une entrée valide avec ou sans remplissage.",
-        "Le décodeur Base64 valide l’alphabet sélectionné, le rembourrage, les bits trailing et le texte UTF-8. La conversion arbitraire de fichiers binaires n’est pas prise en charge.",
+        "Le décodage Base64 vérifie l’alphabet choisi, le remplissage, les bits de fin et la validité du texte UTF-8. La conversion de fichiers binaires arbitraires n’est pas prise en charge.",
         "L’encodage des valeurs de forme utilise + pour les espaces et %2B pour les signes plus littéraux. D’autres modes d’URL suivent leurs règles d’URI natives correspondantes.",
         "La limite de 500 000 caractères précédente a été supprimée. De grandes entrées peuvent être exécutées dans un Worker local, mais la capacité pratique dépend des ressources du navigateur et des appareils et du temps d’exécution.",
         "Le codage URL et Base64 ne fournissent pas de cryptage. Le traitement, la copie et la génération de TXT se produisent localement dans votre navigateur sans envoi à un serveur ni stockage permanent."
@@ -7195,8 +7195,8 @@ export const localizedToolSeo = {
           "answer": "Utilisez la composante URL pour une seule valeur de paramètre. L’URL complète suit les règles de codage URI et conserve les délimiteurs structurels appropriés. Form Value utilise la convention de codage de formulaire, y compris + pour les espaces."
         },
         {
-          "question": "Qu’est-ce que Base64URL, et puis-je omettre le rembourrage ?",
-          "answer": "Base64URL remplace + et / avec - et _ pour le texte convivial à l’URL. L’outil peut encoder avec ou sans trailing = rembourrage et décoder une entrée valide sous l’une ou l’autre forme."
+          "question": "Qu’est-ce que Base64URL et peut-on omettre le remplissage ?",
+          "answer": "Base64URL remplace + par - et / par _ afin de faciliter l’utilisation dans une URL. Vous pouvez encoder avec ou sans les signes = de fin, et décoder une entrée valide sous les deux formes."
         },
         {
           "question": "Mon texte est-il envoyé à un serveur ?",
@@ -7294,7 +7294,7 @@ export const localizedToolSeo = {
       "h1": "UUID 생성기",
       "intro": "개발이나 데이터베이스 키, 테스트 데이터에 사용할 UUID를 만드세요. 빠른 모드에서 무작위 또는 시간 기반 UUID를 생성해 복사하거나 고급 모드에서 일괄 생성, 형식 변환, 검증과 내장 타임스탬프 확인을 할 수 있습니다.",
       "headings": {
-        "limitations": "지원된 특징 & 한계"
+        "limitations": "지원 기능 및 제한"
       },
       "steps": [
         "**생성 모드 선택:** 빠른 모드는 UUIDv4와 UUIDv7을 제공합니다. 고급 모드에는 추가 버전과 설정이 있습니다.",
@@ -7305,7 +7305,7 @@ export const localizedToolSeo = {
       "limitations": [
         "UUIDv1, v3, v4, v5, v6, v7과 특수값 Nil 및 Max를 생성할 수 있습니다. UUIDv2와 UUIDv8 생성은 지원하지 않습니다.",
         "일괄 생성, 이름 기반 일괄 생성, 일괄 검증은 각각 최대 10,000건까지 지원합니다. 일괄 UTF-8 입력과 텍스트 파일은 각각 2 MiB, 이름 하나는 최대 4 KiB입니다.",
-        "UUIDv3 및 UUIDv5는 네임스페이스와 이름에서 세분화됩니다. DNS, URL, OID, X. 500 및 사용자 정의 네임스페이스가 지원됩니다. 식별형 버전, 네임스페이스 및 이름은 동일한 UUID를 생성합니다.",
+        "UUIDv3와 UUIDv5는 네임스페이스와 이름을 바탕으로 결정적으로 생성됩니다. DNS, URL, OID, X.500 및 사용자 지정 네임스페이스를 지원합니다. 버전, 네임스페이스와 이름이 같으면 같은 UUID가 생성됩니다.",
         "표준, 대문자, 압축 표기, GUID, URN, Base64, Base64URL 형식을 지원합니다. 생성한 UUID는 TXT, JSON, CSV 또는 SQL 문자열 목록으로 내보낼 수 있습니다.",
         "UUIDv1, v6, v7에 포함된 타임스탬프를 읽을 수 있습니다. UUIDv7 순서 보장은 현재 도구 인스턴스 내에서만 적용되며 기기 간, 탭 간 또는 새로 고침 후에는 적용되지 않습니다.",
         "생성, 검증, 변환은 브라우저에서 합니다. 안전한 난수 생성기를 사용하더라도 UUID를 인증 자격 증명으로 쓸 수는 없습니다. 형식이 올바른 것만으로는 실제 존재 여부나 전역 고유성을 입증하지 못합니다."
@@ -7321,7 +7321,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "UUID가 올바른지 어떻게 확인하나요?",
-          "answer": "고급 모드에서 유효성 및 검사를 열고 기존 UUID 을 입력합니다. 이 도구는 인코딩, 길이, 버전 및 변형을 확인하고 사용할 때 타임스탬프 정보를 표시합니다. 일괄 검증도 입력 내의 중복 식별자를 감지합니다."
+          "answer": "고급 모드에서 검증 및 검사를 열고 기존 UUID를 입력하세요. 인코딩, 길이, 버전과 배리언트를 확인하며, 읽을 수 있는 타임스탬프도 표시합니다. 일괄 검증은 입력에서 중복 UUID를 찾습니다."
         },
         {
           "question": "UUID에서 생성 시각을 추출할 수 있나요?",
@@ -7362,11 +7362,11 @@ export const localizedToolSeo = {
         },
         {
           "question": "¿Cómo puedo comprobar si un UUID es válido?",
-          "answer": "Validato abierto &amp; Inspección en modo avanzado e introduce una existente UUID. La herramienta comprueba su codificación, longitud, versión y variante, y muestra información de horarios cuando está disponible. La validación del lote también detecta identificadores duplicados dentro de la entrada."
+          "answer": "Abre Validar e inspeccionar en el modo avanzado e introduce un UUID existente. La herramienta comprueba la codificación, la longitud, la versión y la variante. Si hay una marca de tiempo, la muestra. La validación por lotes también detecta UUID duplicados en la entrada."
         },
         {
           "question": "¿Puedo extraer un tiempo de creación de un UUID?",
-          "answer": "UUIDv1, v6 y v7 contienen campos de tiempo decodificables. La herramienta puede mostrar UTC, hora local y valores de cronogramas brutos. UUIDv4 no contiene un timetamp de creación, y un timetamp incrustado no es prueba independiente de cuándo se creó un identificador."
+          "answer": "UUIDv1, v6 y v7 contienen campos de tiempo que se pueden decodificar. La herramienta muestra la hora UTC, la hora local y el valor bruto de la marca de tiempo. UUIDv4 no incluye una marca de tiempo de creación. El valor incrustado no demuestra por sí solo cuándo se creó el identificador."
         }
       ]
     },
@@ -7388,7 +7388,7 @@ export const localizedToolSeo = {
         "Gera UUID nas versões v1, v3, v4, v5, v6 e v7, além dos valores especiais Nil e Max. A geração das versões v2 e v8 não é compatível.",
         "A geração em massa, a geração por nome em lote e a validação em lote aceitam até 10.000 registros cada. O texto UTF-8 colado ou importado pode ter até 2 MiB, com limite de 4 KiB por nome.",
         "UUIDv3 e UUIDv5 são gerados deterministicamente a partir de namespaces e nomes. DNS, URL, OID, X.500 e namespaces personalizados são suportados. versões idênticas, namespaces e nomes produzem UUIDs idênticos.",
-        "Suporta representações padrão, mayúsculas, compact, GUID, URN, Base64 e Base64URL. UUIDs gerados podem ser exportados como listas de strings TXT, JSON, CSV ou SQL.",
+        "São aceitos os formatos padrão, em maiúsculas, compacto, GUID, URN, Base64 e Base64URL. Os UUIDs gerados podem ser exportados em TXT, JSON, CSV ou como lista de cadeias de texto SQL.",
         "É possível decodificar os dados de tempo incorporados nos UUID v1, v6 e v7. A ordem dos UUID v7 é garantida apenas na instância atual da ferramenta. Ela pode variar entre dispositivos, abas ou após recarregar a página.",
         "A geração, a validação e a conversão ocorrem no navegador. A geração aleatória usa uma fonte criptograficamente segura, mas UUIDs não funcionam como credenciais de autenticação. A validade da estrutura não comprova a existência nem a exclusividade global de um identificador."
       ],
@@ -7471,8 +7471,8 @@ export const localizedToolSeo = {
         "La génération en vrac, la génération de noms de lots et la validation de lots supportent jusqu’à 10 000 enregistrements chacun. Les entrées de lot UTF-8 et les fichiers de texte importés sont chacun limités à 2 MiB, avec une limite de 4 KiB par nom.",
         "UUIDv3 et UUIDv5 sont générés déterministiquement à partir d’espaces de noms et de noms. DNS, URL, OID, X.500 et espaces de noms personnalisés sont pris en charge. Des versions, des espaces de noms et des noms identiques produisent des UUID identiques.",
         "Formats pris en charge : standard, majuscules, compact, GUID, URN, Base64 et Base64URL. Vous pouvez exporter les UUID en TXT, JSON, CSV ou sous forme de liste de chaînes SQL.",
-        "Les horodatages intégrés peuvent être décodés à partir de UUIDv1, v6 et v7. Les garanties de commande UUIDv7 sont limitées à l’instance actuelle de l’outil, et non à travers les appareils, les onglets du navigateur ou le chargement de la page.",
-        "La génération, la validation et la conversion ont lieu localement dans votre navigateur. La génération aléatoire utilise la sécurité aléatoire, mais les UUID ne sont pas des identifiants d’authentification. La validité structurelle n’établit pas l’existence ou l’unicité globale."
+        "Vous pouvez lire les horodatages intégrés dans les UUIDv1, v6 et v7. L’ordre de génération des UUIDv7 est garanti dans la session actuelle de l’outil. Cette garantie ne s’étend ni aux autres appareils ou onglets ni aux rechargements de page.",
+        "La génération, la validation et la conversion se déroulent dans votre navigateur. Les UUID aléatoires sont produits à l’aide d’une source d’aléa sûre, mais ne constituent pas des moyens d’authentification. La validité de la structure ne prouve ni l’existence ni l’unicité globale de l’identifiant."
       ],
       "faq": [
         {
@@ -7489,7 +7489,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Puis-je extraire un temps de création d’un UUID ?",
-          "answer": "UUIDv1, v6 et v7 contiennent des champs de temps décodifiables. L’outil peut afficher les valeurs de l’UTC, de l’heure locale et du horodatages brut. UUIDv4 ne contient pas de horodatages de création et un horodatages intégré n’est pas une preuve indépendante de la création d’un identifiant."
+          "answer": "Les UUIDv1, v6 et v7 contiennent des champs temporels que vous pouvez décoder. L’outil affiche l’heure UTC, l’heure locale et la valeur brute de l’horodatage. Un UUIDv4 ne contient aucun horodatage de création. Un horodatage intégré ne suffit pas à prouver la date de création de l’identifiant."
         }
       ]
     }
@@ -7584,8 +7584,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "기기에 있는 동영상 파일을 최대 2 GiB까지 지원하며 재생 시간에 고정된 30분 제한은 없습니다. 지원하는 컨테이너와 코덱은 브라우저 및 기기의 디코딩 능력에 따라 달라집니다.",
-        "정확한 내비게이션은 실제 비디오 프레임과 프레젠테이션 타임 스탬프를 사용하여 가변 프레임 속도 비디오를 포함합니다. 동일한 프레임의 반복 된 샘플은 병합됩니다.",
-        "지원 PNG, JPEG 및 WebP 기본으로 원래 디스플레이 해상도를 사용하여 출력. 개별 이미지와 연락처 시트에는 40 - 메가 픽셀 예산이 있으며 캔버스 및 장치 기능에 따라 다릅니다.",
+        "실제 영상 프레임과 프레젠테이션 타임스탬프를 사용해 원하는 위치를 찾습니다. 가변 프레임률 영상도 지원하며, 같은 프레임이 여러 번 선택되면 하나로 합칩니다.",
+        "기본값은 원래 표시 해상도이며 PNG, JPEG와 WebP로 내보낼 수 있습니다. 개별 이미지나 캡처 모음은 최대 4,000만 픽셀입니다. 실제 한도는 Canvas와 기기 성능에 따라 달라집니다.",
         "프레임 갤러리는 최대 300개 프레임, 이미지 데이터 256 MiB를 담을 수 있습니다. 더 큰 작업에는 ZIP 전용 모드를 사용할 수 있습니다.",
         "메모리에서 만드는 ZIP은 최대 256 MiB입니다. 더 큰 압축 파일은 직접 파일 쓰기를 지원하는 브라우저에서만 만들 수 있습니다. 일반 ZIP은 항목 최대 65,534개, 4 GiB 미만으로 제한되며 ZIP64는 지원하지 않습니다.",
         "동영상 디코딩과 이미지 생성은 브라우저에서 처리하며 원본을 업로드하거나 영구 저장하지 않습니다. 출력 이미지는 sRGB를 사용하며 HDR, 원본 색 공간, 비트 깊이 보존을 보장하지 않습니다."
@@ -7597,7 +7597,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "4K나 8K 동영상에서도 프레임을 캡처할 수 있나요?",
-          "answer": "예, 브라우저가 비디오를 디코딩 할 수 있고 출력은 리소스 예산에 맞습니다. 원래 디스플레이 해상도는 장치 및 코덱 기능에 따라 지원됩니다."
+          "answer": "네. 브라우저가 영상을 디코딩할 수 있고 출력이 처리 한도 내에 있다면 원래 표시 해상도로 저장할 수 있습니다. 실제 지원 여부는 기기와 코덱에 따라 달라집니다."
         },
         {
           "question": "요청한 것보다 적은 프레임이 추출되는 이유는 무엇인가요?",
@@ -7611,7 +7611,7 @@ export const localizedToolSeo = {
     },
     "es": {
       "title": "Extractor de fotogramas de vídeo en línea – Capturar y guardar imágenes de un vídeo | Tool4Furry",
-      "description": "Captura, organiza y exporta fotogramas de tus vídeos.",
+      "description": "Extrae fotogramas individuales o a intervalos y crea láminas de fotogramas. Exporta PNG, JPEG, WebP o ZIP en tu navegador desde vídeos de hasta 2 GiB.",
       "h1": "Extractor de fotogramas de vídeo",
       "intro": "Captura fotogramas de vídeo con precisión. Extrae imágenes sueltas o secuencias, organiza las capturas y crea láminas de fotogramas.",
       "steps": [
@@ -7725,7 +7725,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Extraire des images d’une vidéo et créer une planche-contact | Tool4Furry",
-      "description": "Sélectionnez une image dans votre vidéo ou créez une planche-contact dans le navigateur. Prévisualisez et téléchargez les résultats.",
+      "description": "Extrayez une image précise ou une série de captures d’une vidéo jusqu’à 2 GiB. Créez une planche-contact et exportez en PNG, JPEG, WebP ou ZIP dans votre navigateur.",
       "h1": "Extraction d’images vidéo",
       "intro": "Capturez des images vidéo précises dans un espace de travail visuel. Extrayez des images isolées ou des séquences, organisez vos captures et créez des planches-contact.",
       "steps": [
@@ -7736,10 +7736,10 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Prend en charge des fichiers vidéo locaux jusqu’à 2 GiB sans limite de durée fixe de 30 minutes. Les conteneurs et codecs pris en charge dépendent des capacités de décodage du navigateur et de l’appareil.",
-        "La navigation précise utilise des images vidéo réelles et des horodatages de présentation, y compris des images à fréquence variable. Des échantillons répétés du même image sont fusionnés.",
+        "La navigation suit les images réelles et leurs horodatages de présentation, y compris pour les vidéos à fréquence d’images variable. Les captures répétées d’une même image sont regroupées.",
         "Prend en charge la sortie PNG, JPEG et WebP, en utilisant la résolution d’affichage d’origine par défaut. Les images individuelles et les planches-contact ont un budget de 40 mégapixels, sous réserve des capacités de Canvas et de l’appareil.",
         "La galerie d’images peut contenir jusqu’à 300 images et 256 MiB de données d’image. Les grandes tâches d’extraction peuvent utiliser le mode ZIP uniquement.",
-        "Les exportations dans la mémoire ZIP ont un budget de 256 MiB. Les archives plus grandes nécessitent un support de navigateur pour la rédaction directe de fichiers. Les archives classiques ZIP sont limitées à 65 534 entrées et à moins de 4 GiB. ZIP64 n’est pas pris en charge.",
+        "Les archives ZIP créées en mémoire sont limitées à 256 MiB. Au-delà, le navigateur doit pouvoir écrire directement dans un fichier. Le format ZIP classique accepte au plus 65 534 entrées et moins de 4 GiB. ZIP64 n’est pas pris en charge.",
         "Le décodeur vidéo et la génération d’images s’exécutent localement sans envoyer à un serveur ni conserver durablement la vidéo source. Les images utilisent une sortie sRGB et ne garantissent pas la préservation de la HDR, de l’espace de couleur source ou de la profondeur de bits d’origine."
       ],
       "faq": [
@@ -7813,12 +7813,12 @@ export const localizedToolSeo = {
         "**ダウンロード** 作成し、ダウンロード ZIP , 個々の抽出されたファイルをダウンロードします。, または新しいとして選択したコンテンツをエクスポート ZIP ."
       ],
       "limitations": [
-        "安全な相対的なファイルパスを保存しながら、標準ZIPアーカイブを作成します。 作成は500ファイル、32ファイルごとのMiBと96入力のMiBをサポートしています。",
-        "Generated ZIP 出力は 128 MiB に制限されます。 現在、保証されたサイズの縮小や構成可能な圧縮レベルなしでパッケージ化されています。",
-        "オープニングサポートZIPのアーカイブ64 MiBと500エントリ。 各抽出されたファイルは、32 MiB、合計拡張されたデータの128 MiBに限定されています。",
+        "安全な相対パスを保持した標準 ZIP ファイルを作成できます。最大 500 ファイル、1 ファイルにつき 32 MiB、入力合計 96 MiB までです。",
+        "生成できる ZIP は最大 128 MiB です。作成時に圧縮レベルは指定できず、ファイルサイズが小さくなるとは限りません。",
+        "開ける ZIP は最大 64 MiB、500 項目です。展開後の上限は 1 ファイルにつき 32 MiB、全体で 128 MiB です。",
         "選択したファイルを新しいZIPに再梱包し、作成制限の対象となるままにエクスポートします。 ローカルフォルダに直接書き込むことはありません。",
         "暗号化されたアーカイブ、ZIP64、安全でないパス、過度の圧縮比、サポートされていないフォーマットおよび互換性のないファイル名エンコーディングは拒否されます。 抽出されたファイルサイズとCRC32チェックサムが検証されます。",
-        "アップロードや持続的なストレージなしでブラウザに滞在する処理。空のフォルダは保存されず、実用的な容量はデバイスとブラウザによって異なります。"
+        "処理はブラウザー内で行い、アップロードや永続保存は行いません。空のフォルダーは保持されない場合があります。実際に処理できる容量は端末とブラウザーによって異なります。"
       ],
       "faq": [
         {
@@ -7852,7 +7852,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "안전한 상대 경로를 유지하는 표준 ZIP 파일을 만듭니다. 파일은 최대 500개, 파일당 32 MiB, 전체 입력 96 MiB까지 지원합니다.",
-        "생성됨 ZIP 산출은 128 MiB로 제한됩니다. 파일은 현재 보장된 크기 감소 또는 configurable 압축 수준 없이 포장됩니다.",
+        "생성하는 ZIP 파일은 최대 128 MiB입니다. 압축 수준을 설정할 수 없으며 파일 크기가 줄어든다고 보장하지 않습니다.",
         "ZIP 파일은 최대 64 MiB, 항목 500개까지 열 수 있습니다. 압축 해제 후에는 파일당 32 MiB, 전체 128 MiB까지 지원합니다.",
         "선택한 파일은 새 ZIP으로 다시 묶으며 ZIP 생성 한도가 적용됩니다. 기기의 폴더에 직접 쓰지는 않습니다.",
         "암호화된 압축 파일, ZIP64, 안전하지 않은 경로, 압축률이 지나치게 높은 항목, 지원하지 않는 형식과 호환되지 않는 파일명 인코딩은 거부합니다. 압축을 푼 파일의 크기와 CRC32 체크섬을 검증합니다.",
@@ -7893,8 +7893,8 @@ export const localizedToolSeo = {
         "La salida generada ZIP se limita a 128 MiB. Los archivos se envasan actualmente sin reducción de tamaño garantizado o niveles de compresión configurables.",
         "Soportes de apertura ZIP archivos hasta 64 MiB y 500 entradas. Cada archivo extraído se limita a 32 MiB, con 128 MiB de datos totales ampliados.",
         "Exportar archivos seleccionados los reempaca en un nuevo ZIP y permanece sujeto a límites de creación. No escribe directamente a una carpeta local.",
-        "Se rechazan archivos cifrados, ZIP64, caminos inseguros, ratios de compresión excesivas, formatos no soportados y codificación de nombres de archivo incompatibles. Se validan tamaños de archivos extracted y sumas de comprobación CRC32.",
-        "Procesar permanece en su navegador sin cargas o almacenamiento persistente. Las carpetas vacías pueden no ser preservadas, y la capacidad práctica depende de su dispositivo y navegador."
+        "No se admiten archivos cifrados, ZIP64, rutas no seguras, relaciones de compresión excesivas, formatos incompatibles ni codificaciones no admitidas en nombres de archivo. Se verifican los tamaños de los archivos extraídos y sus sumas de comprobación CRC32.",
+        "Todo el procesamiento se realiza en tu navegador, sin enviar ni almacenar los archivos de forma permanente. Puede que las carpetas vacías no se conserven. La capacidad depende de tu dispositivo y navegador."
       ],
       "faq": [
         {
@@ -8004,10 +8004,10 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Créer des archives ZIP standard tout en préservant des chemins de fichiers relatifs sécurisés. La création prend en charge jusqu’à 500 fichiers, 32 MiB par fichier et 96 MiB d’entrée.",
-        "La sortie ZIP générée est limitée à 128 MiB. Les fichiers sont actuellement emballés sans réduction de taille garantie ni ni niveaux de compression configurables.",
-        "L’ouverture prend en charge les archives ZIP jusqu’à 64 MiB et 500 entrées. Chaque fichier extrait est limité à 32 MiB, avec 128 MiB de données totalement étendues.",
+        "L’archive ZIP produite est limitée à 128 MiB. Le niveau de compression ne peut pas être réglé et la taille des fichiers n’est pas garantie de diminuer.",
+        "Vous pouvez ouvrir une archive ZIP de 64 MiB contenant au plus 500 entrées. Après extraction, la limite est de 32 MiB par fichier et de 128 MiB au total.",
         "L’exportation de fichiers sélectionnés les réemballe dans un nouveau ZIP et reste soumise à des limites de création. Il n’écrit pas directement dans un dossier local.",
-        "Les archives cryptées, ZIP64, les chemins non sécurisés, les ratios de compression excessifs, les formats non pris en charge et les codes de noms de fichiers incompatibles sont rejetés. Les tailles de fichiers extraites et les sumes de contrôle CRC32 sont validées.",
+        "Les archives chiffrées, ZIP64, les chemins non sûrs, les taux de compression excessifs, les formats non pris en charge et les encodages incompatibles de noms de fichiers sont rejetés. La taille et la somme de contrôle CRC32 des fichiers extraits sont vérifiées.",
         "Le traitement reste dans votre navigateur sans envoi à un serveur ni stockage permanent. Les dossiers vides peuvent ne pas être conservés, et la capacité pratique dépend de votre appareil et de votre navigateur."
       ],
       "faq": [

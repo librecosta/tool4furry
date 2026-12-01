@@ -127,3 +127,20 @@ it('routes only enabled full candidates and keeps published language menus intac
   expect(japanese.region).toMatchObject({ locale: 'zh', languageFallback: true, href: 'http://127.0.0.1:4321/tools/shared/' });
   expect(japanese.labels.regionFallback).toContain('简体中文');
 });
+
+it('shows all isolated candidate languages from every Global locale without granting public routes', () => {
+  const joint = getPageLocalePreview('global', false, 'all');
+  const variants = localePaths('global', joint).map(({ props }) => props.locale);
+  expect(variants).toEqual(['zh', 'en', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr']);
+  expect(() => getPageLocalePreview('cn', false, 'all')).toThrow('Unsupported');
+  for (const locale of variants) {
+    const path = localizedPath('/tools/shared/', 'global', locale);
+    const menu = getLanguageMenu(path, 'global', registry, false, joint);
+    expect(menu.options.map(option => option.locale)).toEqual(variants);
+    expect(menu.options.find(option => option.current)?.href).toBe(path);
+    expect(menu.options.every(option => option.href === localizedPath('/tools/shared/', 'global', option.locale))).toBe(true);
+  }
+  expect(parseLocalePath('/pt/tools/shared/', 'global').valid).toBe(false);
+  expect(parseLocalePath('/pt-br/tools/shared/', 'global', joint).valid).toBe(false);
+  expect(localePaths('cn', joint)).toEqual(localePaths('cn'));
+});

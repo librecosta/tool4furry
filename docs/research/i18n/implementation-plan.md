@@ -33,3 +33,7 @@
 ## I18N-D 验收入口
 
 在 Global DEV 打开 `/es/`、`/pt/`、`/de/` 或 `/fr/` 审阅四种候选语言。在 I18N-E 逐语种完成母语、SEO、法务与维护者资格复核。覆盖报告、隔离构建与浏览器记录见 [I18N-D 验收](../../evidence/i18n-d/README.md)。
+
+## I18N-E 联合验收
+
+使用 `pnpm exec cross-env SITE_REGION=global SITE_LOCALE_PREVIEW=all astro build` 构建九语并运行 `node scripts/verify-locale-preview.mjs all`。产物隔离于 `.local/i18n-preview/all`，候选页面继续 `noindex, nofollow`。语义修正、浏览器、资源及资格矩阵见 [I18N-E 验收](../../evidence/i18n-e/README.md)。语言上线前补齐逐语种母语及法务审阅和维护者批准。RC 继续处理实际公网发现及性能复核。

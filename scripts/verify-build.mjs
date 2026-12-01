@@ -13,16 +13,20 @@ const { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent
 const { generalToolboxContent } = await staticData('src/site/general-toolbox-content.ts');
 const { tools } = await staticData('src/tools/registry.ts');
 const { getToolIcon } = await staticData('src/site/tool-icons.ts');
-const { getRelatedCatalogEntries } = await staticData('src/site/tool-content.ts');
-const { roleShowcases } = await staticData('src/site/homepage-showcase.ts');
+const { getCatalogEntries } = await staticData('src/site/catalog.ts');
+const { getRelatedCatalogEntries, toolPageContents } = await staticData('src/site/tool-content.ts');
+const { getInformationContent } = await staticData('src/site/information-content.ts');
+const { getCommunityCards } = await staticData('src/site/home-community.ts');
+const { homepageCopy, homepagePillars, homepageStories, roleShowcases } = await staticData('src/site/homepage-showcase.ts');
 const { getToolboxGroups } = await staticData('src/site/toolbox-navigation.ts');
 const { getLanguageMenu } = await staticData('src/site/language.ts');
 const { getComplianceEntries } = await staticData('src/config/compliance.ts');
-const { locales, localeMetadata, localePaths } = await staticData('src/i18n/locale.ts');
+const { defaultLocale, locales, localeMetadata, localePaths, localizedPath, publishedLocales } = await staticData('src/i18n/locale.ts');
 const { publicPageGraph } = await staticData('src/site/page-variants.ts');
+const { publicPages } = await staticData('src/site/discovery.ts');
 const { getCatalogMessages } = await staticData('src/site/catalog-copy.ts');
 const { projectToolMessages } = await staticData('src/i18n/tool-messages.ts');
-const { getToolChromeMessages } = await staticData('src/i18n/messages.ts');
+const { getSiteMessages, getToolChromeMessages } = await staticData('src/i18n/messages.ts');
 const tabularWorkerMessages = /csv-json-converter\.(theConvertedOutputExceeds64Mib|couldNotDetermineTheCsvDelimiterChoose)/;
 const verifiedAssets = new Map();
 async function assertImportedAsset(url, source) {
@@ -57,11 +61,13 @@ async function assertToolIcon(container, id, size) {
   }
 }
 const plain = text => text.replaceAll('**', '').replace(/\s+/g, ' ').trim();
-const toolLongCopy = [imageConverterContent, imageResizeCropContent, paletteExtractorContent, imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent, generalToolboxContent['pdf-merge'], generalToolboxContent['pdf-split'], generalToolboxContent['images-to-pdf'], generalToolboxContent['zip-manager'], generalToolboxContent['batch-file-renamer'], generalToolboxContent['file-hash'], generalToolboxContent['text-cleaner'], generalToolboxContent['text-diff'], generalToolboxContent['subtitle-tools'], generalToolboxContent['json-formatter'], generalToolboxContent['url-base64'], generalToolboxContent['timestamp-converter'], generalToolboxContent['color-contrast'], generalToolboxContent['audio-trimmer'], generalToolboxContent['markdown-editor'], generalToolboxContent['csv-json-converter'], generalToolboxContent['code-image-generator'], generalToolboxContent['svg-converter'], generalToolboxContent['regex-tester'], generalToolboxContent['uuid-generator'], generalToolboxContent['qr-code-generator']].flatMap(contents => Object.values(contents)).flatMap(content => [
-  ...content.steps, ...content.limitations, ...content.faq.flatMap(item => [item.question, item.answer]),
+const toolLongCopy = Object.values(toolPageContents).flatMap(contents => Object.values(contents)).flatMap(content => [
+  ...content.steps, ...content.limitations, ...content.faq.flatMap(item => [item.question, item.answer]), ...(content.features ?? []),
 ]);
 function assertToolContent(dom, locale, contents, faqCount = 6, instructionCount = 4, limitationCount = instructionCount) {
-  const expected = contents[locale];
+  const toolId = dom.querySelector('main[data-tool-id]')?.dataset.toolId;
+  const expected = contents[locale] ?? toolPageContents[toolId]?.[locale];
+  assert(expected, `Missing published guide source: ${locale}/${toolId}`);
   assert.equal(dom.title, expected.title);
   assert.equal(dom.querySelector('meta[name="description"]')?.content, expected.description);
   assert.deepEqual([...dom.querySelectorAll('h1')].map(node => node.textContent), [expected.h1]);
@@ -72,6 +78,8 @@ function assertToolContent(dom, locale, contents, faqCount = 6, instructionCount
     assert.equal(guide.querySelector(`#tool-${key}`)?.textContent, heading);
   assert.equal(guide.querySelectorAll(':scope > details').length, expected.features?.length ? 1 : 0,
     'Only tools with optional feature content receive a feature overview');
+  assert.deepEqual([...guide.querySelectorAll(':scope > details > ul > li')].map(node => plain(node.textContent)),
+    (expected.features ?? []).map(plain), 'Features use the current localized guide source');
   for (const [key, selector] of [['steps', '#tool-steps + ol > li'], ['limitations', '#tool-limitations + ul > li']]) {
     assert.equal(expected[key].length, key === 'steps' ? instructionCount : limitationCount);
     assert.deepEqual([...guide.querySelectorAll(selector)].map(node => plain(node.textContent)), expected[key].map(plain));
@@ -215,11 +223,29 @@ const files = (await readdir(root, { recursive: true })).map((file) =>
 assert(!files.some(file => /^(?:assets\/tool-icons\/|community\/|visuals\/home\/|visuals\/wavefield\/wavefield\.avif$|brand\/creative-fragments\.svg$)/.test(file)), 'Migrated/unused component assets are not duplicated at old public URLs');
 const published = tools.filter(tool => tool.status === 'published' && tool.regions.includes(region));
 const publishedLocalePaths = localePaths(region);
-const publishedFontProfiles = new Set(publishedLocalePaths.map(({ props }) => localeMetadata(region, props.locale).fontProfile));
+const supplementalFontFamilies = { tc: 'noto-sans-tc', jp: 'noto-sans-jp', kr: 'noto-sans-kr' };
+const publishedFontProfiles = new Set(publishedLocalePaths
+  .map(({ props }) => localeMetadata(region, props.locale).fontProfile)
+  .filter(profile => Object.hasOwn(supplementalFontFamilies, profile)));
 for (const path of files) {
   const family = /^_fonts\/([^/]+)/.exec(path)?.[1];
   if (family) assert(publishedFontProfiles.has(family), `Unpublished font profile: ${path}`);
-  assert(!/^_astro\/noto-sans-(?:tc|jp|kr)-.+\.woff2$/.test(path), `Supplemental font must be page-scoped: ${path}`);
+}
+assert(!files.some(path => /(?:noto-sans-(?:tc|jp|kr))[^/]*\.(?:woff2?|css)$/i.test(path) && !path.startsWith('_fonts/')),
+  'Supplemental CJK families are delivered only through page-scoped font profiles');
+for (const profile of publishedFontProfiles) {
+  const prefix = `_fonts/${profile}/`;
+  const upstream = resolve('node_modules', '@fontsource-variable', supplementalFontFamilies[profile]);
+  const stylesheet = await readFile(resolve(root, prefix, 'wght.css'), 'utf8');
+  assert.equal(stylesheet, await readFile(resolve(upstream, 'wght.css'), 'utf8'));
+  assert.match(stylesheet, /font-display: swap/);
+  assert.match(stylesheet, /unicode-range:/);
+  assert.equal(await readFile(resolve(root, prefix, 'OFL.txt'), 'utf8'), await readFile(resolve(upstream, 'LICENSE'), 'utf8'));
+  const subsets = [...stylesheet.matchAll(/url\(\.\/(files\/[\w-]+\.woff2)\)/g)].map(([, file]) => prefix + file);
+  assert(subsets.length, `Missing WOFF2 subsets for the published ${profile} font profile`);
+  assert.deepEqual(files.filter(path => path.startsWith(prefix) && path.endsWith('.woff2')).sort(), [...new Set(subsets)].sort());
+  for (const subset of new Set(subsets))
+    assert.equal((await readFile(resolve(root, subset))).toString('ascii', 0, 4), 'wOF2', subset);
 }
 for (const { params: { locale: directory } } of publishedLocalePaths) {
   const prefix = directory ? `${directory}/` : '';
@@ -317,7 +343,6 @@ assert.deepEqual([...allHTMLFiles].sort(), [
   '404.html',
   ...publicPageGraph.pages(region).map(page => `${new URL(page.url).pathname.slice(1)}index.html`),
 ].sort(), 'Formal HTML matches the publishable page graph, excluding candidate languages and Draft tools');
-assert(!files.some(file => /(?:noto-sans-(?:tc|jp|kr))[^/]*\.(?:woff2?|css)$/i.test(file)), 'Candidate CJK font families must not leak into formal outputs');
 const origin = region === 'cn' ? 'https://tool4furry.cn' : 'https://tool4furry.com';
 const socialImagePath = '/brand/tool4furry-og.png';
 const socialImageURL = origin + socialImagePath;
@@ -328,20 +353,24 @@ assert.equal(socialImage.readUInt32BE(16), 1200);
 assert.equal(socialImage.readUInt32BE(20), 630);
 assert(socialImage.length > 33, 'Social cover must include image data');
 assert.deepEqual(socialImage, await readFile(resolve('public', socialImagePath.slice(1))), 'Static social cover is copied without modification');
-const secondary = region === 'cn' ? 'en' : 'zh';
+const targetRegion = region === 'cn' ? 'global' : 'cn';
 const localePrefixes = new Set(Object.values(locales).map(value => value.prefix));
 for (const { params: { locale: directory }, props: { locale } } of publishedLocalePaths) {
 const prefix = directory ? `${directory}/` : '';
 const language = localeMetadata(region, locale);
+const targetLocale = publishedLocales(targetRegion).includes(locale) ? locale : defaultLocale(targetRegion);
 const htmlFiles = allHTMLFiles.filter(page => prefix ? page.startsWith(prefix) : !localePrefixes.has(page.split('/')[0])).map(page => prefix ? page.slice(prefix.length) : page);
 const localPath = path => '/' + prefix + path.slice(1);
-const alternatePath = path => prefix ? path : '/' + secondary + path;
 const readHTML = page => readFile(resolve(root, prefix + page), 'utf8');
+const siteCopy = getSiteMessages(locale);
+const siteCopyFor = (zh, en, localized) => locale === 'zh' ? zh : locale === 'en' ? en : localized;
+const editorial = homepageCopy[locale];
+const communityCopy = getCommunityCards(region, locale);
 
 const informationPages = {
-  about: locale === 'zh' ? ['关于 Tool4Furry', '关于 Tool4Furry'] : ['About Tool4Furry', 'About Tool4Furry'],
-  privacy: locale === 'zh' ? ['隐私说明', '隐私说明 · Tool4Furry'] : ['Privacy', 'Privacy · Tool4Furry'],
-  terms: locale === 'zh' ? ['使用条款', '使用条款 · Tool4Furry'] : ['Terms', 'Terms · Tool4Furry'],
+  about: [['关于 Tool4Furry', '关于 Tool4Furry'], ['About Tool4Furry', 'About Tool4Furry']],
+  privacy: [['隐私说明', '隐私说明 · Tool4Furry'], ['Privacy', 'Privacy · Tool4Furry']],
+  terms: [['使用条款', '使用条款 · Tool4Furry'], ['Terms', 'Terms · Tool4Furry']],
 };
 for (const kind of Object.keys(informationPages))
   assert(htmlFiles.includes(`${kind}/index.html`), `Missing static information page: ${kind}`);
@@ -363,14 +392,14 @@ assert.equal(
   document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
   site,
 );
-const expectedTitle =
-  locale === 'zh'
-    ? 'Tool4Furry — Furry 创作者的浏览器工具箱'
-    : 'Tool4Furry — Browser Tools for Furry Creators';
-const expectedDescription =
-  locale === 'zh'
-    ? 'Tool4Furry 是面向 Furry 创作者的浏览器工具箱，围绕图片处理、素材转换、创作辅助与日常效率，持续打磨轻巧实用的工具。'
-    : 'Tool4Furry is a browser-based toolbox for furry creators, with thoughtful tools for image processing, asset conversion, creative work and everyday productivity.';
+const expectedTitle = siteCopyFor(
+  'Tool4Furry — Furry 创作者的浏览器工具箱', 'Tool4Furry — Browser Tools for Furry Creators', siteCopy.homeTitle,
+);
+const expectedDescription = siteCopyFor(
+  'Tool4Furry 是面向 Furry 创作者的浏览器工具箱，围绕图片处理、素材转换、创作辅助与日常效率，持续打磨轻巧实用的工具。',
+  'Tool4Furry is a browser-based toolbox for furry creators, with thoughtful tools for image processing, asset conversion, creative work and everyday productivity.',
+  siteCopy.homeDescription,
+);
 assert.equal(
   document.title,
   expectedTitle,
@@ -396,17 +425,17 @@ const principles = document.querySelector('section[data-home-section="principles
 assert(principles && principles === document.querySelector('main > section:last-of-type'), 'The editorial finale is the last semantic homepage section');
 assert.equal(principles.getAttribute('aria-labelledby'), 'principles-heading');
 assert.equal(principles.querySelectorAll('h2').length, 1);
-assert.equal(principles.querySelector('h2').textContent, locale === 'zh' ? '技术与工程' : 'Technology & Engineering');
-assert.deepEqual([...principles.querySelectorAll('p')].map(p => p.textContent), locale === 'zh' ? [
+assert.equal(principles.querySelector('h2').textContent, siteCopyFor('技术与工程', 'Technology & Engineering', editorial.principlesTitle));
+assert.deepEqual([...principles.querySelectorAll('p')].map(p => p.textContent), siteCopyFor([
   'Tool4Furry 基于 Astro、React 与 SCSS Modules 构建，面向 Furry 创作者开发实用的浏览器工具。我们从浏览器原生图像处理起步，逐步拓展至创作流程中的更多任务。',
   '在技术实现上，我们也将按需探索 WebAssembly、WebGL、WebGPU 与 Three.js，以支持更复杂的图像计算、实时渲染和交互式创作。',
-] : [
+], [
   'Tool4Furry is built with Astro, React, and SCSS Modules to develop practical browser-based tools for furry creators. Starting with native browser image processing, we aim to support more tasks across the creative workflow.',
   "On the technical side, we'll explore WebAssembly, WebGL, WebGPU, and Three.js as needed to support more advanced image computation, real-time rendering, and interactive creation.",
-]);
+], [editorial.principlesIntro, editorial.principlesDetail]));
 assert.equal(principles.querySelectorAll('a').length, 1);
 const sourceLink = principles.querySelector('a');
-assert.equal(sourceLink.textContent, locale === 'zh' ? '查看源代码' : 'View source code');
+assert.equal(sourceLink.textContent, siteCopyFor('查看源代码', 'View source code', editorial.principlesSource));
 assert.equal(sourceLink.getAttribute('href'), 'https://github.com/librecosta/tool4furry');
 assert.equal(sourceLink.target, '_blank'); assert.equal(sourceLink.rel, 'noopener noreferrer');
 assert.equal(principles.querySelectorAll('[data-principles-part]').length, 4);
@@ -424,8 +453,11 @@ const storyAssets = [
 for (const [index, story] of stories.entries()) {
   const heading = story.querySelector('h2');
   assert.equal(story.getAttribute('aria-labelledby'), heading?.id);
-  assert.equal(heading.textContent, (locale === 'zh' ? ['反馈与改进', '交流与合作'] : ['Feedback & Improvements', 'Contact & Collaboration'])[index]);
-  assert.equal(story.querySelector('a')?.textContent, (locale === 'zh' ? ['提交反馈', '联系我们'] : ['Submit feedback', 'Contact us'])[index]);
+  assert.equal(heading.textContent, siteCopyFor(['反馈与改进', '交流与合作'], ['Feedback & Improvements', 'Contact & Collaboration'],
+    homepageStories[locale].map(item => item.title))[index]);
+  assert.equal(story.querySelector('a')?.textContent, siteCopyFor(['提交反馈', '联系我们'], ['Submit feedback', 'Contact us'],
+    homepageStories[locale].map(item => item.link.label))[index]);
+  assert.equal(story.querySelector('p')?.textContent, homepageStories[locale][index].body);
   assert.equal(story.querySelector('a')?.getAttribute('href'), ['https://github.com/librecosta/tool4furry/issues', 'mailto:contact@librecosta.com'][index]);
   const img = story.querySelector('img');
   const source = `src/assets/illustrations/${storyAssets[index][0]}`;
@@ -446,11 +478,12 @@ const community = document.querySelector('[data-home-community]');
 assert.equal(community?.nextElementSibling, pillars, 'Community cards immediately precede the existing pillars');
 const communityCards = [...community.querySelectorAll('[data-community-card]')];
 assert.deepEqual(communityCards.map(card => card.dataset.communityCard), region === 'cn' ? ['qq', 'telegram', 'gofurry'] : ['discord', 'telegram', 'gofurry']);
-const gofurryTitle = locale === 'zh' ? '发现精彩的兽圈网站' : 'Discover the furry web';
-const gofurryUrl = locale === 'zh' ? 'https://go-furry.com/zh' : 'https://go-furry.com/';
-assert.deepEqual([...community.querySelectorAll('h3')].map(h => h.textContent), region === 'cn'
-  ? (locale === 'zh' ? ['QQ 交流群', 'Telegram 群组', gofurryTitle] : ['QQ Group', 'Telegram Group', gofurryTitle])
-  : (locale === 'zh' ? ['Discord 社群', 'Telegram 群组', gofurryTitle] : ['Discord Community', 'Telegram Group', gofurryTitle]));
+const gofurryUrl = siteCopyFor('https://go-furry.com/zh', 'https://go-furry.com/', communityCopy[2].href);
+assert.deepEqual([...community.querySelectorAll('h3')].map(h => h.textContent), siteCopyFor(
+  [region === 'cn' ? 'QQ 交流群' : 'Discord 社群', 'Telegram 群组', '发现精彩的兽圈网站'],
+  [region === 'cn' ? 'QQ Group' : 'Discord Community', 'Telegram Group', 'Discover the furry web'],
+  communityCopy.map(card => card.title),
+));
 const communityLinks = [...community.querySelectorAll('a')];
 assert.deepEqual(communityLinks.map(a => a.getAttribute('href')), region === 'cn'
   ? ['https://t.me/+-Fn3F3hprS8wY2M9', gofurryUrl]
@@ -461,7 +494,7 @@ const communityLogos = communityLinks.map(a => a.querySelector('img')?.getAttrib
 for (const [index, url] of communityLogos.entries()) await assertImportedAsset(url, `src/assets/community/${communitySources[index]}`);
 assert(communityLinks.every(a => a.querySelector('img')?.getAttribute('alt') === '' && a.querySelector('img')?.getAttribute('aria-hidden') === 'true'), 'Link text owns the accessible name');
 assert.equal(community.querySelectorAll('button, script, astro-island').length, 0, 'Community cards add no scripts or fake actions');
-assert.equal(communityCards[2].querySelector('a').textContent.trim(), locale === 'zh' ? '探索 GoFurry' : 'Explore GoFurry');
+assert.equal(communityCards[2].querySelector('a').textContent.trim(), siteCopyFor('探索 GoFurry', 'Explore GoFurry', communityCopy[2].action));
 if (region === 'cn') {
   const qr = community.querySelector('img');
   assert.equal(qr.width, 128); assert.equal(qr.height, 128);
@@ -473,9 +506,11 @@ if (region === 'cn') {
 }
 assert.equal(pillars.nextElementSibling?.id, 't4f-home-pillars');
 assert.equal(pillars.querySelectorAll('h2').length, 1);
-assert.equal(pillars.querySelector('h2')?.textContent.trim(), locale === 'zh' ? '关于 Tool4Furry' : 'About Tool4Furry');
+assert.equal(pillars.querySelector('h2')?.textContent.trim(), siteCopyFor('关于 Tool4Furry', 'About Tool4Furry', siteCopy.pillarsAbout));
 assert.deepEqual([...pillars.querySelectorAll('[data-pillar]')].map(item => item.dataset.pillar), ['experience', 'safety', 'privacy']);
-assert.deepEqual([...pillars.querySelectorAll('h3')].map(item => item.textContent), locale === 'zh' ? ['体验优先', '安全优先', '隐私优先'] : ['Experience First', 'Security First', 'Privacy First']);
+assert.deepEqual([...pillars.querySelectorAll('h3')].map(item => item.textContent), siteCopyFor(
+  ['体验优先', '安全优先', '隐私优先'], ['Experience First', 'Security First', 'Privacy First'], homepagePillars[locale].map(item => item.title),
+));
 assert.deepEqual([...pillars.querySelectorAll('[data-pillar-part="number"]')].map(item => item.textContent), ['01', '02', '03']);
 assert.equal(pillars.querySelectorAll('[data-pillar-part="cap"]').length, 2, 'Two shared cap segments leave room for the visible H2');
 assert.equal(pillars.querySelectorAll('[data-pillar-separator]').length, 2);
@@ -488,24 +523,28 @@ const pillarLinks = [...pillars.querySelectorAll('a')];
 assert.deepEqual(pillarLinks.map(link => link.getAttribute('href')), [localPath('/tools/'), localPath('/about/'), 'https://github.com/librecosta/tool4furry/issues', 'mailto:contact@librecosta.com', localPath('/privacy/'), localPath('/terms/')]);
 assert.equal(pillarLinks[2].target, '_blank');
 assert.equal(pillarLinks[2].rel, 'noopener noreferrer');
-assert.equal(
-  document.querySelector('h1')?.textContent.trim().replace(/\s+/g, ' '),
-  locale === 'zh'
-    ? '那些梦幻中的世界，等你创造。'
-    : "Worlds you've dreamed of. Yours to bring to life.",
+const heroHeading = document.querySelector('h1');
+assert.deepEqual(
+  [...heroHeading.querySelectorAll(':scope > span')].map(part => part.textContent),
+  [siteCopy.homeHeroLead, siteCopy.homeHeroClose],
 );
+if (locale === 'zh' || locale === 'en')
+  assert.equal(heroHeading.textContent.trim().replace(/\s+/g, ' '),
+    locale === 'zh' ? '那些梦幻中的世界，等你创造。' : "Worlds you've dreamed of. Yours to bring to life.");
 const hero = document.querySelector('[data-home-section="hero"]');
 assert.deepEqual(
   [...hero.querySelectorAll('p')].map(p => p.textContent.trim()),
-  locale === 'zh'
-    ? ['从一个角色的诞生，到一件作品的完成。', '我们打磨工具，也珍惜创作中的每一份热爱。']
-    : ["From a character's first spark to the finishing touch on a creation.", 'We craft tools with care, knowing how much heart goes into everything you make.'],
+  siteCopyFor(
+    ['从一个角色的诞生，到一件作品的完成。', '我们打磨工具，也珍惜创作中的每一份热爱。'],
+    ["From a character's first spark to the finishing touch on a creation.", 'We craft tools with care, knowing how much heart goes into everything you make.'],
+    [siteCopy.homeHeroIntroLead, siteCopy.homeHeroIntroDetail],
+  ),
   'Hero has exactly the two frozen introduction paragraphs, without a status tail',
 );
 assert(document.querySelector('main#main-content'), 'Missing skip-link target');
 assert.equal(
   document.querySelector('a[href="#main-content"]')?.textContent.trim(),
-  locale === 'zh' ? '跳到主要内容' : 'Skip to content',
+  siteCopyFor('跳到主要内容', 'Skip to content', siteCopy.skip),
 );
 const catalog = document.querySelector(
   'section#tools[aria-labelledby="tools-heading"]',
@@ -628,7 +667,7 @@ for (const image of document.querySelectorAll('img')) {
   );
   assert.equal(
     image.getAttribute('alt'),
-    communityQR ? (locale === 'zh' ? 'QQ 交流群二维码' : 'QQ Group QR code') : '',
+    communityQR ? siteCopyFor('QQ 交流群二维码', 'QQ Group QR code', communityCopy[0].qr?.alt) : '',
     'The community QR has descriptive alt; decorative art retains empty alt',
   );
   assert(
@@ -658,14 +697,17 @@ if (locale === 'en')
   );
 const fullHTML = await readHTML('tools/index.html');
 const fullCatalog = new JSDOM(fullHTML).window.document;
-assert.equal(fullCatalog.querySelector('meta[name="description"]')?.content, locale === 'zh'
-  ? '浏览 Tool4Furry 的创作工具，按功能分类或创作身份查找适合自己的浏览器工具，探索图片处理、素材转换与更多创作能力。'
-  : "Explore Tool4Furry's browser-based creative tools. Browse by function or creator role to find tools for image processing, asset conversion and more.");
+assert.equal(fullCatalog.querySelector('meta[name="description"]')?.content, siteCopyFor(
+  '浏览 Tool4Furry 的创作工具，按功能分类或创作身份查找适合自己的浏览器工具，探索图片处理、素材转换与更多创作能力。',
+  "Explore Tool4Furry's browser-based creative tools. Browse by function or creator role to find tools for image processing, asset conversion and more.",
+  siteCopy.catalogDescription,
+));
 assert.equal(
   fullCatalog.title,
-  locale === 'zh' ? '工具箱 — Tool4Furry' : 'Toolbox — Tool4Furry',
+  siteCopyFor('工具箱 — Tool4Furry', 'Toolbox — Tool4Furry', siteCopy.catalogTitle),
 );
 assert.equal(fullCatalog.querySelectorAll('h1').length, 1);
+assert.equal(fullCatalog.querySelector('h1').textContent, siteCopy.tools);
 assert.equal(
   fullCatalog.querySelector('link[rel="canonical"]')?.getAttribute('href'),
   `${site}tools/`,
@@ -719,6 +761,12 @@ const allCards = [
   ...fullCatalog.querySelectorAll('ul > li > a[data-tool-card]'),
 ];
 assert.deepEqual(allCards.map(card => card.dataset.toolCard).sort(), published.map(tool => tool.id).sort(), 'Catalog IDs match the actual regional Registry');
+const catalogEntries = new Map(getCatalogEntries(region, tools, false, locale).map(entry => [entry.id, entry]));
+for (const card of allCards) {
+  const entry = catalogEntries.get(card.dataset.toolCard);
+  assert.equal(card.querySelector('h3').textContent, entry.title);
+  assert.equal(card.querySelector('p').textContent, entry.summary ?? entry.description);
+}
 const toolLinks = new Set(allCards.map((card) => card.getAttribute('href')));
 for (const link of document.querySelectorAll(`main a[href^="${localPath('/tools/')}"]`)) {
   const href = link.getAttribute('href');
@@ -756,7 +804,7 @@ for (const [dom, list] of [
   if (!allCards.length) {
     assert(
       dom.body.textContent.includes(
-        locale === 'zh' ? '工具正在准备中' : 'Tools are on the way',
+        siteCopyFor('工具正在准备中', 'Tools are on the way', siteCopy.empty),
       ),
       'Wrong empty state copy',
     );
@@ -843,6 +891,8 @@ for (const page of htmlFiles) {
     `Dev StyleX refresh shim in ${page}`,
   );
   const dom = new JSDOM(content).window.document;
+  const pathForMenu = page === '404.html' ? '/404.html' : localPath('/' + page.replace(/index\.html$/, ''));
+  const expectedMenu = getLanguageMenu(pathForMenu, region);
   const scopedToolStyles = [...dom.head.querySelectorAll('link[rel="stylesheet"]')]
     .flatMap(link => link.getAttribute('href')?.match(/\/(JsonFormatter|SubtitleTools|UrlBase64|TimestampConverter|ColorContrast|AudioTrimmer|MarkdownEditor|VideoFrameExtractor|CsvJsonConverter|CodeImageGenerator|SvgConverter|RegexTester|UuidGenerator|QrStudio|TimePickerField|CreativeAssetPicker|react-colorful|TextEditor|TextWorkbench)\.[\w-]+\.css$/)?.[1] ?? []);
   const toolId = dom.querySelector('main[data-tool-id]')?.dataset.toolId;
@@ -916,17 +966,19 @@ for (const page of htmlFiles) {
     assert.equal(link.querySelector('svg')?.getAttribute('aria-hidden'), 'true');
   }
   const groups = footer.querySelector(':scope > div > nav').children;
-  assert.deepEqual([...groups].map(el => el.querySelector('p').textContent.trim()), locale === 'zh' ? ['工具', '项目', '支持'] : ['Tools', 'Project', 'Support']);
+  assert.deepEqual([...groups].map(el => el.querySelector('p').textContent.trim()), siteCopyFor(
+    ['工具', '项目', '支持'], ['Tools', 'Project', 'Support'], [siteCopy.footerTools, siteCopy.footerProject, siteCopy.footerSupport],
+  ));
   assert.deepEqual([...groups].map(el => [...el.querySelectorAll('a')].map(a => a.getAttribute('href'))), [
     [localPath('/#tools'), localPath('/tools/')], [localPath('/about/'), github, footer.querySelector('[data-region-link]')?.getAttribute('href')], [`${github}/issues`, 'mailto:contact@librecosta.com'],
   ]);
   const regionURL = new URL(footer.querySelector('[data-region-link]')?.getAttribute('href'));
   assert.equal(regionURL.origin, region === 'cn' ? 'https://tool4furry.com' : 'https://tool4furry.cn');
-  const regionalBase = locale === (region === 'cn' ? 'en' : 'zh') ? '' : `/${locale}`;
-  assert(regionURL.pathname.startsWith(regionalBase + '/'), 'Region link preserves locale');
+  assert(regionURL.pathname.startsWith(localizedPath('/', targetRegion, targetLocale)), 'Region link preserves a supported locale or uses the target default');
+  assert.equal(regionURL.href, expectedMenu.region.href, 'Footer and menu resolve the same regional destination');
   assert.equal(regionURL.search + regionURL.hash, '', 'Static regional link is clean');
   const report = footer.querySelector('a[href="mailto:contact@librecosta.com"]');
-  assert.equal(report?.textContent.trim(), locale === 'zh' ? '安全漏洞报告' : 'Report a vulnerability');
+  assert.equal(report?.textContent.trim(), siteCopyFor('安全漏洞报告', 'Report a vulnerability', siteCopy.reportVulnerability));
   assert.equal(footer.querySelectorAll('a[href="mailto:contact@librecosta.com"]').length, 1);
   assert.equal(footer.querySelector('a[href*="sitemap"], a[href$="robots.txt"], a[href$="llms.txt"], a[href$="security.txt"]'), null, 'No technical discovery links in Footer');
   const legal = footer.querySelector('[data-footer-legal]');
@@ -953,7 +1005,9 @@ for (const page of htmlFiles) {
     assert.equal(icp.querySelectorAll('a').length, 1, 'No duplicate ICP query line');
   }
   assert.deepEqual([...legal.querySelectorAll('nav a')].map(a => a.getAttribute('href')), [localPath('/privacy/'), localPath('/terms/'), `${github}/blob/master/LICENSE`]);
-  const copyrightOwner = region === 'global' ? 'Tool4Furry' : locale === 'zh' ? '成都远岸开物科技有限公司' : 'Chengdu Yuanan Kaiwu Technology Co., Ltd.';
+  const copyrightOwner = region === 'global' ? 'Tool4Furry' : siteCopyFor(
+    '成都远岸开物科技有限公司', 'Chengdu Yuanan Kaiwu Technology Co., Ltd.', siteCopy.footerCompany,
+  );
   assert(legal.textContent.replace(/\s+/g, ' ').includes(`© ${new Date().getFullYear()} ${copyrightOwner} · LibreCosta`));
   const attribution = legal.querySelector('[data-footer-attribution]');
   assert.equal(attribution?.textContent, region === 'cn' ? copyrightOwner : 'LibreCosta');
@@ -1041,6 +1095,7 @@ for (const page of htmlFiles) {
     const intro = dom.querySelector('[data-tool-intro]');
     const tool = tools.find(tool => tool.id === main.dataset.toolId);
     const props = JSON.parse(dom.querySelector('astro-island').getAttribute('props'));
+    assert.equal(props.locale[1], locale, 'The tool island receives the document locale');
     const [projectionKind, serializedMessages] = props.messageProjection;
     assert.equal(projectionKind, 0);
     assert.deepEqual(unpackAstroObject(serializedMessages), projectToolMessages(tool.id, locale), 'Island gets only its tool and shared messages in the page language');
@@ -1127,9 +1182,11 @@ for (const page of htmlFiles) {
       dom.querySelector('meta[name="description"]')?.content.trim(),
       `Missing description: ${page}`,
     );
-    const imageAlt = locale === 'zh'
-      ? 'Tool4Furry 双兽首图形标与字标，深灰色背景'
-      : 'Tool4Furry dual-animal symbol and wordmark on a dark graphite background';
+    const imageAlt = siteCopyFor(
+      'Tool4Furry 双兽首图形标与字标，深灰色背景',
+      'Tool4Furry dual-animal symbol and wordmark on a dark graphite background',
+      siteCopy.socialImageAlt,
+    );
     for (const [attribute, values] of Object.entries({
       property: {
         'og:title': dom.title,
@@ -1186,12 +1243,16 @@ for (const page of htmlFiles) {
       '404 toolbox navigation must reach the full catalog',
     );
   }
-  const stylesheets = [...dom.querySelectorAll('link[rel="stylesheet"]')];
+  const supplementalStyles = [...dom.querySelectorAll('link[rel="stylesheet"][href^="/_fonts/"]')];
+  assert.deepEqual(supplementalStyles.map(link => link.getAttribute('href')),
+    page !== '404.html' && publishedFontProfiles.has(language.fontProfile) ? [`/_fonts/${language.fontProfile}/wght.css`] : [],
+    'Only the current page font profile may link a supplemental stylesheet');
+  const stylesheets = [...dom.querySelectorAll('link[rel="stylesheet"]')].filter(link => !supplementalStyles.includes(link));
   const appearanceScript = assertAppearanceScript(dom);
   assertNavigationScript(dom);
   assertDocumentScroll(dom);
   const featuredTrigger = dom.querySelector('[data-tool-disclosure] > summary');
-  assert.equal(featuredTrigger?.getAttribute('aria-label'), locale === 'zh' ? '精选工具' : 'Featured Tools', `Featured navigation label in ${page}`);
+  assert.equal(featuredTrigger?.getAttribute('aria-label'), siteCopyFor('精选工具', 'Featured Tools', siteCopy.featuredTools), `Featured navigation label in ${page}`);
   assert(dom.querySelector(`[data-tool-panel] a[href="${localPath('/tools/')}"]`), 'Featured navigation retains the real full catalog');
   const toolbox = dom.querySelector('[data-tool-panel]');
   const expectedGroups = getToolboxGroups(region, locale);
@@ -1216,8 +1277,6 @@ for (const page of htmlFiles) {
   assert.equal(languageMenus.length, 1, `Exactly one LanguageMenu in ${page}`);
   const languageMenu = languageMenus[0];
   const controls = languageMenu.closest('[data-navigation-controls]');
-  const pathForMenu = page === '404.html' ? '/404.html' : localPath('/' + page.replace(/index\.html$/, ''));
-  const expectedMenu = getLanguageMenu(pathForMenu, region);
   const summary = languageMenu.querySelector(':scope > summary[data-language-trigger]');
   assert.equal(summary?.querySelector('span')?.textContent, expectedMenu.abbreviation);
   assert(summary?.getAttribute('aria-label')?.includes(expectedMenu.nativeName), 'Language trigger describes the current language');
@@ -1239,11 +1298,15 @@ for (const page of htmlFiles) {
   assert.equal(target.querySelector('span')?.textContent, expectedMenu.labels.regionName);
   assert.equal(target.querySelector('small')?.textContent, expectedMenu.labels.regionFallback);
   assert.equal(new URL(target.href).search + new URL(target.href).hash, '', 'Site navigation omits source query, fragment and work');
-  for (const link of languages) {
+  assert.equal(languages.length, publishedLocalePaths.length);
+  const logicalMenuPath = publicPageGraph.find(pathForMenu, region)?.path ?? '/tools/';
+  for (const [index, link] of languages.entries()) {
     const url = new URL(link.getAttribute('href'), origin);
     assert.equal(url.origin, origin, 'Language navigation stays on the current origin');
     assert.equal(url.search + url.hash, '', 'Language navigation omits source query and fragment');
     assert(allHTMLFiles.includes(`${url.pathname.slice(1)}index.html`), 'Language choices link only to generated pages');
+    assert.equal(url.pathname, localizedPath(logicalMenuPath, region, publishedLocalePaths[index].props.locale),
+      'Each language link preserves the logical page, with the catalog destination on 404');
   }
   assert(controls.querySelector(`a[href="${github}"]`), 'GitHub remains available in desktop navigation');
   const account = controls.querySelector('[data-account-slot]');
@@ -1251,17 +1314,17 @@ for (const page of htmlFiles) {
   assert(account.getAttribute('aria-label') && !account.matches('a, button, [tabindex]'), 'Account stays a named, non-interactive placeholder');
   assert.equal(account.querySelector('svg')?.getAttribute('width'), '20');
   assert.equal(account.querySelector('svg')?.getAttribute('height'), '20');
-  const alternateMenuLink = languages.find(link => !link.hasAttribute('aria-current'));
-  const languageURL = new URL(alternateMenuLink.getAttribute('href'), origin);
-  assert.equal(languageURL.pathname, alternatePath(page === '404.html' ? '/tools/' : '/' + page.replace(/index\.html$/, '')));
   const informationKind = Object.keys(informationPages).find(kind => page === `${kind}/index.html`);
   if (informationKind) {
     assertStaticNavigation(dom);
     assert.equal(dom.querySelectorAll('[data-site-header]').length, 1);
     assert.equal(dom.querySelectorAll('h1').length, 1, `Unique information H1 in ${page}`);
-    const [h1, title] = informationPages[informationKind];
+    const information = getInformationContent(region, locale, informationKind);
+    const [zh, en] = informationPages[informationKind];
+    const [h1, title] = siteCopyFor(zh, en, [information.h1, information.title]);
     assert.equal(dom.querySelector('h1').textContent.trim(), h1);
     assert.equal(dom.title, title);
+    assert.equal(dom.querySelector('meta[name="description"]')?.content, information.description);
     const article = dom.querySelector(`main#main-content article[data-information-page="${informationKind}"]`);
     assert(article, `Missing static information body in ${page}`);
     assert.deepEqual([...article.querySelector('header').children].map(child => child.tagName), ['H1'], 'Information header contains only its H1, without a subtitle');
@@ -1270,13 +1333,22 @@ for (const page of htmlFiles) {
     assert(!/Image Converter|开发预览|尚无已发布工具|A toolbox in development|no published tools yet/i.test(article.textContent), 'No version-specific development status in information pages');
     if (informationKind !== 'about') {
       const contact = sections.at(-1).querySelector('a[href="mailto:contact@librecosta.com"]');
-      assert.equal(contact?.textContent, locale === 'zh' ? informationKind === 'privacy' ? '隐私问题联系邮箱' : '私密联系邮箱' : informationKind === 'privacy' ? 'Privacy contact email' : 'Private contact email');
+      assert.equal(contact?.textContent, siteCopyFor(
+        informationKind === 'privacy' ? '隐私问题联系邮箱' : '私密联系邮箱',
+        informationKind === 'privacy' ? 'Privacy contact email' : 'Private contact email',
+        information.sections.at(-1).links.find(link => link.href === 'mailto:contact@librecosta.com').label,
+      ));
       assert(sections.at(-1).textContent.includes('contact@librecosta.com'));
     }
     for (const section of sections)
       assert(section.querySelector('h2')?.textContent.trim() && section.querySelector('p')?.textContent.trim());
-    assert(!/TODO|Lorem ipsum|待完善|即将补充/i.test(article.textContent), 'No placeholder information copy');
-    assert.equal(languageURL.pathname, alternatePath(`/${informationKind}/`), 'Information language link preserves path');
+    assert.deepEqual(sections.map(section => section.querySelector('h2').textContent), information.sections.map(section => section.heading));
+    assert.deepEqual([...article.querySelectorAll('section > p')].map(paragraph => paragraph.textContent),
+      information.sections.flatMap(section => section.paragraphs));
+    // Spanish and Portuguese use "todo" in ordinary prose.
+    const todoMarker = locale === 'zh' || locale === 'en' ? /TODO/i : /\bTODO\b/;
+    assert(!todoMarker.test(article.textContent) && !/Lorem ipsum|待完善|即将补充/i.test(article.textContent),
+      `No placeholder information copy in ${locale}/${informationKind}`);
     if (locale === 'en') assert(!/[\u4e00-\u9fff]/u.test(englishPageCopy(dom)), 'Chinese copy in English information page');
     for (const link of article.querySelectorAll('a[href^="/"]')) {
       const target = link.getAttribute('href').slice(1) + 'index.html';
@@ -2394,7 +2466,20 @@ assert(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(securityFields.Expir
 const remaining = Date.parse(securityFields.Expires) - Date.now();
 assert(remaining > 0 && remaining <= 181 * 86400000, 'Security contact must be refreshed before its approximately 180-day expiry');
 const llms = await readFile(resolve(root, 'llms.txt'), 'utf8');
-assert(llms.startsWith('# Tool4Furry\n') && llms.includes('## 简体中文') && llms.includes('## English'));
+assert(llms.startsWith('# Tool4Furry\n'));
+const llmsSections = llms.split(/^## /m).slice(1).map(section => {
+  const newline = section.indexOf('\n');
+  return { title: section.slice(0, newline), lines: section.slice(newline).trim().split('\n') };
+});
+assert.deepEqual(llmsSections.map(({ title }) => title), publishedLocalePaths.map(({ props }) => locales[props.locale].nativeName),
+  'llms.txt has one native-language heading for each published locale in registry order');
+const discoveryPages = publicPages(region);
+for (const [index, { title, lines }] of llmsSections.entries()) {
+  const { locale } = publishedLocalePaths[index].props;
+  const expected = discoveryPages.filter(page => page.locale === locale).map(({ label, url }) =>
+    `- [${label.replace(/[\\[\]]/g, '\\$&').replace(/[\r\n]/g, ' ')}](${url})`);
+  assert.deepEqual(lines, expected, `llms.txt contains the current localized titles and URLs for ${title}`);
+}
 const contentLinks = [...llms.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(match => match[1]);
 assert.equal(contentLinks.length, indexed.size, 'No duplicate or missing content index links');
 assert.deepEqual(new Set(contentLinks), new Set(indexed.keys()), 'llms.txt only links real regional indexable pages');

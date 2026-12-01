@@ -42,7 +42,8 @@ export function getLanguageMenu(pathname: string, source: Region, registry: read
   const { locale, page } = resolvePage(pathname, source, registry, dev, preview);
   const currentLocale = locale ?? defaultLocale(source);
   const samePath = page?.path ?? staticPages.catalog;
-  const showCandidates = preview?.showOptions && (dev || preview.locales.includes(currentLocale));
+  const showCandidates = preview?.showOptions === 'all' ||
+    (preview?.showOptions === 'current' && preview.locales.includes(currentLocale));
   const options = localePaths(source, showCandidates ? preview : undefined).map(({ props: { locale: id } }): LanguageOption => {
     const { nativeName, abbreviation, htmlLang, hreflang } = localeMetadata(source, id);
     return { locale: id, nativeName, abbreviation, htmlLang, hreflang, href: localizedPath(samePath, source, id), current: id === currentLocale };

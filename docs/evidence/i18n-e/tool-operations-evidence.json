@@ -1,0 +1,1465 @@
+{
+  "browser": "158.0.8127.37",
+  "input": "Generated PDF and WAV samples, repository image fixture, synthetic SVG, synthetic regular expression and timestamp, existing local video fixture.",
+  "scope": "Nine locales from the same static Global qualification build. Each page sent all and only the current projected runtime messages for its tool. Draft QR operations are audited separately on the DEV site.",
+  "locales": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "ja",
+    "ko",
+    "pt-BR",
+    "zh",
+    "zh-Hant"
+  ],
+  "operations": 90,
+  "resultsByStatus": {
+    "pass": 88,
+    "pass-with-existing-320px-layout-note": 2
+  },
+  "pageOrResourceErrors": 0,
+  "tests": [
+    {
+      "locale": "en",
+      "tool": "audio-trimmer",
+      "route": "/tools/audio-trimmer/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 81,
+      "operation": "Trimmed a 2-second source and exported a 1-second WAV",
+      "filename": "sample-trimmed.wav",
+      "byteLength": 96044,
+      "sampleRate": 48000,
+      "durationSeconds": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "en",
+      "tool": "code-image-generator",
+      "route": "/tools/code-image-generator/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 206,
+      "operation": "Rendered the sample code and exported PNG",
+      "filename": "greet-20261201-153643-134.png",
+      "byteLength": 323455,
+      "size": [
+        972,
+        734
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "en",
+      "tool": "image-converter",
+      "route": "/tools/image-converter/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 143,
+      "operation": "JPEG converted to PNG",
+      "filename": "t4f-20261201-153633487-0001-static.png",
+      "byteLength": 964,
+      "size": [
+        80,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "en",
+      "tool": "image-resize-crop",
+      "route": "/tools/image-resize-crop/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 179,
+      "operation": "Resized PNG to 64 pixels wide",
+      "filename": "t4f-20261201-154237395-0001-transparent.png",
+      "byteLength": 221,
+      "size": [
+        64,
+        38
+      ],
+      "result": "pass",
+      "testedOn": "joint-layout-rebuild"
+    },
+    {
+      "locale": "en",
+      "tool": "pdf-merge",
+      "route": "/tools/pdf-merge/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 45,
+      "operation": "Merged two PDFs and verified page order",
+      "filename": "merged-20261201-153638-980.pdf",
+      "byteLength": 605,
+      "pages": 3,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "en",
+      "tool": "regex-tester",
+      "route": "/tools/regex-tester/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 322,
+      "operation": "Matched digits in mixed CJK text and displayed localized invalid-pattern error",
+      "status": "Found 2 matches",
+      "errorStatus": "Invalid expression",
+      "results": [
+        "42",
+        "007"
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "en",
+      "tool": "svg-converter",
+      "route": "/tools/svg-converter/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 214,
+      "operation": "Imported SVG and rasterized to PNG",
+      "filename": "i18n-probe-20261201-153640-473.png",
+      "byteLength": 358,
+      "size": [
+        48,
+        32
+      ],
+      "localScreenshot": "ops-svg-converter-en-1280-dark.png",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "en",
+      "tool": "timestamp-converter",
+      "route": "/tools/timestamp-converter/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 109,
+      "operation": "Unix seconds converted to ISO 8601, copied, and checked against local Intl date formatting",
+      "convertedValue": "2024-01-01T00:00:00.001Z",
+      "localized": "01/01/2024, 09:00:00.001 GMT+09:00",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "en",
+      "tool": "uuid-generator",
+      "route": "/tools/uuid-generator/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 157,
+      "operation": "Generated and downloaded UUIDs",
+      "filename": "uuid-v4-20261201-153646-897.txt",
+      "byteLength": 36,
+      "rows": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "en",
+      "tool": "video-frame-extractor",
+      "route": "/tools/video-frame-extractor/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 132,
+      "operation": "Decoded and exported a video frame",
+      "filename": "video-00-00.000000-0001.png",
+      "byteLength": 228,
+      "size": [
+        64,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh",
+      "tool": "audio-trimmer",
+      "route": "/zh/tools/audio-trimmer/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 81,
+      "operation": "Trimmed a 2-second source and exported a 1-second WAV",
+      "filename": "sample-trimmed.wav",
+      "byteLength": 96044,
+      "sampleRate": 48000,
+      "durationSeconds": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh",
+      "tool": "code-image-generator",
+      "route": "/zh/tools/code-image-generator/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 206,
+      "operation": "Rendered the sample code and exported PNG",
+      "filename": "greet-20261201-153642-997.png",
+      "byteLength": 323455,
+      "size": [
+        972,
+        734
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh",
+      "tool": "image-converter",
+      "route": "/zh/tools/image-converter/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 143,
+      "operation": "JPEG converted to PNG",
+      "filename": "t4f-20261201-153633489-0001-static.png",
+      "byteLength": 964,
+      "size": [
+        80,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh",
+      "tool": "image-resize-crop",
+      "route": "/zh/tools/image-resize-crop/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 179,
+      "operation": "Resized PNG to 64 pixels wide",
+      "filename": "t4f-20261201-154237169-0001-transparent.png",
+      "byteLength": 221,
+      "size": [
+        64,
+        38
+      ],
+      "localScreenshot": "ops-image-resize-crop-zh-390-light.png",
+      "result": "pass",
+      "testedOn": "joint-layout-rebuild"
+    },
+    {
+      "locale": "zh",
+      "tool": "pdf-merge",
+      "route": "/zh/tools/pdf-merge/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 45,
+      "operation": "Merged two PDFs and verified page order",
+      "filename": "merged-20261201-153638-295.pdf",
+      "byteLength": 605,
+      "pages": 3,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh",
+      "tool": "regex-tester",
+      "route": "/zh/tools/regex-tester/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 322,
+      "operation": "Matched digits in mixed CJK text and displayed localized invalid-pattern error",
+      "status": "已找到 2 处匹配",
+      "errorStatus": "表达式无效",
+      "results": [
+        "42",
+        "007"
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh",
+      "tool": "svg-converter",
+      "route": "/zh/tools/svg-converter/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 214,
+      "operation": "Imported SVG and rasterized to PNG",
+      "filename": "i18n-probe-20261201-153640-375.png",
+      "byteLength": 358,
+      "size": [
+        48,
+        32
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh",
+      "tool": "timestamp-converter",
+      "route": "/zh/tools/timestamp-converter/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 109,
+      "operation": "Unix seconds converted to ISO 8601, copied, and checked against local Intl date formatting",
+      "convertedValue": "2024-01-01T00:00:00.001Z",
+      "localized": "2024/01/01 GMT+09:00 09:00:00.001",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh",
+      "tool": "uuid-generator",
+      "route": "/zh/tools/uuid-generator/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 157,
+      "operation": "Generated and downloaded UUIDs",
+      "filename": "uuid-v4-20261201-153647-753.txt",
+      "byteLength": 36,
+      "rows": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh",
+      "tool": "video-frame-extractor",
+      "route": "/zh/tools/video-frame-extractor/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 132,
+      "operation": "Decoded and exported a video frame",
+      "filename": "video-00-00.000000-0001.png",
+      "byteLength": 228,
+      "size": [
+        64,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh-Hant",
+      "tool": "audio-trimmer",
+      "route": "/zh-hant/tools/audio-trimmer/",
+      "viewport": 1280,
+      "theme": "light",
+      "messageCount": 81,
+      "operation": "Trimmed a 2-second source and exported a 1-second WAV",
+      "filename": "sample-trimmed.wav",
+      "byteLength": 96044,
+      "sampleRate": 48000,
+      "durationSeconds": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh-Hant",
+      "tool": "code-image-generator",
+      "route": "/zh-hant/tools/code-image-generator/",
+      "viewport": 1280,
+      "theme": "light",
+      "messageCount": 206,
+      "operation": "Rendered the sample code and exported PNG",
+      "filename": "greet-20261201-153643-876.png",
+      "byteLength": 323455,
+      "size": [
+        972,
+        734
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh-Hant",
+      "tool": "image-converter",
+      "route": "/zh-hant/tools/image-converter/",
+      "viewport": 1280,
+      "theme": "light",
+      "messageCount": 143,
+      "operation": "JPEG converted to PNG",
+      "filename": "t4f-20261201-153633481-0001-static.png",
+      "byteLength": 964,
+      "size": [
+        80,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh-Hant",
+      "tool": "image-resize-crop",
+      "route": "/zh-hant/tools/image-resize-crop/",
+      "viewport": 1280,
+      "theme": "light",
+      "messageCount": 179,
+      "operation": "Resized PNG to 64 pixels wide",
+      "filename": "t4f-20261201-154237141-0001-transparent.png",
+      "byteLength": 221,
+      "size": [
+        64,
+        38
+      ],
+      "result": "pass",
+      "testedOn": "joint-layout-rebuild"
+    },
+    {
+      "locale": "zh-Hant",
+      "tool": "pdf-merge",
+      "route": "/zh-hant/tools/pdf-merge/",
+      "viewport": 1280,
+      "theme": "light",
+      "messageCount": 45,
+      "operation": "Merged two PDFs and verified page order",
+      "filename": "merged-20261201-153639-052.pdf",
+      "byteLength": 605,
+      "pages": 3,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh-Hant",
+      "tool": "regex-tester",
+      "route": "/zh-hant/tools/regex-tester/",
+      "viewport": 1280,
+      "theme": "light",
+      "messageCount": 322,
+      "operation": "Matched digits in mixed CJK text and displayed localized invalid-pattern error",
+      "status": "已找到 2 處比對",
+      "errorStatus": "表示式無效",
+      "results": [
+        "42",
+        "007"
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh-Hant",
+      "tool": "svg-converter",
+      "route": "/zh-hant/tools/svg-converter/",
+      "viewport": 1280,
+      "theme": "light",
+      "messageCount": 214,
+      "operation": "Imported SVG and rasterized to PNG",
+      "filename": "i18n-probe-20261201-153641-723.png",
+      "byteLength": 358,
+      "size": [
+        48,
+        32
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh-Hant",
+      "tool": "timestamp-converter",
+      "route": "/zh-hant/tools/timestamp-converter/",
+      "viewport": 1280,
+      "theme": "light",
+      "messageCount": 109,
+      "operation": "Unix seconds converted to ISO 8601, copied, and checked against local Intl date formatting",
+      "convertedValue": "2024-01-01T00:00:00.001Z",
+      "localized": "2024/01/01 09:00:00.001 [GMT+09:00]",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh-Hant",
+      "tool": "uuid-generator",
+      "route": "/zh-hant/tools/uuid-generator/",
+      "viewport": 1280,
+      "theme": "light",
+      "messageCount": 157,
+      "operation": "Generated and downloaded UUIDs",
+      "filename": "uuid-v4-20261201-153648-416.txt",
+      "byteLength": 36,
+      "rows": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "zh-Hant",
+      "tool": "video-frame-extractor",
+      "route": "/zh-hant/tools/video-frame-extractor/",
+      "viewport": 1280,
+      "theme": "light",
+      "messageCount": 132,
+      "operation": "Decoded and exported a video frame",
+      "filename": "video-00-00.000000-0001.png",
+      "byteLength": 228,
+      "size": [
+        64,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ja",
+      "tool": "audio-trimmer",
+      "route": "/ja/tools/audio-trimmer/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 81,
+      "operation": "Trimmed a 2-second source and exported a 1-second WAV",
+      "filename": "sample-trimmed.wav",
+      "byteLength": 96044,
+      "sampleRate": 48000,
+      "durationSeconds": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ja",
+      "tool": "code-image-generator",
+      "route": "/ja/tools/code-image-generator/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 206,
+      "operation": "Rendered the sample code and exported PNG",
+      "filename": "greet-20261201-153642-083.png",
+      "byteLength": 323455,
+      "size": [
+        972,
+        734
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ja",
+      "tool": "image-converter",
+      "route": "/ja/tools/image-converter/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 143,
+      "operation": "JPEG converted to PNG",
+      "filename": "t4f-20261201-153633124-0001-static.png",
+      "byteLength": 964,
+      "size": [
+        80,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ja",
+      "tool": "image-resize-crop",
+      "route": "/ja/tools/image-resize-crop/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 179,
+      "operation": "Resized PNG to 64 pixels wide",
+      "filename": "t4f-20261201-154237189-0001-transparent.png",
+      "byteLength": 221,
+      "size": [
+        64,
+        38
+      ],
+      "result": "pass",
+      "testedOn": "joint-layout-rebuild"
+    },
+    {
+      "locale": "ja",
+      "tool": "pdf-merge",
+      "route": "/ja/tools/pdf-merge/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 45,
+      "operation": "Merged two PDFs and verified page order",
+      "filename": "merged-20261201-153637-136.pdf",
+      "byteLength": 605,
+      "pages": 3,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ja",
+      "tool": "regex-tester",
+      "route": "/ja/tools/regex-tester/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 322,
+      "operation": "Matched digits in mixed CJK text and displayed localized invalid-pattern error",
+      "status": "2 件マッチしました",
+      "errorStatus": "無効な正規表現",
+      "results": [
+        "42",
+        "007"
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ja",
+      "tool": "svg-converter",
+      "route": "/ja/tools/svg-converter/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 214,
+      "operation": "Imported SVG and rasterized to PNG",
+      "filename": "i18n-probe-20261201-153638-988.png",
+      "byteLength": 358,
+      "size": [
+        48,
+        32
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ja",
+      "tool": "timestamp-converter",
+      "route": "/ja/tools/timestamp-converter/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 109,
+      "operation": "Unix seconds converted to ISO 8601, copied, and checked against local Intl date formatting",
+      "convertedValue": "2024-01-01T00:00:00.001Z",
+      "localized": "2024/01/01 09時00分00.001秒 GMT+09:00",
+      "localScreenshot": "ops-timestamp-converter-ja-390-light.png",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ja",
+      "tool": "uuid-generator",
+      "route": "/ja/tools/uuid-generator/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 157,
+      "operation": "Generated and downloaded UUIDs",
+      "filename": "uuid-v4-20261201-153646-900.txt",
+      "byteLength": 36,
+      "rows": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ja",
+      "tool": "video-frame-extractor",
+      "route": "/ja/tools/video-frame-extractor/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 132,
+      "operation": "Decoded and exported a video frame",
+      "filename": "video-00-00.000000-0001.png",
+      "byteLength": 228,
+      "size": [
+        64,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ko",
+      "tool": "audio-trimmer",
+      "route": "/ko/tools/audio-trimmer/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 81,
+      "operation": "Trimmed a 2-second source and exported a 1-second WAV",
+      "filename": "sample-trimmed.wav",
+      "byteLength": 96044,
+      "sampleRate": 48000,
+      "durationSeconds": 1,
+      "result": "pass-with-existing-320px-layout-note",
+      "testedOn": "joint-width-diagnosis",
+      "layout": {
+        "measuredWidth": 322,
+        "targetWidth": 320,
+        "element": "Non-wrapping waveform transport clock",
+        "sameInEnglishAndSimplifiedChinese": true
+      }
+    },
+    {
+      "locale": "ko",
+      "tool": "code-image-generator",
+      "route": "/ko/tools/code-image-generator/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 206,
+      "operation": "Rendered the sample code and exported PNG",
+      "filename": "greet-20261201-153704-041.png",
+      "byteLength": 323455,
+      "size": [
+        972,
+        734
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ko",
+      "tool": "image-converter",
+      "route": "/ko/tools/image-converter/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 143,
+      "operation": "JPEG converted to PNG",
+      "filename": "t4f-20261201-153655941-0001-static.png",
+      "byteLength": 964,
+      "size": [
+        80,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ko",
+      "tool": "image-resize-crop",
+      "route": "/ko/tools/image-resize-crop/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 179,
+      "operation": "Resized PNG to 64 pixels wide",
+      "filename": "t4f-20261201-154239498-0001-transparent.png",
+      "byteLength": 221,
+      "size": [
+        64,
+        38
+      ],
+      "result": "pass",
+      "testedOn": "joint-layout-rebuild"
+    },
+    {
+      "locale": "ko",
+      "tool": "pdf-merge",
+      "route": "/ko/tools/pdf-merge/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 45,
+      "operation": "Merged two PDFs and verified page order",
+      "filename": "merged-20261201-153659-815.pdf",
+      "byteLength": 605,
+      "pages": 3,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ko",
+      "tool": "regex-tester",
+      "route": "/ko/tools/regex-tester/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 322,
+      "operation": "Matched digits in mixed CJK text and displayed localized invalid-pattern error",
+      "status": "일치 항목 2개를 찾았습니다",
+      "errorStatus": "잘못된 정규식",
+      "results": [
+        "42",
+        "007"
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ko",
+      "tool": "svg-converter",
+      "route": "/ko/tools/svg-converter/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 214,
+      "operation": "Imported SVG and rasterized to PNG",
+      "filename": "i18n-probe-20261201-153701-622.png",
+      "byteLength": 358,
+      "size": [
+        48,
+        32
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ko",
+      "tool": "timestamp-converter",
+      "route": "/ko/tools/timestamp-converter/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 109,
+      "operation": "Unix seconds converted to ISO 8601, copied, and checked against local Intl date formatting",
+      "convertedValue": "2024-01-01T00:00:00.001Z",
+      "localized": "2024. 01. 01. 09시 0분 0.001초 GMT+09:00",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ko",
+      "tool": "uuid-generator",
+      "route": "/ko/tools/uuid-generator/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 157,
+      "operation": "Generated and downloaded UUIDs",
+      "filename": "uuid-v4-20261201-153708-311.txt",
+      "byteLength": 36,
+      "rows": 1,
+      "localScreenshot": "ops-uuid-generator-ko-320-dark.png",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "ko",
+      "tool": "video-frame-extractor",
+      "route": "/ko/tools/video-frame-extractor/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 132,
+      "operation": "Decoded and exported a video frame",
+      "filename": "video-00-00.000000-0001.png",
+      "byteLength": 228,
+      "size": [
+        64,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "es",
+      "tool": "audio-trimmer",
+      "route": "/es/tools/audio-trimmer/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 81,
+      "operation": "Trimmed a 2-second source and exported a 1-second WAV",
+      "filename": "sample-trimmed.wav",
+      "byteLength": 96044,
+      "sampleRate": 48000,
+      "durationSeconds": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "es",
+      "tool": "code-image-generator",
+      "route": "/es/tools/code-image-generator/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 206,
+      "operation": "Rendered the sample code and exported PNG",
+      "filename": "greet-20261201-153705-469.png",
+      "byteLength": 323455,
+      "size": [
+        972,
+        734
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "es",
+      "tool": "image-converter",
+      "route": "/es/tools/image-converter/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 143,
+      "operation": "JPEG converted to PNG",
+      "filename": "t4f-20261201-153656455-0001-static.png",
+      "byteLength": 964,
+      "size": [
+        80,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "es",
+      "tool": "image-resize-crop",
+      "route": "/es/tools/image-resize-crop/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 179,
+      "operation": "Resized PNG to 64 pixels wide",
+      "filename": "t4f-20261201-154239492-0001-transparent.png",
+      "byteLength": 221,
+      "size": [
+        64,
+        38
+      ],
+      "result": "pass",
+      "testedOn": "joint-layout-rebuild"
+    },
+    {
+      "locale": "es",
+      "tool": "pdf-merge",
+      "route": "/es/tools/pdf-merge/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 45,
+      "operation": "Merged two PDFs and verified page order",
+      "filename": "merged-20261201-153701-423.pdf",
+      "byteLength": 605,
+      "pages": 3,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "es",
+      "tool": "regex-tester",
+      "route": "/es/tools/regex-tester/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 322,
+      "operation": "Matched digits in mixed CJK text and displayed localized invalid-pattern error",
+      "status": "2 coincidencias encontradas",
+      "errorStatus": "Expresión inválida",
+      "results": [
+        "42",
+        "007"
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "es",
+      "tool": "svg-converter",
+      "route": "/es/tools/svg-converter/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 214,
+      "operation": "Imported SVG and rasterized to PNG",
+      "filename": "i18n-probe-20261201-153703-237.png",
+      "byteLength": 358,
+      "size": [
+        48,
+        32
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "es",
+      "tool": "timestamp-converter",
+      "route": "/es/tools/timestamp-converter/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 109,
+      "operation": "Unix seconds converted to ISO 8601, copied, and checked against local Intl date formatting",
+      "convertedValue": "2024-01-01T00:00:00.001Z",
+      "localized": "01/01/2024, 09:00:00,001 (GMT+09:00)",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "es",
+      "tool": "uuid-generator",
+      "route": "/es/tools/uuid-generator/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 157,
+      "operation": "Generated and downloaded UUIDs",
+      "filename": "uuid-v4-20261201-153709-217.txt",
+      "byteLength": 36,
+      "rows": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "es",
+      "tool": "video-frame-extractor",
+      "route": "/es/tools/video-frame-extractor/",
+      "viewport": 1280,
+      "theme": "dark",
+      "messageCount": 132,
+      "operation": "Decoded and exported a video frame",
+      "filename": "video-00-00.000000-0001.png",
+      "byteLength": 228,
+      "size": [
+        64,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "pt-BR",
+      "tool": "audio-trimmer",
+      "route": "/pt/tools/audio-trimmer/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 81,
+      "operation": "Trimmed a 2-second source and exported a 1-second WAV",
+      "filename": "sample-trimmed.wav",
+      "byteLength": 96044,
+      "sampleRate": 48000,
+      "durationSeconds": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "pt-BR",
+      "tool": "code-image-generator",
+      "route": "/pt/tools/code-image-generator/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 206,
+      "operation": "Rendered the sample code and exported PNG",
+      "filename": "greet-20261201-153704-918.png",
+      "byteLength": 323455,
+      "size": [
+        972,
+        734
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "pt-BR",
+      "tool": "image-converter",
+      "route": "/pt/tools/image-converter/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 143,
+      "operation": "JPEG converted to PNG",
+      "filename": "t4f-20261201-153656554-0001-static.png",
+      "byteLength": 964,
+      "size": [
+        80,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "pt-BR",
+      "tool": "image-resize-crop",
+      "route": "/pt/tools/image-resize-crop/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 179,
+      "operation": "Resized PNG to 64 pixels wide",
+      "filename": "t4f-20261201-154240407-0001-transparent.png",
+      "byteLength": 221,
+      "size": [
+        64,
+        38
+      ],
+      "result": "pass",
+      "testedOn": "joint-layout-rebuild"
+    },
+    {
+      "locale": "pt-BR",
+      "tool": "pdf-merge",
+      "route": "/pt/tools/pdf-merge/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 45,
+      "operation": "Merged two PDFs and verified page order",
+      "filename": "merged-20261201-153700-406.pdf",
+      "byteLength": 605,
+      "pages": 3,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "pt-BR",
+      "tool": "regex-tester",
+      "route": "/pt/tools/regex-tester/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 322,
+      "operation": "Matched digits in mixed CJK text and displayed localized invalid-pattern error",
+      "status": "Correspondências encontradas: 2",
+      "errorStatus": "Expressão inválida",
+      "results": [
+        "42",
+        "007"
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "pt-BR",
+      "tool": "svg-converter",
+      "route": "/pt/tools/svg-converter/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 214,
+      "operation": "Imported SVG and rasterized to PNG",
+      "filename": "i18n-probe-20261201-153702-313.png",
+      "byteLength": 358,
+      "size": [
+        48,
+        32
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "pt-BR",
+      "tool": "timestamp-converter",
+      "route": "/pt/tools/timestamp-converter/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 109,
+      "operation": "Unix seconds converted to ISO 8601, copied, and checked against local Intl date formatting",
+      "convertedValue": "2024-01-01T00:00:00.001Z",
+      "localized": "01/01/2024, 09:00:00,001 GMT+09:00",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "pt-BR",
+      "tool": "uuid-generator",
+      "route": "/pt/tools/uuid-generator/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 157,
+      "operation": "Generated and downloaded UUIDs",
+      "filename": "uuid-v4-20261201-153708-333.txt",
+      "byteLength": 36,
+      "rows": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "pt-BR",
+      "tool": "video-frame-extractor",
+      "route": "/pt/tools/video-frame-extractor/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 132,
+      "operation": "Decoded and exported a video frame",
+      "filename": "video-00-00.000000-0001.png",
+      "byteLength": 228,
+      "size": [
+        64,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "de",
+      "tool": "audio-trimmer",
+      "route": "/de/tools/audio-trimmer/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 81,
+      "operation": "Trimmed a 2-second source and exported a 1-second WAV",
+      "filename": "sample-trimmed.wav",
+      "byteLength": 96044,
+      "sampleRate": 48000,
+      "durationSeconds": 1,
+      "result": "pass-with-existing-320px-layout-note",
+      "testedOn": "joint-width-diagnosis",
+      "layout": {
+        "measuredWidth": 322,
+        "targetWidth": 320,
+        "element": "Non-wrapping waveform transport clock",
+        "sameInEnglishAndSimplifiedChinese": true
+      }
+    },
+    {
+      "locale": "de",
+      "tool": "code-image-generator",
+      "route": "/de/tools/code-image-generator/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 206,
+      "operation": "Rendered the sample code and exported PNG",
+      "filename": "greet-20261201-153705-004.png",
+      "byteLength": 323455,
+      "size": [
+        972,
+        734
+      ],
+      "localScreenshot": "ops-code-image-generator-de-320-dark.png",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "de",
+      "tool": "image-converter",
+      "route": "/de/tools/image-converter/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 143,
+      "operation": "JPEG converted to PNG",
+      "filename": "t4f-20261201-153657107-0001-static.png",
+      "byteLength": 964,
+      "size": [
+        80,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "de",
+      "tool": "image-resize-crop",
+      "route": "/de/tools/image-resize-crop/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 179,
+      "operation": "Resized PNG to 64 pixels wide",
+      "filename": "t4f-20261201-154240407-0001-transparent.png",
+      "byteLength": 221,
+      "size": [
+        64,
+        38
+      ],
+      "localScreenshot": "ops-image-resize-crop-de-320-dark.png",
+      "result": "pass",
+      "testedOn": "joint-layout-rebuild"
+    },
+    {
+      "locale": "de",
+      "tool": "pdf-merge",
+      "route": "/de/tools/pdf-merge/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 45,
+      "operation": "Merged two PDFs and verified page order",
+      "filename": "merged-20261201-153700-899.pdf",
+      "byteLength": 605,
+      "pages": 3,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "de",
+      "tool": "regex-tester",
+      "route": "/de/tools/regex-tester/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 322,
+      "operation": "Matched digits in mixed CJK text and displayed localized invalid-pattern error",
+      "status": "2 Treffer gefunden",
+      "errorStatus": "Ungültiger Ausdruck",
+      "results": [
+        "42",
+        "007"
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "de",
+      "tool": "svg-converter",
+      "route": "/de/tools/svg-converter/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 214,
+      "operation": "Imported SVG and rasterized to PNG",
+      "filename": "i18n-probe-20261201-153702-505.png",
+      "byteLength": 358,
+      "size": [
+        48,
+        32
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "de",
+      "tool": "timestamp-converter",
+      "route": "/de/tools/timestamp-converter/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 109,
+      "operation": "Unix seconds converted to ISO 8601, copied, and checked against local Intl date formatting",
+      "convertedValue": "2024-01-01T00:00:00.001Z",
+      "localized": "01.01.2024, 09:00:00,001 GMT+09:00",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "de",
+      "tool": "uuid-generator",
+      "route": "/de/tools/uuid-generator/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 157,
+      "operation": "Generated and downloaded UUIDs",
+      "filename": "uuid-v4-20261201-153709-050.txt",
+      "byteLength": 36,
+      "rows": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "de",
+      "tool": "video-frame-extractor",
+      "route": "/de/tools/video-frame-extractor/",
+      "viewport": 320,
+      "theme": "dark",
+      "messageCount": 132,
+      "operation": "Decoded and exported a video frame",
+      "filename": "video-00-00.000000-0001.png",
+      "byteLength": 228,
+      "size": [
+        64,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "fr",
+      "tool": "audio-trimmer",
+      "route": "/fr/tools/audio-trimmer/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 81,
+      "operation": "Trimmed a 2-second source and exported a 1-second WAV",
+      "filename": "sample-trimmed.wav",
+      "byteLength": 96044,
+      "sampleRate": 48000,
+      "durationSeconds": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "fr",
+      "tool": "code-image-generator",
+      "route": "/fr/tools/code-image-generator/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 206,
+      "operation": "Rendered the sample code and exported PNG",
+      "filename": "greet-20261201-153720-612.png",
+      "byteLength": 323455,
+      "size": [
+        972,
+        734
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "fr",
+      "tool": "image-converter",
+      "route": "/fr/tools/image-converter/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 143,
+      "operation": "JPEG converted to PNG",
+      "filename": "t4f-20261201-153715801-0001-static.png",
+      "byteLength": 964,
+      "size": [
+        80,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "fr",
+      "tool": "image-resize-crop",
+      "route": "/fr/tools/image-resize-crop/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 179,
+      "operation": "Resized PNG to 64 pixels wide",
+      "filename": "t4f-20261201-154241101-0001-transparent.png",
+      "byteLength": 221,
+      "size": [
+        64,
+        38
+      ],
+      "result": "pass",
+      "testedOn": "joint-layout-rebuild"
+    },
+    {
+      "locale": "fr",
+      "tool": "pdf-merge",
+      "route": "/fr/tools/pdf-merge/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 45,
+      "operation": "Merged two PDFs and verified page order",
+      "filename": "merged-20261201-153717-981.pdf",
+      "byteLength": 606,
+      "pages": 3,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "fr",
+      "tool": "regex-tester",
+      "route": "/fr/tools/regex-tester/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 322,
+      "operation": "Matched digits in mixed CJK text and displayed localized invalid-pattern error",
+      "status": "2 correspondances trouvées",
+      "errorStatus": "Expression invalide",
+      "results": [
+        "42",
+        "007"
+      ],
+      "localScreenshot": "ops-regex-tester-fr-390-light.png",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "fr",
+      "tool": "svg-converter",
+      "route": "/fr/tools/svg-converter/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 214,
+      "operation": "Imported SVG and rasterized to PNG",
+      "filename": "i18n-probe-20261201-153719-023.png",
+      "byteLength": 358,
+      "size": [
+        48,
+        32
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "fr",
+      "tool": "timestamp-converter",
+      "route": "/fr/tools/timestamp-converter/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 109,
+      "operation": "Unix seconds converted to ISO 8601, copied, and checked against local Intl date formatting",
+      "convertedValue": "2024-01-01T00:00:00.001Z",
+      "localized": "01/01/2024 09:00:00,001 UTC+09:00",
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "fr",
+      "tool": "uuid-generator",
+      "route": "/fr/tools/uuid-generator/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 157,
+      "operation": "Generated and downloaded UUIDs",
+      "filename": "uuid-v4-20261201-153723-233.txt",
+      "byteLength": 36,
+      "rows": 1,
+      "result": "pass",
+      "testedOn": "joint-primary"
+    },
+    {
+      "locale": "fr",
+      "tool": "video-frame-extractor",
+      "route": "/fr/tools/video-frame-extractor/",
+      "viewport": 390,
+      "theme": "light",
+      "messageCount": 132,
+      "operation": "Decoded and exported a video frame",
+      "filename": "video-00-00.000000-0001.png",
+      "byteLength": 228,
+      "size": [
+        64,
+        48
+      ],
+      "result": "pass",
+      "testedOn": "joint-primary"
+    }
+  ]
+}

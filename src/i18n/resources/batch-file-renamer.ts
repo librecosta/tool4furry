@@ -318,7 +318,7 @@ const fr = {
   "batch-file-renamer.settingsAndActions": "Paramètres et actions",
   "batch-file-renamer.space": "L’espace",
   "batch-file-renamer.startNumber": "Numéro de démarrage",
-  "batch-file-renamer.tooManyFiles": "Trop de dossiers.",
+  "batch-file-renamer.tooManyFiles": "Trop de fichiers",
   "batch-file-renamer.unsupportedFileType": "Type de fichier non pris en charge",
 } as const;
 

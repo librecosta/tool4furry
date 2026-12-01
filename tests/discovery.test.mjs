@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom';
 import { regions } from '../src/config/region';
 import { publicPages, robotsText, sitemapIndex, sitemapXML, securityText, llmsText } from '../src/site/discovery';
 import { createPageGraph } from '../src/site/page-variants';
+import { getPageLocalePreview } from '../src/config/locale-preview';
 import { fixtureTool } from './fixtures/tools';
 
 const registry = [
@@ -127,5 +128,36 @@ describe('cross-region SEO graph', () => {
     expect(() => createPageGraph(registry, snapshot(['https://tool4furry.cn/?private=data']))).toThrow('unknown canonical URL');
     expect(() => createPageGraph(registry, snapshot(['https://tool4furry.com/ja/']))).toThrow('unknown canonical URL');
     expect(() => createPageGraph(registry, snapshot(['https://tool4furry.cn/tools/draft/']))).toThrow('unknown canonical URL');
+  });
+
+  it('models all nine local and eleven cross-region variants without activating candidate discovery', () => {
+    const preview = getPageLocalePreview('global', false, 'all');
+    const local = createPageGraph(registry, undefined, preview);
+    const verified = ['cn', 'global'].flatMap(region => local.pages(region).map(page => page.url));
+    const simulated = createPageGraph(registry, snapshot(verified), preview);
+    const global = ['zh-Hans', 'en', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr', 'x-default'];
+    const linked = ['zh-CN', 'en-CN', ...global];
+    const tool = simulated.find('/pt/tools/shared/', 'global');
+    const expected = simulated.getSeo(tool).alternates;
+    expect(expected.map(link => link.lang)).toEqual(linked);
+    expect(expected.at(-1)).toEqual({ lang: 'x-default', url: 'https://tool4furry.com/tools/shared/' });
+    for (const link of expected) {
+      const url = new URL(link.url);
+      const region = url.origin === regions.cn.origin ? 'cn' : 'global';
+      const page = simulated.find(url.pathname, region);
+      expect(page?.key).toBe('tool:shared');
+      expect(simulated.getSeo(page)).toMatchObject({ canonical: link.url, alternates: expected });
+    }
+    expect(local.getSeo(local.find('/pt/tools/shared/', 'global')).alternates.map(link => link.lang)).toEqual(global);
+    expect(simulated.getSeo(simulated.find('/pt/tools/global-only/', 'global')).alternates.map(link => link.lang)).toEqual(global);
+    expect(simulated.getSeo(simulated.find('/tools/cn-only/', 'cn')).alternates.map(link => link.lang)).toEqual(['zh-CN', 'en-CN']);
+    expect(simulated.getSeo(simulated.find('/pt/privacy/', 'global')).alternates.map(link => link.lang)).toEqual(global);
+    const legalFixture = createPageGraph(registry, snapshot(verified, ['privacy']), preview);
+    expect(legalFixture.getSeo(legalFixture.find('/pt/privacy/', 'global')).alternates.map(link => link.lang)).toEqual(linked);
+    expect(legalFixture.getSeo(legalFixture.find('/pt/terms/', 'global')).alternates.map(link => link.lang)).toEqual(global);
+    for (const path of ['/en/', '/pt-br/', '/pt/404/', '/pt/tools/draft/', '/lab/canvas/'])
+      expect(simulated.find(path, 'global')).toBeUndefined();
+    expect(sitemapXML('global', registry)).not.toContain('/pt/');
+    expect(llmsText('global', registry)).not.toContain('/pt/');
   });
 });

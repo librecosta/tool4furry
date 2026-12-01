@@ -39,3 +39,5 @@
 ## 当前实施状态
 
 [I18N-B 验收](../../evidence/i18n-b/README.md)记录统一消息、菜单、路由和替代关系的上线前基线。[I18N-C 验收](../../evidence/i18n-c/README.md)记录繁體中文、日本語和한국어的翻译覆盖、真实页面、字体与发布隔离。[I18N-D 验收](../../evidence/i18n-d/README.md)记录 Español、Português (Brasil)、Deutsch、Français 的运行时与静态本地化、候选构建和浏览器结果。Global DEV 可直接访问七种候选语言。两站的已发布语言仍为简体中文和英文。
+
+[I18N-E 验收](../../evidence/i18n-e/README.md)记录七语语义修正、九语联合产物、SEO 图、字体网络实测及待签核事项。联合验收使用 `SITE_LOCALE_PREVIEW=all` 的隔离构建。新增语言逐项取得审阅及维护者批准后，可单独提升 Global 源码发布资格。

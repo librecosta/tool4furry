@@ -6,8 +6,10 @@ export const pageCandidateLocales = ['zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de',
 
 export function getPageLocalePreview(region: Region, dev: boolean, selected?: string): LocalePreview | undefined {
   const supported = getRegion(region).devCandidateLocales;
-  if (selected !== undefined && !supported.some(locale => locale === selected && pageCandidateLocales.some(candidate => candidate === locale)))
+  const candidates = pageCandidateLocales.filter(locale => supported.includes(locale));
+  const joint = selected === 'all';
+  if ((joint && region !== 'global') || (selected !== undefined && !joint && !candidates.some(locale => locale === selected)))
     throw new Error(`Unsupported locale preview: ${region}/${selected}`);
-  const locales = pageCandidateLocales.filter(locale => supported.includes(locale) && (dev || locale === selected));
-  return locales.length ? { dev: true, locales, showOptions: true } : undefined;
+  const locales = dev || joint ? candidates : candidates.filter(locale => locale === selected);
+  return locales.length ? { dev: true, locales, showOptions: dev || joint ? 'all' : 'current' } : undefined;
 }

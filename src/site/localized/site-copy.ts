@@ -24,13 +24,13 @@ export const localizedInformation = {
           ]
         },
         {
-          "heading": "程式碼與反饋",
+          "heading": "程式碼與意見回饋",
           "paragraphs": [
             "GitHub 儲存庫記錄了程式碼和開發進度，歡迎在 GitHub 回報問題。儲存庫的程式碼依 BSD-3-Clause 授權條款提供，使用或再散布時應遵守授權條件。這項授權不改變使用者素材或處理結果的權利歸屬。"
           ],
           "links": [
             {
-              "label": "GitHub 倉庫",
+              "label": "GitHub 儲存庫",
               "href": "https://github.com/librecosta/tool4furry"
             },
             {
@@ -91,13 +91,13 @@ export const localizedInformation = {
           ]
         },
         {
-          "heading": "素材權利與程式碼許可",
+          "heading": "素材權利與程式碼授權",
           "paragraphs": [
             "使用工具不會將你對原始素材或轉換結果享有的權利移轉給 Tool4Furry，也不會授予你原本沒有的第三方素材權利。儲存庫程式碼採用 BSD-3-Clause 授權條款，條款適用於程式碼的使用與再散布。使用者素材與轉換結果不會因此適用這份授權。"
           ],
           "links": [
             {
-              "label": "檢視程式碼許可證",
+              "label": "檢視程式碼授權條款",
               "href": "https://github.com/librecosta/tool4furry/blob/master/LICENSE"
             }
           ]
@@ -115,7 +115,7 @@ export const localizedInformation = {
           ],
           "links": [
             {
-              "label": "反饋問題（GitHub Issues）",
+              "label": "回報問題（GitHub Issues）",
               "href": "https://github.com/librecosta/tool4furry/issues"
             },
             {
@@ -178,7 +178,7 @@ export const localizedInformation = {
           "heading": "ツールで処理するファイル",
           "paragraphs": [
             "ブラウザー内で処理すると明記されている機能では、選択したファイルの読み込み、確認、処理、プレビューを現在のブラウザーで行います。この処理で元のファイルが Tool4Furry のアプリケーションのバックエンドにアップロードされることはありません。処理方法と対応範囲は各ツールのページをご確認ください。現在、このサイトはアカウント機能やクラウド上のファイルライブラリーを提供していません。",
-            "これらの機能では、ファイルと処理結果を作業中にメモリへ保持し、サムネイル、プレビュー、ダウンロードに一時的なオブジェクト URL を使用します。ファイルを削除するかページを離れると、アプリケーションが保持しているリソースは解放されます。永続的な保存やクラウド上のバックアップとしては利用できません。ページの再読み込みや終了で作業内容は保持されないため、必要な結果はダウンロードして保存してください。"
+            "これらの機能では、ファイルと処理結果を作業中にメモリへ保持し、サムネイル、プレビュー、ダウンロードに一時的なオブジェクト URL を使用します。作業スペースからファイルを取り除くかページを離れると、アプリケーションが保持しているリソースは解放されます。永続的な保存やクラウド上のバックアップとしては利用できません。ページの再読み込みや終了で作業内容は保持されないため、必要な結果はダウンロードして保存してください。"
           ]
         },
         {
@@ -440,7 +440,7 @@ export const localizedInformation = {
         {
           "heading": "Preferencia de apariencia",
           "paragraphs": [
-            "Si eliges el tema claro u oscuro, el sitio guarda tu elección en localStorage con la clave t4f.appearance para restaurarla al recargar o navegar. Puedes cambiarla con el control de apariencia o eliminarla borrando los datos del sitio en la configuración del navegador. Los sitios de China e internacional guardan sus preferencias por separado. Si el almacenamiento no está disponible, el cambio sigue funcionando en la página actual."
+            "Si eliges el tema claro u oscuro, el sitio guarda tu elección en localStorage con la clave t4f.appearance para restaurarla al recargar o navegar. Puedes cambiarla con el control de apariencia o eliminarla borrando los datos del sitio en la configuración del navegador. El sitio de China y el sitio internacional guardan sus preferencias por separado. Si el almacenamiento no está disponible, el cambio sigue funcionando en la página actual."
           ]
         },
         {
@@ -568,7 +568,7 @@ export const localizedInformation = {
         {
           "heading": "Preferência de aparência",
           "paragraphs": [
-            "Ao escolher o tema claro ou escuro, o site salva essa opção em localStorage, na chave t4f.appearance, para aplicá-la de novo após recarregar a página ou navegar pelo site. Você pode trocar de tema pelo controle de aparência ou remover a preferência limpando os dados do site nas configurações do navegador. Os sites da China e internacional armazenam as preferências separadamente. Se o armazenamento estiver indisponível, ainda será possível trocar de tema na página atual."
+            "Ao escolher o tema claro ou escuro, o site salva essa opção em localStorage, na chave t4f.appearance, para aplicá-la de novo após recarregar a página ou navegar pelo site. Você pode trocar de tema pelo controle de aparência ou remover a preferência limpando os dados do site nas configurações do navegador. O site chinês e o site internacional armazenam as preferências separadamente. Se o armazenamento estiver indisponível, ainda será possível trocar de tema na página atual."
           ]
         },
         {
@@ -702,7 +702,7 @@ export const localizedInformation = {
         {
           "heading": "Website-Zugriffsprotokolle",
           "paragraphs": [
-            "Hosting-, CDN- oder andere Auslieferungsdienste können Zugriffsdaten wie IP-Adressen, Anfragezeiten und Browserkennungen verarbeiten, um Seiten bereitzustellen, die Sicherheit zu wahren und Störungen zu untersuchen. Umfang und Speicherdauer richten sich nach Dienst und Konfiguration. Der aktuelle Seitencode bindet keine Skripte von Drittanbietern zur Reichweitenanalyse ein. Hosting-Dienste können dennoch Zugriffe protokollieren. Die lokale Dateiverarbeitung im Browser legt deine Dateien nicht in solchen Protokollen ab."
+            "Hosting-, CDN- oder andere Auslieferungsdienste können Zugriffsdaten wie IP-Adressen, Anfragezeiten und Browserkennungen verarbeiten, um Seiten bereitzustellen, die Sicherheit zu wahren und Störungen zu untersuchen. Umfang und Speicherdauer richten sich nach Dienst und Konfiguration. Der aktuelle Seitencode bindet keine Skripte von Drittanbietern zur Reichweitenanalyse ein. Daraus folgt weder, dass Hosting-Dienste keine Protokolle führen, noch, dass die lokale Verarbeitung im Browser deine Dateien in solche Protokolle schreibt."
           ]
         },
         {
@@ -830,7 +830,7 @@ export const localizedInformation = {
         {
           "heading": "Journaux d’accès au site",
           "paragraphs": [
-            "Les services d’hébergement, les CDN et les services de diffusion peuvent traiter des données d’accès telles que les adresses IP, les heures de requête et les identifiants de navigateur pour servir les pages, assurer la sécurité et rechercher l’origine de dysfonctionnements. Les données concernées et leur durée de conservation varient selon le service et sa configuration. Le code actuel des pages n’intègre aucun script tiers de mesure du trafic. Les hébergeurs peuvent toutefois conserver leurs propres journaux. Le traitement local dans le navigateur n’inscrit pas vos fichiers dans les journaux d’accès."
+            "Les services d’hébergement, les CDN et les services de diffusion peuvent traiter des données d’accès telles que les adresses IP, les heures de requête et les identifiants de navigateur pour servir les pages, assurer la sécurité et rechercher l’origine de dysfonctionnements. Les données concernées et leur durée de conservation varient selon le service et sa configuration. Le code actuel des pages n’intègre aucun script tiers de mesure du trafic. Cela ne signifie ni que les hébergeurs ne tiennent pas de journaux, ni que le traitement local dans le navigateur inscrit vos fichiers dans ces journaux."
           ]
         },
         {
@@ -928,14 +928,14 @@ export const localizedTaxonomy = {
         "reason": "查詢適用於開發流程與格式處理的工具。"
       },
       "operator": {
-        "label": "運營與管理",
-        "reason": "查詢適用於內容運營和日常管理的工具。"
+        "label": "營運與管理",
+        "reason": "尋找適用於內容營運和日常管理的工具。"
       }
     },
     "contexts": {
       "studio": {
         "label": "工作室",
-        "reason": "查詢適用於作品生產與客戶交付的工具。"
+        "reason": "尋找協助製作作品及交付成果給客戶的工具。"
       },
       "community": {
         "label": "社群",
@@ -947,7 +947,7 @@ export const localizedTaxonomy = {
       "composer": "調音師",
       "developer": "開發者",
       "animator": "動畫師",
-      "operations": "運營",
+      "operations": "營運",
       "studio": "工作室"
     }
   },
@@ -1080,25 +1080,25 @@ export const localizedTaxonomy = {
     "audiences": {
       "creator": {
         "label": "Creador",
-        "reason": "Busque herramientas para los activos y el trabajo creativo."
+        "reason": "Encuentra herramientas para preparar recursos y crear."
       },
       "developer": {
         "label": "Desarrollador",
-        "reason": "Busque herramientas para los flujos de trabajo y formatos de desarrollo."
+        "reason": "Encuentra herramientas para flujos de desarrollo y formatos de datos."
       },
       "operator": {
         "label": "Operaciones",
-        "reason": "Busca herramientas para operaciones de contenido y gestión diaria."
+        "reason": "Encuentra herramientas para gestionar contenidos y tareas diarias."
       }
     },
     "contexts": {
       "studio": {
-        "label": "Studio",
-        "reason": "Busque herramientas para la producción y la entrega de clientes."
+        "label": "Estudio",
+        "reason": "Encuentra herramientas para producir trabajos y entregar resultados a clientes."
       },
       "community": {
         "label": "Comunidad",
-        "reason": "Encuentre herramientas para contenido y recursos comunitarios."
+        "reason": "Encuentra herramientas para los contenidos y recursos de tu comunidad."
       }
     },
     "roles": {
@@ -1275,21 +1275,21 @@ export const localizedHomepage = {
   "zh-Hant": {
     "copy": {
       "draft": "草稿預覽",
-      "roleEmpty": "這個分割槽的工具準備中。",
+      "roleEmpty": "這個分類的工具正在準備中。",
       "more": "檢視更多",
       "principlesTitle": "技術與工程",
       "principlesSubtitle": "",
-      "principlesIntro": "Tool4Furry 基於 Astro、React 與 SCSS Modules 構建，面向 Furry 創作者開發實用的瀏覽器工具。我們從瀏覽器原生影像處理起步，逐步拓展至創作流程中的更多工。",
-      "principlesDetail": "在技術實現上，我們也將按需探索 WebAssembly、WebGL、WebGPU 與 Three.js，以支援更復雜的影像計算、即時渲染和互動式創作。",
+      "principlesIntro": "Tool4Furry 使用 Astro、React 和 SCSS Modules，為 Furry 創作者開發實用的瀏覽器工具。從瀏覽器原生的影像處理開始，我們逐步支援創作流程中更多工作。",
+      "principlesDetail": "我們也會視需求探索 WebAssembly、WebGL、WebGPU 和 Three.js，支援更複雜的影像運算、即時算繪及互動式創作。",
       "principlesSource": "檢視原始碼"
     },
     "stories": [
       {
         "id": "feedback",
-        "title": "反饋與改進",
-        "body": "我們持續完善 Tool4Furry 的功能與使用體驗。如果你在使用過程中遇到問題，或有功能建議和新的工具需求，歡迎提交反饋。",
+        "title": "意見回饋與改進",
+        "body": "我們持續改善 Tool4Furry 的功能與使用體驗。如果你在使用時遇到問題、想到改進方式，或希望新增工具，歡迎告訴我們。",
         "link": {
-          "label": "提交反饋",
+          "label": "提供意見",
           "href": "https://github.com/librecosta/tool4furry/issues"
         }
       },
@@ -1307,7 +1307,7 @@ export const localizedHomepage = {
       {
         "id": "experience",
         "title": "體驗優先",
-        "description": "我們關心你操作的每一步，從使用者的角度出發用心打磨每一款工具。讓清晰易懂的介面、及時準確的反饋帶給你更好的互動體驗。",
+        "description": "我們從使用者的角度檢視每一步操作，讓工具有清楚易懂的介面，也能即時提供準確的回應。",
         "links": [
           {
             "label": "瀏覽工具箱",
@@ -1322,10 +1322,10 @@ export const localizedHomepage = {
       {
         "id": "safety",
         "title": "安全優先",
-        "description": "從使用者管理、支付到服務的許可權邊界，我們嚴格遵守安全開發的業界標準，積極升級、維護我們的服務。",
+        "description": "從帳號管理、付款到服務的存取權限，我們遵循業界的安全開發標準，並持續更新及維護服務。",
         "links": [
           {
-            "label": "問題反饋",
+            "label": "回報問題",
             "href": "https://github.com/librecosta/tool4furry/issues"
           },
           {
@@ -1368,7 +1368,7 @@ export const localizedHomepage = {
         "description": "每一幀都值得打磨"
       },
       "operations": {
-        "label": "運營",
+        "label": "營運",
         "description": "為內容與社群增添色彩"
       },
       "studio": {
@@ -1762,25 +1762,25 @@ export const localizedHomepage = {
     },
     "community": {
       "qq": {
-        "title": "QQ Group",
-        "description": "Hable de herramientas, comparta ideas creativas y envíe comentarios.",
-        "note": "Escanear con QQ para unirse",
-        "qrAlt": "Código QQ Group QR"
+        "title": "Grupo de QQ",
+        "description": "Habla de las herramientas, comparte ideas creativas y envía tus comentarios.",
+        "note": "Escanea con QQ para unirte",
+        "qrAlt": "Código QR del grupo de QQ"
       },
       "telegram": {
-        "title": "Telegram Grupo",
-        "description": "Discutir las características de la herramienta, intercambiar ideas y mantenerse conectado.",
-        "action": "Únete Telegram"
+        "title": "Grupo de Telegram",
+        "description": "Comenta las funciones de las herramientas, intercambia ideas y sigue en contacto.",
+        "action": "Unirte en Telegram"
       },
       "gofurry": {
-        "title": "Descubre la web de la piel",
-        "description": "Encuentra galerías de arte furioso, comunidades y juegos en un solo directorio.",
+        "title": "Descubre la web furry",
+        "description": "Encuentra galerías de arte furry, comunidades y juegos en un solo directorio.",
         "action": "Explorar GoFurry"
       },
       "discord": {
-        "title": "Discord Comunidad",
-        "description": "Hable herramientas, comparta ideas creativas y dé retroalimentación junto con otros creadores.",
-        "action": "Únete Discord"
+        "title": "Comunidad de Discord",
+        "description": "Comenta las herramientas y comparte ideas y sugerencias con otros creadores.",
+        "action": "Unirte en Discord"
       }
     }
   },
@@ -2055,7 +2055,7 @@ export const localizedHomepage = {
       {
         "id": "feedback",
         "title": "Retours et améliorations",
-        "body": "Nous continuons à améliorer les fonctions et l’ergonomie de Tool4Furry. Vous avez rencontré un problème, une idée d’amélioration ou besoin d’un nouvel outil ? Faites-nous part de votre retour.",
+        "body": "Nous continuons à améliorer les fonctionnalités et l’ergonomie de Tool4Furry. Si vous rencontrez un problème, avez une idée d’amélioration ou souhaitez un nouvel outil, dites-le-nous.",
         "link": {
           "label": "Envoyer un retour",
           "href": "https://github.com/librecosta/tool4furry/issues"

@@ -223,7 +223,7 @@ export const localizedToolCopy = {
   },
   "exif-metadata": {
     "zh-Hant": {
-      "title": "圖片中繼資料",
+      "title": "EXIF 與圖片中繼資料",
       "summary": "本機檢視 EXIF，批次清理受支援的圖片中繼資料。",
       "description": "在瀏覽器本機檢視 JPEG、PNG、WebP 中可識別的 EXIF 與隱私欄位，批次無損清理中繼資料，逐張下載或打包 ZIP。"
     },
@@ -276,7 +276,7 @@ export const localizedToolCopy = {
     },
     "es": {
       "title": "Hash de archivos",
-      "description": "Calcula y compara sumas de verificación de archivos y exporta los resultados.",
+      "description": "Calcula sumas de comprobación MD5, SHA y CRC32 para varios archivos en tu navegador.",
       "summary": "Calcula y compara sumas de verificación de archivos y exporta los resultados."
     },
     "pt-BR": {
@@ -388,7 +388,7 @@ export const localizedToolCopy = {
     "es": {
       "title": "Recortar y redimensionar imágenes",
       "summary": "Recorta, cambia el tamaño de una imagen o redimensiona varias a la vez.",
-      "description": "Recorta, cambia el tamaño de una imagen o redimensiona varias a la vez."
+      "description": "Recorta una imagen o redimensiona varias por ancho, alto, lado más largo o porcentaje. Descarga PNG, JPEG, WebP o un ZIP sin enviar archivos a un servidor."
     },
     "pt-BR": {
       "title": "Redimensionar e recortar imagens",

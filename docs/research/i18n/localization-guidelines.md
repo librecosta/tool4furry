@@ -58,3 +58,10 @@ IPv4、JSON、PNG、SVG、UUID 等保留标准拼写。术语用于建立一致�
 | QR 生成 | Generador de códigos QR | Gerador de QR Code | QR-Code-Generator | Générateur de QR codes |
 
 候选审阅按实际任务核对长标签、零与小数的复数行为、文件限制及错误提示。格式、按键、协议、品牌和现有样例的文字保真。由目标语言审阅者在 I18N-E 核对术语一致性、SEO 自然度，并单独确认法务译文。 [I18N-D 验收](../../evidence/i18n-d/README.md)
+
+## 技术字段与模板
+
+- UUID 标准字段 `rand_a`、`rand_b` 保留原拼写。时间戳用 `horodatage`、`Zeitstempel`、`타임스탬프` 等对应术语。法语重复项使用 `doublon`，时间排序使用 `ordre chronologique`。
+- Regex 中的捕获组、前瞻、后顾、转义、贪婪与惰性量词按实际语法说明。法语建议 `groupe de capture`、`assertion avant`、`assertion arrière`。程序标记及代码示例保持原样。
+- 核对两种花括号语义。`{name}` 由翻译运行时插值，转义后的 `{{name}}` 用作工具可见的字面模板。翻译说明可调整语序，显示的模板名称及出现次数必须保留。
+- 涉及大小、像素数、文件数、隐私处理边界、解码成功或发布状态的文案，审阅时对照实际消费者与资源限制。 [I18N-E 语义及资格记录](../../evidence/i18n-e/README.md)

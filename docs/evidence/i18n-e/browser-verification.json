@@ -1,0 +1,1918 @@
+{
+  "joint": {
+    "chromium": "158.0.8127.37",
+    "traversedRouteColumns": [
+      "path",
+      "width",
+      "theme",
+      "clientWidth",
+      "scrollWidth"
+    ],
+    "traversed": {
+      "global/en": [
+        [
+          "/",
+          1280,
+          "dark",
+          1280,
+          1280
+        ],
+        ["/tools/", 1280, "dark", 1280, 1280],
+        ["/about/", 1280, "dark", 1280, 1280],
+        ["/privacy/", 1280, "dark", 1280, 1280],
+        ["/terms/", 1280, "dark", 1280, 1280],
+        ["/404.html", 1280, "dark", 1280, 1280],
+        ["/tools/audio-trimmer/", 1280, "dark", 1280, 1280],
+        ["/tools/batch-file-renamer/", 1280, "dark", 1280, 1280],
+        ["/tools/code-image-generator/", 1280, "dark", 1280, 1280],
+        ["/tools/color-contrast/", 1280, "dark", 1280, 1280],
+        ["/tools/comic-page-organizer/", 1280, "dark", 1280, 1280],
+        ["/tools/csv-json-converter/", 1280, "dark", 1280, 1280],
+        ["/tools/exif-metadata/", 1280, "dark", 1280, 1280],
+        ["/tools/file-hash/", 1280, "dark", 1280, 1280],
+        ["/tools/image-compressor/", 1280, "dark", 1280, 1280],
+        ["/tools/image-converter/", 1280, "dark", 1280, 1280],
+        ["/tools/image-resize-crop/", 1280, "dark", 1280, 1280],
+        ["/tools/image-watermark/", 1280, "dark", 1280, 1280],
+        ["/tools/images-to-pdf/", 1280, "dark", 1280, 1280],
+        ["/tools/json-formatter/", 1280, "dark", 1280, 1280],
+        ["/tools/markdown-editor/", 1280, "dark", 1280, 1280],
+        ["/tools/palette-extractor/", 1280, "dark", 1280, 1280],
+        ["/tools/pdf-merge/", 1280, "dark", 1280, 1280],
+        ["/tools/pdf-split/", 1280, "dark", 1280, 1280],
+        ["/tools/regex-tester/", 1280, "dark", 1280, 1280],
+        ["/tools/subtitle-tools/", 1280, "dark", 1280, 1280],
+        ["/tools/svg-converter/", 1280, "dark", 1280, 1280],
+        ["/tools/text-cleaner/", 1280, "dark", 1280, 1280],
+        ["/tools/text-diff/", 1280, "dark", 1280, 1280],
+        ["/tools/timestamp-converter/", 1280, "dark", 1280, 1280],
+        ["/tools/url-base64/", 1280, "dark", 1280, 1280],
+        ["/tools/uuid-generator/", 1280, "dark", 1280, 1280],
+        ["/tools/video-frame-extractor/", 1280, "dark", 1280, 1280],
+        ["/tools/zip-manager/", 1280, "dark", 1280, 1280]
+      ],
+      "global/zh": [
+        ["/zh/", 390, "light", 390, 390],
+        ["/zh/tools/", 390, "light", 390, 390],
+        ["/zh/about/", 390, "light", 390, 390],
+        ["/zh/privacy/", 390, "light", 390, 390],
+        ["/zh/terms/", 390, "light", 390, 390],
+        ["/zh/tools/audio-trimmer/", 390, "light", 390, 390],
+        ["/zh/tools/batch-file-renamer/", 390, "light", 390, 390],
+        ["/zh/tools/code-image-generator/", 390, "light", 390, 390],
+        ["/zh/tools/color-contrast/", 390, "light", 390, 390],
+        ["/zh/tools/comic-page-organizer/", 390, "light", 390, 390],
+        ["/zh/tools/csv-json-converter/", 390, "light", 390, 390],
+        ["/zh/tools/exif-metadata/", 390, "light", 390, 390],
+        ["/zh/tools/file-hash/", 390, "light", 390, 390],
+        ["/zh/tools/image-compressor/", 390, "light", 390, 390],
+        ["/zh/tools/image-converter/", 390, "light", 390, 390],
+        ["/zh/tools/image-resize-crop/", 390, "light", 390, 390],
+        ["/zh/tools/image-watermark/", 390, "light", 390, 390],
+        ["/zh/tools/images-to-pdf/", 390, "light", 390, 390],
+        ["/zh/tools/json-formatter/", 390, "light", 390, 390],
+        ["/zh/tools/markdown-editor/", 390, "light", 390, 390],
+        ["/zh/tools/palette-extractor/", 390, "light", 390, 390],
+        ["/zh/tools/pdf-merge/", 390, "light", 390, 390],
+        ["/zh/tools/pdf-split/", 390, "light", 390, 390],
+        ["/zh/tools/regex-tester/", 390, "light", 390, 390],
+        ["/zh/tools/subtitle-tools/", 390, "light", 390, 390],
+        ["/zh/tools/svg-converter/", 390, "light", 390, 390],
+        ["/zh/tools/text-cleaner/", 390, "light", 390, 390],
+        ["/zh/tools/text-diff/", 390, "light", 390, 390],
+        ["/zh/tools/timestamp-converter/", 390, "light", 390, 390],
+        ["/zh/tools/url-base64/", 390, "light", 390, 390],
+        ["/zh/tools/uuid-generator/", 390, "light", 390, 390],
+        ["/zh/tools/video-frame-extractor/", 390, "light", 390, 390],
+        ["/zh/tools/zip-manager/", 390, "light", 390, 390]
+      ],
+      "global/zh-Hant": [
+        ["/zh-hant/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/", 1280, "light", 1280, 1280],
+        ["/zh-hant/about/", 1280, "light", 1280, 1280],
+        ["/zh-hant/privacy/", 1280, "light", 1280, 1280],
+        ["/zh-hant/terms/", 1280, "light", 1280, 1280],
+        ["/zh-hant/404/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/audio-trimmer/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/batch-file-renamer/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/code-image-generator/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/color-contrast/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/comic-page-organizer/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/csv-json-converter/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/exif-metadata/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/file-hash/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/image-compressor/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/image-converter/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/image-resize-crop/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/image-watermark/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/images-to-pdf/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/json-formatter/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/markdown-editor/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/palette-extractor/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/pdf-merge/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/pdf-split/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/regex-tester/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/subtitle-tools/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/svg-converter/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/text-cleaner/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/text-diff/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/timestamp-converter/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/url-base64/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/uuid-generator/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/video-frame-extractor/", 1280, "light", 1280, 1280],
+        ["/zh-hant/tools/zip-manager/", 1280, "light", 1280, 1280]
+      ],
+      "global/ja": [
+        ["/ja/", 390, "light", 390, 390],
+        ["/ja/tools/", 390, "light", 390, 390],
+        ["/ja/about/", 390, "light", 390, 390],
+        ["/ja/privacy/", 390, "light", 390, 390],
+        ["/ja/terms/", 390, "light", 390, 390],
+        ["/ja/404/", 390, "light", 390, 390],
+        ["/ja/tools/audio-trimmer/", 390, "light", 390, 390],
+        ["/ja/tools/batch-file-renamer/", 390, "light", 390, 390],
+        ["/ja/tools/code-image-generator/", 390, "light", 390, 390],
+        ["/ja/tools/color-contrast/", 390, "light", 390, 390],
+        ["/ja/tools/comic-page-organizer/", 390, "light", 390, 390],
+        ["/ja/tools/csv-json-converter/", 390, "light", 390, 390],
+        ["/ja/tools/exif-metadata/", 390, "light", 390, 390],
+        ["/ja/tools/file-hash/", 390, "light", 390, 390],
+        ["/ja/tools/image-compressor/", 390, "light", 390, 390],
+        ["/ja/tools/image-converter/", 390, "light", 390, 390],
+        ["/ja/tools/image-resize-crop/", 390, "light", 390, 390],
+        ["/ja/tools/image-watermark/", 390, "light", 390, 390],
+        ["/ja/tools/images-to-pdf/", 390, "light", 390, 390],
+        ["/ja/tools/json-formatter/", 390, "light", 390, 390],
+        ["/ja/tools/markdown-editor/", 390, "light", 390, 390],
+        ["/ja/tools/palette-extractor/", 390, "light", 390, 390],
+        ["/ja/tools/pdf-merge/", 390, "light", 390, 390],
+        ["/ja/tools/pdf-split/", 390, "light", 390, 390],
+        ["/ja/tools/regex-tester/", 390, "light", 390, 390],
+        ["/ja/tools/subtitle-tools/", 390, "light", 390, 390],
+        ["/ja/tools/svg-converter/", 390, "light", 390, 390],
+        ["/ja/tools/text-cleaner/", 390, "light", 390, 390],
+        ["/ja/tools/text-diff/", 390, "light", 390, 390],
+        ["/ja/tools/timestamp-converter/", 390, "light", 390, 390],
+        ["/ja/tools/url-base64/", 390, "light", 390, 390],
+        ["/ja/tools/uuid-generator/", 390, "light", 390, 390],
+        ["/ja/tools/video-frame-extractor/", 390, "light", 390, 390],
+        ["/ja/tools/zip-manager/", 390, "light", 390, 390]
+      ],
+      "global/ko": [
+        ["/ko/", 320, "dark", 320, 320],
+        ["/ko/tools/", 320, "dark", 320, 320],
+        ["/ko/about/", 320, "dark", 320, 320],
+        ["/ko/privacy/", 320, "dark", 320, 320],
+        ["/ko/terms/", 320, "dark", 320, 320],
+        ["/ko/404/", 320, "dark", 320, 320],
+        ["/ko/tools/audio-trimmer/", 320, "dark", 320, 320],
+        ["/ko/tools/batch-file-renamer/", 320, "dark", 320, 320],
+        ["/ko/tools/code-image-generator/", 320, "dark", 320, 320],
+        ["/ko/tools/color-contrast/", 320, "dark", 320, 320],
+        ["/ko/tools/comic-page-organizer/", 320, "dark", 320, 320],
+        ["/ko/tools/csv-json-converter/", 320, "dark", 320, 320],
+        ["/ko/tools/exif-metadata/", 320, "dark", 320, 320],
+        ["/ko/tools/file-hash/", 320, "dark", 320, 320],
+        ["/ko/tools/image-compressor/", 320, "dark", 320, 320],
+        ["/ko/tools/image-converter/", 320, "dark", 320, 320],
+        ["/ko/tools/image-resize-crop/", 320, "dark", 320, 320],
+        ["/ko/tools/image-watermark/", 320, "dark", 320, 320],
+        ["/ko/tools/images-to-pdf/", 320, "dark", 320, 320],
+        ["/ko/tools/json-formatter/", 320, "dark", 320, 320],
+        ["/ko/tools/markdown-editor/", 320, "dark", 320, 320],
+        ["/ko/tools/palette-extractor/", 320, "dark", 320, 320],
+        ["/ko/tools/pdf-merge/", 320, "dark", 320, 320],
+        ["/ko/tools/pdf-split/", 320, "dark", 320, 320],
+        ["/ko/tools/regex-tester/", 320, "dark", 320, 320],
+        ["/ko/tools/subtitle-tools/", 320, "dark", 320, 320],
+        ["/ko/tools/svg-converter/", 320, "dark", 320, 320],
+        ["/ko/tools/text-cleaner/", 320, "dark", 320, 320],
+        ["/ko/tools/text-diff/", 320, "dark", 320, 320],
+        ["/ko/tools/timestamp-converter/", 320, "dark", 320, 320],
+        ["/ko/tools/url-base64/", 320, "dark", 320, 320],
+        ["/ko/tools/uuid-generator/", 320, "dark", 320, 320],
+        ["/ko/tools/video-frame-extractor/", 320, "dark", 320, 320],
+        ["/ko/tools/zip-manager/", 320, "dark", 320, 320]
+      ],
+      "global/es": [
+        ["/es/", 1280, "dark", 1280, 1280],
+        ["/es/tools/", 1280, "dark", 1280, 1280],
+        ["/es/about/", 1280, "dark", 1280, 1280],
+        ["/es/privacy/", 1280, "dark", 1280, 1280],
+        ["/es/terms/", 1280, "dark", 1280, 1280],
+        ["/es/404/", 1280, "dark", 1280, 1280],
+        ["/es/tools/audio-trimmer/", 1280, "dark", 1280, 1280],
+        ["/es/tools/batch-file-renamer/", 1280, "dark", 1280, 1280],
+        ["/es/tools/code-image-generator/", 1280, "dark", 1280, 1280],
+        ["/es/tools/color-contrast/", 1280, "dark", 1280, 1280],
+        ["/es/tools/comic-page-organizer/", 1280, "dark", 1280, 1280],
+        ["/es/tools/csv-json-converter/", 1280, "dark", 1280, 1280],
+        ["/es/tools/exif-metadata/", 1280, "dark", 1280, 1280],
+        ["/es/tools/file-hash/", 1280, "dark", 1280, 1280],
+        ["/es/tools/image-compressor/", 1280, "dark", 1280, 1280],
+        ["/es/tools/image-converter/", 1280, "dark", 1280, 1280],
+        ["/es/tools/image-resize-crop/", 1280, "dark", 1280, 1280],
+        ["/es/tools/image-watermark/", 1280, "dark", 1280, 1280],
+        ["/es/tools/images-to-pdf/", 1280, "dark", 1280, 1280],
+        ["/es/tools/json-formatter/", 1280, "dark", 1280, 1280],
+        ["/es/tools/markdown-editor/", 1280, "dark", 1280, 1280],
+        ["/es/tools/palette-extractor/", 1280, "dark", 1280, 1280],
+        ["/es/tools/pdf-merge/", 1280, "dark", 1280, 1280],
+        ["/es/tools/pdf-split/", 1280, "dark", 1280, 1280],
+        ["/es/tools/regex-tester/", 1280, "dark", 1280, 1280],
+        ["/es/tools/subtitle-tools/", 1280, "dark", 1280, 1280],
+        ["/es/tools/svg-converter/", 1280, "dark", 1280, 1280],
+        ["/es/tools/text-cleaner/", 1280, "dark", 1280, 1280],
+        ["/es/tools/text-diff/", 1280, "dark", 1280, 1280],
+        ["/es/tools/timestamp-converter/", 1280, "dark", 1280, 1280],
+        ["/es/tools/url-base64/", 1280, "dark", 1280, 1280],
+        ["/es/tools/uuid-generator/", 1280, "dark", 1280, 1280],
+        ["/es/tools/video-frame-extractor/", 1280, "dark", 1280, 1280],
+        ["/es/tools/zip-manager/", 1280, "dark", 1280, 1280]
+      ],
+      "global/pt-BR": [
+        ["/pt/", 390, "light", 390, 390],
+        ["/pt/tools/", 390, "light", 390, 390],
+        ["/pt/about/", 390, "light", 390, 390],
+        ["/pt/privacy/", 390, "light", 390, 390],
+        ["/pt/terms/", 390, "light", 390, 390],
+        ["/pt/404/", 390, "light", 390, 390],
+        ["/pt/tools/audio-trimmer/", 390, "light", 390, 390],
+        ["/pt/tools/batch-file-renamer/", 390, "light", 390, 390],
+        ["/pt/tools/code-image-generator/", 390, "light", 390, 390],
+        ["/pt/tools/color-contrast/", 390, "light", 390, 390],
+        ["/pt/tools/comic-page-organizer/", 390, "light", 390, 390],
+        ["/pt/tools/csv-json-converter/", 390, "light", 390, 390],
+        ["/pt/tools/exif-metadata/", 390, "light", 390, 390],
+        ["/pt/tools/file-hash/", 390, "light", 390, 390],
+        ["/pt/tools/image-compressor/", 390, "light", 390, 390],
+        ["/pt/tools/image-converter/", 390, "light", 390, 390],
+        ["/pt/tools/image-resize-crop/", 390, "light", 390, 390],
+        ["/pt/tools/image-watermark/", 390, "light", 390, 390],
+        ["/pt/tools/images-to-pdf/", 390, "light", 390, 390],
+        ["/pt/tools/json-formatter/", 390, "light", 390, 390],
+        ["/pt/tools/markdown-editor/", 390, "light", 390, 390],
+        ["/pt/tools/palette-extractor/", 390, "light", 390, 390],
+        ["/pt/tools/pdf-merge/", 390, "light", 390, 390],
+        ["/pt/tools/pdf-split/", 390, "light", 390, 390],
+        ["/pt/tools/regex-tester/", 390, "light", 390, 390],
+        ["/pt/tools/subtitle-tools/", 390, "light", 390, 390],
+        ["/pt/tools/svg-converter/", 390, "light", 390, 390],
+        ["/pt/tools/text-cleaner/", 390, "light", 390, 390],
+        ["/pt/tools/text-diff/", 390, "light", 390, 390],
+        ["/pt/tools/timestamp-converter/", 390, "light", 390, 390],
+        ["/pt/tools/url-base64/", 390, "light", 390, 390],
+        ["/pt/tools/uuid-generator/", 390, "light", 390, 390],
+        ["/pt/tools/video-frame-extractor/", 390, "light", 390, 390],
+        ["/pt/tools/zip-manager/", 390, "light", 390, 390]
+      ],
+      "global/de": [
+        ["/de/", 320, "dark", 320, 320],
+        ["/de/tools/", 320, "dark", 320, 320],
+        ["/de/about/", 320, "dark", 320, 320],
+        ["/de/privacy/", 320, "dark", 320, 320],
+        ["/de/terms/", 320, "dark", 320, 320],
+        ["/de/404/", 320, "dark", 320, 320],
+        ["/de/tools/audio-trimmer/", 320, "dark", 320, 320],
+        ["/de/tools/batch-file-renamer/", 320, "dark", 320, 320],
+        ["/de/tools/code-image-generator/", 320, "dark", 320, 320],
+        ["/de/tools/color-contrast/", 320, "dark", 320, 320],
+        ["/de/tools/comic-page-organizer/", 320, "dark", 320, 320],
+        ["/de/tools/csv-json-converter/", 320, "dark", 320, 320],
+        ["/de/tools/exif-metadata/", 320, "dark", 320, 320],
+        ["/de/tools/file-hash/", 320, "dark", 320, 320],
+        ["/de/tools/image-compressor/", 320, "dark", 320, 320],
+        ["/de/tools/image-converter/", 320, "dark", 320, 320],
+        ["/de/tools/image-resize-crop/", 320, "dark", 320, 320],
+        ["/de/tools/image-watermark/", 320, "dark", 320, 320],
+        ["/de/tools/images-to-pdf/", 320, "dark", 320, 320],
+        ["/de/tools/json-formatter/", 320, "dark", 320, 320],
+        ["/de/tools/markdown-editor/", 320, "dark", 320, 320],
+        ["/de/tools/palette-extractor/", 320, "dark", 320, 320],
+        ["/de/tools/pdf-merge/", 320, "dark", 320, 320],
+        ["/de/tools/pdf-split/", 320, "dark", 320, 320],
+        ["/de/tools/regex-tester/", 320, "dark", 320, 320],
+        ["/de/tools/subtitle-tools/", 320, "dark", 320, 320],
+        ["/de/tools/svg-converter/", 320, "dark", 320, 320],
+        ["/de/tools/text-cleaner/", 320, "dark", 320, 320],
+        ["/de/tools/text-diff/", 320, "dark", 320, 320],
+        ["/de/tools/timestamp-converter/", 320, "dark", 320, 320],
+        ["/de/tools/url-base64/", 320, "dark", 320, 320],
+        ["/de/tools/uuid-generator/", 320, "dark", 320, 320],
+        ["/de/tools/video-frame-extractor/", 320, "dark", 320, 320],
+        ["/de/tools/zip-manager/", 320, "dark", 320, 320]
+      ],
+      "global/fr": [
+        ["/fr/", 390, "light", 390, 390],
+        ["/fr/tools/", 390, "light", 390, 390],
+        ["/fr/about/", 390, "light", 390, 390],
+        ["/fr/privacy/", 390, "light", 390, 390],
+        ["/fr/terms/", 390, "light", 390, 390],
+        ["/fr/404/", 390, "light", 390, 390],
+        ["/fr/tools/audio-trimmer/", 390, "light", 390, 390],
+        ["/fr/tools/batch-file-renamer/", 390, "light", 390, 390],
+        ["/fr/tools/code-image-generator/", 390, "light", 390, 390],
+        ["/fr/tools/color-contrast/", 390, "light", 390, 390],
+        ["/fr/tools/comic-page-organizer/", 390, "light", 390, 390],
+        ["/fr/tools/csv-json-converter/", 390, "light", 390, 390],
+        ["/fr/tools/exif-metadata/", 390, "light", 390, 390],
+        ["/fr/tools/file-hash/", 390, "light", 390, 390],
+        ["/fr/tools/image-compressor/", 390, "light", 390, 390],
+        ["/fr/tools/image-converter/", 390, "light", 390, 390],
+        ["/fr/tools/image-resize-crop/", 390, "light", 390, 390],
+        ["/fr/tools/image-watermark/", 390, "light", 390, 390],
+        ["/fr/tools/images-to-pdf/", 390, "light", 390, 390],
+        ["/fr/tools/json-formatter/", 390, "light", 390, 390],
+        ["/fr/tools/markdown-editor/", 390, "light", 390, 390],
+        ["/fr/tools/palette-extractor/", 390, "light", 390, 390],
+        ["/fr/tools/pdf-merge/", 390, "light", 390, 390],
+        ["/fr/tools/pdf-split/", 390, "light", 390, 390],
+        ["/fr/tools/regex-tester/", 390, "light", 390, 390],
+        ["/fr/tools/subtitle-tools/", 390, "light", 390, 390],
+        ["/fr/tools/svg-converter/", 390, "light", 390, 390],
+        ["/fr/tools/text-cleaner/", 390, "light", 390, 390],
+        ["/fr/tools/text-diff/", 390, "light", 390, 390],
+        ["/fr/tools/timestamp-converter/", 390, "light", 390, 390],
+        ["/fr/tools/url-base64/", 390, "light", 390, 390],
+        ["/fr/tools/uuid-generator/", 390, "light", 390, 390],
+        ["/fr/tools/video-frame-extractor/", 390, "light", 390, 390],
+        ["/fr/tools/zip-manager/", 390, "light", 390, 390]
+      ],
+      "cn/zh": [
+        [
+          "/",
+          1280,
+          "light",
+          1280,
+          1280
+        ],
+        ["/tools/", 1280, "light", 1280, 1280],
+        ["/about/", 1280, "light", 1280, 1280],
+        ["/privacy/", 1280, "light", 1280, 1280],
+        ["/terms/", 1280, "light", 1280, 1280],
+        ["/404.html", 1280, "light", 1280, 1280],
+        ["/tools/audio-trimmer/", 1280, "light", 1280, 1280],
+        ["/tools/batch-file-renamer/", 1280, "light", 1280, 1280],
+        ["/tools/code-image-generator/", 1280, "light", 1280, 1280],
+        ["/tools/color-contrast/", 1280, "light", 1280, 1280],
+        ["/tools/comic-page-organizer/", 1280, "light", 1280, 1280],
+        ["/tools/csv-json-converter/", 1280, "light", 1280, 1280],
+        ["/tools/exif-metadata/", 1280, "light", 1280, 1280],
+        ["/tools/file-hash/", 1280, "light", 1280, 1280],
+        ["/tools/image-compressor/", 1280, "light", 1280, 1280],
+        ["/tools/image-converter/", 1280, "light", 1280, 1280],
+        ["/tools/image-resize-crop/", 1280, "light", 1280, 1280],
+        ["/tools/image-watermark/", 1280, "light", 1280, 1280],
+        ["/tools/images-to-pdf/", 1280, "light", 1280, 1280],
+        ["/tools/json-formatter/", 1280, "light", 1280, 1280],
+        ["/tools/markdown-editor/", 1280, "light", 1280, 1280],
+        ["/tools/palette-extractor/", 1280, "light", 1280, 1280],
+        ["/tools/pdf-merge/", 1280, "light", 1280, 1280],
+        ["/tools/pdf-split/", 1280, "light", 1280, 1280],
+        ["/tools/regex-tester/", 1280, "light", 1280, 1280],
+        ["/tools/subtitle-tools/", 1280, "light", 1280, 1280],
+        ["/tools/svg-converter/", 1280, "light", 1280, 1280],
+        ["/tools/text-cleaner/", 1280, "light", 1280, 1280],
+        ["/tools/text-diff/", 1280, "light", 1280, 1280],
+        ["/tools/timestamp-converter/", 1280, "light", 1280, 1280],
+        ["/tools/url-base64/", 1280, "light", 1280, 1280],
+        ["/tools/uuid-generator/", 1280, "light", 1280, 1280],
+        ["/tools/video-frame-extractor/", 1280, "light", 1280, 1280],
+        ["/tools/zip-manager/", 1280, "light", 1280, 1280]
+      ],
+      "cn/en": [
+        ["/en/", 390, "dark", 390, 390],
+        ["/en/tools/", 390, "dark", 390, 390],
+        ["/en/about/", 390, "dark", 390, 390],
+        ["/en/privacy/", 390, "dark", 390, 390],
+        ["/en/terms/", 390, "dark", 390, 390],
+        ["/en/tools/audio-trimmer/", 390, "dark", 390, 390],
+        ["/en/tools/batch-file-renamer/", 390, "dark", 390, 390],
+        ["/en/tools/code-image-generator/", 390, "dark", 390, 390],
+        ["/en/tools/color-contrast/", 390, "dark", 390, 390],
+        ["/en/tools/comic-page-organizer/", 390, "dark", 390, 390],
+        ["/en/tools/csv-json-converter/", 390, "dark", 390, 390],
+        ["/en/tools/exif-metadata/", 390, "dark", 390, 390],
+        ["/en/tools/file-hash/", 390, "dark", 390, 390],
+        ["/en/tools/image-compressor/", 390, "dark", 390, 390],
+        ["/en/tools/image-converter/", 390, "dark", 390, 390],
+        ["/en/tools/image-resize-crop/", 390, "dark", 390, 390],
+        ["/en/tools/image-watermark/", 390, "dark", 390, 390],
+        ["/en/tools/images-to-pdf/", 390, "dark", 390, 390],
+        ["/en/tools/json-formatter/", 390, "dark", 390, 390],
+        ["/en/tools/markdown-editor/", 390, "dark", 390, 390],
+        ["/en/tools/palette-extractor/", 390, "dark", 390, 390],
+        ["/en/tools/pdf-merge/", 390, "dark", 390, 390],
+        ["/en/tools/pdf-split/", 390, "dark", 390, 390],
+        ["/en/tools/regex-tester/", 390, "dark", 390, 390],
+        ["/en/tools/subtitle-tools/", 390, "dark", 390, 390],
+        ["/en/tools/svg-converter/", 390, "dark", 390, 390],
+        ["/en/tools/text-cleaner/", 390, "dark", 390, 390],
+        ["/en/tools/text-diff/", 390, "dark", 390, 390],
+        ["/en/tools/timestamp-converter/", 390, "dark", 390, 390],
+        ["/en/tools/url-base64/", 390, "dark", 390, 390],
+        ["/en/tools/uuid-generator/", 390, "dark", 390, 390],
+        ["/en/tools/video-frame-extractor/", 390, "dark", 390, 390],
+        ["/en/tools/zip-manager/", 390, "dark", 390, 390]
+      ]
+    },
+    "catalogs": [
+      {
+        "region": "global",
+        "locale": "en",
+        "scope": "/tools/",
+        "query": "UUID Generator",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "global",
+        "locale": "zh-Hant",
+        "scope": "/zh-hant/tools/",
+        "query": "UUID 產生器",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "global",
+        "locale": "zh",
+        "scope": "/zh/tools/",
+        "query": "UUID 生成器",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "global",
+        "locale": "es",
+        "scope": "/es/tools/",
+        "query": "Generador de UUID",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "global",
+        "locale": "ja",
+        "scope": "/ja/tools/",
+        "query": "UUID 生成",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "global",
+        "locale": "ko",
+        "scope": "/ko/tools/",
+        "query": "UUID 생성기",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "global",
+        "locale": "pt-BR",
+        "scope": "/pt/tools/",
+        "query": "Gerador de UUID",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "global",
+        "locale": "de",
+        "scope": "/de/tools/",
+        "query": "UUID-Generator",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "global",
+        "locale": "fr",
+        "scope": "/fr/tools/",
+        "query": "Générateur d’UUID",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "cn",
+        "locale": "en",
+        "scope": "/en/tools/",
+        "query": "UUID Generator",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "cn",
+        "locale": "zh",
+        "scope": "/tools/",
+        "query": "UUID 生成器",
+        "matchCount": 12,
+        "accessibilityState": true
+      }
+    ],
+    "menus": [
+      {
+        "region": "global",
+        "locale": "en",
+        "scope": "/about/",
+        "target": "/zh/about/",
+        "href": "https://tool4furry.cn/en/about/",
+        "targetFallback": false,
+        "shortFit": {
+          "visible": 415,
+          "content": 415,
+          "bottom": 477,
+          "viewport": 900
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "global",
+        "locale": "zh",
+        "scope": "/zh/about/",
+        "target": "/about/",
+        "href": "https://tool4furry.cn/about/",
+        "targetFallback": false,
+        "shortFit": {
+          "visible": 306,
+          "content": 415,
+          "bottom": 364,
+          "viewport": 380
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "global",
+        "locale": "zh-Hant",
+        "scope": "/zh-hant/about/",
+        "target": "/about/",
+        "href": "https://tool4furry.cn/about/",
+        "targetFallback": true,
+        "shortFit": {
+          "visible": 424,
+          "content": 424,
+          "bottom": 486.078125,
+          "viewport": 900
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "global",
+        "locale": "es",
+        "scope": "/es/about/",
+        "target": "/about/",
+        "href": "https://tool4furry.cn/about/",
+        "targetFallback": true,
+        "shortFit": {
+          "visible": 424,
+          "content": 424,
+          "bottom": 486.078125,
+          "viewport": 900
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "global",
+        "locale": "ja",
+        "scope": "/ja/about/",
+        "target": "/about/",
+        "href": "https://tool4furry.cn/about/",
+        "targetFallback": true,
+        "shortFit": {
+          "visible": 306,
+          "content": 424,
+          "bottom": 364,
+          "viewport": 380
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "global",
+        "locale": "ko",
+        "scope": "/ko/about/",
+        "target": "/about/",
+        "href": "https://tool4furry.cn/about/",
+        "targetFallback": true,
+        "shortFit": {
+          "visible": 306,
+          "content": 424,
+          "bottom": 364,
+          "viewport": 380
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "global",
+        "locale": "pt-BR",
+        "scope": "/pt/about/",
+        "target": "/about/",
+        "href": "https://tool4furry.cn/about/",
+        "targetFallback": true,
+        "shortFit": {
+          "visible": 306,
+          "content": 440,
+          "bottom": 364,
+          "viewport": 380
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "global",
+        "locale": "de",
+        "scope": "/de/about/",
+        "target": "/about/",
+        "href": "https://tool4furry.cn/about/",
+        "targetFallback": true,
+        "shortFit": {
+          "visible": 306,
+          "content": 440,
+          "bottom": 364,
+          "viewport": 380
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "global",
+        "locale": "fr",
+        "scope": "/fr/about/",
+        "target": "/about/",
+        "href": "https://tool4furry.cn/about/",
+        "targetFallback": true,
+        "shortFit": {
+          "visible": 306,
+          "content": 424,
+          "bottom": 364,
+          "viewport": 380
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "cn",
+        "locale": "en",
+        "scope": "/en/about/",
+        "target": "/about/",
+        "href": "https://tool4furry.com/about/",
+        "targetFallback": false,
+        "shortFit": {
+          "visible": 149,
+          "content": 149,
+          "bottom": 207,
+          "viewport": 380
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "cn",
+        "locale": "zh",
+        "scope": "/about/",
+        "target": "/en/about/",
+        "href": "https://tool4furry.com/zh/about/",
+        "targetFallback": false,
+        "shortFit": {
+          "visible": 149,
+          "content": 149,
+          "bottom": 211,
+          "viewport": 900
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "global",
+        "locale": "fr",
+        "noJavaScript": true,
+        "source": "/fr/about/",
+        "destination": "/ja/about/"
+      }
+    ],
+    "fonts": [
+      {
+        "region": "global",
+        "locale": "en",
+        "route": "/",
+        "width": 1280,
+        "theme": "dark",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/",
+          "encoded": 24407,
+          "decoded": 136118,
+          "transfer": 24707
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 2,
+            "raw": 167316,
+            "encoded": 57533
+          },
+          "woff2": {
+            "count": 1,
+            "raw": 36932,
+            "encoded": 36932
+          }
+        },
+        "totalRequests": 49,
+        "totalTransfer": 796961,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 6
+        }
+      },
+      {
+        "region": "global",
+        "locale": "en",
+        "route": "/tools/uuid-generator/",
+        "width": 1280,
+        "theme": "dark",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/tools/uuid-generator/",
+          "encoded": 26929,
+          "decoded": 137176,
+          "transfer": 27229
+        },
+        "cold": {
+          "javascript": {
+            "count": 27,
+            "raw": 459373,
+            "encoded": 153708
+          },
+          "css": {
+            "count": 37,
+            "raw": 264208,
+            "encoded": 89028
+          },
+          "woff2": {
+            "count": 1,
+            "raw": 36932,
+            "encoded": 36932
+          }
+        },
+        "totalRequests": 96,
+        "totalTransfer": 365709,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 13
+        }
+      },
+      {
+        "region": "global",
+        "locale": "zh",
+        "route": "/zh/",
+        "width": 390,
+        "theme": "light",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Mixed Fallback\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/zh/",
+          "encoded": 25588,
+          "decoded": 135966,
+          "transfer": 25888
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 2,
+            "raw": 167316,
+            "encoded": 57533
+          },
+          "woff2": {
+            "count": 15,
+            "raw": 865232,
+            "encoded": 865232
+          }
+        },
+        "totalRequests": 54,
+        "totalTransfer": 1013012,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 0
+        }
+      },
+      {
+        "region": "global",
+        "locale": "zh-Hant",
+        "route": "/zh-hant/",
+        "width": 1280,
+        "theme": "light",
+        "fontStack": "\"DM Sans Variable\", \"Noto Sans TC Variable\", system-ui, sans-serif",
+        "html": {
+          "path": "/zh-hant/",
+          "encoded": 25470,
+          "decoded": 135696,
+          "transfer": 25770
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 3,
+            "raw": 279624,
+            "encoded": 93273
+          },
+          "woff2": {
+            "count": 16,
+            "raw": 1042108,
+            "encoded": 1042108
+          }
+        },
+        "totalRequests": 65,
+        "totalTransfer": 1843740,
+        "supplemental": {
+          "profile": "tc",
+          "woff2Requests": 15,
+          "woff2BodyBytes": 1005176,
+          "cssBodyBytes": 112308,
+          "totalTransferredBytes": 1045716,
+          "openedMenuExtraFiles": 0
+        }
+      },
+      {
+        "region": "global",
+        "locale": "zh-Hant",
+        "route": "/zh-hant/tools/uuid-generator/",
+        "width": 1280,
+        "theme": "light",
+        "fontStack": "\"DM Sans Variable\", \"Noto Sans TC Variable\", system-ui, sans-serif",
+        "html": {
+          "path": "/zh-hant/tools/uuid-generator/",
+          "encoded": 28758,
+          "decoded": 137162,
+          "transfer": 29058
+        },
+        "cold": {
+          "javascript": {
+            "count": 34,
+            "raw": 496749,
+            "encoded": 167878
+          },
+          "css": {
+            "count": 38,
+            "raw": 376516,
+            "encoded": 124768
+          },
+          "woff2": {
+            "count": 14,
+            "raw": 937204,
+            "encoded": 937204
+          }
+        },
+        "totalRequests": 117,
+        "totalTransfer": 1324020,
+        "supplemental": {
+          "profile": "tc",
+          "woff2Requests": 13,
+          "woff2BodyBytes": 900272,
+          "cssBodyBytes": 112308,
+          "totalTransferredBytes": 940212,
+          "openedMenuExtraFiles": 0
+        }
+      },
+      {
+        "region": "global",
+        "locale": "es",
+        "route": "/es/",
+        "width": 1280,
+        "theme": "dark",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/es/",
+          "encoded": 24538,
+          "decoded": 137136,
+          "transfer": 24838
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 2,
+            "raw": 167316,
+            "encoded": 57533
+          },
+          "woff2": {
+            "count": 1,
+            "raw": 36932,
+            "encoded": 36932
+          }
+        },
+        "totalRequests": 49,
+        "totalTransfer": 797092,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 6
+        }
+      },
+      {
+        "region": "global",
+        "locale": "ja",
+        "route": "/ja/",
+        "width": 390,
+        "theme": "light",
+        "fontStack": "\"DM Sans Variable\", \"Noto Sans JP Variable\", system-ui, sans-serif",
+        "html": {
+          "path": "/ja/",
+          "encoded": 25712,
+          "decoded": 138458,
+          "transfer": 26012
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 3,
+            "raw": 272531,
+            "encoded": 88782
+          },
+          "woff2": {
+            "count": 31,
+            "raw": 682060,
+            "encoded": 682060
+          }
+        },
+        "totalRequests": 71,
+        "totalTransfer": 866313,
+        "supplemental": {
+          "profile": "jp",
+          "woff2Requests": 30,
+          "woff2BodyBytes": 645128,
+          "cssBodyBytes": 105215,
+          "totalTransferredBytes": 685677,
+          "openedMenuExtraFiles": 0
+        }
+      },
+      {
+        "region": "global",
+        "locale": "ko",
+        "route": "/ko/",
+        "width": 320,
+        "theme": "dark",
+        "fontStack": "\"DM Sans Variable\", \"Noto Sans KR Variable\", system-ui, sans-serif",
+        "html": {
+          "path": "/ko/",
+          "encoded": 25268,
+          "decoded": 137137,
+          "transfer": 25568
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 3,
+            "raw": 255150,
+            "encoded": 81650
+          },
+          "woff2": {
+            "count": 14,
+            "raw": 259988,
+            "encoded": 259988
+          }
+        },
+        "totalRequests": 54,
+        "totalTransfer": 431565,
+        "supplemental": {
+          "profile": "kr",
+          "woff2Requests": 14,
+          "woff2BodyBytes": 242756,
+          "cssBodyBytes": 87834,
+          "totalTransferredBytes": 271373,
+          "openedMenuExtraFiles": 1
+        }
+      },
+      {
+        "region": "global",
+        "locale": "pt-BR",
+        "route": "/pt/",
+        "width": 390,
+        "theme": "light",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/pt/",
+          "encoded": 24479,
+          "decoded": 136373,
+          "transfer": 24779
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 2,
+            "raw": 167316,
+            "encoded": 57533
+          },
+          "woff2": {
+            "count": 1,
+            "raw": 36932,
+            "encoded": 36932
+          }
+        },
+        "totalRequests": 40,
+        "totalTransfer": 179403,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 6
+        }
+      },
+      {
+        "region": "global",
+        "locale": "de",
+        "route": "/de/",
+        "width": 320,
+        "theme": "dark",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/de/",
+          "encoded": 24645,
+          "decoded": 136529,
+          "transfer": 24945
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 2,
+            "raw": 167316,
+            "encoded": 57533
+          },
+          "woff2": {
+            "count": 1,
+            "raw": 36932,
+            "encoded": 36932
+          }
+        },
+        "totalRequests": 39,
+        "totalTransfer": 163364,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 7
+        }
+      },
+      {
+        "region": "global",
+        "locale": "fr",
+        "route": "/fr/",
+        "width": 390,
+        "theme": "light",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/fr/",
+          "encoded": 24291,
+          "decoded": 135866,
+          "transfer": 24591
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 2,
+            "raw": 167316,
+            "encoded": 57533
+          },
+          "woff2": {
+            "count": 1,
+            "raw": 36932,
+            "encoded": 36932
+          }
+        },
+        "totalRequests": 40,
+        "totalTransfer": 179215,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 6
+        }
+      },
+      {
+        "region": "global",
+        "locale": "fr",
+        "route": "/fr/tools/uuid-generator/",
+        "width": 390,
+        "theme": "light",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/fr/tools/uuid-generator/",
+          "encoded": 27735,
+          "decoded": 137805,
+          "transfer": 28035
+        },
+        "cold": {
+          "javascript": {
+            "count": 34,
+            "raw": 496749,
+            "encoded": 167878
+          },
+          "css": {
+            "count": 37,
+            "raw": 264208,
+            "encoded": 89028
+          },
+          "woff2": {
+            "count": 1,
+            "raw": 36932,
+            "encoded": 36932
+          }
+        },
+        "totalRequests": 103,
+        "totalTransfer": 382785,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 6
+        }
+      },
+      {
+        "region": "cn",
+        "locale": "en",
+        "route": "/en/",
+        "width": 390,
+        "theme": "dark",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/en/",
+          "encoded": 24304,
+          "decoded": 135452,
+          "transfer": 24604
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 2,
+            "raw": 167316,
+            "encoded": 57533
+          },
+          "woff2": {
+            "count": 3,
+            "raw": 144200,
+            "encoded": 144200
+          }
+        },
+        "totalRequests": 41,
+        "totalTransfer": 270891,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 3
+        }
+      },
+      {
+        "region": "cn",
+        "locale": "en",
+        "route": "/en/tools/uuid-generator/",
+        "width": 390,
+        "theme": "dark",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/en/tools/uuid-generator/",
+          "encoded": 26553,
+          "decoded": 134392,
+          "transfer": 26853
+        },
+        "cold": {
+          "javascript": {
+            "count": 20,
+            "raw": 426054,
+            "encoded": 140354
+          },
+          "css": {
+            "count": 36,
+            "raw": 259076,
+            "encoded": 87770
+          },
+          "woff2": {
+            "count": 3,
+            "raw": 144200,
+            "encoded": 144200
+          }
+        },
+        "totalRequests": 90,
+        "totalTransfer": 456189,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 17
+        }
+      },
+      {
+        "region": "cn",
+        "locale": "zh",
+        "route": "/",
+        "width": 1280,
+        "theme": "light",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Mixed Fallback\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/",
+          "encoded": 25682,
+          "decoded": 134898,
+          "transfer": 25982
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 2,
+            "raw": 167316,
+            "encoded": 57533
+          },
+          "woff2": {
+            "count": 16,
+            "raw": 926308,
+            "encoded": 926308
+          }
+        },
+        "totalRequests": 63,
+        "totalTransfer": 1678857,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 1
+        }
+      }
+    ],
+    "ime": [
+      {
+        "region": "global",
+        "locale": "zh-Hant",
+        "route": "text-cleaner",
+        "value": "青色",
+        "events": [
+          [
+            "compositionstart",
+            ""
+          ],
+          [
+            "compositionupdate",
+            "ㄑㄧㄥ"
+          ],
+          [
+            "compositionupdate",
+            "青色"
+          ],
+          [
+            "compositionend",
+            "青色"
+          ]
+        ]
+      },
+      {
+        "region": "global",
+        "locale": "ja",
+        "route": "text-cleaner",
+        "value": "森林",
+        "events": [
+          [
+            "compositionstart",
+            ""
+          ],
+          [
+            "compositionupdate",
+            "しんりん"
+          ],
+          [
+            "compositionupdate",
+            "森林"
+          ],
+          [
+            "compositionend",
+            "森林"
+          ]
+        ]
+      },
+      {
+        "region": "global",
+        "locale": "ko",
+        "route": "text-cleaner",
+        "value": "한국어",
+        "events": [
+          [
+            "compositionstart",
+            ""
+          ],
+          [
+            "compositionupdate",
+            "ㅎㅏㄴ"
+          ],
+          [
+            "compositionupdate",
+            "한국어"
+          ],
+          [
+            "compositionend",
+            "한국어"
+          ]
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "formal": {
+    "chromium": "158.0.8127.37",
+    "traversedRouteColumns": [
+      "path",
+      "width",
+      "theme",
+      "clientWidth",
+      "scrollWidth"
+    ],
+    "traversed": {
+      "global/en": [
+        [
+          "/",
+          1280,
+          "dark",
+          1280,
+          1280
+        ],
+        ["/tools/", 1280, "dark", 1280, 1280],
+        ["/about/", 1280, "dark", 1280, 1280],
+        ["/privacy/", 1280, "dark", 1280, 1280],
+        ["/terms/", 1280, "dark", 1280, 1280],
+        ["/404.html", 1280, "dark", 1280, 1280],
+        ["/tools/audio-trimmer/", 1280, "dark", 1280, 1280],
+        ["/tools/batch-file-renamer/", 1280, "dark", 1280, 1280],
+        ["/tools/code-image-generator/", 1280, "dark", 1280, 1280],
+        ["/tools/color-contrast/", 1280, "dark", 1280, 1280],
+        ["/tools/comic-page-organizer/", 1280, "dark", 1280, 1280],
+        ["/tools/csv-json-converter/", 1280, "dark", 1280, 1280],
+        ["/tools/exif-metadata/", 1280, "dark", 1280, 1280],
+        ["/tools/file-hash/", 1280, "dark", 1280, 1280],
+        ["/tools/image-compressor/", 1280, "dark", 1280, 1280],
+        ["/tools/image-converter/", 1280, "dark", 1280, 1280],
+        ["/tools/image-resize-crop/", 1280, "dark", 1280, 1280],
+        ["/tools/image-watermark/", 1280, "dark", 1280, 1280],
+        ["/tools/images-to-pdf/", 1280, "dark", 1280, 1280],
+        ["/tools/json-formatter/", 1280, "dark", 1280, 1280],
+        ["/tools/markdown-editor/", 1280, "dark", 1280, 1280],
+        ["/tools/palette-extractor/", 1280, "dark", 1280, 1280],
+        ["/tools/pdf-merge/", 1280, "dark", 1280, 1280],
+        ["/tools/pdf-split/", 1280, "dark", 1280, 1280],
+        ["/tools/regex-tester/", 1280, "dark", 1280, 1280],
+        ["/tools/subtitle-tools/", 1280, "dark", 1280, 1280],
+        ["/tools/svg-converter/", 1280, "dark", 1280, 1280],
+        ["/tools/text-cleaner/", 1280, "dark", 1280, 1280],
+        ["/tools/text-diff/", 1280, "dark", 1280, 1280],
+        ["/tools/timestamp-converter/", 1280, "dark", 1280, 1280],
+        ["/tools/url-base64/", 1280, "dark", 1280, 1280],
+        ["/tools/uuid-generator/", 1280, "dark", 1280, 1280],
+        ["/tools/video-frame-extractor/", 1280, "dark", 1280, 1280],
+        ["/tools/zip-manager/", 1280, "dark", 1280, 1280]
+      ],
+      "global/zh": [
+        ["/zh/", 390, "light", 390, 390],
+        ["/zh/tools/", 390, "light", 390, 390],
+        ["/zh/about/", 390, "light", 390, 390],
+        ["/zh/privacy/", 390, "light", 390, 390],
+        ["/zh/terms/", 390, "light", 390, 390],
+        ["/zh/tools/audio-trimmer/", 390, "light", 390, 390],
+        ["/zh/tools/batch-file-renamer/", 390, "light", 390, 390],
+        ["/zh/tools/code-image-generator/", 390, "light", 390, 390],
+        ["/zh/tools/color-contrast/", 390, "light", 390, 390],
+        ["/zh/tools/comic-page-organizer/", 390, "light", 390, 390],
+        ["/zh/tools/csv-json-converter/", 390, "light", 390, 390],
+        ["/zh/tools/exif-metadata/", 390, "light", 390, 390],
+        ["/zh/tools/file-hash/", 390, "light", 390, 390],
+        ["/zh/tools/image-compressor/", 390, "light", 390, 390],
+        ["/zh/tools/image-converter/", 390, "light", 390, 390],
+        ["/zh/tools/image-resize-crop/", 390, "light", 390, 390],
+        ["/zh/tools/image-watermark/", 390, "light", 390, 390],
+        ["/zh/tools/images-to-pdf/", 390, "light", 390, 390],
+        ["/zh/tools/json-formatter/", 390, "light", 390, 390],
+        ["/zh/tools/markdown-editor/", 390, "light", 390, 390],
+        ["/zh/tools/palette-extractor/", 390, "light", 390, 390],
+        ["/zh/tools/pdf-merge/", 390, "light", 390, 390],
+        ["/zh/tools/pdf-split/", 390, "light", 390, 390],
+        ["/zh/tools/regex-tester/", 390, "light", 390, 390],
+        ["/zh/tools/subtitle-tools/", 390, "light", 390, 390],
+        ["/zh/tools/svg-converter/", 390, "light", 390, 390],
+        ["/zh/tools/text-cleaner/", 390, "light", 390, 390],
+        ["/zh/tools/text-diff/", 390, "light", 390, 390],
+        ["/zh/tools/timestamp-converter/", 390, "light", 390, 390],
+        ["/zh/tools/url-base64/", 390, "light", 390, 390],
+        ["/zh/tools/uuid-generator/", 390, "light", 390, 390],
+        ["/zh/tools/video-frame-extractor/", 390, "light", 390, 390],
+        ["/zh/tools/zip-manager/", 390, "light", 390, 390]
+      ],
+      "cn/zh": [
+        [
+          "/",
+          1280,
+          "light",
+          1280,
+          1280
+        ],
+        ["/tools/", 1280, "light", 1280, 1280],
+        ["/about/", 1280, "light", 1280, 1280],
+        ["/privacy/", 1280, "light", 1280, 1280],
+        ["/terms/", 1280, "light", 1280, 1280],
+        ["/404.html", 1280, "light", 1280, 1280],
+        ["/tools/audio-trimmer/", 1280, "light", 1280, 1280],
+        ["/tools/batch-file-renamer/", 1280, "light", 1280, 1280],
+        ["/tools/code-image-generator/", 1280, "light", 1280, 1280],
+        ["/tools/color-contrast/", 1280, "light", 1280, 1280],
+        ["/tools/comic-page-organizer/", 1280, "light", 1280, 1280],
+        ["/tools/csv-json-converter/", 1280, "light", 1280, 1280],
+        ["/tools/exif-metadata/", 1280, "light", 1280, 1280],
+        ["/tools/file-hash/", 1280, "light", 1280, 1280],
+        ["/tools/image-compressor/", 1280, "light", 1280, 1280],
+        ["/tools/image-converter/", 1280, "light", 1280, 1280],
+        ["/tools/image-resize-crop/", 1280, "light", 1280, 1280],
+        ["/tools/image-watermark/", 1280, "light", 1280, 1280],
+        ["/tools/images-to-pdf/", 1280, "light", 1280, 1280],
+        ["/tools/json-formatter/", 1280, "light", 1280, 1280],
+        ["/tools/markdown-editor/", 1280, "light", 1280, 1280],
+        ["/tools/palette-extractor/", 1280, "light", 1280, 1280],
+        ["/tools/pdf-merge/", 1280, "light", 1280, 1280],
+        ["/tools/pdf-split/", 1280, "light", 1280, 1280],
+        ["/tools/regex-tester/", 1280, "light", 1280, 1280],
+        ["/tools/subtitle-tools/", 1280, "light", 1280, 1280],
+        ["/tools/svg-converter/", 1280, "light", 1280, 1280],
+        ["/tools/text-cleaner/", 1280, "light", 1280, 1280],
+        ["/tools/text-diff/", 1280, "light", 1280, 1280],
+        ["/tools/timestamp-converter/", 1280, "light", 1280, 1280],
+        ["/tools/url-base64/", 1280, "light", 1280, 1280],
+        ["/tools/uuid-generator/", 1280, "light", 1280, 1280],
+        ["/tools/video-frame-extractor/", 1280, "light", 1280, 1280],
+        ["/tools/zip-manager/", 1280, "light", 1280, 1280]
+      ],
+      "cn/en": [
+        ["/en/", 390, "dark", 390, 390],
+        ["/en/tools/", 390, "dark", 390, 390],
+        ["/en/about/", 390, "dark", 390, 390],
+        ["/en/privacy/", 390, "dark", 390, 390],
+        ["/en/terms/", 390, "dark", 390, 390],
+        ["/en/tools/audio-trimmer/", 390, "dark", 390, 390],
+        ["/en/tools/batch-file-renamer/", 390, "dark", 390, 390],
+        ["/en/tools/code-image-generator/", 390, "dark", 390, 390],
+        ["/en/tools/color-contrast/", 390, "dark", 390, 390],
+        ["/en/tools/comic-page-organizer/", 390, "dark", 390, 390],
+        ["/en/tools/csv-json-converter/", 390, "dark", 390, 390],
+        ["/en/tools/exif-metadata/", 390, "dark", 390, 390],
+        ["/en/tools/file-hash/", 390, "dark", 390, 390],
+        ["/en/tools/image-compressor/", 390, "dark", 390, 390],
+        ["/en/tools/image-converter/", 390, "dark", 390, 390],
+        ["/en/tools/image-resize-crop/", 390, "dark", 390, 390],
+        ["/en/tools/image-watermark/", 390, "dark", 390, 390],
+        ["/en/tools/images-to-pdf/", 390, "dark", 390, 390],
+        ["/en/tools/json-formatter/", 390, "dark", 390, 390],
+        ["/en/tools/markdown-editor/", 390, "dark", 390, 390],
+        ["/en/tools/palette-extractor/", 390, "dark", 390, 390],
+        ["/en/tools/pdf-merge/", 390, "dark", 390, 390],
+        ["/en/tools/pdf-split/", 390, "dark", 390, 390],
+        ["/en/tools/regex-tester/", 390, "dark", 390, 390],
+        ["/en/tools/subtitle-tools/", 390, "dark", 390, 390],
+        ["/en/tools/svg-converter/", 390, "dark", 390, 390],
+        ["/en/tools/text-cleaner/", 390, "dark", 390, 390],
+        ["/en/tools/text-diff/", 390, "dark", 390, 390],
+        ["/en/tools/timestamp-converter/", 390, "dark", 390, 390],
+        ["/en/tools/url-base64/", 390, "dark", 390, 390],
+        ["/en/tools/uuid-generator/", 390, "dark", 390, 390],
+        ["/en/tools/video-frame-extractor/", 390, "dark", 390, 390],
+        ["/en/tools/zip-manager/", 390, "dark", 390, 390]
+      ]
+    },
+    "catalogs": [
+      {
+        "region": "global",
+        "locale": "en",
+        "scope": "/tools/",
+        "query": "UUID Generator",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "global",
+        "locale": "zh",
+        "scope": "/zh/tools/",
+        "query": "UUID 生成器",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "cn",
+        "locale": "zh",
+        "scope": "/tools/",
+        "query": "UUID 生成器",
+        "matchCount": 12,
+        "accessibilityState": true
+      },
+      {
+        "region": "cn",
+        "locale": "en",
+        "scope": "/en/tools/",
+        "query": "UUID Generator",
+        "matchCount": 12,
+        "accessibilityState": true
+      }
+    ],
+    "menus": [
+      {
+        "region": "global",
+        "locale": "en",
+        "scope": "/about/",
+        "target": "/zh/about/",
+        "href": "https://tool4furry.cn/en/about/",
+        "targetFallback": false,
+        "shortFit": {
+          "visible": 149,
+          "content": 149,
+          "bottom": 211,
+          "viewport": 900
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "global",
+        "locale": "zh",
+        "scope": "/zh/about/",
+        "target": "/about/",
+        "href": "https://tool4furry.cn/about/",
+        "targetFallback": false,
+        "shortFit": {
+          "visible": 149,
+          "content": 149,
+          "bottom": 207,
+          "viewport": 380
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "cn",
+        "locale": "zh",
+        "scope": "/about/",
+        "target": "/en/about/",
+        "href": "https://tool4furry.com/zh/about/",
+        "targetFallback": false,
+        "shortFit": {
+          "visible": 149,
+          "content": 149,
+          "bottom": 211,
+          "viewport": 900
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      },
+      {
+        "region": "cn",
+        "locale": "en",
+        "scope": "/en/about/",
+        "target": "/about/",
+        "href": "https://tool4furry.com/about/",
+        "targetFallback": false,
+        "shortFit": {
+          "visible": 149,
+          "content": 149,
+          "bottom": 207,
+          "viewport": 380
+        },
+        "keyboard": true,
+        "outsideClose": true,
+        "localCrossRegion": true
+      }
+    ],
+    "fonts": [
+      {
+        "region": "global",
+        "locale": "en",
+        "route": "/",
+        "width": 1280,
+        "theme": "dark",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/",
+          "encoded": 24213,
+          "decoded": 135039,
+          "transfer": 24513
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 2,
+            "raw": 167316,
+            "encoded": 57533
+          },
+          "woff2": {
+            "count": 1,
+            "raw": 36932,
+            "encoded": 36932
+          }
+        },
+        "totalRequests": 48,
+        "totalTransfer": 780562,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 4
+        }
+      },
+      {
+        "region": "global",
+        "locale": "en",
+        "route": "/tools/uuid-generator/",
+        "width": 1280,
+        "theme": "dark",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/tools/uuid-generator/",
+          "encoded": 26421,
+          "decoded": 133776,
+          "transfer": 26721
+        },
+        "cold": {
+          "javascript": {
+            "count": 34,
+            "raw": 496749,
+            "encoded": 167878
+          },
+          "css": {
+            "count": 37,
+            "raw": 264235,
+            "encoded": 89024
+          },
+          "woff2": {
+            "count": 1,
+            "raw": 36932,
+            "encoded": 36932
+          }
+        },
+        "totalRequests": 103,
+        "totalTransfer": 381467,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 3
+        }
+      },
+      {
+        "region": "global",
+        "locale": "zh",
+        "route": "/zh/",
+        "width": 390,
+        "theme": "light",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Mixed Fallback\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/zh/",
+          "encoded": 25404,
+          "decoded": 134887,
+          "transfer": 25704
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 2,
+            "raw": 167316,
+            "encoded": 57533
+          },
+          "woff2": {
+            "count": 15,
+            "raw": 865232,
+            "encoded": 865232
+          }
+        },
+        "totalRequests": 54,
+        "totalTransfer": 1012828,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 0
+        }
+      },
+      {
+        "region": "cn",
+        "locale": "zh",
+        "route": "/",
+        "width": 1280,
+        "theme": "light",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Mixed Fallback\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/",
+          "encoded": 25682,
+          "decoded": 134898,
+          "transfer": 25982
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 2,
+            "raw": 167316,
+            "encoded": 57533
+          },
+          "woff2": {
+            "count": 16,
+            "raw": 926308,
+            "encoded": 926308
+          }
+        },
+        "totalRequests": 63,
+        "totalTransfer": 1678857,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 1
+        }
+      },
+      {
+        "region": "cn",
+        "locale": "en",
+        "route": "/en/",
+        "width": 390,
+        "theme": "dark",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/en/",
+          "encoded": 24304,
+          "decoded": 135452,
+          "transfer": 24604
+        },
+        "cold": {
+          "javascript": {
+            "count": 2,
+            "raw": 2650,
+            "encoded": 1366
+          },
+          "css": {
+            "count": 2,
+            "raw": 167316,
+            "encoded": 57533
+          },
+          "woff2": {
+            "count": 3,
+            "raw": 144200,
+            "encoded": 144200
+          }
+        },
+        "totalRequests": 42,
+        "totalTransfer": 287096,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 2
+        }
+      },
+      {
+        "region": "cn",
+        "locale": "en",
+        "route": "/en/tools/uuid-generator/",
+        "width": 390,
+        "theme": "dark",
+        "fontStack": "\"DM Sans Variable\", \"T4F DM Sans Fallback\", \"Noto Sans SC Variable\", \"T4F Noto SC Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "html": {
+          "path": "/en/tools/uuid-generator/",
+          "encoded": 26553,
+          "decoded": 134392,
+          "transfer": 26853
+        },
+        "cold": {
+          "javascript": {
+            "count": 34,
+            "raw": 496749,
+            "encoded": 167878
+          },
+          "css": {
+            "count": 37,
+            "raw": 264208,
+            "encoded": 89028
+          },
+          "woff2": {
+            "count": 3,
+            "raw": 144200,
+            "encoded": 144200
+          }
+        },
+        "totalRequests": 105,
+        "totalTransfer": 489471,
+        "supplemental": {
+          "profile": null,
+          "woff2Requests": 0,
+          "woff2BodyBytes": 0,
+          "cssBodyBytes": 0,
+          "totalTransferredBytes": 0,
+          "openedMenuExtraFiles": 2
+        }
+      }
+    ],
+    "ime": [],
+    "errors": []
+  }
+}

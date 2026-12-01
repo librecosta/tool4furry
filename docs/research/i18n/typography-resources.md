@@ -50,3 +50,7 @@ Noto Sans TC、JP、KR 使用固定版本的 Fontsource Variable `5.3.1`。语�
 ## I18N-D 拉丁字形
 
 西班牙语、巴西葡萄牙语、德语和法语沿用 Latin Profile。隔离构建校验既有 DM Sans Latin / Latin Extended WOFF2 与 CSS 的 Unicode Range 和 `font-display`。Chromium 验收分开记录实际页面的请求和补充字形样本触发的 Latin Extended 请求。Code Image Generator 创作字体、KaTeX 及东亚补充字体沿用各自既有交付路径。 [I18N-D 验收](../../evidence/i18n-d/README.md)
+
+## I18N-E 九语联合验收
+
+九语隔离构建交付 TC、JP、KR 的分片和完整 OFL。每页只链接对应的补充字体 CSS，打开语言菜单可按字形使用共享 SC 回退。浏览器对比首页和代表工具的冷加载，核对菜单没有引入其他补充 Profile。现行 CN 与 Global 正式双语产物不交付 TC、JP、KR 补充资源。 [实际产物与请求](../../evidence/i18n-e/README.md#浏览器与资源)

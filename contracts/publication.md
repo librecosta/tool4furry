@@ -61,7 +61,9 @@ Color & Contrast（`color-contrast`）依据 V0.8-B14-D2 维护者授权获得 C
 
 ## 构建与部署隔离
 
-语言资格由 [Region Registry](../src/config/region.ts) 管理。已发布语言必须属于目标与已审阅集合，默认语言必须正式，资格与工具 Registry 独立。现阶段每区有两种正式语言、56 个工具详情页及 10 个站点页面。七个 Global 候选语种排除于正式路由、菜单、字体与发现投影。正式语言需要实质本地化的页面、目录及法务内容，少量界面回退须在审阅中记录。
+语言资格由 [Region Registry](../src/config/region.ts) 管理。已发布语言必须属于目标与已审阅集合，默认语言必须正式，资格与工具 Registry 独立。现阶段每区有两种正式语言、56 个工具详情页及 10 个站点页面。七个 Global 候选语种排除于正式路由、菜单、专属字体与发现投影。正式语言需要实质本地化的页面、目录及法务内容，少量界面回退须在审阅中记录。逐语言登记所需人工和法务审阅及维护者批准。自动覆盖与构建报告作为审阅证据。
+
+Global 的 `SITE_LOCALE_PREVIEW=all` 使用同一套静态路由和菜单，在 `.local/i18n-preview/all` 联合生成正式语言与候选语言。新增候选页面保持 `noindex, nofollow`，正式发现文件只读取正式资格。`node scripts/verify-locale-preview.mjs all` 复核真实页面、投影、发现与字体资源。 [I18N-E 审阅及资格矩阵](../docs/evidence/i18n-e/README.md)
 
 站点使用 [PageKey/PageVariant 图](../src/site/page-variants.ts) 计算自指 canonical 及 HTML/Sitemap 中同一组 hreflang。当前 CN 本地集群使用 `zh-CN`、`en-CN`，Global 本地集群使用 `zh-Hans`、`en`，并将有对应英文版本的页面作为 `x-default`。跨域关系依据 [activeSnapshot](../src/config/alternate-publication.ts) 激活，两域使用同一经核验的发布快照。正式构建不依赖公网响应。用户切站时的目录回退与搜索替代图分别计算。
 

@@ -21,15 +21,27 @@ assertPublishedContent();
 
 const issues = [];
 const sources = new Map();
+// Some existing tool APIs substitute literal tokens after message projection.
+// Their names are invisible to the message interpolator but still part of the copy contract.
+const literalTokens = text => [...text.matchAll(/\{\{([A-Za-z]\w*)\}\}/g)].map(([, token]) => token).sort().join(',');
 const registeredLocales = new Set(regionIds.flatMap(region => regions[region].targetLocales));
-for (const [scope, { en }] of Object.entries(resources)) {
-  for (const locale of Object.keys(resources[scope].translations)) {
+for (const [scope, { en, translations }] of Object.entries(resources)) {
+  for (const locale of Object.keys(translations)) {
     if (!registeredLocales.has(locale) || locale === 'en') issues.push(`${scope}: invalid override locale ${locale}`);
   }
   for (const key of Object.keys(en)) {
     if (!key.startsWith(`${scope}.`)) issues.push(`${scope}: key belongs to another scope: ${key}`);
     if (sources.has(key)) issues.push(`${scope}: duplicate source key ${key}`);
     sources.set(key, scope);
+    const source = en[key];
+    const tokens = typeof source === 'string' && literalTokens(source);
+    if (!tokens) continue;
+    for (const [locale, entries] of Object.entries(translations)) {
+      const target = entries[key];
+      if (target === undefined || target?.english === true) continue;
+      if (typeof target !== 'string' || literalTokens(target) !== tokens)
+        issues.push(`${locale}/${key}: literal substitution tokens must match English: ${tokens}`);
+    }
   }
 }
 
@@ -163,7 +175,7 @@ const candidates = Object.fromEntries(pageCandidateLocales.map(locale => {
     const route = `global/${locale}/${tool.id}`;
     const content = getToolPageContent(tool, 'global', undefined, true, locale);
     const { headings, ...source } = toolPageContents[tool.id].en;
-    const requiredSeo = headings && !Object.hasOwn(scripts, locale) ? { ...source, headings } : source;
+    const requiredSeo = headings ? { ...source, headings } : source;
     const registryFields = staticFields(tool.copy[locale], tool.copy.en, `${route}/registry`);
     const seoFields = staticFields(content, requiredSeo, `${route}/seo`);
     for (const key of ['title', 'description', 'intro'])
