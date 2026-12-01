@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { defaultTheme } from '../styles/theme';
 import { Button } from '../ui/Button';
 import { CheckboxField } from '../ui/CheckboxField';
 import { SegmentedControl } from '../ui/SegmentedControl';
@@ -21,7 +20,7 @@ const paletteOptions = {
   lavender: 'galleryLavender', ocean: 'galleryOcean', mint: 'galleryMint',
   rose: 'galleryRose', amber: 'galleryAmber',
 } as const satisfies Record<string, keyof LabMessages>;
-type Palette = keyof typeof paletteOptions;
+export type GalleryPalette = keyof typeof paletteOptions;
 
 const surfaces = ['page', 'workspace', 'surface', 'surface-panel', 'surface-floating', 'surface-muted', 'surface-hover', 'input-surface'];
 const mapping = [
@@ -46,11 +45,13 @@ function formatOpaqueColor(color: string) {
   return channels ? `#${channels.map(channel => channel.toString(16).padStart(2, '0')).join('').toUpperCase()}` : color;
 }
 
-export default function GalleryTokens(props: GalleryContext) {
+export default function GalleryTokens({ palette, onPaletteChange, ...props }: GalleryContext & {
+  palette: GalleryPalette;
+  onPaletteChange: (palette: GalleryPalette) => void;
+}) {
   const { t } = props;
   const toast = useToast();
   const board = useRef<HTMLDivElement>(null);
-  const [palette, setPalette] = useState<Palette>(defaultTheme.colorTheme);
   const [readings, setReadings] = useState<Record<string, Reading>>({});
   const [name, setName] = useState(t.sampleLabel);
   const [choice, setChoice] = useState('png');
@@ -77,17 +78,8 @@ export default function GalleryTokens(props: GalleryContext) {
     };
     const observer = new MutationObserver(refresh);
     observer.observe(root, { attributes: true, attributeFilter: ['data-appearance', 'data-color-theme'] });
-    const restore = () => { root.dataset.colorTheme = defaultTheme.colorTheme; };
-    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) setPalette(defaultTheme.colorTheme); };
-    window.addEventListener('pagehide', restore);
-    window.addEventListener('pageshow', onPageShow);
     refresh();
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('pagehide', restore);
-      window.removeEventListener('pageshow', onPageShow);
-      restore();
-    };
+    return () => observer.disconnect();
   }, []);
 
   async function copy(value: string) {
@@ -128,11 +120,8 @@ export default function GalleryTokens(props: GalleryContext) {
       <GalleryExample {...props} wide title={t.galleryAccentPalette} source={[...tokenSource, 'src/lab/GalleryTokens.module.scss']}
         consumers={consumers} snippet={'color: var(--t4f-accent);\nbackground-color: var(--t4f-control-selected);'}>
         <SegmentedControl label={t.galleryAccentPalette} value={palette} density="compact" className={s.palettePicker}
-          items={(Object.keys(paletteOptions) as Palette[]).map(value => ({ value, label: t[paletteOptions[value]] }))}
-          onValueChange={value => {
-            document.documentElement.dataset.colorTheme = value;
-            setPalette(value);
-          }} />
+          items={(Object.keys(paletteOptions) as GalleryPalette[]).map(value => ({ value, label: t[paletteOptions[value]] }))}
+          onValueChange={onPaletteChange} />
         <ul className={s.scale}>{accentSteps.map(step => swatch(`palette-accent-${step}`, String(step)))}</ul>
       </GalleryExample>
       <GalleryExample {...props} wide title={t.gallerySemanticMapping} source={tokenSource} consumers={consumers}

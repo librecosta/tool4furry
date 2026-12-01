@@ -15,6 +15,7 @@ export const toolStyleOwners = {
   ImagesToPdf: ['images-to-pdf'],
   ZipManager: ['zip-manager'],
   BatchFileRenamer: ['batch-file-renamer'],
+  FileTaskList: ['exif-metadata', 'file-hash', 'image-compressor', 'image-converter', 'image-resize-crop'],
   FileHash: ['file-hash'],
   TextCleaner: ['text-cleaner'],
   TextDiff: ['text-diff'],

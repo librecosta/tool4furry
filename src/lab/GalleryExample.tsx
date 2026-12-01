@@ -39,11 +39,13 @@ export function GalleryExample({
           <a key={path} className={s.sourcePath} href={`https://github.com/librecosta/tool4furry/blob/develop/${path}`}
             target="_blank" rel="noreferrer">{path}</a>
         ))}
-        <ul aria-label={t.galleryConsumers} className={s.usageLinks}>
-          {consumers.map(([name, tool]) => (
-            <li key={tool}><a className={s.link} href={localizedPath(`/tools/${tool}/`, region, locale)}>{name}</a></li>
-          ))}
-        </ul>
+        {consumers.length ? (
+          <ul aria-label={t.galleryConsumers} className={s.usageLinks}>
+            {consumers.map(([name, tool]) => (
+              <li key={tool}><a className={s.link} href={localizedPath(`/tools/${tool}/`, region, locale)}>{name}</a></li>
+            ))}
+          </ul>
+        ) : <p className={s.sampleLabel}>{t.galleryExampleOnly}</p>}
       </details>
     </article>
   );

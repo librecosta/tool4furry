@@ -20,7 +20,6 @@
     background: transparent; color: var(--t4f-text-primary); font: inherit; font-size: 14px;
     &:focus { outline: none; border-bottom-color: var(--t4f-action); background: color-mix(in srgb, var(--t4f-accent) 8%, transparent); }
     &:disabled { opacity: 0.55; }
-    &::placeholder { color: var(--t4f-text-secondary); }
   }
   .separator { white-space: pre; color: var(--t4f-text-secondary); }
   .numberToken { padding: 3px 6px; border-radius: var(--t4f-radius-sm); background: color-mix(in srgb, var(--t4f-accent) 16%, transparent); color: var(--t4f-accent); font-size: 14px; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,36 @@
+@layer t4f-ui {
+  .state {
+    display: grid;
+    justify-items: center;
+    gap: var(--t4f-space-12);
+    padding-block: var(--t4f-space-16);
+    color: var(--t4f-text-primary);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .compact {
+    justify-items: start;
+    gap: var(--t4f-space-8);
+    padding-block: var(--t4f-space-4);
+    text-align: start;
+  }
+
+  .icon {
+    display: inline-flex;
+    color: var(--t4f-text-tertiary);
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--t4f-space-4);
+    min-inline-size: 0;
+  }
+
+  .title { margin: 0; font-weight: 550; }
+
+  .description {
+    color: var(--t4f-text-secondary);
+    font-size: 13px;
+  }
+}

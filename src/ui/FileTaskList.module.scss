@@ -95,30 +95,7 @@
 
   .progress {
     width: 80px;
-    height: 3px;
     flex-shrink: 0;
-    overflow: hidden;
-    background-color: var(--t4f-border);
-    border-radius: 2px;
-  }
-
-  .bar {
-    display: block;
-    height: 100%;
-    background-color: var(--t4f-accent);
-  }
-
-  .indeterminate {
-    width: 35%;
-    animation-name: animation0;
-    animation-duration: 1.5s;
-    animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite;
-    transform: translateX(90%);
-
-    @media (prefers-reduced-motion: reduce) {
-      animation-name: none;
-    }
   }
 
   .output {
@@ -153,12 +130,4 @@
     color: var(--t4f-danger);
   }
 
-  @keyframes animation0 {
-    from {
-      transform: translateX(-100%);
-    }
-    to {
-      transform: translateX(280%);
-    }
-  }
 }

@@ -227,11 +227,6 @@
       cursor: not-allowed;
     }
 
-    &::placeholder {
-      color: var(--t4f-text-secondary);
-      opacity: 1;
-    }
-
     @media (prefers-reduced-motion: reduce) {
       transition-duration: 0ms;
     }

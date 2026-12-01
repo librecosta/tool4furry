@@ -1,6 +1,6 @@
 import styles from './Button.module.scss';
 import type { ComponentProps, ReactNode } from 'react';
-import { CircleNotchIcon } from '@phosphor-icons/react';
+import { Spinner } from './Spinner';
 import controls from './controls.module.scss';
 
 export interface ButtonProps extends ComponentProps<'button'> {
@@ -34,13 +34,7 @@ export function Button({
       <span className={[styles.content, loading && styles.hidden].filter(Boolean).join(' ')}>
         {children}
       </span>
-      {loading && (
-        <CircleNotchIcon
-          size={20}
-          aria-hidden="true"
-          className={styles.spinner}
-        />
-      )}
+      {loading && <Spinner size="compact" className={styles.spinner} />}
     </button>
   );
 }

@@ -8,6 +8,7 @@ import {
   TextHIcon, TextItalicIcon, TextStrikethroughIcon,
 } from '@phosphor-icons/react';
 import { IconButton } from '../../ui/Button';
+import { MenuItem, MenuSeparator } from '../../ui/ActionMenu';
 import { Tooltip } from '../../ui/Tooltip';
 import menu from '../../styles/menu.module.scss';
 import type { Format } from './commands';
@@ -74,7 +75,7 @@ export function Toolbar({ t, mode, onMode, fullscreen, onFullscreen, onOpen, und
     { id: 'preview', label: t("markdown-editor.preview"), icon: EyeIcon },
   ] as const;
   const menuAction = (label: string, action: () => void, className?: string) =>
-    <Menu.Item key={label} className={[menu.item, className].filter(Boolean).join(' ')} onClick={action}>{label}</Menu.Item>;
+    <MenuItem key={label} label={label} className={className} onSelect={action} />;
   const formatIcon = ({ id, label, icon: Glyph }: typeof structure[number] | typeof emphasis[number], className?: string) =>
     <Icon key={id} label={label} onClick={() => onFormat(id)} className={className}><Glyph size={18} /></Icon>;
   const levels = () => ([1, 2, 3, 4, 5, 6] as const).map(level =>
@@ -114,7 +115,7 @@ export function Toolbar({ t, mode, onMode, fullscreen, onFullscreen, onOpen, und
         {structure.filter(item => item.id !== 'image' && item.id !== 'codeBlock')
           .map(item => menuAction(item.label, () => onFormat(item.id)))}
       </Menu.Group>
-      <Menu.Separator className={s.menuLine} />
+      <MenuSeparator />
       {menuAction(t("markdown-editor.clearDocument"), onClear)}
       {menuAction(t("markdown-editor.loadExample"), onSample)}
       <Menu.CheckboxItem className={menu.item} checked={allowImages} onCheckedChange={onImages}>
@@ -129,11 +130,11 @@ export function Toolbar({ t, mode, onMode, fullscreen, onFullscreen, onOpen, und
       {fullscreen ? <CornersInIcon size={18} /> : <CornersOutIcon size={18} />}
     </Icon>
     <Dropdown label={t("markdown-editor.copyAndDownload")} icon={<DownloadSimpleIcon size={19} />} primary>
-      <Menu.Item className={menu.item} onClick={() => onDeliver('md', false)}>{t("markdown-editor.copyMarkdown")}</Menu.Item>
-      <Menu.Item className={menu.item} onClick={() => onDeliver('md', true)}>{t("markdown-editor.downloadMarkdown")}</Menu.Item>
-      <Menu.Separator className={s.menuLine} />
-      <Menu.Item className={menu.item} disabled={busy} onClick={() => onDeliver('html', false)}>{t("markdown-editor.copyHtml")}</Menu.Item>
-      <Menu.Item className={menu.item} disabled={busy} onClick={() => onDeliver('html', true)}>{t("markdown-editor.downloadHtml")}</Menu.Item>
+      <MenuItem label={t("markdown-editor.copyMarkdown")} onSelect={() => onDeliver('md', false)} />
+      <MenuItem label={t("markdown-editor.downloadMarkdown")} onSelect={() => onDeliver('md', true)} />
+      <MenuSeparator />
+      <MenuItem label={t("markdown-editor.copyHtml")} disabled={busy} onSelect={() => onDeliver('html', false)} />
+      <MenuItem label={t("markdown-editor.downloadHtml")} disabled={busy} onSelect={() => onDeliver('html', true)} />
     </Dropdown>
   </div>;
 }

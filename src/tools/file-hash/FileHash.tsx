@@ -6,6 +6,7 @@ import { Button, IconButton } from '../../ui/Button';
 import { FileDropzone } from '../../ui/FileDropzone';
 import { FileTaskList } from '../../ui/FileTaskList';
 import { FieldFrame, useField } from '../../ui/Field';
+import { Progress } from '../../ui/Progress';
 import { Tooltip } from '../../ui/Tooltip';
 import { Frame, saveBlob } from '../general/ui';
 import { algorithms, comparison, checksumText, checksumDownloadName, type HashAlgorithm } from './core';
@@ -43,7 +44,8 @@ function HashTaskRow({ task, selected, locale, queue, copy }: { task: HashTask; 
       <span className={s.note}>{size(task.file.size)} · {algorithms[task.algorithm].label}</span>
       {task.digest && <code className={s.rowDigest} title={task.digest}>{task.digest}</code>}
       {task.error && <span role="alert" className={s.error}>{translate(locale, failures[task.error])}</span>}
-      {task.status === 'processing' && <div className={row.progress} role="progressbar" aria-label={task.file.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(task.progress * 100)}><span className={row.bar} style={{width: `${task.progress * 100}%`}} /></div>}
+      {task.status === 'processing' && <Progress className={row.progress} label={task.file.name}
+        value={Math.floor(task.progress * 100)} density="compact" showLabel={false} showValue={false} />}
     </div>
     <div className={row.actions}>
       <Tooltip content={translate(locale, "file-hash.copyHash2")}><IconButton variant="ghost" size="sm" className={row.action} label={copyLabel} disabled={!task.digest || task.status !== 'ready'} onClick={() => { if (task.digest) copy(task.digest); }}><CopyIcon size={18} aria-hidden="true" /></IconButton></Tooltip>

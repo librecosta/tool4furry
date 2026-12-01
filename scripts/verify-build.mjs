@@ -1590,7 +1590,7 @@ for (const file of files.filter((file) => file.endsWith('.js'))) {
       `Test implementation leaked: ${file}`,
     );
   assert(
-    !/data-ui-lab|data-gallery-tokens|data-files-lab|data-hero-stage|simulateText|advanceTasks|canvasAction|DEV ONLY/.test(
+    !/data-ui-lab|data-gallery-(?:tokens|catalog|native)|data-files-lab|data-hero-stage|simulateText|advanceTasks|canvasAction|DEV ONLY/.test(
       js,
     ),
     `Demo implementation leaked: ${file}`,

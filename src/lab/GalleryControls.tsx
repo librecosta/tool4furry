@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Radio } from '@base-ui/react/radio';
-import { RadioGroup } from '@base-ui/react/radio-group';
 import { Tabs } from '@base-ui/react/tabs';
 import { CheckIcon, EyeIcon, InfoIcon, QuestionIcon } from '@phosphor-icons/react';
 import { useReducedMotion } from 'motion/react';
@@ -23,15 +21,14 @@ import controlStyles from '../ui/controls.module.scss';
 import selectionStyles from '../ui/selection.module.scss';
 import { HexColorPicker } from '../ui/color-picker/HexColorPicker';
 import { GalleryExample, type GalleryContext } from './GalleryExample';
+import { RadioDemo, SwitchDemo } from './GalleryChoices';
 import s from './UILab.module.scss';
-
-const formats = ['PNG', 'JPEG', 'WebP'] as const;
 
 export function Selection(props: GalleryContext) {
   const { t } = props;
   const [mode, setMode] = useState('quick');
   const [quantity, setQuantity] = useState('single');
-  const [format, setFormat] = useState('PNG');
+  const [checked, setChecked] = useState(true);
   const modes = [
     { value: 'quick', label: t.galleryQuick },
     { value: 'advanced', label: t.galleryAdvanced },
@@ -75,19 +72,14 @@ export function Selection(props: GalleryContext) {
           </Tabs.Panel>
         </Tabs.Root>
       </GalleryExample>
-      <GalleryExample {...props} title="Radio Group"
-        source={['src/tools/code-image-generator/StudioChoices.tsx', 'src/ui/creative-assets/CreativeAssetPicker.tsx']}
-        consumers={[[t.galleryCodeImage, 'code-image-generator'], [t.galleryComicOrganizer, 'comic-page-organizer']]}
-        snippet={'<RadioGroup aria-label="Export format" value={format} onValueChange={setFormat}>\n  <Radio.Root value="PNG"><Radio.Indicator />PNG</Radio.Root>\n  <Radio.Root value="JPEG"><Radio.Indicator />JPEG</Radio.Root>\n</RadioGroup>'}>
-        <p className={s.sampleLabel}>{t.galleryRadioPurpose}</p>
-        <RadioGroup className={s.radioGroup} aria-label={t.galleryRadioPurpose} value={format} onValueChange={setFormat}>
-          {formats.map(value => (
-            <Radio.Root key={value} value={value} className={s.radio}>
-              <span className={s.radioMark} aria-hidden="true"><Radio.Indicator className={s.radioDot} /></span>
-              {value}
-            </Radio.Root>
-          ))}
-        </RadioGroup>
+      <RadioDemo {...props} />
+      <SwitchDemo {...props} />
+      <GalleryExample {...props} title="Checkbox"
+        source={['src/ui/CheckboxField.tsx']}
+        consumers={[[t.galleryImageConverter, 'image-converter']]}
+        snippet={'<CheckboxField label="Include metadata" checked={checked} onCheckedChange={setChecked} />'}>
+        <CheckboxField label={t.enabled} checked={checked} onCheckedChange={setChecked} />
+        <CheckboxField label={t.optionDisabled} checked={checked} onCheckedChange={setChecked} disabled />
       </GalleryExample>
     </>
   );

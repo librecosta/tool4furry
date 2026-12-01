@@ -1,0 +1,40 @@
+@layer t4f-ui {
+  .skeleton {
+    display: block;
+    min-inline-size: 0;
+    background-color: var(--t4f-surface-muted);
+    border-radius: var(--t4f-radius-sm);
+    animation: breathe 1.8s ease-in-out infinite alternate;
+  }
+
+  .text {
+    block-size: 0.65em;
+    border-radius: 999px;
+  }
+
+  .rect { min-block-size: 1em; }
+
+  .circle {
+    inline-size: 1em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  .skeleton[data-paused] { animation: none; }
+
+  @keyframes breathe {
+    from { opacity: 0.62; }
+    to { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .skeleton { animation: none; }
+  }
+
+  @media (forced-colors: active) {
+    .skeleton {
+      forced-color-adjust: none;
+      background-color: GrayText;
+    }
+  }
+}

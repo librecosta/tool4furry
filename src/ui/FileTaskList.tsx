@@ -8,6 +8,7 @@ import {
   TrashIcon,
 } from '@phosphor-icons/react';
 import { IconButton } from './Button';
+import { Progress } from './Progress';
 import { Tooltip } from './Tooltip';
 import controls from './controls.module.scss';
 
@@ -120,32 +121,14 @@ export function FileTaskRow({ item }: { item: FileTaskItem }) {
           )}
         </div>
         {item.status === 'processing' && (
-          <div
-            role="progressbar"
-            aria-label={`${item.name}: ${item.statusLabel}`}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={
-              Number.isFinite(item.progress)
-                ? Math.round(Math.max(0, Math.min(1, item.progress!)) * 100)
-                : undefined
-            }
+          <Progress
+            label={`${item.name}: ${item.statusLabel}`}
+            value={item.progress === undefined ? null : item.progress * 100}
+            density="compact"
+            showLabel={false}
+            showValue={false}
             className={fileTaskStyles.progress}
-          >
-            <span
-              className={[
-                fileTaskStyles.bar,
-                !Number.isFinite(item.progress) && fileTaskStyles.indeterminate,
-              ].filter(Boolean).join(' ')}
-              style={
-                Number.isFinite(item.progress)
-                  ? {
-                      width: `${Math.max(0, Math.min(1, item.progress!)) * 100}%`,
-                    }
-                  : undefined
-              }
-            />
-          </div>
+          />
         )}
       </div>
       <div className={fileTaskStyles.actions}>

@@ -12,23 +12,5 @@
 
   .spinner {
     position: absolute;
-    animation-name: animation0;
-    animation-duration: 1s;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-play-state: running;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation-play-state: paused;
-    }
-  }
-
-  @keyframes animation0 {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
   }
 }

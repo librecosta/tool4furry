@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Region } from '../config/region';
 import { localizedPath, type Locale } from '../i18n/locale';
+import { defaultTheme } from '../styles/theme';
 import { Button } from '../ui/Button';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import WorkbenchShell from '../workbench/WorkbenchShell';
@@ -9,29 +10,47 @@ import {
   Buttons, ColorControls, Feedback, Inputs, Motion, Overlays, Selection,
 } from './GalleryControls';
 import { GalleryExample, type GalleryContext } from './GalleryExample';
+import GalleryCatalog from './GalleryCatalog';
+import { ComboboxDemo } from './GalleryChoices';
+import { DisclosureExamples } from './GalleryDisclosure';
+import { GalleryFeedback } from './GalleryFeedback';
 import GalleryFiles from './GalleryFiles';
-import GalleryTokens from './GalleryTokens';
+import { MenuExamples } from './GalleryMenus';
+import { GalleryIconography, GalleryNative } from './GalleryNative';
+import GalleryTokens, { type GalleryPalette } from './GalleryTokens';
 import type { LabMessages } from './messages';
 import s from './UILab.module.scss';
 
 const groups = [
-  { label: 'galleryFoundation', ids: ['tokens', 'typography', 'motion'] },
-  { label: 'galleryComponents', ids: ['buttons', 'selection', 'inputs', 'color', 'overlays', 'files', 'feedback'] },
-  { label: 'galleryPatterns', ids: ['workbench'] },
+  { label: 'galleryFoundation', ids: ['tokens', 'typography', 'iconography', 'motion', 'native'] },
+  { label: 'galleryActions', ids: ['buttons', 'menus'] },
+  { label: 'gallerySelectionGroup', ids: ['selection'] },
+  { label: 'galleryInputsGroup', ids: ['inputs', 'combobox', 'color'] },
+  { label: 'galleryDisclosureGroup', ids: ['disclosure'] },
+  { label: 'galleryOverlaysGroup', ids: ['overlays'] },
+  { label: 'galleryFeedbackGroup', ids: ['feedback'] },
+  { label: 'galleryDataNavigation', ids: ['catalog'] },
+  { label: 'galleryPatterns', ids: ['files', 'workbench'] },
 ] as const;
 type SectionId = (typeof groups)[number]['ids'][number];
 
 const sections = {
   tokens: { title: 'galleryTokens', summary: 'galleryTokensSummary' },
   typography: { title: 'galleryTypography', summary: 'galleryTypographySummary' },
+  iconography: { title: 'galleryIconography', summary: 'galleryIconographySummary' },
   motion: { title: 'galleryMotion', summary: 'galleryMotionSummary' },
+  native: { title: 'galleryNative', summary: 'galleryNativeSummary' },
   buttons: { title: 'galleryButtons', summary: 'galleryButtonsSummary' },
+  menus: { title: 'galleryMenus', summary: 'galleryMenusSummary' },
   selection: { title: 'gallerySelection', summary: 'gallerySelectionSummary' },
   inputs: { title: 'galleryInputs', summary: 'galleryInputsSummary' },
+  combobox: { title: 'galleryCombobox', summary: 'galleryComboboxSummary' },
   color: { title: 'galleryColor', summary: 'galleryColorSummary' },
+  disclosure: { title: 'galleryDisclosure', summary: 'galleryDisclosureSummary' },
   overlays: { title: 'galleryOverlays', summary: 'galleryOverlaysSummary' },
   files: { title: 'galleryFiles', summary: 'galleryFilesSummary' },
   feedback: { title: 'galleryFeedback', summary: 'galleryFeedbackSummary' },
+  catalog: { title: 'galleryCatalog', summary: 'galleryCatalogSummary' },
   workbench: { title: 'galleryWorkbench', summary: 'galleryWorkbenchSummary' },
 } as const satisfies Record<SectionId, { title: keyof LabMessages; summary: keyof LabMessages }>;
 
@@ -109,17 +128,39 @@ function Workbench(props: GalleryContext) {
   );
 }
 
+function FeedbackSection(props: GalleryContext) {
+  return <><Feedback {...props} /><GalleryFeedback {...props} /></>;
+}
+
 const content = {
-  tokens: GalleryTokens, typography: Typography, motion: Motion, buttons: Buttons, selection: Selection, inputs: Inputs,
-  color: ColorControls, overlays: Overlays, files: GalleryFiles, feedback: Feedback, workbench: Workbench,
-} satisfies Record<SectionId, (props: GalleryContext) => ReactNode>;
+  typography: Typography, iconography: GalleryIconography, motion: Motion, native: GalleryNative,
+  buttons: Buttons, menus: MenuExamples, selection: Selection, inputs: Inputs, combobox: ComboboxDemo,
+  color: ColorControls, disclosure: DisclosureExamples, overlays: Overlays, files: GalleryFiles,
+  feedback: FeedbackSection, catalog: GalleryCatalog, workbench: Workbench,
+} satisfies Record<Exclude<SectionId, 'tokens'>, (props: GalleryContext) => ReactNode>;
 
 export default function UILab({
   t, header, locale = 'zh', region = 'cn',
 }: { t: LabMessages; header: ReactNode; locale?: Locale; region?: Region }) {
   const [active, setActive] = useState<SectionId>('selection');
+  const [palette, setPalette] = useState<GalleryPalette>(defaultTheme.colorTheme);
   const panel = useRef<HTMLElement>(null);
   const navigation = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const restore = () => { root.dataset.colorTheme = defaultTheme.colorTheme; };
+    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) setPalette(defaultTheme.colorTheme); };
+    window.addEventListener('pagehide', restore);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      window.removeEventListener('pagehide', restore);
+      window.removeEventListener('pageshow', onPageShow);
+      restore();
+    };
+  }, []);
+
+  useEffect(() => { document.documentElement.dataset.colorTheme = palette; }, [palette]);
+
   useEffect(() => {
     setActive(selectedSection());
     const onHashChange = () => {
@@ -133,15 +174,22 @@ export default function UILab({
   useEffect(() => {
     const menu = navigation.current;
     const selected = menu?.querySelector('[aria-current="location"]');
-    if (!menu || !selected || menu.scrollWidth <= menu.clientWidth) return;
+    if (!menu || !selected) return;
     const itemBounds = selected.getBoundingClientRect();
     const menuBounds = menu.getBoundingClientRect();
-    if (itemBounds.left < menuBounds.left || itemBounds.right > menuBounds.right)
+    if (menu.scrollWidth > menu.clientWidth && (itemBounds.left < menuBounds.left || itemBounds.right > menuBounds.right))
       menu.scrollLeft += itemBounds.left - menuBounds.left;
+
+    const sidebar = menu.parentElement;
+    if (sidebar && sidebar.scrollHeight > sidebar.clientHeight) {
+      const sidebarBounds = sidebar.getBoundingClientRect();
+      if (itemBounds.top < sidebarBounds.top || itemBounds.bottom > sidebarBounds.bottom)
+        sidebar.scrollTop += itemBounds.top - sidebarBounds.top;
+    }
   }, [active]);
 
   const section = sections[active];
-  const Section = content[active];
+  const Section = active === 'tokens' ? undefined : content[active];
   return (
     <WorkbenchShell mode="custom" labels={t} header={header}>
       <div data-ui-lab className={s.layout}>
@@ -170,7 +218,9 @@ export default function UILab({
             <p className={s.description}>{t[section.summary]}</p>
           </header>
           <div className={s.examples}>
-            <Section key={active} t={t} locale={locale} region={region} />
+            {Section ? <Section key={active} t={t} locale={locale} region={region} /> : (
+              <GalleryTokens t={t} locale={locale} region={region} palette={palette} onPaletteChange={setPalette} />
+            )}
           </div>
         </section>
       </div>

@@ -70,12 +70,13 @@ const theme = EditorView.theme({
     padding: '0 8px 0 12px',
     minWidth: '36px',
   },
-  '.cm-placeholder': { color: 'var(--t4f-text-secondary)' },
+  '.cm-placeholder': { color: 'var(--t4f-placeholder)' },
   '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--t4f-accent)' },
   '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection':
     {
       backgroundColor: 'color-mix(in srgb, var(--t4f-accent) 25%, transparent)',
     },
+  '.cm-content::selection, .cm-content ::selection': { color: 'currentColor' },
 });
 
 /** Controlled text. By default all line endings are normalized to LF. */

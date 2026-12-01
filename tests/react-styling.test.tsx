@@ -118,6 +118,19 @@ describe('React native styling and cascade ownership', () => {
     expect(global).toMatch(/::\-webkit-scrollbar-thumb:active \{[^}]*var\(--t4f-scrollbar-thumb-active\)/);
   });
 
+  it('themes native text feedback while preserving authored editors and browser input affordances', () => {
+    const css = compile('src/styles/global.scss').css;
+    expect(css).toMatch(/:not\(\.cm-editor, \.cm-editor \*\)\)::selection \{[^}]*var\(--t4f-control-selected\)/);
+    expect(css).toMatch(/::placeholder \{[^}]*color: var\(--t4f-placeholder\);[^}]*opacity: 1/);
+    expect(css).toContain('caret-color: var(--t4f-accent)');
+    expect(css).toMatch(/:-webkit-autofill\) \{[^}]*box-shadow: inset/);
+    expect(css).toMatch(/forced-colors: active\)[\s\S]*:-webkit-autofill\) \{[^}]*box-shadow: none/);
+    expect(css).toContain('::-webkit-resizer');
+    expect(css).toContain('::file-selector-button');
+    expect(css).not.toMatch(/::-webkit-(?:inner-spin-button|search-cancel-button|credentials-auto-fill-button)/);
+    expect(compile('src/components/site/ToolsCatalog.module.scss').css).toMatch(/\.input::-webkit-search-cancel-button \{[^}]*display: none/);
+  });
+
   it('hydrates a narrow Canvas without replacing the workspace or parameter draft', async () => {
     const resize = setViewport(true);
     const view = <WorkbenchShell mode="canvas" labels={getLabMessages('en')}

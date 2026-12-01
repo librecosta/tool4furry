@@ -119,19 +119,15 @@
     width: max-content;
     min-width: 156px;
     max-width: min(285px, calc(100vw - 24px));
-    border: 0;
   }
   .menu [role^='menuitem'] {
     min-height: 38px;
     transition: background-color 420ms ease, color 420ms ease;
-
-    &[data-highlighted] { outline: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .floatingMotion, .menu [role^='menuitem'] { transition: none; }
   }
-  .menuLine { margin: 4px; height: 1px; background: var(--t4f-border); }
-  .check { margin-inline-end: 8px; color: var(--t4f-accent); }
+  .check { color: var(--t4f-accent); }
   .smallShow, .structureMenu { display: none; }
 
   .panes { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; min-height: 0; }

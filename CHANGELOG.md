@@ -8,6 +8,8 @@
 
 ### Added
 
+- G2-F3 为内部设计系统补齐原生元素配方及八个公共组件族。DEV Gallery 提供实际交互和 Available / Planned 目录。文件进度、按钮加载及 Markdown 菜单开始复用对应基础。[验收记录](docs/evidence/g2-f3/README.md)
+
 - I18N-F 为站点和全部 29 款工具补齐俄语、意大利语、荷兰语、波兰语、土耳其语和印度尼西亚语。Global 正式构建增至十五语，CN 继续提供中英文。[验收记录](docs/evidence/i18n-f/README.md)
 
 - QR Code Generator（Draft）恢复原沉浸式工作台及 Motion 轮播，下方平铺完整参数。时序、校正和 C2 恢复原型绘制选项，PNG、SVG、JPEG 一次点击即可验码并下载。[R2-E0 验收](docs/evidence/b13-creative-r2-e0/README.md)

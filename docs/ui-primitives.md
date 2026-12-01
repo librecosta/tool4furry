@@ -17,8 +17,16 @@
 | `NumberStepper.tsx` / `NumberStepper` | 下划线数字输入及左右步进图标。受控 `value` / `onValueChange`，提供标签和加减按钮的可访问名称，可设置 min/max、步长、小数位和 locale。支持直接输入、方向键调整及 Enter 确认 |
 | `SelectField.tsx` / `SelectField` | `value: string`、`onValueChange(string)`、`options: {value,label,disabled?}[]`、placeholder；空字符串表示未选；选项应使用非空唯一 value。触发器、菜单和选项统一无边框，悬停、键盘焦点及选中态由底色与选中勾区分。触发器和选项使用快速过渡，菜单使用短暂淡入淡出，遵循减少动态效果偏好。`appearance="quiet"` 使用面板底色 |
 | `CheckboxField.tsx` / `CheckboxField` | `checked: boolean`、`onCheckedChange(boolean)`、label/hint/error/disabled/required |
+| `SwitchField.tsx` / `SwitchField` | 用于立即生效的受控设置，提供开关语义、字段标签、说明、错误及禁用反馈 |
+| `RadioGroupField.tsx` / `RadioGroupField` | 受控单选值、选项说明、单项与整组禁用，支持横向及纵向排列 |
+| `ComboboxField.tsx` / `ComboboxField` | 静态选项的可搜索单选。查询独立于已选值，清空只删除查询，选值由真实选项确认。搜索框采用浮层中性填充 |
 | `SliderField.tsx` / `SliderField` | 单值 `value: number`、`onValueChange(number)`、min/max/step、label/hint/error/disabled、可选 unit/name；默认 0–100、步长 1 |
 | `Tooltip.tsx` / `Tooltip` | children 为可接收 props/ref 的按钮，content 为辅助提示；可选 open/onOpenChange；按钮仍需独立可访问名称 |
+| `Disclosure.tsx` / `Accordion`、`Collapsible` | 受控展开。折叠保留内容实例及草稿，Accordion 支持单项或多项展开 |
+| `ActionMenu.tsx` / `DropdownMenu`、`ContextMenu`、`MenuItem`、`MenuSeparator` | 可组合的动作菜单。Context Menu 限定区域，重要操作应另有可见入口 |
+| `Progress.tsx`、`Meter.tsx` | `Progress` 表示任务，可省略未知进度。`Meter` 表示已知范围的度量，可按状态着色。文件任务使用 80 × 3 px 紧凑进度 |
+| `Skeleton.tsx`、`Spinner.tsx` | 占位尺寸跟随布局，Spinner 可单独使用或由 Button 管理。减少动态效果下显示静态状态 |
+| `EmptyState.tsx`、`InlineAlert.tsx` | 空态按场景组合标题、说明、图标和动作。Alert 使用独立状态色，可按需启用公告 |
 | `ConfirmDialog.tsx` / `ConfirmDialog` | 必须提供受控 open/onOpenChange、trigger、title/description、confirmLabel/cancelLabel、onConfirm；可选 onCancel/danger/popupClassName。初始聚焦取消，只有确认按钮触发 onConfirm |
 | `Toast.tsx` / `useToast` | `notify({type?,title,description?,id?,timeout?})` 返回 id；`close(id?)`；同 id 更新并刷新计时；type 为 info/success/warning/error |
 | `UiProvider.tsx` / `UiProvider` | children + `labels`（通知区域、关闭与四类状态文案）；包裹 Base UI Tooltip/Toast Provider 与 ToastViewport |
@@ -43,6 +51,8 @@ Converter 导入区使用 `FileDropzone` 默认中性色，不启用可选的 `a
 
 [共享滚动条](../src/styles/_scrollbars.scss)为内部滚动区提供原生圆润滑块、透明轨道和中性色反馈，兼容标准属性及 Chromium 的细轨道。根文档滚动仍由现有 DocumentScrollDock 呈现。画廊 `/lab/ui/#tokens` 可读取实际色值并临时切换五种强调色，`/lab/ui/#inputs` 可操作实际纵横滚动示例。实现和验收见 [G2-F2](evidence/g2-f2/README.md)。
 
+[原生元素配方](../src/styles/_native-elements.scss)管理文本选中、插入光标、占位文字、自动填充和多行字段调整手柄。工具目录的搜索框使用自己的可访问清除按钮，其他输入保留原生辅助功能。CodeMirror 沿用自身的选区和代码高亮，Markdown 文件导出使用原样式表。
+
 ## DEV UI Gallery
 
 运行 `pnpm dev`，从 CN 或 Global 的 `/lab/ui/` 访问。Gallery 通过站点主题开关切换外观，左侧分类定位到实际示例，可用 `/lab/ui/#selection`、`/lab/ui/#overlays` 等地址分享当前展示区。示例包含真实交互、源码入口、最小用法及生产消费者。文件示例使用本地合成文件，也可进入 `/lab/files/`，工作区示例沿用 Form、Batch 和 Canvas Lab。
@@ -55,6 +65,8 @@ Converter 导入区使用 `FileDropzone` 默认中性色，不启用可选的 `a
 - 图像工具通用的导出说明、行状态及设置排布由 [图像工作区样式](../src/tools/image/image-workbench.module.scss) 提供，图片转换的质量控件及具体工具的构图保留局部规则。
 
 Gallery 使用现有 DEV Lab 路由与资源隔离。键盘、主题及资源验证见 [G1 验收](evidence/g1/README.md)及 [G2 验收](evidence/g2/README.md)。
+
+`#native`、`#combobox`、`#menus`、`#disclosure` 与 `#catalog` 补充原生反馈、搜索选择、菜单、折叠和组件发现。实验 Accent 可在同一次 Gallery 浏览中跨分类预览，离开 Gallery 恢复 Lavender。组件目录的 Planned 以正文记录场景和可复用基础。详见 [G2-F3 验收](evidence/g2-f3/README.md)。
 
 ## 实现边界与版本差异
 
