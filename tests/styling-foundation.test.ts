@@ -28,7 +28,7 @@ describe('V0.9 native styling foundation', () => {
       const values = [...block!.matchAll(/(--t4f-[\w-]+):\s*([^;]+);/g)]
         .map(([, key, value]) => [key, value.replace(/\s+/g, '').toLowerCase()])
         .sort(([a], [b]) => a.localeCompare(b));
-      expect(values.filter(([key]) => density.has(key))).toEqual(selector === ':root' ? [...density] : []);
+      expect(values.filter(([key]) => density.has(key))).toEqual([...density]);
       const approvedValues = values.filter(([key]) => !density.has(key));
       expect(approvedValues).toHaveLength(67);
       expect(createHash('sha256').update(JSON.stringify(approvedValues)).digest('hex'), selector).toBe(hash);
