@@ -1,12 +1,12 @@
 # 当前架构
 
-Tool4Furry 是单项目的浏览器工具站，使用 Astro SSG、React Islands 和 TypeScript。V0.9 已将站点、29 款工具和 DEV Lab 迁至 SCSS Modules / CSS Variables。当前 19 款工具登记 CN/Global Published，10 款为 Draft。样式边界见 [V0.9 基础](../docs/styling-foundation-v0.9.md)。来源优先级见 [AGENTS](../AGENTS.md#sources-of-truth)。
+Tool4Furry 是单项目的浏览器工具站，使用 Astro SSG、React Islands 和 TypeScript。V0.9 已将站点、29 款工具和 DEV Lab 迁至 SCSS Modules / CSS Variables。当前 29 款工具均登记 CN/Global Published。样式边界见 [V0.9 基础](../docs/styling-foundation-v0.9.md)。来源优先级见 [AGENTS](../AGENTS.md#sources-of-truth)。
 
 ## 静态站点层
 
 | 所有者 | 职责 |
 | --- | --- |
-| `src/pages/` | 地区内双语页面模板、工具路由、静态发现文件及 DEV-only Lab |
+| `src/pages/` | 地区内本地化页面模板、工具路由、静态发现文件及 DEV-only Lab |
 | `src/layouts/SiteLayout.astro` | HTML、SEO、主题根、公共静态外壳与页面增强边界 |
 | `src/components/site/`、`src/components/home/` | 站点与首页的 Astro 静态 UI 组合 |
 | `src/site/` | 分类、目录/精选/相关工具投影、静态长文和发现文件生成 |
@@ -38,14 +38,14 @@ Astro 工具路由 + 静态 Intro / Guide
 ## 创意二维码图形
 
 - `src/tools/qr-code-generator/recipe/` 负责当前唯一版本的作品数据与严格校验。`matrix/` 分类全部功能模块，使用同次编码的 `reservedBit` 核对，并将静区置于编码矩阵外。升级 qrcode 时须重新核对 40 个 Version 及 `reservedBit` 契约。
-- `engines/` 和 `styles/` 定义几何与预设，`rendering/` 负责独立 Paint、功能区覆盖和同源预览/导出。`verification/` 对实际 SVG、PNG、JPEG 比对原文和 UTF-8 字节，通过后才开放当前作品下载。Standard 是用户可选的独立配方。[二维契约](../docs/research/qr-creative-r2/architecture-contract.md)
-- QR 工作区、验码 Worker 与样式由 Draft 入口按需加载，正式构建检查实际依赖和静态产物。Image Fusion Lab 继续使用同一分类矩阵。旧 3D 沙盘及地貌实现保留在历史记录中。[R2-B 退出清单](../docs/research/qr-creative-r2/migration-plan.md#r2-b-退出结果)
+- `engines/` 和 `styles/` 定义几何与预设，`rendering/` 负责独立 Paint、功能区覆盖和同源预览/导出。预览验码供用户参考。实际 SVG、PNG、JPEG 按格式、输出尺寸与当前任务版本验证后下载。Standard 是用户可选的独立配方。[二维契约](../docs/research/qr-creative-r2/architecture-contract.md)
+- QR 工作区、验码 Worker 与样式由已发布的二维码工具入口按需加载，正式构建检查实际依赖和静态产物。Image Fusion Lab 继续使用同一分类矩阵。旧 3D 沙盘及地貌实现保留在历史记录中。[R2-B 退出清单](../docs/research/qr-creative-r2/migration-plan.md#r2-b-退出结果)
 
 ## 共享创意素材
 
 - `src/assets/creative/catalog.json` 保存维护者提供的稳定 ID、分类、双语名称、尺寸、用途、来源及校验数据。`index.ts` 组合现有分类与查询，并通过 `?url&no-inline` 为目录指向的 AVIF 与 WebP 取得构建 URL。两地区共享同一份源文件。
 - `src/ui/creative-assets/CreativeAssetPicker.tsx` 和同名样式在消费工具打开选择器时加载。静态页面首屏不链接选择器样式。选择器管理临时选中项和分类，使用浏览器懒加载 WebP。确认后将条目交给工具。工具负责高清请求、图片解码、取消、位图释放及预览状态。
-- 正式构建从实际客户端产物反查素材和选择器的导入者，并依据 Registry 检查本地区 Published 消费方。Code Image Generator 是当前唯一消费者，CN/Global 正式产物各交付一套原始素材文件。
+- 正式构建从实际客户端产物反查素材和选择器的导入者，并依据 Registry 检查本地区 Published 消费方。Code Image Generator 与 QR Code Generator 是当前消费者，CN/Global 正式产物各交付一套原始素材文件。
 
 ## 文本编辑基础
 
@@ -74,13 +74,13 @@ Palette Extractor 的 Published 实现见 [模块说明](../docs/palette-extract
 ## 地区、语言与生产投影
 
 - CN 与 Global 独立 SSG，`dist/cn` / `dist/global` 及缓存隔离；域名来自 `region.ts`。
-- Locale 独立于 Region：CN 默认中文，英文 `/en/`；Global 默认英文，中文 `/zh/`。同地区语言切换不跨来源，Footer 地区入口才跨来源。
+- Locale 独立于 Region：CN 默认中文，英文 `/en/`；Global 默认英文，提供其余八种正式语言，其中简体中文使用 `/zh/`。同地区语言切换不跨来源，地区入口单独处理。正式语言由 Region Registry 的 `publishedLocales` 源码配置决定。
 - Registry 的 `status` + `regions` 是唯一发布门；路由、目录、首页和发现文件从它投影。Vite 常量只消除不可用 Loader，不是第二套发布配置。
 - DEV 可以访问本地区 Draft；生产只保留本地区 Published。Lab 和目录夹具不注册为工具，构建守卫检查资源也不泄漏。
 - Published 是源码资格，构建不执行部署；[发布契约](../contracts/publication.md) 与 [ADR-0001](../docs/decisions/0001-static-regions-publication.md) 说明原因。
 
-新增工具依次添加纯元数据定义与 Registry 条目、显式 Loader（`DEV || T4F_TOOL_<NORMALIZED_ID>_AVAILABLE` + 字面量 import）、`tool-content.ts` 对应的中英文 Astro 内容。无需再为工具修改 Astro 配置；状态与地区仍只来自 Registry。算法/Worker/WASM 从工具模块按需导入，不挂到 Registry 或公共 Workbench。平台发布机制修改另运行隔离的多工具构建夹具，不为每次业务小改增加重复构建。
+新增工具依次添加纯元数据定义与 Registry 条目、显式 Loader（`DEV || T4F_TOOL_<NORMALIZED_ID>_AVAILABLE` + 字面量 import）、`tool-content.ts` 对应的本地化 Astro 内容。无需再为工具修改 Astro 配置；状态与地区仍只来自 Registry。算法/Worker/WASM 从工具模块按需导入，不挂到 Registry 或公共 Workbench。平台发布机制修改另运行隔离的多工具构建夹具，不为每次业务小改增加重复构建。
 
 ## 非目标
 
-当前没有后端、数据库、SSR 服务或用户系统；不预建 monorepo、全站 React Provider、通用画布/跨媒体引擎、第二套发布门或全局任务 Store。新能力按真实需求独立批准，不能因文档模板出现某层就引入该层。
+当前没有后端、数据库、SSR 服务或用户系统；不预建 monorepo、全站 React Provider、通用画布/跨媒体引擎、第二套发布门或全局任务 Store。由实际需求和消费者决定是否引入新层。

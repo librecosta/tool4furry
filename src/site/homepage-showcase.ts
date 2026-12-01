@@ -81,9 +81,8 @@ export function getRoleShowcases(region: Region, locale: Locale, dev = false, re
   }));
 }
 
-// Homepage presentation cap only; navigation maintains independent picks.
 export function getFeaturedShowcase(entries: readonly CatalogEntry[]) {
-  return entries.slice(0, 4).map(entry => ({
+  return entries.map(entry => ({
     ...entry, description: entry.summary ?? entry.description,
   }));
 }

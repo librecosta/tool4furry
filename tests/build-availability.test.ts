@@ -1,4 +1,3 @@
-import { draftIds } from './fixtures/general-toolbox';
 import { describe, expect, it } from 'vitest';
 import { assertToolLoaderContract, toolAvailabilityConstant, toolBuildDefines } from '../src/tools/build-availability';
 import { readFileSync } from 'node:fs';
@@ -13,7 +12,7 @@ describe('Registry compile-time availability projection', () => {
     fixtureTool('character-editor', { regions: ['global'] }),
     fixtureTool('cn-only', { regions: ['cn'] }),
   ];
-  it.each(['cn', 'global'] as const)('enables all twenty-eight real Published tools in %s', region => {
+  it.each(['cn', 'global'] as const)('enables every real tool through the Published registry in %s', region => {
     expect(toolBuildDefines(tools, region)).toEqual({
       'import.meta.env.T4F_TOOL_IMAGE_CONVERTER_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_IMAGE_RESIZE_CROP_AVAILABLE': 'true',
@@ -43,7 +42,7 @@ describe('Registry compile-time availability projection', () => {
       'import.meta.env.T4F_TOOL_CODE_IMAGE_GENERATOR_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_SVG_CONVERTER_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_REGEX_TESTER_AVAILABLE': 'true',
-      ...Object.fromEntries(draftIds.map(id => [toolAvailabilityConstant(id), 'false'])),
+      'import.meta.env.T4F_TOOL_QR_CODE_GENERATOR_AVAILABLE': 'true',
     });
   });
   it.each(['cn', 'global'] as const)('projects every registered id in %s without runtime flags', region => {

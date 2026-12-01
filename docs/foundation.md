@@ -26,7 +26,7 @@ Astro/Vite 原生编译 Sass，组件、工具与 Lab 各自拥有 CSS Module；
 | 静态与资源隔离 | [verify-build.mjs](../scripts/verify-build.mjs)、[通用平台夹具](../scripts/verify-tool-fixture.mjs)、[contracts.test.ts](../tests/contracts.test.ts) |
 | 路由、地区与发现 | [language.test.ts](../tests/language.test.ts)、[discovery.test.mjs](../tests/discovery.test.mjs)、[taxonomy.test.ts](../tests/taxonomy.test.ts) |
 
-按 [L1/L2/L3](../AGENTS.md#mvp-beta-release-policy-2026-10-10) 选定向验证；停止两个 DEV 服务再运行 check/build，同地区缓存不混用。没有后端、数据库、SSR Adapter、全局业务 Store 或通用画布引擎；不因工程模板引入这些系统。
+按 [L1/L2/L3](../AGENTS.md#mvp-beta-release-policy) 选定向验证；停止两个 DEV 服务再运行 check/build，同地区缓存不混用。没有后端、数据库、SSR Adapter、全局业务 Store 或通用画布引擎；不因工程模板引入这些系统。
 
 ## 历史与证据
 

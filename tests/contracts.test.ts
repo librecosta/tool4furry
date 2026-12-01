@@ -89,7 +89,7 @@ describe('region configuration', () => {
     expect(regions.global).toMatchObject({
       defaultLocale: 'en',
       origin: 'https://tool4furry.com',
-      publishedLocales: ['en', 'zh'],
+      publishedLocales: ['en', 'zh', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr'],
     });
   });
   it('rejects a typo instead of silently publishing the wrong region', () => {

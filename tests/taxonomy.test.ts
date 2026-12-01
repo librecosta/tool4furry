@@ -1,4 +1,3 @@
-import { draftIds } from './fixtures/general-toolbox';
 import { describe, expect, it } from 'vitest';
 import { domains, groups } from '../src/site/taxonomy';
 import { tools, getPublishedTools } from '../src/tools/registry';
@@ -39,17 +38,19 @@ describe('publication metadata gate', () => {
       for (const locale of ['zh-Hant', 'ja', 'ko'] as const) expect(Object.hasOwn(group, locale)).toBe(true);
     }
     expect(() => assertValidRegistry(tools, toolLoaders)).not.toThrow();
-    expect(tools.map((tool) => [tool.id, tool.status])).toEqual([
-      ['image-converter', 'published'],
-      ['image-resize-crop', 'published'],
-      ['palette-extractor', 'published'],
-      ['image-compressor', 'published'], ['comic-page-organizer', 'published'],
-      ['image-watermark', 'published'], ['exif-metadata', 'published'],
-      ['pdf-merge', 'published'], ['pdf-split', 'published'], ['images-to-pdf', 'published'], ['zip-manager', 'published'], ['batch-file-renamer', 'published'], ['file-hash', 'published'], ['text-cleaner', 'published'], ['text-diff', 'published'], ['subtitle-tools', 'published'], ['json-formatter', 'published'], ['url-base64', 'published'], ['timestamp-converter', 'published'], ['qr-code-generator', 'draft'], ['color-contrast', 'published'], ['audio-trimmer', 'published'], ['markdown-editor', 'published'], ['video-frame-extractor', 'published'], ['csv-json-converter', 'published'], ['code-image-generator', 'published'], ['svg-converter', 'published'], ['regex-tester', 'published'], ['uuid-generator', 'published'],
-      ...draftIds.filter(id => id !== 'qr-code-generator').map(id => [id, 'draft']),
-    ]);
-    expect(getPublishedTools('cn').map(tool => tool.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner', 'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter', 'color-contrast', 'audio-trimmer', 'markdown-editor', 'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester', 'uuid-generator']);
-    expect(getPublishedTools('global').map(tool => tool.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner', 'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter', 'color-contrast', 'audio-trimmer', 'markdown-editor', 'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester', 'uuid-generator']);
+    const publishedIds = [
+      'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor',
+      'comic-page-organizer', 'image-watermark', 'exif-metadata', 'pdf-merge', 'pdf-split',
+      'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner',
+      'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter',
+      'qr-code-generator', 'color-contrast', 'audio-trimmer', 'markdown-editor',
+      'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter',
+      'regex-tester', 'uuid-generator',
+    ];
+    expect(tools.map(tool => [tool.id, tool.status])).toEqual(publishedIds.map(id => [id, 'published']));
+    for (const region of ['cn', 'global'] as const) {
+      expect(getPublishedTools(region).map(tool => tool.id)).toEqual(publishedIds);
+    }
   });
   it.each([0, 3, 20, 100])(
     'validates %i test-only tools without registering them',
@@ -60,18 +61,9 @@ describe('publication metadata gate', () => {
               fixtureTool(id),
             )
           : fixtureTools(count);
+      const productTools = structuredClone(tools);
       expect(registryIssues(list, fixtureLoaders(list))).toEqual([]);
-      expect(tools.map((tool) => [tool.id, tool.status])).toEqual([
-        ['image-converter', 'published'],
-        ['image-resize-crop', 'published'],
-        ['palette-extractor', 'published'],
-        ['image-compressor', 'published'], ['comic-page-organizer', 'published'],
-        ['image-watermark', 'published'], ['exif-metadata', 'published'],
-      ['pdf-merge', 'published'], ['pdf-split', 'published'], ['images-to-pdf', 'published'], ['zip-manager', 'published'], ['batch-file-renamer', 'published'], ['file-hash', 'published'], ['text-cleaner', 'published'], ['text-diff', 'published'], ['subtitle-tools', 'published'], ['json-formatter', 'published'], ['url-base64', 'published'], ['timestamp-converter', 'published'], ['qr-code-generator', 'draft'], ['color-contrast', 'published'], ['audio-trimmer', 'published'], ['markdown-editor', 'published'], ['video-frame-extractor', 'published'], ['csv-json-converter', 'published'], ['code-image-generator', 'published'], ['svg-converter', 'published'], ['regex-tester', 'published'], ['uuid-generator', 'published'],
-      ...draftIds.filter(id => id !== 'qr-code-generator').map(id => [id, 'draft']),
-      ]);
-      expect(getPublishedTools('cn').map(tool => tool.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner', 'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter', 'color-contrast', 'audio-trimmer', 'markdown-editor', 'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester', 'uuid-generator']);
-      expect(getPublishedTools('global').map(tool => tool.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner', 'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter', 'color-contrast', 'audio-trimmer', 'markdown-editor', 'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester', 'uuid-generator']);
+      expect(tools).toEqual(productTools);
     },
   );
   it.each([

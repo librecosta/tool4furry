@@ -45,7 +45,7 @@
 
 Noto Sans TC、JP、KR 使用固定版本的 Fontsource Variable `5.3.1`。语言页按 Font Profile 链接对应的 `/_fonts/{tc|jp|kr}/wght.css`，复用包中的 Unicode Range、`font-display: swap` 和 WOFF2 分片。每个 Profile 附同包完整 OFL 和版权声明。DM Sans 仍优先负责拉丁字符，工具创作字体继续使用各自资源契约。
 
-普通 CN 和 Global 构建不复制三个候选 Profile。Global DEV 提供全部三个 Profile，页面只请求对应样式。单语言隔离构建只复制该 Profile，可用 `node scripts/verify-locale-preview.mjs <Locale>` 检查样式、分片和 OFL。磁盘产物内的分片总量与浏览器按实际字符请求的体积分别计量。
+I18N-C 时普通 CN 和 Global 构建排除三个候选 Profile。Global DEV 当时提供三个 Profile，页面只请求对应样式。单语言隔离构建只复制该候选所需 Profile，可用 `node scripts/verify-locale-preview.mjs <Locale>` 检查样式、分片和 OFL。磁盘产物内的分片总量与浏览器按实际字符请求的体积分别计量。
 
 ## I18N-D 拉丁字形
 
@@ -53,4 +53,4 @@ Noto Sans TC、JP、KR 使用固定版本的 Fontsource Variable `5.3.1`。语�
 
 ## I18N-E 九语联合验收
 
-九语隔离构建交付 TC、JP、KR 的分片和完整 OFL。每页只链接对应的补充字体 CSS，打开语言菜单可按字形使用共享 SC 回退。浏览器对比首页和代表工具的冷加载，核对菜单没有引入其他补充 Profile。现行 CN 与 Global 正式双语产物不交付 TC、JP、KR 补充资源。 [实际产物与请求](../../evidence/i18n-e/README.md#浏览器与资源)
+九语隔离构建交付 TC、JP、KR 的分片和完整 OFL。每页只链接对应的补充字体 CSS，打开语言菜单可按字形使用共享 SC 回退。浏览器对比首页和代表工具的冷加载，核对菜单没有引入其他补充 Profile。I18N-E 时正式双语产物排除 TC、JP、KR。RC-A 之后，正式 Global 按实际语种交付三个 Profile，各页面链接对应字体 CSS。CN 正式产物继续无需三个补充 Profile。 [实际产物与请求](../../evidence/i18n-e/README.md#浏览器与资源)

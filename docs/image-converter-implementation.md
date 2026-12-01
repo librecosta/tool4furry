@@ -57,6 +57,6 @@ PNG/JPEG/WebP/受限静态 AVIF 双向转换；Quick 推荐自动执行与 Advan
 - [C2-C](evidence/image-avif-c2c.json) / [C2-D](evidence/image-avif-c2d.json)：四格式组合、宽幅预算、方向、作者/版权、Worker 取消和受控高分辨率研究；高额度候选不自动获准。
 - [C2-B](evidence/image-metadata-c2b.json)、[C2-A 研究](research/image-codec-c2a.md)、[C1 研究](research/image-codec-evaluation.md)：默认清理及原始选型事实，不改写当时结论。
 
-未完成实际部署、备案/DNS/CDN/HTTPS、搜索平台提交/收录、Firefox/Safari 与 iOS/Android 真机完整兼容性及可靠进程总峰值内存评估。本地 HTTP 缓存不等于真实 CDN 缓存；Chromium 手机视口不等于移动 AVIF 安全。按 [L3](../AGENTS.md#mvp-beta-release-policy-2026-10-10) 跟进，不借文档治理扩展格式或提升额度。
+未完成实际部署、备案/DNS/CDN/HTTPS、搜索平台提交/收录、Firefox/Safari 与 iOS/Android 真机完整兼容性及可靠进程总峰值内存评估。本地 HTTP 缓存不等于真实 CDN 缓存；Chromium 手机视口不等于移动 AVIF 安全。按 [L3](../AGENTS.md#mvp-beta-release-policy) 跟进，不借文档治理扩展格式或提升额度。
 
 [完整 V0.4–V0.6 历史](history/image-converter-v0.4-v0.6.md) 保留各阶段设计、数值、失败、证据和验收记录；新工作不以旧 Draft/CN-only/三格式描述覆盖当前源码。

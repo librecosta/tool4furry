@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted。2026-10-30 整理既有决策，非最初作出全部选择的日期。
+Accepted。2026-10-30 整理当时决策。下文的双语、首款工具为原始背景。地区独立构建及 Registry 投影延续至 RC-A，当前资格见 [发布契约](../../contracts/publication.md)。
 
 ## Context
 
@@ -11,7 +11,7 @@ Tool4Furry 的页面和说明适合静态交付，交互工具在浏览器运行
 ## Decision
 
 - Astro SSG 为唯一页面生成机制，CN/Global 独立构建，产物与缓存分开。
-- 每地区包含双语，默认语言无前缀，另一语言按 Locale 配置；同地区互链，地区入口单独处理。
+- 每地区包含其正式语言，默认语言无前缀，其他语言按 Locale 配置；同地区互链，地区入口单独处理。
 - Registry 的 `status` + `regions` 是唯一工具发布来源。路由、Loader/Vite、目录/精选/相关工具和发现文件都从它投影，不创建第二套发布开关。
 - DEV 允许本地区 Draft；生产排除 Draft、Lab、Fixture 及其专用资源。
 - Published 表示源码资格；构建生成产物；部署需要维护者单独授权。当前 CN/Global 均未部署。

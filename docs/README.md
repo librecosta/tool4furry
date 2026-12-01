@@ -1,12 +1,14 @@
 # 文档导航
 
-当前状态：Image Converter、Image Resize & Crop、Palette Extractor、Image Compressor、Comic Page Organizer、Image Watermark 与 EXIF Metadata 七款工具均为 CN/Global Published，**两个地区均未线上部署**。漫画整理依据维护者决定提升源码资格，实际验收缺口仍见 [当前模块说明](image-basics.md#b2-d1--seo-与-beta-审计进展)，不以状态字段替代 L2 证据。
+当前 29 款工具全部为 CN / Global Published。CN 提供中英文，Global 提供九语，两个地区尚未生产部署。 [发布契约](../contracts/publication.md)
 
 来源优先级统一见 [AGENTS — Sources of Truth](../AGENTS.md#sources-of-truth)。当前源码与行为测试优先于说明；历史中的 Draft、三格式、旧配色和零工具结论不能覆盖后续实现。按任务范围阅读，不需要通读所有历史。
 
 ## Current · 当前说明
 
-- [V0.8 通用工具](general-toolbox-v0.8.md)：15 款 Draft 的功能、边界及定向验证。
+- [V0.8 通用工具](general-toolbox-v0.8.md)：22 款通用工具的能力、边界与历史验收。
+- [国际化](research/i18n/README.md)：当前语言契约与最后六语路线。
+- [RC-A](evidence/rc-a/README.md)：二维码、九语、精选与构建验收。
 
 - [架构](../.agents/architecture.md)：系统分层、依赖方向与非目标。
 - [工作流](../.agents/playbook.md)：实际 pnpm 命令、风险分级验证、提交边界。

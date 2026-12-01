@@ -4,9 +4,11 @@ import { cp, mkdir, mkdtemp, readFile, readdir, symlink, writeFile } from 'node:
 import { resolve, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { verifyBuildGraph } from '../tests/fixtures/build-graph.mjs';
+import { staticData } from './static-data.mjs';
 
 const region = process.argv[2] ?? 'cn';
 assert(['cn', 'global'].includes(region), 'Specify cn or global');
+const { localePaths } = await staticData('src/i18n/locale.ts');
 const root = process.cwd();
 const validation = resolve(root, '../.validation');
 await mkdir(validation, { recursive: true });
@@ -52,10 +54,13 @@ const evidence = [];
 
 async function configure(phase) {
   const graphDirectory = JSON.stringify(join(run, `${phase}-graph`));
-  const config = originals['astro.config.mjs']
-    .replace("worker: { format: 'es' }", `worker: { format: 'es', plugins: () => [buildGraphProbe(${graphDirectory}, 'worker')] }`)
-    .replace('    plugins: [', `    plugins: [\n      buildGraphProbe(${graphDirectory}, 'client'),`);
-  assert.notEqual(config, originals['astro.config.mjs'], 'Graph probe seam changed');
+  const originalConfig = originals['astro.config.mjs'];
+  const workerPlugins = 'plugins: () => [guardTranslationProjection(true)]';
+  const clientPlugins = '    plugins: [';
+  assert(originalConfig.includes(workerPlugins) && originalConfig.includes(clientPlugins), 'Graph probe seams changed');
+  const config = originalConfig
+    .replace(workerPlugins, `plugins: () => [guardTranslationProjection(true), buildGraphProbe(${graphDirectory}, 'worker')]`)
+    .replace(clientPlugins, `${clientPlugins}\n      buildGraphProbe(${graphDirectory}, 'client'),`);
   await writeFile(join(source, 'astro.config.mjs'), "import { buildGraphProbe } from './tests/fixtures/build-graph.mjs';\n" + config);
   await writeFile(join(source, runtimePath), originals[runtimePath]);
   await writeFile(join(source, sharedPath), originals[sharedPath]);
@@ -74,8 +79,8 @@ async function configure(phase) {
   assert.notEqual(registry, originals[registryPath], 'Registry seam changed');
   await writeFile(join(source, registryPath), "import { publicationFixtures } from '../../tests/fixtures/publication';\n" + registry);
   const content = originals[contentPath].replace(
-    /export const toolPageContents: ToolContentMap = \{/,
-    'export const toolPageContents: ToolContentMap = { ...fixtureContents,',
+    'Object.entries(sourceContents)',
+    'Object.entries({ ...fixtureContents, ...sourceContents })',
   );
   assert.notEqual(content, originals[contentPath], 'Static content seam changed');
   await writeFile(join(source, contentPath), "import { fixtureContents } from '../../tests/fixtures/content';\n" + content);
@@ -83,8 +88,10 @@ async function configure(phase) {
   await writeFile(publicationPath, ['promoted', 'swapped-loaders'].includes(phase)
     ? originalPublication.replace("fixtureTool('image-resizer-fixture', { status: 'draft' })", "fixtureTool('image-resizer-fixture')")
     : originalPublication);
-  await writeFile(contentFixturePath, phase === 'missing-content'
-    ? originalContent.replace("['zh', 'en']", "['zh']") : originalContent);
+  const fixtureContent = phase === 'missing-content'
+    ? originalContent.replace('localeIds.map(', "localeIds.filter(locale => locale !== 'en').map(") : originalContent;
+  if (phase === 'missing-content') assert.notEqual(fixtureContent, originalContent, 'Missing content seam changed');
+  await writeFile(contentFixturePath, fixtureContent);
   const entries = fixtureIds.filter(id => phase !== 'missing-loader' || id !== 'cn-only-fixture').map(id => {
     let target = resources[id] ? `build-resources/${resources[id]}` : 'FixtureTool';
     // Both tools remain Published and both resource sets still exist. Counts and
@@ -128,9 +135,10 @@ async function build(phase, failure, graphFailure) {
   const available = phase === 'empty' ? [] : [...imageEntries.map(([id]) => id), ...fixtureIds.filter(id =>
     id.startsWith('fixture-') || id === 'cn-only-fixture' && region === 'cn' ||
     id === 'character-editor-fixture' && region === 'global' || id === 'image-resizer-fixture' && ['promoted', 'swapped-loaders'].includes(phase))];
-  for (const prefix of ['', region === 'cn' ? 'en/' : 'zh/']) {
+  for (const { params: { locale } } of localePaths(region)) {
+    const prefix = locale ? `${locale}/` : '';
     assert.deepEqual(files.filter(file => new RegExp(`^${prefix}tools/[^/]+/index\\.html$`).test(file)).sort(),
-      available.map(id => `${prefix}tools/${id}/index.html`).sort(), 'Both locales follow the Registry gate');
+      available.map(id => `${prefix}tools/${id}/index.html`).sort(), 'Every published locale follows the Registry gate');
     for (const id of Object.keys(expectedEntries)) {
       const expected = available.includes(id);
       for (const page of [`${prefix}index.html`, `${prefix}tools/index.html`]) {

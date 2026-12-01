@@ -1,4 +1,3 @@
-import { draftIds } from './fixtures/general-toolbox';
 import { describe, expect, it } from 'vitest';
 import { addCatalogFixture } from '../src/site/catalog-fixture';
 import { getCatalogEntries, getCatalogSections, getHomepageEntries } from '../src/site/catalog';
@@ -11,8 +10,7 @@ describe('catalog-only DEV samples', () => {
     for (const locale of ['zh', 'en'] as const) for (const dev of [false, true]) {
       const real = getCatalogEntries(region, tools, dev, locale), sections = getCatalogSections(region, tools, dev, locale);
       expect(real.map(entry => entry.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner', 'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter',
-        ...(dev ? ['qr-code-generator'] : []), 'color-contrast', 'audio-trimmer', 'markdown-editor', 'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester', 'uuid-generator',
-        ...(dev ? draftIds.filter(id => id !== 'qr-code-generator') : [])]);
+        'qr-code-generator', 'color-contrast', 'audio-trimmer', 'markdown-editor', 'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester', 'uuid-generator']);
       expect(addCatalogFixture(real, sections, locale)).toEqual({ entries: real, sections, fixtureCount: 0 });
       expect(addCatalogFixture(real, sections, locale, 'off')).toEqual({ entries: real, sections, fixtureCount: 0 });
     }
@@ -31,7 +29,9 @@ describe('catalog-only DEV samples', () => {
     expect(result.sections.flatMap(section => section.groups)).toHaveLength(13);
     expect(result.sections.flatMap(section => section.groups.flatMap(group => group.entries))).toHaveLength(real.length + 48);
     expect({ real, sections, tools }).toEqual(snapshot);
-    expect(getHomepageEntries('cn', tools, undefined, true, locale)).toEqual(real.slice(0,9));
+    expect(getHomepageEntries('cn', tools, undefined, true, locale).map(entry => entry.id)).toEqual([
+      'image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor',
+    ]);
     expect(getCatalogEntries('cn', tools, false, locale)).toEqual(real.filter(entry => entry.status === 'published'));
   });
   it('can disable samples or extend only the catalog QA data beyond seven pages', () => {

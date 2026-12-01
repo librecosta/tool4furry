@@ -35,7 +35,7 @@ Evidence JSON、Research 数据和正式测试夹具仍在原目录；索引见 
 | 真实格式/方向/动画拒绝、有界解析、默认隐私/作者版权 | [image-processing](../../contracts/image-processing.md)、ADR-0002 | inspect / metadata / authorship / browser-codec、相关测试 |
 | FIFO、取消、旧结果、URL/Bitmap、稳定命名、ZIP 快照 | [Converter](../image-converter-implementation.md)、图片契约 | session / serial-jobs / resources / delivery / zip、批次/交付测试 |
 | 原生优先、AVIF 懒加载/独立预算/Worker、依赖许可与旧二进制风险 | [upstream](../../contracts/upstream.md)、Converter | limits / presets / avif-encoder / worker、AVIF 测试与 NOTICE |
-| 完整 L1/L2 七项/L3、顺序验证、开发服务停止、分支与无自动部署 | [AGENTS 原锚点](../../AGENTS.md#mvp-beta-release-policy-2026-10-10)、[playbook](../../.agents/playbook.md) | package.json、既有 CI、dev.mjs |
+| 现行 L1/L2/L3、定向验证、分支及生产部署边界 | [现行 AGENTS](../../AGENTS.md#mvp-beta-release-policy)、[playbook](../../.agents/playbook.md) | package.json、既有 CI、dev.mjs |
 
 具体颜色、时间轴和额度不在多个新文件各维护一份。尚未能自动断言的视觉冻结、真实素材保留、真实移动设备与 CDN 待验边界仍在对应当前模块明确说明，不因归档而失去入口。
 
@@ -47,7 +47,7 @@ E1 实际阅读了 [GoFurry](https://github.com/gofurry/gofurry-nav-site) 的 AG
 
 ## E1 迁移验收（2026-10-30）
 
-- 逐份比对五份归档与 D2 原文：除归档提示和相对链接重定位外，完整正文保留；另承接原 README 独有 HSN-1 段落。L1/L2 七项/L3 原文及原锚点完整保留。
+- 逐份比对五份归档与 D2 原文：除归档提示和相对链接重定位外，完整正文保留；另承接原 README 独有 HSN-1 段落。当时的 L1/L2/L3 条款属于原始记录，以现行 AGENTS 为当前依据。
 - 全仓 36 份 Markdown 的 362 个内部文件/锚点引用检查通过；13 份 Evidence/Research 数据文件与基线哈希一致，未删除样本或实测记录。检查使用仓库外临时脚本，无新检查依赖。
 - `git diff --check` 通过；`pnpm check` 检查 230 文件，0 errors / warnings / hints。应用代码、测试逻辑、依赖、构建脚本及 CI 未修改。
 - 纯文档 L1 未重跑全量 Vitest、双地区构建、编解码实验或浏览器/真机矩阵；既有 GitHub Actions 随推送自然执行。真实部署与既有上游维护待办仍未完成，不属于本次新验收。

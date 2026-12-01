@@ -20,6 +20,6 @@ R2-C2 当时迁移十三款创意 Finder，恢复七组预设默认搭配。[R2-
 
 R2-C3/D 完成 A2 七种线型、SP1 构成及 C2 半调。随后恢复沉浸式工作台，R2-F 增加九种内容类型。当前唯一 Recipe 为 Schema 4，Finder Registry 提供标准定位及十款创意定位。[当前架构](architecture-contract.md) · [结构化内容](../../evidence/b13-creative-r2-f/README.md) · [质量清单](quality-backlog.md)
 
-B13-D2 已完成双语 SEO 与静态发布候选复核。SP1 默认样本在本轮两套解码器复检中均未完整读回，QR 保持 Draft。[D2 样本与资格复核](../../evidence/b13-d2-publication/README.md)
+B13-D2 完成双语 SEO 与静态发布候选复核。两套解码器当时均未完整读回 SP1 默认样本，QR 在该阶段保持 Draft。RC-A 由维护者决定提升 CN / Global 源码资格。维护者反馈其实体手机可以识读 SP1，现有十一款预设及参考性验码提示继续交付。[D2 原始结果](../../evidence/b13-d2-publication/README.md) · [RC-A](../../evidence/rc-a/README.md)
 
 R2-A 运行当时的 QR 和 Image Fusion 定向测试，10 个文件共 92 项通过。额外执行 [编码器对照探针](probe-encoders.mjs) 及留白 QR 现有构建的 Chromium 导出复跑。样本、浏览器记录和未覆盖范围见对应文档。R2-A 时 Registry 有 28 Published、1 Draft。

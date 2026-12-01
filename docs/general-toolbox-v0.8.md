@@ -1,6 +1,6 @@
 # V0.8 通用工具初版
 
-两批共 22 款工具（15 + 7）；PDF Merge / PDF Split / Images to PDF / ZIP Manager / Batch File Renamer / File Hash / Text Cleaner / Text Diff / Subtitle Tools / JSON Formatter / URL & Base64 / Timestamp Converter / Color & Contrast / Audio Trimmer / Markdown Editor / Video Frame Extractor / CSV / JSON Converter / Code Image Generator / SVG Converter / Regex Tester / UUID Generator 已获得 CN/Global Published 源码资格。QR Code Generator 保持 Draft。加上七款既有 Published 图片工具，共 29 款（28 Published / 1 Draft）。第二批基于第一批本地提交 `e7cd6bf` 继续，未覆盖未推送成果。DEV 入口：CN `http://127.0.0.1:4321/tools/`、Global `http://127.0.0.1:4322/tools/`；非默认语言分别使用 `/en/tools/`、`/zh/tools/`。正式产物每地区提供 56 个工具详情页。QR Code Generator 路由及专属实现仍由构建守卫隔离。
+V0.8 新增两批共 22 款通用工具。RC-A 起，连同七款既有图片工具，29 款均获 CN / Global Published 源码资格，Draft 为零。CN 正式产物有 58 个工具详情页，Global 有 261 个。两站尚未部署。DEV 入口为 CN `http://127.0.0.1:4321/tools/`、Global `http://127.0.0.1:4322/tools/`。下文分阶段记录当时状态、数量和实测结果，现行资格见 [发布契约](../contracts/publication.md)。
 
 ## Video Frame Extractor — V0.8-B17-D1
 
@@ -40,7 +40,7 @@
 
 - 双语静态 SEO 包含专属像素图标、四项使用步骤、六项限制和四组 FAQ，Registry 提供目录短文案。CN/Global 两地区的发布候选各验证了中英文静态工具页及发现入口。
 - 使用 `https://example.com` 和默认背景导出的 512 px PNG 中，Standard、A1、C1 通过 jsQR 与 ZXing-C++，另七款由 ZXing-C++ 读回。SP1 默认作品的 512 px PNG、SVG、JPEG 及 1024/2400 px PNG 均未被两套解码器完整读回。Standard 的默认 SVG、JPEG 也通过双解码器复检。
-- SP1 样本交维护者确认。QR Code Generator 目前保持 Draft，正式构建仍为 29 款工具、28 Published / 1 Draft，每地区 56 个工具详情页。[实际文件、样本与 L2 复核](evidence/b13-d2-publication/README.md)
+- B13-D2 当时维持 Draft。RC-A 维护者反馈其实体手机可识读 SP1，并接受不同扫码器的识读差异，授权 QR Code Generator 在两地区发布。十一款预设继续提供，预览验码保持参考性质，直接下载继续验证当前文件是否有效。[B13-D2 实际文件及软件解码记录](evidence/b13-d2-publication/README.md) · [RC-A](evidence/rc-a/README.md)
 
 ## QR Code Generator — B13-2D-R2-F
 

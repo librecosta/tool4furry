@@ -7,7 +7,7 @@ const source = readFileSync('src/styles/navigation-disclosure.js', 'utf8');
 let dom;
 function page(fine = true, scripted = true, reduced = false) {
   let motion;
-  dom = new JSDOM(`<body><details data-tool-disclosure><summary>Featured Tools</summary><div data-tool-positioner><div data-tool-panel><a href="/tools/">Browse all</a><a href="/tools/example/">Example</a></div></div></details><button>Outside</button>${scripted ? `<script>${source}</script>` : ''}</body>`, {
+  dom = new JSDOM(`<body><details data-tool-disclosure><summary>Featured Tools</summary><div data-tool-positioner><div data-tool-panel><ul data-tool-picks><li><a href="/tools/example/">Example</a></li></ul><a data-tool-browse-all href="/tools/">Browse all</a></div></div></details><button>Outside</button>${scripted ? `<script>${source}</script>` : ''}</body>`, {
     runScripts: scripted ? 'dangerously' : undefined,
     beforeParse(window) {
       motion = Object.assign(new window.EventTarget(), { matches: reduced });
@@ -64,27 +64,20 @@ describe('shared native toolbox enhancement', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('switches identity panels without navigation or closing, including nested icon clicks and keyboard activation', () => {
-    const { window, details, summary, panel } = page();
-    panel.insertAdjacentHTML('afterbegin', `<div role="group"><button type="button" data-tool-filter="featured" aria-pressed="true">All picks</button><button type="button" data-tool-filter="composer" aria-pressed="false"><svg><path /></svg>Audio Engineers</button><button type="button" data-tool-filter="missing">Unknown</button></div>
-      <section data-tool-group="featured"><a href="/tools/example/">Example</a></section><section data-tool-group="composer" hidden><p>No tools available yet.</p></section>`);
+  it('keeps featured and catalog links navigable in reading order', () => {
+    const { window, details, summary, panel, link } = page();
+    const browseAll = panel.querySelector('[data-tool-browse-all]');
     summary.click();
-    const select = panel.querySelector('[data-tool-filter="composer"]');
-    select.querySelector('path').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    const clicks = [];
+    window.document.addEventListener('click', event => {
+      clicks.push([event.target, event.defaultPrevented]);
+      event.preventDefault(); // Avoid jsdom's unsupported navigation.
+    });
+    link.click();
+    browseAll.click();
     expect(details.open).toBe(true);
-    expect(select.getAttribute('aria-pressed')).toBe('true');
-    expect(panel.querySelector('[data-tool-filter="featured"]').getAttribute('aria-pressed')).toBe('false');
-    expect(panel.querySelector('[data-tool-group="featured"]').hidden).toBe(true);
-    expect(panel.querySelector('[data-tool-group="composer"]').hidden).toBe(false);
-    expect(window.location.href).toBe('about:blank');
-    panel.querySelector('[data-tool-filter="missing"]').click();
-    expect(select.getAttribute('aria-pressed')).toBe('true');
-    const featured = panel.querySelector('[data-tool-filter="featured"]');
-    featured.focus(); featured.click(); // Native button click is also Enter/Space activation.
-    expect(window.document.activeElement).toBe(featured);
-    expect(panel.querySelector('[data-tool-group="featured"]').hidden).toBe(false);
-    expect(panel.querySelector('[data-tool-group="composer"]').hidden).toBe(true);
-    expect(details.open).toBe(true);
+    expect([...panel.querySelectorAll('a')]).toEqual([link, browseAll]);
+    expect(clicks).toEqual([[link, false], [browseAll, false]]);
   });
 
   it('delays fine-pointer hover, bridges the panel, and delays leaving', () => {
@@ -258,11 +251,12 @@ describe('shared native toolbox enhancement', () => {
     expect(replacement.dataset.toolMotion).toBeUndefined();
   });
 
-  it('retains native summary expansion and the catalog link without JavaScript', () => {
+  it('retains native summary expansion and ordinary links without JavaScript', () => {
     const { details, summary, link } = page(false, false);
     summary.click();
     expect(details.open).toBe(true);
-    expect(link.getAttribute('href')).toBe('/tools/');
+    expect(link.getAttribute('href')).toBe('/tools/example/');
+    expect(details.querySelector('[data-tool-browse-all]').getAttribute('href')).toBe('/tools/');
     expect(details.querySelector('[role="menu"]')).toBeNull();
   });
 });

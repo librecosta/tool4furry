@@ -6,7 +6,6 @@ import { localizedPath } from '../../i18n/locale';
 import type { Region } from '../../config/region';
 import type { CatalogEntry } from '../../site/catalog';
 import { getSiteMessages } from '../../i18n/messages';
-import { tools as registry } from '../../tools/registry';
 import { homepageCopy, homepageMedia, getFeaturedShowcase, hasHomeMedia } from '../../site/homepage-showcase';
 import FeaturedToolIcon from './FeaturedToolIcon.astro';
 interface Props { region: Region; locale: Locale; entries: readonly CatalogEntry[] }
@@ -32,7 +31,7 @@ const presentDecor = hasHomeMedia(decor);
         <a href={card.href} data-home-tool={card.id} data-tool-card={card.id} class:list={[styles.featuredCard, styles.featuredInteractive]}>
           <span class={styles.featuredIconPlate}><FeaturedToolIcon id={card.id} size={48} /></span>
           <div class={styles.featuredText}>
-            <h3 class={styles.featuredTitle}>{card.title}{import.meta.env.DEV && registry.find(tool => tool.id === card.id)?.status === 'draft' && <span class={styles.featuredStatus}>{c.draft}</span>}</h3>
+            <h3 class={styles.featuredTitle}>{card.title}{import.meta.env.DEV && card.status === 'draft' && <span class={styles.featuredStatus}>{c.draft}</span>}</h3>
             <p class={styles.featuredDescription}>{card.description}</p>
           </div>
         </a>

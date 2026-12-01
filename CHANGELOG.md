@@ -37,6 +37,11 @@
 
 ### Changed
 
+- RC-A 将 QR Code Generator 调整为 CN / Global Published，保留 SP1、全部创意风格和非阻断式预览验码。全站为 29 Published / 0 Draft。
+- Global 启用九种正式语言，CN 保持中英文。语言资格直接来自 `publishedLocales`，翻译缺口继续可追踪。Beta 验证按风险及变更范围选择。
+- 首页精选改用二维码生成器替换取色工具。导航精选收敛为二维码和代码分享图，保留完整工具箱入口。两处精选遵循显式配置。
+- 冻结 Global 十五语路线，下一阶段补齐最后六种语言，之后安排首次生产上线。 [RC-A 验收](docs/evidence/rc-a/README.md)
+
 - Code Image Generator 改为画布主导的 CodeMirror 工作区，使用按需 Shiki 语法高亮、本地编程字体与统一图像排版。支持八套外观预设、独立背景、三种窗口装饰、重点行与多格式导出，维持 Draft。[作品与验收](docs/evidence/b19-code-image/README.md)
 
 - CSV / JSON Converter 升级为双栏 CodeMirror 工作区，Worker 支持 64 MiB CSV、JSON 数字字面量保真，以及可分页的表格和完整文件下载。B18-D2 补齐双语静态 SEO，下载文件名使用本地毫秒时间戳，取得 CN/Global Published 源码资格。[正式产物验收](docs/evidence/b18-csv-json/README.md#b18-d2-正式产物验收)

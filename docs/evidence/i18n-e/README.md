@@ -1,5 +1,7 @@
 # I18N-E 国际化审阅与发布资格
 
+> **历史验收证据**。下文保留当时的候选验证结果及旧审批要求。RC-A 已简化语言资格并启用 Global 九语，现行规则见 [发布契约](../../../contracts/publication.md)。
+
 复核基线为 `c769ff4d61c9`。CN 和 Global 各有简体中文和英文两种正式语言。Global 七种新增语言已进入真实九语联合候选产物，母语审阅、法务确认和维护者逐语种批准待完成。工具 Registry 为 29 款工具、28 Published、1 Draft。QR Code Generator 继续在 DEV 验收。
 
 ## 翻译覆盖与资格

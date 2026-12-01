@@ -3,13 +3,13 @@ import { tools, getAvailableTools } from '../src/tools/registry';
 import { toolPageContents, getToolPageContent } from '../src/site/tool-content';
 import { toolLoaders } from '../src/tools/loaders';
 import { groups } from '../src/site/taxonomy';
-import { draftIds, generalToolboxIds, firstBatchIds, secondBatchIds } from './fixtures/general-toolbox';
+import { generalToolboxIds, firstBatchIds, secondBatchIds } from './fixtures/general-toolbox';
 
 it('keeps the QR Generator bilingual static guide aligned with its current workspace and limits', () => {
   const tool = tools.find(tool => tool.id === 'qr-code-generator')!;
   expect(tool).toMatchObject({
     slug: 'qr-code-generator', category: 'creative', group: 'design-utilities',
-    roles: ['operations', 'developer'], mode: 'form', regions: ['cn', 'global'],
+    roles: ['operations', 'developer'], mode: 'form', status: 'published', regions: ['cn', 'global'],
     copy: {
       zh: { title: '二维码生成器', summary: '创建与美化专属二维码。' },
       en: { title: 'QR Code Generator', summary: 'Create and customize artistic QR codes.' },
@@ -20,7 +20,7 @@ it('keeps the QR Generator bilingual static guide aligned with its current works
     en: 'Free Online QR Code Generator - Custom & Artistic QR Codes | Tool4Furry',
   };
   for (const region of tool.regions) for (const locale of ['zh', 'en'] as const) {
-    const content = getToolPageContent(tool, region, toolPageContents, true, locale);
+    const content = getToolPageContent(tool, region, toolPageContents, false, locale);
     expect(content.title).toBe(titles[locale]);
     expect(content.h1).toBe(tool.copy[locale]!.title);
     expect(content.description).toMatch(/Wi-Fi.*PNG.*SVG.*JPEG/);
@@ -167,7 +167,7 @@ it('publishes File Hash bilingual static SEO and concise metadata matching its f
   expect(tool.copy.zh).toEqual({ title: '文件哈希', description: '批量计算 MD5、SHA 系列与 CRC32，支持本地哈希比对。', summary: '拖入文件自动计算哈希，支持多种算法与批量导出。' });
   expect(tool.copy.en).toEqual({ title: 'File Hash', description: 'Calculate MD5, SHA and CRC32 checksums locally for multiple files.', summary: 'Automatically hash files, compare checksums and export results.' });
 });
-it('keeps both implementation batches intact with twenty-eight Published tools and one Draft', () => {
+it('publishes the complete tool registry in both regions and preserves both implementation batches', () => {
   expect(tools).toHaveLength(29);
   expect(firstBatchIds).toHaveLength(15);
   expect(firstBatchIds).toContain('pdf-merge');
@@ -178,13 +178,9 @@ it('keeps both implementation batches intact with twenty-eight Published tools a
   expect(firstBatchIds).toContain('file-hash');
   expect(firstBatchIds).toContain('text-cleaner');
   expect(secondBatchIds).toHaveLength(7);
-  expect(draftIds).toEqual(['qr-code-generator']);
-  expect(tools.filter((t) => t.status === 'draft').map((t) => t.id)).toEqual(
-    draftIds,
-  );
   for (const region of ['cn', 'global'] as const) {
-    expect(getAvailableTools(region, false)).toHaveLength(28);
-    expect(getAvailableTools(region, true)).toHaveLength(29);
+    expect(getAvailableTools(region, false)).toEqual(tools);
+    expect(getAvailableTools(region, true)).toEqual(tools);
     for (const id of generalToolboxIds) {
       const tool = tools.find((t) => t.id === id)!;
       expect(tool.regions).toEqual(['cn', 'global']);
@@ -195,24 +191,19 @@ it('keeps both implementation batches intact with twenty-eight Published tools a
           tool,
           region,
           toolPageContents,
-          true,
+          false,
           locale,
         );
         expect(c.steps?.length).toBeGreaterThanOrEqual(3);
         expect(c.limitations?.length).toBeGreaterThan(0);
         if (locale === 'en')
           expect(JSON.stringify(c)).not.toMatch(/[\u4e00-\u9fff]/);
-        if (!draftIds.includes(id)) {
-          expect(tool.status).toBe('published');
-          expect(getToolPageContent(tool, region, toolPageContents, false, locale)).toBe(c);
-          expect(c.steps).toHaveLength(4);
-          expect(c.limitations).toHaveLength(6);
-          expect(c.faq).toHaveLength(id === 'pdf-merge' ? 3 : 4);
-          expect(c.features).toBeUndefined();
-        } else {
-          expect(tool.status).toBe('draft');
-          expect(() => getToolPageContent(tool, region, toolPageContents, false, locale)).toThrow();
-        }
+        expect(tool.status).toBe('published');
+        expect(getToolPageContent(tool, region, toolPageContents, true, locale)).toBe(c);
+        expect(c.steps).toHaveLength(4);
+        expect(c.limitations).toHaveLength(6);
+        expect(c.faq).toHaveLength(id === 'pdf-merge' ? 3 : 4);
+        expect(c.features).toBeUndefined();
       }
     }
   }

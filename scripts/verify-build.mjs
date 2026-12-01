@@ -13,12 +13,12 @@ const { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent
 const { generalToolboxContent } = await staticData('src/site/general-toolbox-content.ts');
 const { tools } = await staticData('src/tools/registry.ts');
 const { getToolIcon } = await staticData('src/site/tool-icons.ts');
-const { getCatalogEntries } = await staticData('src/site/catalog.ts');
+const { getCatalogEntries, getHomepageEntries } = await staticData('src/site/catalog.ts');
 const { getRelatedCatalogEntries, toolPageContents } = await staticData('src/site/tool-content.ts');
 const { getInformationContent } = await staticData('src/site/information-content.ts');
 const { getCommunityCards } = await staticData('src/site/home-community.ts');
 const { homepageCopy, homepagePillars, homepageStories, roleShowcases } = await staticData('src/site/homepage-showcase.ts');
-const { getToolboxGroups } = await staticData('src/site/toolbox-navigation.ts');
+const { getToolboxDisclosureData } = await staticData('src/site/toolbox-navigation.ts');
 const { getLanguageMenu } = await staticData('src/site/language.ts');
 const { getComplianceEntries } = await staticData('src/config/compliance.ts');
 const { defaultLocale, locales, localeMetadata, localePaths, localizedPath, publishedLocales } = await staticData('src/i18n/locale.ts');
@@ -653,7 +653,7 @@ for (const image of document.querySelectorAll('img')) {
   const communityLogo = communityLogos.includes(src) && image.closest('[data-home-community] a');
   const editorialArtwork = stories.some(story => story.querySelector('img')?.getAttribute('src') === src) && image.closest('[data-home-story]');
   const owner = image.closest('[data-home-tool], [data-home-role-tool]');
-  const navigationTool = image.closest('[data-tool-group] a');
+  const navigationTool = image.closest('[data-tool-picks] a');
   const navigationId = tools.find(tool => tool.status === 'published' && tool.regions.includes(region)
     && navigationTool?.getAttribute('href') === localPath(`/tools/${tool.slug}/`))?.id;
   const id = owner?.dataset.homeTool ?? owner?.dataset.homeRoleTool ?? navigationId;
@@ -775,10 +775,14 @@ for (const link of document.querySelectorAll(`main a[href^="${localPath('/tools/
 const toolPages = htmlFiles.filter((file) =>
   /^tools\/[^/]+\/index\.html$/.test(file),
 );
-assert(cards.length <= 4, 'Homepage featured grid must curate at most four tools');
+const featuredEntries = getHomepageEntries(region, tools, undefined, false, locale);
+assert.deepEqual(cards.map(card => [card.dataset.toolCard, card.getAttribute('href')]),
+  featuredEntries.map(entry => [entry.id, entry.href]), 'Homepage shows the exact regional editorial picks in order');
 assert.equal(catalog.querySelectorAll('[data-home-film], [data-home-featured] img:not([data-tool-icon]), [data-home-featured] picture').length, 0, 'Featured grid has no filmstrip or cover images');
 assert.equal(catalog.querySelectorAll('[tabindex]').length, 0, 'No obsolete focusable filmstrip');
-for (const card of cards) {
+for (const [index, card] of cards.entries()) {
+  assert.equal(card.querySelector('h3').textContent, featuredEntries[index].title);
+  assert.equal(card.querySelector('p').textContent, featuredEntries[index].summary ?? featuredEntries[index].description);
   await assertToolIcon(card, card.dataset.toolCard, 48);
 }
 for (const card of allCards) await assertToolIcon(card, card.dataset.toolCard, 40);
@@ -1253,21 +1257,23 @@ for (const page of htmlFiles) {
   assertDocumentScroll(dom);
   const featuredTrigger = dom.querySelector('[data-tool-disclosure] > summary');
   assert.equal(featuredTrigger?.getAttribute('aria-label'), siteCopyFor('精选工具', 'Featured Tools', siteCopy.featuredTools), `Featured navigation label in ${page}`);
-  assert(dom.querySelector(`[data-tool-panel] a[href="${localPath('/tools/')}"]`), 'Featured navigation retains the real full catalog');
   const toolbox = dom.querySelector('[data-tool-panel]');
-  const expectedGroups = getToolboxGroups(region, locale);
-  const filters = [...toolbox.querySelectorAll('[data-tool-filter]')];
-  const panels = [...toolbox.querySelectorAll('[data-tool-group]')];
-  assert.deepEqual(filters.map(button => button.dataset.toolFilter), expectedGroups.map(group => group.id));
-  assert.deepEqual(panels.map(panel => panel.dataset.toolGroup), expectedGroups.map(group => group.id));
-  for (const [index, group] of expectedGroups.entries()) {
-    assert.equal(filters[index].textContent.trim(), group.label, 'Navigation identity uses shared localized labels');
-    assert.equal(filters[index].getAttribute('aria-pressed'), String(index === 0));
-    assert.equal(panels[index].hidden, index !== 0, 'Only independent general picks are initially visible');
-    assert.deepEqual([...panels[index].querySelectorAll('a')].map(link => link.getAttribute('href')), group.entries.map(entry => entry.href), 'Every navigation group respects regional publication eligibility');
-    for (const [item, entry] of [...panels[index].querySelectorAll('a')].entries())
-      await assertToolIcon(entry, group.entries[item].id, 32);
+  const { entries: navigationEntries, toolsUrl, labels } = getToolboxDisclosureData(region, locale);
+  assert.equal(toolbox.querySelectorAll('[data-tool-filter], [data-tool-group]').length, 0,
+    'Featured navigation is a single editorial list');
+  assert.equal(toolbox.querySelectorAll(':scope > ul[data-tool-picks]').length, Number(navigationEntries.length > 0));
+  const navigationLinks = [...toolbox.querySelectorAll(':scope > [data-tool-picks] > li > a')];
+  assert.deepEqual(navigationLinks.map(link => link.getAttribute('href')),
+    navigationEntries.map(entry => entry.href), 'Navigation shows the exact regional editorial picks in order');
+  for (const [index, link] of navigationLinks.entries()) {
+    const entry = navigationEntries[index];
+    assert.deepEqual([...link.querySelectorAll(':scope > span > span')].map(span => span.textContent),
+      [entry.title, entry.description], 'Featured navigation uses localized Registry copy');
+    await assertToolIcon(link, entry.id, 32);
   }
+  const browseAll = toolbox.querySelector(':scope > a[data-tool-browse-all]:last-child');
+  assert.equal(browseAll?.getAttribute('href'), toolsUrl, 'Featured navigation retains the real full catalog');
+  assert.equal(browseAll.textContent, labels.browseAll);
   for (const link of dom.querySelectorAll('[data-tool-panel] a')) {
     const href = link.getAttribute('href');
     assert(href?.startsWith(localPath('/tools/')), `Unexpected toolbox navigation in ${page}`);

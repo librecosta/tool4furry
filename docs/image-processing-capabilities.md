@@ -1,14 +1,10 @@
 # Image processing capability evidence — V0.4-A
 
-> **历史能力证据**：以下是原生三格式的早期环境与当时发布判断，不是当前格式/状态矩阵。Image Converter 已在 V0.6-D2 成为首个 Published，支持受限 AVIF；当前 Image Resize & Crop 也已通过 A1-D2 审计，CN/Global 均未部署；当前能力、默认隐私和证据入口见 [Converter 当前说明](image-converter-implementation.md)。本页保留原测量与待验项，现行门禁采用 [L1/L2/L3](../AGENTS.md#mvp-beta-release-policy-2026-10-10)。
+> **历史能力证据**：以下是原生三格式的早期环境与当时发布判断，不是当前格式/状态矩阵。Image Converter 已在 V0.6-D2 成为首个 Published，支持受限 AVIF；当前 Image Resize & Crop 也已通过 A1-D2 审计，CN/Global 均未部署；当前能力、默认隐私和证据入口见 [Converter 当前说明](image-converter-implementation.md)。本页保留原测量与待验项，现行门禁采用 [L1/L2/L3](../AGENTS.md#mvp-beta-release-policy)。
 
-## 当前 MVP Beta 政策（2026-10-10）
+## 现行政策与历史范围
 
-按 [AGENTS.md 的 L1/L2/L3 政策](../AGENTS.md#mvp-beta-release-policy-2026-10-10) 验收：日常按改动风险定向验证，完整 CI 优先交给 GitHub Actions；Beta 必须满足 CI、真实 Chromium 完整流程、输出真实性、桌面/常见手机视口、能力检测安全失败、无已知阻断问题及维护者最终确认。
-
-Firefox、Safari/WebKit、iOS/Android 真机全面验证及全设备资源上限验证不再是 Beta 强制前置条件，转为 L3 按反馈推进的兼容性待办；未测平台和阈值局限仍须准确披露，安全与格式检查不变。Image Converter 仍为 draft，待视觉打磨及维护者验收后另行决定是否发布。
-
-以下 A/B 实测数据与原门禁表保留为历史记录；其中冲突的强制跨浏览器发布要求由新政策取代，不代表新增测试已通过。
+当前采用 [L1 / L2 / L3](../AGENTS.md#mvp-beta-release-policy)。以下为 A/B 阶段实测记录，版本、工具状态、兼容性待办和原发布条件对应当时项目。现行验证独立记录真实文件、环境和结果。
 
 A 阶段的结论是：**已测 Windows 内置 Chromium 可原生完成本次 PNG/JPEG/WebP 编码；不据此承诺其他浏览器，也不引入 WASM fallback。** 这不是三款工具的发布验收。
 

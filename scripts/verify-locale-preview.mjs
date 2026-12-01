@@ -29,7 +29,9 @@ const profileOf = locale => localeMetadata('global', locale).fontProfile;
 const supplementalProfiles = [...new Set(pages.map(page => profileOf(page.locale)))].filter(profile => ['tc', 'jp', 'kr'].includes(profile));
 const fontRoots = files.filter(path => /^_fonts\/[^/]+$/.test(path)).map(path => path.split('/')[1]);
 assert.deepEqual(fontRoots.sort(), supplementalProfiles.sort());
-assert(!files.some(path => /(?:^|\/)(?:lab|qr-code-generator)\/|(?:QrStudio|qr-scan\.worker|LabRuntime)\./.test(path)));
+assert(!files.some(path => /(?:^|\/)lab\/|LabRuntime\./.test(path)), 'DEV Lab resources in the candidate build');
+if (!published.some(page => page.tool?.id === 'qr-code-generator'))
+  assert(!files.some(path => /(?:^|\/)qr-code-generator\/|(?:QrStudio|qr-scan\.worker)\./.test(path)), 'Draft QR resources in the candidate build');
 const read = path => readFile(resolve(root, path), 'utf8');
 const text = (document, selector) => document.querySelector(selector)?.textContent.trim();
 const meta = (document, selector) => document.querySelector(selector)?.content;

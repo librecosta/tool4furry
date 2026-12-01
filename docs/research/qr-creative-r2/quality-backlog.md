@@ -12,7 +12,7 @@ Chromium 静态候选产物使用 `https://example.com`、浅沙 `#F2E6D6` 与 5
 | C2 图像半调 | Pixel、ECC H、Version 8、程序山景、两项功能图案均融合。512 px PNG 仅 ZXing-C++ 通过，1024 px PNG 两套均未通过。Pixel 与半调同时出现，结论只适用于此组合。 |
 | SP1 构成派 | DSJ、ECC M、Version 2、Mask 2、色块和 X 笔画宽度各 0.45。512 px PNG、SVG、JPEG，以及 1024/2400 px PNG 均未被两套解码器完整读回。ZXing-C++ 在 512 px SVG/JPEG 和 2400 px PNG 报校验错误。 |
 
-使用 A1 单独搭配 DSJ Soft 或 Bracket 的 512 px PNG 均仅 ZXing-C++ 通过。本地 PNG 作为半调源的 C2 512 px PNG 也仅 ZXing-C++ 通过。SP1 默认样本交维护者确认，工具保持 Draft。[完整样本、文件与 L3 范围](../../evidence/b13-d2-publication/README.md)
+使用 A1 单独搭配 DSJ Soft 或 Bracket 的 512 px PNG 均仅 ZXing-C++ 通过。本地 PNG 作为半调源的 C2 512 px PNG 也仅 ZXing-C++ 通过。SP1 的软件复检结果保留为兼容性证据，B13-D2 当时保持 Draft。RC-A 维护者反馈实体手机识读成功，并决定发布完整工具。[完整样本、文件与 L3 范围](../../evidence/b13-d2-publication/README.md)
 
 ## 早期样本
 
@@ -26,7 +26,7 @@ Chromium 静态候选产物使用 `https://example.com`、浅沙 `#F2E6D6` 与 5
 | A2 Cross | Soft、ECC M、线宽 0.6、默认 Seed 的 513 px PNG 双通过。参考原型曾在默认样本失败。 | 复查多 Seed、小尺寸、压缩及斜线边缘裁剪。 |
 | SP1 构成派 | DSJ、ECC M、内容与 X 笔画宽度均为 0.7。PNG、SVG、JPEG 三次在两个解码器均失败。研究图保留蓝色 X、红色纵条、黄色横条及余下方块。 | 分别测试 DSJ、三色的光学对比和密块中心覆盖，保持原有构成关系。 |
 | C2 图像半调 | Pixel、ECC H、R2-C3/D 功能区融合默认关闭，R2-E0 已恢复默认融合。山景 PNG/SVG、共享 AVIF 和本地 WebP 的 PNG 仅 ZXing-C++ 通过。山景 257 px JPEG 双通过。三个 C2 513 px PNG 均通过静区、受保护功能模块及浅 Data 中心像素校验。 | 分离 Pixel 识别、色调与颗粒密度、输出缩放和 JPEG 光学差异。独立资格测试 Timing 与 Alignment 开关。 |
-| 浏览器及实体扫码 | 当前验收使用 Chromium、jsQR、离线 ZXing-C++。实体手机、印刷、倾斜与模糊、Firefox、Safari 及峰值内存尚未验证。 | 建立视觉与扫码分层验收，保留失败文件、原始参数和扫描条件。 |
+| 浏览器及实体扫码 | 当前验收使用 Chromium、jsQR、离线 ZXing-C++。实体手机由维护者报告 SP1 个别样本可读。系统性手机、印刷、倾斜与模糊、Firefox、Safari 及峰值内存待持续复核。 | 建立视觉与扫码分层验收，保留失败文件、原始参数和扫描条件。 |
 
 [R2-C3/D 逐文件记录](../../evidence/b13-creative-r2-c3-d/engine-results.json) · [R2-C2 定位专项](../../evidence/b13-creative-r2-c2/README.md)
 

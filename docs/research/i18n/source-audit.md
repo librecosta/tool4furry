@@ -1,6 +1,6 @@
 # Tool4Furry 国际化源码审计
 
-审计基线为 `c56fca786af7`。当前同一 Astro SSG 仓库分别构建 CN 和 Global，各地区正式输出两种语言。工具 Registry 共 29 款，28 Published，QR Code Generator 为 Draft。默认英文演示、二维码预设及其他工具既有行为由当前业务源码定义。本轮按文案入口和资源所有权调查，计数及抽样口径见[翻译存量](translation-inventory.md)。
+本页记录 I18N-A 的源码基线 `c56fca786af7`，现况见 [国际化契约索引](README.md)。在该基线，同一 Astro SSG 仓库分别构建 CN 和 Global，各地区正式输出两种语言。工具 Registry 共 29 款，28 Published，QR Code Generator 为 Draft。默认英文演示、二维码预设及其他工具既有行为由当前业务源码定义。本轮按文案入口和资源所有权调查，计数及抽样口径见[翻译存量](translation-inventory.md)。
 
 ## 页面、导航和静态发现
 

@@ -25,7 +25,7 @@
 
 ## 验证选择
 
-唯一风险政策为 [L1/L2/L3](../AGENTS.md#mvp-beta-release-policy-2026-10-10)，不另设发布门。
+唯一风险政策为 [L1/L2/L3](../AGENTS.md#mvp-beta-release-policy)，不另设发布门。
 
 | 修改范围 | 验证重点 |
 | --- | --- |
@@ -34,9 +34,9 @@
 | 控件/任务状态 | 对应组件/状态/取消/失效回归测试 |
 | Image Core | 受影响格式的真实文件头、MIME、尺寸、完整回解码、异常及资源清理，不能仅信扩展名或非空 Blob |
 | 路由/地区/SEO/静态资源 | 有关测试与实际产物守卫；涉及地区边界时检查两地区产物 |
-| 正式资格提升 | 满足 L2 七项，必要完整工程验证及真实 Chromium 用户路径；维护者作最终决定 |
+| 正式资格提升 | 核心流程与实际输出、必要工程及浏览器检查，记录维护者产品决定与剩余问题 |
 
-模拟手机视口不是 iOS/Android 真机；jsdom 不证明布局、原生编解码或浏览器文件选择器。L3 按真实反馈跟进，未验证范围必须披露。已知严重缺陷仍阻止 L2。
+模拟手机视口不是 iOS/Android 真机；jsdom 不证明布局、原生编解码或浏览器文件选择器。L3 按真实反馈跟进，注明未验证范围。优先报告和处理严重缺陷。
 
 新增或修改交互控件时，分别检查鼠标/触摸 Selected、Tab/方向键 `:focus-visible` 与程序聚焦；不要用 `:focus-within` 轮廓代替选中态。核对 reset/base/控件/工具层、Base UI 状态和浏览器默认规则的实际计算样式，避免输入与容器重复焦点。工作区主动聚焦复用 `controls.workspaceFocus` 的指针标记合同；指针标记在键盘操作/失焦时清除，不能妨碍键盘指示。相关组件/契约测试加真实 Chromium 对比，不用 jsdom 或源码匹配代替样式验收。Toast 悬停、键盘阅读与窗口失焦暂停由 Base UI 管理，不另设强制关闭计时器。
 
@@ -53,16 +53,16 @@
 
 版本以 [package.json](../package.json) 的 engines / packageManager 和锁文件为准；使用 `pnpm install --frozen-lockfile`，不更换工程入口。
 
-- `pnpm dev` 同时启动 CN `127.0.0.1:4321`、Global `127.0.0.1:4322`，各自包含双语；Ctrl+C 或 `pnpm dev stop` 同时停止。
+- `pnpm dev` 同时启动 CN `127.0.0.1:4321`、Global `127.0.0.1:4322`，分别提供 CN 双语和 Global 九语；Ctrl+C 或 `pnpm dev stop` 同时停止。
 - 测试定向运行：`pnpm exec vitest run tests/<受影响测试>.test.ts`（或实际 `.tsx` / `.mjs` 文件）。
 - `pnpm check`：Astro/TypeScript；仅在相关范围需要时执行。
 - `pnpm test`：现有完整 Vitest。
 - `pnpm build:cn`、`pnpm build:global`：分别构建并运行 `scripts/verify-build.mjs`；`pnpm build` 是 CN 别名，不是双地区构建。
 - `pnpm preview` / `pnpm preview:global`：现有产物预览。普通 HTTP Server 也可分别以 `dist/cn` / `dist/global` 为根，不需要 SSR 服务；不能用 SPA 回退伪造不存在路由。
 
-先停止两个 DEV 服务，再做 check/build；同地区不要把 dev 与 check/build 混跑。需要完整验证时顺序执行 `pnpm check` → `pnpm test` → `pnpm build:cn` → `pnpm build:global`，不为小改动反复运行全量矩阵。现有 [GitHub Actions](../.github/workflows/ci.yml) 使用 frozen 安装及同一组四条工程命令，无 CD。
+先停止两个 DEV 服务，再做 check/build；同地区不要把 dev 与 check/build 混跑。需要完整验证时顺序执行 `pnpm check` → `pnpm i18n:check` → `pnpm test` → `pnpm build:cn` → `pnpm build:global`，不为小改动反复运行全量矩阵。现有 [GitHub Actions](../.github/workflows/ci.yml) 使用 frozen 安装及同一组工程命令，无 CD。
 
-通用平台夹具 `node scripts/verify-tool-fixture.mjs cn` / `global` 在 Registry、Loader、构建配置、资源打包或发布/依赖契约发生实质变化时执行；普通文案、UI 与工具内部参数调整不重复运行。两条命令保留地区组合、升降级、缺 Loader/内容检查，并验证实际模块/Chunk、动态入口、私有 CSS/Worker/WASM 归属，以及提前加载、共享入口带入 Draft、Loader 互换的反例。依赖归属反例必须先成功构建，再由指定归属断言拒绝，不能以无关编译错误充数。
+涉及编译消除、Loader 绑定或构建图归属机制时，可使用通用平台夹具 `node scripts/verify-tool-fixture.mjs cn` / `global` 验证现有构建覆盖不到的关系。仅调整现有 Registry 条目的资格时用实际双区构建验证投影。两条命令保留地区组合、升降级、缺 Loader/内容检查，并验证实际模块/Chunk、动态入口、私有 CSS/Worker/WASM 归属，以及提前加载、共享入口带入 Draft、Loader 互换的反例。依赖归属反例必须先成功构建，再由指定归属断言拒绝，不能以无关编译错误充数。
 
 夹具在仓库外 `../.validation/multi-tool-*` 保存源码副本、分阶段产物、构建日志、`*-graph/` 和 `evidence.json`；图证据只在副本配置中采集，不部署 Manifest。Worker 是独立构建图，用生成的 Worker URL 和 WASM 引用连接，仍需独立的 Browser Smoke 验证实际运行。专项夹具不加入日常 CI、不新增 Job/地区矩阵，构建内置守卫不另跑重复步骤。目录 `compact` / `pagination` 夹具用法见 [site-tools](../docs/site-tools.md#dev-catalog-samples-c7-r1r2)；默认 off。历史 Converter CN-only 发布模拟脚本已经退役，不恢复另一套发布流程。
 

@@ -1,6 +1,6 @@
 # 语言菜单契约
 
-I18N-B 使用一个 LanguageMenu 组件为 CN、Global 和现有工具导航提供语言与站点切换。维护者附图用于确认交互与布局。图中的九项表示 Global 的目标范围。实际菜单从当前地区的正式语言集合生成。
+I18N-B 使用一个 LanguageMenu 组件为 CN、Global 和现有工具导航提供语言与站点切换。维护者附图用于确认交互与布局。图中的九项对应 RC-A 启用的 Global 正式语言。实际菜单从当前地区的正式语言集合生成。
 
 ## LibreCosta Website 参考审计
 
@@ -9,7 +9,7 @@ I18N-B 使用一个 LanguageMenu 组件为 CN、Global 和现有工具导航提�
 | 实际源码 | 观察与采用范围 |
 | --- | --- |
 | `locale-contract.ts`、`publication-catalog.ts`、`publication-config.ts` | Locale 与地区配置分开。CN 发布 `zh/en`，默认 `zh`。INTL 发布六种，默认 `en`。`pagePath` 按逻辑页面、地区和语言出链接，默认语言无前缀。发布解析验证地区、HTTPS Origin、重复语言和已审阅文案，默认语言尚未发布时视作预览。采用数据投影和资格校验思路。 |
-| `LocaleProvider.tsx`、`content.ts`、`copy/` | React Context 提供当前语言、地区与内容。各语言按同一 `SiteCopy` 类型编写，`verifyLocaleCopy` 递归检查已存在的值，`reviewedContentLocales` 取自当前注册语言。Tool4Furry 需要独立的审阅记录、缺失键与回退统计，菜单只接收当前页所需数据。 |
+| `LocaleProvider.tsx`、`content.ts`、`copy/` | React Context 提供当前语言、地区与内容。各语言按同一 `SiteCopy` 类型编写，`verifyLocaleCopy` 递归检查已存在的值，`reviewedContentLocales` 取自当前注册语言。Tool4Furry 保留缺失键与回退统计，菜单只接收当前页所需数据。 |
 | `LanguageMenu.tsx`、`language-menu.module.css` | 从本地区已发布语言生成单列。本地名称有 `lang`，当前项有选态和勾号，地区链接独立分隔。另一地区支持当前语言时保留语言，否则选择目标默认语言并显示提示。选项可同逻辑页面导航。采用同页导航、焦点与动效行为，样式由 Tool4Furry 自身主题提供。 |
 | `seo.ts`、`scripts/verify-publication.mjs` | 官网按语言指定规范网址归属，`zh` 归 CN，其余归 INTL，`x-default` 指向同逻辑页面的 INTL 英语。校验器检查静态页集合、`lang`、元数据及本地链接。官网 Sitemap 仅列该地区拥有的规范网址，XML 中没有语言替代项。Tool4Furry 的跨域索引关系由独立 SEO 契约计算。 |
 
@@ -33,7 +33,7 @@ I18N-B 使用一个 LanguageMenu 组件为 CN、Global 和现有工具导航提�
 | 目标地区缺少对应工具 | 回退到目标语言的工具目录，并说明目标为目录。地区或语言也不可用时按目标默认语言规则处理。 |
 | 测试或未知地址 | DEV 允许同地区已存在的 Draft 工具页以本站实际可用的正式语言切换。跨地区仅查公开页面资格。404/Lab/无效地址的导航兜底进入目标工具目录，不曝光测试路由。 |
 
-同源导航例子为 CN `/tools/uuid-generator/` → `/en/tools/uuid-generator/`。Global 将来发布日语后，从 `/ja/tools/uuid-generator/` 切至 CN 时使用 `https://tool4furry.cn/tools/uuid-generator/`，并提示目标中文。跨域回退目的地由页面身份与目标地区静态路由生成。用户的文件、文本、密码、作品、来源路径、查询参数和 fragment 均不携带。语言由路径解析，IP、Accept-Language 和浏览器语言均不触发重定向。导航回退与 SEO 替代关系分别计算，目录回退地址从 hreflang 排除。 [地区与语言](locale-region-contract.md) · [国际 SEO](international-seo.md)
+同源导航例子为 CN `/tools/uuid-generator/` → `/en/tools/uuid-generator/`。Global 日语页面从 `/ja/tools/uuid-generator/` 切至 CN 时使用 `https://tool4furry.cn/tools/uuid-generator/`，并提示目标中文。跨域回退目的地由页面身份与目标地区静态路由生成。用户的文件、文本、密码、作品、来源路径、查询参数和 fragment 均不携带。语言由路径解析，IP、Accept-Language 和浏览器语言均不触发重定向。导航回退与 SEO 替代关系分别计算，目录回退地址从 hreflang 排除。 [地区与语言](locale-region-contract.md) · [国际 SEO](international-seo.md)
 
 ## 交互与可访问性
 

@@ -4,9 +4,7 @@ interface RegionSpec {
   origin: string;
   defaultLocale: Locale;
   targetLocales: readonly Locale[];
-  reviewedLocales: readonly Locale[];
   publishedLocales: readonly Locale[];
-  devCandidateLocales: readonly Locale[];
   localeOverrides?: Partial<Record<Locale, { htmlLang?: string; hreflang?: string }>>;
 }
 
@@ -15,18 +13,14 @@ export const regions = {
     origin: 'https://tool4furry.cn',
     defaultLocale: 'zh',
     targetLocales: ['zh', 'en'],
-    reviewedLocales: ['zh', 'en'],
     publishedLocales: ['zh', 'en'],
-    devCandidateLocales: [],
     localeOverrides: { zh: { htmlLang: 'zh-CN', hreflang: 'zh-CN' }, en: { hreflang: 'en-CN' } },
   },
   global: {
     origin: 'https://tool4furry.com',
     defaultLocale: 'en',
     targetLocales: ['en', 'zh', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr'],
-    reviewedLocales: ['en', 'zh'],
-    publishedLocales: ['en', 'zh'],
-    devCandidateLocales: ['zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr'],
+    publishedLocales: ['en', 'zh', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr'],
   },
 } as const satisfies Record<string, RegionSpec>;
 
@@ -42,6 +36,11 @@ export function parseRegion(value: string | undefined): Region {
 
 export function getRegion(region: Region): RegionSpec {
   return regions[region];
+}
+
+export function getDevCandidateLocales(region: Region): readonly Locale[] {
+  const { targetLocales, publishedLocales } = getRegion(region);
+  return targetLocales.filter(locale => !publishedLocales.includes(locale));
 }
 
 // A locale prefix may never occupy an existing unprefixed route segment.
@@ -66,14 +65,12 @@ export function assertLocaleConfiguration(configuration: Readonly<Record<Region,
     if (url.protocol !== 'https:' || url.port || url.origin !== spec.origin || origins.has(spec.origin))
       throw new Error(`Invalid or duplicate region origin: ${id}`);
     origins.add(spec.origin);
-    for (const group of [spec.targetLocales, spec.reviewedLocales, spec.publishedLocales, spec.devCandidateLocales]) {
+    for (const group of [spec.targetLocales, spec.publishedLocales]) {
       if (new Set(group).size !== group.length || group.some(locale => !isLocale(locale)))
         throw new Error(`Invalid or duplicate language in region: ${id}`);
     }
-    if (!spec.reviewedLocales.every(locale => spec.targetLocales.includes(locale)) ||
-      !spec.publishedLocales.every(locale => spec.reviewedLocales.includes(locale)) ||
-      !spec.publishedLocales.includes(spec.defaultLocale) ||
-      !spec.devCandidateLocales.every(locale => spec.targetLocales.includes(locale) && !spec.publishedLocales.includes(locale)))
+    if (!spec.publishedLocales.every(locale => spec.targetLocales.includes(locale)) ||
+      !spec.publishedLocales.includes(spec.defaultLocale))
       throw new Error(`Invalid language qualification in region: ${id}`);
     for (const [locale, overrides] of Object.entries(spec.localeOverrides ?? {})) {
       if (!isLocale(locale) || !spec.targetLocales.includes(locale)) throw new Error(`Unknown locale override in region: ${id}/${locale}`);

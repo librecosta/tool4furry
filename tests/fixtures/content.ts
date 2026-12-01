@@ -1,15 +1,17 @@
 import { publicationFixtures } from './publication';
 import type { ToolContentMap } from '../../src/site/tool-content';
+import { localeIds } from '../../src/i18n/locale-registry';
+import { getLocalized } from '../../src/i18n/localized';
 
 export const fixtureContents: ToolContentMap = Object.fromEntries(
   publicationFixtures.map((tool) => [
     tool.id,
     Object.fromEntries(
-      (['zh', 'en'] as const).map((locale) => [
+      localeIds.map((locale) => [
         locale,
         {
-          title: `${tool.copy[locale]!.title} — Tool4Furry`,
-          description: tool.copy[locale]!.description,
+          title: `${getLocalized(tool.copy, locale).title} — Tool4Furry`,
+          description: getLocalized(tool.copy, locale).description,
           h1:
             locale === 'zh' ? `测试标题 ${tool.id}` : `Test heading ${tool.id}`,
           intro:

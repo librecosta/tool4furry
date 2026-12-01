@@ -238,28 +238,11 @@ describe('compact image and color-strip geometry', () => {
   });
 });
 
-it('registers the third bilingual Published tool in both regions', () => {
+it('publishes Palette Extractor in both regions with its original bilingual guide', () => {
   const tool = tools.find((t) => t.id === 'palette-extractor')!;
   expect(tool.status).toBe('published');
   for (const region of ['cn', 'global'] as const) {
-    expect(getPublishedTools(region).map((t) => t.id)).toEqual([
-      'image-converter',
-      'image-resize-crop',
-      'palette-extractor',
-      'image-compressor',
-      'comic-page-organizer',
-      'image-watermark',
-      'exif-metadata',
-      'pdf-merge',
-      'pdf-split',
-      'images-to-pdf',
-      'zip-manager',
-      'batch-file-renamer',
-      'file-hash',
-      'text-cleaner',
-      'text-diff',
-      'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter', 'color-contrast', 'audio-trimmer', 'markdown-editor', 'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester', 'uuid-generator',
-    ]);
+    expect(getPublishedTools(region)).toContain(tool);
     expect(getAvailableTools(region, true)).toContain(tool);
     for (const locale of ['zh', 'en'] as const) {
       const content = getToolPageContent(tool, region, undefined, false, locale);

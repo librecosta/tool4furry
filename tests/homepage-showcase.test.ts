@@ -2,6 +2,7 @@ import { definition as textCleanerDefinition } from '../src/tools/text-cleaner/d
 import { definition as jsonFormatterDefinition } from '../src/tools/json-formatter/definition';
 import { definition as urlBase64Definition } from '../src/tools/url-base64/definition';
 import { definition as timestampDefinition } from '../src/tools/timestamp-converter/definition';
+import { definition as qrCodeDefinition } from '../src/tools/qr-code-generator/definition';
 import { definition as colorContrastDefinition } from '../src/tools/color-contrast/definition';
 import { definition as audioTrimmerDefinition } from '../src/tools/audio-trimmer/definition';
 import { definition as markdownEditorDefinition } from '../src/tools/markdown-editor/definition';
@@ -37,32 +38,33 @@ describe('four-slot featured presentation', () => {
     expect(hasHomeMedia({ ...homepageMedia.feedback, src: 'https://example.com/art.avif' })).toBe(false);
     expect(hasHomeMedia({ ...homepageMedia.feedback, width: 0 })).toBe(false);
   });
-  it.each(['cn', 'global'] as const)('preserves %s editorial order and locale without reducing the navigation limit', region => {
+  it.each(['cn', 'global'] as const)('preserves %s editorial order and locale for sparse selections', region => {
     const list = [
       { ...imageConverterDefinition, regions: [region] },
       ...fixtureTools(12),
       { ...fixtureTools(1)[0], id: 'other-region', regions: [region === 'cn' ? 'global' : 'cn'] },
     ] satisfies ToolDefinition[];
     for (const locale of ['zh', 'en'] as const) {
-      const navigation = getHomepageEntries(region, list, ['missing', 'other-region', 'fixture-8', 'fixture-8'], false, locale);
-      const cards = getFeaturedShowcase(navigation);
-      expect(navigation).toHaveLength(9);
-      expect(cards.map(card => card.id)).toEqual(['fixture-8', 'image-converter', 'fixture-1', 'fixture-2']);
+      const entries = getHomepageEntries(region, list, ['missing', 'other-region', 'fixture-8', 'fixture-8'], false, locale);
+      const cards = getFeaturedShowcase(entries);
+      expect(cards.map(card => card.id)).toEqual(['fixture-8']);
       expect(cards[0].title).toBe(list.find(tool => tool.id === 'fixture-8')!.copy[locale]!.title);
-      expect(cards[0]).toMatchObject({ href: navigation[0].href });
+      expect(cards[0]).toMatchObject({ href: entries[0].href });
     }
   });
 
-  it.each([0, 1, 3, 4, 9])('does not fill %i entries with examples', count => {
-    const cards = getFeaturedShowcase(getHomepageEntries('cn', fixtureTools(count)));
-    expect(cards).toHaveLength(Math.min(count, 4));
+  it.each([0, 1, 3, 4])('shows exactly %i selected entries without filling slots', count => {
+    const registry = fixtureTools(8);
+    const selected = registry.slice(0, count).map(tool => tool.id);
+    const cards = getFeaturedShowcase(getHomepageEntries('cn', registry, selected));
+    expect(cards.map(card => card.id)).toEqual(selected);
   });
 
   it.each(['cn', 'global'] as const)('shows four Published cards in %s production and DEV', region => {
     for (const locale of ['zh', 'en'] as const) {
       const entries = getHomepageEntries(region, undefined, undefined, true, locale);
       const cards = getFeaturedShowcase(entries);
-      expect(cards.map(card => card.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor']);
+      expect(cards.map(card => card.id)).toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor']);
       expect(cards[0].description).toBe(imageConverterDefinition.copy[locale]!.summary);
       expect(entries[0].description).toBe(imageConverterDefinition.copy[locale]!.description);
       expect(cards[0].href).toBe(entries[0].href);
@@ -115,7 +117,7 @@ describe('homepage editorial role projection', () => {
   const regex = tools.find(tool => tool.id === 'regex-tester')!;
   const uuid = tools.find(tool => tool.id === 'uuid-generator')!;
   const associatedRoles = ['painter', 'composer', 'developer', 'animator', 'operations', 'studio'];
-  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
+  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, qrCodeDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
   const roleTools = (id: string, list = publishedTools) => {
     const ordered = id === 'operations'
       ? [...list.filter(tool => !['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id)), ...list.filter(tool => ['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id))]
@@ -129,6 +131,7 @@ describe('homepage editorial role projection', () => {
       (tool.id !== 'comic-page-organizer' || ['painter', 'animator'].includes(id)) &&
       (tool.id !== 'file-hash' || id === 'developer') &&
       (tool.id !== 'text-cleaner' || id === 'operations') &&
+      (tool.id !== 'qr-code-generator' || id === 'operations') &&
       (tool.id !== 'text-diff' || ['developer', 'operations'].includes(id)) &&
       (!['subtitle-tools', 'audio-trimmer'].includes(tool.id) || id === 'animator') &&
       (tool.id !== 'timestamp-converter' || ['developer', 'operations'].includes(id)) &&
@@ -141,7 +144,7 @@ describe('homepage editorial role projection', () => {
       (tool.id !== 'image-watermark' || ['painter', 'animator', 'operations'].includes(id)));
   };
 
-  it.each(['cn', 'global'] as const)('filters twenty-eight Published tools through %s editorial slots', region => {
+  it.each(['cn', 'global'] as const)('filters the Published registry through %s editorial slots', region => {
     for (const locale of ['zh', 'en'] as const) {
       const production = getRoleShowcases(region, locale);
       expect(production).toHaveLength(6);
@@ -163,7 +166,8 @@ describe('homepage editorial role projection', () => {
         expect(role.entries.filter(entry => entry.status === 'draft').map(entry=>entry.id)).toEqual(role.toolIds.filter(id=>tools.some(tool=>tool.id===id&&tool.status==='draft')).slice(0,12-productionRole.entries.length));
       }
     }
-    expect(publishedTools.map(tool => tool.status)).toEqual(Array(28).fill('published'));
+    expect(publishedTools).toHaveLength(tools.length);
+    expect(publishedTools.map(tool => tool.status)).toEqual(Array(tools.length).fill('published'));
   });
 
   it.each(['cn', 'global'] as const)('keeps %s editorial IDs behind Registry Draft and region filtering in both locales', region => {
@@ -187,7 +191,7 @@ describe('homepage editorial role projection', () => {
       expect(getRoleShowcases(region, locale, false, list).flatMap(role => role.entries)).toEqual([]);
       expect(getRoleShowcases(region, locale, true, list).flatMap(role => role.entries)).toEqual([]);
     }
-    expect(publishedTools.map(tool => tool.status)).toEqual(Array(28).fill('published'));
+    expect(publishedTools.map(tool => tool.status)).toEqual(Array(tools.length).fill('published'));
   });
 
   it('deduplicates editorial IDs, ignores unknown/unavailable IDs, and caps each role at twelve', () => {

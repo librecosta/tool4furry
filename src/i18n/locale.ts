@@ -1,4 +1,4 @@
-import { getRegion, regions, unprefixedRouteSegments, type Region } from '../config/region';
+import { getDevCandidateLocales, getRegion, regions, unprefixedRouteSegments, type Region } from '../config/region';
 import { localeIds, locales, type Locale } from './locale-registry';
 
 export { isLocale, localeIds, locales, type FontProfile, type Locale } from './locale-registry';
@@ -23,9 +23,9 @@ export interface LocalePreview {
 }
 
 function routeLocales(region: Region, preview?: LocalePreview) {
-  const spec = getRegion(region);
-  const candidates = preview?.dev ? preview.locales.filter(locale => spec.devCandidateLocales.includes(locale)) : [];
-  return localeIds.filter(locale => spec.publishedLocales.includes(locale) || candidates.includes(locale));
+  const published = publishedLocales(region);
+  const candidates = preview?.dev ? getDevCandidateLocales(region).filter(locale => preview.locales.includes(locale)) : [];
+  return localeIds.filter(locale => published.includes(locale) || candidates.includes(locale));
 }
 
 /** Only an explicit DEV request can add a candidate; the default locale never takes a prefix. */
@@ -38,7 +38,7 @@ export function localePaths(region: Region, preview?: LocalePreview) {
 
 export function localeCandidatePaths(region: Region, dev: boolean) {
   if (!dev) return [];
-  return getRegion(region).devCandidateLocales.map(locale => ({
+  return getDevCandidateLocales(region).map(locale => ({
     params: { prefix: locales[locale].prefix },
     props: { locale },
   }));

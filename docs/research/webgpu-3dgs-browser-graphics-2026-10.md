@@ -143,7 +143,7 @@ Three.js 官方指出：旧 `ShaderMaterial`、`RawShaderMaterial`、`onBeforeCo
 
 只在验证结果显示真实价值时继续，例如：沉浸体验明显优于普通图像/视频展示，目标设备上可流畅运行，流量成本可承受，且页面与工具原有性能不被污染。否则搁置 3DGS，将投入继续用于 Image Converter、图像特效或其他更有明确用户需求的工具。
 
-遵守现有 [L1/L2/L3 政策](../../AGENTS.md#mvp-beta-release-policy-2026-10-10)：文档调研不构成 Beta 发布门；未测环境必须如实标注，未来实施时按实际风险做定向验证。
+遵守现有 [L1/L2/L3 政策](../../AGENTS.md#mvp-beta-release-policy)：文档调研不构成 Beta 发布门；未测环境必须如实标注，未来实施时按实际风险做定向验证。
 
 ## 10. 参考资料与有效期
 

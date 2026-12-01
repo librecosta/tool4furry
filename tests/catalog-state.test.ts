@@ -1,9 +1,9 @@
-import { generalToolboxIds } from './fixtures/general-toolbox';
 import { describe, expect, it } from 'vitest';
 import { catalogPage, catalogQuery, emptyCatalogState, MAX_QUERY_LENGTH, pageNumbers, parseCatalogState, validJump } from '../src/site/catalog-state';
 import { roles } from '../src/site/roles';
 import { roleShowcases } from '../src/site/homepage-showcase';
 import { getCatalogEntries } from '../src/site/catalog';
+import { publishedLocales } from '../src/i18n/locale';
 import { tools } from '../src/tools/registry';
 import { fixtureTool } from './fixtures/tools';
 
@@ -48,13 +48,14 @@ describe('catalog state, filtering and pagination', () => {
     expect(validJump('01', 10)).toBe(1);
   });
   it.each(['cn', 'global'] as const)('keeps %s locales and Registry gates independent', region => {
-    for (const locale of ['zh', 'en'] as const) {
+    const regionalTools = tools.filter(tool => tool.regions.includes(region));
+    for (const locale of publishedLocales(region)) {
       const published = getCatalogEntries(region, tools, false, locale);
-      expect(published.map(entry => entry.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner', 'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter', 'color-contrast', 'audio-trimmer', 'markdown-editor', 'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester', 'uuid-generator']);
+      expect(published.map(entry => entry.id)).toEqual(regionalTools.filter(tool => tool.status === 'published').map(tool => tool.id));
       const dev = getCatalogEntries(region, tools, true, locale);
-      expect(dev.map(entry => entry.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', ...generalToolboxIds]);
+      expect(dev.map(entry => entry.id)).toEqual(regionalTools.map(tool => tool.id));
       expect(dev.filter(entry => entry.status === 'published')).toEqual(published);
-      expect(published[0].roles).toEqual(['painter', 'developer', 'animator', 'operations']);
+      expect(published.find(entry => entry.id === 'image-converter')?.roles).toEqual(['painter', 'developer', 'animator', 'operations']);
       const fixture = fixtureTool('foreign', { regions: [region === 'cn' ? 'global' : 'cn'] });
       expect(getCatalogEntries(region, [fixture], true, locale)).toEqual([]);
     }

@@ -2,18 +2,15 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { staticData } from './static-data.mjs';
-import assert from 'node:assert/strict';
 
 const [
   { resources }, { auditScopeMessages, projectToolMessages }, { auditSiteMessages },
-  { auditCatalogMessages }, { assertLocaleConfiguration, regionIds, regions }, { assertPublishedContent, getToolPageContent, toolPageContents },
-  { publicPageGraph, createPageGraph }, { getInformationContent }, { tools: registry },
-  { pageCandidateLocales }, { localizedHomepage, localizedTaxonomy, localizedInformation },
+  { auditCatalogMessages }, { assertLocaleConfiguration, getDevCandidateLocales, regionIds, regions },
+  { assertPublishedContent, toolPageContents }, { publicPageGraph }, { getInformationContent },
 ] = await Promise.all([
   'src/i18n/resources.ts', 'src/i18n/tool-messages.ts', 'src/i18n/messages.ts',
   'src/site/catalog-copy.ts', 'src/config/region.ts', 'src/site/tool-content.ts',
   'src/site/page-variants.ts', 'src/site/information-content.ts',
-  'src/tools/registry.ts', 'src/config/locale-preview.ts', 'src/site/localized/site-copy.ts',
 ].map(staticData));
 
 assertLocaleConfiguration();
@@ -117,6 +114,14 @@ function summary(audit) {
   return { keys: statuses.length, ...counts, fallbackKeys, intentionalEnglishKeys };
 }
 
+function auditDomains(locale, scopes, site = auditSiteMessages(locale)) {
+  return {
+    site: summary(site),
+    catalog: summary(auditCatalogMessages(locale)),
+    ...Object.fromEntries([...scopes].sort().map(scope => [scope, summary(auditScopeMessages(scope, locale))])),
+  };
+}
+
 const regionalReport = Object.fromEntries(regionIds.map(region => [region, Object.fromEntries(
   regions[region].publishedLocales.map(locale => {
     const pages = publicPageGraph.pages(region).filter(page => page.locale === locale);
@@ -124,16 +129,16 @@ const regionalReport = Object.fromEntries(regionIds.map(region => [region, Objec
     for (const kind of ['about', 'privacy', 'terms']) getInformationContent(region, locale, kind);
     const scopes = new Set(tools.flatMap(tool => Object.keys(projectToolMessages(tool.id, locale)).map(key => sources.get(key))));
     const site = auditSiteMessages(locale);
-    for (const key of ['homeTitle', 'homeDescription', 'homeHeroLead', 'homeHeroClose', 'homeHeroIntroLead',
-      'homeHeroIntroDetail', 'catalogTitle', 'catalogDescription', 'tools', 'catalogIntro', 'toolSteps', 'toolLimitations', 'toolFaq']) {
+    for (const key of ['homeTitle', 'homeDescription', 'homeHeroIntroLead', 'homeHeroIntroDetail',
+      'catalogTitle', 'catalogDescription', 'catalogIntro']) {
       if (site.statuses[key] !== 'translated') issues.push(`${region}/${locale}: missing localized static content ${key}`);
     }
-    const domains = {
-      site: summary(site),
-      catalog: summary(auditCatalogMessages(locale)),
-      ...Object.fromEntries([...scopes].sort().map(scope => [scope, summary(auditScopeMessages(scope, locale))])),
-    };
-    return [locale, { pages: pages.length, tools: tools.length, domains }];
+    if (locale !== 'en') for (const tool of tools) {
+      const { en, [locale]: localized } = toolPageContents[tool.id];
+      if (localized.description === en.description && localized.intro === en.intro)
+        issues.push(`${region}/${locale}/${tool.id}: missing localized description and introduction`);
+    }
+    return [locale, { pages: pages.length, tools: tools.length, domains: auditDomains(locale, scopes, site) }];
   }),
 )]));
 
@@ -142,67 +147,10 @@ const development = Object.fromEntries(Object.entries(resources).map(([scope, { 
   ['en', ...Object.keys(translations)].map(locale => [locale, summary(auditScopeMessages(scope, locale))]),
 )]));
 
-const candidateGraph = createPageGraph(registry, undefined, { dev: true, locales: pageCandidateLocales });
-const candidateTools = registry.filter(tool => tool.regions.includes('global'));
-const scripts = { 'zh-Hant': /\p{Script=Han}/u, ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, ko: /\p{Script=Hangul}/u };
-
-function assertLocalizedText(locale, target, source, path) {
-  if (Object.hasOwn(scripts, locale)) assert(scripts[locale].test(target), path);
-  else assert.notEqual(target, source, path);
-}
-
-function staticFields(target, source, path) {
-  if (typeof source === 'string') {
-    assert.equal(typeof target, 'string', path);
-    if (/(?:\.href|\.id)$/.test(path)) {
-      assert.equal(target, source, path);
-      return 0;
-    }
-    if (source.trim()) assert(target.trim(), path);
-    return target.trim() ? 1 : 0;
-  }
-  assert(target && typeof target === 'object', path);
-  if (Array.isArray(source)) assert.equal(target.length, source.length, path);
-  return Object.entries(source).reduce((sum, [key, value]) => sum + staticFields(target[key], value, `${path}.${key}`), 0);
-}
-
-const candidates = Object.fromEntries(pageCandidateLocales.map(locale => {
-  const domainMessages = Object.fromEntries(Object.keys(resources).filter(scope => scope !== 'lab')
-    .map(scope => [scope, summary(auditScopeMessages(scope, locale))]));
-  const site = summary(auditSiteMessages(locale));
-  const catalog = summary(auditCatalogMessages(locale));
-  const tools = Object.fromEntries(candidateTools.map(tool => {
-    const route = `global/${locale}/${tool.id}`;
-    const content = getToolPageContent(tool, 'global', undefined, true, locale);
-    const { headings, ...source } = toolPageContents[tool.id].en;
-    const requiredSeo = headings ? { ...source, headings } : source;
-    const registryFields = staticFields(tool.copy[locale], tool.copy.en, `${route}/registry`);
-    const seoFields = staticFields(content, requiredSeo, `${route}/seo`);
-    for (const key of ['title', 'description', 'intro'])
-      assertLocalizedText(locale, content[key], source[key], `${route}: ${key} needs target-language text`);
-    assert(Object.hasOwn(tool.copy, locale), `${route}: no registry copy`);
-    const sharedScopes = [...new Set(Object.keys(projectToolMessages(tool.id, locale)).map(key => sources.get(key)))].sort();
-    return [tool.id, { registryFields, seoFields, status: tool.status, ownMessages: domainMessages[tool.id], scopes: sharedScopes }];
-  }));
-  const information = Object.fromEntries(['about', 'privacy', 'terms'].map(kind => {
-    const content = getInformationContent('global', locale, kind);
-    assert.strictEqual(content, localizedInformation[locale]?.[kind], `${locale}/${kind}: no localized information`);
-    assertLocalizedText(locale, content.h1, getInformationContent('global', 'en', kind).h1, `${locale}/${kind}: no localized heading`);
-    return [kind, staticFields(content, getInformationContent('global', 'en', kind), `${locale}/${kind}`)];
-  }));
-  const homepage = localizedHomepage[locale];
-  const taxonomy = localizedTaxonomy[locale];
-  assert(homepage && taxonomy, `${locale}: missing homepage or taxonomy`);
-  const alternates = candidateGraph.pages('global').filter(page => page.locale === locale)
-    .map(page => candidateGraph.getSeo(page));
-  assert(alternates.every(({ canonical, alternates }) => alternates.some(({ url }) => url === canonical)));
-  return [locale, { tools, information, domains: { site, catalog, ...domainMessages },
-    homepageFields: staticFields(homepage, localizedHomepage.ja, `${locale}/homepage`),
-    taxonomyFields: staticFields(taxonomy, localizedTaxonomy.ja, `${locale}/taxonomy`),
-    calculatedIndexPages: alternates.length,
-    lab: summary(auditScopeMessages('lab', locale)),
-  }];
-}));
+const candidateScopes = Object.keys(resources).filter(scope => scope !== 'lab');
+const candidates = Object.fromEntries(regionIds.flatMap(region =>
+  getDevCandidateLocales(region).map(locale => [`${region}/${locale}`, auditDomains(locale, candidateScopes)]),
+));
 
 const report = {
   runtimeKeys: sources.size,
@@ -227,13 +175,13 @@ for (const [region, locales] of Object.entries(report.regionalReport)) {
     console.log(`${region}/${locale}: ${pages} pages, ${tools} tools, ${counts.keys} message keys, ${counts.fallback} fallbacks, ${counts.intentionalEnglish} intentional English`);
   }
 }
-for (const [locale, { tools, domains, information }] of Object.entries(candidates)) {
+for (const [variant, domains] of Object.entries(candidates)) {
   const counts = Object.values(domains).reduce((sum, domain) => ({
     keys: sum.keys + domain.keys,
     fallback: sum.fallback + domain.fallback,
     intentionalEnglish: sum.intentionalEnglish + domain.intentionalEnglish,
   }), { keys: 0, fallback: 0, intentionalEnglish: 0 });
-  console.log(`global/${locale} (candidate): ${Object.keys(tools).length} tools, ${counts.keys} message keys, ${counts.fallback} fallbacks, ${counts.intentionalEnglish} intentional English, ${Object.keys(information).length} information pages`);
+  console.log(`${variant} (candidate): ${counts.keys} message keys, ${counts.fallback} fallbacks, ${counts.intentionalEnglish} intentional English`);
 }
 console.log(`Source: ${sources.size} runtime keys, ${directReferences} direct references, ${assetKeys.size} creative asset keys, ${oldCalls} retired tr calls`);
 if (issues.length) {

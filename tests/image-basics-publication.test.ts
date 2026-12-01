@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { publishedLocales } from '../src/i18n/locale';
 import { tools, getAvailableTools } from '../src/tools/registry';
 import { getToolPageContent, getRelatedTools } from '../src/site/tool-content';
 import { assertToolLoaderContract, toolBuildDefines, toolAvailabilityConstant } from '../src/tools/build-availability';
@@ -15,7 +16,7 @@ describe.each(['cn', 'global'] as const)('%s published basic image tools', regio
       expect(tool).toMatchObject({id, slug: id, status: 'published', mode: 'form', regions: ['cn', 'global']});
       expect(available).toContain(tool); expect(production).toContain(tool);
       expect(toolBuildDefines(tools, region)[toolAvailabilityConstant(id)]).toBe('true');
-      expect(publicPages(region).filter(page => page.url.includes(`/tools/${id}/`))).toHaveLength(2);
+      expect(publicPages(region).filter(page => page.url.includes(`/tools/${id}/`))).toHaveLength(publishedLocales(region).length);
       expect(llmsText(region)).toContain(`/tools/${id}/`);
       for (const locale of ['zh', 'en'] as const) {
         const content = getToolPageContent(tool, region, undefined, true, locale);
@@ -28,7 +29,7 @@ describe.each(['cn', 'global'] as const)('%s published basic image tools', regio
       expect(getRelatedTools(tool, region, undefined, true).length).toBeGreaterThan(0);
       expect(getRelatedTools(tool, region).map(item => item.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor']);
     }
-    expect(production.map(tool => tool.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner', 'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter', 'color-contrast', 'audio-trimmer', 'markdown-editor', 'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester', 'uuid-generator']);
+    expect(production).toEqual(tools.filter(tool => tool.status === 'published' && tool.regions.includes(region)));
   });
   it.each(ids)('excludes %s from production when its Registry qualification is Draft', id => {
     const registry = tools.map(tool => tool.id === id ? {...tool, status: 'draft' as const} : tool);

@@ -1,6 +1,6 @@
 # 首页与站点外壳 · 当前说明
 
-当前静态首页、目录、信息页和工具页共用地区/语言/主题与品牌机制。Image Converter 已 Published，CN/Global 均构建就绪但均未部署；没有填充产品、伪造素材或对公网服务的声明。
+静态首页、目录、信息页和工具页共用地区、语言、主题与品牌机制。29 款工具均为 CN / Global Published，两地区尚未生产部署。
 
 ## 模块与内容所有权
 
@@ -9,11 +9,13 @@
 | [首页模板](../src/pages/[...locale]/index.astro) | 五区 Astro 编排，不成为全站 React 应用 |
 | [components/home](../src/components/home/) | Hero、精选、角色、社群/理念/图文故事及技术终章 |
 | [catalog.ts](../src/site/catalog.ts) / [homepage-showcase.ts](../src/site/homepage-showcase.ts) | 精选顺序与展示投影 / 手工角色 toolIds、可替换本地素材与有效媒体检查 |
-| [i18n/messages.ts](../src/i18n/messages.ts) | 已审核双语首页正文；不借重构自行改写 |
+| [i18n/messages.ts](../src/i18n/messages.ts) | 按页面语种投影首页及站点文案 |
 | [home-community.ts](../src/site/home-community.ts) | Region 决定 QQ 或 Discord，Locale 决定文案与 GoFurry 目录语言 |
 | `components/home/*.module.scss` | Astro 首页几何、局部样式与既有动效时间轴；主题和 React 过渡边界见 [V0.9 样式基础](styling-foundation-v0.9.md) |
 
-首页保留 `section#tools` 兼容锚点，Hero CTA 始终进入本地区/语言 `/tools/`。首页最多四项真实精选，现有顺序不变；导航总精选由 `catalog.ts` 的独立 `navigationToolIds` 维护。六角色手工 toolIds 经地区/状态过滤、去重并限量，不自动按分类分配或补足虚构项。导航通过 `getRoleShowcases()` 复用身份关联，每组最多九款，发布过滤后没有工具时显示真实空状态；身份名称来自 `roles.ts`。Astro、React 与 Canvas 紧凑导航共用数据投影和原生增强脚本，筛选只切换已渲染分组，不跳转或关闭抽屉，并保留 Hydration 前的选中状态。资格仍由 Registry 决定，人工关联不绕过 Draft/地区过滤。角色插画有真实素材才显示，3:4、底对齐、手机隐藏；工具列表独立从左上按行排列，身份 Icon 与简介左缘一致。精选可选左侧插画是正常 Grid 列，不用绝对定位/负偏移制造空白列。
+首页保留 `section#tools` 兼容锚点，Hero CTA 进入本地区当前语言的工具目录。`featuredToolIds` 依次列出 Image Converter、Image Resize & Crop、QR Code Generator 和 Image Compressor。`navigationToolIds` 列出 QR Code Generator 和 Code Image Generator，底部提供「浏览全部工具」。两处精选独立维护，只显示显式选中的可用工具。Astro、React 与 Canvas 导航共用数据投影、原生 details、真实链接和增强脚本。
+
+首页六种创作身份继续使用 `getRoleShowcases()`、人工工具关联和登记插画。关联按地区与资格过滤并去重。插画 3:4 底对齐，手机隐藏，工具列表从左上按行排列。完整目录保留搜索、分类、身份筛选及分页。
 
 ## 品牌、Header、Footer 与主题
 
@@ -29,7 +31,7 @@
 - Astro 静态导航与 React ToolPageFrame 共用 SCSS Modules、原生 Token 与控制语义，普通工具只出现一个产品导航；Canvas 保留浮动入口。移动端保留非交互账户位，隐藏顶部 GitHub；不伪造登录。
 - 精选面板保持原生 details、真实工具链接、Hover/Click/键盘与安全退出；现有面板/Chevron/主题揭幕时长以导航样式和控制脚本为准，不为文档治理改动。
 - Footer 是静态三段品牌/GitHub、真实分组链接、法务/许可/版权。合规行位于最终版权行上方，CN ICP/公安左右展示与窄屏换行由 [compliance.ts](../src/config/compliance.ts) 控制；仅 CN DEV 可显示明确位置提示，生产只显示真实配置，Global 不继承中国备案。不编造许可或不存在的页面。
-- 根主题为现有 Neutral Light / GoFurry Dark，完整 CSS Variables 主题、默认 Dark，head 同步恢复手动偏好。当前语言/外观状态与实际一致，存储不可用仍可本页切换，跨标签同步。语言同源，Footer 地区外链才携带受控一次性主题信息；无全局 React Provider。
+- 根主题为现有 Neutral Light / GoFurry Dark，完整 CSS Variables 主题、默认 Dark，head 同步恢复手动偏好。当前语言/外观状态与实际一致，存储不可用仍可本页切换，跨标签同步。语言切换保持同源。共享语言菜单提供地区切换，Footer 地区外链可携带受控的一次性主题信息。页面使用现有局部主题机制。
 - 全站双侧 CSS 点阵固定在视口而非随文档移动；Canvas/沉浸 Lab 排除，Hero/导航/Footer 保留自身背景，不随局部任务重做。
 
 Footer 唯一例外是 [目录工作台](site-tools.md)：固定视口，无 Footer/合规行/文档滚动球。Canvas 保留完整视口，Footer 位于其后正常文档流。
@@ -48,7 +50,7 @@ Footer 唯一例外是 [目录工作台](site-tools.md)：固定视口，无 Foo
 
 普通静态页只有三个精确审核的执行脚本：head `t4f-appearance`，body `t4f-navigation`、`t4f-document-scroll`。首页仅额外允许三个独立 Reveal 内联脚本 `t4f-home-pillars` / `t4f-home-stories` / `t4f-home-principles` 和一个独立 Wavefield 增强模块；目录单独允许一个 route-local controller 替代文档滚动增强。精确数量、顺序、源码与页面例外以 [verify-build.mjs](../scripts/verify-build.mjs) 为准，不删除守卫放行新脚本。无首页 Island、无无关 JS bundle/preload。
 
-`application/ld+json` 为静态数据：仅各地区默认语言根首页一个最小 WebSite，URL 从 Region 生成；不放进执行脚本计数，也不扩大到软件/评分/FAQ 等类型。可索引页用同地区 self-canonical、双语绝对 hreflang、真实页面 Title/Description 的 OG 及品牌 PNG；noindex 不推广。robots、Sitemap、security、llms 由 [discovery.ts](../src/site/discovery.ts) 等现有静态端点生成，仅列公开页面。
+`application/ld+json` 为静态数据：仅各地区默认语言根首页一个最小 WebSite，URL 从 Region 生成；不放进执行脚本计数，也不扩大到软件/评分/FAQ 等类型。可索引页用同地区 self-canonical、本地区已发布语言的绝对 hreflang、真实页面 Title/Description 的 OG 及品牌 PNG；noindex 不推广。robots、Sitemap、security、llms 由 [discovery.ts](../src/site/discovery.ts) 等现有静态端点生成，仅列公开页面。
 
 DocumentScrollDock 只控制根文档，复用 `scroll-metrics.js`；Footer 可见/模态打开时让位，Canvas/Lab/目录排除。动效沿用 [TuneShape Pixel Scroll Orb](https://github.com/gofurry/TuneShape/tree/06c1fd3bddf8ff0eddd1b443dc295d0fc9ec71ca/effects/examples/pixel-scroll-orb) 的显隐、随机像素粒子和 400 ms 回顶，保留[上游 MIT 许可](../public/licenses/tuneshape.txt)。滚轮、触控和滚动键可以打断回顶。开启减少动态效果时，显隐和回顶即时完成，粒子保持隐藏。
 

@@ -4,22 +4,24 @@ import type { Region } from '../config/region';
 import { getAvailableTools, tools } from '../tools/registry';
 import { domains, groups } from './taxonomy';
 
-// Editorial order, not another publication list. Unknown/unavailable IDs are ignored.
-export const featuredToolIds: readonly string[] = [];
-export const HOME_TOOL_LIMIT = 9;
+// Editorial order. Registry availability filters both selections.
+export const featuredToolIds = [
+  'image-converter',
+  'image-resize-crop',
+  'qr-code-generator',
+  'image-compressor',
+] as const;
 
-// Navigation picks are independent of the homepage's four presentation slots.
-export const navigationToolIds: readonly string[] = [
-  'image-converter', 'image-resize-crop', 'image-compressor', 'comic-page-organizer',
-  'pdf-merge', 'zip-manager', 'json-formatter', 'qr-code-generator', 'audio-trimmer',
-];
+export const navigationToolIds = [
+  'qr-code-generator',
+  'code-image-generator',
+] as const;
 
 export function getNavigationEntries(
   region: Region, registry = tools, dev = false, locale: Locale = defaultLocale(region),
-  selected = navigationToolIds,
+  selected: readonly string[] = navigationToolIds,
 ) {
-  const entries = new Map(getCatalogEntries(region, registry, dev, locale).map(entry => [entry.id, entry]));
-  return [...new Set(selected)].flatMap(id => entries.has(id) ? [entries.get(id)!] : []).slice(0, 9);
+  return selectEntries(getCatalogEntries(region, registry, dev, locale), selected);
 }
 
 // Presentation metadata only. The existing registry remains the publication gate.
@@ -40,21 +42,22 @@ export function getCatalogEntries(region: Region, registry = tools, dev = false,
 }
 export type CatalogEntry = ReturnType<typeof getCatalogEntries>[number];
 
+function selectEntries(entries: readonly CatalogEntry[], selected: readonly string[]) {
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  return [...new Set(selected)].flatMap(id => {
+    const entry = byId.get(id);
+    return entry ? [entry] : [];
+  });
+}
+
 export function getHomepageEntries(
   region: Region,
   registry = tools,
-  featured = featuredToolIds,
+  featured: readonly string[] = featuredToolIds,
   dev = false,
   locale: Locale = defaultLocale(region),
 ) {
-  const entries = getCatalogEntries(region, registry, dev, locale);
-  const byId = new Map(entries.map((entry) => [entry.id, entry]));
-  const ordered = [
-    ...new Set([...featured, ...entries.map((entry) => entry.id)]),
-  ];
-  return ordered
-    .flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []))
-    .slice(0, HOME_TOOL_LIMIT);
+  return selectEntries(getCatalogEntries(region, registry, dev, locale), featured);
 }
 
 export function getCatalogSections(region: Region, registry = tools, dev = false, locale: Locale = defaultLocale(region)) {
