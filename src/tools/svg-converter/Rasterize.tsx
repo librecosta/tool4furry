@@ -31,11 +31,11 @@ const aspect = (svg?: StaticSvg) => svg?.width && svg?.height ? svg.width / svg.
 const formatLabels: RasterFormat[] = ['png', 'jpeg', 'webp', 'avif', 'ico'];
 const editorLabel = (t: Translate) => t("svg-converter.svgSource");
 const xmlHighlight = HighlightStyle.define([
-  { tag: tags.tagName, color: 'var(--t4f-accent)', fontWeight: '600' },
-  { tag: tags.attributeName, color: 'var(--t4f-info)' },
-  { tag: [tags.attributeValue, tags.string], color: 'var(--t4f-positive)' },
+  { tag: tags.tagName, color: 'var(--syntax-structure)', fontWeight: '600' },
+  { tag: tags.attributeName, color: 'var(--syntax-literal)' },
+  { tag: [tags.attributeValue, tags.string], color: 'var(--syntax-string)' },
   { tag: [tags.angleBracket, tags.punctuation, tags.comment, tags.meta], color: 'var(--t4f-text-secondary)' },
-  { tag: tags.character, color: 'var(--t4f-warning)' },
+  { tag: tags.character, color: 'var(--syntax-number)' },
 ]);
 
 export function Rasterize({ locale, t, imageLimits, nameOutput }: {

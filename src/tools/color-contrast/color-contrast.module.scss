@@ -63,10 +63,10 @@
       transition: none;
     }
     &[data-invalid] {
-      background-color: color-mix(in srgb, var(--t4f-danger) 11%, var(--field-fill));
+      background-color: var(--t4f-danger-surface);
 
       &:where(:has(input:focus)) {
-        background-color: color-mix(in srgb, var(--t4f-danger) 23%, var(--field-fill));
+        background-color: color-mix(in srgb, var(--t4f-danger) 6%, var(--t4f-danger-surface));
       }
     }
 

@@ -10,6 +10,7 @@ import {
 } from './GalleryControls';
 import { GalleryExample, type GalleryContext } from './GalleryExample';
 import GalleryFiles from './GalleryFiles';
+import GalleryTokens from './GalleryTokens';
 import type { LabMessages } from './messages';
 import s from './UILab.module.scss';
 
@@ -37,59 +38,6 @@ const sections = {
 function selectedSection(): SectionId {
   const hash = window.location.hash.slice(1);
   return Object.hasOwn(sections, hash) ? hash as SectionId : 'selection';
-}
-
-const sampleTokens = [
-  'page', 'workspace', 'surface', 'surface-panel', 'surface-floating', 'surface-hover', 'input-surface', 'border',
-  'action', 'accent', 'focus', 'danger', 'positive', 'warning', 'info',
-] as const;
-const sampleSpaces = [4, 8, 12, 16, 24, 32] as const;
-const sampleRadii = ['sm', 'md', 'lg', 'xl'] as const;
-const sampleHeights = ['regular', 'compact'] as const;
-
-function Tokens(props: GalleryContext) {
-  return (
-    <>
-      <GalleryExample {...props} wide title={props.t.gallerySurfaces} source={['src/styles/tokens.scss']}
-        consumers={[[props.t.galleryImageConverter, 'image-converter'], [props.t.galleryQrGenerator, 'qr-code-generator']]}
-        snippet={'color: var(--t4f-text-primary);\nbackground-color: var(--t4f-surface-panel);'}>
-        <ul className={s.swatches}>
-          {sampleTokens.map(token => (
-            <li key={token}>
-              <span aria-hidden className={s.swatch} style={{ backgroundColor: `var(--t4f-${token})` }} />
-              <code>{`--t4f-${token}`}</code>
-            </li>
-          ))}
-        </ul>
-      </GalleryExample>
-      <GalleryExample {...props} wide title={props.t.gallerySpacing} source={['src/styles/tokens.scss', 'src/workbench/form-tool-layout.module.scss']}
-        consumers={[[props.t.galleryImageConverter, 'image-converter']]}
-        snippet={'display: grid;\ngap: var(--t4f-space-16);\nborder-radius: var(--t4f-radius-lg);'}>
-        <ul className={s.spaces}>
-          {sampleSpaces.map(space => (
-            <li key={space}>
-              <span aria-hidden style={{ inlineSize: `var(--t4f-space-${space})` }} />
-              <code>{space} px</code>
-            </li>
-          ))}
-        </ul>
-        <ul className={s.swatches}>
-          {sampleRadii.map(radius => (
-            <li key={radius}>
-              <span aria-hidden className={s.swatch} style={{ borderRadius: `var(--t4f-radius-${radius})` }} />
-              <code>{`--t4f-radius-${radius}`}</code>
-            </li>
-          ))}
-          {sampleHeights.map(density => (
-            <li key={density}>
-              <span aria-hidden className={s.swatch} style={{ blockSize: `var(--t4f-control-height-${density})`, minHeight: 0 }} />
-              <code>{`--t4f-control-height-${density}`}</code>
-            </li>
-          ))}
-        </ul>
-      </GalleryExample>
-    </>
-  );
 }
 
 function Typography(props: GalleryContext) {
@@ -162,7 +110,7 @@ function Workbench(props: GalleryContext) {
 }
 
 const content = {
-  tokens: Tokens, typography: Typography, motion: Motion, buttons: Buttons, selection: Selection, inputs: Inputs,
+  tokens: GalleryTokens, typography: Typography, motion: Motion, buttons: Buttons, selection: Selection, inputs: Inputs,
   color: ColorControls, overlays: Overlays, files: GalleryFiles, feedback: Feedback, workbench: Workbench,
 } satisfies Record<SectionId, (props: GalleryContext) => ReactNode>;
 

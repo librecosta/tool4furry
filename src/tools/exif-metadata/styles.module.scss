@@ -127,14 +127,14 @@
   }
 
   .current {
-    background-color: color-mix(in srgb, var(--t4f-support-lavender) 12%, var(--t4f-input-surface));
-    color: var(--t4f-support-lavender);
+    background-color: var(--t4f-control-selected);
+    color: var(--t4f-control-selected-text);
     box-shadow: none;
     text-decoration: none;
     border-width: 0;
 
     &:where(:hover) {
-      background-color: color-mix(in srgb, var(--t4f-support-lavender) 18%, var(--t4f-input-surface));
+      background-color: color-mix(in srgb, var(--t4f-accent) 4%, var(--t4f-control-selected));
     }
   }
 

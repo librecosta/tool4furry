@@ -10,6 +10,7 @@
     --rx-violet: #7c59a6;
     --rx-green: #488343;
     --rx-error: #b94b60;
+    --rx-structure: #6d5883;
     --rx-rule: color-mix(in srgb, var(--t4f-text-secondary) 19%, transparent);
     --rx-low: color-mix(in srgb, var(--t4f-text-secondary) 7%, transparent);
     --rx-selected: color-mix(in srgb, var(--t4f-accent) 13%, transparent);
@@ -23,6 +24,7 @@
     --rx-violet: #cbb0ee;
     --rx-green: #a2cd8d;
     --rx-error: #f59aab;
+    --rx-structure: #c0b0d6;
   }
   :is(.workspace, .diagramDialog, .examplesDialog, .popover) button {
     --t4f-control-border-width: 0px;
@@ -92,8 +94,8 @@
   .bar { min-height: 36px; flex-wrap: wrap; }
   .bar strong, .paneHeader strong { font-size: 14px; font-weight: 650; }
   .expressionTitle { display: flex; align-items: center; gap: 8px; }
-  .expressionStatus { display: inline-flex; color: var(--rx-green); }
-  .expressionStatus[data-state='error'] { color: var(--rx-error); }
+  .expressionStatus { display: inline-flex; color: var(--t4f-positive); }
+  .expressionStatus[data-state='error'] { color: var(--t4f-danger); }
   .note, .empty, .statusBar, .actual, .flagSummary, .resultEmpty {
     color: var(--t4f-text-secondary);
     font-size: 13px;
@@ -187,7 +189,7 @@
   }
   .resultEmpty { margin: 0; padding: 16px 14px; }
   .resultFooter { justify-content: flex-end; min-height: 43px; padding-inline: 8px; }
-  .matchScroll { overflow: auto; scrollbar-width: thin; overflow-anchor: none; }
+  .matchScroll { overflow: auto; overflow-anchor: none; }
   .matchWindow {
     position: relative;
     list-style: none;
@@ -241,13 +243,12 @@
     content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-inline-end: 7px; background: var(--rx-teal);
   }
   .issue { padding: 0 14px; }
-  .feedback { color: var(--rx-teal); }
+  .feedback { color: var(--t4f-positive); }
   .positioner { z-index: calc(var(--t4f-layer-dialog) - 1); }
   .popover {
     width: min(22rem, calc(100vw - 24px));
     max-height: min(70dvh, var(--available-height, 70dvh));
     overflow: auto;
-    scrollbar-width: none;
     overscroll-behavior-y: contain;
     padding: 12px;
     @include overlay.surface;
@@ -346,7 +347,6 @@
       field-sizing: content;
       max-height: 8.5rem;
       overflow: auto;
-      scrollbar-width: none;
       resize: none;
     }
   }
@@ -386,8 +386,8 @@
       background: currentColor;
     }
   }
-  .testStatus[data-state='pass'] { color: var(--rx-teal); }
-  .testStatus:is([data-state='fail'], [data-state='error']) { color: var(--rx-error); }
+  .testStatus[data-state='pass'] { color: var(--t4f-positive); }
+  .testStatus:is([data-state='fail'], [data-state='error']) { color: var(--t4f-danger); }
   .actual { overflow-wrap: anywhere; }
   .actual code { white-space: pre-wrap; }
   .diff {
@@ -438,7 +438,7 @@
     :global(.rx-syntax-class), :global(.rx-syntax-range), :global(.rx-syntax-group) { color: var(--rx-teal); }
     :global(.rx-syntax-assertion), :global(.rx-syntax-backreference) { color: var(--rx-violet); }
     :global(.rx-syntax-error) { text-decoration: underline wavy var(--rx-error); }
-    :global(.rx-bracket) { border-radius: 2px; background: color-mix(in srgb, var(--t4f-accent) 27%, transparent); }
+    :global(.rx-bracket) { border-radius: 2px; background: color-mix(in srgb, var(--rx-structure) 27%, transparent); }
   }
   .diagramPane {
     display: flex;
@@ -456,11 +456,11 @@
     svg { display: block; flex: none; margin: auto; overflow: visible; }
   }
   .track, .endpoint { stroke: var(--t4f-text-secondary); stroke-width: 1.5px; fill: none; pointer-events: none; }
-  .endpoint { fill: var(--t4f-accent); stroke: none; }
+  .endpoint { fill: var(--rx-structure); stroke: none; }
   .diagramNode {
     cursor: pointer;
-    rect { fill: var(--t4f-workspace); stroke: var(--rx-capture, var(--t4f-accent)); stroke-width: 1px; }
-    rect.enclosure { fill: color-mix(in srgb, var(--rx-capture, var(--t4f-accent)) 11%, transparent); stroke-dasharray: 4 2; }
+    rect { fill: var(--t4f-workspace); stroke: var(--rx-capture, var(--rx-structure)); stroke-width: 1px; }
+    rect.enclosure { fill: color-mix(in srgb, var(--rx-capture, var(--rx-structure)) 11%, transparent); stroke-dasharray: 4 2; }
     &:is(:hover, :focus-visible, [data-active]) rect { stroke-width: 2px; }
     &:focus-visible { outline: none; }
   }
@@ -468,7 +468,7 @@
     fill: var(--t4f-text-primary);
     font: 13px var(--t4f-font-mono);
   }
-  .diagramCaption { fill: var(--rx-capture, var(--t4f-accent)); font-size: 12px; }
+  .diagramCaption { fill: var(--rx-capture, var(--rx-structure)); font-size: 12px; }
   .diagramQuantifier { fill: var(--t4f-text-secondary); font-size: 11px; cursor: pointer; }
   .backdrop { position: fixed; inset: 0; z-index: 400; background: rgb(0 0 0 / 43%); }
   .diagramDialog, .examplesDialog {
@@ -490,7 +490,6 @@
   }
   .diagramDialog .diagramPane { min-height: min(380px, 60vh); }
   .examplesDialog { width: min(92vw, 37rem); }
-  :is(.examplesDialog, .examplesList) { scrollbar-width: none; }
   .examplesList { display: grid; gap: 4px; max-height: min(43vh, 400px); overflow: auto; overscroll-behavior-y: contain; }
   .exampleRow span { color: var(--t4f-text-secondary); font-size: 12px; }
   .examplePattern { padding: 8px 0; color: var(--t4f-accent); overflow-wrap: anywhere; }

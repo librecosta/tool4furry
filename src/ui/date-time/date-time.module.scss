@@ -199,13 +199,13 @@
 
     outline-style: none;
 
-    &:where(:focus) { background-color: color-mix(in srgb, var(--t4f-accent) 24%, transparent); }
+    &:where(:focus) { background-color: color-mix(in srgb, var(--t4f-accent) 20%, transparent); }
     &:where([aria-invalid="true"]) {
       color: var(--t4f-danger);
-      background-color: color-mix(in srgb, var(--t4f-danger) 12%, transparent);
+      background-color: var(--t4f-danger-surface);
     }
     &:where([aria-invalid="true"]:focus) {
-      background-color: color-mix(in srgb, var(--t4f-danger) 24%, transparent);
+      background-color: color-mix(in srgb, var(--t4f-danger) 6%, var(--t4f-danger-surface));
     }
 
     .timeParts[data-whole-seconds] &:where(:not([aria-invalid="true"])) {
@@ -225,6 +225,6 @@
   }
 
   .partLabel { font-size: 12px; overflow-wrap: anywhere; }
-  .partRange { font-size: 11px; color: var(--t4f-text-secondary); font-variant-numeric: tabular-nums; }
+  .partRange { font-size: 11px; color: var(--t4f-text-tertiary); font-variant-numeric: tabular-nums; }
   .error { margin: 0; color: var(--t4f-danger); font-size: 12px; }
 }

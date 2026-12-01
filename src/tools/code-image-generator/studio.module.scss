@@ -264,13 +264,9 @@
   }
   .choice:hover:not([data-disabled], [data-checked]) { background: var(--t4f-surface-hover); }
   .choice[data-checked] {
-    background: color-mix(in srgb, var(--t4f-accent) 17%, var(--t4f-input-surface));
-    color: var(--t4f-accent);
-    font-weight: 650;
-  }
-  :global(html[data-appearance='light']) .choice[data-checked] {
     background: var(--t4f-control-selected);
     color: var(--t4f-control-selected-text);
+    font-weight: 650;
   }
   .choice:focus-visible { outline: 2px solid var(--t4f-accent); outline-offset: -2px; }
   .choice[data-disabled] { opacity: 0.5; cursor: default; }
@@ -317,8 +313,8 @@
   .photoActions { flex-wrap: wrap; }
   .photoActions button span { gap: 5px; }
   .photoActions button[aria-pressed="true"] {
-    background: var(--t4f-surface-hover);
-    color: var(--t4f-accent);
+    background: var(--t4f-control-selected);
+    color: var(--t4f-control-selected-text);
     border-color: transparent;
     text-decoration: none;
   }
@@ -334,15 +330,15 @@
     padding: 2px;
     border-radius: 20px;
     border: 0;
-    background: color-mix(in srgb, var(--t4f-text-secondary) 45%, transparent);
+    background: var(--t4f-control-border);
     cursor: pointer;
     transition: background-color 160ms;
   }
 
-  .switch[data-checked] { background: var(--t4f-accent); }
+  .switch[data-checked] { background: var(--t4f-action); }
   .switch:focus-visible { outline: 2px solid var(--t4f-accent); outline-offset: 2px; }
   .thumb {
-    display: block; width: 13px; height: 13px; border-radius: 50%; background: white;
+    display: block; width: 13px; height: 13px; border-radius: 50%; background: var(--t4f-on-action);
     transition: transform 160ms ease;
   }
   .switch[data-checked] .thumb { transform: translateX(13px); }

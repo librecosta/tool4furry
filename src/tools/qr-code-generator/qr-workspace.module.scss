@@ -94,7 +94,7 @@ $stacked-header: 720px;
     justify-self: start;
 
     button { position: relative; z-index: 1; }
-    button[aria-selected='true'] { color: var(--t4f-support-lavender); background: transparent; }
+    button[aria-selected='true'] { color: var(--t4f-control-selected-text); background: transparent; }
   }
 
   .modeIndicator {
@@ -105,7 +105,7 @@ $stacked-header: 720px;
     height: var(--active-tab-height);
     transform: translateX(var(--active-tab-left));
     border-radius: var(--t4f-radius-sm);
-    background: color-mix(in srgb, var(--t4f-support-lavender) 16%, var(--t4f-input-surface));
+    background: var(--t4f-control-selected);
     transition: transform 220ms ease, width 220ms ease;
     pointer-events: none;
 
@@ -270,7 +270,7 @@ $stacked-header: 720px;
   .cameraTop button[data-popup-open],
   .cameraSpecial button[data-popup-open] {
     background: var(--t4f-input-surface);
-    color: var(--t4f-support-lavender);
+    color: var(--t4f-accent);
   }
 
   .sceneMessage {
@@ -450,7 +450,7 @@ $stacked-header: 720px;
     &:focus-visible { outline: 2px solid var(--t4f-focus); outline-offset: -2px; }
     &[data-selected] {
       background: var(--t4f-surface-panel);
-      color: var(--t4f-support-lavender);
+      color: var(--t4f-accent);
       font-weight: 600;
     }
 
@@ -507,7 +507,7 @@ $stacked-header: 720px;
       color: var(--t4f-text-secondary);
 
       &:hover { background: var(--t4f-surface-hover); }
-      &[aria-pressed='true'] { background: var(--t4f-input-surface); color: var(--t4f-support-lavender); }
+      &[aria-pressed='true'] { background: var(--t4f-input-surface); color: var(--t4f-accent); }
     }
   }
 
@@ -534,7 +534,7 @@ $stacked-header: 720px;
 
       &:focus {
         outline: none;
-        border-bottom-color: var(--t4f-support-lavender);
+        border-bottom-color: var(--t4f-accent);
         background: color-mix(in srgb, transparent, var(--t4f-focus) 12%);
       }
 
@@ -584,7 +584,7 @@ $stacked-header: 720px;
       color: var(--t4f-text-primary);
 
       &:hover { background: var(--t4f-surface-hover); }
-      &[aria-pressed='true'] { color: var(--t4f-support-lavender); }
+      &[aria-pressed='true'] { color: var(--t4f-accent); }
     }
   }
 

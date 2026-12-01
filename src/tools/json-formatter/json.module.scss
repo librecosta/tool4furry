@@ -1,9 +1,13 @@
+@use '../../ui/text-editor/syntax-colors' as text;
+
 @layer t4f-tools {
   .workspace, .toolbar, .outputOptions {
     display: grid;
     min-width: 0;
     gap: var(--t4f-space-8);
   }
+
+  .workspace { @include text.syntax-colors; }
 
   .heading, .intake, .advanced {
     display: flex;
@@ -28,9 +32,9 @@
   }
 
   .intake > div > button {
-    border: 0;
     min-height: 40px;
-    padding-inline: var(--t4f-space-12);
+    padding-block: calc(var(--t4f-space-8) - 2px);
+    padding-inline: calc(var(--t4f-space-12) - 2px);
 
     svg { width: 18px; height: 18px; }
   }
@@ -145,10 +149,10 @@
 
   .nodeKey { color: var(--t4f-text-primary); flex-shrink: 0; max-width: 46%; }
   .kind { margin-inline-start: auto; flex-shrink: 0; color: var(--t4f-text-secondary); font: 11px var(--t4f-font-sans); }
-  .object, .array { color: var(--t4f-accent); }
-  .string { color: var(--t4f-positive); }
-  .number { color: var(--t4f-warning); }
-  .boolean, .null { color: var(--t4f-info); }
+  .object, .array { color: var(--syntax-structure); }
+  .string { color: var(--syntax-string); }
+  .number { color: var(--syntax-number); }
+  .boolean, .null { color: var(--syntax-literal); }
 
   .treeNote { padding: 0 var(--t4f-space-8); color: var(--t4f-text-secondary); }
   .pages {

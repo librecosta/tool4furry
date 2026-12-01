@@ -14,10 +14,10 @@
 
 @mixin invalid {
   &:where([aria-invalid='true']) {
-    background-color: color-mix(in srgb, var(--t4f-danger) 11%, var(--field-fill));
+    background-color: var(--t4f-danger-surface);
   }
 
   &:where([aria-invalid='true']:focus) {
-    background-color: color-mix(in srgb, var(--t4f-danger) 23%, var(--field-fill));
+    background-color: color-mix(in srgb, var(--t4f-danger) 12%, var(--t4f-danger-surface));
   }
 }

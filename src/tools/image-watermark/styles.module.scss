@@ -77,7 +77,7 @@
   }
 
   .selected {
-    background-color: color-mix(in srgb, var(--t4f-support-lavender) 12%, var(--t4f-surface));
+    background-color: color-mix(in srgb, var(--t4f-accent) 12%, var(--t4f-surface));
   }
 
   .selectFile {
@@ -227,20 +227,20 @@
   }
 
   .chosen {
-    color: var(--t4f-support-lavender);
-    background-color: color-mix(in srgb, var(--t4f-support-lavender) 15%, var(--t4f-input-surface));
+    color: var(--t4f-control-selected-text);
+    background-color: var(--t4f-control-selected);
 
     &:where(:hover) {
-      background-color: color-mix(in srgb, var(--t4f-support-lavender) 20%, var(--t4f-input-surface));
+      background-color: color-mix(in srgb, var(--t4f-accent) 4%, var(--t4f-control-selected));
     }
 
     &:where(:active) {
-      background-color: color-mix(in srgb, var(--t4f-support-lavender) 20%, var(--t4f-input-surface));
+      background-color: color-mix(in srgb, var(--t4f-accent) 6%, var(--t4f-control-selected));
     }
   }
 
   .radio {
-    accent-color: var(--t4f-support-lavender);
+    accent-color: var(--t4f-accent);
     width: 14px;
     height: 14px;
     margin: 0;

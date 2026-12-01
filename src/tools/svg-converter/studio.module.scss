@@ -1,4 +1,5 @@
 @use '../../styles/workbench-recipes' as workbench;
+@use '../../ui/text-editor/syntax-colors' as text;
 
 @layer t4f-tools {
   .stack {
@@ -14,17 +15,16 @@
 
   .choice {
     button[aria-pressed='true'] {
-      color: var(--t4f-accent);
-      background: color-mix(in srgb, var(--t4f-accent) 12%, var(--t4f-input-surface));
+      color: var(--t4f-control-selected-text);
+      background: var(--t4f-control-selected);
       border-color: transparent;
       text-decoration: none;
     }
   }
-  :global(html[data-appearance='light']) .choice:not(.modeNav) button[aria-pressed='true'] {
-    background: var(--t4f-control-selected);
-    color: var(--t4f-control-selected-text);
+  .modeNav button[aria-pressed='true'] {
+    background: var(--t4f-input-surface);
+    color: var(--t4f-accent);
   }
-  .modeNav button[aria-pressed='true'] { background: var(--t4f-input-surface); }
 
   .modeNav {
     padding: 6px;
@@ -51,6 +51,8 @@
     min-width: 0;
     min-height: 0;
   }
+
+  .sourcePane { @include text.syntax-colors; }
 
   .previewPane { grid-template-rows: auto 1fr; }
   .panelHead, .paneFoot, .previewTail, .viewerBar {
@@ -207,7 +209,7 @@
     appearance: none;
     background: transparent;
     border: 0;
-    color: white;
+    color: var(--t4f-on-action);
     touch-action: none;
     cursor: ew-resize;
     &:focus-visible {
@@ -219,7 +221,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--t4f-accent);
+      background: var(--t4f-action);
       border-radius: 50%;
       width: 28px;
       height: 28px;

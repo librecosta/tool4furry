@@ -1,0 +1,50 @@
+@layer base {
+  :where(body *) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--t4f-scrollbar-thumb) transparent;
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    @media not all and (forced-colors: active) {
+      // Non-auto standard declarations override the WebKit scrollbar parts.
+      :where(body *) {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+      }
+
+      :where(body *)::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+
+      :where(body *)::-webkit-scrollbar-track,
+      :where(body *)::-webkit-scrollbar-corner {
+        background-color: transparent;
+      }
+
+      :where(body *)::-webkit-scrollbar-button {
+        display: none;
+      }
+
+      :where(body *)::-webkit-scrollbar-thumb {
+        background-color: var(--t4f-scrollbar-thumb);
+        border-radius: 999px;
+      }
+
+      :where(body *)::-webkit-scrollbar-thumb:hover {
+        background-color: var(--t4f-scrollbar-thumb-hover);
+      }
+
+      :where(body *)::-webkit-scrollbar-thumb:active {
+        background-color: var(--t4f-scrollbar-thumb-active);
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(body *) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+  }
+}

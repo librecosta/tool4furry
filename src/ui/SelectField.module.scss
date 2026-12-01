@@ -27,12 +27,17 @@
     }
 
     &:where(:focus-visible) {
-      background-color: color-mix(in srgb, var(--t4f-support-lavender) 16%, var(--t4f-input-surface));
+      background-color: color-mix(in srgb, var(--t4f-accent) 14%, var(--field-fill));
       color: var(--t4f-accent);
     }
 
     &:where([aria-invalid='true']) {
+      background-color: var(--t4f-danger-surface);
       color: var(--t4f-danger);
+    }
+
+    &:where([aria-invalid='true']:focus-visible) {
+      background-color: color-mix(in srgb, var(--t4f-danger) 6%, var(--t4f-danger-surface));
     }
 
     &:where(:disabled) {
@@ -89,11 +94,11 @@
   }
 
   .item:where([data-selected]) {
-    background-color: color-mix(in srgb, var(--t4f-support-lavender) 10%, var(--t4f-surface-floating));
-    color: var(--t4f-support-lavender);
+    background-color: var(--t4f-control-selected);
+    color: var(--t4f-control-selected-text);
 
-    &:where([data-highlighted]) {
-      background-color: color-mix(in srgb, var(--t4f-support-lavender) 20%, var(--t4f-surface-floating));
+    &:where([data-highlighted]:not([data-disabled])) {
+      background-color: color-mix(in srgb, var(--t4f-accent) 6%, var(--t4f-control-selected));
     }
   }
 

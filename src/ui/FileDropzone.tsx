@@ -54,6 +54,7 @@ export function FileDropzone({
   const dragDepth = useRef(0);
   const [dragging, setDragging] = useState(false);
   const [issues, setIssues] = useState<FileIssue[]>([]);
+  const isDragging = dragging && !disabled;
   const describedBy =
     [hint && `${inputId}-hint`, issues.length > 0 && `${inputId}-issues`]
       .filter(Boolean)
@@ -109,15 +110,14 @@ export function FileDropzone({
         aria-label={label}
         aria-describedby={describedBy}
         aria-invalid={issues.length > 0 || undefined}
-        data-dragging={dragging && !disabled ? '' : undefined}
+        data-dragging={isDragging ? '' : undefined}
         className={[
           controls.button,
           styles.zone,
           appearance === 'compact' && styles.compact,
           accent === 'lavender' && styles.accentTransition,
-          dragging && !disabled && styles.dragging,
-          dragging && !disabled && accent === 'lavender' && styles.lavenderDragging,
-          issues.length > 0 && controls.invalid,
+          isDragging && styles.dragging,
+          issues.length > 0 && !isDragging && controls.invalid,
         ].filter(Boolean).join(' ')}
         onClick={() => input.current?.click()}
         onDragEnter={(event) => {
@@ -150,7 +150,7 @@ export function FileDropzone({
         <FolderOpenIcon
           size={28}
           aria-hidden="true"
-          className={[accent === 'lavender' && !disabled && styles.lavenderIcon].filter(Boolean).join(' ')}
+          className={accent === 'lavender' && !disabled ? styles.accentIcon : undefined}
         />
         <span className={styles.label}>{label}</span>
         {hint && (

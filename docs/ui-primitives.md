@@ -33,7 +33,15 @@ B3-B2：列表也可接受 `children`，配合导出的纯展示 `FileTaskRow it
 
 Converter 导入区使用 `FileDropzone` 默认中性色，不启用可选的 `accent="slate"`；`SliderField accent="lavender"` 只强调已选进度与 Thumb 边界。默认调用、禁用灰阶及错误语义不变，不添加拖放监听或业务状态。
 
-`Button` 使用 variant / size / className 和原生属性。工具局部类位于 t4f-tools 层；公共控件与组件分别位于 t4f-controls / t4f-ui，保留紫色主操作、禁用反馈与键盘焦点。旧 xstyle 接口已删除。
+`Button` 使用 variant / size / className 和原生属性。工具局部类位于 t4f-tools 层，公共控件与组件分别位于 t4f-controls / t4f-ui。普通控件以填充区分状态，浅灰面板的 Secondary 使用近白表面，白底浮层中的字段使用柔和中性色。键盘焦点与禁用状态保留各自反馈。
+
+## 颜色、功能边界与滚动
+
+[主题 Token](../src/styles/tokens.scss)统一映射 Soft Slate 表面、文字和默认 Lavender。共享组件消费 `--t4f-action`、`--t4f-accent`、`--t4f-control-selected` 等语义变量。成功、提示、警告和危险各有前景及淡色表面，危险按钮另有独立操作色。品牌橙及工具作品、代码高亮与专业数据颜色由实际所有者维护。
+
+`FileDropzone` 拥有自身的 2px 功能性虚线，拖入时使用当前 Accent，键盘焦点及强制色彩使用相应的可访问反馈。Checkbox、Slider、专业裁切线和画布选区也保留各自的功能边界。
+
+[共享滚动条](../src/styles/_scrollbars.scss)为内部滚动区提供原生圆润滑块、透明轨道和中性色反馈，兼容标准属性及 Chromium 的细轨道。根文档滚动仍由现有 DocumentScrollDock 呈现。画廊 `/lab/ui/#tokens` 可读取实际色值并临时切换五种强调色，`/lab/ui/#inputs` 可操作实际纵横滚动示例。实现和验收见 [G2-F2](evidence/g2-f2/README.md)。
 
 ## DEV UI Gallery
 
@@ -62,7 +70,7 @@ ConfirmDialog 的 Backdrop 使用 `forceRender`，保证位于 Workbench 的 Dia
 
 层级 Token：Toast 15 → Bottom Sheet 遮罩 20 / 面板 30 → ConfirmDialog 50 → Select 60 → Tooltip 70。Select 使用 body Portal，避开面板 overflow，宽度跟随 trigger，留碰撞边距。ConfirmDialog 限制视口高度并允许内部滚动。
 
-Toast 位于视口上方中央（16px + safe-area），紧凑中性浮层配状态图标，以混合浮层/次级文字色的背景和 `shadowFloating` 区分页面，不重复展示状态标题或彩色左边框。按内容收缩，最大宽度 440px，窄屏两边留 16px；区域高度限制为 36dvh / 320px 并可滚动，层级仍低于模态面板。Base UI `limit=3`；超限项隐藏，库继续管理生命周期。success 默认 2.4 秒、无显式 id 时复用成功提示槽以避免连续复制堆叠；info/warning 默认 5 秒，error 8 秒且保持高优先级，允许逐条覆盖（0 表示不自动关闭）。200ms 透明度/轻位移进入退出，Reduced Motion 为 0ms。悬停、键盘阅读和窗口失焦的暂停/恢复由 Base UI 管理，提供手动关闭，不加绕过暂停的计时器或另建 live region；需要用户处理的错误继续留在对应控件附近。
+Toast 位于视口上方中央（16px + safe-area），四种通知使用独立的状态底色和图标前景，标题与说明仍使用常规文字层次。按内容收缩，最大宽度 440px，窄屏两边留 16px；区域高度限制为 36dvh / 320px 并可滚动，层级仍低于模态面板。Base UI `limit=3`；超限项隐藏，库继续管理生命周期。success 默认 2.4 秒、无显式 id 时复用成功提示槽以避免连续复制堆叠；info/warning 默认 5 秒，error 8 秒且保持高优先级，允许逐条覆盖（0 表示不自动关闭）。200ms 透明度/轻位移进入退出，Reduced Motion 为 0ms。悬停、键盘阅读和窗口失焦的暂停/恢复由 Base UI 管理，提供手动关闭，不加绕过暂停的计时器或另建 live region；需要用户处理的错误继续留在对应控件附近。
 
 复合单选组将隐藏输入的 `:focus-visible` 投影到可见标签（`:has(input:focus-visible)`），不能用 `:focus-within` 轮廓表示 Selected。主动聚焦的画布显式复用 `controls.workspaceFocus` 与 `data-pointer-focus`，指针交互不绘制外框，键盘进入/操作恢复一层轮廓。同一属性的默认态和伪类使用一致的 outline longhand，避免 shorthand/longhand 分层让键盘样式失效；全局 `:focus-visible` 仍是其他控件的基础回退。详见 [兼容性契约](../contracts/compatibility.md)。
 

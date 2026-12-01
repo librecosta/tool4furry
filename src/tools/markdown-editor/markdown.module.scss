@@ -1,3 +1,5 @@
+@use '../../ui/text-editor/syntax-colors' as text;
+
 @layer t4f-tools {
   .workspace {
     --md-editor-surface: color-mix(in srgb, var(--t4f-surface-floating) 25%, var(--t4f-page));
@@ -381,9 +383,22 @@
 }
 
 // Match the article stylesheet's cascade without changing downloaded HTML.
-.previewScroll :global([data-markdown-article] .md-code) {
-  border: 0;
-  border-radius: 5px;
-  background: var(--t4f-surface-panel);
+.previewScroll {
+  @include text.syntax-colors;
+
+  :global([data-markdown-article] .md-code) {
+    border: 0;
+    border-radius: 5px;
+    background: var(--t4f-surface-panel);
+  }
+  :global([data-markdown-article] .md-code-label) { background: transparent; }
+  :global([data-markdown-article] :is(.hljs-keyword, .hljs-literal, .hljs-selector-tag, .hljs-built_in)) {
+    color: var(--syntax-structure);
+  }
+  :global([data-markdown-article] :is(.hljs-string, .hljs-attr, .hljs-template-variable)) {
+    color: var(--syntax-string);
+  }
+  :global([data-markdown-article] :is(.hljs-number, .hljs-variable, .hljs-title)) {
+    color: var(--syntax-number);
+  }
 }
-.previewScroll :global([data-markdown-article] .md-code-label) { background: transparent; }

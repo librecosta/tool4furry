@@ -245,7 +245,7 @@
       color: var(--t4f-accent);
 
       &:where(:hover:not(:disabled), :focus-visible) {
-        background-color: color-mix(in srgb, var(--t4f-support-lavender) 16%, var(--t4f-input-surface));
+        background-color: color-mix(in srgb, var(--t4f-accent) 16%, var(--t4f-input-surface));
       }
     }
   }
@@ -267,7 +267,7 @@
     }
 
     &:where(:focus-visible) {
-      background-color: color-mix(in srgb, var(--t4f-support-lavender) 16%, var(--t4f-input-surface));
+      background-color: color-mix(in srgb, var(--t4f-accent) 16%, var(--t4f-input-surface));
     }
   }
   .extractBottom { display: grid; gap: 6px; }
@@ -372,7 +372,7 @@
       }
 
       &:where(:focus-visible) {
-        background-color: color-mix(in srgb, var(--t4f-surface-floating) 72%, var(--t4f-support-lavender));
+        background-color: color-mix(in srgb, var(--t4f-surface-floating) 72%, var(--t4f-accent));
       }
     }
   }

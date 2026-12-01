@@ -1,3 +1,5 @@
+@use '../../ui/selection';
+
 @layer t4f-tools {
   .workspace {
     display: grid;
@@ -135,23 +137,8 @@
   }
 
   .selected {
-    color: var(--t4f-support-lavender);
-    background-color: color-mix(in srgb, var(--t4f-support-lavender) 16%, var(--t4f-input-surface));
-    border-width: 0;
-    border-style: none;
+    @include selection.selected;
     border-color: transparent;
-    text-decoration: none;
-    box-shadow: none;
-
-    &:where(:hover) {
-      color: var(--t4f-support-lavender);
-      background-color: color-mix(in srgb, var(--t4f-support-lavender) 20%, var(--t4f-input-surface));
-    }
-
-    &:where(:active) {
-      color: var(--t4f-support-lavender);
-      background-color: color-mix(in srgb, var(--t4f-support-lavender) 20%, var(--t4f-input-surface));
-    }
   }
 
   .summary {

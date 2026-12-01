@@ -95,12 +95,27 @@ describe('React native styling and cascade ownership', () => {
     expect(rule('active')).not.toMatch(/border|outline|box-shadow|text-decoration/);
     expect(rule('input')).toContain('border-color: transparent');
     expect(css).toMatch(/\.input:where\(:focus\) \{[^}]*background-color: color-mix/);
-    expect(css).toMatch(/\.input:where\(\[aria-invalid=true\]\) \{[^}]*background-color: color-mix/);
+    expect(css).toMatch(/\.input:where\(\[aria-invalid=true\]\) \{[^}]*background-color: var\(--t4f-danger-surface\)/);
     expect(css).toMatch(/@media \(forced-colors: active\)[\s\S]*\.input:where\(:focus-visible\) \{[^}]*outline-color: Highlight/);
     const picker = compile('src/ui/date-time/date-time.module.scss').css;
     expect(picker).toMatch(/\.popup\s*\{[^}]*--field-surface: var\(--t4f-input-on-floating\)/);
     expect(picker).toMatch(/\.partInput:where\(:focus\) \{[^}]*background-color: color-mix/);
     expect(picker).toContain('transition: background-color 420ms ease-out');
+  });
+
+  it('keeps the drop boundary and native internal scrollbars independent of base Button and document chrome', () => {
+    const dropzone = compile('src/ui/FileDropzone.module.scss').css;
+    expect(dropzone).toMatch(/\.zone \{[^}]*border-style: dashed;[^}]*border-width: 2px;[^}]*border-color: var\(--t4f-dropzone-border\)/);
+    expect(dropzone.match(/\.dragging \{([^}]*)\}/)?.[1]).toContain('border-color: var(--t4f-accent)');
+    expect(dropzone.match(/\.dragging \{([^}]*)\}/)?.[1]).not.toContain('outline');
+    expect(dropzone).toMatch(/\.zone:where\(:focus-visible[^}]*outline-color: Highlight/);
+
+    const global = compile('src/styles/global.scss').css;
+    expect(global).toMatch(/html \{[^}]*scrollbar-width: none/);
+    expect(global).toMatch(/:where\(body \*\) \{[^}]*scrollbar-color: var\(--t4f-scrollbar-thumb\) transparent/);
+    expect(global).toMatch(/::\-webkit-scrollbar \{\s*width: 6px;\s*height: 6px;/);
+    expect(global).toMatch(/::\-webkit-scrollbar-button \{\s*display: none;/);
+    expect(global).toMatch(/::\-webkit-scrollbar-thumb:active \{[^}]*var\(--t4f-scrollbar-thumb-active\)/);
   });
 
   it('hydrates a narrow Canvas without replacing the workspace or parameter draft', async () => {

@@ -677,31 +677,6 @@
 
 .scroll {
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--t4f-border-strong) transparent;
-
-  &::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background-color: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background-color: var(--t4f-border-strong);
-    border-radius: 8px;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background-color: var(--t4f-control-border);
-  }
-
-  @supports selector(::-webkit-scrollbar) {
-    scrollbar-width: auto;
-    scrollbar-color: auto;
-  }
 }
 
 .jump {

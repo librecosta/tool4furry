@@ -68,9 +68,9 @@
     }
 
     &[aria-current] {
-      color: var(--t4f-support-lavender);
+      color: var(--t4f-control-selected-text);
       font-weight: 650;
-      background-color: color-mix(in srgb, var(--t4f-support-lavender) 16%, var(--t4f-page));
+      background-color: var(--t4f-control-selected);
     }
   }
 
@@ -103,6 +103,26 @@
   }
 
   .fieldGrid { align-items: start; }
+
+  .scrollSample {
+    max-block-size: 7rem;
+    min-inline-size: 0;
+    overflow: auto;
+    padding: var(--t4f-space-12);
+    background-color: var(--t4f-input-surface);
+    border-radius: var(--t4f-radius-sm);
+
+    ul {
+      margin: 0;
+      padding-inline-start: var(--t4f-space-16);
+    }
+
+    pre {
+      width: max-content;
+      min-inline-size: 100%;
+      margin: 0;
+    }
+  }
 
   .card {
     @include workbench.panel;

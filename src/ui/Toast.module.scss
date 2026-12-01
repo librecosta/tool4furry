@@ -21,7 +21,7 @@
     align-items: center;
     width: fit-content;
     max-width: 100%;
-    background-color: color-mix(in srgb, var(--t4f-surface-floating) 88%, var(--t4f-text-secondary));
+    background-color: var(--toast-surface, var(--t4f-surface-floating));
     border-radius: var(--t4f-radius-lg);
     padding: 6px 8px 6px 12px;
     box-shadow: var(--t4f-shadow-floating);
@@ -70,18 +70,22 @@
   }
 
   .success {
+    --toast-surface: var(--t4f-positive-surface);
     color: var(--t4f-positive);
   }
 
   .info {
+    --toast-surface: var(--t4f-info-surface);
     color: var(--t4f-info);
   }
 
   .warning {
+    --toast-surface: var(--t4f-warning-surface);
     color: var(--t4f-warning);
   }
 
   .error {
+    --toast-surface: var(--t4f-danger-surface);
     color: var(--t4f-danger);
   }
 

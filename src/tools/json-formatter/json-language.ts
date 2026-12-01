@@ -5,10 +5,10 @@ import { tags } from '@lezer/highlight';
 export { default as jsonLanguageNotice } from './json-language.NOTICE.txt?url';
 
 const highlight = HighlightStyle.define([
-  { tag: tags.propertyName, color: 'var(--t4f-accent)' },
-  { tag: tags.string, color: 'var(--t4f-positive)' },
-  { tag: tags.number, color: 'var(--t4f-warning)' },
-  { tag: [tags.bool, tags.null], color: 'var(--t4f-info)' },
+  { tag: tags.propertyName, color: 'var(--syntax-structure)' },
+  { tag: tags.string, color: 'var(--syntax-string)' },
+  { tag: tags.number, color: 'var(--syntax-number)' },
+  { tag: [tags.bool, tags.null], color: 'var(--syntax-literal)' },
 ]);
 // The sticky gutters must paint over horizontally scrolled code in Dark mode.
 const background = EditorView.theme({

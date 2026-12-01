@@ -15,7 +15,6 @@
     padding: var(--t4f-space-16);
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: none;
     border-radius: var(--t4f-radius-lg);
     @include overlay.surface;
     transition: opacity 140ms ease;
@@ -25,7 +24,6 @@
       --qr-settings-height: 32rem;
     }
 
-    &::-webkit-scrollbar { display: none; }
     &[data-starting-style], &[data-ending-style] { opacity: 0; }
     @media (prefers-reduced-motion: reduce) { transition: none; }
 
@@ -92,8 +90,8 @@
     font-variant-numeric: tabular-nums;
 
     &[aria-pressed='true'] {
-      background: color-mix(in srgb, var(--t4f-surface-panel), var(--t4f-support-lavender) 12%);
-      color: var(--t4f-support-lavender);
+      background-color: var(--t4f-control-selected);
+      color: var(--t4f-control-selected-text);
       text-decoration: none;
 
       @media (forced-colors: active) {

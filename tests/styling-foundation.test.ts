@@ -1,9 +1,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { join, dirname, resolve } from 'node:path';
 import { compile, initCompiler } from 'sass-embedded';
 import { describe, expect, it } from 'vitest';
-import { themeCSS } from './fixtures/native-theme';
+import { darkDeclarations, lightDeclarations, themeCSS } from './fixtures/native-theme';
 
 const sourceRoot = resolve('src');
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -12,31 +11,20 @@ const source = (file: string) => readFileSync(file, 'utf8');
 const nativeFiles = files(sourceRoot);
 
 describe('V0.9 native styling foundation', () => {
-  it('preserves every approved Dark/Light token in the compiled source of truth', () => {
-    // Baselines cover all 67 original tokens per appearance without copying their
-    // values into another runtime/test color table. Contrast tests read the SCSS.
-    for (const [selector, hash] of [
-      [':root', 'd042076da163c31137ffa1a0632fd1f381ab65ed8adbb84a30b8d0ff475b7544'],
-      ['html[data-appearance=light]', 'b0c638c35baace6c0e700103e04c08158f502d85d2015934796e84d5112536c7'],
-    ]) {
-      const light = selector !== ':root';
-      const additions = new Map([
-        ['--t4f-control-height-compact', '36px'],
-        ['--t4f-control-height-regular', '44px'],
-        ['--t4f-control-selected', `color-mix(insrgb,var(--t4f-accent)${light ? '24%,var(--t4f-surface-floating)' : '16%,var(--t4f-page)'})`],
-        ['--t4f-control-selected-text', `var(${light ? '--t4f-action-hover' : '--t4f-accent'})`],
-        ['--t4f-input-on-floating', `var(${light ? '--t4f-surface-muted' : '--t4f-input-surface'})`],
-        ['--t4f-secondary-on-panel', `var(${light ? '--t4f-surface' : '--t4f-surface-muted'})`],
-      ]);
-      const block = themeCSS.slice(themeCSS.indexOf(selector)).match(/\{([^}]+)\}/)?.[1];
-      expect(block, selector).toBeTruthy();
-      const values = [...block!.matchAll(/(--t4f-[\w-]+):\s*([^;]+);/g)]
-        .map(([, key, value]) => [key, value.replace(/\s+/g, '').toLowerCase()])
-        .sort(([a], [b]) => a.localeCompare(b));
-      expect(values.filter(([key]) => additions.has(key))).toEqual([...additions]);
-      const approvedValues = values.filter(([key]) => !additions.has(key));
-      expect(approvedValues).toHaveLength(67);
-      expect(createHash('sha256').update(JSON.stringify(approvedValues)).digest('hex'), selector).toBe(hash);
+  it('keeps geometry in one theme-independent source and appearance overrides bounded', () => {
+    const geometry = Object.fromEntries(Object.entries(darkDeclarations).filter(([key]) =>
+      /^(?:radius|space|layer|duration|controlHeight)|^controlBorderWidth$/.test(key)));
+    expect(geometry).toEqual({
+      radiusSm: '8px', radiusMd: '10px', radiusLg: '14px', radiusXl: '18px',
+      controlHeightRegular: '44px', controlHeightCompact: '36px', controlBorderWidth: '2px',
+      space4: '4px', space8: '8px', space12: '12px', space16: '16px', space24: '24px', space32: '32px',
+      durationFast: '140ms', layerDock: '10', layerToast: '15', layerBackdrop: '20', layerSheet: '30',
+      layerDialog: '50', layerFloating: '60', layerTooltip: '70',
+    });
+    for (const key of Object.keys(lightDeclarations)) {
+      expect(darkDeclarations, key).toHaveProperty(key);
+      expect(geometry, key).not.toHaveProperty(key);
+      expect(key).not.toMatch(/^palette/);
     }
     const css = compile('src/styles/global.scss').css;
     expect(css.indexOf('@layer reset, base, t4f-controls, t4f-ui, t4f-tools;')).toBeLessThan(css.indexOf('@layer base {'));

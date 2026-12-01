@@ -1,4 +1,5 @@
 @use '../../styles/workbench-recipes' as workbench;
+@use '../../ui/selection';
 
 @layer t4f-tools {
   .toolbar {
@@ -52,22 +53,7 @@
   }
 
   .currentWorkflow {
-    color: var(--t4f-support-lavender);
-    background-color: color-mix(in srgb, var(--t4f-support-lavender) 16%, var(--t4f-input-surface));
-    border-width: 0;
-    border-style: none;
-    text-decoration: none;
-    box-shadow: none;
-
-    &:where(:hover) {
-      color: var(--t4f-support-lavender);
-      background-color: color-mix(in srgb, var(--t4f-support-lavender) 20%, var(--t4f-input-surface));
-    }
-
-    &:where(:active) {
-      color: var(--t4f-support-lavender);
-      background-color: color-mix(in srgb, var(--t4f-support-lavender) 20%, var(--t4f-input-surface));
-    }
+    @include selection.selected;
   }
 
   .addFiles {
@@ -133,10 +119,10 @@
   }
 
   .parameterChosen.parameterChosen {
-    color: var(--t4f-support-lavender);
+    color: var(--t4f-accent);
 
     &:where(:hover) {
-      color: var(--t4f-support-lavender);
+      color: var(--t4f-accent);
     }
   }
 

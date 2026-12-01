@@ -9,6 +9,7 @@ import { localeFontFamilies, localeFontStylesheet } from './locale-fonts.mjs';
 import { scopedToolStyleStem, toolStyleOwners } from './tool-style-scope.mjs';
 
 const { imageConverterContent } = await staticData('src/site/image-converter-content.ts');
+const { defaultTheme } = await staticData('src/styles/theme.ts');
 const { imageResizeCropContent } = await staticData('src/site/image-resize-crop-content.ts');
 const { paletteExtractorContent } = await staticData('src/site/palette-extractor-content.ts');
 const { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent } = await staticData('src/site/image-basics-content.ts');
@@ -1390,7 +1391,7 @@ for (const page of htmlFiles) {
   }
   assert.equal(
     dom.documentElement.dataset.colorTheme,
-    'neutral',
+    defaultTheme.colorTheme,
     `Missing static color theme in ${page}`,
   );
   assert.equal(
@@ -1468,12 +1469,14 @@ for (const page of htmlFiles) {
     `Missing native SCSS shell tokens or runtime Light theme in ${page}`,
   );
   assert(!/@layer priority|virtual:stylex|stylex-dev-css|@stylexjs/.test(css), 'No retired styling runtime in CSS');
-  for (const [appearance, selector] of [['dark', /:root\s*\{([^}]+)\}/], ['light', /html\[data-appearance=["']?light["']?\]\s*\{([^}]+)\}/]]) {
-    const variables = selector.exec(css)?.[1];
-    assert(variables, 'Missing native ' + appearance + ' theme');
-    assert(new RegExp('--t4f-action:\\s*' + (appearance === 'dark' ? '#755c8c' : '#745f8d'), 'i').test(variables), 'Approved purple action');
-    assert(/--t4f-on-action:\s*#fff(?:fff)?(?:;|$)/i.test(variables), 'Action text preserved');
-  }
+  const darkTheme = /:root\s*\{([^}]+)\}/.exec(css)?.[1];
+  const lightTheme = /html\[data-appearance=["']?light["']?\]\s*\{([^}]+)\}/.exec(css)?.[1];
+  assert(darkTheme && lightTheme, 'Missing native theme appearance');
+  assert(/--t4f-palette-accent-600:\s*#775cb0(?:;|$)/i.test(darkTheme), 'Default Lavender action swatch');
+  assert(/--t4f-action:\s*var\(--t4f-palette-accent-600\)/.test(darkTheme) && !/--t4f-action\s*:/.test(lightTheme),
+    'Both appearances share the Lavender action fill');
+  assert(/--t4f-on-action:\s*#f5f0fc(?:;|$)/i.test(darkTheme) && /--t4f-on-action:\s*#faf8ff(?:;|$)/i.test(lightTheme),
+    'Each appearance retains its readable action text');
   if (dom.querySelector('[data-tool-runtime]')) {
     assert(css.includes('@layer t4f-controls') && css.includes('@layer t4f-ui'),
       `React shell and UI CSS must be linked before hydration in ${page}`);
@@ -1587,7 +1590,7 @@ for (const file of files.filter((file) => file.endsWith('.js'))) {
       `Test implementation leaked: ${file}`,
     );
   assert(
-    !/data-ui-lab|data-files-lab|data-hero-stage|simulateText|advanceTasks|canvasAction|DEV ONLY/.test(
+    !/data-ui-lab|data-gallery-tokens|data-files-lab|data-hero-stage|simulateText|advanceTasks|canvasAction|DEV ONLY/.test(
       js,
     ),
     `Demo implementation leaked: ${file}`,
@@ -1601,6 +1604,10 @@ for (const file of files.filter((file) => file.endsWith('.js'))) {
 // extracting native modules must not pull private Draft/Lab CSS into production.
 const cssFiles = files.filter(file => file.endsWith('.css'));
 const outputCSS = await Promise.all(cssFiles.map(file => readFile(resolve(root, file), 'utf8')));
+for (const [index, css] of outputCSS.entries()) {
+  assert(!/\[data-color-theme\s*=|--accent-dark-(?:text|action-hover|selected)\s*:/.test(css),
+    `DEV accent palette styles leaked: ${cssFiles[index]}`);
+}
 if (!published.some(tool => tool.id === 'uuid-generator')) {
   assert(!files.some(file => /(?:^|\/)(?:UuidGenerator|uuid\.NOTICE|time-v7)[.-]/.test(file)),
     'Draft UUID Generator entry, v7 generator or notice leaked');

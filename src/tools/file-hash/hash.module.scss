@@ -14,7 +14,7 @@
   .listScroll { max-height: min(62vh, 640px); overflow-y: auto; min-width: 0; scrollbar-gutter: stable; }
   .hashRow {
     border: 0; border-radius: var(--t4f-radius-sm); margin-bottom: 4px;
-    &[data-selected] { background-color: color-mix(in srgb, var(--t4f-support-lavender) 10%, var(--t4f-surface-panel)); }
+    &[data-selected] { background-color: color-mix(in srgb, var(--t4f-accent) 10%, var(--t4f-surface-panel)); }
   }
   .select {
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

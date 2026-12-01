@@ -1,8 +1,13 @@
 @use '../../styles/overlay-surface' as overlay;
 @use '../../styles/workbench-recipes' as workbench;
+@use '../../ui/text-editor/syntax-colors' as text;
 
 @layer t4f-tools {
-  .workspace { --t4f-editor-font: var(--t4f-font-mono); min-width: 0; }
+  .workspace {
+    @include text.syntax-colors;
+    --t4f-editor-font: var(--t4f-font-mono);
+    min-width: 0;
+  }
 
   .toolbar {
     @include workbench.toolbar(var(--t4f-space-8) var(--t4f-space-12));

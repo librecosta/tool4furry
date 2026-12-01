@@ -12,8 +12,8 @@
   .range { flex: 1 1 400px; min-width: 0; }
   .choices { gap: 8px; }
   .choice { border: 0; text-decoration: none; background: var(--t4f-surface-muted); }
-  .selectedChoice { background: color-mix(in srgb, var(--t4f-support-lavender) 16%, var(--t4f-surface-panel)); color: var(--t4f-support-lavender); }
-  .selectedChoice:where(:hover) { background: color-mix(in srgb, var(--t4f-support-lavender) 22%, var(--t4f-surface-panel)); }
+  .selectedChoice { background: var(--t4f-control-selected); color: var(--t4f-control-selected-text); }
+  .selectedChoice:where(:hover) { background: color-mix(in srgb, var(--t4f-accent) 4%, var(--t4f-control-selected)); }
   .pages { display: grid; gap: 12px; min-width: 0; }
   .pageScroll { max-height: min(640px, 75dvh); overflow: auto; padding: 4px; overscroll-behavior: contain; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); align-items: start; gap: 14px; margin: 0; padding: 0; list-style: none; }

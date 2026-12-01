@@ -179,6 +179,9 @@ export function Inputs(props: GalleryContext) {
   const toast = useToast();
   const [name, setName] = useState(t.sampleLabel);
   const [notes, setNotes] = useState('');
+  const scrollRows = [t.galleryPreviewContent, t.gallerySettingsContent, t.nameHint,
+    t.galleryTypeBody, t.galleryTypeSecondary, t.galleryTypeTertiary];
+  const [scrollText, setScrollText] = useState(() => [...scrollRows, ...scrollRows].join('\n'));
   const [choice, setChoice] = useState('');
   const [checked, setChecked] = useState(false);
   const [intensity, setIntensity] = useState(40);
@@ -228,6 +231,20 @@ export function Inputs(props: GalleryContext) {
         <div className={s.fieldGrid}>
           <DatePickerField label={t.galleryDate} value={date} onChange={setDate} locale={locale} />
           <TimePickerField label={t.galleryTime} value={time} onChange={setTime} locale={locale} precision="second" />
+        </div>
+      </GalleryExample>
+      <GalleryExample {...props} wide title={t.galleryScrollbars}
+        source={['src/styles/global.scss', 'src/ui/TextField.tsx']}
+        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryRegexTester, 'regex-tester']]}
+        snippet={'<TextAreaField rows={3} value={text} onChange={setText} />\n<div style={{ overflow: "auto" }}>…</div>'}>
+        <TextAreaField label={t.galleryScrollTextarea} rows={3} value={scrollText} onChange={setScrollText} />
+        <div className={s.fieldGrid}>
+          <div className={s.scrollSample} role="region" tabIndex={0} aria-label={t.galleryScrollVertical}>
+            <ul>{[...scrollRows, ...scrollRows].map((row, index) => <li key={index}>{row}</li>)}</ul>
+          </div>
+          <div className={s.scrollSample} role="region" tabIndex={0} aria-label={t.galleryScrollHorizontal}>
+            <pre>{`PNG · 1920×1080 · 2.4 MiB | JPEG · 2560×1440 · 1.8 MiB | WebP · 3840×2160 · 3.1 MiB | AVIF · 4096×2160 · 1.5 MiB`}</pre>
+          </div>
         </div>
       </GalleryExample>
     </>

@@ -18,12 +18,12 @@
     field-sizing: content; width: auto; min-width: 3ch; max-width: 100%; min-height: 36px;
     padding: 4px 2px; border: 0; border-bottom: 2px solid var(--t4f-surface-muted); border-radius: 0;
     background: transparent; color: var(--t4f-text-primary); font: inherit; font-size: 14px;
-    &:focus { outline: none; border-bottom-color: var(--t4f-action); background: color-mix(in srgb, var(--t4f-support-lavender) 8%, transparent); }
+    &:focus { outline: none; border-bottom-color: var(--t4f-action); background: color-mix(in srgb, var(--t4f-accent) 8%, transparent); }
     &:disabled { opacity: 0.55; }
     &::placeholder { color: var(--t4f-text-secondary); }
   }
   .separator { white-space: pre; color: var(--t4f-text-secondary); }
-  .numberToken { padding: 3px 6px; border-radius: var(--t4f-radius-sm); background: color-mix(in srgb, var(--t4f-support-lavender) 16%, transparent); color: var(--t4f-support-lavender); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .numberToken { padding: 3px 6px; border-radius: var(--t4f-radius-sm); background: color-mix(in srgb, var(--t4f-accent) 16%, transparent); color: var(--t4f-accent); font-size: 14px; font-variant-numeric: tabular-nums; }
   .extension { color: var(--t4f-text-secondary); font-size: 14px; overflow-wrap: anywhere; }
   .numberFields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @container (min-width: 600px) {

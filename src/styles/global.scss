@@ -1,5 +1,6 @@
 @use './tokens';
 @use './font-fallbacks';
+@use './scrollbars';
 
 @layer reset {
   *,
@@ -56,10 +57,6 @@
   }
   html::-webkit-scrollbar {
     display: none;
-  }
-  /* Nested scrollports keep native, discoverable scrollbar chrome. */
-  :where(body *) {
-    scrollbar-width: thin;
   }
   /* Root appearance keeps both static and island icons correct before hydration. */
   /* The HTML hidden contract must also win against local display utilities. */

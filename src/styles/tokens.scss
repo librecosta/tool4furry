@@ -1,60 +1,78 @@
-// Native theme values: the single source of truth for both Astro and React.
+// Palette swatches feed semantic roles. Components consume the semantic names.
 @use './layer-order';
+@use './chromatic-palettes' as palettes;
+
 @layer base {
   :root {
-    --t4f-page: #1d1f22;
-    --t4f-page-dot: rgba(193, 197, 203, 0.18);
-    --t4f-page-dot-medium: rgba(193, 197, 203, 0.12);
-    --t4f-page-dot-small: rgba(193, 197, 203, 0.08);
-    --t4f-nav-background: rgba(20, 22, 25, 0.97);
-    --t4f-nav-floating-background: #393b3e;
-    --t4f-nav-text: rgba(248, 250, 252, 0.94);
-    --t4f-nav-secondary: rgba(203, 213, 225, 0.76);
-    --t4f-nav-hover: rgba(229, 231, 235, 0.16);
-    --t4f-nav-focus: #cbd5e1;
-    --t4f-workspace: #222427;
-    --t4f-preview-checker: #44474c;
-    --t4f-surface-floating: #393b3e;
-    --t4f-featured-background: #393b3e;
-    --t4f-featured-hover: rgba(229, 231, 235, 0.16);
-    --t4f-featured-selected: rgba(229, 231, 235, 0.14);
-    --t4f-featured-accent: rgba(248, 250, 252, 0.94);
-    --t4f-surface: rgba(229, 231, 235, 0.08);
-    --t4f-surface-panel: rgba(229, 231, 235, 0.08);
-    --t4f-surface-muted: rgba(229, 231, 235, 0.14);
-    --t4f-surface-hover: rgba(229, 231, 235, 0.16);
-    --t4f-input-surface: rgba(32, 34, 38, 0.72);
+    @include palettes.defaults;
+
+    --t4f-page: var(--t4f-palette-neutral-950);
+    --t4f-page-dot: rgba(181, 183, 202, 0.18);
+    --t4f-page-dot-medium: rgba(181, 183, 202, 0.12);
+    --t4f-page-dot-small: rgba(181, 183, 202, 0.08);
+    --t4f-workspace: #1d1f27;
+    --t4f-surface: #292b34;
+    --t4f-surface-panel: var(--t4f-palette-neutral-900);
+    --t4f-surface-floating: var(--t4f-palette-neutral-800);
+    --t4f-surface-muted: #30323d;
+    --t4f-surface-hover: #383a48;
+    --t4f-input-surface: #191b22;
     --t4f-input-on-floating: var(--t4f-input-surface);
     --t4f-secondary-on-panel: var(--t4f-surface-muted);
-    --t4f-text-primary: rgba(248, 250, 252, 0.94);
-    --t4f-text-secondary: rgba(203, 213, 225, 0.76);
-    --t4f-border: rgba(226, 232, 240, 0.18);
-    --t4f-border-strong: rgba(226, 232, 240, 0.28);
-    --t4f-control-border: #98a1aa;
+    --t4f-preview-checker: #44474c;
+    --t4f-text-primary: #d4d5df;
+    --t4f-text-secondary: var(--t4f-palette-neutral-400);
+    --t4f-text-tertiary: #9295a8;
+
+    --t4f-nav-background: #20212a;
+    --t4f-nav-floating-background: #30323e;
+    --t4f-nav-text: var(--t4f-text-primary);
+    --t4f-nav-secondary: var(--t4f-palette-neutral-300);
+    --t4f-nav-hover: #3b3d4b;
+    --t4f-nav-focus: var(--t4f-palette-neutral-300);
+    --t4f-featured-background: var(--t4f-surface-floating);
+    --t4f-featured-hover: var(--t4f-surface-hover);
+    --t4f-featured-selected: #3c3e4d;
+    --t4f-featured-accent: var(--t4f-text-primary);
+
+    --t4f-border: #414452;
+    --t4f-border-strong: #565969;
+    --t4f-control-border: var(--t4f-palette-neutral-500);
     --t4f-control-border-width: 2px;
+    --t4f-dropzone-border: #818599;
+    --t4f-focus: var(--t4f-palette-neutral-300);
+    --t4f-scrollbar-thumb: #808498;
+    --t4f-scrollbar-thumb-hover: #888ca0;
+    --t4f-scrollbar-thumb-active: #9a9eb3;
+
     --t4f-brand: #c97849;
-    --t4f-accent: #c0b0d6;
-    --t4f-control-selected: color-mix(in srgb, var(--t4f-accent) 16%, var(--t4f-page));
-    --t4f-control-selected-text: var(--t4f-accent);
-    --t4f-action: #755c8c;
-    --t4f-action-hover: #806898;
-    --t4f-action-pressed: #655078;
-    --t4f-action-tint: rgba(203, 213, 225, 0.08);
-    --t4f-on-action: #ffffff;
-    --t4f-sage: #a6adb5;
-    --t4f-focus: #cbd5e1;
-    --t4f-danger: #ff9ba4;
-    --t4f-danger-hover: #ffb2b9;
-    --t4f-on-danger: #1d1f22;
-    --t4f-positive: #83d6ae;
-    --t4f-warning: #e7c47c;
-    --t4f-info: #acc7d1;
-    --t4f-support-lavender: #c0b0d6;
-    --t4f-overlay: rgba(2, 6, 23, 0.64);
+    --t4f-accent: var(--accent-dark-text, #b2a0dd);
+    --t4f-action: var(--t4f-palette-accent-600);
+    --t4f-action-hover: var(--accent-dark-action-hover, #795eb2);
+    --t4f-action-pressed: var(--t4f-palette-accent-700);
+    --t4f-on-action: #f5f0fc;
+    --t4f-control-selected: var(--accent-dark-selected, #3c334e);
+    --t4f-control-selected-text: var(--t4f-palette-accent-300);
+    --t4f-action-tint: color-mix(in srgb, var(--t4f-accent) 10%, transparent);
+
+    --t4f-positive: #83bca7;
+    --t4f-positive-surface: #253b34;
+    --t4f-info: #8cafc7;
+    --t4f-info-surface: #293b49;
+    --t4f-warning: #c8ab77;
+    --t4f-warning-surface: #40372b;
+    --t4f-danger: #dc98a4;
+    --t4f-danger-surface: #432e37;
+    --t4f-danger-action: #9b4f66;
+    --t4f-danger-action-hover: #9e556a;
+    --t4f-danger-action-pressed: #894158;
+    --t4f-on-danger-action: #f5f0fc;
+
+    --t4f-overlay: rgba(9, 10, 17, 0.64);
     --t4f-shadow-none: none;
-    --t4f-shadow-soft: 0 2px 8px #00000024, inset 0 1px 0 #ffffff05;
-    --t4f-shadow-floating:
-      0 16px 40px #00000052, 0 3px 10px #00000033, inset 0 1px 0 #ffffff08;
+    --t4f-shadow-soft: 0 2px 8px #08091233;
+    --t4f-shadow-floating: 0 16px 36px #08091255, 0 3px 10px #08091222;
+
     --t4f-radius-sm: 8px;
     --t4f-radius-md: 10px;
     --t4f-radius-lg: 14px;
@@ -79,79 +97,66 @@
   }
 
   html[data-appearance='light'] {
-    --t4f-page: #f8f9fa;
-    --t4f-page-dot: rgba(88, 97, 107, 0.2);
-    --t4f-page-dot-medium: rgba(88, 97, 107, 0.13);
-    --t4f-page-dot-small: rgba(88, 97, 107, 0.1);
-    --t4f-nav-background: #30343a;
-    --t4f-nav-floating-background: #30343a;
-    --t4f-nav-text: rgba(248, 250, 252, 0.94);
-    --t4f-nav-secondary: #cbd5e1;
-    --t4f-nav-hover: rgba(229, 231, 235, 0.16);
-    --t4f-nav-focus: #cbd5e1;
-    --t4f-workspace: #e9ecef;
-    --t4f-preview-checker: #d5d9de;
-    --t4f-surface-floating: #ffffff;
-    --t4f-featured-background: #f0f1f2;
-    --t4f-featured-hover: #e5e7e9;
-    --t4f-featured-selected: #dde0e3;
-    --t4f-featured-accent: #394149;
-    --t4f-surface: #ffffff;
-    --t4f-surface-panel: #edeff2;
-    --t4f-surface-muted: #e9ecef;
-    --t4f-surface-hover: #e4e8ec;
-    --t4f-input-surface: #ffffff;
-    --t4f-input-on-floating: var(--t4f-surface-muted);
+    --t4f-page: var(--t4f-palette-neutral-50);
+    --t4f-page-dot: rgba(91, 94, 112, 0.2);
+    --t4f-page-dot-medium: rgba(91, 94, 112, 0.13);
+    --t4f-page-dot-small: rgba(91, 94, 112, 0.1);
+    --t4f-workspace: #e8e9f0;
+    --t4f-surface: var(--t4f-palette-neutral-0);
+    --t4f-surface-panel: var(--t4f-palette-neutral-100);
+    --t4f-surface-floating: var(--t4f-palette-neutral-0);
+    --t4f-surface-muted: var(--t4f-palette-neutral-200);
+    --t4f-surface-hover: #dadce7;
+    --t4f-input-surface: var(--t4f-palette-neutral-0);
+    --t4f-input-on-floating: var(--t4f-surface-panel);
     --t4f-secondary-on-panel: var(--t4f-surface);
-    --t4f-text-primary: #202428;
-    --t4f-text-secondary: #58616b;
-    --t4f-border: #cdd2d7;
-    --t4f-border-strong: #b3bbc3;
-    --t4f-control-border: #737c85;
-    --t4f-control-border-width: 2px;
-    --t4f-brand: #c97849;
-    --t4f-accent: #6d5883;
-    --t4f-control-selected: color-mix(in srgb, var(--t4f-accent) 24%, var(--t4f-surface-floating));
-    --t4f-control-selected-text: var(--t4f-action-hover);
-    --t4f-action: #745f8d;
-    --t4f-action-hover: #655077;
-    --t4f-action-pressed: #584468;
-    --t4f-action-tint: #dde2e7;
-    --t4f-on-action: #ffffff;
-    --t4f-sage: #717982;
-    --t4f-focus: #53616e;
-    --t4f-danger: #a63243;
-    --t4f-danger-hover: #8b2738;
-    --t4f-on-danger: #ffffff;
-    --t4f-positive: #28634c;
-    --t4f-warning: #785313;
-    --t4f-info: #365f7a;
-    --t4f-support-lavender: #6d5883;
-    --t4f-overlay: #20242866;
-    --t4f-shadow-none: none;
-    --t4f-shadow-soft: 0 2px 8px #2024280d, inset 0 1px 0 #ffffff99;
-    --t4f-shadow-floating:
-      0 16px 40px #20242824, 0 3px 10px #20242814, inset 0 1px 0 #ffffffb3;
-    --t4f-radius-sm: 8px;
-    --t4f-radius-md: 10px;
-    --t4f-radius-lg: 14px;
-    --t4f-radius-xl: 18px;
-    --t4f-control-height-regular: 44px;
-    --t4f-control-height-compact: 36px;
-    --t4f-space-4: 4px;
-    --t4f-space-8: 8px;
-    --t4f-space-12: 12px;
-    --t4f-space-16: 16px;
-    --t4f-space-24: 24px;
-    --t4f-space-32: 32px;
-    --t4f-duration-fast: 140ms;
-    --t4f-layer-dock: 10;
-    --t4f-layer-toast: 15;
-    --t4f-layer-backdrop: 20;
-    --t4f-layer-sheet: 30;
-    --t4f-layer-dialog: 50;
-    --t4f-layer-floating: 60;
-    --t4f-layer-tooltip: 70;
+    --t4f-preview-checker: #d5d9de;
+    --t4f-text-primary: var(--t4f-palette-neutral-700);
+    --t4f-text-secondary: var(--t4f-palette-neutral-600);
+    --t4f-text-tertiary: #64677c;
+
+    --t4f-nav-background: var(--t4f-palette-neutral-800);
+    --t4f-nav-floating-background: #30323e;
+    --t4f-nav-text: #d4d5df;
+    --t4f-nav-hover: #404251;
+    --t4f-featured-background: var(--t4f-surface-panel);
+    --t4f-featured-hover: #e5e7ef;
+    --t4f-featured-selected: var(--t4f-surface-muted);
+    --t4f-featured-accent: var(--t4f-text-primary);
+
+    --t4f-border: var(--t4f-palette-neutral-300);
+    --t4f-border-strong: #b7b9c9;
+    --t4f-control-border: #73768a;
+    --t4f-dropzone-border: #7f8296;
+    --t4f-focus: var(--t4f-palette-neutral-600);
+    --t4f-scrollbar-thumb: #7d8094;
+    --t4f-scrollbar-thumb-hover: #70748a;
+    --t4f-scrollbar-thumb-active: #626679;
+
+    --t4f-accent: var(--t4f-palette-accent-700);
+    --t4f-action-hover: var(--t4f-palette-accent-700);
+    --t4f-action-pressed: var(--t4f-palette-accent-800);
+    --t4f-on-action: #faf8ff;
+    --t4f-control-selected: var(--t4f-palette-accent-100);
+    --t4f-control-selected-text: var(--t4f-palette-accent-700);
+    --t4f-action-tint: color-mix(in srgb, var(--t4f-accent) 5%, transparent);
+
+    --t4f-positive: #326953;
+    --t4f-positive-surface: #e4f2eb;
+    --t4f-info: #32647e;
+    --t4f-info-surface: #e6eff6;
+    --t4f-warning: #7c5720;
+    --t4f-warning-surface: #f7efdd;
+    --t4f-danger: #9c4253;
+    --t4f-danger-surface: #f8e6e9;
+    --t4f-danger-action: #a34e60;
+    --t4f-danger-action-hover: #964356;
+    --t4f-danger-action-pressed: #80364a;
+    --t4f-on-danger-action: #faf8ff;
+
+    --t4f-overlay: #22242c66;
+    --t4f-shadow-soft: 0 2px 8px #22242c10;
+    --t4f-shadow-floating: 0 16px 36px #22242c24, 0 3px 10px #22242c12;
     --t4f-color-scheme: light;
   }
 }

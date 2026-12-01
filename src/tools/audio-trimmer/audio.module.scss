@@ -106,7 +106,12 @@
 
     ::part(scroll) {
       scrollbar-width: thin;
-      scrollbar-color: var(--t4f-control-border) transparent;
+      scrollbar-color: var(--t4f-scrollbar-thumb) transparent;
+
+      @media (forced-colors: active) {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+      }
     }
 
     ::part(wrapper) {

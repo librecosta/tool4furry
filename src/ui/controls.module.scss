@@ -139,19 +139,19 @@
   }
 
   .danger {
-    background-color: var(--t4f-danger);
-    color: var(--t4f-on-danger);
+    background-color: var(--t4f-danger-action);
+    color: var(--t4f-on-danger-action);
 
     &:where(:hover) {
-      background-color: var(--t4f-danger-hover);
+      background-color: var(--t4f-danger-action-hover);
     }
 
     &:where(:active) {
-      background-color: var(--t4f-danger-hover);
+      background-color: var(--t4f-danger-action-pressed);
     }
 
     &:where(:disabled) {
-      background-color: var(--t4f-danger);
+      background-color: var(--t4f-danger-action);
     }
   }
 

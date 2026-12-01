@@ -138,7 +138,7 @@
     &:where(:hover) { background-color: var(--qr-entry-hover); }
     &:where(:focus) { background-color: var(--qr-entry-focus); }
     &:where([aria-invalid='true']) {
-      background-color: color-mix(in srgb, var(--t4f-danger) 14%, var(--qr-entry-surface));
+      background-color: var(--t4f-danger-surface);
     }
 
     @media (forced-colors: active) {
@@ -153,7 +153,6 @@
     min-height: 88px;
     padding-block: var(--t4f-space-12);
     resize: none;
-    scrollbar-width: thin;
   }
 
   .wide, .note, .password, .mailHeader, .timeline, .toggle { grid-column: 1 / -1; }
@@ -263,7 +262,6 @@
     border-radius: var(--t4f-radius-sm);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    scrollbar-width: thin;
     font-family: var(--t4f-font-mono);
     font-size: 13px;
     line-height: 18px;
