@@ -42,7 +42,7 @@ import { QrImageActions, QrImageSettings } from './QrImageControls';
 import { useQrImageSource } from './engines/halftone/use-image-source';
 import { QrOptionRow } from './QrOptionRow';
 import { QrSeedControl } from './QrSeedControl';
-import { composeQrDesign, prepareQrDesign, renderStyleThumbnail, QrOutputError, qrMaxPixels, qrMinPixels, serializeArtwork } from './rendering/artwork';
+import { composeQrDesign, prepareQrDesign, QrOutputError, qrMaxPixels, qrMinPixels, serializeArtwork } from './rendering/artwork';
 import { artworkBlob, createExportFile, requireCurrentFile, verifyPreview, type ExportedFile } from './delivery/files';
 import { createQrNamer, defaultJpegMatte, matchesFileKey, qrFormats, type ExportSpec, type FileKey, type QrFormat } from './delivery/spec';
 import type { HexColor } from './rendering/paint';
@@ -85,8 +85,7 @@ const thumbnailTint = `color-mix(in srgb, ${defaultQrBackgroundColor} ${(1 - def
 const presetThumbnailBackground = defaultPhotoThumbnail
   ? `linear-gradient(${thumbnailTint}, ${thumbnailTint}), url("${defaultPhotoThumbnail}") center / cover ${defaultQrBackgroundColor}`
   : defaultQrBackgroundColor;
-const thumbnails = Object.fromEntries(styleIds.map(id =>
-  [id, 'data:image/svg+xml,' + encodeURIComponent(renderStyleThumbnail({ id, revision: styleRegistry[id].revision }))])) as Record<StyleId, string>;
+const thumbnails = Object.fromEntries(styleIds.map(id => [id, `/qr-style/${id}.svg`])) as Record<StyleId, string>;
 const formatIcons = { png: FileImageIcon, svg: FileSvgIcon, jpeg: FileJpgIcon } as const;
 const previewIcons = { passed: CheckCircleIcon, failed: XCircleIcon, pending: CircleDashedIcon };
 const contentDelay = 400;

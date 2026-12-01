@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import ts from 'typescript';
 import { staticData, unpackAstroObject } from './static-data.mjs';
 import { localeFontFamilies, localeFontStylesheet } from './locale-fonts.mjs';
+import { scopedToolStyleStem, toolStyleOwners } from './tool-style-scope.mjs';
 
 const { imageConverterContent } = await staticData('src/site/image-converter-content.ts');
 const { imageResizeCropContent } = await staticData('src/site/image-resize-crop-content.ts');
@@ -221,8 +222,28 @@ if (fixtureMode)
 const files = (await readdir(root, { recursive: true })).map((file) =>
   file.replaceAll('\\', '/'),
 );
+assert(!files.includes('edgeone.json'), 'EdgeOne project configuration stays outside both public outputs');
+assert.equal(files.includes('_headers'), region === 'global', 'Pages headers must be exclusive to the Global build');
+if (region === 'global') {
+  const pagesHeaders = await readFile(new URL('../deploy/cloudflare/_headers', import.meta.url), 'utf8');
+  assert.equal(await readFile(resolve(root, '_headers'), 'utf8'), pagesHeaders);
+  // The Pages browser cache rule covers the whole Astro asset directory.
+  const assets = await readdir(resolve(root, '_astro'), { recursive: true, withFileTypes: true });
+  for (const asset of assets)
+    if (asset.isFile()) assert.match(asset.name, /[.-][A-Za-z0-9_-]{8}\.[^.]+$/, 'Immutable assets need a fingerprinted URL');
+}
 assert(!files.some(file => /^(?:assets\/tool-icons\/|community\/|visuals\/home\/|visuals\/wavefield\/wavefield\.avif$|brand\/creative-fragments\.svg$)/.test(file)), 'Migrated/unused component assets are not duplicated at old public URLs');
 const published = tools.filter(tool => tool.status === 'published' && tool.regions.includes(region));
+const qrThumbnailFiles = files.filter(path => path.startsWith('qr-style/')).sort();
+if (published.some(tool => tool.id === 'qr-code-generator')) {
+  assert(qrThumbnailFiles.length, 'Published QR has static preset thumbnails');
+  for (const path of qrThumbnailFiles) {
+    assert.match(path, /^qr-style\/[\w-]+\.svg$/);
+    assert.match(await readFile(resolve(root, path), 'utf8'), /^<svg\b/);
+  }
+} else {
+  assert.deepEqual(qrThumbnailFiles, [], 'Only published QR ships these static thumbnails');
+}
 const publishedLocalePaths = localePaths(region);
 const publishedFontProfiles = new Set(publishedLocalePaths
   .map(({ props }) => localeMetadata(region, props.locale).fontProfile)
@@ -776,6 +797,9 @@ for (const link of document.querySelectorAll(`main a[href^="${localPath('/tools/
 const toolPages = htmlFiles.filter((file) =>
   /^tools\/[^/]+\/index\.html$/.test(file),
 );
+const emittedToolStyles = new Set(files.map(scopedToolStyleStem).filter(Boolean));
+// Vite can merge a shared module into its lone available consumer's stylesheet.
+const sharedToolStyles = new Set(['converter.styles', 'TimePickerField', 'react-colorful', 'TextEditor', 'TextWorkbench']);
 const featuredEntries = getHomepageEntries(region, tools, undefined, false, locale);
 assert.deepEqual(cards.map(card => [card.dataset.toolCard, card.getAttribute('href')]),
   featuredEntries.map(entry => [entry.id, entry.href]), 'Homepage shows the exact regional editorial picks in order');
@@ -899,31 +923,17 @@ for (const page of htmlFiles) {
   const pathForMenu = page === '404.html' ? '/404.html' : localPath('/' + page.replace(/index\.html$/, ''));
   const expectedMenu = getLanguageMenu(pathForMenu, region);
   const scopedToolStyles = [...dom.head.querySelectorAll('link[rel="stylesheet"]')]
-    .flatMap(link => link.getAttribute('href')?.match(/\/(JsonFormatter|SubtitleTools|UrlBase64|TimestampConverter|ColorContrast|AudioTrimmer|MarkdownEditor|VideoFrameExtractor|CsvJsonConverter|CodeImageGenerator|SvgConverter|RegexTester|UuidGenerator|QrStudio|TimePickerField|CreativeAssetPicker|react-colorful|TextEditor|TextWorkbench)\.[\w-]+\.css$/)?.[1] ?? []);
+    .map(link => scopedToolStyleStem(link.getAttribute('href')))
+    .filter(Boolean);
   const toolId = dom.querySelector('main[data-tool-id]')?.dataset.toolId;
-  const expectedToolStyles = [];
-  if (toolId === 'subtitle-tools') expectedToolStyles.push('SubtitleTools');
-  if (toolId === 'json-formatter') expectedToolStyles.push('JsonFormatter');
-  if (toolId === 'url-base64') expectedToolStyles.push('UrlBase64');
-  if (toolId === 'timestamp-converter') expectedToolStyles.push('TimestampConverter');
-  if (toolId === 'color-contrast') expectedToolStyles.push('ColorContrast');
-  if (toolId === 'audio-trimmer') expectedToolStyles.push('AudioTrimmer');
-  if (toolId === 'markdown-editor') expectedToolStyles.push('MarkdownEditor');
-  if (toolId === 'video-frame-extractor') expectedToolStyles.push('VideoFrameExtractor');
-  if (toolId === 'csv-json-converter') expectedToolStyles.push('CsvJsonConverter');
-  if (toolId === 'code-image-generator') expectedToolStyles.push('CodeImageGenerator');
-  if (toolId === 'svg-converter') expectedToolStyles.push('SvgConverter');
-  if (toolId === 'regex-tester') expectedToolStyles.push('RegexTester');
-  if (toolId === 'uuid-generator') expectedToolStyles.push('UuidGenerator');
-  if (toolId === 'qr-code-generator') expectedToolStyles.push('QrStudio');
-  if (['timestamp-converter', 'qr-code-generator'].includes(toolId) && files.some(file => /\/TimePickerField\.[\w-]+\.css$/.test(file)))
-    expectedToolStyles.push('TimePickerField');
-  if (['color-contrast', 'image-watermark', 'palette-extractor', 'qr-code-generator'].includes(toolId) && files.some(file => /\/react-colorful\.[\w-]+\.css$/.test(file)))
-    expectedToolStyles.push('react-colorful');
-  if (['json-formatter', 'subtitle-tools', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester'].includes(toolId) && files.some(file => /\/TextEditor\.[\w-]+\.css$/.test(file)))
-    expectedToolStyles.push('TextEditor');
-  if (['json-formatter', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter'].includes(toolId) && files.some(file => /\/TextWorkbench\.[\w-]+\.css$/.test(file)))
-    expectedToolStyles.push('TextWorkbench');
+  if (toolId === 'qr-code-generator') {
+    const thumbnails = [...dom.querySelectorAll('[data-qr-studio] img[src^="/qr-style/"]')]
+      .map(img => img.getAttribute('src').slice(1));
+    assert.deepEqual([...new Set(thumbnails)].sort(), qrThumbnailFiles, 'QR carousel uses all static thumbnails');
+    assert(!dom.querySelector('[data-qr-studio] img[src^="data:image/svg+xml,"]'), 'Carousel SVGs are never embedded in HTML');
+  }
+  const expectedToolStyles = Object.keys(toolStyleOwners).filter(stem => toolStyleOwners[stem].includes(toolId) &&
+    (!sharedToolStyles.has(stem) || emittedToolStyles.has(stem)));
   assert.deepEqual(scopedToolStyles.sort(), expectedToolStyles.sort(), 'Only owner routes link scoped tool styles on first paint: ' + page);
   const dataScripts = [...dom.querySelectorAll('script[type="application/ld+json"]')];
   assert.equal(dataScripts.length, page === 'index.html' && !prefix ? 1 : 0, 'WebSite data belongs only to the default-locale root homepage');

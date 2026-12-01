@@ -105,6 +105,15 @@
     }
   }
 
+  // Prefer native system glyphs for the menu's foreign CJK names on Latin and Cyrillic pages.
+  :global(html[data-font-profile='latin']) .link > span,
+  :global(html[data-font-profile='cyrillic']) .link > span {
+    &[lang='zh-Hans'], &[lang='zh-CN'] { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', var(--t4f-font-sans); }
+    &[lang='zh-Hant'] { font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', var(--t4f-font-sans); }
+    &[lang='ja'] { font-family: 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', var(--t4f-font-sans); }
+    &[lang='ko'] { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', var(--t4f-font-sans); }
+  }
+
   .site {
     margin-block-start: var(--t4f-space-4);
     border-block-start: 1px solid var(--t4f-border);

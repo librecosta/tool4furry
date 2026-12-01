@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import { readFileSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import react from '@astrojs/react';
 import { assertLocaleConfiguration, parseRegion, regions } from './src/config/region.ts';
 import { tools } from './src/tools/registry.ts';
@@ -8,6 +8,7 @@ import { assertToolLoaderContract, toolBuildDefines } from './src/tools/build-av
 import { getPageLocalePreview } from './src/config/locale-preview.ts';
 import { locales } from './src/i18n/locale-registry.ts';
 import { localeFontDelivery } from './scripts/locale-fonts.mjs';
+import { scopedToolStyleStem, toolStyleOwners } from './scripts/tool-style-scope.mjs';
 
 assertLocaleConfiguration();
 const region = parseRegion(process.env.SITE_REGION);
@@ -38,27 +39,6 @@ function guardTranslationProjection(worker = false) {
   };
 }
 
-const toolStyleOwners = {
-  JsonFormatter: ['json-formatter'],
-  SubtitleTools: ['subtitle-tools'],
-  UrlBase64: ['url-base64'],
-  TimestampConverter: ['timestamp-converter'],
-  ColorContrast: ['color-contrast'],
-  AudioTrimmer: ['audio-trimmer'],
-  MarkdownEditor: ['markdown-editor'],
-  VideoFrameExtractor: ['video-frame-extractor'],
-  CsvJsonConverter: ['csv-json-converter'],
-  CodeImageGenerator: ['code-image-generator'],
-  SvgConverter: ['svg-converter'],
-  RegexTester: ['regex-tester'],
-  UuidGenerator: ['uuid-generator'],
-  QrStudio: ['qr-code-generator'],
-  TimePickerField: ['timestamp-converter', 'qr-code-generator'],
-  CreativeAssetPicker: [], // Vite loads this stylesheet when a consumer opens the picker.
-  'react-colorful': ['color-contrast', 'image-watermark', 'palette-extractor', 'qr-code-generator'],
-  TextEditor: ['json-formatter', 'subtitle-tools', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester'],
-  TextWorkbench: ['json-formatter', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter'],
-};
 const scopeToolStyles = {
   name: 'scope-tool-styles',
   hooks: {
@@ -74,12 +54,23 @@ const scopeToolStyles = {
         const headEnd = html.indexOf('</head>');
         const head = html.slice(0, headEnd);
         const scoped = head.replace(
-          /<link rel="stylesheet" href="\/_astro\/(JsonFormatter|SubtitleTools|UrlBase64|TimestampConverter|ColorContrast|AudioTrimmer|MarkdownEditor|VideoFrameExtractor|CsvJsonConverter|CodeImageGenerator|SvgConverter|RegexTester|UuidGenerator|QrStudio|TimePickerField|CreativeAssetPicker|react-colorful|TextEditor|TextWorkbench)\.[\w-]+\.css">/g,
-          (link, stem) => toolStyleOwners[stem].includes(tool.id) ? link : '',
+          /<link rel="stylesheet" href="(\/_astro\/[^"]+\.css)">/g,
+          (link, path) => {
+            const stem = scopedToolStyleStem(path);
+            return !stem || toolStyleOwners[stem].includes(tool.id) ? link : '';
+          },
         );
         if (scoped !== head) await writeFile(destination, scoped + html.slice(headEnd));
       }));
     },
+  },
+};
+
+const cloudflarePagesHeaders = {
+  name: 'cloudflare-pages-headers',
+  hooks: {
+    'astro:build:done': ({ dir }) =>
+      copyFile(new URL('./deploy/cloudflare/_headers', import.meta.url), new URL('_headers', dir)),
   },
 };
 
@@ -89,7 +80,12 @@ export default defineConfig({
   outDir: selectedLocale ? `./.local/i18n-preview/${selectedLocale}` : `./dist/${region}`,
   cacheDir: `./node_modules/.astro/${cacheKey}`,
   build: { inlineStylesheets: 'never' },
-  integrations: [react(), scopeToolStyles, localeFonts.integration],
+  integrations: [
+    react(),
+    scopeToolStyles,
+    localeFonts.integration,
+    ...(region === 'global' && !selectedLocale ? [cloudflarePagesHeaders] : []),
+  ],
   vite: {
     // Audio export loads the selected encoder from a module Worker.
     worker: { format: 'es', plugins: () => [guardTranslationProjection(true)] },

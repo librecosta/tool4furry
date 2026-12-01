@@ -15,7 +15,7 @@ await mkdir(validation, { recursive: true });
 const run = await mkdtemp(join(validation, 'multi-tool-'));
 const source = join(run, 'source');
 await mkdir(source);
-for (const directory of ['src', 'public', 'tests', 'scripts'])
+for (const directory of ['src', 'public', 'tests', 'scripts', 'deploy'])
   await cp(join(root, directory), join(source, directory), { recursive: true });
 for (const file of ['astro.config.mjs', 'tsconfig.json', 'package.json'])
   await cp(join(root, file), join(source, file));

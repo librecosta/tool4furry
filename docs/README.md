@@ -1,6 +1,6 @@
 # 文档导航
 
-当前 29 款工具全部为 CN / Global Published。CN 提供中英文，Global 提供九语，两个地区尚未生产部署。 [发布契约](../contracts/publication.md)
+当前 29 款工具全部为 CN / Global Published。CN 提供中英文，Global 提供十五语，两个地区尚未生产部署。[发布契约](../contracts/publication.md)
 
 来源优先级统一见 [AGENTS — Sources of Truth](../AGENTS.md#sources-of-truth)。当前源码与行为测试优先于说明；历史中的 Draft、三格式、旧配色和零工具结论不能覆盖后续实现。按任务范围阅读，不需要通读所有历史。
 
@@ -10,6 +10,7 @@
 - [国际化](research/i18n/README.md)：当前语言契约与最后六语路线。
 - [RC-A](evidence/rc-a/README.md)：二维码、九语、精选与构建验收。
 - [I18N-F](evidence/i18n-f/README.md) 记录新增六语及十五语正式构建验收。
+- [RC-B](evidence/rc-b/README.md) 记录首次上线前的性能、安全及正式产物验收。[双区部署说明](deployment.md)
 
 - [架构](../.agents/architecture.md)：系统分层、依赖方向与非目标。
 - [工作流](../.agents/playbook.md)：实际 pnpm 命令、风险分级验证、提交边界。

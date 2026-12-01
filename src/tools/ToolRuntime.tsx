@@ -75,7 +75,7 @@ export default function ToolRuntime({
           <LoadBoundary key={toolId} fallback={fallback}>
             <Suspense
               fallback={
-                <p role="status" className={statusStyle}>
+                <p role="status" className={`${statusStyle} ${s.loading}`}>
                   {t.loading}
                 </p>
               }
