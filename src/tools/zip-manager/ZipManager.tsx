@@ -14,6 +14,7 @@ import { checkFiles, filePath, folderStem, selectPaths, zipTree } from './tree';
 import { zipDownloadName } from './download-name';
 import s from './zip.module.scss';
 import form from '../../workbench/form-tool-layout.module.scss';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 
 type Mode = 'create' | 'open';
 export default function ZipManager({ locale }: ToolProps) {
@@ -108,9 +109,16 @@ export default function ZipManager({ locale }: ToolProps) {
       <aside data-form-settings className={form.settingsPanel} aria-label={translate(locale, "zip-manager.settingsAndActions")}>
         <div className={form.settingsHeader}>
           <h2 className={form.settingsTitle}>{translate(locale, "zip-manager.zipActions")}</h2>
-          <div className={form.segmented} role="group" aria-label={translate(locale, "zip-manager.zipMode")}>
-            {(['create', 'open'] as const).map(value => <button type="button" key={value} className={[form.segment, mode === value && form.segmentSelected].filter(Boolean).join(' ')} disabled={busy} aria-pressed={mode === value} onClick={() => { if (!active.current) setMode(value); }}>{value === 'create' ? translate(locale, "zip-manager.createZip") : translate(locale, "zip-manager.openZip")}</button>)}
-          </div>
+          <SegmentedControl<Mode>
+            label={translate(locale, "zip-manager.zipMode")}
+            value={mode}
+            items={[
+              { value: 'create', label: translate(locale, "zip-manager.createZip") },
+              { value: 'open', label: translate(locale, "zip-manager.openZip") },
+            ]}
+            disabled={busy}
+            onValueChange={value => { if (!active.current) setMode(value); }}
+          />
         </div>
         {mode === 'open' && archive && <div className={s.selection}>
           <p className={s.note} role="status">{translate(locale, "zip-manager.selected", { selectedCount, length: (paths.length) })}</p>

@@ -1,3 +1,4 @@
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { translator } from '../../i18n/runtime';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CheckCircleIcon, CopyIcon, DownloadSimpleIcon, TrashIcon, WarningCircleIcon } from '@phosphor-icons/react';
@@ -7,7 +8,6 @@ import { Tooltip } from '../../ui/Tooltip';
 import { TextEditor, type TextEditorHandle } from '../../ui/text-editor/TextEditor';
 import { TextEditorPane } from '../../ui/text-editor/TextEditorPane';
 import { TextWorkbench } from '../../ui/text-editor/TextWorkbench';
-import form from '../../workbench/form-tool-layout.module.scss';
 import type { ToolProps } from '../types';
 import { ErrorText, Frame, errorText, saveBlob } from '../general/ui';
 import { fail } from '../general/bounds';
@@ -30,23 +30,6 @@ type Input = { text: string; origin: Origin; revision: number };
 type Processed = { revision: number; indent: JsonIndent; result?: FormatResult; error?: string };
 type Mode = 'quick' | 'advanced';
 type View = 'code' | 'tree';
-
-function Segments<T extends string | number>({ label, value, options, change }: {
-  label: string;
-  value: T;
-  options: readonly (readonly [T, string])[];
-  change(value: T): void;
-}) {
-  return (
-    <div className={[form.segmented, s.segments].join(' ')} role="group" aria-label={label}>
-      {options.map(([key, name]) => (
-        <Button key={key} variant="ghost" aria-pressed={value === key}
-          className={[form.segment, value === key && form.segmentSelected].filter(Boolean).join(' ')}
-          onClick={() => change(key)}>{name}</Button>
-      ))}
-    </div>
-  );
-}
 
 function editorAction(label: string, icon: ReactNode, click: () => void, disabled: boolean) {
   return (
@@ -190,8 +173,8 @@ export default function JsonFormatter({ locale }: ToolProps) {
                 <h2 id={title}>{t("json-formatter.jsonWorkspace")}</h2>
                 <p className={s.source}>{source}</p>
               </div>
-              <Segments<Mode> label={t("json-formatter.workspaceMode")} value={mode} change={setMode}
-                options={[[ 'quick', t("json-formatter.quick") ], [ 'advanced', t("json-formatter.advanced") ]]} />
+              <SegmentedControl<Mode> label={t("json-formatter.workspaceMode")} value={mode} onValueChange={setMode}
+                items={[{ value: 'quick', label: t("json-formatter.quick") }, { value: 'advanced', label: t("json-formatter.advanced") }]} className={s.segments} buttonFeedback />
             </header>
             <div className={s.intake}>
               <FileDropzone
@@ -241,15 +224,15 @@ export default function JsonFormatter({ locale }: ToolProps) {
             }
             status={
               <div className={s.outputOptions}>
-                <Segments<OutputStyle> label={t("json-formatter.outputFormat")} value={style} change={setStyle}
-                  options={[[ 'formatted', t("json-formatter.format") ], [ 'minified', t("json-formatter.minify") ]]} />
+                <SegmentedControl<OutputStyle> label={t("json-formatter.outputFormat")} value={style} onValueChange={setStyle}
+                  items={[{ value: 'formatted', label: t("json-formatter.format") }, { value: 'minified', label: t("json-formatter.minify") }]} className={s.segments} buttonFeedback />
                 {mode === 'advanced' && (
                   <div className={s.advanced}>
-                    <Segments<View> label={t("json-formatter.resultView")} value={view} change={setView}
-                      options={[[ 'code', t("json-formatter.code") ], [ 'tree', t("json-formatter.tree") ]]} />
+                    <SegmentedControl<View> label={t("json-formatter.resultView")} value={view} onValueChange={setView}
+                      items={[{ value: 'code', label: t("json-formatter.code") }, { value: 'tree', label: t("json-formatter.tree") }]} className={s.segments} buttonFeedback />
                     {style === 'formatted' && (
-                      <Segments<2 | 4> label={t("json-formatter.indentation")} value={spacing} change={setSpacing}
-                        options={[[ 2, t("json-formatter.2Spaces") ], [ 4, t("json-formatter.4Spaces") ]]} />
+                      <SegmentedControl<2 | 4> label={t("json-formatter.indentation")} value={spacing} onValueChange={setSpacing}
+                        items={[{ value: 2, label: t("json-formatter.2Spaces") }, { value: 4, label: t("json-formatter.4Spaces") }]} className={s.segments} buttonFeedback />
                     )}
                   </div>
                 )}

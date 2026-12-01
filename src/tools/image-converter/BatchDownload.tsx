@@ -3,7 +3,7 @@ import { Button } from '../../ui/Button';
 import { deliverySnapshot, deliveryState } from './delivery';
 import type { ConverterSession, ConverterView } from './session';
 import type { ConverterMessages } from './messages';
-import s from './converter.styles.module.scss';
+import imageStyles from '../image/image-workbench.module.scss';
 
 export function BatchDownload({
   session,
@@ -106,7 +106,7 @@ export function BatchDownload({
         ? t.zip.empty
         : `${t.zip.success} ${state.entries.length} · ${t.zip.failedCount} ${state.failed}`;
   return (
-    <div className={s.delivery}>
+    <div className={imageStyles.delivery}>
       <Button
         disabled={busy || blocked || !state.allowed}
         onClick={start}
@@ -115,11 +115,11 @@ export function BatchDownload({
       >
         {busy ? t.zip.packing : error ? t.zip.retry : t.zip.download}
       </Button>
-      <p id="converter-zip-status" role="status" className={s.note}>
+      <p id="converter-zip-status" role="status" className={imageStyles.note}>
         {reason}
       </p>
       {error && (
-        <p role="alert" className={s.error}>
+        <p role="alert" className={imageStyles.error}>
           {t.zip[error]}
         </p>
       )}

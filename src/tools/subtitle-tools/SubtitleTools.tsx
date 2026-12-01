@@ -1,3 +1,4 @@
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { translator } from '../../i18n/runtime';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ClipboardTextIcon, CodeIcon, CopyIcon, DownloadSimpleIcon } from '@phosphor-icons/react';
@@ -29,25 +30,6 @@ function sampleSource() {
   return sampleTimes.map(([start, end], i) =>
     [String(i + 1), formatTime(start, false) + ' --> ' + formatTime(end, false), lines[i]].join('\n'),
   ).join('\n\n') + '\n';
-}
-
-function Segments<T extends string>({ label, value, options, onChange, stretch = false }: {
-  label: string;
-  value: T;
-  options: ReadonlyArray<readonly [T, string]>;
-  onChange: (value: T) => void;
-  stretch?: boolean;
-}) {
-  return (
-    <div role="group" aria-label={label} className={[form.segmented, stretch && s.stretch].filter(Boolean).join(' ')}>
-      {options.map(([key, text]) => (
-        <Button key={key} variant="ghost" aria-pressed={key === value}
-          className={[form.segment, key === value && form.segmentSelected].filter(Boolean).join(' ')} onClick={() => onChange(key)}>
-          {text}
-        </Button>
-      ))}
-    </div>
-  );
 }
 
 export default function SubtitleTools({ locale }: ToolProps) {
@@ -216,8 +198,8 @@ export default function SubtitleTools({ locale }: ToolProps) {
               <span className={s.timing}>{range}</span>
             </p>
           </div>
-          <Segments<Mode> label={t("subtitle-tools.workspaceMode")} value={mode} onChange={setMode}
-            options={ [['quick', t("subtitle-tools.quick")], ['advanced', t("subtitle-tools.advanced")]] } />
+          <SegmentedControl<Mode> label={t("subtitle-tools.workspaceMode")} value={mode} onValueChange={setMode}
+            items={[{ value: 'quick', label: t("subtitle-tools.quick") }, { value: 'advanced', label: t("subtitle-tools.advanced") }]} buttonFeedback />
         </header>
         <div className={s.intake}>
           <FileDropzone appearance="compact" accent="lavender" accept=".srt,.vtt"
@@ -255,14 +237,14 @@ export default function SubtitleTools({ locale }: ToolProps) {
             <h3 className={form.settingsTitle} id={outputTitle}>{t("subtitle-tools.outputSettings")}</h3>
             <div className={s.setting}>
               <span className={s.label}>{t("subtitle-tools.outputFormat")}</span>
-              <Segments<SubtitleFormat> label={t("subtitle-tools.outputFormat")} value={format}
-                onChange={setFormat} options={ [['srt', 'SRT'], ['vtt', 'WebVTT']] } stretch />
+              <SegmentedControl<SubtitleFormat> label={t("subtitle-tools.outputFormat")} value={format}
+                onValueChange={setFormat} items={[{ value: 'srt', label: 'SRT' }, { value: 'vtt', label: 'WebVTT' }]} className={s.stretch} buttonFeedback />
             </div>
             {mode === 'advanced'
               ? <div className={s.timingSettings}>
                 <h4>{t("subtitle-tools.overallTimeShift")}</h4>
-                <Segments<ShiftDirection> label={t("subtitle-tools.shiftDirection")} value={direction} onChange={setDirection}
-                  options={ [['earlier', t("subtitle-tools.earlier")], ['later', t("subtitle-tools.later")]] } stretch />
+                <SegmentedControl<ShiftDirection> label={t("subtitle-tools.shiftDirection")} value={direction} onValueChange={setDirection}
+                  items={[{ value: 'earlier', label: t("subtitle-tools.earlier") }, { value: 'later', label: t("subtitle-tools.later") }]} className={s.stretch} buttonFeedback />
                 <TextField label={t("subtitle-tools.amountSeconds")} value={seconds} onChange={setSeconds} inputMode="decimal" placeholder="0.000" />
               </div>
               : offset !== 0 && <p className={s.muted}>{t("subtitle-tools.timeShiftApplied")} {offset > 0 ? '+' : '−'}{Math.abs(offset) / 1000} s</p>}

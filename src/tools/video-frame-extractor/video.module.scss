@@ -1,3 +1,5 @@
+@use '../../styles/overlay-surface' as overlay;
+
 @layer t4f-tools {
   .workspace, .body {
     display: grid;
@@ -238,7 +240,7 @@
         background-color: var(--t4f-surface-hover);
       }
     }
-    button[data-selected] {
+    button[aria-pressed='true'] {
       background-color: var(--t4f-surface);
       color: var(--t4f-accent);
 
@@ -358,10 +360,8 @@
     gap: 10px;
     inline-size: min(19rem, calc(100vw - 24px));
     padding: 13px;
-    color: var(--t4f-text-primary);
-    background: var(--t4f-surface-floating);
+    @include overlay.surface;
     border-radius: var(--t4f-radius-lg);
-    box-shadow: var(--t4f-shadow-floating);
     transition-duration: 180ms;
 
     :is(input:is(:not([type]), [type='text']), [role='combobox']) {

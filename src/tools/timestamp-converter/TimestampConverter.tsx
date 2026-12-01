@@ -1,3 +1,4 @@
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { translator } from '../../i18n/runtime';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CalendarBlankIcon, ClockIcon, CopyIcon } from '@phosphor-icons/react';
@@ -46,23 +47,6 @@ function readInput(drafts: Drafts, kind: InputKind, unit: TimestampUnit): { inst
   } catch (error) {
     return { error };
   }
-}
-
-function Segments<T extends string>({ label, value, options, onChange }: {
-  label: string;
-  value: T;
-  options: readonly (readonly [T, string])[];
-  onChange(value: T): void;
-}) {
-  return (
-    <div role="group" aria-label={label} className={form.segmented}>
-      {options.map(([key, name]) => (
-        <Button key={key} variant="ghost" aria-pressed={value === key}
-          className={value === key ? form.segment + ' ' + form.segmentSelected : form.segment}
-          onClick={() => onChange(key)}>{name}</Button>
-      ))}
-    </div>
-  );
 }
 
 export default function TimestampConverter({ locale }: ToolProps) {
@@ -194,29 +178,29 @@ export default function TimestampConverter({ locale }: ToolProps) {
             <h2 className={form.settingsTitle}>{t("timestamp-converter.timestampWorkspace")}</h2>
             <p className={s.note}>{sourceLabel}</p>
           </div>
-          <Segments label={t("timestamp-converter.workspaceMode")} value={mode}
-            options={[['quick', t("timestamp-converter.quick")], ['advanced', t("timestamp-converter.advanced")]]}
-            onChange={next => {
+          <SegmentedControl label={t("timestamp-converter.workspaceMode")} value={mode}
+            items={[{ value: 'quick', label: t("timestamp-converter.quick") }, { value: 'advanced', label: t("timestamp-converter.advanced") }]}
+            onValueChange={next => {
               if (direction === 'date') switchInput(next === 'advanced' ? dateKind : 'calendar');
               setMode(next);
-            }} />
+            }} buttonFeedback />
         </header>
         <div className={s.direction}>
-          <Segments label={t("timestamp-converter.conversionDirection")} value={direction}
-            options={[['timestamp', t("timestamp-converter.timestampToDate")], ['date', t("timestamp-converter.dateToTimestamp")]]}
-            onChange={next => {
+          <SegmentedControl label={t("timestamp-converter.conversionDirection")} value={direction}
+            items={[{ value: 'timestamp', label: t("timestamp-converter.timestampToDate") }, { value: 'date', label: t("timestamp-converter.dateToTimestamp") }]}
+            onValueChange={next => {
               switchInput(next === 'timestamp' ? 'timestamp' : advanced ? dateKind : 'calendar');
               setDirection(next);
-            }} />
+            }} buttonFeedback />
         </div>
 
         <div className={s.columns}>
           <section className={form.settingsPanel + ' ' + s.panel} aria-labelledby={inputTitle}>
             <h3 id={inputTitle} className={form.settingsTitle}>{t("timestamp-converter.input")}</h3>
             {advanced && direction === 'date' && (
-              <Segments label={t("timestamp-converter.dateInputFormat")} value={dateKind}
-                options={[['calendar', t("timestamp-converter.dateAndTime")], ['iso', 'ISO 8601']]}
-                onChange={next => { switchInput(next); setDateKind(next); }} />
+              <SegmentedControl label={t("timestamp-converter.dateInputFormat")} value={dateKind}
+                items={[{ value: 'calendar', label: t("timestamp-converter.dateAndTime") }, { value: 'iso', label: 'ISO 8601' }]}
+                onValueChange={next => { switchInput(next); setDateKind(next); }} buttonFeedback />
             )}
             <div className={s.fields} hidden={active !== 'timestamp'}>
               <TextField label={t("timestamp-converter.unixTimestamp")} inputMode={unit === 'seconds' ? 'decimal' : 'numeric'}
@@ -227,8 +211,8 @@ export default function TimestampConverter({ locale }: ToolProps) {
                 }} />
               <div className={s.inlineControl}>
                 <span>{t("timestamp-converter.unit")}</span>
-                <Segments label={t("timestamp-converter.unit")} value={unit}
-                  options={[['seconds', t("timestamp-converter.seconds")], ['milliseconds', t("timestamp-converter.milliseconds")]]} onChange={switchUnit} />
+                <SegmentedControl label={t("timestamp-converter.unit")} value={unit}
+                  items={[{ value: 'seconds', label: t("timestamp-converter.seconds") }, { value: 'milliseconds', label: t("timestamp-converter.milliseconds") }]} onValueChange={switchUnit} buttonFeedback />
               </div>
             </div>
             <div className={s.fields} hidden={active !== 'calendar'}>
@@ -248,10 +232,10 @@ export default function TimestampConverter({ locale }: ToolProps) {
               </div>
               <div className={s.inlineControl}>
                 <span>{t("timestamp-converter.inputTimeZone")}</span>
-                <Segments label={t("timestamp-converter.inputTimeZone")} value={drafts.calendar.zone}
-                  options={[['utc', 'UTC'], ['local', t("timestamp-converter.local")]]} onChange={zone => {
+                <SegmentedControl label={t("timestamp-converter.inputTimeZone")} value={drafts.calendar.zone}
+                  items={[{ value: 'utc', label: 'UTC' }, { value: 'local', label: t("timestamp-converter.local") }]} onValueChange={zone => {
                     if (zone !== drafts.calendar.zone) editCalendar({ zone });
-                  }} />
+                  }} buttonFeedback />
               </div>
               {drafts.calendar.zone === 'local' && <p className={s.note}>{localZone}</p>}
               {active === 'calendar' && fieldError && <p id={calendarErrorId} role="alert" className={s.error}>{fieldError}</p>}

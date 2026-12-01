@@ -9,10 +9,12 @@
     }
   }
 
-  .item {
+  // Keep the shared selection states ahead of the Button's base appearance.
+  .item,
+  .item.buttonFeedback {
     @include selection.item(var(--selection-size, var(--t4f-control-height-regular)));
 
-    &:where([role='radio']) {
+    &:where([role='radio']:not(button)) {
       display: inline-grid;
       place-items: center;
       text-align: center;

@@ -5,6 +5,7 @@ import { indentWithTab } from '@codemirror/commands';
 import { keymap } from '@codemirror/view';
 import { Popover } from '@base-ui/react/popover';
 import { CaretDownIcon, CodeIcon, CopySimpleIcon, DownloadSimpleIcon, FolderOpenIcon, ImageSquareIcon } from '@phosphor-icons/react';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Button } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
@@ -354,10 +355,12 @@ export default function CodeImageGenerator({ locale }: ToolProps) {
               onValueChange={value => { sourceRead.current++; setLanguage(value as Language); }} />
           </div>
         </div>
-        <div role="group" aria-label={t("code-image-generator.workspaceView")} className={s.mode}>
-          <Button size="sm" variant="ghost" aria-pressed={editing} onClick={edit}><CodeIcon size={15} />{t("code-image-generator.editCode")}</Button>
-          <Button size="sm" variant="ghost" aria-pressed={!editing} onClick={() => setEditing(false)}><ImageSquareIcon size={15} />{t("code-image-generator.imagePreview")}</Button>
-        </div>
+        <SegmentedControl label={t("code-image-generator.workspaceView")} value={editing}
+          items={[
+            { value: true, label: <><CodeIcon size={15} />{t("code-image-generator.editCode")}</> },
+            { value: false, label: <><ImageSquareIcon size={15} />{t("code-image-generator.imagePreview")}</> },
+          ]} onValueChange={next => { if (next) edit(); else setEditing(false); }}
+          className={s.mode} density="compact" unstyled buttonFeedback />
         <div className={s.toolbarActions}>
           <Button size="sm" variant="ghost" onClick={reset}>{t("code-image-generator.reset")}</Button>
           <Button size="sm" variant="field" disabled={!code} onClick={() => void copyCode()}>

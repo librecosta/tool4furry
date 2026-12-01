@@ -6,7 +6,8 @@ import { Button, IconButton } from '../../ui/Button';
 import { FilePreviewDialog } from '../../ui/FilePreviewDialog';
 import { ImagePreviewViewport } from '../image/ImagePreviewViewport';
 import { imageAccept } from '../image-converter/intake';
-import c from '../image-converter/converter.styles.module.scss';
+import selection from '../../ui/selection.module.scss';
+import imageStyles from '../image/image-workbench.module.scss';
 import form from '../../workbench/form-tool-layout.module.scss';
 import type { ToolProps } from '../types';
 import { ComicSession, emptyComicView, type ComicFormat } from './session';
@@ -64,42 +65,42 @@ export default function ComicPageOrganizer({locale}: ToolProps) {
       <FileDropzone label={view.pages.length ? t.add : t.import} hint="PNG / JPEG / WebP / AVIF" disabled={!session} multiple accept={imageAccept} appearance={view.pages.length ? 'compact' : 'expanded'} issueMessages={{type: t.skipped, size: t.skipped, count: t.skipped}} onFilesReceived={files => session?.add(files)}/>
       <input type="file" hidden multiple ref={node => {folder.current = node; node?.setAttribute('webkitdirectory', '');}} aria-label={t.folder} onChange={event => {const input = event.currentTarget; try {if (input.files) session?.add(Array.from(input.files));} finally {input.value = '';}}}/>
       <Button className={s.action} disabled={!session || folderSupported === false} onClick={() => folder.current?.click()}>{t.folder}</Button>
-      {folderSupported === false && <p className={s.note}>{t.folderUnavailable}</p>}
-      <details><summary>{t.details}</summary><p className={s.note}>{t.limits}</p><p className={s.note}>{limits.files} · ≤ {limits.bytes / 1024 ** 2} MiB / {limits.pixels / 1e6} MP · {limits.totalBytes / 1024 ** 2} MiB</p><p className={s.note}>{t.exportLimits.replace('{blob}', String(budget.blobBytes / 1024 ** 2)).replace('{stream}', String(budget.streamBytes / 1024 ** 2)).replace('{pdf}', String(budget.pdf.pages)).replace('{pixels}', String(budget.pdf.pixels / 1e6))}</p><p className={s.note}>{t.original}</p></details>
-      {rejected > 0 && <p role="alert" className={[s.note, s.error].filter(Boolean).join(' ')}>{rejected} · {t.skipped}</p>}
+      {folderSupported === false && <p className={imageStyles.note}>{t.folderUnavailable}</p>}
+      <details><summary>{t.details}</summary><p className={imageStyles.note}>{t.limits}</p><p className={imageStyles.note}>{limits.files} · ≤ {limits.bytes / 1024 ** 2} MiB / {limits.pixels / 1e6} MP · {limits.totalBytes / 1024 ** 2} MiB</p><p className={imageStyles.note}>{t.exportLimits.replace('{blob}', String(budget.blobBytes / 1024 ** 2)).replace('{stream}', String(budget.streamBytes / 1024 ** 2)).replace('{pdf}', String(budget.pdf.pages)).replace('{pixels}', String(budget.pdf.pixels / 1e6))}</p><p className={imageStyles.note}>{t.original}</p></details>
+      {rejected > 0 && <p role="alert" className={[imageStyles.note, s.error].filter(Boolean).join(' ')}>{rejected} · {t.skipped}</p>}
       {!!view.pages.length && <>
         <div className={s.toolbar}><div className={s.row}>
           <Button className={s.action} onClick={() => session?.sort()}>{t.sort}</Button>
           <Button className={s.action} onClick={() => session?.selectAll(view.selected.length !== view.pages.length)}>{view.selected.length === view.pages.length ? t.none : t.all}</Button>
           {view.selected.length > 0 && <Button className={s.action} onClick={() => session?.remove(view.selected)}>{t.removeSelected} ({view.selected.length})</Button>}
           <Button ref={clearButton} className={s.action} onClick={() => session?.clear()}>{t.clear}</Button>
-        </div><span role="status" className={s.note}>{view.pages.length === 1 ? t.imageCountOne : t.imageCount.replace('{count}', String(view.pages.length))}</span></div>
+        </div><span role="status" className={imageStyles.note}>{view.pages.length === 1 ? t.imageCountOne : t.imageCount.replace('{count}', String(view.pages.length))}</span></div>
         <ComicGallery pages={view.pages} selected={view.selected} labels={t} onMove={(id, target) => session?.move(id, target)}
           onVisible={ids => session?.showThumbnails(ids)}
           onSelect={(id, selected) => session?.select(id, selected)} onRemove={id => session?.remove([id])}
           onRead={(id, trigger) => {previewTrigger.current = trigger; setReading(id);}}/>
-        {errors > 0 && <p role="status" className={[s.note, s.error].filter(Boolean).join(' ')}>{errors} · {t.failedExcluded}</p>}
+        {errors > 0 && <p role="status" className={[imageStyles.note, s.error].filter(Boolean).join(' ')}>{errors} · {t.failedExcluded}</p>}
         <section aria-label={t.exportSettings} data-comic-export-panel className={[form.settingsPanel, s.exportPanel].filter(Boolean).join(' ')}>
           <ComicExportSettings settings={settings} configure={patch => session?.configure(patch)} pdf={format === 'pdf'} cbz={format === 'cbz'} avifIssue={avifIssue} t={t}/>
           <div data-comic-export-actions className={s.row}>
-            <div role="radiogroup" aria-label={t.exportFormat} className={form.segmented} onKeyDown={event => {
+            <div role="radiogroup" aria-label={t.exportFormat} className={selection.group} onKeyDown={event => {
               if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key) || view.packing) return;
               event.preventDefault(); const values = ['zip','cbz','pdf'] as const, i = values.indexOf(format);
               const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : (i + (event.key === 'ArrowLeft' ? 2 : 1)) % 3;
               setFormat(values[next]); (event.currentTarget.children[next] as HTMLElement).focus();
-            }}>{(['zip','cbz','pdf'] as const).map(value => <button key={value} type="button" role="radio" aria-checked={format === value} tabIndex={format === value ? 0 : -1} disabled={view.packing} className={[form.segment, c.parameterControl, format === value && form.segmentSelected].filter(Boolean).join(' ')} onClick={() => setFormat(value)}>{value.toUpperCase()}</button>)}</div>
+            }}>{(['zip','cbz','pdf'] as const).map(value => <button key={value} type="button" role="radio" aria-checked={format === value} tabIndex={format === value ? 0 : -1} disabled={view.packing} className={selection.item} onClick={() => setFormat(value)}>{value.toUpperCase()}</button>)}</div>
             <Button className={s.primary} loading={view.packing} disabled={!ready.length || pending || large && !streaming || format !== 'pdf' && (!validSettings || settings.format === 'avif' && !!avifIssue)} onClick={() => void archive()}>{format === 'pdf' ? t.pdf : t.download}</Button>
-            {view.packing && <><span role="status" className={s.note}>{t.packing} {view.progress}/{ready.length}</span><Button className={[s.action, s.exportSecondary].filter(Boolean).join(' ')} onClick={() => session?.cancelExport()}>{t.cancel}</Button></>}
+            {view.packing && <><span role="status" className={imageStyles.note}>{t.packing} {view.progress}/{ready.length}</span><Button className={[s.action, s.exportSecondary].filter(Boolean).join(' ')} onClick={() => session?.cancelExport()}>{t.cancel}</Button></>}
           </div>
-          {large && <p role={streaming ? 'status' : 'alert'} className={[s.note, !streaming && s.error].filter(Boolean).join(' ')}>{streaming ? t.stream : t.noStream}</p>}
-          {view.exported && <p role="status" className={s.note}>{t.saved}</p>}
+          {large && <p role={streaming ? 'status' : 'alert'} className={[imageStyles.note, !streaming && s.error].filter(Boolean).join(' ')}>{streaming ? t.stream : t.noStream}</p>}
+          {view.exported && <p role="status" className={imageStyles.note}>{t.saved}</p>}
         </section>
       </>}
-      {view.archiveError && <p role={view.archiveError === 'cancelled' ? 'status' : 'alert'} className={[s.note, view.archiveError !== 'cancelled' && s.error].filter(Boolean).join(' ')}>{t[view.archiveError]}</p>}
+      {view.archiveError && <p role={view.archiveError === 'cancelled' ? 'status' : 'alert'} className={[imageStyles.note, view.archiveError !== 'cancelled' && s.error].filter(Boolean).join(' ')}>{t[view.archiveError]}</p>}
       <FilePreviewDialog open={!!current} onOpenChange={open => {if (!open) setReading(undefined);}} title={current ? `${view.pages.indexOf(current) + 1}/${view.pages.length} · ${current.file.name}` : t.preview} labels={t}
         finalFocus={() => previewTrigger.current?.isConnected ? previewTrigger.current : clearButton.current}
         toolbar={<div className={s.row}><IconButton label={t.previous} className={s.icon} disabled={index <= 0} onClick={() => setReading(ready[index - 1]?.id)}><ArrowLeftIcon size={20}/></IconButton><IconButton label={t.next} className={s.icon} disabled={index >= ready.length - 1} onClick={() => setReading(ready[index + 1]?.id)}><ArrowRightIcon size={20}/></IconButton></div>}>
-        {current?.source && original?.id === current.id && <><ImagePreviewViewport key={current.id} src={original.url} width={current.source.width} height={current.source.height} alt={current.file.name} labels={{...t, error: t.imageError}} onError={() => setReadError(true)}/>{readError && <p role="alert" className={[s.note, s.error].filter(Boolean).join(' ')}>{t.imageError}</p>}</>}
+        {current?.source && original?.id === current.id && <><ImagePreviewViewport key={current.id} src={original.url} width={current.source.width} height={current.source.height} alt={current.file.name} labels={{...t, error: t.imageError}} onError={() => setReadError(true)}/>{readError && <p role="alert" className={[imageStyles.note, s.error].filter(Boolean).join(' ')}>{t.imageError}</p>}</>}
       </FilePreviewDialog>
     </div>
   </WorkbenchShell>;

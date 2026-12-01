@@ -23,7 +23,7 @@
 - [基础图片工具](image-basics.md)：图片压缩、漫画页整理、水印与元数据的当前能力、资源及实际验收边界。
 - [Image Resize & Crop](image-resize-crop-implementation.md)：逐文件单图草稿、批量规则、串行导出、ZIP、D2 Beta 资格与人工验收入口。
 - [工具目录](site-tools.md)：当前目录筛选、URL、分页及显式 DEV 夹具。
-- [UI 原语与 DEV Gallery](ui-primitives.md)：受控组件、共享配方及交互示例。 [G1 验收](evidence/g1/README.md)
+- [UI 原语与 DEV Gallery](ui-primitives.md)：受控组件、共享配方及交互示例。 [G1 验收](evidence/g1/README.md) · [G2 验收](evidence/g2/README.md)
 - [文件交互](file-interactions.md)：FileDropzone 与滚动原语边界；附历史验收。
 - [视觉基础](visual-foundation.md)：当前主题/品牌入口与历代视觉变更；色值以源码为准。
 - [Pixel Icon V1](visual/tool-icon-prompts.md)：六条维护者确认的原始 Prompt、共同母本与透明 PNG 交付规则；素材是否已提供见文内检查记录。

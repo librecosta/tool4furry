@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { drawComposition, loadWatermarkFonts } from './render';
 import type { View } from './session';
+import imageStyles from '../image/image-workbench.module.scss';
 import s from './styles.module.scss';
 export function WatermarkPreview({view, label, failure}: {view: View; label: string; failure: string}) {
   const canvas = useRef<HTMLCanvasElement>(null), [failed, setFailed] = useState(false);
@@ -22,5 +23,5 @@ export function WatermarkPreview({view, label, failure}: {view: View; label: str
     if (view.settings.kind === 'text') void loadWatermarkFonts(view.settings.text).then(draw, () => { if (active) setFailed(true); }); else draw();
     return () => { active = false; target.width = 0; target.height = 0; };
   }, [source, view.preview, view.settings, view.watermark]);
-  return <div className={s.preview}>{failed ? <p role="alert" className={s.error}>{failure}</p> : <canvas data-watermark-preview ref={canvas} role="img" aria-label={label} className={s.canvas}/>}</div>;
+  return <div className={s.preview}>{failed ? <p role="alert" className={imageStyles.statusError}>{failure}</p> : <canvas data-watermark-preview ref={canvas} role="img" aria-label={label} className={s.canvas}/>}</div>;
 }

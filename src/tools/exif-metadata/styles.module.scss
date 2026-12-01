@@ -1,7 +1,8 @@
+@use '../../styles/workbench-recipes' as workbench;
+
 @layer t4f-tools {
   .stack {
-    display: grid;
-    gap: var(--t4f-space-16);
+    @include workbench.field-stack;
     min-width: 0;
   }
 
@@ -41,10 +42,7 @@
   }
 
   .row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--t4f-space-8);
+    @include workbench.toolbar;
   }
 
   .help {

@@ -1,6 +1,6 @@
-@mixin panel {
+@mixin panel($padding: var(--t4f-space-16)) {
   min-width: 0;
-  padding: var(--t4f-space-16);
+  padding: $padding;
   background-color: var(--t4f-surface-panel);
   border-radius: var(--t4f-radius-lg);
 }

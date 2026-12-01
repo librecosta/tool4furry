@@ -2,14 +2,13 @@ import { translator } from '../../i18n/runtime';
 import { useId } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { CopySimpleIcon, EyedropperIcon } from '@phosphor-icons/react';
-import { HexColorPicker } from 'react-colorful';
+import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
 import type { Locale } from '../../i18n/locale';
 import { IconButton } from '../../ui/Button';
 import { useToast } from '../../ui/Toast';
 import { Tooltip } from '../../ui/Tooltip';
 import { errorText } from '../general/ui';
 import { colorValues, parseColor, type RGB } from './core';
-import '../../ui/color-picker/color-picker.css';
 import s from './color-contrast.module.scss';
 
 type ParsedColor = { color?: ReturnType<typeof colorValues> & { channels: RGB }; error?: string };
@@ -62,9 +61,7 @@ export function ColorEditor({ side, locale, value, parsed: { color, error }, onC
         <Popover.Portal>
           <Popover.Positioner align="start" sideOffset={8} collisionPadding={12} className={s.positioner}>
             <Popover.Popup aria-label={pickerLabel} className={s.picker}>
-              <div data-palette-color-picker>
-                <HexColorPicker lang="en" color={color?.hex ?? '#808080'} onChange={hex => onChange(hex.toUpperCase())} />
-              </div>
+              <HexColorPicker lang="en" color={color?.hex ?? '#808080'} onChange={hex => onChange(hex.toUpperCase())} />
             </Popover.Popup>
           </Popover.Positioner>
         </Popover.Portal>

@@ -2,13 +2,14 @@ import { translator } from '../../i18n/runtime';
 import { lazy, Suspense, useState } from 'react';
 import { Tabs } from '@base-ui/react/tabs';
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Button } from '../../ui/Button';
 import { NumberStepper } from '../../ui/NumberStepper';
 import { SelectField } from '../../ui/SelectField';
 import { TextAreaField, TextField } from '../../ui/TextField';
 import { ErrorText, errorText, saveBlob } from '../general/ui';
 import type { ToolProps } from '../types';
-import { Choices, formatOptions, PageControls, UuidCopy, UuidRows, versionLabel, versionPurpose, visibleRows, type Translate } from './controls';
+import { formatOptions, PageControls, UuidCopy, UuidRows, versionLabel, versionPurpose, visibleRows, type Translate } from './controls';
 import { formatUuid, versions, uuidLimits, type GenerationVersion, type Representation, type UuidBatch } from './core';
 import { createUuidNamer, deliveryFormats, mime, serializeUuids, type DeliveryFormat, type Separator } from './delivery';
 import { generateBatch, namespaces } from './generation';
@@ -82,7 +83,7 @@ function Generate({ locale, t, namer }: { locale: ToolProps['locale']; t: Transl
           options={[...Object.keys(namespaces).map(value => ({ value, label: value })), { value: 'custom', label: t("uuid-generator.custom") }]}
           onValueChange={value => value && setNamespace(value)} />
         {namespace === 'custom' && <TextField label={t("uuid-generator.namespaceUuid")} value={custom} onChange={setCustom} spellCheck={false} />}
-        <Choices label={t("uuid-generator.nameInput")} value={nameMode} onChange={setNameMode}
+        <SegmentedControl unstyled className={s.choices} label={t("uuid-generator.nameInput")} value={nameMode} onValueChange={setNameMode}
           items={[{ value: 'single', label: t("uuid-generator.singleName") }, { value: 'batch', label: t("uuid-generator.onePerLine") }]} />
         {nameMode === 'single' ? <TextField label={t("uuid-generator.name")} value={names.single} spellCheck={false}
           onChange={single => setNames(previous => ({ ...previous, single }))} />
@@ -100,7 +101,7 @@ function Generate({ locale, t, namer }: { locale: ToolProps['locale']; t: Transl
       <header className={s.bar}><h2>{t("uuid-generator.generatedResults")}</h2>
         <span className={s.muted} role="status" data-uuid-count>{working ? t("uuid-generator.generating") : resultLabel}</span></header>
       <div className={s.formats}>
-        <Choices label={t("uuid-generator.deliveryFormat")} value={delivery} onChange={setDelivery}
+        <SegmentedControl unstyled className={s.choices} label={t("uuid-generator.deliveryFormat")} value={delivery} onValueChange={setDelivery}
           items={deliveryFormats.map(value => ({ value, label: format[value] }))} />
         {delivery === 'txt' && <SelectField label={t("uuid-generator.txtSeparator")} value={separator}
           options={[{ value: 'line', label: t("uuid-generator.onePerLine2") }, { value: 'comma', label: t("uuid-generator.comma") }, { value: 'space', label: t("uuid-generator.space") }]}

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CopyIcon, DownloadSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
 import { CheckboxField } from '../../ui/CheckboxField';
-import { Button, IconButton } from '../../ui/Button';
+import { IconButton } from '../../ui/Button';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Tooltip } from '../../ui/Tooltip';
 import { TextEditor } from '../../ui/text-editor/TextEditor';
 import { TextEditorPane } from '../../ui/text-editor/TextEditorPane';
@@ -16,7 +17,6 @@ import {
   cleanedDownloadName,
   type CleanOptions,
 } from './core';
-import form from '../../workbench/form-tool-layout.module.scss';
 import s from './cleaner.module.scss';
 
 type Result = {
@@ -122,30 +122,16 @@ export default function TextCleaner({ locale }: ToolProps) {
         <TextWorkbench
           toolbar={
             <div className={s.toolbar}>
-              <div
-                className={form.segmented}
-                role="group"
-                aria-label={translate(locale, "text-cleaner.cleaningMode")}
-              >
-                {[false, true].map((value) => (
-                  <Button
-                    key={String(value)}
-                    variant="ghost"
-                    className={[
-                      form.segment,
-                      value === advanced && form.segmentSelected,
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    aria-pressed={value === advanced}
-                    onClick={() => setAdvanced(value)}
-                  >
-                    {value
-                      ? translate(locale, "text-cleaner.advanced")
-                      : translate(locale, "text-cleaner.quick")}
-                  </Button>
-                ))}
-              </div>
+              <SegmentedControl
+                label={translate(locale, "text-cleaner.cleaningMode")}
+                value={advanced}
+                items={[
+                  { value: false, label: translate(locale, "text-cleaner.quick") },
+                  { value: true, label: translate(locale, "text-cleaner.advanced") },
+                ]}
+                onValueChange={setAdvanced}
+                buttonFeedback
+              />
               {advanced && (
                 <div className={s.rules}>
                   <fieldset className={s.group}>

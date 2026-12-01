@@ -1,15 +1,13 @@
+@use '../../styles/workbench-recipes' as workbench;
+
 @layer t4f-tools {
   .toolbar {
-    display: flex;
-    align-items: center;
+    @include workbench.toolbar(var(--t4f-space-16));
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--t4f-space-16);
   }
 
   .stack {
-    display: grid;
-    gap: var(--t4f-space-16);
+    @include workbench.field-stack;
     min-width: 0;
   }
 
@@ -73,23 +71,15 @@
   }
 
   .addFiles {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--t4f-space-8);
+    @include workbench.toolbar;
     min-width: 0;
   }
 
-  .grid {
+  .editorColumns {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 350px;
     align-items: start;
     gap: var(--t4f-space-24);
     min-width: 0;
-
-    @media (max-width: 1050px) {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 
   .fileManager {
@@ -125,6 +115,7 @@
   }
 
   .parameterChoice {
+    transition-property: color, background-color;
     display: inline-flex;
     align-items: center;
     gap: var(--t4f-space-8);
@@ -153,14 +144,6 @@
     margin: 0;
     font-size: 16px;
     font-weight: 600;
-  }
-
-  .note {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.7;
-    color: var(--t4f-text-secondary);
-    overflow-wrap: anywhere;
   }
 
   .success {
@@ -232,18 +215,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .batchGrid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 350px;
-    align-items: start;
-    gap: var(--t4f-space-24);
-    min-width: 0;
-
-    @media (max-width: 1050px) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
   .batchSettings.batchSettings {
     grid-column: 2;
     grid-row: 1 / span 2;
@@ -266,11 +237,8 @@
   }
 
   .taskHeading {
-    display: flex;
+    @include workbench.toolbar;
     justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--t4f-space-8);
     padding-block: var(--t4f-space-12);
   }
 

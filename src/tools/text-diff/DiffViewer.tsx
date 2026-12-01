@@ -1,12 +1,11 @@
 import { translate } from '../../i18n/runtime';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Locale } from '../../i18n/locale';
-import { Button } from '../../ui/Button';
 import { CheckboxField } from '../../ui/CheckboxField';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 
 import type { DiffResult } from './core';
 import { displayRows, endingLabel } from './report';
-import form from '../../workbench/form-tool-layout.module.scss';
 import s from './diff.module.scss';
 
 const rowHeight = 28;
@@ -48,11 +47,16 @@ export function DiffViewer({ locale, result, busy, error, ignore, setIgnore, cha
         <div className={s.actions}>{actions}</div>
       </header>
       <div className={s.toolbar}>
-        <div className={form.segmented} role="group" aria-label={translate(locale, "text-diff.differenceView")}>
-          {[false, true].map(value => <Button key={String(value)} variant="ghost" className={[form.segment, changesOnly === value && form.segmentSelected].filter(Boolean).join(' ')} aria-pressed={changesOnly === value} onClick={() => setChangesOnly(value)}>
-            {value ? translate(locale, "text-diff.changesOnly") : translate(locale, "text-diff.all")}
-          </Button>)}
-        </div>
+        <SegmentedControl
+          label={translate(locale, "text-diff.differenceView")}
+          value={changesOnly}
+          items={[
+            { value: false, label: translate(locale, "text-diff.all") },
+            { value: true, label: translate(locale, "text-diff.changesOnly") },
+          ]}
+          onValueChange={setChangesOnly}
+          buttonFeedback
+        />
         <CheckboxField label={translate(locale, "text-diff.ignoreTrailingWhitespace")} checked={ignore} onCheckedChange={setIgnore} />
         <span className={s.summary} role="status">{summary}</span>
       </div>

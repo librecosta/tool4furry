@@ -4,7 +4,7 @@ import { RadioGroup } from '@base-ui/react/radio-group';
 import { Tabs } from '@base-ui/react/tabs';
 import { CheckIcon, EyeIcon, InfoIcon, QuestionIcon } from '@phosphor-icons/react';
 import { useReducedMotion } from 'motion/react';
-import { HexColorInput, HexColorPicker } from 'react-colorful';
+import { HexColorInput } from 'react-colorful';
 import { Button, IconButton } from '../ui/Button';
 import { CheckboxField } from '../ui/CheckboxField';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -21,7 +21,7 @@ import { DatePickerField } from '../ui/date-time/DatePickerField';
 import { TimePickerField } from '../ui/date-time/TimePickerField';
 import controlStyles from '../ui/controls.module.scss';
 import selectionStyles from '../ui/selection.module.scss';
-import '../ui/color-picker/color-picker.css';
+import { HexColorPicker } from '../ui/color-picker/HexColorPicker';
 import { GalleryExample, type GalleryContext } from './GalleryExample';
 import s from './UILab.module.scss';
 
@@ -42,8 +42,8 @@ export function Selection(props: GalleryContext) {
     <>
       <GalleryExample {...props} wide title="Segmented Control"
         source={['src/ui/SegmentedControl.tsx', 'src/ui/selection.module.scss']}
-        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryRenamer, 'batch-file-renamer']]}
-        snippet={'<SegmentedControl label="Mode" items={items} value={mode}\n  onValueChange={setMode} density="compact" />'}>
+        consumers={[[t.galleryZipManager, 'zip-manager'], [t.galleryCsvJsonConverter, 'csv-json-converter']]}
+        snippet={'<SegmentedControl label="Mode" items={items} value={mode}\n  onValueChange={setMode} density="compact" buttonFeedback />'}>
         <div className={s.segmentSamples}>
           <div className={s.sample}>
             <p className={s.sampleLabel}>{t.galleryRegular}</p>
@@ -51,14 +51,14 @@ export function Selection(props: GalleryContext) {
           </div>
           <div className={s.sample}>
             <p className={s.sampleLabel}>{t.galleryCompact}</p>
-            <SegmentedControl label={t.galleryCompact} items={quantities} value={quantity} onValueChange={setQuantity} density="compact" />
+            <SegmentedControl label={t.galleryCompact} items={quantities} value={quantity} onValueChange={setQuantity} density="compact" buttonFeedback />
           </div>
         </div>
       </GalleryExample>
       <GalleryExample {...props} title="Tabs"
-        source={['src/ui/selection.module.scss', 'src/tools/uuid-generator/UuidGenerator.tsx']}
-        consumers={[[t.galleryUuidGenerator, 'uuid-generator'], [t.galleryRegexTester, 'regex-tester']]}
-        snippet={'<Tabs.Root defaultValue="preview">\n  <Tabs.List aria-label="Workspace">\n    <Tabs.Tab value="preview">Preview</Tabs.Tab>\n    <Tabs.Tab value="settings">Settings</Tabs.Tab>\n  </Tabs.List>\n  <Tabs.Panel value="preview">Preview content</Tabs.Panel>\n</Tabs.Root>'}>
+        source={['src/ui/selection.module.scss', 'src/tools/qr-code-generator/QrStudio.tsx']}
+        consumers={[[t.galleryQrGenerator, 'qr-code-generator'], [t.galleryUuidGenerator, 'uuid-generator']]}
+        snippet={'<Tabs.Root defaultValue="preview">\n  <Tabs.List className={selection.group} aria-label="Workspace">\n    <Tabs.Tab className={selection.item} value="preview">Preview</Tabs.Tab>\n    <Tabs.Tab className={selection.item} value="settings">Settings</Tabs.Tab>\n  </Tabs.List>\n  <Tabs.Panel value="preview">Preview content</Tabs.Panel>\n  <Tabs.Panel value="settings">Settings content</Tabs.Panel>\n</Tabs.Root>'}>
         <p className={s.sampleLabel}>{t.galleryTabPurpose}</p>
         <Tabs.Root defaultValue="preview">
           <Tabs.List className={`${selectionStyles.group} ${s.tabList}`} data-density="compact" aria-label={t.galleryTabPurpose}>
@@ -77,7 +77,7 @@ export function Selection(props: GalleryContext) {
       </GalleryExample>
       <GalleryExample {...props} title="Radio Group"
         source={['src/tools/code-image-generator/StudioChoices.tsx', 'src/ui/creative-assets/CreativeAssetPicker.tsx']}
-        consumers={[[t.galleryCodeImage, 'code-image-generator']]}
+        consumers={[[t.galleryCodeImage, 'code-image-generator'], [t.galleryComicOrganizer, 'comic-page-organizer']]}
         snippet={'<RadioGroup aria-label="Export format" value={format} onValueChange={setFormat}>\n  <Radio.Root value="PNG"><Radio.Indicator />PNG</Radio.Root>\n  <Radio.Root value="JPEG"><Radio.Indicator />JPEG</Radio.Root>\n</RadioGroup>'}>
         <p className={s.sampleLabel}>{t.galleryRadioPurpose}</p>
         <RadioGroup className={s.radioGroup} aria-label={t.galleryRadioPurpose} value={format} onValueChange={setFormat}>
@@ -238,11 +238,11 @@ export function ColorControls(props: GalleryContext) {
   const { t } = props;
   const [color, setColor] = useState('#745f8d');
   return (
-    <GalleryExample {...props} wide title="Color Picker" source={['src/ui/color-picker/color-picker.css', 'src/tools/qr-code-generator/QrColorPicker.tsx']}
+    <GalleryExample {...props} wide title="Color Picker" source={['src/ui/color-picker/HexColorPicker.tsx', 'src/ui/color-picker/color-picker.css']}
       consumers={[[t.galleryPaletteExtractor, 'palette-extractor'], [t.galleryQrGenerator, 'qr-code-generator']]}
-      snippet={'<div data-palette-color-picker>\n  <HexColorPicker color={color} onChange={setColor} />\n  <HexColorInput color={color} onChange={setColor} prefixed />\n</div>'}>
-      <div data-palette-color-picker className={s.colorSample}>
-        <HexColorPicker color={color} onChange={setColor} />
+      snippet={'<HexColorPicker color={color} onChange={setColor} label="Color" />\n<HexColorInput color={color} onChange={setColor} prefixed />'}>
+      <div className={s.colorSample}>
+        <HexColorPicker color={color} onChange={setColor} label={t.galleryColor} lang={props.locale} />
         <div className={s.colorValue}>
           <span aria-hidden className={s.colorSwatch} style={{ backgroundColor: color }} />
           <HexColorInput aria-label={t.galleryHex} color={color} onChange={setColor} prefixed className={controlStyles.input} />

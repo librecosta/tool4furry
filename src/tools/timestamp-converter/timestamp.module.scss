@@ -1,3 +1,5 @@
+@use '../../styles/workbench-recipes' as workbench;
+
 @layer t4f-tools {
   .workspace {
     display: grid;
@@ -60,10 +62,7 @@
   }
 
   .inlineControl, .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--t4f-space-8) var(--t4f-space-12);
+    @include workbench.toolbar(var(--t4f-space-8) var(--t4f-space-12));
     font-size: 14px;
   }
 

@@ -1,4 +1,4 @@
-import form from '../../workbench/form-tool-layout.module.scss';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import styles from './qr-option-row.module.scss';
 
 export function QrOptionRow<Value extends string>({ label, value, options, onValueChange, disabled }: {
@@ -10,15 +10,8 @@ export function QrOptionRow<Value extends string>({ label, value, options, onVal
 }) {
   return <div className={styles.field}>
     <span>{label}</span>
-    <div className={`${form.segmented} ${styles.options}`} role="group" aria-label={label}>
-      {options.map(option => {
-        const selected = option.value === value;
-        const className = `${form.segment} ${styles.option}${selected ? ` ${form.segmentSelected}` : ''}`;
-        return <button key={option.value} type="button" className={className} disabled={disabled}
-          aria-pressed={selected} onClick={() => { if (!selected) onValueChange(option.value); }}>
-          {option.label}
-        </button>;
-      })}
-    </div>
+    <SegmentedControl label={label} value={value} items={options} disabled={disabled}
+      className={styles.options} itemClassName={styles.option}
+      onValueChange={next => { if (next !== value) onValueChange(next); }} />
   </div>;
 }

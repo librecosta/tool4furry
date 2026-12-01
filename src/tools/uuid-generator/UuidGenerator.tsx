@@ -2,11 +2,12 @@ import { translator } from '../../i18n/runtime';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Tabs } from '@base-ui/react/tabs';
 import { ArrowClockwiseIcon } from '@phosphor-icons/react';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Button } from '../../ui/Button';
 import { ErrorText, errorText, Frame } from '../general/ui';
 import type { ToolProps } from '../types';
 import { formatUuid, randomUuid } from './core';
-import { Choices, UuidCopy, UuidRows, versionPurpose } from './controls';
+import { UuidCopy, UuidRows, versionPurpose } from './controls';
 import s from './workbench.module.scss';
 
 const Advanced = lazy(() => import('./Advanced'));
@@ -64,10 +65,10 @@ export default function UuidGenerator({ locale }: ToolProps) {
       </div>
       <Tabs.Panel value="quick" keepMounted>
         <div className={s.quickBody} aria-busy={working}>
-          <Choices<QuickVersion> label={t("uuid-generator.uuidVersion")} value={quickVersion}
+          <SegmentedControl<QuickVersion> unstyled className={s.choices} label={t("uuid-generator.uuidVersion")} value={quickVersion}
             items={[{ value: 'v4', label: t("uuid-generator.uuidV4Random") },
               { value: 'v7', label: t("uuid-generator.uuidV7TimeOrdered") }]}
-            onChange={value => { if (value !== quickVersion) { setQuickVersion(value); void regenerate(value, count); } }} />
+            onValueChange={value => { if (value !== quickVersion) { setQuickVersion(value); void regenerate(value, count); } }} />
           <p className={s.muted}>{versionPurpose(quickVersion, t)}</p>
           <div className={count === 1 ? s.quickValue : s.quickResults} data-uuid-quick-result>
             {count === 1 && values[0] ? <code>{values[0]}</code>
@@ -85,9 +86,9 @@ export default function UuidGenerator({ locale }: ToolProps) {
         </div>
         <div className={s.quickFooter}>
           <span className={s.muted}>{t("uuid-generator.quantity")}</span>
-          <Choices<QuickCount> label={t("uuid-generator.quantity")} value={count}
+          <SegmentedControl<QuickCount> unstyled className={s.choices} label={t("uuid-generator.quantity")} value={count}
             items={quantities.map(value => ({ value, label: value }))}
-            onChange={value => { if (value !== count) { setCount(value); void regenerate(quickVersion, value); } }} />
+            onValueChange={value => { if (value !== count) { setCount(value); void regenerate(quickVersion, value); } }} />
           <span className={s.local}><i aria-hidden="true" />{t("uuid-generator.generatedInYourBrowser")}</span>
         </div>
       </Tabs.Panel>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CopyIcon, DownloadSimpleIcon, FileArrowUpIcon, ImageIcon } from '@phosphor-icons/react';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Button } from '../../ui/Button';
 import { CheckboxField } from '../../ui/CheckboxField';
 import { SliderField } from '../../ui/SliderField';
@@ -11,7 +12,7 @@ import type { ImageLimits } from '../image/limits';
 import type { ImageSource } from '../image/types';
 import type { Locale } from '../../i18n/locale';
 import { createSvgNamer, embedSvg, imageAccept, outputSize, pixelData, prepareEmbeddedBitmap, readBitmap, renderRaster, svgMime } from './core';
-import { BackgroundChoice, Choice, Preview, type Backdrop, type Translate, type ViewMode } from './Preview';
+import { BackgroundChoice, Preview, type Backdrop, type Translate, type ViewMode } from './Preview';
 import { tracePresets, tracingSize, type TraceSettings, type VectorResult } from './vector';
 import { validateSvg } from './policy';
 import s from './studio.module.scss';
@@ -148,7 +149,7 @@ export default function BitmapStudio({ embed, locale, t, limits, nameOutput }: {
           <header className={s.panelHead}>
             <strong>{sourceView ? t("svg-converter.svgSource") : t("svg-converter.originalAndResult")}</strong>
             <div className={s.compactActions}>
-              <Choice label={t("svg-converter.imageView")} value={sourceView ? 'source' : activeMode} onChange={value => {
+              <SegmentedControl unstyled buttonFeedback className={s.choice} label={t("svg-converter.imageView")} value={sourceView ? 'source' : activeMode} onValueChange={value => {
                 if (value === 'source') setSourceView(true);
                 else { setMode(value as ViewMode); setSourceView(false); }
               }} items={[
@@ -186,7 +187,7 @@ export default function BitmapStudio({ embed, locale, t, limits, nameOutput }: {
             </div>
             <CheckboxField label={t("svg-converter.lockOriginalAspectRatio")} checked={locked} onCheckedChange={setLocked}/>
             <div className={s.setting}><label>{t("svg-converter.imageFit")}</label>
-              <Choice label={t("svg-converter.imageFit")} value={contain} onChange={value => { clipboard.invalidate(); setContain(value); }}
+              <SegmentedControl unstyled buttonFeedback className={s.choice} label={t("svg-converter.imageFit")} value={contain} onValueChange={value => { clipboard.invalidate(); setContain(value); }}
                 items={[{ value: 'contain', label: t("svg-converter.contain") }, { value: 'cover', label: t("svg-converter.cover") }]}/></div>
             <div className={s.backgroundOption}>
               <CheckboxField label={t("svg-converter.transparent")} checked={transparent} onCheckedChange={value => { clipboard.invalidate(); setTransparent(value); }}/>
@@ -195,7 +196,7 @@ export default function BitmapStudio({ embed, locale, t, limits, nameOutput }: {
             {!result && <p className={s.info}>{t("svg-converter.enterWholePixelDimensionsWithinTheOutput")}</p>}
           </> : <>
             <div className={s.setting}><label>{t("svg-converter.imageType")}</label>
-              <Choice label={t("svg-converter.imageType")} value={settings.preset} onChange={preset => {
+              <SegmentedControl unstyled buttonFeedback className={s.choice} label={t("svg-converter.imageType")} value={settings.preset} onValueChange={preset => {
                 trace.invalidate(); clipboard.invalidate(); setSettings(tracePresets[preset]); setFeedback('');
               }} items={[
                 { value: 'logo', label: t("svg-converter.logoIcon") }, { value: 'illustration', label: t("svg-converter.illustration") },
@@ -203,7 +204,7 @@ export default function BitmapStudio({ embed, locale, t, limits, nameOutput }: {
               ]}/></div>
             {settings.preset !== 'pixel' ? <>
               <div className={s.setting}><label>{t("svg-converter.colorMode")}</label>
-                <Choice label={t("svg-converter.colorMode")} value={settings.color} onChange={value => update('color', value)}
+                <SegmentedControl unstyled buttonFeedback className={s.choice} label={t("svg-converter.colorMode")} value={settings.color} onValueChange={value => update('color', value)}
                   items={[{ value: 'color', label: t("svg-converter.color") }, { value: 'mono', label: t("svg-converter.blackAndWhite") }]}/></div>
               {settings.color === 'color'
                 ? <SliderField label={t("svg-converter.colors")} value={settings.colors} min={2} max={24} onValueChange={value => update('colors', value)}/>
@@ -211,7 +212,7 @@ export default function BitmapStudio({ embed, locale, t, limits, nameOutput }: {
               <SliderField label={t("svg-converter.detail")} value={settings.detail} onValueChange={value => update('detail', value)}/>
               {settings.fit === 'curves' && <SliderField label={t("svg-converter.smoothing")} value={settings.smooth} onValueChange={value => update('smooth', value)}/>}
               <div className={s.setting}><label>{t("svg-converter.pathFit")}</label>
-                <Choice label={t("svg-converter.pathFit")} value={settings.fit} onChange={value => update('fit', value)}
+                <SegmentedControl unstyled buttonFeedback className={s.choice} label={t("svg-converter.pathFit")} value={settings.fit} onValueChange={value => update('fit', value)}
                   items={[{ value: 'curves', label: t("svg-converter.curves") }, { value: 'polygon', label: t("svg-converter.polygons") }]}/></div>
             </> : <p className={s.info}>{t("svg-converter.mergeSameColorRegionsWhilePreservingPixel")}</p>}
             <p className={s.info}>{work ? t("svg-converter.workingSize") + work.width + ' × ' + work.height +

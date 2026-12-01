@@ -1,5 +1,3 @@
-@use '../ui/selection';
-
 @use '../styles/workbench-recipes' as workbench;
 
 @layer t4f-tools {
@@ -40,7 +38,7 @@
 
   .compactIntake { grid-template-columns: minmax(0, 1fr) auto; }
 
-  /* The established Converter panel and segmented control, shared unchanged. */
+  /* Settings panels follow the shared file workbench layout. */
   .settingsPanel {
     @include workbench.panel;
     @include workbench.field-stack;
@@ -53,17 +51,6 @@
 
   .settingsTitle { @include workbench.panel-title; }
 
-  .segmented {
-    @include selection.group;
-  }
-
-  .segment {
-    @include selection.item(44px);
-  }
-
-  .segmentSelected.segmentSelected {
-    @include selection.selected;
-  }
   .actions {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

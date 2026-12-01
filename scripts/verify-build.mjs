@@ -799,7 +799,7 @@ const toolPages = htmlFiles.filter((file) =>
 );
 const emittedToolStyles = new Set(files.map(scopedToolStyleStem).filter(Boolean));
 // Vite can merge a shared module into its lone available consumer's stylesheet.
-const sharedToolStyles = new Set(['converter.styles', 'SegmentedControl', 'TimePickerField', 'react-colorful', 'TextEditor', 'TextWorkbench']);
+const sharedToolStyles = new Set(['image-workbench', 'SegmentedControl', 'TimePickerField', 'react-colorful', 'TextEditor', 'TextWorkbench']);
 const featuredEntries = getHomepageEntries(region, tools, undefined, false, locale);
 assert.deepEqual(cards.map(card => [card.dataset.toolCard, card.getAttribute('href')]),
   featuredEntries.map(entry => [entry.id, entry.href]), 'Homepage shows the exact regional editorial picks in order');
@@ -1834,6 +1834,22 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const jsonEntry = entries.get('json-formatter');
   const jsonWorkers = files.filter(file => /(?:^|\/)json\.worker[.-][\w-]+\.js$/.test(file));
   const jsOwners = matches => [...scripts].filter(([, source]) => matches(source)).map(([file]) => file);
+  const pickerEntries = [
+    ['color-contrast', 'ColorContrast'],
+    ['image-watermark', 'ImageWatermark'],
+    ['palette-extractor', 'PaletteExtractor'],
+    ['qr-code-generator', 'QrStudio'],
+  ].filter(([id]) => published.some(tool => tool.id === id)).map(([id, stem]) => {
+    const [entry, ...duplicates] = findAsset(stem, '.js');
+    assert(entry && !duplicates.length, 'One color picker consumer entry: ' + id);
+    return entry;
+  });
+  const pickerChunks = jsOwners(source => source.includes('data-palette-color-picker'));
+  assert.equal(pickerChunks.length, Number(pickerEntries.length > 0), 'One picker implementation follows its published consumers');
+  const [pickerChunk] = pickerChunks;
+  if (pickerChunk)
+    assert.deepEqual(importsOf(pickerChunk, false).sort(), pickerEntries.filter(entry => entry !== pickerChunk).sort(),
+      'Only color picker consumers statically import its shared implementation');
   const qrPublished = published.some(tool => tool.id === 'qr-code-generator');
   const qrOwners = findAsset('QrStudio', '.js');
   const qrStyles = findAsset('QrStudio', '.css');
@@ -2418,7 +2434,7 @@ if (!files.includes('tools/palette-extractor/index.html')) {
 } else {
   const scripts = await Promise.all(files.filter(file => file.endsWith('.js')).map(file => readFile(resolve(root, file), 'utf8')));
   const styles = await Promise.all(files.filter(file => file.endsWith('.css')).map(file => readFile(resolve(root, file), 'utf8')));
-  assert(scripts.some(js => js.includes('data-palette-extractor') && js.includes('data-palette-color-picker')), 'Published palette implementation and color picker are included');
+  assert(scripts.some(js => js.includes('data-palette-extractor')), 'Published palette implementation is included');
   assert(styles.some(css => css.includes('[data-palette-color-picker]') && css.includes('.react-colorful')), 'Published color picker CSS is included and scoped');
   for (const name of ['colorthief', 'react-colorful']) {
     const notice = await readFile(name === 'react-colorful' ? colorPickerNoticePath : 'src/tools/palette-extractor/colorthief.NOTICE.txt');

@@ -1,3 +1,5 @@
+@use '../../styles/overlay-surface' as overlay;
+
 @layer t4f-tools {
   .layout {
     display: grid;
@@ -114,13 +116,6 @@
     margin: 0;
     font-size: 20px;
     font-weight: 600;
-  }
-
-  .field {
-    display: grid;
-    gap: 8px;
-    font-size: 14px;
-    min-width: 0;
   }
 
   .accent {
@@ -514,10 +509,8 @@
     display: grid;
     padding: 8px;
     min-width: 180px;
-    background-color: var(--t4f-surface-floating);
-    color: var(--t4f-text-primary);
+    @include overlay.surface;
     border-radius: var(--t4f-radius-md);
-    box-shadow: var(--t4f-shadow-floating);
   }
 
   .srOnly {

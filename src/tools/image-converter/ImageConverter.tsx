@@ -21,6 +21,7 @@ import { createProcessingState, isCustomSettings } from '../processing-state';
 import { recommendations, sameSettings, type EncodeSettings } from './presets';
 import { ConverterSession, type ConverterView } from './session';
 import { getConverterMessages } from './messages';
+import imageStyles from '../image/image-workbench.module.scss';
 import s from './converter.styles.module.scss';
 
 const bytes = (value: number) => {
@@ -191,7 +192,7 @@ export default function ImageConverter({ locale }: ToolProps) {
               }}
             />
             <Button
-              className={s.supportAction}
+              className={imageStyles.supportAction}
               disabled={!session || folderSupported === false}
               aria-describedby={
                 folderSupported === false ? 'converter-folder-hint' : undefined
@@ -202,17 +203,17 @@ export default function ImageConverter({ locale }: ToolProps) {
             </Button>
           </div>
           {folderSupported === false && (
-            <p id="converter-folder-hint" className={s.note}>
+            <p id="converter-folder-hint" className={imageStyles.note}>
               {t.folderUnavailable}
             </p>
           )}
-          <details className={s.help}>
+          <details className={imageStyles.help}>
             <summary>{t.fileDetails}</summary>
-            <p className={s.note}>{t.budget}</p>
-            <p className={s.note}>{t.limitations}</p>
+            <p className={imageStyles.note}>{t.budget}</p>
+            <p className={imageStyles.note}>{t.limitations}</p>
           </details>
           {rejected.length > 0 && (
-            <p role="status" className={s.note}>
+            <p role="status" className={imageStyles.note}>
               {t.intakeAccepted} {view.intake!.accepted} · {t.intakeSkipped}{' '}
               {rejected
                 .map(
@@ -224,7 +225,7 @@ export default function ImageConverter({ locale }: ToolProps) {
           )}
           <div className={s.listActions}>
             {hasTasks && (
-              <span className={s.note}>
+              <span className={imageStyles.note}>
                 {view.tasks.length}/{limits.files} ·{' '}
                 {bytes(
                   view.tasks.reduce((total, task) => total + task.file.size, 0),
@@ -269,16 +270,15 @@ export default function ImageConverter({ locale }: ToolProps) {
                 { value: 'advanced', label: t.advanced },
               ]}
               disabled={view.checkingCapabilities}
-              itemClassName={s.parameterControl}
               onValueChange={(mode) => {
                 setQualityDraft(undefined);
                 session?.mode(mode);
               }}
             />
           </div>
-          <fieldset className={s.group}>
-            <legend className={s.legend}>{t.formats}</legend>
-            <div className={s.choices}>
+          <fieldset className={imageStyles.group}>
+            <legend className={imageStyles.legend}>{t.formats}</legend>
+            <div className={imageStyles.choices}>
               {formats.map((format) => {
                 const disabled =
                   view.checkingCapabilities ||
@@ -292,9 +292,9 @@ export default function ImageConverter({ locale }: ToolProps) {
                         : undefined
                     }
                     className={[
-                      s.choice,
-                      settings.format === format && !disabled && s.chosen,
-                      disabled && s.disabled,
+                      imageStyles.choice,
+                      settings.format === format && !disabled && imageStyles.chosen,
+                      disabled && imageStyles.disabled,
                     ].filter(Boolean).join(' ')}
                   >
                     <input
@@ -312,9 +312,9 @@ export default function ImageConverter({ locale }: ToolProps) {
                           ? format === 'avif' ? t.errors.avifDevice : t.unavailable
                           : undefined
                       }
-                      className={s.radio}
+                      className={imageStyles.radio}
                     />
-                    <span className={s.choiceLabel}>
+                    <span className={imageStyles.choiceLabel}>
                       {format.toUpperCase()}
                     </span>
                   </label>
@@ -322,14 +322,14 @@ export default function ImageConverter({ locale }: ToolProps) {
               })}
             </div>
           </fieldset>
-          {settings.format === 'avif' && <p className={s.note}>{t.avifLimits}</p>}
+          {settings.format === 'avif' && <p className={imageStyles.note}>{t.avifLimits}</p>}
           {!view.checkingCapabilities &&
             (view.capabilityError ||
               !formats.some(
                 (format) => view.capabilities?.[format].supported,
               )) && (
               <>
-                <p role="alert" className={s.error}>
+                <p role="alert" className={imageStyles.error}>
                   {view.capabilityError
                     ? t.errors[view.capabilityError]
                     : t.none}
@@ -409,7 +409,7 @@ export default function ImageConverter({ locale }: ToolProps) {
               )}
               {settings.format === 'jpeg' && (
                 <FieldFrame {...backgroundField} ids={backgroundIds}>
-                  <div className={s.backgroundControl}>
+                  <div className={imageStyles.backgroundControl}>
                     <input
                       id={backgroundIds.id}
                       disabled={view.checkingCapabilities}
@@ -479,7 +479,7 @@ export default function ImageConverter({ locale }: ToolProps) {
           {hasTasks && (state.mode === 'advanced' || pending) && (
             <Button
               variant="primary"
-              className={s.supportAction}
+              className={imageStyles.supportAction}
               disabled={!canProcess || !pending}
               onClick={() => session?.generateAll()}
             >

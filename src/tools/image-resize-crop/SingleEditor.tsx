@@ -5,7 +5,7 @@ import { CheckboxField } from '../../ui/CheckboxField';
 import { SliderField } from '../../ui/SliderField';
 import { checkDimensions } from '../image/types';
 import { validFilenameLabel } from '../file-naming';
-import c from '../image-converter/converter.styles.module.scss';
+import imageStyles from '../image/image-workbench.module.scss';
 import form from '../../workbench/form-tool-layout.module.scss';
 import { aspects, fullCrop, type Aspect } from './geometry';
 import { CollectionControls } from './CollectionControls';
@@ -170,7 +170,7 @@ export function SingleEditor({
   const custom =
     output.quality !== 85 || output.background.toUpperCase() !== '#FFFFFF';
   return (
-    <div className={s.grid}>
+    <div className={`${s.editorColumns} ${form.columns}`}>
       <section aria-label={t.editor} className={s.stack}>
         <CollectionControls
           manager={manager}
@@ -360,7 +360,7 @@ export function SingleEditor({
             </>
           )}
           {dimensionsInvalid && (
-            <p role="alert" className={c.error}>
+            <p role="alert" className={imageStyles.error}>
               {t.dimensionsError}
             </p>
           )}
@@ -376,12 +376,12 @@ export function SingleEditor({
           />
           {view.capabilities &&
             !view.capabilities[output.format]?.supported && (
-              <p role="alert" className={c.error}>
+              <p role="alert" className={imageStyles.error}>
                 {t.unsupported}
               </p>
             )}
           {source.info.format === 'avif' && (
-            <p className={c.note}>{t.avif}</p>
+            <p className={imageStyles.note}>{t.avif}</p>
           )}
           {advanced && (
             <>
@@ -400,7 +400,7 @@ export function SingleEditor({
                 />
               )}
               {output.format === 'jpeg' && (
-                <div className={[c.backgroundControl, s.colorControl].filter(Boolean).join(' ')}>
+                <div className={[imageStyles.backgroundControl, s.colorControl].filter(Boolean).join(' ')}>
                   <TextField
                     label={t.background}
                     value={background ?? output.background}
@@ -457,27 +457,27 @@ export function SingleEditor({
             </>
           )}
           {!advanced && custom && (
-            <p className={c.note}>{t.customSettings}</p>
+            <p className={imageStyles.note}>{t.customSettings}</p>
           )}
           {!advanced &&
             (scaleError ||
               (output.format === 'jpeg' && background !== undefined) ||
               labelInvalid) && (
-              <p role="alert" className={c.error}>
+              <p role="alert" className={imageStyles.error}>
                 {t.checkAdvanced}
               </p>
             )}
           <div className={s.download}>
             <span className={s.outputSize}>
               {output.width} × {output.height}
-              <span className={c.note}>
+              <span className={imageStyles.note}>
                 {' '}
                 px · {output.format.toUpperCase()}
               </span>
             </span>
             <Button
               variant="primary"
-              className={c.supportAction}
+              className={imageStyles.supportAction}
               loading={editor.status === 'exporting'}
               disabled={busy || dimensionsInvalid || !session?.validOutput()}
               onClick={startDownload}
@@ -490,12 +490,12 @@ export function SingleEditor({
               </p>
             )}
             {editor.status === 'exporting' && (
-              <p role="status" className={c.note}>
+              <p role="status" className={imageStyles.note}>
                 {t.processing}
               </p>
             )}
             {editor.error && (
-              <p role="alert" className={c.error}>
+              <p role="alert" className={imageStyles.error}>
                 {t.errors[editor.error as keyof typeof t.errors] ??
                   t.errors.fallback}
               </p>

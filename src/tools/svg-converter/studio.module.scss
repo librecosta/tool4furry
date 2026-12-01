@@ -1,3 +1,5 @@
+@use '../../styles/workbench-recipes' as workbench;
+
 @layer t4f-tools {
   .stack {
     display: grid;
@@ -6,10 +8,7 @@
   }
 
   .compactActions, .choice {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-wrap: wrap;
+    @include workbench.toolbar(4px);
     min-width: 0;
   }
 
@@ -51,12 +50,9 @@
 
   .previewPane { grid-template-rows: auto 1fr; }
   .panelHead, .paneFoot, .previewTail, .viewerBar {
-    display: flex;
-    align-items: center;
-    gap: 6px 10px;
+    @include workbench.toolbar(6px 10px);
     min-width: 0;
     padding: 6px 12px;
-    flex-wrap: wrap;
   }
 
   .panelHead {

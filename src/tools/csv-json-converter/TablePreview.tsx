@@ -109,9 +109,11 @@ export function TablePreview({ worker, result, locale }: {
         <Dialog.Popup className={s.cellDialog}>
           <div className={s.dialogHeader}>
             <Dialog.Title>{cell?.row === -1 ? t("csv-json-converter.fullHeader") : t("csv-json-converter.fullCell")}</Dialog.Title>
-            <Dialog.Close render={<Button aria-label={t("csv-json-converter.close")} size="sm" variant="ghost" />}>
-              <XIcon size={18} aria-hidden="true" />
-            </Dialog.Close>
+            <Dialog.Close render={
+              <IconButton label={t("csv-json-converter.close")} size="sm" variant="ghost">
+                <XIcon size={18} aria-hidden="true" />
+              </IconButton>
+            } />
           </div>
           {value === undefined ? <p role="status">{t("csv-json-converter.loading")}</p>
             : <textarea className={s.cellValue} aria-label={t("csv-json-converter.cellValue")} readOnly

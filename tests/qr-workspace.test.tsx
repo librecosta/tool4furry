@@ -1,6 +1,7 @@
 import { Tooltip } from '@base-ui/react/tooltip';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { QrOptionRow } from '../src/tools/qr-code-generator/QrOptionRow';
 import QrStudio from '../src/tools/qr-code-generator/QrStudio';
 import type { QrBackground, QrPhotoResource } from '../src/tools/qr-code-generator/background';
 import type { ExportedFile } from '../src/tools/qr-code-generator/delivery/files';
@@ -491,6 +492,26 @@ it('applies the style defaults until encoding settings are explicitly chosen', (
   fireEvent.click(button('Reset style'));
   fireEvent.click(encoding);
   expect(version().textContent).toBe('Auto');
+});
+
+it('only applies a different enabled QR option', () => {
+  const onValueChange = vi.fn();
+  const options = [{ value: 'current', label: 'Current' }, { value: 'other', label: 'Other' }] as const;
+  const row = (disabled: boolean) => <QrOptionRow label="Pattern" value="current" options={options}
+    onValueChange={onValueChange} disabled={disabled} />;
+  const { rerender } = render(row(false));
+
+  expect(button('Current').getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(button('Current'));
+  expect(onValueChange).not.toHaveBeenCalled();
+  fireEvent.click(button('Other'));
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith('other');
+  expect(button('Current').getAttribute('aria-pressed')).toBe('true');
+
+  rerender(row(true));
+  expect(button('Other').disabled).toBe(true);
+  fireEvent.click(button('Other'));
+  expect(onValueChange).toHaveBeenCalledTimes(1);
 });
 
 it('uses inline pattern and body choices and exposes a seed only for randomized drawing', () => {

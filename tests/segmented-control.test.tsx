@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { SegmentedControl } from '../src/ui/SegmentedControl';
+import selection from '../src/ui/selection.module.scss';
 
 const items = [
   { label: 'Quick', value: false },
@@ -58,4 +59,26 @@ it('reports changes to its owner and respects item and group disabled states', a
   await user.click(screen.getByRole('button', { name: 'Advanced' }));
   expect(change).toHaveBeenCalledExactlyOnceWith(true);
   expect(screen.getByRole('button', { name: 'Quick', pressed: true })).toBeTruthy();
+});
+
+it('keeps selected activation and native controls with local styling or Button feedback', async () => {
+  const user = userEvent.setup();
+  const change = vi.fn();
+  const { rerender } = render(
+    <SegmentedControl label="Mode" value={false} items={items} onValueChange={change} buttonFeedback />,
+  );
+  const pressed = () => screen.getByRole('button', { name: 'Quick', pressed: true });
+  expect(pressed().classList.contains(selection.buttonFeedback)).toBe(true);
+  await user.tab();
+  await user.keyboard('[Enter]');
+  expect(change).toHaveBeenCalledExactlyOnceWith(false);
+
+  rerender(
+    <SegmentedControl label="Mode" value={false} items={items} onValueChange={change}
+      unstyled className="tool-group" itemClassName="tool-item" />,
+  );
+  expect(screen.getByRole('group', { name: 'Mode' }).className).toBe('tool-group');
+  expect(pressed().className).toBe('tool-item');
+  await user.click(pressed());
+  expect(change.mock.calls).toEqual([[false], [false]]);
 });

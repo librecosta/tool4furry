@@ -1,29 +1,16 @@
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { translator } from '../../i18n/runtime';
 import { Popover } from '@base-ui/react/popover';
 import { SlidersHorizontalIcon } from '@phosphor-icons/react';
 import { Button } from '../../ui/Button';
 import { CheckboxField } from '../../ui/CheckboxField';
 import { SelectField, type SelectOption } from '../../ui/SelectField';
-import form from '../../workbench/form-tool-layout.module.scss';
 
 import type { ToolProps } from '../types';
 import { type CsvSettings, type Direction, type JsonSettings } from './settings';
 import s from './tabular.module.scss';
 
 type Labels = ToolProps['locale'];
-
-export function Segments<T extends string>({ label, value, choices, onChange }: {
-  label: string;
-  value: T;
-  choices: readonly (readonly [T, string])[];
-  onChange: (next: T) => void;
-}) {
-  return <div className={form.segmented + ' ' + s.segments} role="group" aria-label={label}>
-    {choices.map(([id, name]) => <Button key={id} size="sm" variant="ghost" aria-pressed={id === value}
-      className={form.segment + (id === value ? ' ' + form.segmentSelected : '')}
-      onClick={() => onChange(id)}>{name}</Button>)}
-  </div>;
-}
 
 export function ConversionControls({ locale, direction, csv, json, onDirection, setCsv, setJson }: {
   locale: Labels;
@@ -46,8 +33,8 @@ export function ConversionControls({ locale, direction, csv, json, onDirection, 
   if (fromCsv) options.unshift({ value: 'auto', label: t("csv-json-converter.autoDetectDelimiter") });
   const more = t("csv-json-converter.moreSettings");
   return <div className={s.toolbar}>
-    <Segments label={t("csv-json-converter.conversionDirection")} value={direction} onChange={onDirection}
-      choices={[[ 'csv-json', 'CSV → JSON' ], ['json-csv', 'JSON → CSV']]} />
+    <SegmentedControl label={t("csv-json-converter.conversionDirection")} value={direction} onValueChange={onDirection}
+      items={[{ value: 'csv-json', label: 'CSV → JSON' }, { value: 'json-csv', label: 'JSON → CSV' }]} className={s.segments} density="compact" buttonFeedback />
     <div className={s.inlineSelect}>
       <SelectField label={t("csv-json-converter.delimiter2")} appearance="quiet" value={settings.delimiter} options={options}
         onValueChange={value => fromCsv ? setCsv({ delimiter: value as CsvSettings['delimiter'] })

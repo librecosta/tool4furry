@@ -17,7 +17,7 @@ import rows from '../../ui/FileTaskList.module.scss';
 import { ImageTaskMedia } from '../image/ImageTaskMedia';
 import { ImageComparisonDialog } from '../image/ImageComparisonDialog';
 import { useOwnedUrl } from '../image-converter/use-owned-url';
-import c from '../image-converter/converter.styles.module.scss';
+import imageStyles from '../image/image-workbench.module.scss';
 import form from '../../workbench/form-tool-layout.module.scss';
 import type {
   ResizeCollection,
@@ -89,7 +89,7 @@ export function BatchPanel({
   const custom =
     settings.quality !== 85 || settings.background.toUpperCase() !== '#FFFFFF';
   return (
-    <section aria-label={t.batch} className={s.batchGrid}>
+    <section aria-label={t.batch} className={`${s.editorColumns} ${form.columns}`}>
       <aside
         aria-label={t.batchSettings}
         className={[form.settingsPanel, s.batchSettings].filter(Boolean).join(' ')}
@@ -157,12 +157,12 @@ export function BatchPanel({
           onChange={(format) => manager.batchSettings({ format })}
         />
         {view.capabilities && !supported && (
-          <p role="alert" className={c.error}>
+          <p role="alert" className={imageStyles.error}>
             {t.unsupported}
           </p>
         )}
         {view.files.some((item) => item.source?.info.format === 'avif') && (
-          <p className={c.note}>{t.avif}</p>
+          <p className={imageStyles.note}>{t.avif}</p>
         )}
         {advanced && (
           <>
@@ -177,7 +177,7 @@ export function BatchPanel({
               />
             )}
             {settings.format === 'jpeg' && (
-              <div className={[c.backgroundControl, s.colorControl].filter(Boolean).join(' ')}>
+              <div className={[imageStyles.backgroundControl, s.colorControl].filter(Boolean).join(' ')}>
                 <TextField
                   label={t.background}
                   value={background ?? settings.background}
@@ -220,12 +220,12 @@ export function BatchPanel({
           </>
         )}
         {!advanced && custom && (
-          <p className={c.note}>{t.customSettings}</p>
+          <p className={imageStyles.note}>{t.customSettings}</p>
         )}
         {!advanced &&
           settings.format === 'jpeg' &&
           background !== undefined && (
-            <p role="alert" className={c.error}>
+            <p role="alert" className={imageStyles.error}>
               {t.checkAdvanced}
             </p>
           )}
@@ -233,7 +233,7 @@ export function BatchPanel({
           {(needsProcessing || value !== undefined) && (
             <Button
               variant="primary"
-              className={c.supportAction}
+              className={imageStyles.supportAction}
               disabled={importing || !supported}
               onClick={() => {
                 if (!commitValue()) return;
@@ -258,7 +258,7 @@ export function BatchPanel({
                 delivery.allowed && !needsProcessing ? 'primary' : 'secondary'
               }
               className={[delivery.allowed && !needsProcessing
-                  ? c.supportAction
+                  ? imageStyles.supportAction
                   : undefined].filter(Boolean).join(' ')}
               loading={view.zipStatus === 'packing'}
               disabled={pending || !delivery.allowed}
@@ -270,10 +270,10 @@ export function BatchPanel({
           {!delivery.pending &&
             delivery.failed > 0 &&
             delivery.entries.length > 0 && (
-              <p className={c.note}>{t.zip.partial}</p>
+              <p className={imageStyles.note}>{t.zip.partial}</p>
             )}
           {view.zipError && (
-            <p role="alert" className={c.error}>
+            <p role="alert" className={imageStyles.error}>
               {t.zip[view.zipError]}
             </p>
           )}
@@ -282,7 +282,7 @@ export function BatchPanel({
       <div className={s.batchTasks}>
         <div className={s.taskHeading}>
           <h2 className={s.heading}>{t.batchResults}</h2>
-          <span role="status" aria-live="polite" className={c.note}>
+          <span role="status" aria-live="polite" className={imageStyles.note}>
             {delivery.entries.length}/{view.files.length} {t.completed}
             {delivery.failed ? ` · ${delivery.failed} ${t.failedCount}` : ''}
           </span>

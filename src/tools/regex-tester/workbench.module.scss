@@ -1,3 +1,6 @@
+@use '../../styles/overlay-surface' as overlay;
+@use '../../styles/workbench-recipes' as workbench;
+
 @layer t4f-tools {
   .workspace, .popover, .examplesDialog, .diagramDialog {
     --rx-teal: #188472;
@@ -73,10 +76,7 @@
     &:focus-visible { outline: 2px solid var(--t4f-focus); outline-offset: -2px; }
   }
   .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px;
+    @include workbench.toolbar(2px);
     min-width: 0;
   }
   .compactButton {
@@ -136,9 +136,7 @@
     p { margin: 0; color: var(--t4f-text-secondary); font-size: 13px; overflow-wrap: anywhere; }
   }
   .explanationViews {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
+    @include workbench.wrap-actions(2px);
     button[aria-pressed='true'] { background: var(--rx-selected); }
   }
   .explanationNav { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
@@ -253,9 +251,8 @@
     scrollbar-width: none;
     overscroll-behavior-y: contain;
     padding: 12px;
-    background: var(--t4f-surface-floating);
+    @include overlay.surface;
     border-radius: 12px;
-    box-shadow: var(--t4f-shadow-floating);
     &[data-wide] { width: min(32rem, calc(100vw - 24px)); }
     h2 { font-size: 15px; margin: 0 0 8px; }
   }

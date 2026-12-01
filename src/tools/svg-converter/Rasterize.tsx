@@ -6,6 +6,7 @@ import { EditorState } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { CopyIcon, DownloadSimpleIcon, FileArrowUpIcon, MagnifyingGlassIcon, LockSimpleIcon, LockSimpleOpenIcon } from '@phosphor-icons/react';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Button, IconButton } from '../../ui/Button';
 import { TextEditor } from '../../ui/text-editor/TextEditor';
 import { TextField } from '../../ui/TextField';
@@ -20,7 +21,7 @@ import type { AvifEncoder } from '../image/avif-encoder';
 import type { Locale } from '../../i18n/locale';
 import { validateSvg, formatSvg, sourceEditorLimit, type StaticSvg } from './policy';
 import { createSvgNamer, icoSizes, outputSize, previewSize, readSvgFile, renderIco, renderRaster, sizedSvg, type IconSize, type RasterFormat, type Size } from './core';
-import { BackgroundChoice, Choice, Preview, type Backdrop, type Translate } from './Preview';
+import { BackgroundChoice, Preview, type Backdrop, type Translate } from './Preview';
 import svgSample from './librecosta-black-white.svg?raw';
 import s from './studio.module.scss';
 
@@ -184,7 +185,7 @@ export function Rasterize({ locale, t, imageLimits, nameOutput }: {
   };
 
   return <div className={s.stack} data-svg-rasterize>
-    <Choice value={display} label={t("svg-converter.compactView")} className={s.compactView} onChange={setDisplay} items={[
+    <SegmentedControl unstyled buttonFeedback value={display} label={t("svg-converter.compactView")} className={`${s.choice} ${s.compactView}`} onValueChange={setDisplay} items={[
       { value: 'source', label: t("svg-converter.source") }, { value: 'preview', label: t("svg-converter.preview") },
     ]} />
     <div className={s.split} ref={splitArea} data-view={display} style={{ '--split': split + '%' } as CSSProperties}>
@@ -246,7 +247,7 @@ export function Rasterize({ locale, t, imageLimits, nameOutput }: {
     <div className={s.output}>
       <div className={s.setting}>
         <label>{t("svg-converter.outputFormat")}</label>
-        <Choice value={format} label={t("svg-converter.outputFormat")} onChange={updateFormat}
+        <SegmentedControl unstyled buttonFeedback className={s.choice} value={format} label={t("svg-converter.outputFormat")} onValueChange={updateFormat}
           items={formatLabels.map(value => ({ value, label: value.toUpperCase(), disabled: value !== 'png' && value !== 'ico' && !capabilities?.[value].supported }))}/>
       </div>
       {format === 'ico' ? <>
@@ -264,7 +265,7 @@ export function Rasterize({ locale, t, imageLimits, nameOutput }: {
       </> : <>
         <div className={s.setting}>
           <label>{t("svg-converter.scale")}</label>
-          <Choice value={scale} onChange={setMultiplier} label={t("svg-converter.scalePresets")}
+          <SegmentedControl unstyled buttonFeedback className={s.choice} value={scale} onValueChange={setMultiplier} label={t("svg-converter.scalePresets")}
             items={['1', '2', '4', '8'].map(value => ({ value, label: value + '×', disabled: !ratio }))}/>
         </div>
         <div className={s.scaleCustom}>

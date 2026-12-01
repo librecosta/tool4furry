@@ -1,5 +1,5 @@
 import { type Translate as MessageTranslator } from '../../i18n/runtime';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CaretLeftIcon, CaretRightIcon, CopyIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
@@ -25,15 +25,6 @@ export function versionPurpose(version: GenerationVersion, t: Translate) {
 export function formatOptions(t: Translate): { value: Representation; label: string }[] {
   const labels = [t("uuid-generator.standard"), t("uuid-generator.uppercase"), t("uuid-generator.compact"), 'GUID', 'URN', 'Base64', 'Base64URL'];
   return representations.map((value, index) => ({ value, label: labels[index] }));
-}
-
-export function Choices<V extends string | number>({ label, value, items, onChange }: {
-  label: string; value: V; items: readonly { value: V; label: ReactNode }[]; onChange: (value: V) => void;
-}) {
-  return <div className={s.choices} role="group" aria-label={label}>
-    {items.map(item => <button type="button" key={item.value} aria-pressed={item.value === value}
-      onClick={() => onChange(item.value)}>{item.label}</button>)}
-  </div>;
 }
 
 export function UuidCopy({ value, label, t, icon = false, disabled, onError }: {

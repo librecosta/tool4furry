@@ -1,12 +1,11 @@
 import { translate } from '../../i18n/runtime';
 import { useState, type ReactElement } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import { HexColorPicker } from 'react-colorful';
+import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
 import type { Locale } from '../../i18n/locale';
 import { IconButton } from '../../ui/Button';
 import { TextField } from '../../ui/TextField';
 
-import '../../ui/color-picker/color-picker.css';
 import type { HexColor } from './rendering/paint';
 import s from './qr-color-picker.module.scss';
 
@@ -29,12 +28,10 @@ export function QrColorPicker({ locale, label, value, onChange, trigger }: {
     <Popover.Portal>
       <Popover.Positioner sideOffset={6} collisionPadding={12} className={s.positioner}>
         <Popover.Popup aria-label={label} className={s.picker}>
-          <div data-palette-color-picker>
-            <HexColorPicker color={value} onChange={next => {
-              setDraft(undefined);
-              onChange(next.toUpperCase() as HexColor);
-            }} />
-          </div>
+          <HexColorPicker color={value} onChange={next => {
+            setDraft(undefined);
+            onChange(next.toUpperCase() as HexColor);
+          }} />
           <TextField label="HEX" value={draft ?? value.toUpperCase()} maxLength={7} spellCheck={false}
             autoComplete="off" autoCapitalize="off" placeholder="#RRGGBB"
             error={draft !== undefined && !hexColor.test(draft)

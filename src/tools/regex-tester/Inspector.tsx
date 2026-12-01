@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Button, IconButton } from '../../ui/Button';
 import { TextField } from '../../ui/TextField';
 import { captureColor, nodeKey } from './editor';
@@ -59,12 +60,11 @@ export function Explanation({ analysis, pattern, flags, current, onNode, t }: {
   return <>
     <div className={s.explanationHeader}>
       <p>{summarizeExpression(analysis.root, t)}</p>
-      <div className={s.explanationViews} role="group" aria-label={t("regex-tester.explanationView")}>
-        <Button size="sm" variant="ghost" className={s.compactButton} aria-pressed={!diagram}
-          onClick={() => setDiagram(false)}>{t("regex-tester.explanation")}</Button>
-        <Button size="sm" variant="ghost" className={s.compactButton} aria-pressed={diagram} disabled={cannotDiagram}
-          onClick={() => setDiagram(true)}>{t("regex-tester.railroadDiagram")}</Button>
-      </div>
+      <SegmentedControl label={t("regex-tester.explanationView")} value={diagram}
+        items={[{ value: false, label: t("regex-tester.explanation") },
+          { value: true, label: t("regex-tester.railroadDiagram"), disabled: cannotDiagram }]}
+        onValueChange={setDiagram} className={s.explanationViews} itemClassName={s.compactButton}
+        density="compact" unstyled buttonFeedback />
     </div>
     {cannotDiagram ? <p className={s.note}>{t("regex-tester.theDiagramExceedsItsComplexityBudgetThe")}</p> : null}
     {diagram && !cannotDiagram

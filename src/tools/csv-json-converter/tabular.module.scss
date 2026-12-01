@@ -1,11 +1,11 @@
+@use '../../styles/overlay-surface' as overlay;
+@use '../../styles/workbench-recipes' as workbench;
+
 @layer t4f-tools {
   .workspace { --t4f-editor-font: var(--t4f-font-mono); min-width: 0; }
 
   .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--t4f-space-8) var(--t4f-space-12);
+    @include workbench.toolbar(var(--t4f-space-8) var(--t4f-space-12));
     padding: var(--t4f-space-12);
     border-radius: var(--t4f-radius-lg);
     background: var(--t4f-surface-panel);
@@ -22,7 +22,7 @@
 
   .inlineSelect button { min-height: 36px; }
   .segments { flex: none; }
-  .segments button { min-height: 36px; white-space: nowrap; padding-inline: 9px; }
+  .segments button { min-width: var(--t4f-control-height-regular); white-space: nowrap; padding-inline: 9px; }
   .more { margin-inline-start: auto; }
   .more, .surfaceButton { background: var(--t4f-input-surface); }
 
@@ -38,9 +38,7 @@
     gap: var(--t4f-space-12);
     padding: var(--t4f-space-16);
     border-radius: var(--t4f-radius-lg);
-    background: var(--t4f-surface-floating);
-    color: var(--t4f-text-primary);
-    box-shadow: var(--t4f-shadow-floating);
+    @include overlay.surface;
   }
 
   .options { width: min(18rem, calc(100vw - 24px)); }

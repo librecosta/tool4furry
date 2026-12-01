@@ -1,11 +1,12 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { CaretRightIcon, ClipboardTextIcon, DownloadSimpleIcon, FolderOpenIcon } from '@phosphor-icons/react';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Button } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
 import { TextAreaField } from '../../ui/TextField';
 import { ErrorText, errorText, saveBlob } from '../general/ui';
 import type { ToolProps } from '../types';
-import { Choices, formatOptions, PageControls, UuidCopy, visibleRows, type Translate } from './controls';
+import { formatOptions, PageControls, UuidCopy, visibleRows, type Translate } from './controls';
 import { decodeUuid, formatUuid, type InputFormat, type Representation } from './core';
 import { createUuidNamer, mime, readUuidFile, serializeReport } from './delivery';
 import { inspectBatch, inspectUuid, isValidUuid, uuidFields, variants, type Inspection } from './inspection';
@@ -43,7 +44,7 @@ export default function Inspect(props: Props) {
   const { t } = props;
   const [mode, setMode] = useState<'single' | 'batch'>('single');
   return <section className={s.inspect} aria-label={t("uuid-generator.validateInspect")}>
-    <Choices label={t("uuid-generator.validationMode")} value={mode} onChange={setMode}
+    <SegmentedControl unstyled className={s.choices} label={t("uuid-generator.validationMode")} value={mode} onValueChange={setMode}
       items={[{ value: 'single', label: t("uuid-generator.single") }, { value: 'batch', label: t("uuid-generator.batch") }]} />
     <div hidden={mode !== 'single'}><Single {...props} /></div>
     <div hidden={mode !== 'batch'}><Batch {...props} /></div>

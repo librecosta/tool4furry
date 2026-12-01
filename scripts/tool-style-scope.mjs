@@ -2,7 +2,8 @@
 // Only list extracted styles whose consumers are known. Unlisted styles keep
 // their original Astro links and every stylesheet stays in Vite's lazy graph.
 export const toolStyleOwners = {
-  'converter.styles': ['image-converter', 'image-compressor', 'image-resize-crop', 'image-watermark', 'comic-page-organizer'],
+  'image-workbench': ['image-converter', 'image-compressor', 'image-resize-crop', 'image-watermark', 'comic-page-organizer'],
+  ImageConverter: ['image-converter'],
   ImageCompressor: ['image-compressor'],
   ComicPageOrganizer: ['comic-page-organizer'],
   ImageWatermark: ['image-watermark'],
@@ -31,7 +32,13 @@ export const toolStyleOwners = {
   RegexTester: ['regex-tester'],
   UuidGenerator: ['uuid-generator'],
   QrStudio: ['qr-code-generator'],
-  SegmentedControl: ['image-converter', 'batch-file-renamer'],
+  SegmentedControl: [
+    'audio-trimmer', 'batch-file-renamer', 'code-image-generator', 'comic-page-organizer',
+    'csv-json-converter', 'image-compressor', 'image-converter', 'image-resize-crop',
+    'image-watermark', 'json-formatter', 'qr-code-generator', 'regex-tester', 'subtitle-tools',
+    'svg-converter', 'text-cleaner', 'text-diff', 'timestamp-converter', 'url-base64',
+    'uuid-generator', 'video-frame-extractor', 'zip-manager',
+  ],
   TimePickerField: ['timestamp-converter', 'qr-code-generator'],
   CreativeAssetPicker: [], // Vite loads this stylesheet when a consumer opens the picker.
   // Shared color-picker CSS follows the consumers of src/ui/color-picker/.

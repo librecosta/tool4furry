@@ -1,3 +1,5 @@
+@use '../../styles/overlay-surface' as overlay;
+
 @layer t4f-tools {
   .settingsPositioner {
     z-index: var(--t4f-layer-floating);
@@ -15,9 +17,7 @@
     overscroll-behavior: contain;
     scrollbar-width: none;
     border-radius: var(--t4f-radius-lg);
-    background: var(--t4f-surface-floating);
-    color: var(--t4f-text-primary);
-    box-shadow: var(--t4f-shadow-floating);
+    @include overlay.surface;
     transition: opacity 140ms ease;
 
     &[data-wide] {

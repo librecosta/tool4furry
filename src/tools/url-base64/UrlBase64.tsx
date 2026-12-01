@@ -1,3 +1,4 @@
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { translator } from '../../i18n/runtime';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
@@ -8,7 +9,6 @@ import { Tooltip } from '../../ui/Tooltip';
 import { TextEditor } from '../../ui/text-editor/TextEditor';
 import { TextEditorPane } from '../../ui/text-editor/TextEditorPane';
 import { TextWorkbench } from '../../ui/text-editor/TextWorkbench';
-import form from '../../workbench/form-tool-layout.module.scss';
 import { Frame, saveBlob } from '../general/ui';
 import type { ToolProps } from '../types';
 import {
@@ -23,23 +23,6 @@ import s from './codec.module.scss';
 const initialInput = { text: codecSample({ family: 'url', direction: 'encode', variant: 'component' }), sample: true };
 type Mode = 'quick' | 'advanced';
 type Processed = { request: CodecRequest; result: Conversion };
-
-function Segments<T extends string>({ label, value, options, onChange }: {
-  label: string;
-  value: T;
-  options: readonly (readonly [T, string])[];
-  onChange(value: T): void;
-}) {
-  return (
-    <div className={[form.segmented, s.segments].join(' ')} role="group" aria-label={label}>
-      {options.map(([key, name]) => (
-        <Button key={key} variant="ghost" aria-pressed={value === key}
-          className={[form.segment, value === key && form.segmentSelected].filter(Boolean).join(' ')}
-          onClick={() => onChange(key)}>{name}</Button>
-      ))}
-    </div>
-  );
-}
 
 function EditorAction({ label, icon, onClick, disabled }: {
   label: string; icon: ReactNode; onClick(): void; disabled: boolean;
@@ -156,38 +139,39 @@ export default function UrlBase64({ locale }: ToolProps) {
                 <h2 id={title}>{t("url-base64.textCodecWorkspace")}</h2>
                 <p className={s.source}>{input.sample ? t("url-base64.sampleText") : t("url-base64.yourText")} · UTF-8</p>
               </div>
-              <Segments<Mode> label={t("url-base64.workspaceMode")} value={mode} onChange={setMode}
-                options={[[ 'quick', t("url-base64.quick") ], [ 'advanced', t("url-base64.advanced") ]]} />
+              <SegmentedControl<Mode> label={t("url-base64.workspaceMode")} value={mode} onValueChange={setMode}
+                items={[{ value: 'quick', label: t("url-base64.quick") }, { value: 'advanced', label: t("url-base64.advanced") }]} className={s.segments} buttonFeedback />
             </header>
             <div className={s.operations}>
-              <Segments<CodecFamily> label={t("url-base64.codecFamily")} value={family} onChange={setFamily}
-                options={[[ 'url', 'URL' ], [ 'base64', 'Base64' ]]} />
+              <SegmentedControl<CodecFamily> label={t("url-base64.codecFamily")} value={family} onValueChange={setFamily}
+                items={[{ value: 'url', label: 'URL' }, { value: 'base64', label: 'Base64' }]} className={s.segments} buttonFeedback />
               <Button variant="ghost" className={s.sample} onClick={loadSample}>
                 {t("url-base64.loadSample")}
               </Button>
               <div className={s.direction}>
-                <Segments<CodecDirection> label={t("url-base64.direction")} value={direction} onChange={setDirection}
-                  options={[[ 'encode', t("url-base64.encode") ], [ 'decode', t("url-base64.decode") ]]} />
+                <SegmentedControl<CodecDirection> label={t("url-base64.direction")} value={direction} onValueChange={setDirection}
+                  items={[{ value: 'encode', label: t("url-base64.encode") }, { value: 'decode', label: t("url-base64.decode") }]} className={s.segments} buttonFeedback />
               </div>
             </div>
             {advanced && (
               <div className={s.options}>
                 {family === 'url' ? (
-                  <Segments<UrlVariant> label={t("url-base64.urlType")} value={urlVariant} onChange={setUrlVariant}
-                    options={[
-                      [ 'component', t("url-base64.urlComponent") ],
-                      [ 'full', t("url-base64.fullUrl") ],
-                      [ 'form', t("url-base64.formValue") ],
-                    ]} />
+                  <SegmentedControl<UrlVariant> label={t("url-base64.urlType")} value={urlVariant} onValueChange={setUrlVariant}
+                    items={[
+                      { value: 'component', label: t("url-base64.urlComponent") },
+                      { value: 'full', label: t("url-base64.fullUrl") },
+                      { value: 'form', label: t("url-base64.formValue") },
+                    ]}
+                    className={s.segments} buttonFeedback />
                 ) : (
                   <>
-                    <Segments<Base64Variant> label={t("url-base64.base64Alphabet")} value={alphabet} onChange={setAlphabet}
-                      options={[[ 'standard', t("url-base64.standardBase64") ], [ 'url', 'Base64URL' ]]} />
+                    <SegmentedControl<Base64Variant> label={t("url-base64.base64Alphabet")} value={alphabet} onValueChange={setAlphabet}
+                      items={[{ value: 'standard', label: t("url-base64.standardBase64") }, { value: 'url', label: 'Base64URL' }]} className={s.segments} buttonFeedback />
                     {direction === 'encode' && (
-                      <Segments<'pad' | 'omit'> label={t("url-base64.base64Padding")}
+                      <SegmentedControl<'pad' | 'omit'> label={t("url-base64.base64Padding")}
                         value={padding[alphabet] ? 'pad' : 'omit'}
-                        onChange={value => setPadding(previous => ({ ...previous, [alphabet]: value === 'pad' }))}
-                        options={[[ 'pad', t("url-base64.padWith") ], [ 'omit', t("url-base64.omitPadding") ]]} />
+                        onValueChange={value => setPadding(previous => ({ ...previous, [alphabet]: value === 'pad' }))}
+                        items={[{ value: 'pad', label: t("url-base64.padWith") }, { value: 'omit', label: t("url-base64.omitPadding") }]} className={s.segments} buttonFeedback />
                     )}
                   </>
                 )}

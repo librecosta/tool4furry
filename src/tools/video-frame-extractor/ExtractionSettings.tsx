@@ -2,6 +2,7 @@ import { translator } from '../../i18n/runtime';
 import { useState } from 'react';
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import type { Locale } from '../../i18n/locale';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Button } from '../../ui/Button';
 import { CheckboxField } from '../../ui/CheckboxField';
 import { SelectField } from '../../ui/SelectField';
@@ -35,17 +36,16 @@ export function ExtractionSettings({ info, timestamp, locale, disabled, onExtrac
   } catch (cause) { error = errorText(cause, locale); }
   const estimate = !plan ? undefined : plan.mode === 'single' ? 1 : plan.mode === 'every'
     ? Math.ceil((plan.end - plan.start) * info.fps) : plan.count;
-  const modes = [
-    ['single', t("video-frame-extractor.singleFrame")], ['interval', t("video-frame-extractor.interval")],
-    ['count', t("video-frame-extractor.count")], ['every', t("video-frame-extractor.everyFrame")],
-  ] as const;
 
   return <section className={s.settings} aria-labelledby="video-settings">
     <h2 id="video-settings">{t("video-frame-extractor.extractionSettings")}</h2>
-    <div role="group" aria-label={t("video-frame-extractor.extractionMode")} className={s.modes}>
-      {modes.map(([key, label]) => <Button key={key} aria-pressed={mode === key} data-selected={mode === key || undefined}
-        variant="ghost" size="sm" disabled={disabled} onClick={() => setMode(key)}>{label}</Button>)}
-    </div>
+    <SegmentedControl<Mode> label={t("video-frame-extractor.extractionMode")} value={mode} disabled={disabled}
+      items={[
+        { value: 'single', label: t("video-frame-extractor.singleFrame") },
+        { value: 'interval', label: t("video-frame-extractor.interval") },
+        { value: 'count', label: t("video-frame-extractor.count") },
+        { value: 'every', label: t("video-frame-extractor.everyFrame") },
+      ]} onValueChange={setMode} className={s.modes} density="compact" unstyled buttonFeedback />
     {mode !== 'single' && <div className={s.fields}>
       <TextField label={t("video-frame-extractor.start")} value={start} onChange={setStart} disabled={disabled} />
       <TextField label={t("video-frame-extractor.endExclusive")} value={end} onChange={setEnd} disabled={disabled} />

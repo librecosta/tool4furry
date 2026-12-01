@@ -1,5 +1,12 @@
+@use '../pdf-file-actions' as pdf;
+@use '../../styles/workbench-recipes' as workbench;
+
 @layer t4f-tools {
-  .toolbar, .progress { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .toolbar, .progress {
+    @include workbench.toolbar;
+    justify-content: space-between;
+    min-width: 0;
+  }
   .note { margin: 0; color: var(--t4f-text-secondary); font-size: 13px; overflow-wrap: anywhere; }
   .imagesPdfGallery { max-height: min(72dvh, 760px); min-width: 0; overflow: auto; overscroll-behavior: contain; padding: 3px; border-radius: var(--t4f-radius-md); scrollbar-gutter: stable; }
   .grid { position: relative; margin: 0; padding: 0; list-style: none; min-width: 0; }
@@ -22,10 +29,5 @@
   .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .preview { position: relative; height: 100%; min-width: 0; min-height: 0; }
   .feedback { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--t4f-text-secondary); text-align: center; }
-  .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 8px; }
-  .action { height: 44px; width: 100%; min-width: 0; padding-inline: 8px; border: 0; box-shadow: none; }
-  .secondary { background: var(--t4f-surface-muted); color: var(--t4f-text-primary); }
-  .secondary:where(:hover) { background: var(--t4f-surface-hover); }
-  .secondary:where(:disabled) { background: var(--t4f-surface-muted); }
-  @media (max-width: 390px) { .actions { gap: 6px; } .action { padding-inline: 4px; font-size: 13px; } }
+  @include pdf.delivery;
 }

@@ -1,3 +1,4 @@
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { formatMessage, translator } from '../../i18n/runtime';
 import { useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { CopyIcon, DownloadSimpleIcon, FolderOpenIcon, TrashIcon } from '@phosphor-icons/react';
@@ -9,7 +10,7 @@ import { Tooltip } from '../../ui/Tooltip';
 import { ErrorText, Frame, saveBlob } from '../general/ui';
 import { jsonLanguage, jsonLanguageNotice as languageNotice } from '../json-formatter/json-language';
 import type { ToolProps } from '../types';
-import { ConversionControls, Segments } from './controls';
+import { ConversionControls } from './controls';
 import { createDownloadNamer } from './delivery';
 import { TablePreview } from './TablePreview';
 import { csvDefaults, csvSample, jsonDefaults, jsonSample, previewText, type Conversion, type Direction, type Source } from './settings';
@@ -152,8 +153,9 @@ export default function CsvJsonConverter({ locale }: ToolProps) {
           </div>
         </TextEditorPane>
         <TextEditorPane title={outputLabel} actions={<>
-          <Segments label={t("csv-json-converter.resultView")} value={view} onChange={setView}
-            choices={[[ 'source', t("csv-json-converter.source") ], ['table', t("csv-json-converter.table")]]} />
+          <SegmentedControl label={t("csv-json-converter.resultView")} value={view} onValueChange={setView}
+            items={[{ value: 'source', label: t("csv-json-converter.source") }, { value: 'table', label: t("csv-json-converter.table") }]}
+            className={s.segments} density="compact" buttonFeedback />
           <IconAction label={t("csv-json-converter.copyResult")} icon={<CopyIcon size={16} aria-hidden="true" />}
             disabled={!result?.preview.text || result.preview.partial} onClick={() => result && void copy(result.preview.text, result)} />
           <Button size="sm" variant="primary" disabled={!result} aria-label={downloadLabel} onClick={download}>

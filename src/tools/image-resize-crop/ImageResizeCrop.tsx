@@ -7,7 +7,7 @@ import { Button } from '../../ui/Button';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { mobileImageLimits, resolveImageLimits } from '../image/limits';
 import { imageAccept, sortedFolderFiles } from '../image-converter/intake';
-import c from '../image-converter/converter.styles.module.scss';
+import imageStyles from '../image/image-workbench.module.scss';
 import form from '../../workbench/form-tool-layout.module.scss';
 import { ResizeCollection, initialCollection } from './collection';
 import { SingleEditor } from './SingleEditor';
@@ -172,7 +172,7 @@ export default function ImageResizeCrop({ locale }: ToolProps) {
                   }}
                 />
                 <Button
-                  className={c.supportAction}
+                  className={imageStyles.supportAction}
                   disabled={!manager || folderSupported === false}
                   aria-describedby={
                     folderSupported === false ? 'resize-folder-hint' : undefined
@@ -202,25 +202,25 @@ export default function ImageResizeCrop({ locale }: ToolProps) {
             </div>
           </div>
           {folderSupported === false && (
-            <p id="resize-folder-hint" className={c.note}>
+            <p id="resize-folder-hint" className={imageStyles.note}>
               {t.folderUnavailable}
             </p>
           )}
-          <details className={c.help}>
+          <details className={imageStyles.help}>
             <summary>{t.fileDetails}</summary>
-            <p className={c.note}>{t.input}</p>
-            <p className={c.note}>
+            <p className={imageStyles.note}>{t.input}</p>
+            <p className={imageStyles.note}>
               {t.limitPerFile} {limits.bytes / 1024 ** 2} MiB · {t.limitFiles}{' '}
               {limits.files} · {t.limitTotal} {limits.totalBytes / 1024 ** 2}{' '}
               MiB
             </p>
-            <p className={c.note}>
+            <p className={imageStyles.note}>
               {t.limitSize} {limits.edge}px · {limits.pixels / 1000000} MP
             </p>
-            <p className={c.note}>{t.inputLimitations}</p>
+            <p className={imageStyles.note}>{t.inputLimitations}</p>
           </details>
           {!!rejected.length && (
-            <p role="alert" className={c.error}>
+            <p role="alert" className={imageStyles.error}>
               {t.intakeRejected}{' '}
               {rejected
                 .map(
@@ -234,7 +234,7 @@ export default function ImageResizeCrop({ locale }: ToolProps) {
             view.files
               .filter((item) => item.intake === 'failed')
               .map((item) => (
-                <p key={item.id} role="alert" className={c.error}>
+                <p key={item.id} role="alert" className={imageStyles.error}>
                   {item.file.name}:{' '}
                   {t.errors[item.error as keyof typeof t.errors] ??
                     t.errors.fallback}

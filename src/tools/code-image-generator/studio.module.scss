@@ -1,3 +1,6 @@
+@use '../../styles/overlay-surface' as overlay;
+@use '../../styles/workbench-recipes' as workbench;
+
 @layer t4f-tools {
   .studio {
     display: grid;
@@ -11,10 +14,7 @@
   }
 
   .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
+    @include workbench.toolbar(8px 12px);
     padding: 9px 12px;
     border-radius: var(--t4f-radius-lg);
     background: var(--t4f-workspace);
@@ -245,7 +245,7 @@
     min-width: 0;
   }
   .choiceLabel { font-size: 0.78rem; font-weight: 500; }
-  .choices { display: flex; flex-wrap: wrap; gap: 4px; }
+  .choices { @include workbench.wrap-actions(4px); }
   .choice {
     display: inline-flex;
     align-items: center;
@@ -375,8 +375,7 @@
     width: min(280px, calc(100vw - 26px));
     padding: 13px;
     border-radius: var(--t4f-radius-lg);
-    background: var(--t4f-surface-floating);
-    color: var(--t4f-text-primary);
+    @include overlay.surface;
     box-shadow: 0 12px 30px rgba(13, 17, 23, 0.18);
   }
 

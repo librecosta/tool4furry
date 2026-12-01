@@ -1,3 +1,5 @@
+@use '../../styles/workbench-recipes' as workbench;
+
 @layer t4f-tools {
   .workspace {
     --uuid-rule: color-mix(in srgb, var(--t4f-text-secondary) 18%, transparent);
@@ -31,11 +33,8 @@
 
   .toolbar, .topTabs, .subTabs, .choices, .actions, .quickFooter, .resultFooter,
   .bar, .formats, .pagination, .convert, .batchActions, .stats {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    @include workbench.toolbar;
     min-width: 0;
-    flex-wrap: wrap;
   }
   .toolbar {
     justify-content: space-between;

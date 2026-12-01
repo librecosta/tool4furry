@@ -18,7 +18,7 @@ import { Tooltip } from '../../ui/Tooltip';
 import { ErrorText, Frame, saveBlob, useBlobUrl } from '../general/ui';
 import { useJob } from '../general/use-job';
 import { LocalError } from '../general/bounds';
-import form from '../../workbench/form-tool-layout.module.scss';
+import selection from '../../ui/selection.module.scss';
 import s from './qr-workspace.module.scss';
 import parameters from './qr-parameters.module.scss';
 import { QrMatrixError } from './matrix/classification';
@@ -461,11 +461,11 @@ export default function QrStudio({ locale }: ToolProps) {
           }
         }}>
         <div className={s.sceneHeader}>
-          <Tabs.List className={`${form.segmented} ${s.sceneControls} ${s.modeList}`}
+          <Tabs.List className={`${selection.group} ${s.sceneControls} ${s.modeList}`}
             aria-label={t("qr-code-generator.qrType")} activateOnFocus>
             <Tabs.Indicator className={s.modeIndicator} />
-            <Tabs.Tab value="2d" className={form.segment}>2D</Tabs.Tab>
-            <Tabs.Tab value="ai" className={form.segment}>AI</Tabs.Tab>
+            <Tabs.Tab value="2d" className={selection.item}>2D</Tabs.Tab>
+            <Tabs.Tab value="ai" className={selection.item}>AI</Tabs.Tab>
           </Tabs.List>
           {mode === '2d' && <div className={s.composer}>
             <form className={s.compose} onSubmit={event => { event.preventDefault(); submit(); }}>

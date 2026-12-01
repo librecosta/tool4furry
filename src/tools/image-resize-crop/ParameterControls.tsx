@@ -1,8 +1,9 @@
 import { useId } from 'react';
+import { SegmentedControl } from '../../ui/SegmentedControl';
+import motion from '../../styles/motion.module.scss';
 import type { Capabilities } from '../image/browser-codec';
 import type { NativeImageFormat } from '../image/types';
-import c from '../image-converter/converter.styles.module.scss';
-import form from '../../workbench/form-tool-layout.module.scss';
+import imageStyles from '../image/image-workbench.module.scss';
 import s from './resize.styles.module.scss';
 import type { ResizeMessages } from './messages';
 
@@ -19,20 +20,20 @@ export function ParameterChoices<Value extends string>({
 }) {
   const name = useId();
   return (
-    <fieldset className={c.group}>
-      <legend className={c.legend}>{label}</legend>
+    <fieldset className={imageStyles.group}>
+      <legend className={imageStyles.legend}>{label}</legend>
       <div className={s.parameterChoices}>
         {options.map(option => (
           <label key={option.value} className={[
-            s.parameterChoice, c.parameterControl,
+            s.parameterChoice, motion.selection,
             value === option.value && s.parameterChosen,
-            disabled && c.disabled,
+            disabled && imageStyles.disabled,
           ].filter(Boolean).join(' ')}>
             <input
               type="radio" name={name} value={option.value}
               checked={value === option.value} disabled={disabled}
               onChange={() => onValueChange(option.value)}
-              className={c.radio}
+              className={imageStyles.radio}
             />
             <span>{option.label}</span>
           </label>
@@ -52,23 +53,15 @@ export function ParameterModes({
   t: ResizeMessages;
 }) {
   return (
-    <div role="group" aria-label={t.parameterModes} className={form.segmented}>
-      {([false, true] as const).map((value) => (
-        <button
-          key={String(value)}
-          type="button"
-          aria-pressed={advanced === value}
-          className={[
-            form.segment,
-            c.parameterControl,
-            advanced === value && form.segmentSelected,
-          ].filter(Boolean).join(' ')}
-          onClick={() => onChange(value)}
-        >
-          {value ? t.advanced : t.quick}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl
+      label={t.parameterModes}
+      value={advanced}
+      items={[
+        { value: false, label: t.quick },
+        { value: true, label: t.advanced },
+      ]}
+      onValueChange={onChange}
+    />
   );
 }
 
@@ -87,18 +80,18 @@ export function FormatChoices({
 }) {
   const name = useId();
   return (
-    <fieldset className={c.group}>
-      <legend className={c.legend}>{t.format}</legend>
-      <div className={[c.choices, s.formats].filter(Boolean).join(' ')}>
+    <fieldset className={imageStyles.group}>
+      <legend className={imageStyles.legend}>{t.format}</legend>
+      <div className={[imageStyles.choices, s.formats].filter(Boolean).join(' ')}>
         {(['png', 'jpeg', 'webp'] as const).map((format) => {
           const unavailable = disabled || !capabilities?.[format]?.supported;
           return (
             <label
               key={format}
               className={[
-                c.choice,
-                value === format && !unavailable && c.chosen,
-                unavailable && c.disabled,
+                imageStyles.choice,
+                value === format && !unavailable && imageStyles.chosen,
+                unavailable && imageStyles.disabled,
               ].filter(Boolean).join(' ')}
             >
               <input
@@ -113,9 +106,9 @@ export function FormatChoices({
                     : undefined
                 }
                 onChange={() => onChange(format)}
-                className={c.radio}
+                className={imageStyles.radio}
               />
-              <span className={c.choiceLabel}>
+              <span className={imageStyles.choiceLabel}>
                 {format === 'jpeg' ? 'JPEG' : format.toUpperCase()}
               </span>
             </label>

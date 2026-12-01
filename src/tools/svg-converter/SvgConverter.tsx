@@ -4,7 +4,7 @@ import type { ToolProps } from '../types';
 import { Frame } from '../general/ui';
 import { resolveImageLimits } from '../image/limits';
 import { createSvgNamer } from './core';
-import { Choice } from './Preview';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Rasterize } from './Rasterize';
 import notice from './svg-converter.NOTICE.txt?url&no-inline';
 import s from './studio.module.scss';
@@ -32,8 +32,8 @@ export default function SvgConverter({ locale }: ToolProps) {
   ];
   return <Frame locale={locale}>
     <div className={s.stack} data-svg-converter-studio data-svg-license={notice}>
-      <Choice className={s.modeNav} label={t("svg-converter.conversionMode")} value={mode} items={items}
-        onChange={next => { setMode(next); setVisited(previous => previous.has(next) ? previous : new Set([...previous, next])); }}/>
+      <SegmentedControl unstyled buttonFeedback density="compact" className={`${s.choice} ${s.modeNav}`} label={t("svg-converter.conversionMode")} value={mode} items={items}
+        onValueChange={next => { setMode(next); setVisited(previous => previous.has(next) ? previous : new Set([...previous, next])); }}/>
       <div hidden={mode !== 'rasterize'}><Rasterize locale={locale} t={t} imageLimits={limits} nameOutput={nameOutput}/></div>
       {(['vectorize', 'embed'] as const).map(kind => visited.has(kind) &&
         <div key={kind} hidden={mode !== kind}>

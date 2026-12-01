@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import { HexColorPicker } from 'react-colorful';
+import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
 import {
   CopyIcon,
   EyedropperIcon,
@@ -33,7 +33,6 @@ import { ImageSampler, type SamplePreview } from './ImageSampler';
 import { ShareDialog } from './ShareDialog';
 import notice from './colorthief.NOTICE.txt?url';
 import pickerNotice from '../../ui/color-picker/react-colorful.NOTICE.txt?url';
-import '../../ui/color-picker/color-picker.css';
 
 export function ColorRow({ color, preview, index, length, session, pick, selected, picking, select, copy, t }: {
   color: Swatch; index: number; length: number; session: PaletteSession;
@@ -93,9 +92,7 @@ export function AddColor({ disabled, add, t }: { disabled: boolean; add: (hex: s
     <Popover.Portal><Popover.Positioner sideOffset={8} collisionPadding={12} className={s.popoverPositioner}>
       <Popover.Popup aria-label={t.add} initialFocus={input} className={[s.popover, s.addColor, motion.dialog].filter(Boolean).join(' ')}>
         <div className={s.stack}>
-          <div data-palette-color-picker role="group" aria-label={t.chooseColor}>
-            <HexColorPicker color={pickerColor} onChange={color => { setPickerColor(color); setValue(color.toUpperCase()); setError(false); }}/>
-          </div>
+          <HexColorPicker label={t.chooseColor} color={pickerColor} onChange={color => { setPickerColor(color); setValue(color.toUpperCase()); setError(false); }}/>
           <div className={s.row}>
             <span aria-hidden="true" className={s.addPreview} style={{backgroundColor: pickerColor}}/>
             <form id={formId} className={s.addInput} onSubmit={event => { event.preventDefault(); if (!normalizeHex(value)) { setError(true); input.current?.focus(); } else if (add(value)) setOpen(false); }}>

@@ -3,12 +3,21 @@ import { compile } from 'sass-embedded';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
-it('keeps Converter style exports used by existing crop, compressor and comic controls', () => {
-  const css = compile('src/tools/image-converter/converter.styles.module.scss').css;
+it('keeps image workbench style exports available to their actual consumers', () => {
+  const css = compile('src/tools/image/image-workbench.module.scss').css;
   const classes = new Set([...css.matchAll(/\.([a-zA-Z_][\w-]*)/g)].map(([, name]) => name));
-  for (const file of ['image-resize-crop/ParameterControls', 'image-compressor/ImageCompressor', 'comic-page-organizer/ExportSettings']) {
+  for (const file of [
+    'image-converter/ImageConverter', 'image-converter/BatchDownload',
+    'image-resize-crop/ParameterControls', 'image-resize-crop/SingleEditor',
+    'image-resize-crop/ImageResizeCrop', 'image-resize-crop/BatchPanel',
+    'image-compressor/ImageCompressor', 'image-watermark/ImageWatermark', 'image-watermark/WatermarkPreview',
+    'comic-page-organizer/ComicPageOrganizer', 'comic-page-organizer/ExportSettings',
+  ]) {
     const source = readFileSync(`src/tools/${file}.tsx`, 'utf8');
-    for (const [, name] of source.matchAll(/\bc\.(\w+)/g)) expect(classes.has(name), `${file}: c.${name}`).toBe(true);
+    expect(source).toContain("from '../image/image-workbench.module.scss'");
+    for (const [, name] of source.matchAll(/\bimageStyles\.(\w+)/g)) {
+      expect(classes.has(name), `${file}: imageStyles.${name}`).toBe(true);
+    }
   }
 });
 
@@ -26,7 +35,7 @@ it('keeps the existing Wide Form geometry and a single shared responsive recipe 
   expect(form).toMatch(/\.main\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*2/);
 });
 
-it('owns the Converter panel, header and segmented visuals as well as the responsive columns', () => {
+it('keeps the shared panel, header and selection visuals available without a Converter style bridge', () => {
   const form = compile('src/workbench/form-tool-layout.module.scss').css;
   const panel = form.match(/\.settingsPanel\s*\{([^}]*)\}/)?.[1];
   expect(panel).toMatch(/gap:\s*var\(--t4f-space-16\);/);
@@ -34,9 +43,10 @@ it('owns the Converter panel, header and segmented visuals as well as the respon
   expect(panel).toMatch(/background-color:\s*var\(--t4f-surface-panel\);/);
   expect(panel).toMatch(/border-radius:\s*var\(--t4f-radius-lg\);/);
   expect(form).toMatch(/\.settingsTitle\s*\{[^}]*font-size:\s*18px;[^}]*font-weight:\s*600/);
-  expect(form).toMatch(/\.segmented\s*\{[^}]*padding:\s*var\(--t4f-space-4\);[^}]*background-color:\s*var\(--t4f-input-surface\)/);
-  expect(form).toMatch(/\.segment\s*\{[^}]*min-height:\s*44px;[^}]*background-color:\s*transparent/);
-  expect(form).toContain('prefers-reduced-motion: reduce');
+  const selection = compile('src/ui/selection.module.scss').css;
+  expect(selection).toMatch(/\.group\s*\{[^}]*padding:\s*var\(--t4f-space-4\);[^}]*background-color:\s*var\(--t4f-input-surface\)/);
+  expect(selection).toMatch(/\.item\.buttonFeedback\s*\{[^}]*min-height:\s*var\(--selection-size, var\(--t4f-control-height-regular\)\);[^}]*background-color:\s*transparent/);
+  expect(selection).toContain('prefers-reduced-motion: reduce');
   const converter = compile('src/tools/image-converter/converter.styles.module.scss').css;
   // No duplicate panel values or preprocessor-specific composition bridge remains.
   expect(converter).not.toContain('composes:');

@@ -54,7 +54,6 @@ it('delivers the shared editor from its Published consumers', () => {
     'src/tools/ToolRuntime.tsx',
     'src/tools/registry.ts',
     'src/tools/general/ui.tsx',
-    'src/tools/general/TextWorkspace.tsx',
     'src/workbench/WorkbenchShell.tsx',
     'src/layouts/SiteLayout.astro',
   ]) {

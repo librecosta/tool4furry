@@ -4,11 +4,11 @@ import {
   DownloadSimpleIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon,
   RepeatIcon, SquareIcon, WaveformIcon,
 } from '@phosphor-icons/react';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Button, IconButton } from '../../ui/Button';
 import { SelectField } from '../../ui/SelectField';
 import { TextField } from '../../ui/TextField';
 import { Tooltip } from '../../ui/Tooltip';
-import form from '../../workbench/form-tool-layout.module.scss';
 import type { ToolProps } from '../types';
 import { ErrorText, Frame, Picker, saveBlob } from '../general/ui';
 import {
@@ -248,13 +248,10 @@ export default function AudioTrimmer({ locale }: ToolProps) {
         </div>
         <section className={s.timeline} aria-label={t("audio-trimmer.audioTimeline")}>
           <div className={s.timelineHead}>
-            <div className={form.segmented} role="group" aria-label={t("audio-trimmer.trimMode")}>
-              {(['keep', 'remove'] as const).map(key => <Button key={key} size="sm" variant="ghost"
-                className={mode === key ? form.segment + ' ' + form.segmentSelected : form.segment}
-                aria-pressed={mode === key} onClick={() => edit(() => setMode(key))}>
-                {key === 'keep' ? t("audio-trimmer.keepSelection") : t("audio-trimmer.removeSelection")}
-              </Button>)}
-            </div>
+            <SegmentedControl label={t("audio-trimmer.trimMode")} value={mode}
+              items={[{ value: 'keep', label: t("audio-trimmer.keepSelection") },
+                { value: 'remove', label: t("audio-trimmer.removeSelection") }]}
+              onValueChange={next => edit(() => setMode(next))} buttonFeedback />
             <div className={s.zoom}>
               <IconButton size="sm" variant="ghost" label={t("audio-trimmer.zoomOut")} disabled={!zoom}
                 onClick={() => setZoom(zoom - 1)}><MinusIcon aria-hidden /></IconButton>

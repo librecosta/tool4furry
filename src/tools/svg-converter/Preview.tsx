@@ -1,6 +1,7 @@
 import { type Translate as MessageTranslator } from '../../i18n/runtime';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ArrowsOutIcon, ArrowsInIcon, MinusIcon, PlusIcon, CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Button, IconButton } from '../../ui/Button';
 import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewView } from '../image/preview-geometry';
 import type { Size } from './core';
@@ -11,21 +12,8 @@ export type Backdrop = 'grid' | 'light' | 'dark';
 export type ViewMode = 'original' | 'result' | 'compare' | 'side';
 export interface Picture extends Size { url: string; alt: string }
 
-export function Choice<T extends string | number>({ value, items, label, onChange, className }: {
-  value: T;
-  items: readonly { value: T; label: string; disabled?: boolean }[];
-  label: string;
-  onChange: (value: T) => void;
-  className?: string;
-}) {
-  return <div role="group" aria-label={label} className={[s.choice, className].filter(Boolean).join(' ')}>
-    {items.map(item => <Button key={item.value} size="sm" variant="ghost" disabled={item.disabled} aria-pressed={value === item.value}
-      onClick={() => onChange(item.value)}>{item.label}</Button>)}
-  </div>;
-}
-
 export function BackgroundChoice({ t, value, onChange }: { t: Translate; value: Backdrop; onChange: (value: Backdrop) => void }) {
-  return <Choice value={value} label={t("svg-converter.previewBackground")} onChange={onChange} items={[
+  return <SegmentedControl unstyled buttonFeedback className={s.choice} value={value} label={t("svg-converter.previewBackground")} onValueChange={onChange} items={[
     { value: 'grid', label: t("svg-converter.checkerboard") }, { value: 'light', label: t("svg-converter.white") },
     { value: 'dark', label: t("svg-converter.dark") },
   ]} />;

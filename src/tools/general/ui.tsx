@@ -64,70 +64,6 @@ export function saveBlob(blob: Blob, filename: string) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export function Copy({
-  value,
-  locale,
-  enabled = !!value,
-}: {
-  value: string;
-  locale: Locale;
-  enabled?: boolean;
-}) {
-  const [message, setMessage] = useState('');
-  useEffect(() => {
-    setMessage('');
-  }, [value]);
-  return (
-    <>
-      <Button
-        disabled={!enabled}
-        onClick={() => {
-          void Promise.resolve()
-            .then(() => navigator.clipboard.writeText(value))
-            .then(
-              () => setMessage(translate(locale, "general.copied")),
-              () =>
-                setMessage(
-                  translate(locale, "general.copyFailedSelectAndCopyTheText"),
-                ),
-            );
-        }}
-      >
-        {translate(locale, "general.copy")}
-      </Button>
-      {message && (
-        <span role="status" className={s.note}>
-          {message}
-        </span>
-      )}
-    </>
-  );
-}
-export function TextDelivery({
-  value,
-  locale,
-  filename = 'result.txt',
-  mime = 'text/plain;charset=utf-8',
-  enabled = !!value,
-}: {
-  value: string;
-  locale: Locale;
-  filename?: string;
-  mime?: string;
-  enabled?: boolean;
-}) {
-  return (
-    <div className={s.row}>
-      <Copy value={value} locale={locale} enabled={enabled} />
-      <Button
-        disabled={!enabled}
-        onClick={() => saveBlob(new Blob([value], { type: mime }), filename)}
-      >
-        {translate(locale, "general.download")}
-      </Button>
-    </div>
-  );
-}
 export function Picker({
   locale,
   onFiles,
@@ -198,57 +134,6 @@ export type FileRow = {
   file: File;
   detail?: string;
 };
-export function FileRows({
-  rows,
-  locale,
-  onChange,
-}: {
-  rows: FileRow[];
-  locale: Locale;
-  onChange: (rows: FileRow[]) => void;
-}) {
-  const move = (at: number, to: number) => {
-    const next = [...rows];
-    next.splice(to, 0, next.splice(at, 1)[0]);
-    onChange(next);
-  };
-  return (
-    <ul className={s.list}>
-      {rows.map((row, i) => (
-        <li key={row.id} className={s.item}>
-          <div className={s.grow}>
-            {row.file.name}
-            <p className={s.note}>
-              {(row.file.size / 1024).toFixed(1)} KB {row.detail}
-            </p>
-          </div>
-          <Button
-            size="sm"
-            disabled={i === 0}
-            aria-label={translate(locale, "general.moveUp", { name: (row.file.name) })}
-            onClick={() => move(i, i - 1)}
-          >
-            ↑
-          </Button>
-          <Button
-            size="sm"
-            disabled={i === rows.length - 1}
-            aria-label={translate(locale, "general.moveDown", { name: (row.file.name) })}
-            onClick={() => move(i, i + 1)}
-          >
-            ↓
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => onChange(rows.filter((r) => r.id !== row.id))}
-          >
-            {translate(locale, "general.remove")}
-          </Button>
-        </li>
-      ))}
-    </ul>
-  );
-}
 export function useBlobUrl(blob?: Blob) {
   const [url, setUrl] = useState<string>();
   useEffect(() => {

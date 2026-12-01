@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Region } from '../config/region';
 import { localizedPath, type Locale } from '../i18n/locale';
+import { Button } from '../ui/Button';
+import { SegmentedControl } from '../ui/SegmentedControl';
 import WorkbenchShell from '../workbench/WorkbenchShell';
+import form from '../workbench/form-tool-layout.module.scss';
 import {
   Buttons, ColorControls, Feedback, Inputs, Motion, Overlays, Selection,
 } from './GalleryControls';
@@ -112,26 +115,49 @@ const workbenchHints = { form: 'galleryFormHint', batch: 'galleryBatchHint', can
 
 function Workbench(props: GalleryContext) {
   const { t } = props;
+  const [advanced, setAdvanced] = useState(false);
+  const [preview, setPreview] = useState<boolean>();
   return (
-    <GalleryExample {...props} wide title="WorkbenchShell / TextWorkbench"
-      source={['src/workbench/WorkbenchShell.tsx', 'src/workbench/form-tool-layout.module.scss', 'src/ui/text-editor/TextWorkbench.tsx']}
-      consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryTextCleaner, 'text-cleaner']]}
-      snippet={'<WorkbenchShell mode="form" formWidth="wide" labels={labels} right={settings}>\n  {preview}\n</WorkbenchShell>'}>
-      <ul className={s.patterns}>
-        {(['form', 'batch', 'canvas'] as const).map(mode => (
-          <li key={mode}>
-            <h3>{t[mode]}</h3>
-            <p className={s.description}>{t[workbenchHints[mode]]}</p>
-            <a className={s.link} href={`/lab/${mode}/`}>{t.galleryOpenExample} · {t[mode]}</a>
+    <>
+      <GalleryExample {...props} wide title="WorkbenchShell / TextWorkbench"
+        source={['src/workbench/WorkbenchShell.tsx', 'src/workbench/form-tool-layout.module.scss', 'src/ui/text-editor/TextWorkbench.tsx']}
+        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryTextCleaner, 'text-cleaner']]}
+        snippet={'<WorkbenchShell mode="form" formWidth="wide" labels={labels} right={settings}>\n  {preview}\n</WorkbenchShell>'}>
+        <ul className={s.patterns}>
+          {(['form', 'batch', 'canvas'] as const).map(mode => (
+            <li key={mode}>
+              <h3>{t[mode]}</h3>
+              <p className={s.description}>{t[workbenchHints[mode]]}</p>
+              <a className={s.link} href={`/lab/${mode}/`}>{t.galleryOpenExample} · {t[mode]}</a>
+            </li>
+          ))}
+          <li>
+            <h3>{t.galleryTextWorkbench}</h3>
+            <p className={s.description}>{t.galleryTextHint}</p>
+            <a className={s.link} href={localizedPath('/tools/text-cleaner/', props.region, props.locale)}>{t.galleryTextCleaner}</a>
           </li>
-        ))}
-        <li>
-          <h3>{t.galleryTextWorkbench}</h3>
-          <p className={s.description}>{t.galleryTextHint}</p>
-          <a className={s.link} href={localizedPath('/tools/text-cleaner/', props.region, props.locale)}>{t.galleryTextCleaner}</a>
-        </li>
-      </ul>
-    </GalleryExample>
+        </ul>
+      </GalleryExample>
+      <GalleryExample {...props} wide title={t.gallerySettingsPanel}
+        source={['src/workbench/form-tool-layout.module.scss', 'src/styles/_workbench-recipes.scss']}
+        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryZipManager, 'zip-manager']]}
+        snippet={'<section className={form.settingsPanel}>\n  <header className={form.settingsHeader}>\n    <h3 className={form.settingsTitle}>Settings</h3>\n    <SegmentedControl {...modeProps} />\n  </header>\n  <div className={styles.row}>{actions}</div>\n</section>'}>
+        <section className={form.settingsPanel} aria-labelledby="gallery-settings-title">
+          <header className={form.settingsHeader}>
+            <h3 id="gallery-settings-title" className={form.settingsTitle}>{t.gallerySettings}</h3>
+            <SegmentedControl label={t.gallerySettings} value={advanced} onValueChange={setAdvanced}
+              items={[{ value: false, label: t.galleryQuick }, { value: true, label: t.galleryAdvanced }]} />
+          </header>
+          <div className={s.row}>
+            <Button variant="primary" onClick={() => setPreview(advanced)}>{t.preview}</Button>
+            <Button variant="ghost" onClick={() => { setAdvanced(false); setPreview(undefined); }}>{t.reset}</Button>
+          </div>
+          {preview !== undefined && <p className={s.description} role="status">
+            {t.galleryPreview} · {preview ? t.galleryAdvanced : t.galleryQuick}
+          </p>}
+        </section>
+      </GalleryExample>
+    </>
   );
 }
 
