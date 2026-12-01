@@ -1,12 +1,15 @@
 @layer t4f-ui {
   .viewport {
+    // The scrollport needs room to paint each card's shadow without a hard edge.
+    --toast-shadow-bleed: var(--t4f-space-12);
     position: fixed;
     z-index: var(--t4f-layer-toast);
-    top: calc(16px + env(safe-area-inset-top, 0px));
+    top: calc(16px + env(safe-area-inset-top, 0px) - var(--toast-shadow-bleed));
     left: 50%;
     transform: translateX(-50%);
-    width: min(440px, calc(100% - 32px));
-    max-height: min(36dvh, 320px);
+    width: calc(min(440px, 100% - 32px) + 2 * var(--toast-shadow-bleed));
+    max-height: calc(min(36dvh, 320px) + 2 * var(--toast-shadow-bleed));
+    padding: var(--toast-shadow-bleed);
     overflow-y: auto;
     overscroll-behavior: contain;
     display: grid;
@@ -24,7 +27,7 @@
     background-color: var(--toast-surface, var(--t4f-surface-floating));
     border-radius: var(--t4f-radius-lg);
     padding: 6px 8px 6px 12px;
-    box-shadow: var(--t4f-shadow-floating);
+    box-shadow: var(--t4f-shadow-soft);
     pointer-events: auto;
     opacity: 1;
     transform: translateY(0);
