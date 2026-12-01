@@ -1,0 +1,44 @@
+@mixin action {
+  --editorial-link-scale: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--t4f-space-8);
+  min-height: 44px;
+  color: var(--t4f-accent);
+  text-decoration: none;
+  transition-property: color;
+  transition-duration: 180ms;
+
+  &:where(:hover, :focus-visible) {
+    color: var(--t4f-text-primary);
+    --editorial-link-scale: 0.62;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0ms;
+  }
+}
+
+@mixin label {
+  position: relative;
+  display: inline-block;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -3px;
+    height: 1px;
+    background-color: currentColor;
+    pointer-events: none;
+    transform: scaleX(var(--editorial-link-scale, 1));
+    transform-origin: left;
+    transition: transform 180ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      transition-duration: 0ms;
+    }
+  }
+}

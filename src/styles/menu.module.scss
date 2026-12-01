@@ -1,3 +1,5 @@
+@use './overlay-surface' as overlay;
+
 @layer t4f-ui {
   .positioner {
     z-index: var(--t4f-layer-floating);
@@ -10,13 +12,11 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--t4f-space-8);
-    background-color: var(--t4f-surface-floating);
-    color: var(--t4f-text-primary);
+    @include overlay.surface;
     border-width: 1px;
     border-style: solid;
     border-color: var(--t4f-border-strong);
     border-radius: var(--t4f-radius-lg);
-    box-shadow: var(--t4f-shadow-floating);
   }
 
   .label {

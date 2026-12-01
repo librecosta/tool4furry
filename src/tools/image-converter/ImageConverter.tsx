@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ToolProps } from '../types';
 import WorkbenchShell from '../../workbench/WorkbenchShell';
 import form from '../../workbench/form-tool-layout.module.scss';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { FileDropzone } from '../../ui/FileDropzone';
 import { Button } from '../../ui/Button';
 import { TextField } from '../../ui/TextField';
@@ -260,27 +261,20 @@ export default function ImageConverter({ locale }: ToolProps) {
             <h2 id="converter-settings" className={form.settingsTitle}>
               {t.settings}
             </h2>
-            <div role="group" aria-label={t.modes} className={form.segmented}>
-              {(['quick', 'advanced'] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  disabled={view.checkingCapabilities}
-                  aria-pressed={state.mode === mode}
-                  className={[
-                    form.segment,
-                    s.parameterControl,
-                    state.mode === mode && form.segmentSelected,
-                  ].filter(Boolean).join(' ')}
-                  onClick={() => {
-                    setQualityDraft(undefined);
-                    session?.mode(mode);
-                  }}
-                >
-                  {t[mode]}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              label={t.modes}
+              value={state.mode}
+              items={[
+                { value: 'quick', label: t.quick },
+                { value: 'advanced', label: t.advanced },
+              ]}
+              disabled={view.checkingCapabilities}
+              itemClassName={s.parameterControl}
+              onValueChange={(mode) => {
+                setQualityDraft(undefined);
+                session?.mode(mode);
+              }}
+            />
           </div>
           <fieldset className={s.group}>
             <legend className={s.legend}>{t.formats}</legend>

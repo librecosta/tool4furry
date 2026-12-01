@@ -137,6 +137,15 @@ export default defineConfig({
             ),
           };
         },
+        generateBundle(_, bundle) {
+          for (const item of Object.values(bundle)) {
+            const sources = item.type === 'chunk' ? Object.keys(item.modules) : item.originalFileNames ?? [];
+            for (const id of sources) {
+              if (/(?:^|\/)src\/lab\//.test(id.replaceAll('\\', '/')))
+                this.error('DEV Lab resource leaked into ' + item.fileName + ': ' + id);
+            }
+          }
+        },
       },
       {
         // Check actual emitted client modules, including dependencies merged into shared chunks.

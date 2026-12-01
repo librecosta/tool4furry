@@ -141,7 +141,7 @@ export default function BitmapStudio({ embed, locale, t, limits, nameOutput }: {
         <div><strong title={source!.file.name}>{source!.file.name}</strong>
           <span className={s.info}>{source!.width} × {source!.height} · {source!.info.format.toUpperCase()} · {units(source!.file.size)}</span></div>
         <input ref={picker} hidden type="file" accept={imageAccept} onChange={event => { load(event.currentTarget.files?.[0]); event.currentTarget.value = ''; }}/>
-        <Button size="sm" variant="ghost" className={s.fieldButton} onClick={() => picker.current?.click()} loading={imported.busy}><FileArrowUpIcon size={15}/>{t("svg-converter.replaceImage")}</Button>
+        <Button size="sm" variant="field" onClick={() => picker.current?.click()} loading={imported.busy}><FileArrowUpIcon size={15}/>{t("svg-converter.replaceImage")}</Button>
       </div>
       <div className={s.bitmapLayout}>
         <section className={s.bitmapPreview}>
@@ -217,8 +217,8 @@ export default function BitmapStudio({ embed, locale, t, limits, nameOutput }: {
             <p className={s.info}>{work ? t("svg-converter.workingSize") + work.width + ' × ' + work.height +
               (reduced ? t("svg-converter.resizedProportionallyForTracing") : '')
               : t("svg-converter.pixelArtNeedsAnUnscaledImageWithin")}</p>
-            {trace.busy ? <Button variant="ghost" className={s.fieldButton} onClick={trace.invalidate}>{t("svg-converter.cancelTracing")}</Button>
-              : <Button variant="ghost" className={s.fieldButton} onClick={run} disabled={!work || imported.busy}>{lastTrace ? t("svg-converter.traceAgain") : t("svg-converter.vectorize")}</Button>}
+            {trace.busy ? <Button variant="field" onClick={trace.invalidate}>{t("svg-converter.cancelTracing")}</Button>
+              : <Button variant="field" onClick={run} disabled={!work || imported.busy}>{lastTrace ? t("svg-converter.traceAgain") : t("svg-converter.vectorize")}</Button>}
           </>}
           <Button variant="primary" disabled={!eligible} onClick={() => { if (blob) saveBlob(blob, nameOutput(source!.file.name, 'svg')); }}>
             <DownloadSimpleIcon size={17}/>{t("svg-converter.downloadSvg")}</Button>

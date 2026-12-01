@@ -5,7 +5,7 @@ import { Button } from '../../ui/Button';
 import { TextField } from '../../ui/TextField';
 import motion from '../../styles/motion.module.scss';
 import s from './styles.module.scss';
-import '../palette-extractor/color-picker.css';
+import '../../ui/color-picker/color-picker.css';
 
 export function ColorField({label, value, draft, onDraft, onCommit, error, invalid, apply, cancel}: {
   label: string; value: string; draft: string; onDraft: (value: string) => void; onCommit: (value: string) => void;

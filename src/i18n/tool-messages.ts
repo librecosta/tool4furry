@@ -11,7 +11,7 @@ const sharedScopes = {
   general: undefined,
   image: ['image-converter', 'image-resize-crop', 'image-watermark'],
   'ui-creative-assets': ['code-image-generator', 'qr-code-generator'],
-  'ui-date-time': ['timestamp-converter', 'qr-code-generator'],
+  'ui-date-time': ['timestamp-converter', 'qr-code-generator', 'lab'],
 } satisfies Partial<Record<Scope, readonly string[] | undefined>>;
 
 export function projectToolMessages(tool: string, locale: Locale): MessageProjection {

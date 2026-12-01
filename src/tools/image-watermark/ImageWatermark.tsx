@@ -16,7 +16,7 @@ import type { ImageOutputFormat } from '../image/types';
 import { recommendations } from '../image-converter/presets';
 import c from '../image-converter/converter.styles.module.scss';
 import form from '../../workbench/form-tool-layout.module.scss';
-import pickerNotice from '../palette-extractor/react-colorful.NOTICE.txt?url';
+import pickerNotice from '../../ui/color-picker/react-colorful.NOTICE.txt?url';
 import { defaults, validSettings, type WatermarkSettings } from './render';
 import { WatermarkSession, type View } from './session';
 import { WatermarkPreview } from './WatermarkPreview';

@@ -9,35 +9,31 @@
     }
   }
 
-  .backdrop {
+  .backdrop, .dialog {
     opacity: 1;
-    transition-property: opacity;
     transition-duration: 300ms;
     transition-timing-function: ease-out;
-
-    &:where(:is([data-starting-style], [data-ending-style])) {
-      opacity: 0;
-    }
 
     @media (prefers-reduced-motion: reduce) {
       transition-duration: 0ms;
     }
   }
 
+  .backdrop {
+    transition-property: opacity;
+
+    &:where(:is([data-starting-style], [data-ending-style])) {
+      opacity: 0;
+    }
+  }
+
   .dialog {
-    opacity: 1;
     scale: 1;
     transition-property: opacity, scale;
-    transition-duration: 300ms;
-    transition-timing-function: ease-out;
 
     &:where(:is([data-starting-style], [data-ending-style])) {
       opacity: 0;
       scale: 0.98;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      transition-duration: 0ms;
     }
   }
 

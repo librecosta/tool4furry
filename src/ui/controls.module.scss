@@ -77,7 +77,8 @@
     }
   }
 
-  .ghost {
+  .ghost,
+  .fieldButton {
     background-color: transparent;
     border-color: transparent;
 
@@ -148,6 +149,14 @@
 
     &:where(:active) {
       background-color: var(--t4f-action-tint);
+    }
+  }
+
+  .fieldButton {
+    background-color: var(--t4f-input-surface);
+
+    &:where(:hover:not(:disabled)) {
+      background-color: var(--t4f-surface-hover);
     }
   }
 

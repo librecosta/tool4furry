@@ -9,7 +9,7 @@ import { useToast } from '../../ui/Toast';
 import { Tooltip } from '../../ui/Tooltip';
 import { errorText } from '../general/ui';
 import { colorValues, parseColor, type RGB } from './core';
-import '../palette-extractor/color-picker.css';
+import '../../ui/color-picker/color-picker.css';
 import s from './color-contrast.module.scss';
 
 type ParsedColor = { color?: ReturnType<typeof colorValues> & { channels: RGB }; error?: string };

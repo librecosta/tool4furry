@@ -1,0 +1,28 @@
+@mixin panel {
+  min-width: 0;
+  padding: var(--t4f-space-16);
+  background-color: var(--t4f-surface-panel);
+  border-radius: var(--t4f-radius-lg);
+}
+
+@mixin panel-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+@mixin field-stack {
+  display: grid;
+  gap: var(--t4f-space-16);
+}
+
+@mixin wrap-actions($gap: var(--t4f-space-8)) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $gap;
+}
+
+@mixin toolbar($gap: var(--t4f-space-8)) {
+  @include wrap-actions($gap);
+  align-items: center;
+}

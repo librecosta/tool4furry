@@ -295,10 +295,15 @@ describe('UI primitives', () => {
         <UILab t={t} header={null} />
       </UiProvider>,
     );
-    const fields = within(screen.getByRole('region', { name: t.fields }));
+    expect(screen.getByRole('link', { name: t.gallerySelection }).getAttribute('aria-current')).toBe('location');
+    await user.click(screen.getByRole('link', { name: t.galleryInputs }));
+    const fields = within(await screen.findByRole('form', { name: t.fields }));
+    expect(window.location.hash).toBe('#inputs');
     await user.clear(fields.getByRole('textbox', { name: t.demoName }));
     await user.click(fields.getByRole('button', { name: t.validate }));
     expect(screen.getByRole('alert').textContent).toBe(t.nameError);
+    await user.click(screen.getByRole('link', { name: t.galleryOverlays }));
+    await screen.findByRole('heading', { name: t.galleryOverlays, level: 1 });
     await user.click(screen.getByRole('button', { name: t.confirmTrigger }));
     await user.click(screen.getByRole('button', { name: t.cancel }));
     expect(screen.getByText(`${t.confirmed}: 0`)).toBeTruthy();
@@ -307,6 +312,7 @@ describe('UI primitives', () => {
       screen.getByRole('button', { name: t.confirm }),
     );
     expect(screen.getByText(`${t.confirmed}: 1`)).toBeTruthy();
+    window.history.replaceState(null, '', window.location.pathname);
   });
 });
 

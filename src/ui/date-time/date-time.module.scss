@@ -1,3 +1,5 @@
+@use '../../styles/overlay-surface' as overlay;
+
 @layer t4f-ui {
   .anchor {
     position: relative;
@@ -33,9 +35,7 @@
     overscroll-behavior: contain;
     padding: var(--t4f-space-12);
     border-radius: var(--t4f-radius-lg);
-    color: var(--t4f-text-primary);
-    background: var(--t4f-surface-floating);
-    box-shadow: var(--t4f-shadow-floating);
+    @include overlay.surface;
     font-size: 14px;
   }
 

@@ -39,7 +39,7 @@ D1 验证（2026-11-01）：`pnpm check` 288 文件，0 错误/警告/提示；4
 
 只接收一张经过现有内核检查的静态 PNG/JPEG/WebP/受支持 AVIF。方向校正后的显示位图最长边 1600px，分析图最长边 640px；量化前均匀抽取最多约 32768 个有效像素。原图不上传、不修改、不持久保存。导入 AVIF 不加载编码 WASM。
 
-固定依赖 `colorthief@3.5.0` 使用已核对的浏览器 ESM `getPaletteSync(ImageData, …)`、OKLCH/sRGB、`ignoreWhite: false`。浏览器入口不引入 Node 的 sharp；锁文件中的可选 sharp peer 复用 Astro 已有依赖，没有新增综合图像引擎。[Color Thief MIT 通知](../src/tools/palette-extractor/colorthief.NOTICE.txt) 与 [react-colorful MIT 通知](../src/tools/palette-extractor/react-colorful.NOTICE.txt) 由工具懒加载入口引用，Published 构建完整分发；若降回 Draft，继续随私有入口排除。
+固定依赖 `colorthief@3.5.0` 使用已核对的浏览器 ESM `getPaletteSync(ImageData, …)`、OKLCH/sRGB、`ignoreWhite: false`。浏览器入口不引入 Node 的 sharp；锁文件中的可选 sharp peer 复用 Astro 已有依赖，没有新增综合图像引擎。[Color Thief MIT 通知](../src/tools/palette-extractor/colorthief.NOTICE.txt) 与 [react-colorful MIT 通知](../src/ui/color-picker/react-colorful.NOTICE.txt) 由工具懒加载入口引用。Color Thief 通知随取色工具交付，react-colorful 通知随使用色盘的 Published 工具交付。
 
 Alpha=0 在调用量化库前始终排除；存在不透明内容时阈值为 192，否则降到不超过 96 的有效阈值。全透明图片明确失败，不把隐藏 RGB 当成色彩。候选取较丰富的 20 色，结合真实面积、OKLCH 明度/色度与差异度排序；排除极小噪点与近重复颜色。Balanced/Colorful/Bright/Muted/Deep/Dark 是本工具的倾向，不能视作 Adobe Color 算法。
 
@@ -66,7 +66,7 @@ Palette 普通操作使用默认可见的轻中性表面，主要确认与下载
 - `pnpm check`：287 文件，0 错误/警告/提示；6 个相关测试文件、61 项全部通过，覆盖 Palette 算法/Session/UI、Crop 工作区、预览 Dialog 和 Workbench。`pnpm install --frozen-lockfile`、`git diff --check` 及受影响 Markdown 文件引用检查通过。未重复历史全套图片实验或本地全量测试；完整测试由既有 CI 执行。首次 CI 的 787 项中只有 Resize UI 仍查找旧“Done editing”入口，已同步为对话框内的“Close”，保留关闭后结果不失效的断言；该文件 19 项单独复跑通过。
 - `pnpm build:cn` / `pnpm build:global` 及内置守卫通过：各 15 个静态页面、两款真实 Published 工具。另扫描各 160 份产物，Palette 路由、选色器代码/局部 CSS/NOTICE 均未泄漏；证据为仓库外 `r2-production-isolation.json`。Registry、Loader 和构建配置未改。
 - 只收敛分享 Dialog、选色 Popover 与右上关闭外观；未改提色算法、分享布局数学/方向/比例/命名、Session、图片内核、SEO 或发布资格。
-- 固定新增 `react-colorful@5.8.1`，包内 MIT 及 Acknowledgements 保留于 [通知文件](../src/tools/palette-extractor/react-colorful.NOTICE.txt)，随工具入口引用；无额外传递运行依赖。其 React peer 为 `>=16.8.0`，当前 React 19.3.0 下通过检查、组件与 Chromium 验证。局部 [CSS](../src/tools/palette-extractor/color-picker.css) 仅适配尺寸、圆角及唯一键盘焦点，不创建公共选色框架。[上游](https://github.com/omgovich/react-colorful) 提供实际 API；版本/许可以本轮固定包与锁文件为准。
+- 固定新增 `react-colorful@5.8.1`，包内 MIT 及 Acknowledgements 保留于 [通知文件](../src/ui/color-picker/react-colorful.NOTICE.txt)，随工具入口引用；无额外传递运行依赖。其 React peer 为 `>=16.8.0`，当前 React 19.3.0 下通过检查、组件与 Chromium 验证。G1 将 [色盘样式](../src/ui/color-picker/color-picker.css) 迁入 UI 共享层，继续适配尺寸、圆角及键盘焦点。[上游](https://github.com/omgovich/react-colorful) 提供实际 API；版本/许可以本轮固定包与锁文件为准。
 - Chromium：CN 中文 Light 桌面 1200px 实测原图及 4:5 拖动/缩放、HEX 草稿/错误、可视面板拖动、Hue 方向键同步、取消不提交、新增确认、复制及基础 PNG。Global 英文 Dark 390px / Light 320px 实测选色、取消、原图/固定比例、方向、显示数量与下载；文档无横向溢出。手机视口不等于真实触摸设备。
 - 分享和图片取色 X、Resize 专注编辑 X、两款已发布工具共享预览 X：计算尺寸 44×44px、0px 边框、可见中性背景；键盘轮廓 2px，Escape、点击关闭和焦点返回可用。`controls.dialogClose` 也用于现有 Workbench 参数抽屉；取消/确认业务按钮不改。
 - 四份本轮真实下载（原图 1000×590、拖动缩放 4:5 的 1080×1350、七色基础 1260×240、手机单色侧带 1200×1200）保留在仓库外 `../.validation/palette/r2-*`，独立解码证据随本轮验证记录保存。连续下载文件名不同；下载仅使用当前已验证 Blob，无系统分享入口。

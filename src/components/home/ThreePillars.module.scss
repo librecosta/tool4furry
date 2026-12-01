@@ -1,55 +1,13 @@
+@use '../../styles/editorial-link';
+
 .link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  color: var(--t4f-accent);
-  text-decoration: none;
+  @include editorial-link.action;
+
   font-size: 14px;
-  transition-property: color;
-  transition-duration: 180ms;
-  --home-link-scale: 1;
-
-  &:where(:hover) {
-    color: var(--t4f-text-primary);
-    --home-link-scale: 0.62;
-  }
-
-  &:where(:focus-visible) {
-    color: var(--t4f-text-primary);
-    --home-link-scale: 0.62;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition-duration: 0ms;
-  }
 }
 
 .linkText {
-  position: relative;
-  display: inline-block;
-
-  &::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -3px;
-    height: 1px;
-    background-color: currentColor;
-    pointer-events: none;
-    transform: scaleX(var(--home-link-scale, 1));
-    transform-origin: left;
-    transition-property: transform;
-    transition-duration: 180ms;
-    transition-timing-function: ease;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &::after {
-      transition-duration: 0ms;
-    }
-  }
+  @include editorial-link.label;
 }
 
 .section {

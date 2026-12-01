@@ -32,8 +32,8 @@ import s from './styles.module.scss';
 import { ImageSampler, type SamplePreview } from './ImageSampler';
 import { ShareDialog } from './ShareDialog';
 import notice from './colorthief.NOTICE.txt?url';
-import pickerNotice from './react-colorful.NOTICE.txt?url';
-import './color-picker.css';
+import pickerNotice from '../../ui/color-picker/react-colorful.NOTICE.txt?url';
+import '../../ui/color-picker/color-picker.css';
 
 export function ColorRow({ color, preview, index, length, session, pick, selected, picking, select, copy, t }: {
   color: Swatch; index: number; length: number; session: PaletteSession;

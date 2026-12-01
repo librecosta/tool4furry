@@ -65,14 +65,6 @@
     gap: 6px;
   }
 
-  .fieldButton {
-    background: var(--t4f-input-surface);
-  }
-
-  .fieldButton:hover:not(:disabled) {
-    background: var(--t4f-surface-hover);
-  }
-
   .workspace {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(268px, 28%);

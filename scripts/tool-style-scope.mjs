@@ -31,8 +31,10 @@ export const toolStyleOwners = {
   RegexTester: ['regex-tester'],
   UuidGenerator: ['uuid-generator'],
   QrStudio: ['qr-code-generator'],
+  SegmentedControl: ['image-converter', 'batch-file-renamer'],
   TimePickerField: ['timestamp-converter', 'qr-code-generator'],
   CreativeAssetPicker: [], // Vite loads this stylesheet when a consumer opens the picker.
+  // Shared color-picker CSS follows the consumers of src/ui/color-picker/.
   'react-colorful': ['color-contrast', 'image-watermark', 'palette-extractor', 'qr-code-generator'],
   TextEditor: ['json-formatter', 'subtitle-tools', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester'],
   TextWorkbench: ['json-formatter', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter'],

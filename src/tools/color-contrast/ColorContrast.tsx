@@ -9,7 +9,7 @@ import type { ToolProps } from '../types';
 import { ColorEditor, readColor } from './ColorEditor';
 import { ContrastResults } from './ContrastResults';
 import { contrast, type ContrastTarget } from './core';
-import notice from '../palette-extractor/react-colorful.NOTICE.txt?url';
+import notice from '../../ui/color-picker/react-colorful.NOTICE.txt?url';
 import s from './color-contrast.module.scss';
 
 const sides = ['foreground', 'background'] as const;

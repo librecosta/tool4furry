@@ -48,7 +48,7 @@ import { createQrNamer, defaultJpegMatte, matchesFileKey, qrFormats, type Export
 import type { HexColor } from './rendering/paint';
 import notice from './qrcode.NOTICE.txt?url';
 import decoderNotice from './verification/jsqr.NOTICE.txt?url&no-inline';
-import pickerNotice from '../palette-extractor/react-colorful.NOTICE.txt?url';
+import pickerNotice from '../../ui/color-picker/react-colorful.NOTICE.txt?url';
 
 function failure(error: unknown) {
   if (error instanceof QrMatrixError) {

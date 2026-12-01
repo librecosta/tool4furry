@@ -34,7 +34,7 @@ export function PhotoControls({ t, controls, numberLocale, outer = false, childr
       onValueChange={value => change({ [axis]: value })} />;
 
   return <div className={s.photoControls} role="group" aria-label={label} data-photo-target={outer ? 'canvas' : 'window'}>
-    <Button size="sm" variant="ghost" className={s.fieldButton} onClick={event => choose(event.currentTarget)} aria-haspopup="dialog">
+    <Button size="sm" variant="field" onClick={event => choose(event.currentTarget)} aria-haspopup="dialog">
       <ImageSquareIcon size={16} aria-hidden="true" /> {title}
     </Button>
     {pending && <span role="status" className={s.photoMeta}>{t("code-image-generator.readingImage")}</span>}
@@ -55,7 +55,7 @@ export function PhotoControls({ t, controls, numberLocale, outer = false, childr
         {position('y', t("code-image-generator.verticalPosition"), panY)}
       </div>
       <div className={s.photoActions}>
-        <Button size="sm" variant="ghost" className={s.fieldButton} aria-pressed={dragging} onClick={drag} disabled={!dragging && !panX && !panY}>
+        <Button size="sm" variant="field" aria-pressed={dragging} onClick={drag} disabled={!dragging && !panX && !panY}>
           <ArrowsOutCardinalIcon size={15} aria-hidden="true" /> {t("code-image-generator.dragOnCanvas")}
         </Button>
         <Button size="sm" variant="ghost" onClick={reset}>{t("code-image-generator.resetFraming")}</Button>

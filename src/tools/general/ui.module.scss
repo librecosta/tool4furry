@@ -1,3 +1,5 @@
+@use '../../styles/workbench-recipes' as workbench;
+
 @layer t4f-tools {
   .columns {
     display: grid;
@@ -11,24 +13,17 @@
   }
 
   .stack {
-    display: grid;
-    gap: 16px;
+    @include workbench.field-stack;
     min-width: 0;
   }
 
   .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
+    @include workbench.toolbar(10px);
     min-width: 0;
   }
 
   .panel {
-    padding: 16px;
-    border-radius: var(--t4f-radius-lg);
-    background-color: var(--t4f-surface-panel);
-    min-width: 0;
+    @include workbench.panel;
   }
 
   .list {
@@ -40,10 +35,7 @@
   }
 
   .item {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+    @include workbench.toolbar;
     padding: 10px;
     background-color: var(--t4f-surface-panel);
     border-radius: var(--t4f-radius-sm);

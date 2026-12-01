@@ -1,0 +1,34 @@
+@use './selection';
+
+@layer t4f-controls {
+  .group {
+    @include selection.group;
+
+    &:where([data-density='compact']) {
+      --selection-size: var(--t4f-control-height-compact);
+    }
+  }
+
+  .item {
+    @include selection.item(var(--selection-size, var(--t4f-control-height-regular)));
+
+    &:where([role='radio']) {
+      display: inline-grid;
+      place-items: center;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    &:where([aria-pressed='true'], [aria-selected='true'], [aria-checked='true']) {
+      @include selection.selected;
+
+      @media (forced-colors: active) {
+        border: 1px solid Highlight;
+      }
+    }
+
+    &:where(:disabled, [aria-disabled='true']) {
+      cursor: not-allowed;
+    }
+  }
+}

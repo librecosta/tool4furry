@@ -1,3 +1,6 @@
+@use '../styles/overlay-surface' as overlay;
+@use '../styles/workbench-recipes' as workbench;
+
 @layer t4f-ui {
   .backdrop {
     position: fixed;
@@ -16,11 +19,9 @@
     max-height: calc(100dvh - 32px);
     overflow-y: auto;
     overscroll-behavior: contain;
-    background-color: var(--t4f-surface-floating);
-    color: var(--t4f-text-primary);
+    @include overlay.surface;
     padding: var(--t4f-space-24);
     border-radius: var(--t4f-radius-xl);
-    box-shadow: var(--t4f-shadow-floating);
   }
 
   .description {
@@ -34,10 +35,8 @@
   }
 
   .actions {
-    display: flex;
+    @include workbench.wrap-actions;
     justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: var(--t4f-space-8);
   }
 
 }

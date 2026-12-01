@@ -344,7 +344,7 @@ export default function CodeImageGenerator({ locale }: ToolProps) {
             event.currentTarget.value = '';
             if (file) void importSource(file);
           }} />
-          <Button className={s.fieldButton} size="sm" variant="ghost" onClick={() => sourceInput.current?.click()}>
+          <Button size="sm" variant="field" onClick={() => sourceInput.current?.click()}>
             <FolderOpenIcon size={17} />{t("code-image-generator.import")}
           </Button>
           <Button size="sm" variant="ghost" onClick={sample}>{t("code-image-generator.sample")}</Button>
@@ -360,10 +360,10 @@ export default function CodeImageGenerator({ locale }: ToolProps) {
         </div>
         <div className={s.toolbarActions}>
           <Button size="sm" variant="ghost" onClick={reset}>{t("code-image-generator.reset")}</Button>
-          <Button size="sm" variant="ghost" className={s.fieldButton} disabled={!code} onClick={() => void copyCode()}>
+          <Button size="sm" variant="field" disabled={!code} onClick={() => void copyCode()}>
             <CopySimpleIcon size={15} />{t("code-image-generator.copyCode")}
           </Button>
-          {canCopyImage && <Button size="sm" variant="ghost" className={s.fieldButton} disabled={!artwork || !dimensions.output || busy} onClick={() => void deliver('png', true)}>
+          {canCopyImage && <Button size="sm" variant="field" disabled={!artwork || !dimensions.output || busy} onClick={() => void deliver('png', true)}>
             <CopySimpleIcon size={15} />{t("code-image-generator.copyImage")}
           </Button>}
           <Popover.Root>

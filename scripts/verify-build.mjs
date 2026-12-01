@@ -278,11 +278,11 @@ for (const { params: { locale: directory } } of publishedLocalePaths) {
   );
 }
 // No unavailable tool entry, local worker or private notice may be emitted.
-// Shared dependencies (pdf-lib, fflate, react-colorful) remain owned by their actual consumers.
+// Tool-owned notices for shared dependencies follow their actual consumers.
 const sharedNoticeConsumers = {
   'pdf-lib.NOTICE.txt': ['comic-page-organizer', 'pdf-merge', 'pdf-split', 'images-to-pdf'],
-  'react-colorful.NOTICE.txt': ['palette-extractor', 'image-watermark', 'color-contrast', 'qr-code-generator'],
 };
+const colorPickerNoticePath = 'src/ui/color-picker/react-colorful.NOTICE.txt';
 for (const tool of tools.filter(tool => !published.includes(tool))) {
   const owned = await readdir(resolve('src/tools', tool.id)).catch(error => {
     // Platform fixtures may intentionally share an implementation outside a tool directory.
@@ -799,7 +799,7 @@ const toolPages = htmlFiles.filter((file) =>
 );
 const emittedToolStyles = new Set(files.map(scopedToolStyleStem).filter(Boolean));
 // Vite can merge a shared module into its lone available consumer's stylesheet.
-const sharedToolStyles = new Set(['converter.styles', 'TimePickerField', 'react-colorful', 'TextEditor', 'TextWorkbench']);
+const sharedToolStyles = new Set(['converter.styles', 'SegmentedControl', 'TimePickerField', 'react-colorful', 'TextEditor', 'TextWorkbench']);
 const featuredEntries = getHomepageEntries(region, tools, undefined, false, locale);
 assert.deepEqual(cards.map(card => [card.dataset.toolCard, card.getAttribute('href')]),
   featuredEntries.map(entry => [entry.id, entry.href]), 'Homepage shows the exact regional editorial picks in order');
@@ -2186,7 +2186,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     assert(loader && loader.includes('ToolRuntime') && !otherLoaders.length, 'Only ToolRuntime dynamically imports Color Contrast');
     assert.deepEqual(importsOf(entry, false), [], 'No static import of Color Contrast');
     assert(scripts.get(loader).includes(colorContrastStyles[0]), 'Color Contrast lazy loader includes its stylesheet');
-    const notice = await readFile('src/tools/palette-extractor/react-colorful.NOTICE.txt');
+    const notice = await readFile(colorPickerNoticePath);
     const installedLicense = (await readFile('node_modules/react-colorful/LICENSE', 'utf8')).replace(/\r\n/g, '\n').trim();
     assert(notice.toString('utf8').replace(/\r\n/g, '\n').includes(installedLicense), 'The notice preserves the installed react-colorful MIT license');
     const emitted = findAsset('react-colorful.NOTICE', '.txt');
@@ -2378,7 +2378,7 @@ if (files.includes('tools/image-watermark/index.html')) {
   const styles = await Promise.all(files.filter(file => file.endsWith('.css')).map(file => readFile(resolve(root, file), 'utf8')));
   assert(scripts.some(js => js.includes('data-image-watermark') && js.includes('data-watermark-preview')), 'Published Watermark includes its real workspace and composition preview');
   assert(styles.some(css => css.includes('[data-palette-color-picker]') && css.includes('.react-colorful')), 'Published Watermark includes scoped color picker CSS');
-  const notice = await readFile('src/tools/palette-extractor/react-colorful.NOTICE.txt');
+  const notice = await readFile(colorPickerNoticePath);
   const emitted = files.filter(file => file.includes('react-colorful.NOTICE'));
   const hasNotice = scripts.some(js => js.includes(notice.toString('base64'))) ||
     (await Promise.all(emitted.map(file => readFile(resolve(root, file))))).some(bytes => bytes.equals(notice));
@@ -2402,10 +2402,10 @@ if (!files.includes('tools/exif-metadata/index.html')) {
 }
 if (!files.includes('tools/palette-extractor/index.html')) {
   assert(!files.some(file => /PaletteExtractor|colorthief\.NOTICE/.test(file)), 'Draft palette asset leaked');
-  const otherPickerPublished = published.some(tool => ['image-watermark', 'color-contrast', 'qr-code-generator'].includes(tool.id));
+  const otherPickerPublished = published.some(tool => tool.id !== 'palette-extractor' && toolStyleOwners['react-colorful'].includes(tool.id));
   for (const name of ['colorthief', 'react-colorful']) {
     if (name === 'react-colorful' && otherPickerPublished) continue;
-    const notice = await readFile(`src/tools/palette-extractor/${name}.NOTICE.txt`);
+    const notice = await readFile(name === 'react-colorful' ? colorPickerNoticePath : 'src/tools/palette-extractor/colorthief.NOTICE.txt');
     assert(!files.some(file => file.includes(`${name}.NOTICE`)), `Draft-only ${name} notice asset leaked`);
     for (const file of files.filter(file => /\.(js|txt)$/.test(file))) {
       const bytes = await readFile(resolve(root, file));
@@ -2421,7 +2421,7 @@ if (!files.includes('tools/palette-extractor/index.html')) {
   assert(scripts.some(js => js.includes('data-palette-extractor') && js.includes('data-palette-color-picker')), 'Published palette implementation and color picker are included');
   assert(styles.some(css => css.includes('[data-palette-color-picker]') && css.includes('.react-colorful')), 'Published color picker CSS is included and scoped');
   for (const name of ['colorthief', 'react-colorful']) {
-    const notice = await readFile(`src/tools/palette-extractor/${name}.NOTICE.txt`);
+    const notice = await readFile(name === 'react-colorful' ? colorPickerNoticePath : 'src/tools/palette-extractor/colorthief.NOTICE.txt');
     const emitted = files.filter(file => file.includes(`${name}.NOTICE`));
     const hasNotice = scripts.some(js => js.includes(notice.toString('base64'))) ||
       (await Promise.all(emitted.map(async file => (await readFile(resolve(root, file))).equals(notice)))).some(Boolean);

@@ -288,7 +288,7 @@ export function Rasterize({ locale, t, imageLimits, nameOutput }: {
         </div>}
       </>}
       <div className={s.compactActions}>
-        {format !== 'ico' && <Button variant="ghost" className={s.fieldButton} size="sm" disabled={!valid || !size || !clipboardImage || js.busy} onClick={() => deliver(true)}>
+        {format !== 'ico' && <Button variant="field" size="sm" disabled={!valid || !size || !clipboardImage || js.busy} onClick={() => deliver(true)}>
           <CopyIcon size={16}/>{t("svg-converter.copyPng")}</Button>}
         <Button variant="primary" size="sm" loading={js.busy} disabled={!canExport} onClick={() => deliver(false)}>
           <DownloadSimpleIcon size={17}/>{t("svg-converter.download") + ' ' + format.toUpperCase()}</Button>

@@ -10,8 +10,9 @@
 
 | 文件 / 导出 | 契约 |
 | --- | --- |
-| `Button.tsx` / `Button` | 原生 button 属性和 ref；`variant`: primary/secondary/ghost/danger，`size`: sm/md；默认 type=button；disabled/loading 禁止操作，loading 保留文字占位与宽度 |
+| `Button.tsx` / `Button` | 原生 button 属性和 ref；`variant`: primary/secondary/ghost/danger/field，`size`: sm/md；默认 type=button；disabled/loading 禁止操作，loading 保留文字占位与宽度 |
 | `Button.tsx` / `IconButton` | 同上，必须提供 `label` 作为 aria-label，children 放图标 |
+| `SegmentedControl.tsx` / `SegmentedControl` | 受控 value、items 与 onValueChange，使用可访问名称、aria-pressed 和原生按钮。支持 regular / compact、禁用整组或单项，以及文字或 ReactNode 选项。 |
 | `TextField.tsx` / `TextField`, `TextAreaField` | `value: string`、`onChange(value: string)`、label/hint/error/disabled/required；保留适用的原生输入属性 |
 | `NumberStepper.tsx` / `NumberStepper` | 下划线数字输入及左右步进图标。受控 `value` / `onValueChange`，提供标签和加减按钮的可访问名称，可设置 min/max、步长、小数位和 locale。支持直接输入、方向键调整及 Enter 确认 |
 | `SelectField.tsx` / `SelectField` | `value: string`、`onValueChange(string)`、`options: {value,label,disabled?}[]`、placeholder；空字符串表示未选；选项应使用非空唯一 value。触发器、菜单和选项统一无边框，悬停、键盘焦点及选中态由底色与选中勾区分。触发器和选项使用快速过渡，菜单使用短暂淡入淡出，遵循减少动态效果偏好。`appearance="quiet"` 使用面板底色 |
@@ -33,6 +34,17 @@ B3-B2：列表也可接受 `children`，配合导出的纯展示 `FileTaskRow it
 Converter 导入区使用 `FileDropzone` 默认中性色，不启用可选的 `accent="slate"`；`SliderField accent="lavender"` 只强调已选进度与 Thumb 边界。默认调用、禁用灰阶及错误语义不变，不添加拖放监听或业务状态。
 
 `Button` 使用 variant / size / className 和原生属性。工具局部类位于 t4f-tools 层；公共控件与组件分别位于 t4f-controls / t4f-ui，保留紫色主操作、禁用反馈与键盘焦点。旧 xstyle 接口已删除。
+
+## DEV UI Gallery
+
+运行 `pnpm dev`，从 CN 或 Global 的 `/lab/ui/` 访问。Gallery 通过站点主题开关切换外观，左侧分类定位到实际示例，可用 `/lab/ui/#selection`、`/lab/ui/#overlays` 等地址分享当前展示区。示例包含真实交互、源码入口、最小用法及生产消费者。文件示例使用本地合成文件，也可进入 `/lab/files/`，工作区示例沿用 Form、Batch 和 Canvas Lab。
+
+- 切换编辑模式或参数档位时使用 `SegmentedControl`。有独立内容面板的切换使用 Base UI Tabs，表单互斥值使用 RadioGroup。可按需复用 `selection.module.scss` 的表面和选中视觉，各控件继续拥有自身的 ARIA 状态和键盘行为。
+- SVG Converter 和 Code Image Generator 的输入旁动作使用 `variant="field"`。它提供轻量字段表面、Lavender 选中反馈与原有 Button 状态。
+- 面板、区标题、字段间距和换行操作区可使用 [Workbench Sass 配方](../src/styles/_workbench-recipes.scss)。浮层的表面配方由 [overlay-surface](../src/styles/_overlay-surface.scss) 提供，定位、尺寸、边框及焦点留在各组件。
+- 四款工具通过 [共享色盘样式](../src/ui/color-picker/color-picker.css) 使用现有 `HexColorPicker`。各工具负责字段编辑、草稿或应用流程。完整 [react-colorful MIT 通知](../src/ui/color-picker/react-colorful.NOTICE.txt) 随实际消费者交付。
+
+Gallery 使用现有 DEV Lab 路由与资源隔离。键盘、主题及资源验证见 [G1 验收](evidence/g1/README.md)。
 
 ## 实现边界与版本差异
 

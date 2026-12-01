@@ -7,7 +7,6 @@ import LabMenu from './LabMenu';
 import CanvasDemo from './CanvasDemo';
 import FormDemo from './FormDemo';
 import BatchDemo from './BatchDemo';
-import UILab from './UILab';
 import FilesLab from './FilesLab';
 import HeroEffectsLab from './hero-effects/HeroEffectsLab';
 import { lazy, Suspense } from 'react';
@@ -15,6 +14,7 @@ import type { ToolChromeMessages } from '../i18n/messages';
 import type { LanguageMenuData } from '../site/language';
 import type { ToolboxDisclosureData } from '../site/toolbox-navigation';
 
+const UILab = lazy(() => import('./UILab'));
 const ImageFusionLab = lazy(() => import('./image-fusion/ImageFusionLab'));
 
 export default function WorkbenchLab({
@@ -36,7 +36,8 @@ export default function WorkbenchLab({
     <ToolPageFrame
       region={region} locale={locale}
       mode={mode === 'canvas' || mode === 'form' || mode === 'batch' ? mode : 'custom'}
-      title={mode === 'image-fusion' ? t[mode] : `DEMO · ${t[mode]}`}
+      title={mode === 'image-fusion' || mode === 'ui' ? t[mode] : `DEMO · ${t[mode]}`}
+      intro={mode === 'ui' ? <></> : undefined}
       debug={<LabMenu mode={mode} t={t} />}
       navigation={navigation}
       toolbox={toolbox}
@@ -49,7 +50,9 @@ export default function WorkbenchLab({
       ) : mode === 'batch' ? (
         <BatchDemo t={t} header={null} />
       ) : mode === 'ui' ? (
-        <UILab t={t} header={null} />
+        <Suspense fallback={<p role="status">{labels.loading}</p>}>
+          <UILab t={t} header={null} locale={locale} region={region} />
+        </Suspense>
       ) : mode === 'files' ? (
         <FilesLab t={t} header={null} />
       ) : mode === 'image-fusion' ? (

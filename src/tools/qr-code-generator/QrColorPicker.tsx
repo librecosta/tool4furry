@@ -6,7 +6,7 @@ import type { Locale } from '../../i18n/locale';
 import { IconButton } from '../../ui/Button';
 import { TextField } from '../../ui/TextField';
 
-import '../palette-extractor/color-picker.css';
+import '../../ui/color-picker/color-picker.css';
 import type { HexColor } from './rendering/paint';
 import s from './qr-color-picker.module.scss';
 

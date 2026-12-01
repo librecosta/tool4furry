@@ -4,7 +4,7 @@ import { CircleNotchIcon } from '@phosphor-icons/react';
 import controls from './controls.module.scss';
 
 export interface ButtonProps extends ComponentProps<'button'> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'field';
   size?: 'sm' | 'md';
   loading?: boolean;
 }
@@ -19,7 +19,8 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const classes = [controls.button, controls[variant], size === 'sm' && controls.small,
+  const variantClassName = variant === 'field' ? controls.fieldButton : controls[variant];
+  const classes = [controls.button, variantClassName, size === 'sm' && controls.small,
     (props['aria-pressed'] === true || props['aria-pressed'] === 'true') && controls.active,
     className].filter(Boolean).join(' ');
   return (

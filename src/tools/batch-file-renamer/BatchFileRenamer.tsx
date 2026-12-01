@@ -8,6 +8,7 @@ import { FileDropzone } from '../../ui/FileDropzone';
 import { TextField } from '../../ui/TextField';
 import { CheckboxField } from '../../ui/CheckboxField';
 import { SelectField } from '../../ui/SelectField';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Tooltip } from '../../ui/Tooltip';
 import { Frame, ErrorText, errorText, saveBlob } from '../general/ui';
 import { useJob } from '../general/use-job';
@@ -57,9 +58,16 @@ export default function BatchFileRenamer({ locale }: ToolProps) {
       <aside data-form-settings className={`${form.settingsPanel} ${s.renameSettings}`} aria-label={translate(locale, "batch-file-renamer.settingsAndActions")}>
         <div className={form.settingsHeader}>
           <h2 className={form.settingsTitle}>{translate(locale, "batch-file-renamer.renameSettings")}</h2>
-          <div role="group" aria-label={translate(locale, "batch-file-renamer.namingMode")} className={form.segmented}>
-            {([false, true] as const).map(value => <button key={String(value)} type="button" disabled={job.busy} aria-pressed={advanced === value} className={[form.segment, advanced === value && form.segmentSelected].filter(Boolean).join(' ')} onClick={() => setAdvanced(value)}>{value ? translate(locale, "batch-file-renamer.advanced") : translate(locale, "batch-file-renamer.quick")}</button>)}
-          </div>
+          <SegmentedControl
+            label={translate(locale, "batch-file-renamer.namingMode")}
+            value={advanced}
+            items={[
+              { value: false, label: translate(locale, "batch-file-renamer.quick") },
+              { value: true, label: translate(locale, "batch-file-renamer.advanced") },
+            ]}
+            disabled={job.busy}
+            onValueChange={setAdvanced}
+          />
         </div>
         <div className={s.composerGroup}>
           <div role="group" aria-label={translate(locale, "batch-file-renamer.filenameTemplate")} className={s.composer} data-filename-composer>

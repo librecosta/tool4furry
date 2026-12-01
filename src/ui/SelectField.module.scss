@@ -1,3 +1,5 @@
+@use '../styles/overlay-surface' as overlay;
+
 @layer t4f-ui {
   .quiet {
     background-color: var(--t4f-surface-panel);
@@ -45,13 +47,11 @@
     max-height: min(320px, var(--available-height));
     overflow-y: auto;
     overscroll-behavior: contain;
-    background-color: var(--t4f-surface-floating);
-    color: var(--t4f-text-primary);
+    @include overlay.surface;
     border: 0;
     outline: none;
     border-radius: var(--t4f-radius-lg);
     padding: var(--t4f-space-4);
-    box-shadow: var(--t4f-shadow-floating);
     transition-property: opacity, translate;
     transition-duration: 180ms;
 

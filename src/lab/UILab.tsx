@@ -1,242 +1,204 @@
-import s from './UILab.module.scss';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { QuestionIcon } from '@phosphor-icons/react';
+import type { Region } from '../config/region';
+import { localizedPath, type Locale } from '../i18n/locale';
 import WorkbenchShell from '../workbench/WorkbenchShell';
-import { Button, IconButton } from '../ui/Button';
-import { TextField, TextAreaField } from '../ui/TextField';
-import { SelectField } from '../ui/SelectField';
-import { CheckboxField } from '../ui/CheckboxField';
-import { SliderField } from '../ui/SliderField';
-import { Tooltip } from '../ui/Tooltip';
-import { ConfirmDialog } from '../ui/ConfirmDialog';
-import { useToast, type ToastType } from '../ui/Toast';
-import c from '../ui/controls.module.scss';
+import {
+  Buttons, ColorControls, Feedback, Inputs, Motion, Overlays, Selection,
+} from './GalleryControls';
+import { GalleryExample, type GalleryContext } from './GalleryExample';
+import GalleryFiles from './GalleryFiles';
 import type { LabMessages } from './messages';
+import s from './UILab.module.scss';
+
+const groups = [
+  { label: 'galleryFoundation', ids: ['tokens', 'typography', 'motion'] },
+  { label: 'galleryComponents', ids: ['buttons', 'selection', 'inputs', 'color', 'overlays', 'files', 'feedback'] },
+  { label: 'galleryPatterns', ids: ['workbench'] },
+] as const;
+type SectionId = (typeof groups)[number]['ids'][number];
+
+const sections = {
+  tokens: { title: 'galleryTokens', summary: 'galleryTokensSummary' },
+  typography: { title: 'galleryTypography', summary: 'galleryTypographySummary' },
+  motion: { title: 'galleryMotion', summary: 'galleryMotionSummary' },
+  buttons: { title: 'galleryButtons', summary: 'galleryButtonsSummary' },
+  selection: { title: 'gallerySelection', summary: 'gallerySelectionSummary' },
+  inputs: { title: 'galleryInputs', summary: 'galleryInputsSummary' },
+  color: { title: 'galleryColor', summary: 'galleryColorSummary' },
+  overlays: { title: 'galleryOverlays', summary: 'galleryOverlaysSummary' },
+  files: { title: 'galleryFiles', summary: 'galleryFilesSummary' },
+  feedback: { title: 'galleryFeedback', summary: 'galleryFeedbackSummary' },
+  workbench: { title: 'galleryWorkbench', summary: 'galleryWorkbenchSummary' },
+} as const satisfies Record<SectionId, { title: keyof LabMessages; summary: keyof LabMessages }>;
+
+function selectedSection(): SectionId {
+  const hash = window.location.hash.slice(1);
+  return Object.hasOwn(sections, hash) ? hash as SectionId : 'selection';
+}
+
+const sampleTokens = [
+  'page', 'workspace', 'surface', 'surface-panel', 'surface-floating', 'surface-hover', 'input-surface', 'border',
+  'action', 'accent', 'focus', 'danger', 'positive', 'warning', 'info',
+] as const;
+const sampleSpaces = [4, 8, 12, 16, 24, 32] as const;
+const sampleRadii = ['sm', 'md', 'lg', 'xl'] as const;
+const sampleHeights = ['regular', 'compact'] as const;
+
+function Tokens(props: GalleryContext) {
+  return (
+    <>
+      <GalleryExample {...props} wide title={props.t.gallerySurfaces} source={['src/styles/tokens.scss']}
+        consumers={[[props.t.galleryImageConverter, 'image-converter'], [props.t.galleryQrGenerator, 'qr-code-generator']]}
+        snippet={'color: var(--t4f-text-primary);\nbackground-color: var(--t4f-surface-panel);'}>
+        <ul className={s.swatches}>
+          {sampleTokens.map(token => (
+            <li key={token}>
+              <span aria-hidden className={s.swatch} style={{ backgroundColor: `var(--t4f-${token})` }} />
+              <code>{`--t4f-${token}`}</code>
+            </li>
+          ))}
+        </ul>
+      </GalleryExample>
+      <GalleryExample {...props} wide title={props.t.gallerySpacing} source={['src/styles/tokens.scss', 'src/workbench/form-tool-layout.module.scss']}
+        consumers={[[props.t.galleryImageConverter, 'image-converter']]}
+        snippet={'display: grid;\ngap: var(--t4f-space-16);\nborder-radius: var(--t4f-radius-lg);'}>
+        <ul className={s.spaces}>
+          {sampleSpaces.map(space => (
+            <li key={space}>
+              <span aria-hidden style={{ inlineSize: `var(--t4f-space-${space})` }} />
+              <code>{space} px</code>
+            </li>
+          ))}
+        </ul>
+        <ul className={s.swatches}>
+          {sampleRadii.map(radius => (
+            <li key={radius}>
+              <span aria-hidden className={s.swatch} style={{ borderRadius: `var(--t4f-radius-${radius})` }} />
+              <code>{`--t4f-radius-${radius}`}</code>
+            </li>
+          ))}
+          {sampleHeights.map(density => (
+            <li key={density}>
+              <span aria-hidden className={s.swatch} style={{ blockSize: `var(--t4f-control-height-${density})`, minHeight: 0 }} />
+              <code>{`--t4f-control-height-${density}`}</code>
+            </li>
+          ))}
+        </ul>
+      </GalleryExample>
+    </>
+  );
+}
+
+function Typography(props: GalleryContext) {
+  const { t } = props;
+  return (
+    <GalleryExample {...props} wide title={t.galleryTypography} source={['src/styles/global.scss', 'src/components/site/ToolIntro.module.scss']}
+      consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryRegexTester, 'regex-tester']]}
+      snippet={'<h2>Preview</h2>\n<p>Design tools for the furry community.</p>\n<code>const quality = 80;</code>'}>
+      <div className={s.typography}>
+        <p className={s.typeTitle}>{t.galleryTypeTitle}</p>
+        <p>{t.galleryTypeBody}</p>
+        <p className={s.description}>{t.galleryTypeSecondary}</p>
+        <code>const quality = 80;</code>
+        <p lang="de">Vorschau der Dateiformate und Ausgabegrößen</p>
+        <p lang="zh-Hant">預覽檔案格式與輸出大小</p>
+        <p lang="ja">画像の出力サイズとファイル形式</p>
+      </div>
+    </GalleryExample>
+  );
+}
+
+const workbenchHints = { form: 'galleryFormHint', batch: 'galleryBatchHint', canvas: 'galleryCanvasHint' } as const;
+
+function Workbench(props: GalleryContext) {
+  const { t } = props;
+  return (
+    <GalleryExample {...props} wide title="WorkbenchShell / TextWorkbench"
+      source={['src/workbench/WorkbenchShell.tsx', 'src/workbench/form-tool-layout.module.scss', 'src/ui/text-editor/TextWorkbench.tsx']}
+      consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryTextCleaner, 'text-cleaner']]}
+      snippet={'<WorkbenchShell mode="form" formWidth="wide" labels={labels} right={settings}>\n  {preview}\n</WorkbenchShell>'}>
+      <ul className={s.patterns}>
+        {(['form', 'batch', 'canvas'] as const).map(mode => (
+          <li key={mode}>
+            <h3>{t[mode]}</h3>
+            <p className={s.description}>{t[workbenchHints[mode]]}</p>
+            <a className={s.link} href={`/lab/${mode}/`}>{t.galleryOpenExample} · {t[mode]}</a>
+          </li>
+        ))}
+        <li>
+          <h3>{t.galleryTextWorkbench}</h3>
+          <p className={s.description}>{t.galleryTextHint}</p>
+          <a className={s.link} href={localizedPath('/tools/text-cleaner/', props.region, props.locale)}>{t.galleryTextCleaner}</a>
+        </li>
+      </ul>
+    </GalleryExample>
+  );
+}
+
+const content = {
+  tokens: Tokens, typography: Typography, motion: Motion, buttons: Buttons, selection: Selection, inputs: Inputs,
+  color: ColorControls, overlays: Overlays, files: GalleryFiles, feedback: Feedback, workbench: Workbench,
+} satisfies Record<SectionId, (props: GalleryContext) => ReactNode>;
 
 export default function UILab({
-  t,
-  header,
-}: {
-  t: LabMessages;
-  header: ReactNode;
-}) {
-  const [clicks, setClicks] = useState(0);
-  const [name, setName] = useState(t.sampleLabel);
-  const [notes, setNotes] = useState('');
-  const [choice, setChoice] = useState('');
-  const [enabled, setEnabled] = useState(false);
-  const [intensity, setIntensity] = useState(40);
-  const [error, setError] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [confirmed, setConfirmed] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const toast = useToast();
-  const options = [
-    { value: 'green', label: t.green },
-    { value: 'orange', label: t.orange },
-    { value: 'blue', label: t.blue },
-    { value: 'unavailable', label: t.optionDisabled, disabled: true },
-  ];
-  const clickButton = (title: string) => {
-    setClicks((n) => n + 1);
-    toast.notify({ id: 'button-feedback', title });
-  };
-  const toastNames: Record<ToastType, string> = {
-    success: t.successToast,
-    info: t.infoToast,
-    warning: t.warningToast,
-    error: t.errorToast,
-  };
+  t, header, locale = 'zh', region = 'cn',
+}: { t: LabMessages; header: ReactNode; locale?: Locale; region?: Region }) {
+  const [active, setActive] = useState<SectionId>('selection');
+  const panel = useRef<HTMLElement>(null);
+  const navigation = useRef<HTMLElement>(null);
+  useEffect(() => {
+    setActive(selectedSection());
+    const onHashChange = () => {
+      setActive(selectedSection());
+      panel.current?.scrollIntoView?.({ block: 'start' });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const menu = navigation.current;
+    const selected = menu?.querySelector('[aria-current="location"]');
+    if (!menu || !selected || menu.scrollWidth <= menu.clientWidth) return;
+    const itemBounds = selected.getBoundingClientRect();
+    const menuBounds = menu.getBoundingClientRect();
+    if (itemBounds.left < menuBounds.left || itemBounds.right > menuBounds.right)
+      menu.scrollLeft += itemBounds.left - menuBounds.left;
+  }, [active]);
+
+  const section = sections[active];
+  const Section = content[active];
   return (
     <WorkbenchShell mode="custom" labels={t} header={header}>
-      <div data-ui-lab className={c.stack}>
-        <p className={c.muted}>{t.uiIntro}</p>
-        <div className={s.grid}>
-          <section className={[c.card, c.stack].filter(Boolean).join(' ')} aria-label={t.buttons}>
-            <h2 className={c.heading}>{t.buttons}</h2>
-            <div className={c.row}>
-              <Button variant="primary" onClick={() => clickButton(t.primary)}>
-                {t.primary}
-              </Button>
-              <Button onClick={() => clickButton(t.secondary)}>
-                {t.secondary}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => clickButton(t.ghost)}
-              >
-                {t.ghost}
-              </Button>
-              <Button disabled>{t.disabled}</Button>
-              <Tooltip content={t.helpDetail}>
-                <IconButton
-                  label={t.help}
-                  onClick={() =>
-                    toast.notify({ id: 'help', title: t.helpOpened })
-                  }
-                >
-                  <QuestionIcon size={20} aria-hidden="true" />
-                </IconButton>
-              </Tooltip>
-            </div>
-            <Button
-              loading={loading}
-              onClick={() => {
-                setLoading(true);
-                timer.current = setTimeout(() => {
-                  setLoading(false);
-                  setClicks((n) => n + 1);
-                  toast.notify({ type: 'success', title: t.successToast });
-                }, 1000);
-              }}
-            >
-              {t.loadingDemo}
-            </Button>
-            <p role="status">
-              {t.clicks}: {clicks}
-            </p>
-            <ConfirmDialog
-              open={open}
-              onOpenChange={setOpen}
-              title={t.confirmTitle}
-              description={t.confirmDescription}
-              confirmLabel={t.confirm}
-              cancelLabel={t.cancel}
-              danger
-              trigger={<Button variant="danger">{t.confirmTrigger}</Button>}
-              onConfirm={() => {
-                setConfirmed((n) => n + 1);
-                toast.notify({ type: 'success', title: t.successToast });
-              }}
-            />
-            <p role="status">
-              {t.confirmed}: {confirmed}
-            </p>
-          </section>
-          <section className={[c.card, c.stack].filter(Boolean).join(' ')} aria-label={t.fields}>
-            <h2 className={c.heading}>{t.fields}</h2>
-            <form
-              noValidate
-              className={c.stack}
-              onSubmit={(event) => {
-                event.preventDefault();
-                const invalid = name.trim().length < 2;
-                setError(invalid);
-                if (!invalid) toast.notify({ type: 'success', title: t.valid });
-              }}
-            >
-              <TextField
-                label={t.demoName}
-                hint={t.nameHint}
-                required
-                value={name}
-                onChange={(value) => {
-                  setName(value);
-                  setError(false);
-                }}
-                error={error ? t.nameError : undefined}
-              />
-              <TextAreaField
-                label={t.notes}
-                placeholder={t.notesPlaceholder}
-                value={notes}
-                onChange={setNotes}
-              />
-              <SelectField
-                label={t.choice}
-                placeholder={t.choose}
-                value={choice}
-                onValueChange={setChoice}
-                options={options}
-              />
-              <CheckboxField
-                label={t.enabled}
-                checked={enabled}
-                onCheckedChange={setEnabled}
-              />
-              <SliderField
-                label={t.intensity}
-                value={intensity}
-                onValueChange={setIntensity}
-                step={5}
-                unit="%"
-              />
-              <Button type="submit" variant="primary">
-                {t.validate}
-              </Button>
-            </form>
-            <div className={s.values}>
-              <strong>{t.values}</strong>
-              <pre className={s.pre}>
-                {JSON.stringify(
-                  { name, notes, choice, enabled, intensity },
-                  null,
-                  2,
-                )}
-              </pre>
-            </div>
-          </section>
-          <section className={[c.card, c.stack].filter(Boolean).join(' ')} aria-label={t.feedback}>
-            <h2 className={c.heading}>{t.feedback}</h2>
-            <p className={c.muted}>{t.toastDetail}</p>
-            <div className={c.row}>
-              {(['success', 'info', 'warning', 'error'] as const).map(
-                (type) => (
-                  <Button
-                    key={type}
-                    onClick={() =>
-                      toast.notify({
-                        id: `ui-${type}`,
-                        type,
-                        title: toastNames[type],
-                        description: t.toastDetail,
-                      })
-                    }
-                  >
-                    {toastNames[type]}
-                  </Button>
-                ),
-              )}
-            </div>
-          </section>
-          <section className={[c.card, c.stack].filter(Boolean).join(' ')} aria-label={t.disabled}>
-            <h2 className={c.heading}>{t.disabled}</h2>
-            <TextField
-              label={t.demoName}
-              value={t.sampleLabel}
-              onChange={() => {}}
-              disabled
-            />
-            <TextAreaField
-              label={t.notes}
-              value={t.formNote}
-              onChange={() => {}}
-              disabled
-            />
-            <SelectField
-              label={t.choice}
-              value="green"
-              onValueChange={() => {}}
-              options={options}
-              disabled
-            />
-            <CheckboxField
-              label={t.enabled}
-              checked
-              onCheckedChange={() => {}}
-              disabled
-            />
-            <SliderField
-              label={t.intensity}
-              value={40}
-              onValueChange={() => {}}
-              disabled
-            />
-          </section>
-        </div>
+      <div data-ui-lab className={s.layout}>
+        <aside className={s.sidebar}>
+          <p className={s.galleryName}>{t.ui}</p>
+          <nav ref={navigation} aria-label={t.galleryNavigation} className={s.navigation}>
+            {groups.map(({ label, ids }) => (
+              <div className={s.navGroup} key={label} role="group" aria-label={t[label]}>
+                <p className={s.navLabel} aria-hidden="true">{t[label]}</p>
+                <ul className={s.navList}>
+                  {ids.map(id => (
+                    <li key={id}>
+                      <a href={`#${id}`} aria-current={active === id ? 'location' : undefined} className={s.navLink}>
+                        {t[sections[id].title]}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </aside>
+        <section ref={panel} id={active} data-gallery-section={active} aria-labelledby="gallery-section-title" className={s.panel}>
+          <header className={s.sectionHeader}>
+            <h1 id="gallery-section-title">{t[section.title]}</h1>
+            <p className={s.description}>{t[section.summary]}</p>
+          </header>
+          <div className={s.examples}>
+            <Section key={active} t={t} locale={locale} region={region} />
+          </div>
+        </section>
       </div>
     </WorkbenchShell>
   );

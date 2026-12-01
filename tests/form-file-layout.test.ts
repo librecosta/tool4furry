@@ -28,7 +28,11 @@ it('keeps the existing Wide Form geometry and a single shared responsive recipe 
 
 it('owns the Converter panel, header and segmented visuals as well as the responsive columns', () => {
   const form = compile('src/workbench/form-tool-layout.module.scss').css;
-  expect(form).toMatch(/\.settingsPanel\s*\{[^}]*gap:\s*var\(--t4f-space-16\);[^}]*padding:\s*var\(--t4f-space-16\);[^}]*background-color:\s*var\(--t4f-surface-panel\);[^}]*border-radius:\s*var\(--t4f-radius-lg\)/);
+  const panel = form.match(/\.settingsPanel\s*\{([^}]*)\}/)?.[1];
+  expect(panel).toMatch(/gap:\s*var\(--t4f-space-16\);/);
+  expect(panel).toMatch(/padding:\s*var\(--t4f-space-16\);/);
+  expect(panel).toMatch(/background-color:\s*var\(--t4f-surface-panel\);/);
+  expect(panel).toMatch(/border-radius:\s*var\(--t4f-radius-lg\);/);
   expect(form).toMatch(/\.settingsTitle\s*\{[^}]*font-size:\s*18px;[^}]*font-weight:\s*600/);
   expect(form).toMatch(/\.segmented\s*\{[^}]*padding:\s*var\(--t4f-space-4\);[^}]*background-color:\s*var\(--t4f-input-surface\)/);
   expect(form).toMatch(/\.segment\s*\{[^}]*min-height:\s*44px;[^}]*background-color:\s*transparent/);
