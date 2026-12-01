@@ -10,13 +10,14 @@ import { fixtureTool } from './fixtures/tools';
 
 const registry = [fixtureTool('shared'), fixtureTool('cn-only', { regions: ['cn'] }), fixtureTool('draft', { status: 'draft' })];
 const publicPaths = [...Object.values(staticPages), '/tools/shared/'];
-const globalLocales = ['zh', 'en', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr'] as const;
+const globalLocales = ['zh', 'en', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr', 'ru', 'it', 'nl', 'pl', 'tr', 'id'] as const;
+const finalLocales = ['ru', 'it', 'nl', 'pl', 'tr', 'id'] as const;
 describe.each(['cn', 'global'] as const)('independent locale in %s', region => {
   const visibleLocales = region === 'cn' ? (['zh', 'en'] as const) : globalLocales;
   it('generates one path per published language and omits the default prefix', () => {
     expect(localePaths(region).map(entry => entry.props.locale)).toEqual(visibleLocales);
     expect(localePaths(region).map(entry => entry.params.locale)).toEqual(
-      region === 'cn' ? [undefined, 'en'] : ['zh', undefined, 'zh-hant', 'ja', 'ko', 'es', 'pt', 'de', 'fr'],
+      region === 'cn' ? [undefined, 'en'] : ['zh', undefined, 'zh-hant', 'ja', 'ko', 'es', 'pt', 'de', 'fr', ...finalLocales],
     );
   });
   it.each(['zh', 'en'] as const)('keeps %s navigation local and registry visibility regional', locale => {
@@ -75,15 +76,20 @@ it('separates locale IDs, prefixes, HTML, Intl, Open Graph and regional search t
 });
 
 it('accepts only published regional prefixes, rejects aliases and prevents doubled locales', () => {
-  for (const pathname of ['/en/', '/EN/', '/ru/', '/unknown/', '/zh/pt/', '/zh//tools/', '/pt-br/', '/%7Ah/'])
+  for (const pathname of ['/en/', '/EN/', '/RU/', '/unknown/', '/zh/pt/', '/zh//tools/', '/pt-br/', '/%7Ah/'])
     expect(parseLocalePath(pathname, 'global')).toMatchObject({ locale: null, valid: false });
   expect(parseLocalePath('/zh/tools/', 'cn')).toMatchObject({ locale: null, valid: false });
   expect(parseLocalePath('/pt/tools/', 'cn')).toMatchObject({ locale: null, valid: false });
   expect(parseLocalePath('/pt/tools/', 'global')).toEqual({ locale: 'pt-BR', path: '/tools/', valid: true });
   expect(parseLocalePath('/zh-hant/tools/', 'global')).toEqual({ locale: 'zh-Hant', path: '/tools/', valid: true });
+  for (const locale of finalLocales) {
+    const path = `/${locale}/tools/`;
+    expect(parseLocalePath(path, 'global')).toEqual({ locale, path: '/tools/', valid: true });
+    expect(parseLocalePath(path, 'cn').valid).toBe(false);
+  }
 });
 
-it('offers all nine Global languages on public pages and the DEV-only draft workspace', () => {
+it('offers all fifteen Global languages on public pages and the DEV-only draft workspace', () => {
   for (const page of ['/', '/tools/shared/', '/tools/draft/']) {
     for (const locale of globalLocales) {
       const currentPath = localizedPath(page, 'global', locale);
@@ -121,7 +127,7 @@ it('derives DEV candidates, keeping targeted unpublished locales out of normal r
     const published = publicPages('global', registry);
     expect(published.every(({ locale }) => locale !== 'ja' && locale !== 'pt-BR')).toBe(true);
     const englishTool = published.find(({ url }) => url === 'https://tool4furry.com/tools/shared/');
-    expect(englishTool?.alternates.map(({ lang }) => lang)).toEqual(['zh-Hans', 'en', 'zh-Hant', 'ko', 'es', 'de', 'fr', 'x-default']);
+    expect(englishTool?.alternates.map(({ lang }) => lang)).toEqual(['zh-Hans', 'en', 'zh-Hant', 'ko', 'es', 'de', 'fr', ...finalLocales, 'x-default']);
     const isolated = getPageLocalePreview('global', false, 'pt-BR');
     expect(localePaths('global', isolated).map(entry => entry.props.locale)).toEqual(globalLocales.filter(locale => locale !== 'ja'));
     expect(getLanguageMenu('/', 'global', registry, false, isolated).options.map(({ locale }) => locale))

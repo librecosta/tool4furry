@@ -6,11 +6,11 @@
 
 ## Current State
 
-- 全部 29 款工具为 CN/Global Published。CN 正式提供中英文，Global 正式提供九种语言。两区尚未部署。工具与语言资格分别来自工具 Registry 和 Region Registry。
+- 全部 29 款工具为 CN/Global Published。CN 正式提供中英文，Global 正式提供十五种语言。两区尚未部署。工具与语言资格分别来自工具 Registry 和 Region Registry。
 - QR Code Generator 按 RC-A 维护者决定取得源码资格。保留 SP1 和现有创意风格，预览验码为参考提示。实际背景、格式、限额和历史软件解码结果见 [工具说明](docs/general-toolbox-v0.8.md#qr-code-generator--b13-2d-r2-e0) 与 [RC-A 验收](docs/evidence/rc-a/README.md)。
 - 首页和导航精选由独立的人工名单管理。完整工具箱、分类、身份和相关推荐继续使用 Registry 投影。详见 [首页与导航](docs/site-homepage.md)。
 - 当前没有后端、数据库、SSR 服务或用户系统。Draft、Lab 和 Fixture 隔离继续有效。模块入口、各阶段实测及剩余兼容事项见 [文档索引](docs/README.md)。
-- 下一阶段 I18N-F 一次完成六种语言，Global 最终十五种。首次生产上线安排在扩展完成后，部署需明确授权。详见 [国际化路线](docs/research/i18n/implementation-plan.md)。
+- I18N-F 完成十五语扩展，下一阶段为 RC-B 全站发布准备。生产部署需明确授权。详见 [国际化路线](docs/research/i18n/implementation-plan.md)。
 
 ## Start Here
 

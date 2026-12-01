@@ -6,7 +6,7 @@ export type CatalogState = { category: string; group: string; role: string; q: s
 export type SearchEntry = { id: string; categoryId: string; groupId: string; roles: readonly string[]; search: string };
 export type CatalogScope = { categories: readonly string[]; groups: Readonly<Record<string, string>> };
 export const emptyCatalogState = (): CatalogState => ({ category: '', group: '', role: '', q: '', page: 1 });
-export function normalizeSearch(value: string) { return value.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLocaleLowerCase(); }
+function normalizeSearch(value: string) { return value.normalize('NFKC').trim().replace(/\s+/gu, ' '); }
 
 /** Only known IDs survive; a valid group takes precedence over a parent. */
 export function parseCatalogState(search: string, scope: CatalogScope): CatalogState {
@@ -15,7 +15,7 @@ export function parseCatalogState(search: string, scope: CatalogScope): CatalogS
   if (Object.hasOwn(scope.groups, group)) state.group = group;
   else if (scope.categories.includes(category)) state.category = category;
   if (Object.hasOwn(roles, role)) state.role = role;
-  const q = (params.get('q') ?? '').normalize('NFKC').trim().replace(/\s+/gu, ' ');
+  const q = normalizeSearch(params.get('q') ?? '');
   if (q.length <= MAX_QUERY_LENGTH) state.q = q;
   const page = params.get('page') ?? '1';
   if (/^\d+$/.test(page) && Number.isSafeInteger(Number(page)) && Number(page) >= 1) state.page = Number(page);
@@ -31,11 +31,21 @@ export function catalogQuery(state: CatalogState) {
   const query = params.toString();
   return query ? `?${query}` : '';
 }
-export function catalogPage<T extends SearchEntry>(entries: readonly T[], state: CatalogState) {
-  const words = normalizeSearch(state.q).split(' ').filter(Boolean);
-  const matches = entries.filter(entry => (!state.group || entry.groupId === state.group)
-    && (!state.category || entry.categoryId === state.category) && (!state.role || entry.roles.includes(state.role))
-    && words.every(word => normalizeSearch(entry.search).includes(word)));
+export function catalogPage<T extends SearchEntry>(entries: readonly T[], state: CatalogState, locale?: string) {
+  const words = normalizeSearch(state.q).split(' ').filter(Boolean).map(word => ({
+    localized: word.toLocaleLowerCase(locale),
+    ascii: /^[\x00-\x7f]+$/.test(word) ? word.toLowerCase() : undefined,
+  }));
+  const matches = entries.filter(entry => {
+    if ((state.group && entry.groupId !== state.group) || (state.category && entry.categoryId !== state.category)
+      || (state.role && !entry.roles.includes(state.role))) return false;
+    if (!words.length) return true;
+    const searchable = normalizeSearch(entry.search);
+    const localized = searchable.toLocaleLowerCase(locale);
+    // Case-fold ASCII format and tool identifiers such as GIF and UUID independently of Turkish dotted I.
+    const ascii = searchable.toLowerCase();
+    return words.every(word => localized.includes(word.localized) || (word.ascii !== undefined && ascii.includes(word.ascii)));
+  });
   const total = matches.length, totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.max(1, Math.min(Number.isSafeInteger(state.page) ? state.page : 1, totalPages));
   const start = (page - 1) * PAGE_SIZE;

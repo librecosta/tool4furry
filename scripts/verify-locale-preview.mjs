@@ -3,6 +3,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { staticData, unpackAstroObject } from './static-data.mjs';
+import { localeFontFamilies, localeFontStylesheet } from './locale-fonts.mjs';
 
 const selection = process.argv[2];
 const [{ getPageLocalePreview }, { locales, localeMetadata }, { createPageGraph, publicPageGraph },
@@ -26,7 +27,7 @@ const htmlPath = ({ url }) => new URL(url).pathname.slice(1) + 'index.html';
 assert.deepEqual(files.filter(path => path.endsWith('.html')).sort(),
   ['404.html', ...pages.map(htmlPath), ...candidate404s.map(([, path]) => path)].sort());
 const profileOf = locale => localeMetadata('global', locale).fontProfile;
-const supplementalProfiles = [...new Set(pages.map(page => profileOf(page.locale)))].filter(profile => ['tc', 'jp', 'kr'].includes(profile));
+const supplementalProfiles = [...new Set(pages.map(page => profileOf(page.locale)))].filter(profile => Object.hasOwn(localeFontFamilies, profile));
 const fontRoots = files.filter(path => /^_fonts\/[^/]+$/.test(path)).map(path => path.split('/')[1]);
 assert.deepEqual(fontRoots.sort(), supplementalProfiles.sort());
 assert(!files.some(path => /(?:^|\/)lab\/|LabRuntime\./.test(path)), 'DEV Lab resources in the candidate build');
@@ -157,8 +158,9 @@ for (const profile of supplementalProfiles) {
   assert.deepEqual(declarations.sort(), fonts.sort());
   assert.match(css, /font-display: swap/);
   assert.match(css, /unicode-range:/);
-  const upstream = resolve('node_modules', '@fontsource-variable', 'noto-sans-' + profile, 'LICENSE');
-  assert.deepEqual(await read(base + 'OFL.txt'), await readFile(upstream, 'utf8'));
+  const upstream = resolve('node_modules', '@fontsource-variable', localeFontFamilies[profile]);
+  assert.equal(css, localeFontStylesheet(profile, await readFile(resolve(upstream, 'wght.css'), 'utf8')));
+  assert.deepEqual(await read(base + 'OFL.txt'), await readFile(resolve(upstream, 'LICENSE'), 'utf8'));
   fontStats[profile] = await fontSize(fonts, css);
 }
 if (selection === 'all' || !supplementalProfiles.length) {

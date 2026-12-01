@@ -16,7 +16,7 @@
 
 - 该基线两地区各有两语、56 个正式工具详情页。29 款工具中 28 Published、1 Draft。
 - 按九个要求目录审计，519 个 tracked 源码/样式文件中，229 个具有国际化或可访问性标记，测得 1,574 个双语调用点。29 份静态工具长文、现有共享字典、目录短文案和法务均单列。调用点用于估算迁移跨度。同词、共享 Key、多语句和当前研究口径见[翻译清单](translation-inventory.md)。
-- CN 继续简体中文默认并提供英文。Global 以英文为默认，目标九语。巴西葡语以 `pt-BR` 为 Locale、Intl 和 hreflang，稳定 URL 用 `/pt/`。当前中英文路径和工具 slug 保留。
+- CN 继续简体中文默认并提供英文。Global 以英文为默认，提供十五语。巴西葡语以 `pt-BR` 为 Locale、Intl 和 hreflang，稳定 URL 用 `/pt/`。当前中英文路径和工具 slug 保留。
 - 采用英文基准、小型类型化消息层和原生 Intl，构建期按页面解析，按语言范围发出资源。已译、有意保留英文、缺译回退和缺少英文源四类分别统计。现行发布和译文质量规则见 [发布契约](../../../contracts/publication.md)。
 - 各地区页面 canonical 首选自指。在实际部署的对应页面之间建立同来源生成的 HTML/Sitemap hreflang。对应的 Global 英文页承担 `x-default`。用户导航可回退至目录，搜索替代图只接受真实对应页。
 - CN 与 Global 共用同一个语言菜单模型，优先复用官网的选择与焦点行为、站点切换提示和紧凑单列结构。复用实现时核对 TuneShape MIT 和参考项目版权。Tool4Furry 的导航继续用现有主题、样式和按需交互。
@@ -38,6 +38,6 @@
 
 ## 当前实施状态
 
-RC-A 正式源码包含 CN 中英文和 Global 九语。29 款工具均为 Published，CN 生成 58 个工具详情页和 68 条发现 URL，Global 生成 261 个工具详情页和 306 条发现 URL。跨域 hreflang 仍依实际部署快照，两地区尚未部署。
+I18N-F 正式源码包含 CN 中英文和 Global 十五语。29 款工具均为 Published，CN 生成 58 个工具详情页和 68 条发现 URL，Global 生成 435 个工具详情页和 510 条发现 URL。跨域 hreflang 仍依实际部署快照，两地区尚未部署。
 
-[I18N-B](../../evidence/i18n-b/README.md) 记录消息、菜单、路由和替代关系基础。[I18N-C](../../evidence/i18n-c/README.md) 记录东亚三语的覆盖、页面及字体。[I18N-D](../../evidence/i18n-d/README.md) 记录四个新增语言的本地化和候选验收。[I18N-E](../../evidence/i18n-e/README.md) 记录七语语义修正、九语联合候选、SEO 图及网络实测。当前发布记录见 [RC-A](../../evidence/rc-a/README.md)，之后以 [I18N-F](implementation-plan.md) 一次补齐 Global 最后六语。
+[I18N-B](../../evidence/i18n-b/README.md) 记录消息、菜单、路由和替代关系基础。[I18N-C](../../evidence/i18n-c/README.md) 记录东亚三语的覆盖、页面及字体。[I18N-D](../../evidence/i18n-d/README.md) 记录四个新增语言的本地化和候选验收。[I18N-E](../../evidence/i18n-e/README.md) 记录七语语义修正、九语联合候选、SEO 图及网络实测。[RC-A](../../evidence/rc-a/README.md) 记录发布政策简化。[I18N-F](../../evidence/i18n-f/README.md) 记录最终六语及十五语正式产物。

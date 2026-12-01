@@ -49,7 +49,7 @@ export function initCatalog(root: HTMLElement, win: Window = window) {
     root.ownerDocument.getElementById(button.getAttribute('aria-controls')!)!.hidden = !open;
   }
   function render(preserveInput = false) {
-    const page = catalogPage(items, state); state.page = page.page; totalPages = page.totalPages;
+    const page = catalogPage(items, state, locale); state.page = page.page; totalPages = page.totalPages;
     const visible = new Set(page.items.map(item => item.id));
     for (const item of items) item.element.hidden = !visible.has(item.id);
     if (!preserveInput) input.value = state.q;

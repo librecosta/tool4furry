@@ -83,6 +83,7 @@ describe('homepage editorial role projection', () => {
         expect(entries.find(role => role.id === 'painter')?.label).toEqual({
           zh: '画师', en: 'Artists', 'zh-Hant': '畫師', ja: 'イラスト制作者', ko: '일러스트레이터',
           es: 'Artistas', 'pt-BR': 'Artistas', de: 'Illustration', fr: 'Artistes',
+          ru: 'Художники', it: 'Artisti', nl: 'Kunstenaars', pl: 'Artyści', tr: 'Sanatçılar', id: 'Ilustrator',
         });
         expect(entries.find(role => role.id === 'composer')?.label).toMatchObject({ zh: '调音师', en: 'Audio Engineers' });
       }

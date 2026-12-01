@@ -14,7 +14,7 @@ const registry = [
 const parseXML = (text) => new JSDOM(text, { contentType: 'application/xml' }).window.document;
 const localTags = {
   cn: ['zh-CN', 'en-CN'],
-  global: ['zh-Hans', 'en', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr', 'x-default'],
+  global: ['zh-Hans', 'en', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr', 'ru', 'it', 'nl', 'pl', 'tr', 'id', 'x-default'],
 };
 
 describe.each(['cn', 'global'])('%s discovery', region => {
@@ -102,7 +102,8 @@ describe('cross-region SEO graph', () => {
     expect(cnAlternates.alternates).toEqual(globalAlternates.alternates);
     expect(cnAlternates.alternates.map(link => link.lang)).toEqual([...localTags.cn, ...localTags.global]);
     expect(cnAlternates.alternates.map(link => link.url)).toEqual([...urls('tool:shared'), globalEn.url]);
-    expect(cnAlternates.ogAlternates).toEqual(['en_US', 'zh_TW', 'ja_JP', 'ko_KR', 'es_ES', 'pt_BR', 'de_DE', 'fr_FR']);
+    expect(cnAlternates.ogAlternates).toEqual(['en_US', 'zh_TW', 'ja_JP', 'ko_KR', 'es_ES', 'pt_BR', 'de_DE', 'fr_FR',
+      'ru_RU', 'it_IT', 'nl_NL', 'pl_PL', 'tr_TR', 'id_ID']);
     expect(graph.find('/tools/cn-only/', 'global')).toBeUndefined();
     expect(graph.find('/tools/draft/', 'cn')).toBeUndefined();
     expect(graph.find('/ja/tools/shared/', 'global')?.locale).toBe('ja');
@@ -137,7 +138,7 @@ describe('cross-region SEO graph', () => {
     expect(() => createPageGraph(registry, snapshot(['https://tool4furry.cn/tools/draft/']))).toThrow('unknown canonical URL');
   });
 
-  it('indexes all nine Global locales independently from cross-region verification', () => {
+  it('indexes all fifteen Global locales independently from cross-region verification', () => {
     const local = createPageGraph(registry);
     const verified = ['cn', 'global'].flatMap(region => local.pages(region).map(page => page.url));
     const simulated = createPageGraph(registry, snapshot(verified));

@@ -34,6 +34,36 @@ export const localizedToolCopy = {
       "title": "Découpe audio",
       "description": "Sélectionnez un extrait sur la forme d’onde, écoutez-le, ajustez les fondus et exportez dans un format pris en charge.",
       "summary": "Découpez et écoutez un extrait audio."
+    },
+    "it": {
+      "title": "Taglio audio",
+      "description": "Trim audio con una forma d'onda interattiva, riproduzione, svanire e più formati di esportazione.",
+      "summary": "Selezionare, visualizzare e esportare con precisione i clip audio."
+    },
+    "nl": {
+      "title": "Audio knippen",
+      "description": "Snij audio met een interactieve golfvorm, afspelen, fades en meerdere exportformaten.",
+      "summary": "Selecteer, bekijk en uitvoer met nauwkeurigheid audio clips."
+    },
+    "tr": {
+      "title": "Ses Kırpma",
+      "description": "Etkin bir dalga biçimi, oynatma, sönme ve birden fazla ihracat biçimi ile sesyi trim.",
+      "summary": "Ses kliplerini doğru bir şekilde seçin, ön izleyin ve ihraç edin."
+    },
+    "id": {
+      "title": "Pemangkas Audio",
+      "description": "Trim audio dengan bentuk gelombang interaktif, pemutaran, memudar dan beberapa format ekspor.",
+      "summary": "Pilih, pratinjau dan ekspor klip audio dengan presisi."
+    },
+    "ru": {
+      "title": "Обрезка аудио",
+      "description": "Сокращение звука с интерактивной формой волны, воспроизведением, отблескиванием и несколькими форматами экспорта.",
+      "summary": "Выбирать, просматривать и экспортировать аудиоклипы с точностью."
+    },
+    "pl": {
+      "title": "Przycinanie audio",
+      "description": "Skorzystanie dźwięku z interaktywną formą fal, odtwarzaniem, zanurzeniem i wieloma formatami eksportowymi.",
+      "summary": "Wybierz, przeglądaj i wyeksportuj nagrania dźwiękowe z precyzją."
     }
   },
   "batch-file-renamer": {
@@ -71,6 +101,36 @@ export const localizedToolCopy = {
       "title": "Renommage de fichiers par lot",
       "description": "Préparez une règle de nommage, vérifiez les nouveaux noms et téléchargez une archive ZIP qui conserve les octets des fichiers d’origine.",
       "summary": "Renommez plusieurs fichiers en une fois."
+    },
+    "it": {
+      "title": "Rinomina file in serie",
+      "description": "Prevedere le regole di denominazione e scaricare un ZIP con byte di file invariati.",
+      "summary": "Prevedere le regole di denominazione e scaricare un ZIP con byte di file invariati."
+    },
+    "nl": {
+      "title": "Bestanden in bulk hernoemen",
+      "description": "Zie de naamregels en download een ZIP met onveranderde bestand bytes.",
+      "summary": "Zie de naamregels en download een ZIP met onveranderde bestand bytes."
+    },
+    "tr": {
+      "title": "Toplu Dosya Yeniden Adlandırma",
+      "description": "Adlandırma kurallarını önizleyin ve değişmemiş dosya baytları olan bir ZIP indirin.",
+      "summary": "Adlandırma kurallarını önizleyin ve değişmemiş dosya baytları olan bir ZIP indirin."
+    },
+    "id": {
+      "title": "Ubah Nama Banyak Berkas",
+      "description": "Pratinjau aturan penamaan dan unduh ZIP dengan byte file yang tidak berubah.",
+      "summary": "Pratinjau aturan penamaan dan unduh ZIP dengan byte file yang tidak berubah."
+    },
+    "ru": {
+      "title": "Пакетное переименование файлов",
+      "description": "Просмотреть правила наименования и загрузить ZIP с неизменными байтами файла.",
+      "summary": "Просмотреть правила наименования и загрузить ZIP с неизменными байтами файла."
+    },
+    "pl": {
+      "title": "Zbiorcza zmiana nazw plików",
+      "description": "Przejrzyj zasady nazwa i pobierz ZIP z niezmienionymi bajtami plików.",
+      "summary": "Przejrzyj zasady nazwa i pobierz ZIP z niezmienionymi bajtami plików."
     }
   },
   "code-image-generator": {
@@ -108,6 +168,36 @@ export const localizedToolCopy = {
       "title": "Images de code",
       "summary": "Créez une image à partir de code source.",
       "description": "Transformez un extrait de code en image. Ajustez la coloration, la typographie et l’arrière-plan, puis exportez votre composition."
+    },
+    "it": {
+      "title": "Generatore di immagini di codice",
+      "summary": "Progettare e esportare screenshot personalizzabili ad alta risoluzione.",
+      "description": "Crea bellissime immagini di codice con sottolineamento della sintassi, preset artistici e sfondo creativo."
+    },
+    "nl": {
+      "title": "Codeafbeeldingen maken",
+      "summary": "Ontwerpen en exporteren aanpasbare screenshots met code van hoge resolutie.",
+      "description": "Maak mooie codebeelden met syntaxisopheffing, kunstvoorinstellingen en creatieve achtergronden."
+    },
+    "tr": {
+      "title": "Kod Görseli Oluşturucu",
+      "summary": "Yapılandırılabilir, yüksek çözünürlüklü kod ekran görüntüleri tasarlayın ve ihraç edin.",
+      "description": "Sözcükleri vurgulamak, sanat ön ayarları ve yaratıcı arka planlarla güzel kod görüntülerini oluşturun."
+    },
+    "id": {
+      "title": "Generator Gambar Kode",
+      "summary": "Desain dan ekspor gambar layar resolusi tinggi yang dapat disesuaikan.",
+      "description": "Buat gambar kode yang indah dengan pencahayaan sintaksis, preset seni dan latar belakang kreatif."
+    },
+    "ru": {
+      "title": "Генератор изображений кода",
+      "summary": "Проектирование и экспорт настраиваемых скриншотов с высоким разрешением.",
+      "description": "Создавайте красивые изображения кода с синтаксисным подчеркиванием, художественными предварительными настройками и творческими фонами."
+    },
+    "pl": {
+      "title": "Generator obrazów z kodu",
+      "summary": "Projektowanie i eksport dostosowalnych zdjęć ekranu z kodem o wysokiej rozdzielczości.",
+      "description": "Stwórz piękne obrazy z kodem z wyróżnieniem syntaxy, ustawieniami artystycznymi i twórczymi tłaami."
     }
   },
   "color-contrast": {
@@ -145,6 +235,36 @@ export const localizedToolCopy = {
       "title": "Contraste des couleurs",
       "description": "Comparez la lisibilité de deux couleurs, vérifiez leur rapport de contraste et convertissez leurs valeurs entre HEX, RGB et HSL.",
       "summary": "Vérifiez le contraste et convertissez des couleurs."
+    },
+    "it": {
+      "title": "Colore e contrasto",
+      "description": "Convertire i colori HEX, RGB e HSL, verificare il contrasto WCAG e trovare le regolazioni dei colori.",
+      "summary": "Prevedere le combinazioni di colori, verificare la leggibilità e regolare i colori in tempo reale."
+    },
+    "nl": {
+      "title": "Kleur en contrast",
+      "description": "Convert HEX, RGB en HSL kleuren, controleer het contrast WCAG en zoek kleurinstellingen.",
+      "summary": "Bekijk kleurcombinaties, controleer de leesbaarheid en pas kleuren in realtime aan."
+    },
+    "tr": {
+      "title": "Renk ve Kontrast",
+      "description": "HEX, RGB ve HSL renkleri dönüştürün, WCAG kontrastını kontrol edin ve renk ayarlarını bulun.",
+      "summary": "Renk kombinasyonlarını önceden izleyin, okunabildiğini kontrol edin ve renkleri gerçek zamanlı olarak ayarlayın."
+    },
+    "id": {
+      "title": "Warna dan Kontras",
+      "description": "Ubah warna HEX, RGB dan HSL, periksa kontras WCAG, dan temukan penyesuaian warna.",
+      "summary": "Pratinjau kombinasi warna, periksa pembacaan, dan atur warna secara real time."
+    },
+    "ru": {
+      "title": "Цвет и контраст",
+      "description": "Преобразовать HEX, RGB и HSL цвета, проверить контраст WCAG, и найти цветовые корректировки.",
+      "summary": "Просмотреть цветовые комбинации, проверить читаемость и настроить цвета в режиме реального времени."
+    },
+    "pl": {
+      "title": "Kolor i kontrast",
+      "description": "Konwertuj kolory HEX, RGB i HSL, sprawdź kontrast WCAG i znajdź regulacje kolorów.",
+      "summary": "Przewidzieć kombinacje kolorów, sprawdzić czytelność i dostosować kolory w czasie rzeczywistym."
     }
   },
   "comic-page-organizer": {
@@ -182,6 +302,36 @@ export const localizedToolCopy = {
       "title": "Organisation de planches de BD",
       "summary": "Triez des planches de BD et préparez leur export.",
       "description": "Importez des planches de bande dessinée, prévisualisez et réorganisez les pages, puis exportez-les en ZIP, CBZ ou PDF."
+    },
+    "it": {
+      "title": "Organizza tavole di fumetti",
+      "summary": "Organizzare le pagine fumetti a livello locale e esportare ZIP, CBZ o PDF.",
+      "description": "Riordinare le pagine e le illustrazioni di fumetti nel browser, personalizzare i nomi delle pagine di archivio, convertire opzionalmente i formati di immagine e regolare la qualità, o esportare una versione separata PDF."
+    },
+    "nl": {
+      "title": "Strippagina’s ordenen",
+      "summary": "Plaats plaatselijke strippagina 's en export ZIP, CBZ of PDF.",
+      "description": "Herbestellen van strippagina's en illustraties in je browser, aanpassen van de naam van de archiefpagina's, optieve beeldformaten omzetten en de kwaliteit aanpassen, of een aparte PDF exporteren."
+    },
+    "tr": {
+      "title": "Çizgi Roman Sayfa Düzenleyici",
+      "summary": "Yerel olarak çizgi roman sayfalarını düzenleyin ve ZIP, CBZ veya PDF ihracat edin.",
+      "description": "Tarayıcınızdaki çizgi roman sayfalarını ve resimlerinizi yeniden düzenleyin, arşiv sayfa isimlerini özelleştirin, seçenek olarak görüntü biçimlerini dönüştürün ve kaliteyi ayarlayın veya ayrı bir PDF ihraç edin."
+    },
+    "id": {
+      "title": "Penata Halaman Komik",
+      "summary": "Mengatur halaman komik secara lokal dan mengekspor ZIP, CBZ atau PDF.",
+      "description": "Mengatur ulang halaman komik dan ilustrasi di browser Anda, menyesuaikan nama halaman arsip, secara opsional mengkonversi format gambar dan menyesuaikan kualitas, atau mengekspor PDF terpisah."
+    },
+    "ru": {
+      "title": "Сортировка страниц комиксов",
+      "summary": "Устраивать комиксы на местном уровне и экспортировать ZIP, CBZ или PDF.",
+      "description": "Перезагрузить комиксные страницы и иллюстрации в браузере, настроить имена страниц архива, выбирательно конвертировать форматы изображений и регулировать качество, или экспортировать отдельный PDF."
+    },
+    "pl": {
+      "title": "Porządkowanie stron komiksów",
+      "summary": "Organizuj strony komiksów lokalnie i eksportuj ZIP, CBZ lub PDF.",
+      "description": "Przepisanie stron komiksów i ilustracji w przeglądarce, dostosowanie nazw stron archiwum, opcjonalne konwersja formatów obrazu i dostosowanie jakości, lub wyeksportowanie oddzielnego PDF."
     }
   },
   "csv-json-converter": {
@@ -219,6 +369,36 @@ export const localizedToolCopy = {
       "title": "Convertisseur CSV et JSON",
       "summary": "Convertissez des données entre CSV et JSON.",
       "description": "Transformez des tableaux CSV et des données JSON compatibles. Ajustez les paramètres de lecture et vérifiez le résultat avant de l’enregistrer."
+    },
+    "it": {
+      "title": "Convertitore CSV / JSON",
+      "summary": "Convertire, ispezionare ed esportare i dati CSV, TSV e JSON.",
+      "description": "Convertire CSV e JSON con tipi di dati configurabili, precisione numerica e anteprima delle tabelle."
+    },
+    "nl": {
+      "title": "CSV/JSON-converter",
+      "summary": "Omzetten, inspecteren en exporteren CSV, TSV en JSON gegevens.",
+      "description": "Convert CSV en JSON met configurerbare gegevenstypen, numerieke precisie en tabelvoorziening."
+    },
+    "tr": {
+      "title": "CSV / JSON Dönüştürücü",
+      "summary": "CSV, TSV ve JSON verilerini dönüştürmek, kontrol etmek ve ihraç etmek.",
+      "description": "Konfigure edilebilir veri türleri, sayısal hassasiyet ve tablo önizlemeleri ile CSV ve JSON dönüştürün."
+    },
+    "id": {
+      "title": "Konverter CSV / JSON",
+      "summary": "Mengubah, memeriksa dan mengekspor data CSV, TSV dan JSON.",
+      "description": "Konversi CSV dan JSON dengan jenis data yang dapat dikonfigurasi, presisi numerik dan pratinjau tabel."
+    },
+    "ru": {
+      "title": "Конвертер CSV / JSON",
+      "summary": "Перевод, инспекция и экспорт данных CSV, TSV и JSON.",
+      "description": "Конвертировать CSV и JSON с конфигурируемыми типами данных, числовой точностью и предварительными данными таблиц."
+    },
+    "pl": {
+      "title": "Konwerter CSV / JSON",
+      "summary": "Konwersja, inspekcja i wywóz CSV danych TSV i JSON.",
+      "description": "Konwersja CSV i JSON z konfigurowalnymi typami danych, dokładnością liczbową i przeglądami tabel."
     }
   },
   "exif-metadata": {
@@ -256,6 +436,36 @@ export const localizedToolCopy = {
       "title": "Métadonnées EXIF",
       "summary": "Consultez et nettoyez les métadonnées des images.",
       "description": "Consultez les métadonnées des images prises en charge et nettoyez plusieurs fichiers dans le navigateur. Vérifiez les résultats avant de les partager."
+    },
+    "it": {
+      "title": "Metadati EXIF",
+      "summary": "Visualizzazione EXIF e metadati di immagine supportati per la pulizia di lotto localmente.",
+      "description": "Ispezionare campi riconoscibili EXIF e privati nelle immagini JPEG, PNG e WebP, ripulire i metadati supportati in lotto senza ricodificare i pixel e scaricare le immagini o un ZIP localmente."
+    },
+    "nl": {
+      "title": "EXIF-metagegevens",
+      "summary": "Verken EXIF en metadata van de ondersteunde afbeelding op lokaal niveau.",
+      "description": "Inspecteer herkenbare EXIF en private velden in JPEG, PNG en WebP afbeeldingen, pak metadata zonder pixelherencodering, en laai afbeeldingen of een ZIP lokaal af."
+    },
+    "tr": {
+      "title": "EXIF Üst Verileri",
+      "summary": "EXIF ve seri temiz desteklenen görüntü metadatalarını yerel olarak görüntüleyin.",
+      "description": "JPEG, PNG ve WebP görüntülerinde tanınabilir EXIF ve özel alanları inceleyin, pixelleri yeniden kodlamadan desteklenen metadataları parti temizleyin ve görüntüleri veya yerel bir ZIP indirin."
+    },
+    "id": {
+      "title": "Metadata EXIF",
+      "summary": "Lihat metadata gambar EXIF dan batch clean yang didukung secara lokal.",
+      "description": "Periksa EXIF yang dapat dikenali dan bidang pribadi dalam gambar JPEG, PNG dan WebP, batch bersih metadata yang didukung tanpa mengenkode ulang piksel, dan unduh gambar atau ZIP secara lokal."
+    },
+    "ru": {
+      "title": "Метаданные EXIF",
+      "summary": "Просмотр EXIF и очистка поддерживаемых метаданных изображения на местном уровне.",
+      "description": "Проверяйте распознаваемые EXIF и частные поля в изображениях JPEG, PNG и WebP, очищайте поддерживаемые метаданные, не перекодируя пиксели, и загружайте изображения или файлы ZIP локально."
+    },
+    "pl": {
+      "title": "Metadane EXIF",
+      "summary": "Wyświetlanie EXIF i wyczyszczenie metadanych obrazu wspieranego lokalnie.",
+      "description": "Sprawdź rozpoznawalne EXIF i prywatne pola w obrazach JPEG, PNG i WebP, wyczyszcz metadany wspierane bez ponownego kodowania pikseli oraz pobrać obrazy lub numer ZIP na miejscu."
     }
   },
   "file-hash": {
@@ -293,6 +503,36 @@ export const localizedToolCopy = {
       "title": "Calcul d’empreintes de fichiers",
       "description": "Calculez et comparez des empreintes de fichiers en lot, dont MD5 et SHA-256, directement dans le navigateur.",
       "summary": "Calculez et comparez des empreintes de fichiers."
+    },
+    "it": {
+      "title": "Hash dei file",
+      "description": "Calcolare MD5 le somme di controllo SHA e CRC32 localmente per più file.",
+      "summary": "Automaticamente hash file, confrontare i risultati di controllo e esportazione."
+    },
+    "nl": {
+      "title": "Bestandshash",
+      "description": "Bereken MD5, SHA en CRC32-checksums lokaal voor meerdere bestanden.",
+      "summary": "Automatisch hash bestanden, vergelijken checksums en export resultaten."
+    },
+    "tr": {
+      "title": "Dosya Hash Hesaplayıcı",
+      "description": "Çoklu dosyalar için MD5, SHA ve CRC32 kontrol toplamlarını yerel olarak hesaplayın.",
+      "summary": "Otomatik olarak hash dosyaları, kontrol toplamlarını ve ihracat sonuçlarını karşılaştırın."
+    },
+    "id": {
+      "title": "Penghitung Hash Berkas",
+      "description": "Menghitung jumlah pemeriksaan MD5, SHA dan CRC32 secara lokal untuk beberapa file.",
+      "summary": "Secara otomatis hash file, bandingkan checksum dan hasil ekspor."
+    },
+    "ru": {
+      "title": "Хеш файла",
+      "description": "Вычислить MD5, SHA и CRC32 контрольные суммы локально для нескольких файлов.",
+      "summary": "Автоматически хэшировать файлы, сравнивать суммы проверки и экспортировать результаты."
+    },
+    "pl": {
+      "title": "Suma kontrolna pliku",
+      "description": "Wylicz MD5, sumy kontrolne SHA i CRC32 lokalnie dla wielu plików.",
+      "summary": "Automatycznie hash pliki, porównanie sumy sprawdzania i wyniki eksportowe."
     }
   },
   "image-compressor": {
@@ -330,6 +570,36 @@ export const localizedToolCopy = {
       "title": "Compresseur d’images",
       "summary": "Réduisez la taille de vos fichiers image.",
       "description": "Réduisez le poids de plusieurs images directement dans le navigateur. Ajustez les paramètres de compression, comparez les résultats et téléchargez-les."
+    },
+    "it": {
+      "title": "Compressione immagini",
+      "summary": "Compressione delle immagini di lotto con qualità locale e confronto delle dimensioni dei file.",
+      "description": "Comprimere le immagini o i lotti localmente, confrontare i risultati e scaricare le immagini o un ZIP. JPEG / WebP supporta obiettivi di dimensioni; AVIF output dipende dal dispositivo e dalle dimensioni. I file possono diventare più grandi."
+    },
+    "nl": {
+      "title": "Afbeeldingen comprimeren",
+      "summary": "Batchbeeldcompressie met lokale kwaliteit en bestandsgrootte vergelijking.",
+      "description": "Verzamelingen van afbeeldingen of afbeeldingen op lokaal niveau, vergelijk de resultaten en download afbeeldingen of ZIP. JPEG/WebP steunmaatregeldoelstellingen; AVIF de output is afhankelijk van het apparaat en de afmetingen. De bestanden kunnen groter worden."
+    },
+    "tr": {
+      "title": "Görsel Sıkıştırıcı",
+      "summary": "Yerel kalitede ve dosya büyüklüğü karşılaştırması ile seri görüntü sıkıştırılması.",
+      "description": "Resimleri veya partileri yerel olarak sıkıştırın, sonuçları karşılaştırın ve resimler veya bir ZIP indirin. JPEG/WebP boyut hedeflerini destekler; AVIF çıkışı cihaz ve boyutlara bağlıdır. Dosyalar daha büyük olabilir."
+    },
+    "id": {
+      "title": "Kompresor Gambar",
+      "summary": "Kompresi gambar batch dengan kualitas lokal dan perbandingan ukuran file.",
+      "description": "Kompres gambar atau batch secara lokal, bandingkan hasil dan unduh gambar atau ZIP. JPEG/WebP mendukung target ukuran; output AVIF tergantung pada perangkat dan dimensi. File bisa menjadi lebih besar."
+    },
+    "ru": {
+      "title": "Сжатие изображений",
+      "summary": "Сжатие партийного изображения с сравнением местного качества и размера файлов.",
+      "description": "Сжатие изображений или партий локально, сравнение результатов и загрузка изображений или ZIP. JPEG / WebP поддерживают цели размера; AVIF выход зависит от устройства и размеров. Файлы могут увеличиться."
+    },
+    "pl": {
+      "title": "Kompresor obrazów",
+      "summary": "Kompresja obrazu serii z lokalną jakością i porównaniem wielkości plików.",
+      "description": "Kompresję obrazów lub partii lokalnie, porównanie wyników i pobieranie obrazów lub ZIP. JPEG / WebP wspierają cele wielkości; AVIF wydajność zależy od urządzenia i wymiarów. Pliki mogą stać się większe."
     }
   },
   "image-converter": {
@@ -367,6 +637,36 @@ export const localizedToolCopy = {
       "title": "Convertisseur d’images",
       "summary": "Convertissez plusieurs images sans quitter le navigateur.",
       "description": "Convertissez des images PNG, JPG, WebP et AVIF compatibles directement dans le navigateur. Réglez la qualité, vérifiez l’aperçu et téléchargez les résultats par lot."
+    },
+    "it": {
+      "title": "Convertitore di immagini",
+      "summary": "Convertire PNG, JPEG, WebP e AVIF immagini localmente.",
+      "description": "Convertire in serie PNG, JPEG, WebP e supporto AVIF immagini nel browser. Aggiustare la qualità, la preview e i risultati di download, eliminando per impostazione predefinita i metadati privati comuni."
+    },
+    "nl": {
+      "title": "Afbeeldingsconverter",
+      "summary": "Verander PNG, JPEG, WebP en AVIF afbeeldingen lokaal.",
+      "description": "Batch-convert PNG, JPEG, WebP en ondersteunde AVIF afbeeldingen in uw browser. Verstel de kwaliteit, voorziening en downloadresultaten, waarbij gemeenschappelijke private metadata standaard worden verwijderd."
+    },
+    "tr": {
+      "title": "Görsel Dönüştürücü",
+      "summary": "Yerel olarak PNG, JPEG, WebP ve AVIF resimleri dönüştürün.",
+      "description": "Tarayıcınızdaki PNG, JPEG, WebP ve desteklenen AVIF resimlerini seri dönüştürün. Genel özel metadataları varsayılan olarak kaldırarak kalite, önizleme ve indirme sonuçlarını ayarlayın."
+    },
+    "id": {
+      "title": "Konverter Gambar",
+      "summary": "Mengubah PNG, JPEG, WebP dan AVIF gambar secara lokal.",
+      "description": "Batch-konversi PNG, JPEG, WebP dan mendukung gambar AVIF di browser Anda. Menyesuaikan kualitas, pratinjau dan hasil unduhan, dengan metadata pribadi umum dihapus secara default."
+    },
+    "ru": {
+      "title": "Конвертер изображений",
+      "summary": "Конвертировать изображения PNG, JPEG, WebP и AVIF на местном уровне.",
+      "description": "Конвертирование изображений PNG, JPEG, WebP и поддерживаемые AVIF в браузере. Регулирование качества, предварительного просмотра и загрузки результатов, при этом обычные частные метаданные удаляются по умолчанию."
+    },
+    "pl": {
+      "title": "Konwerter obrazów",
+      "summary": "Konwertuj zdjęcia PNG, JPEG, WebP i AVIF lokalnie.",
+      "description": "Konwersja partii PNG, JPEG, WebP i obsługiwane AVIF obrazy w przeglądarce. Dostosowanie jakości, przeglądu i pobierania wyników, usuwanie domyślnie wspólnych prywatnych metadanych."
     }
   },
   "image-resize-crop": {
@@ -404,6 +704,36 @@ export const localizedToolCopy = {
       "title": "Recadrage et redimensionnement d’images",
       "summary": "Recadrez et redimensionnez vos images.",
       "description": "Redimensionnez vos images par lot ou recadrez-les avec des proportions précises. Prévisualisez le résultat et enregistrez les fichiers dans le navigateur."
+    },
+    "it": {
+      "title": "Ridimensiona e ritaglia immagini",
+      "summary": "Crop, resizzare o batch resizzare le immagini localmente nel browser.",
+      "description": "Raggiustare le immagini singole o ridimensionare il lotto per larghezza, altezza, bordo più lungo o percentuale. Scarica PNG, JPEG, WebP o ZIP senza caricare."
+    },
+    "nl": {
+      "title": "Afbeeldingen schalen en bijsnijden",
+      "summary": "Beelden in je browser localiseren, vergrooten of batchvergrooten.",
+      "description": "Beweeg afzonderlijke afbeeldingen of vergroot de batch naar breedte, hoogte, langste rand of percentage. Download PNG, JPEG, WebP of ZIP zonder te uploaden."
+    },
+    "tr": {
+      "title": "Görsel Boyutlandırma ve Kırpma",
+      "summary": "Tarayıcınızdaki resimleri yerel olarak biçin, boyutlandırın veya seri boyutlandırın.",
+      "description": "Bireysel görüntüleri biçin veya genişliğe, yüksekliğe, en uzun kenara veya yüzdesine göre seri boyutlarını değiştirin. Yüklemeden PNG, JPEG, WebP veya ZIP indirin."
+    },
+    "id": {
+      "title": "Ubah Ukuran dan Pangkas Gambar",
+      "summary": "Crop, resize atau batch resize gambar secara lokal di browser Anda.",
+      "description": "Potong gambar individu atau ubah ukuran batch berdasarkan lebar, tinggi, tepi terpanjang atau persentase. Unduh PNG, JPEG, WebP atau ZIP tanpa mengunggah."
+    },
+    "ru": {
+      "title": "Изменение размера и обрезка изображений",
+      "summary": "Вырезать, изменить размер или групповать размеры изображений локально в браузере.",
+      "description": "Вырезать отдельные изображения или изменить размеры партии по ширине, высоте, длиннейшему краю или проценту. Скачать PNG, JPEG, WebP или ZIP без загрузки."
+    },
+    "pl": {
+      "title": "Zmiana rozmiaru i kadrowanie obrazów",
+      "summary": "Wycięć, zmienić rozmiar lub zestawić rozmiar zdjęć lokalnie w przeglądarce.",
+      "description": "Wycięcie indywidualnych obrazów lub rozmiar partii według szerokości, wysokości, najdłuższego krawędzi lub procenta. Pobierz PNG, JPEG, WebP lub ZIP bez przesyłania."
     }
   },
   "image-watermark": {
@@ -441,6 +771,36 @@ export const localizedToolCopy = {
       "title": "Filigrane sur image",
       "summary": "Ajoutez un filigrane texte ou image.",
       "description": "Ajoutez du texte ou un logo en filigrane, ajustez sa taille, sa position et son opacité, puis traitez vos images par lot."
+    },
+    "it": {
+      "title": "Filigrana per immagini",
+      "summary": "Aggiungere segni d'acqua di testo o di logo localmente, con lavorazione a lotti, rotazione e tessitura.",
+      "description": "Immagini di watermark locali con testo o loghi, rotazione, schemi a piastrelle e controlli di opacità. Supporta loghi statici sicuri SVG e uscite PNG, JPEG, WebP o limitate a dispositivo e dimensioni AVIF."
+    },
+    "nl": {
+      "title": "Watermerk toevoegen",
+      "summary": "Voeg tekst- of logo-watermerken lokaal toe, met batchverwerking, rotatie en tegels.",
+      "description": "Watermerkbeelden met tekst of logo's, rotatie, tegelpatronen en opaciteitscontroles. Ondersteunt veilige statische logo's SVG en output PNG, JPEG, WebP of apparaat- en groottebeperkte output AVIF."
+    },
+    "tr": {
+      "title": "Görsele Filigran Ekle",
+      "summary": "Toplu işleme, dönüşüm ve kapaklama ile yerel olarak metin veya logo su işaretlerini ekleyin.",
+      "description": "Yerel olarak metin veya logo, dönüm, kapaklı kalıplar ve açıklık kontrolü ile su işaretleri görüntüler. Güvenli statik SVG logolarını ve PNG, JPEG, WebP veya cihaz ve boyut sınırlı AVIF çıkışını destekler."
+    },
+    "id": {
+      "title": "Tambahkan Tanda Air ke Gambar",
+      "summary": "Tambahkan tanda air teks atau logo secara lokal, dengan pengolahan batch, rotasi dan ubin.",
+      "description": "Gambar watermark secara lokal dengan teks atau logo, rotasi, pola ubin dan kontrol opacitas. Mendukung logo SVG statis yang aman dan output AVIF PNG, JPEG, WebP atau perangkat dan ukuran terbatas."
+    },
+    "ru": {
+      "title": "Водяной знак на изображении",
+      "summary": "Добавьте текстовые или логотиповые водные знаки локально, с партийной обработкой, вращением и плитками.",
+      "description": "Изображения водных знаков локально с текстом или логотипами, вращением, плиточными шаблонами и контролями непрозрачности. Поддерживает безопасные статические SVG логотипы и PNG, JPEG, WebP или устройство- и размер-ограниченный AVIF выход."
+    },
+    "pl": {
+      "title": "Znak wodny na obrazie",
+      "summary": "Dodaj znaczki wodne tekstowe lub logo lokalnie, z przetwarzaniem partii, rotacją i płytkami.",
+      "description": "Zdjęcia znaku wodnego lokalnie z tekstem lub logo, rotacją, wzórami płytek i kontrolą braku jasności. Wspiera bezpieczne logo statyczne SVG i wyjście PNG, JPEG, WebP lub ograniczone urządzenie i rozmiar AVIF."
     }
   },
   "images-to-pdf": {
@@ -478,6 +838,36 @@ export const localizedToolCopy = {
       "title": "Images vers PDF",
       "description": "Créez un PDF à partir de plusieurs images. Vérifiez leur ordre, ajustez la présentation des pages et téléchargez le document.",
       "summary": "Assemblez des images dans un PDF."
+    },
+    "it": {
+      "title": "Immagini in PDF",
+      "description": "Crea una pagina multi- PDF con proporzioni di immagine originali.",
+      "summary": "Crea una pagina multi- PDF con proporzioni di immagine originali."
+    },
+    "nl": {
+      "title": "Afbeeldingen naar pdf",
+      "description": "Creëer een meerpagina PDF met originele afbeeldingsproporties.",
+      "summary": "Creëer een meerpagina PDF met originele afbeeldingsproporties."
+    },
+    "tr": {
+      "title": "Görselleri PDF’ye Dönüştür",
+      "description": "Orijinal görüntü oranları ile çok sayfalık bir PDF oluşturun.",
+      "summary": "Orijinal görüntü oranları ile çok sayfalık bir PDF oluşturun."
+    },
+    "id": {
+      "title": "Ubah Gambar ke PDF",
+      "description": "Buat PDF multi-halaman dengan proporsi gambar asli.",
+      "summary": "Buat PDF multi-halaman dengan proporsi gambar asli."
+    },
+    "ru": {
+      "title": "Изображения в PDF",
+      "description": "Создать многостраничный PDF с оригинальными пропорциями изображения.",
+      "summary": "Создать многостраничный PDF с оригинальными пропорциями изображения."
+    },
+    "pl": {
+      "title": "Obrazy do PDF",
+      "description": "Tworzenie wielostronnej PDF z oryginalnymi proporcjami obrazu.",
+      "summary": "Tworzenie wielostronnej PDF z oryginalnymi proporcjami obrazu."
     }
   },
   "json-formatter": {
@@ -515,6 +905,36 @@ export const localizedToolCopy = {
       "title": "Mise en forme JSON",
       "description": "Validez des données JSON, rendez-les plus lisibles ou minifiez-les, puis explorez la structure du document dans le navigateur.",
       "summary": "Formatez et inspectez des données JSON."
+    },
+    "it": {
+      "title": "Formattazione JSON",
+      "description": "Validare, formattare e minimizzare JSON con la diagnostica della sintassi e la navigazione sugli alberi.",
+      "summary": "Editare JSON, ispezionare gli errori e esplorare la sua struttura in un albero pieghevole."
+    },
+    "nl": {
+      "title": "JSON-formatter",
+      "description": "Valideren, formateren en minificeren JSON met syntaxisdiagnostiek en tree browsing.",
+      "summary": "Bewerk JSON, inspecteer fouten en onderzoek de structuur in een vouwbaar boom."
+    },
+    "tr": {
+      "title": "JSON Biçimlendirici",
+      "description": "Syntax teşhisleri ve ağaç tarama ile JSON'u onaylayın, biçimlendirin ve küçültün.",
+      "summary": "JSON'u düzenle, hataları kontrol et ve katlanabilir bir ağaçta yapısını keşfet."
+    },
+    "id": {
+      "title": "Pemformat JSON",
+      "description": "Validasi, format dan minify JSON dengan diagnostik sintaksis dan browsing pohon.",
+      "summary": "Mengedit JSON, memeriksa kesalahan dan menjelajahi strukturnya dalam pohon lipat."
+    },
+    "ru": {
+      "title": "Форматирование JSON",
+      "description": "Валидировать, форматировать и минифицировать JSON с помощью диагностики синтаксиса и просмотра деревьев.",
+      "summary": "Редактировать JSON, проверять ошибки и исследовать его структуру в сгибаемом дереве."
+    },
+    "pl": {
+      "title": "Formatowanie JSON",
+      "description": "Uważanie, formatowanie i minifikacja JSON za pomocą diagnostyki syntax i przeglądania drzew.",
+      "summary": "Edytuj JSON, sprawdź błędy i zbadaj jego strukturę w złożonym drzewie."
     }
   },
   "markdown-editor": {
@@ -552,6 +972,36 @@ export const localizedToolCopy = {
       "title": "Éditeur Markdown",
       "summary": "Rédigez et prévisualisez du Markdown.",
       "description": "Rédigez du Markdown, vérifiez le rendu en direct et exportez le résultat au format HTML."
+    },
+    "it": {
+      "title": "Editor Markdown",
+      "summary": "Editare, visualizzare e salvare Markdown documenti in uno spazio di lavoro unificato.",
+      "description": "Scrivere Markdown con preview dal vivo, strumenti di formattazione e Markdown o esportare HTML."
+    },
+    "nl": {
+      "title": "Markdown-editor",
+      "summary": "Bewerken, voorzichtig maken en opslaan van documenten Markdown in een verenigde workspace.",
+      "description": "Schrijf Markdown met live preview, formateringstools en Markdown of HTML-export."
+    },
+    "tr": {
+      "title": "Markdown Düzenleyici",
+      "summary": "Markdown belgelerini tek bir çalışma alanında düzenle, önizle ve kaydet.",
+      "description": "Canlı önizleme, biçimlendirme araçları ve Markdown veya HTML ihracatı ile Markdown yazın."
+    },
+    "id": {
+      "title": "Editor Markdown",
+      "summary": "Edit, pratinjau dan menyimpan dokumen Markdown di ruang kerja terpadu.",
+      "description": "Tulis Markdown dengan pratinjau langsung, alat pemformatan dan Markdown atau ekspor HTML."
+    },
+    "ru": {
+      "title": "Редактор Markdown",
+      "summary": "Редактировать, просматривать и сохранять Markdown документы в едином рабочем пространстве.",
+      "description": "Напишите Markdown с помощью просмотра в режиме реального времени, инструментов форматирования и Markdown или экспорта HTML."
+    },
+    "pl": {
+      "title": "Edytor Markdown",
+      "summary": "Edytowanie, przeglądanie i zapisywanie Markdown dokumentów w zjednoczonej przestrzeni roboczej.",
+      "description": "Napisz Markdown za pomocą live preview, narzędzi formatowania i Markdown lub eksportu HTML."
     }
   },
   "palette-extractor": {
@@ -589,6 +1039,36 @@ export const localizedToolCopy = {
       "title": "Extraction de palettes",
       "summary": "Prélevez les couleurs d’une image.",
       "description": "Repérez les couleurs dominantes d’une image et prélevez des couleurs précises pour composer une palette."
+    },
+    "it": {
+      "title": "Estrazione palette",
+      "summary": "Scopri i colori, modifica la tua palette e crea un'opera di arte condivisibile.",
+      "description": "Estratti i colori dell'immagine localmente, scegli e modifica gli esemplari, copia i valori dei colori e scarica le schede di palette o PNG opere d'arte con una striscia a colori."
+    },
+    "nl": {
+      "title": "Kleurenpalet extraheren",
+      "summary": "Ontdek kleuren, bewerk je palet en maak een deelbaar kunstwerk.",
+      "description": "Maak plaatselijk afbeeldingskleuren af, kies en bewerk exemplaren, kopieer kleurwaarden en download paletkaarten of PNG kunstwerken met een kleurstripe."
+    },
+    "tr": {
+      "title": "Renk Paleti Çıkarıcı",
+      "summary": "Renkleri keşfet, paletini düzenle ve paylaşılabilir bir eser oluştur.",
+      "description": "Resim renkleri yerel olarak çıkarın, numuneyi seçin ve düzenleyin, renk değerlerini kopyalayın ve renk çizgisine sahip palet kartları veya PNG sanat eserlerini indirin."
+    },
+    "id": {
+      "title": "Ekstraktor Palet Warna",
+      "summary": "Temukan warna, edit palet Anda dan membuat karya seni yang dapat dibagikan.",
+      "description": "Ekstrak warna gambar secara lokal, pilih dan edit swatches, salin nilai warna, dan unduh kartu palet atau karya seni PNG dengan strip warna."
+    },
+    "ru": {
+      "title": "Извлечение палитры",
+      "summary": "Откройте цвета, редактируйте свою палитру и создавайте совместные произведения искусства.",
+      "description": "Извлечь цвета изображения локально, выбрать и редактировать пробелы, скопировать цветные значения и загрузить карты палитра или PNG художественное произведение с цветной полосой."
+    },
+    "pl": {
+      "title": "Wyodrębnianie palety",
+      "summary": "Odkryj kolory, edytuj paletę i tworz dzieło artystyczne.",
+      "description": "Wyciągnij lokalnie kolory obrazu, wybierz i edytuj próbki, skopiowaj wartości kolorów i pobierz karty palety lub PNG utwory z paską kolorową."
     }
   },
   "pdf-merge": {
@@ -626,6 +1106,36 @@ export const localizedToolCopy = {
       "title": "Fusion de PDF",
       "description": "Combinez plusieurs PDF, réorganisez les fichiers et téléchargez le PDF fusionné. Le traitement s’effectue dans le navigateur.",
       "summary": "Fusionnez plusieurs fichiers PDF."
+    },
+    "it": {
+      "title": "Unione PDF",
+      "description": "Riordinare e combinare PDF file localmente nel browser, senza caricare.",
+      "summary": "Riordinare e combinare PDF file localmente nel browser, senza caricare."
+    },
+    "nl": {
+      "title": "Pdf’s samenvoegen",
+      "description": "Herbestellen en samenvoegen PDF bestanden lokaal in uw browser, zonder uploaden.",
+      "summary": "Herbestellen en samenvoegen PDF bestanden lokaal in uw browser, zonder uploaden."
+    },
+    "tr": {
+      "title": "PDF Birleştir",
+      "description": "PDF dosyalarını yüklemeden, tarayıcınızda yerel olarak yeniden düzenleyin ve birleştirin.",
+      "summary": "PDF dosyalarını yüklemeden, tarayıcınızda yerel olarak yeniden düzenleyin ve birleştirin."
+    },
+    "id": {
+      "title": "Gabungkan PDF",
+      "description": "Mengatur ulang dan menggabungkan file PDF secara lokal di browser Anda, tanpa upload.",
+      "summary": "Mengatur ulang dan menggabungkan file PDF secara lokal di browser Anda, tanpa upload."
+    },
+    "ru": {
+      "title": "Объединение PDF",
+      "description": "Перезагрузить и объединить файлы PDF локально в браузере, без загрузки.",
+      "summary": "Перезагрузить и объединить файлы PDF локально в браузере, без загрузки."
+    },
+    "pl": {
+      "title": "Scalanie PDF",
+      "description": "Przeporządkowanie i łączenie PDF plików lokalnie w przeglądarce, bez przesyłania.",
+      "summary": "Przeporządkowanie i łączenie PDF plików lokalnie w przeglądarce, bez przesyłania."
     }
   },
   "pdf-split": {
@@ -663,6 +1173,36 @@ export const localizedToolCopy = {
       "title": "Extraction de pages PDF",
       "description": "Affichez les pages d’un PDF, choisissez celles à extraire et téléchargez le résultat directement dans le navigateur.",
       "summary": "Prévisualisez et extrayez des pages PDF."
+    },
+    "it": {
+      "title": "Divisione PDF",
+      "description": "Preview e selezionare le pagine localmente, quindi estrarre un PDF o un per pagina ZIP.",
+      "summary": "Preview e selezionare le pagine localmente, quindi estrarre un PDF o un per pagina ZIP."
+    },
+    "nl": {
+      "title": "Pdf splitsen",
+      "description": "Preview en selecteer de pagina's lokaal, en haal dan een PDF of een per pagina ZIP uit.",
+      "summary": "Preview en selecteer de pagina's lokaal, en haal dan een PDF of een per pagina ZIP uit."
+    },
+    "tr": {
+      "title": "PDF Böl",
+      "description": "Yerel olarak sayfaları önizleme ve seçin, sonra bir PDF veya bir sayfa başına ZIP çıkarın.",
+      "summary": "Yerel olarak sayfaları önizleme ve seçin, sonra bir PDF veya bir sayfa başına ZIP çıkarın."
+    },
+    "id": {
+      "title": "Pisahkan PDF",
+      "description": "Pratinjau dan pilih halaman secara lokal, kemudian ekstrak PDF atau ZIP per halaman.",
+      "summary": "Pratinjau dan pilih halaman secara lokal, kemudian ekstrak PDF atau ZIP per halaman."
+    },
+    "ru": {
+      "title": "Разделение PDF",
+      "description": "Просмотр и выбор страниц локально, затем извлечь PDF или ZIP на страницу.",
+      "summary": "Просмотр и выбор страниц локально, затем извлечь PDF или ZIP на страницу."
+    },
+    "pl": {
+      "title": "Dzielenie PDF",
+      "description": "Przejrzyj i wybierz strony lokalnie, a następnie wyciągnij PDF lub ZIP na stronę.",
+      "summary": "Przejrzyj i wybierz strony lokalnie, a następnie wyciągnij PDF lub ZIP na stronę."
     }
   },
   "qr-code-generator": {
@@ -700,6 +1240,36 @@ export const localizedToolCopy = {
       "title": "Générateur de QR codes",
       "description": "Créez des QR codes pour neuf types de contenu. Personnalisez les motifs, les repères, les dégradés et l’arrière-plan, puis exportez en PNG, SVG ou JPEG.",
       "summary": "Créez et personnalisez des QR codes."
+    },
+    "it": {
+      "title": "Generatore di codici QR",
+      "description": "Creare codici QR standard e artistici con schemi, colori, trovatori e sfondo personalizzabili su nove tipi di contenuti.",
+      "summary": "Creare e personalizzare codici QR artistici."
+    },
+    "nl": {
+      "title": "QR-codegenerator",
+      "description": "Creëer standaard en artistieke QR-codes met aanpasbare patronen, kleuren, zoekmachines en achtergronden in negen inhoudstypen.",
+      "summary": "Creëren en aanpassen van artistieke QR-codes."
+    },
+    "tr": {
+      "title": "QR Kod Oluşturucu",
+      "description": "Dokuz içerik türü boyunca özelleştirilebilir desenler, renkler, bulucular ve arka planlar ile standart ve sanatsal QR kodları oluşturun.",
+      "summary": "Sanatsal QR kodları oluşturun ve özelleştirin."
+    },
+    "id": {
+      "title": "Generator Kode QR",
+      "description": "Buat kode QR standar dan artistik dengan pola, warna, finder dan latar belakang yang dapat disesuaikan di sembilan jenis konten.",
+      "summary": "Membuat dan menyesuaikan kode artistik QR."
+    },
+    "ru": {
+      "title": "Генератор QR-кодов",
+      "description": "Создавайте стандартные и художественные QR-коды для девяти типов содержимого и настраивайте узоры, цвета, позиционные метки и фон.",
+      "summary": "Создавайте и оформляйте художественные QR-коды."
+    },
+    "pl": {
+      "title": "Generator kodów QR",
+      "description": "Twórz standardowe i artystyczne kody QR dla dziewięciu typów treści. Zmieniaj wzory, kolory, znaczniki pozycjonujące i tło.",
+      "summary": "Twórz i dostosowuj artystyczne kody QR."
     }
   },
   "regex-tester": {
@@ -737,6 +1307,36 @@ export const localizedToolCopy = {
       "title": "Testeur d’expressions régulières",
       "summary": "Testez des expressions régulières sur votre texte.",
       "description": "Testez un motif sur votre texte, inspectez les correspondances et leurs groupes, puis essayez les fonctions de remplacement ou d’extraction."
+    },
+    "it": {
+      "title": "Tester per espressioni regolari",
+      "summary": "Provare le espressioni regolari, trovare le corrispondenze, sostituire e estrarre il testo.",
+      "description": "Prova le espressioni regolari con l'adattamento dal vivo, la sostituzione del testo, l'estrazione e le spiegazioni dei modelli."
+    },
+    "nl": {
+      "title": "Regex-tester",
+      "summary": "Test regelmatige uitdrukkingen, vind overeenkomsten, vervang en extracteer tekst.",
+      "description": "Test regelmatige uitdrukkingen met live matching, tekstvervanging, extractie en patroonverklaringen."
+    },
+    "tr": {
+      "title": "Düzenli İfade Test Aracı",
+      "summary": "Düzenli ifadeleri test edin, eşleşmeleri bulun, metni değiştirin ve çıkartın.",
+      "description": "Düzenli ifadeleri canlı eşleştirme, metin değiştirme, çıkarma ve desen açıklamaları ile test edin."
+    },
+    "id": {
+      "title": "Penguji Ekspresi Reguler",
+      "summary": "Uji ekspresi reguler, cari pertandingan, ganti dan ambil teks.",
+      "description": "Uji ekspresi reguler dengan pencocokan langsung, penggantian teks, ekstraksi dan penjelasan pola."
+    },
+    "ru": {
+      "title": "Тестер регулярных выражений",
+      "summary": "Испытать регулярные выражения, найти совпадения, заменить и извлечь текст.",
+      "description": "Испытать регулярные выражения с помощью прямого совпадения, замены текста, извлечения и объяснений шаблонов."
+    },
+    "pl": {
+      "title": "Tester wyrażeń regularnych",
+      "summary": "Sprawdź regularne wyrażenia, znajdź dopasowania, zastępuj i wyciągnij tekst.",
+      "description": "Sprawdź regularne wyrażenia za pomocą live matching, wymiany tekstu, ekstrakcji i wyjaśnień wzorów."
     }
   },
   "subtitle-tools": {
@@ -774,6 +1374,36 @@ export const localizedToolCopy = {
       "title": "Convertisseur de sous-titres",
       "description": "Vérifiez et convertissez des sous-titres entre SRT et WebVTT directement dans le navigateur.",
       "summary": "Convertissez des sous-titres entre SRT et VTT."
+    },
+    "it": {
+      "title": "Strumenti per sottotitoli",
+      "description": "Convertire SRT e WebVTT con preview visivi e aggiustamenti del tempo.",
+      "summary": "Visualizzare, modificare e convertire i sottotitoli localmente nel browser."
+    },
+    "nl": {
+      "title": "Ondertitelingstools",
+      "description": "Convert SRT en WebVTT met visuele signalvoorziening en timing-aanpassingen.",
+      "summary": "Preview, bewerken en omzetten van ondertitels lokaal in je browser."
+    },
+    "tr": {
+      "title": "Altyazı Araçları",
+      "description": "SRT ve WebVTT'yi görsel işaret ön görünümleri ve zaman ayarları ile dönüştürün.",
+      "summary": "Alt başlıkları tarayıcınızda yerel olarak görüntüleyin, düzenleyin ve dönüştürün."
+    },
+    "id": {
+      "title": "Alat Subtitle",
+      "description": "Konversi SRT dan WebVTT dengan pratinjau sinyal visual dan penyesuaian waktu.",
+      "summary": "Pratinjau, sunting dan mengkonversi subtitle secara lokal di browser Anda."
+    },
+    "ru": {
+      "title": "Работа с субтитрами",
+      "description": "Преобразовать SRT и WebVTT с визуальными предварительными показателями и корректировками времени.",
+      "summary": "Просмотр, редактирование и преобразование субтитров локально в браузере."
+    },
+    "pl": {
+      "title": "Narzędzia do napisów",
+      "description": "Konwersja SRT i WebVTT z wizualnymi przewidywaniami wskazówek i korektami czasu.",
+      "summary": "Poprzedzać, edytować i konwertować podtytuły lokalnie w przeglądarce."
     }
   },
   "svg-converter": {
@@ -811,6 +1441,36 @@ export const localizedToolCopy = {
       "title": "Convertisseur SVG",
       "summary": "Convertissez des SVG et vectorisez des images.",
       "description": "Convertissez un fichier SVG en image matricielle ou vectorisez une image dans le navigateur. Ajustez les paramètres et prévisualisez le résultat avant le téléchargement."
+    },
+    "it": {
+      "title": "Convertitore SVG",
+      "summary": "Convertire tra SVG e formati di immagini comuni.",
+      "description": "Convertire tra SVG e immagini raster con rasterizzazione ad alta risoluzione, vettorizzazione, generazione ICO e inserimento di immagini."
+    },
+    "nl": {
+      "title": "SVG-converter",
+      "summary": "Omzetten tussen SVG en gemeenschappelijke beeldformaten.",
+      "description": "Converteer tussen SVG en raster afbeeldingen met hoge resolutie rasterisering, vectorisering, ICO-generatie en beeldintegratie."
+    },
+    "tr": {
+      "title": "SVG Dönüştürücü",
+      "summary": "SVG ile ortak görüntü biçimleri arasında dönüştürülür.",
+      "description": "SVG ve raster görüntüler arasında yüksek çözünürlüklü rasterizasyon, vektörleştirme, ICO üretimi ve görüntü gömülmesi ile dönüştürün."
+    },
+    "id": {
+      "title": "Konverter SVG",
+      "summary": "Konversi antara SVG dan format gambar umum.",
+      "description": "Konversi antara SVG dan gambar raster dengan rasterisasi resolusi tinggi, vektorisasi, generasi ICO dan embedding gambar."
+    },
+    "ru": {
+      "title": "Конвертер SVG",
+      "summary": "Конвертировать между SVG и обычными форматами изображений.",
+      "description": "Конвертировать между SVG и растер-изображения с высоким разрешением растерризации, векторизации, ICO генерации и внедрения изображений."
+    },
+    "pl": {
+      "title": "Konwerter SVG",
+      "summary": "Konwersja między SVG a powszechnymi formatami obrazu.",
+      "description": "Konwersja pomiędzy zdjęciami SVG a rasterami z wysokiej rozdzielczości rasteryzacji, vektoryzacji, generowaniem ICO i wbudowaniem obrazu."
     }
   },
   "text-cleaner": {
@@ -848,6 +1508,36 @@ export const localizedToolCopy = {
       "title": "Nettoyage de texte",
       "description": "Nettoyez les espaces, les lignes vides et les fins de ligne. Prévisualisez les modifications avant de copier ou de télécharger le texte.",
       "summary": "Nettoyez et harmonisez le format d’un texte."
+    },
+    "it": {
+      "title": "Pulizia del testo",
+      "description": "Spazio bianco pulito, linee vuote e fine linee con anteprima dal vivo.",
+      "summary": "Collare il testo, prevedere la pulizia e scegliere l'uscita LF o CRLF."
+    },
+    "nl": {
+      "title": "Tekst opschonen",
+      "description": "Schoon witte ruimte, lege lijnen en lijn eindingen met live previews.",
+      "summary": "Pas tekst in, maak een voorproefreiniging en kies LF- of CRLF -uitgang."
+    },
+    "tr": {
+      "title": "Metin Temizleyici",
+      "description": "Temiz beyaz alan, boş çizgiler ve canlı önizleme ile çizgi sonları.",
+      "summary": "Metni yapıştır, ön görüntü temizleme ve LF veya CRLF çıkışı seçin."
+    },
+    "id": {
+      "title": "Pembersih Teks",
+      "description": "Ruang putih bersih, garis kosong dan akhir baris dengan pratinjau langsung.",
+      "summary": "Tempelkan teks, perhatikan pembersihan dan pilih output LF atau CRLF."
+    },
+    "ru": {
+      "title": "Очистка текста",
+      "description": "Чистое белое пространство, пустые линии и концы с прямыми просмотрами.",
+      "summary": "Вставить текст, просмотреть очистку и выбрать выход LF или CRLF."
+    },
+    "pl": {
+      "title": "Czyszczenie tekstu",
+      "description": "Czyste białe przestrzenie, puste linie i zakończenia linii z przedprzedziałami.",
+      "summary": "Wklej tekst, wyprzedzaj czyszczenie i wybierz wyjście LF lub CRLF."
     }
   },
   "text-diff": {
@@ -885,6 +1575,36 @@ export const localizedToolCopy = {
       "title": "Comparaison de textes",
       "description": "Collez deux textes et repérez les lignes ajoutées, supprimées ou modifiées dans un aperçu comparatif.",
       "summary": "Comparez deux textes ligne par ligne."
+    },
+    "it": {
+      "title": "Confronto di testi",
+      "description": "Confronta la riga di testo con le aggiunte, le cancellazioni e i numeri di riga.",
+      "summary": "Modificare entrambe le versioni, esaminare le modifiche ed esportare un rapporto di differenze leggibile."
+    },
+    "nl": {
+      "title": "Tekst vergelijken",
+      "description": "Vergelijk tekst lijn voor lijn met live toevoegingen, verwijderingen en lijnnummers.",
+      "summary": "Beide versies bewerken, wijzigingen bekijken en een leesbaar diff-rapport exporteren."
+    },
+    "tr": {
+      "title": "Metin Karşılaştırma",
+      "description": "Metin satırını canlı eklemeler, silmeler ve satır numaralarıyla karşılaştırın.",
+      "summary": "Her iki versiyonu de düzenleyin, değişiklikleri gözden geçirin ve okuyabilir bir farklılık raporunu ihraç edin."
+    },
+    "id": {
+      "title": "Pembanding Teks",
+      "description": "Bandingkan teks baris demi baris dengan penambahan langsung, penghapusan dan nomor baris.",
+      "summary": "Mengedit kedua versi, meninjau perubahan dan mengekspor laporan perbedaan yang dapat dibaca."
+    },
+    "ru": {
+      "title": "Сравнение текста",
+      "description": "Сравните строку по строке с добавлением, удалением и номерами строки.",
+      "summary": "Редактировать обе версии, пересмотреть изменения и экспортировать читаемый отчет о различиях."
+    },
+    "pl": {
+      "title": "Porównanie tekstu",
+      "description": "Porównuj tekst linii po linii z dodatkami, usunięciami i liczbami linii.",
+      "summary": "Edytuj obie wersje, przeglądaj zmiany i wyeksportuj czytelny raport różnicy."
     }
   },
   "timestamp-converter": {
@@ -922,6 +1642,36 @@ export const localizedToolCopy = {
       "title": "Convertisseur d’horodatages",
       "description": "Convertissez des horodatages Unix et des dates. Choisissez l’unité ou le fuseau horaire et comparez les représentations de la même date.",
       "summary": "Convertissez des dates et des horodatages Unix."
+    },
+    "it": {
+      "title": "Convertitore di timestamp",
+      "description": "Convertire timestamps e date Unix con precisione milliseconda e supporto per i fuso orario.",
+      "summary": "Inserisci un timestamp o una data per visualizzare i risultati di Unix, ISO, UTC e tempo locale."
+    },
+    "nl": {
+      "title": "Tijdstempelconverter",
+      "description": "Unix tijdstempels en data omzetten met milliseconde precisie en ondersteuning van tijdzones.",
+      "summary": "Voer in: een tijdstempel of datum om Unix, ISO, UTC en lokale tijd resultaten te bekijken."
+    },
+    "tr": {
+      "title": "Zaman Damgası Dönüştürücü",
+      "description": "Milisaniye hassasiyeti ve zaman bölümü desteği ile Unix zaman damgaları ve tarihleri dönüştürün.",
+      "summary": "Unix, ISO, UTC ve yerel zaman sonuçlarını görüntülemek için bir zaman damgasını veya tarihini girin."
+    },
+    "id": {
+      "title": "Konverter Stempel Waktu",
+      "description": "Mengubah timestamp dan tanggal Unix dengan presisi millisecond dan dukungan zona waktu.",
+      "summary": "Masukkan timestamp atau tanggal untuk melihat hasil Unix, ISO, UTC dan waktu lokal."
+    },
+    "ru": {
+      "title": "Конвертер меток времени",
+      "description": "Конвертировать часовые марки и даты в Unix с помощью миллисекундной точности и поддержки часовых поясов.",
+      "summary": "Введите часовую печать или дату для просмотра результатов Unix, ISO, UTC и местного времени."
+    },
+    "pl": {
+      "title": "Konwerter znaczników czasu",
+      "description": "Konwertuj znaki czasu i daty Unix z precyzją millisekund i obsługą strefy czasowej.",
+      "summary": "Wprowadź znacznik czasu lub datę, aby wyświetlić wyniki Unix, ISO, UTC i lokalnego czasu."
     }
   },
   "url-base64": {
@@ -959,6 +1709,36 @@ export const localizedToolCopy = {
       "title": "Encodage URL et Base64",
       "description": "Encodez ou décodez du texte et des fichiers avec les modes URL et Base64 pris en charge. Le traitement se fait dans le navigateur.",
       "summary": "Encodez et décodez des données URL ou Base64."
+    },
+    "it": {
+      "title": "URL e Base64",
+      "description": "Encode e decodificare l'URL e il testo Base64 con UTF-8 e le opzioni avanzate di codec.",
+      "summary": "Cambiare codec e indicazioni, convertire il testo in diretta e copiare o scaricare i risultati."
+    },
+    "nl": {
+      "title": "URL en Base64",
+      "description": "Codeer en decodeer URL en Base64 tekst met UTF-8 en geavanceerde codecopties.",
+      "summary": "Verwissel codecs en instructies, zet tekst live om en kopieer of download de resultaten."
+    },
+    "tr": {
+      "title": "URL ve Base64",
+      "description": "URL ve Base64 metnini UTF-8 ve gelişmiş codec seçenekleri ile kodlama ve çözme.",
+      "summary": "Kodekleri ve yönlendirmeleri değiştirin, metni canlı dönüştürün ve sonuçları kopyalayın veya indirin."
+    },
+    "id": {
+      "title": "URL dan Base64",
+      "description": "Encode dan dekode URL dan teks Base64 dengan UTF-8 dan opsi codec lanjutan.",
+      "summary": "Mengganti kode dan petunjuk, mengkonversi teks langsung, dan menyalin atau mendownload hasil."
+    },
+    "ru": {
+      "title": "URL и Base64",
+      "description": "Энкодирование и декодирование URL и текста Base64 с UTF-8 и передовыми вариантами кодека.",
+      "summary": "Сменяйте кодеки и указания, конвертируйте текст в прямом эфире и копируйте или скачивайте результаты."
+    },
+    "pl": {
+      "title": "URL i Base64",
+      "description": "Kodując i dekodując adres URL oraz tekst Base64 z opcjami kodeksowymi zaawansowanymi UTF-8.",
+      "summary": "Zmieniaj kodeksy i wskazówki, konwertuj tekst na żywo i skopiować lub pobrać wyniki."
     }
   },
   "uuid-generator": {
@@ -996,6 +1776,36 @@ export const localizedToolCopy = {
       "title": "Générateur d’UUID",
       "summary": "Générez, validez et inspectez des UUID.",
       "description": "Générez des UUID individuellement ou par lot. Validez des valeurs existantes, inspectez leur structure et convertissez leur représentation."
+    },
+    "it": {
+      "title": "Generatore UUID",
+      "summary": "Generare, convertire e convalidare UUID.",
+      "description": "Generare singoli o batch UUID su più versioni, convertire formati, convalidare identificatori e decodificare timestamp."
+    },
+    "nl": {
+      "title": "UUID-generator",
+      "summary": "UUID's genereren, omzetten en valideren.",
+      "description": "Het genereren van individuele of batch UUID's in meerdere versies, het omzetten van formaten, het valideren van identificaties en het decoderen van tijdstempels."
+    },
+    "tr": {
+      "title": "UUID Oluşturucu",
+      "summary": "UUID'leri oluşturun, dönüştürün ve doğrulayın.",
+      "description": "Çoklu sürümler arasında bireysel veya seri UUID'leri oluşturun, biçimleri dönüştürün, kimlik kimliklerini doğrulayın ve zaman damgalarını çözün."
+    },
+    "id": {
+      "title": "Generator UUID",
+      "summary": "Menghasilkan, mengkonversi dan memvalidasi UUID.",
+      "description": "Menghasilkan UUID individu atau batch di beberapa versi, mengkonversi format, memvalidasi identifier dan mendekode timestamp."
+    },
+    "ru": {
+      "title": "Генератор UUID",
+      "summary": "Генерация, конвертация и проверка UUID.",
+      "description": "Генерация индивидуальных или партийных UUID в нескольких версиях, преобразование форматов, проверка идентификаторов и расшифровка временных штампов."
+    },
+    "pl": {
+      "title": "Generator UUID",
+      "summary": "Tworzenie, konwersja i zatwierdzenie UUID.",
+      "description": "Generuj indywidualne lub serijne identyfikatory UUID w wielu wersjach, konwertuj formaty, zatwierdź identyfikatory i odszyfruj znaki czasowe."
     }
   },
   "video-frame-extractor": {
@@ -1033,6 +1843,36 @@ export const localizedToolCopy = {
       "title": "Extraction d’images vidéo",
       "summary": "Extrayez des images et des planches-contact d’une vidéo.",
       "description": "Sélectionnez une image dans votre vidéo ou créez une planche-contact dans le navigateur. Prévisualisez et téléchargez les résultats."
+    },
+    "it": {
+      "title": "Estrazione fotogrammi",
+      "summary": "Capture, organizzare ed esportare fotogrammi da video locali.",
+      "description": "Estraggere fotogrammi video precisi, immagini di lotto e creare fogli di contatto."
+    },
+    "nl": {
+      "title": "Videoframes extraheren",
+      "summary": "Graaf, organiseren en exporteren van lokale video's.",
+      "description": "Extracteer nauwkeurige videoframes, batchbeelden en maak contactfolios."
+    },
+    "tr": {
+      "title": "Video Karesi Çıkarıcı",
+      "summary": "Yerel videolardan çerçeveleri yakalayın, organize edin ve ihraç edin.",
+      "description": "Tam video çerçeveleri çıkarın, seri görüntüler oluşturun ve temas sayfaları oluşturun."
+    },
+    "id": {
+      "title": "Ekstraktor Bingkai Video",
+      "summary": "Mengambil, mengatur dan mengekspor frame dari video lokal.",
+      "description": "Ekstrak bingkai video yang tepat, batch gambar dan membuat lembar kontak."
+    },
+    "ru": {
+      "title": "Извлечение кадров из видео",
+      "summary": "Захватывать, организовывать и экспортировать кадры из местных видео.",
+      "description": "Извлечь точные видеокадры, снять партийное изображение и создать контактные листы."
+    },
+    "pl": {
+      "title": "Wyodrębnianie klatek z wideo",
+      "summary": "Złapać, zorganizować i eksportować ramy z lokalnych filmów.",
+      "description": "Wyciągnij precyzyjne ramy wideo, zestaw obrazów i tworz karty kontaktowe."
     }
   },
   "zip-manager": {
@@ -1070,6 +1910,36 @@ export const localizedToolCopy = {
       "title": "Gestionnaire ZIP",
       "description": "Créez des archives ZIP, parcourez leur contenu ou extrayez des fichiers directement dans le navigateur.",
       "summary": "Créez et ouvrez des archives ZIP."
+    },
+    "it": {
+      "title": "Gestione ZIP",
+      "description": "Crea ZIP con cartelle, naviga archivi e estraggeri file.",
+      "summary": "Crea ZIP con cartelle, naviga archivi e estraggeri file."
+    },
+    "nl": {
+      "title": "ZIP-beheer",
+      "description": "ZIP's maken met mappen, archieven bekijken en bestanden extraheren.",
+      "summary": "ZIP's maken met mappen, archieven bekijken en bestanden extraheren."
+    },
+    "tr": {
+      "title": "ZIP Yöneticisi",
+      "description": "Dizinlerle ZIP oluşturun, arşivleri tarayın ve dosyaları çıkarın.",
+      "summary": "Dizinlerle ZIP oluşturun, arşivleri tarayın ve dosyaları çıkarın."
+    },
+    "id": {
+      "title": "Pengelola ZIP",
+      "description": "Buat ZIP dengan folder, browsing arsip dan ekstrak file.",
+      "summary": "Buat ZIP dengan folder, browsing arsip dan ekstrak file."
+    },
+    "ru": {
+      "title": "Управление ZIP-архивами",
+      "description": "Создайте ZIP с папками, просматривайте архивы и извлекайте файлы.",
+      "summary": "Создайте ZIP с папками, просматривайте архивы и извлекайте файлы."
+    },
+    "pl": {
+      "title": "Menedżer archiwów ZIP",
+      "description": "Tworzyć ZIP z folderami, przeglądać archiwa i wyciągać pliki.",
+      "summary": "Tworzyć ZIP z folderami, przeglądać archiwa i wyciągać pliki."
     }
   }
 } as const;

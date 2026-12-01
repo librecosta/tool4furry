@@ -66,6 +66,23 @@ describe('message projection and translation', () => {
     expect(timestamp).toMatch(/diciembre|dezembro|Dezember|décembre/);
   });
 
+  it.each([
+    ['ru-RU', ['many', 'one', 'few', 'many', 'other', 'one', 'few', 'many', 'few']],
+    ['pl-PL', ['many', 'one', 'few', 'many', 'other', 'many', 'few', 'many', 'few']],
+  ] as const)('uses the full cardinal set for %s, including negative and fractional values', (locale, expected) => {
+    const target = { 'selection.count': plural('count', {
+      one: 'one {count}', few: 'few {count}', many: 'many {count}', other: 'other {count}',
+    }) };
+    const t = createTranslator<typeof source>(locale, projectMessages(source, target, locale).projection);
+    const counts = [0, 1, 2, 5, 1.5, 21, 22, 1_000_000, -2];
+    expect(counts.map(count => t('selection.count', { count }))).toEqual(
+      counts.map((count, index) => `${expected[index]} ${count}`),
+    );
+    const fallback = createTranslator<typeof source>(locale, projectMessages(source, undefined, locale).projection);
+    expect(fallback('selection.count', { count: 21 })).toBe('21 files');
+    expect(new Intl.NumberFormat(locale).format(1.5)).toBe('1,5');
+  });
+
   it('reports missing English coverage independently of invalid translations', () => {
     const result = auditMessages(
       { ...source, 'empty.source': ' ', 'invalid.source': '{wrong placeholder}' },

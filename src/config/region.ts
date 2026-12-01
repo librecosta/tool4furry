@@ -19,8 +19,8 @@ export const regions = {
   global: {
     origin: 'https://tool4furry.com',
     defaultLocale: 'en',
-    targetLocales: ['en', 'zh', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr'],
-    publishedLocales: ['en', 'zh', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr'],
+    targetLocales: ['en', 'zh', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr', 'ru', 'it', 'nl', 'pl', 'tr', 'id'],
+    publishedLocales: ['en', 'zh', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr', 'ru', 'it', 'nl', 'pl', 'tr', 'id'],
   },
 } as const satisfies Record<string, RegionSpec>;
 

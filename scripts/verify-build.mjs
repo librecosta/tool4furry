@@ -5,6 +5,7 @@ import { JSDOM } from 'jsdom';
 import { createHash } from 'node:crypto';
 import ts from 'typescript';
 import { staticData, unpackAstroObject } from './static-data.mjs';
+import { localeFontFamilies, localeFontStylesheet } from './locale-fonts.mjs';
 
 const { imageConverterContent } = await staticData('src/site/image-converter-content.ts');
 const { imageResizeCropContent } = await staticData('src/site/image-resize-crop-content.ts');
@@ -223,26 +224,26 @@ const files = (await readdir(root, { recursive: true })).map((file) =>
 assert(!files.some(file => /^(?:assets\/tool-icons\/|community\/|visuals\/home\/|visuals\/wavefield\/wavefield\.avif$|brand\/creative-fragments\.svg$)/.test(file)), 'Migrated/unused component assets are not duplicated at old public URLs');
 const published = tools.filter(tool => tool.status === 'published' && tool.regions.includes(region));
 const publishedLocalePaths = localePaths(region);
-const supplementalFontFamilies = { tc: 'noto-sans-tc', jp: 'noto-sans-jp', kr: 'noto-sans-kr' };
 const publishedFontProfiles = new Set(publishedLocalePaths
   .map(({ props }) => localeMetadata(region, props.locale).fontProfile)
-  .filter(profile => Object.hasOwn(supplementalFontFamilies, profile)));
+  .filter(profile => Object.hasOwn(localeFontFamilies, profile)));
 for (const path of files) {
   const family = /^_fonts\/([^/]+)/.exec(path)?.[1];
   if (family) assert(publishedFontProfiles.has(family), `Unpublished font profile: ${path}`);
 }
-assert(!files.some(path => /(?:noto-sans-(?:tc|jp|kr))[^/]*\.(?:woff2?|css)$/i.test(path) && !path.startsWith('_fonts/')),
-  'Supplemental CJK families are delivered only through page-scoped font profiles');
+assert(!files.some(path => /noto-sans-(?:tc|jp|kr|cyrillic)[^/]*\.(?:woff2?|css)$/i.test(path) && !path.startsWith('_fonts/')),
+  'Supplemental font subsets are delivered only through page-scoped font profiles');
 for (const profile of publishedFontProfiles) {
   const prefix = `_fonts/${profile}/`;
-  const upstream = resolve('node_modules', '@fontsource-variable', supplementalFontFamilies[profile]);
+  const upstream = resolve('node_modules', '@fontsource-variable', localeFontFamilies[profile]);
   const stylesheet = await readFile(resolve(root, prefix, 'wght.css'), 'utf8');
-  assert.equal(stylesheet, await readFile(resolve(upstream, 'wght.css'), 'utf8'));
+  assert.equal(stylesheet, localeFontStylesheet(profile, await readFile(resolve(upstream, 'wght.css'), 'utf8')));
   assert.match(stylesheet, /font-display: swap/);
   assert.match(stylesheet, /unicode-range:/);
   assert.equal(await readFile(resolve(root, prefix, 'OFL.txt'), 'utf8'), await readFile(resolve(upstream, 'LICENSE'), 'utf8'));
   const subsets = [...stylesheet.matchAll(/url\(\.\/(files\/[\w-]+\.woff2)\)/g)].map(([, file]) => prefix + file);
   assert(subsets.length, `Missing WOFF2 subsets for the published ${profile} font profile`);
+  if (profile === 'cyrillic') assert.deepEqual(subsets, [prefix + 'files/noto-sans-cyrillic-wght-normal.woff2']);
   assert.deepEqual(files.filter(path => path.startsWith(prefix) && path.endsWith('.woff2')).sort(), [...new Set(subsets)].sort());
   for (const subset of new Set(subsets))
     assert.equal((await readFile(resolve(root, subset))).toString('ascii', 0, 4), 'wOF2', subset);

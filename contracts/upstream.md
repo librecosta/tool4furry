@@ -19,6 +19,7 @@ V0.9-C 完成 SCSS 迁移后移除 StyleX、虚拟 CSS link 和本地刷新模�
 
 - 项目自有代码采用 [BSD-3-Clause](../LICENSE)；第三方组件保持各自条款，不能用项目许可证替代。
 - 自托管字体授权保留于 [DM Sans OFL](../public/licenses/dm-sans-OFL.txt)、[Noto Sans SC OFL](../public/licenses/noto-sans-sc-OFL.txt)；滚动参考许可见 [gopher-atlas.txt](../public/licenses/gopher-atlas.txt)。
+- TC、JP、KR 和 Cyrillic 补充字体随各地区实际启用的字体配置交付，并在 `/_fonts/<profile>/OFL.txt` 附带相应包的完整许可及版权声明。[字体交付契约](../docs/research/i18n/typography-resources.md)
 - AVIF [avif.NOTICE.txt](../src/tools/image/avif.NOTICE.txt) 保留 wrapper 的 Apache-2.0、libavif/libaom 许可与专利声明，随实际资源交付。Wavefield 来源/修改及 BSD 通知见 [NOTICE](../src/visuals/wavefield/NOTICE.md)。品牌及正式素材来源见 [视觉说明](../docs/visual-foundation.md)。
 - Wavefield NOTICE 同时保留参考场景/设计授权尚未独立确认的来源边界；自有代码的 BSD 和 Motion 包的 MIT 不能被描述为替第三方设计授权。文档整理不将该既有待核验事项改写为已解决。
 - 已固定的 AVIF 二进制包含旧底层编码组件；npm audit 不覆盖 WASM 内 C++。D2 没有确认当前受限单帧编码入口可达的严重阻断路径，**不等于无漏洞证明**。新通告须结合 wrapper、启用参数、二进制版本和可达路径评估；明确可触发的严重问题阻止交付。

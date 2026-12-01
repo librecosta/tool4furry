@@ -9,6 +9,7 @@
 - [V0.8 通用工具](general-toolbox-v0.8.md)：22 款通用工具的能力、边界与历史验收。
 - [国际化](research/i18n/README.md)：当前语言契约与最后六语路线。
 - [RC-A](evidence/rc-a/README.md)：二维码、九语、精选与构建验收。
+- [I18N-F](evidence/i18n-f/README.md) 记录新增六语及十五语正式构建验收。
 
 - [架构](../.agents/architecture.md)：系统分层、依赖方向与非目标。
 - [工作流](../.agents/playbook.md)：实际 pnpm 命令、风险分级验证、提交边界。

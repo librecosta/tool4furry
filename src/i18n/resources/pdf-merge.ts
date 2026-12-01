@@ -142,4 +142,100 @@ const fr = {
   "pdf-merge.pages": "{value} pages",
 } as const;
 
-export const translations = { zh, 'zh-Hant': zhHant, ja, ko, es, 'pt-BR': ptBR, de, fr } as const;
+const it = {
+  "pdf-merge.clear": "Svuota",
+  "pdf-merge.download": "Scarica",
+  "pdf-merge.dragToReorderOrFocusAHandle": "Trascinare per riordinare, o focalizzare una maniglia e utilizzare le taste di freccia su e giù. Escape annulla il trascinamento.",
+  "pdf-merge.fileOrderUpdated": "L'ordine dei file aggiornato.",
+  "pdf-merge.merge": "Unisci",
+  "pdf-merge.movedToPositionOf": "{name} è stato spostato alla posizione {value} di {length}.",
+  "pdf-merge.pages": "{value} pagine",
+  "pdf-merge.pdfFileOrder": "PDF Ordine dei documenti",
+  "pdf-merge.remove": "Rimuovere {name}",
+  "pdf-merge.removeFile": "Rimuovere il file",
+  "pdf-merge.reorder": "Riordino {name}",
+  "pdf-merge.reorderingCanceled": "Il riordinamento è stato annullato.",
+  "pdf-merge.reorderingFiles": "Riordino i file.",
+} as const;
+
+const nl = {
+  "pdf-merge.clear": "Wissen",
+  "pdf-merge.download": "Downloaden",
+  "pdf-merge.dragToReorderOrFocusAHandle": "Draag om te herbestellen, of richt een handvat en gebruik de Up en Down-pijltoets. Escape annuleren van de voortzetting.",
+  "pdf-merge.fileOrderUpdated": "Bestel volgorde bijgewerkt.",
+  "pdf-merge.merge": "Samenvoegen",
+  "pdf-merge.movedToPositionOf": "{name} is naar de positie {value} van {length} verplaatst.",
+  "pdf-merge.pages": "{value} pagina's",
+  "pdf-merge.pdfFileOrder": "PDF volgorde van dossiers",
+  "pdf-merge.remove": "Verwijder {name}",
+  "pdf-merge.removeFile": "Verwijder bestand",
+  "pdf-merge.reorder": "Herordering {name}",
+  "pdf-merge.reorderingCanceled": "Herbestelling geannuleerd.",
+  "pdf-merge.reorderingFiles": "Het herbestellen van bestanden.",
+} as const;
+
+const tr = {
+  "pdf-merge.clear": "Açık",
+  "pdf-merge.download": "İndir",
+  "pdf-merge.dragToReorderOrFocusAHandle": "Yeniden düzenlemek için sürükle, ya da bir tutkuyu odakla ve yukarı ve aşağı ok tuşlarını kullan. Kaçış sürüklemeyi iptal ediyor.",
+  "pdf-merge.fileOrderUpdated": "Dosya sırası güncellenmiş.",
+  "pdf-merge.merge": "Birleştir",
+  "pdf-merge.movedToPositionOf": "{name} {value} konumunu {length}'a taşıdı.",
+  "pdf-merge.pages": "{value} sayfalar",
+  "pdf-merge.pdfFileOrder": "PDF dosya sırası",
+  "pdf-merge.remove": "Kaldır {name}",
+  "pdf-merge.removeFile": "Dosyayı kaldır",
+  "pdf-merge.reorder": "Yeniden düzenleme {name}",
+  "pdf-merge.reorderingCanceled": "Yeniden düzenleme iptal edildi.",
+  "pdf-merge.reorderingFiles": "Dosyaları yeniden düzenle.",
+} as const;
+
+const id = {
+  "pdf-merge.clear": "Bersih",
+  "pdf-merge.download": "Unduh",
+  "pdf-merge.dragToReorderOrFocusAHandle": "Seret untuk mengatur ulang, atau fokus pegangan dan gunakan tombol Up dan Down panah. Pencegahan membatalkan penarikan.",
+  "pdf-merge.fileOrderUpdated": "Order file diperbarui.",
+  "pdf-merge.merge": "Gabungkan",
+  "pdf-merge.movedToPositionOf": "{name} dipindahkan ke posisi {value} dari {length}.",
+  "pdf-merge.pages": "{value} halaman",
+  "pdf-merge.pdfFileOrder": "PDF urutan berkas",
+  "pdf-merge.remove": "Penghapusan {name}",
+  "pdf-merge.removeFile": "Hapus file",
+  "pdf-merge.reorder": "Pengaturan ulang {name}",
+  "pdf-merge.reorderingCanceled": "Peresmian ulang dibatalkan.",
+  "pdf-merge.reorderingFiles": "Mengatur ulang file.",
+} as const;
+
+const ru = {
+  "pdf-merge.clear": "Очистить",
+  "pdf-merge.download": "Скачать",
+  "pdf-merge.dragToReorderOrFocusAHandle": "Перетащи, чтобы перенаправить, или сосредоточься на ручке и используйте клавиши стрелки Вверх и Вниз. Бегство отменяет затягивание.",
+  "pdf-merge.fileOrderUpdated": "Записание файлов обновлено.",
+  "pdf-merge.merge": "Объединить",
+  "pdf-merge.movedToPositionOf": "{name} переместился на позицию {value} из {length}.",
+  "pdf-merge.pages": "{value} страницы",
+  "pdf-merge.pdfFileOrder": "PDF порядок подачи",
+  "pdf-merge.remove": "Удалить {name}",
+  "pdf-merge.removeFile": "Удалить файл",
+  "pdf-merge.reorder": "Переоформление {name}",
+  "pdf-merge.reorderingCanceled": "Переоформление отменено.",
+  "pdf-merge.reorderingFiles": "Перезагрузка файлов.",
+} as const;
+
+const pl = {
+  "pdf-merge.clear": "Wyczyść",
+  "pdf-merge.download": "Pobierz",
+  "pdf-merge.dragToReorderOrFocusAHandle": "Przeciągnij, aby zmienić porządek lub skupić uchwyt i użyj klawiszy strzałki w górę i w dół. Ucieczka odwołuje ciągnięcie.",
+  "pdf-merge.fileOrderUpdated": "Zaktualizowana kolejność plików.",
+  "pdf-merge.merge": "Scal",
+  "pdf-merge.movedToPositionOf": "{name} przeniesiono na pozycję {value} z {length}.",
+  "pdf-merge.pages": "Strony {value}",
+  "pdf-merge.pdfFileOrder": "PDF rozkład aktów",
+  "pdf-merge.remove": "Usuń {name}",
+  "pdf-merge.removeFile": "Usunięcie pliku",
+  "pdf-merge.reorder": "Przeporządkowanie {name}",
+  "pdf-merge.reorderingCanceled": "Odwołane.",
+  "pdf-merge.reorderingFiles": "Przepisanie akt.",
+} as const;
+
+export const translations = { zh, 'zh-Hant': zhHant, ja, ko, es, 'pt-BR': ptBR, de, fr, it, nl, tr, id, ru, pl } as const;

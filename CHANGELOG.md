@@ -8,6 +8,8 @@
 
 ### Added
 
+- I18N-F 为站点和全部 29 款工具补齐俄语、意大利语、荷兰语、波兰语、土耳其语和印度尼西亚语。Global 正式构建增至十五语，CN 继续提供中英文。[验收记录](docs/evidence/i18n-f/README.md)
+
 - QR Code Generator（Draft）恢复原沉浸式工作台及 Motion 轮播，下方平铺完整参数。时序、校正和 C2 恢复原型绘制选项，PNG、SVG、JPEG 一次点击即可验码并下载。[R2-E0 验收](docs/evidence/b13-creative-r2-e0/README.md)
 
 - QR Code Generator（Draft）完成十款创意风格、七种 A2 线型及 2D Studio，接入半调素材和本地二维码识别。工作区保留 AI 占位，实际文件继续验码后开放下载。[R2-C3/D 样本与验收](docs/evidence/b13-creative-r2-c3-d/README.md)
@@ -40,7 +42,7 @@
 - RC-A 将 QR Code Generator 调整为 CN / Global Published，保留 SP1、全部创意风格和非阻断式预览验码。全站为 29 Published / 0 Draft。
 - Global 启用九种正式语言，CN 保持中英文。语言资格直接来自 `publishedLocales`，翻译缺口继续可追踪。Beta 验证按风险及变更范围选择。
 - 首页精选改用二维码生成器替换取色工具。导航精选收敛为二维码和代码分享图，保留完整工具箱入口。两处精选遵循显式配置。
-- 冻结 Global 十五语路线，下一阶段补齐最后六种语言，之后安排首次生产上线。 [RC-A 验收](docs/evidence/rc-a/README.md)
+- RC-A 将 Global 的首发语言范围定为十五种，并安排在扩展完成后准备首次生产上线。[RC-A 验收](docs/evidence/rc-a/README.md)
 
 - Code Image Generator 改为画布主导的 CodeMirror 工作区，使用按需 Shiki 语法高亮、本地编程字体与统一图像排版。支持八套外观预设、独立背景、三种窗口装饰、重点行与多格式导出，维持 Draft。[作品与验收](docs/evidence/b19-code-image/README.md)
 

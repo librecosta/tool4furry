@@ -1,6 +1,6 @@
 # 地区、语言与静态路由契约
 
-RC-A 现行配置为 CN 中英文和 Global 九语。地区决定站点、默认入口和工具可用性，语言决定文案、格式化及语言资源，两者分别解析。
+现行配置为 CN 中英文和 Global 十五语。地区决定站点、默认入口和工具可用性，语言决定文案、格式化及语言资源，两者分别解析。
 
 ## 注册信息
 
@@ -17,8 +17,14 @@ Locale Registry 的 ID 用于代码和字典。URL 前缀、页面语言标签�
 | `pt-BR` | Português · PT | `pt` | `pt-BR` | `pt-BR` | `pt_BR` | Latin | — | 已启用 |
 | `de` | Deutsch · DE | `de` | `de` | `de` | `de_DE` | Latin | — | 已启用 |
 | `fr` | Français · FR | `fr` | `fr` | `fr` | `fr_FR` | Latin | — | 已启用 |
+| `ru` | Русский · RU | `ru` | `ru` | `ru-RU` | `ru_RU` | Cyrillic | — | 已启用 |
+| `it` | Italiano · IT | `it` | `it` | `it-IT` | `it_IT` | Latin | — | 已启用 |
+| `nl` | Nederlands · NL | `nl` | `nl` | `nl-NL` | `nl_NL` | Latin | — | 已启用 |
+| `pl` | Polski · PL | `pl` | `pl` | `pl-PL` | `pl_PL` | Latin | — | 已启用 |
+| `tr` | Türkçe · TR | `tr` | `tr` | `tr-TR` | `tr_TR` | Latin | — | 已启用 |
+| `id` | Bahasa Indonesia · ID | `id` | `id` | `id-ID` | `id_ID` | Latin | — | 已启用 |
 
-九种语言方向均为 `ltr`。地区映射将 CN 简体中文的 HTML `lang` 保留为 `zh-CN`。OG 值采用 `language_TERRITORY` 协议格式，表中 `en_US`、`es_ES`、`zh_TW` 等独立表示社交元数据所需的兼容映射。 [搜索标签](international-seo.md#语言与地区标签) · [Open Graph protocol](https://ogp.me/)
+十五种语言的方向均为 `ltr`。地区映射将 CN 简体中文的 HTML `lang` 保留为 `zh-CN`。OG 值采用 `language_TERRITORY` 协议格式，表中 `en_US`、`es_ES`、`zh_TW` 等独立表示社交元数据所需的兼容映射。 [搜索标签](international-seo.md#语言与地区标签) · [Open Graph protocol](https://ogp.me/)
 
 葡萄牙语选择巴西葡语。`pt-BR` 是唯一字典 ID、内容语言标签及格式化输入，`/pt/` 是唯一正式前缀，`pt_BR` 只用于 OG。`/pt-br/`、`pt` 字典 ID 与额外的 `pt` hreflang 都不进入本期契约。菜单可显示简洁的 Português，本地化说明使用完整巴西葡语名称。BCP 47 允许以地区子标签表达特定语言用法，URL 前缀由站点独立定义。 [RFC 5646](https://www.rfc-editor.org/info/rfc5646/)
 
@@ -27,13 +33,13 @@ Locale Registry 的 ID 用于代码和字典。URL 前缀、页面语言标签�
 | Region ID | HTTPS Origin | 默认语言 | 目标语言 | 当前正式构建语言 |
 | --- | --- | --- | --- | --- |
 | `cn` | `https://tool4furry.cn` | `zh` | `zh`、`en` | `zh`、`en` |
-| `global` | `https://tool4furry.com` | `en` | `en`、`zh`、`zh-Hant`、`ja`、`ko`、`es`、`pt-BR`、`de`、`fr` | `en`、`zh`、`zh-Hant`、`ja`、`ko`、`es`、`pt-BR`、`de`、`fr` |
+| `global` | `https://tool4furry.com` | `en` | 注册表中全部十五种语言 | 注册表中全部十五种语言 |
 
 Locale/Region 配置的主要字段如下。
 
 ```ts
 type RegionId = 'cn' | 'global';
-type FontProfile = 'latin' | 'sc' | 'tc' | 'jp' | 'kr';
+type FontProfile = 'latin' | 'sc' | 'tc' | 'jp' | 'kr' | 'cyrillic';
 
 interface LocaleSpec {
   nativeName: string;
@@ -78,10 +84,10 @@ interface RegionSpec {
 - 静态页面使用稳定逻辑 ID `home`、`catalog`、`about`、`privacy`、`terms`、`tool:{registryId}`。工具详情路径从 Registry 的英文 `slug` 构造。语言、地区导航和 SEO 共用页面身份及可用性投影，导航回退独立处理。
 - 生产静态页为当前地区已发布语言与公开页面的交集投影。公开页面由本区 Registry `Published` 工具及已登记站点页构成。正式语言须有本地区页面的有效静态内容。工具资格由 Registry 的 `status + regions` 决定。
 - DEV 保留当前地区 Draft 工具及明确启用的候选语言。候选及 Draft 带 `noindex, nofollow`，排除于生产构建、正式菜单、Sitemap、`llms.txt` 和正式资源图。原有 Draft 的 DEV 语言验收入口继续可用，候选以显式 DEV 入口供验收。地区切换以目标区可用路径为准，默认语言或目录回退属于用户导航。 [语言菜单](language-menu-contract.md)
-- 当前 29 款工具均在两地区发布。CN 生成 58 个工具详情页和 68 条发现 URL，Global 生成 261 个工具详情页和 306 条发现 URL。五类站点页与工具详情共同计入发现 URL。守卫按实际 Registry 及地区语言计算。
+- 当前 29 款工具均在两地区发布。CN 生成 58 个工具详情页和 68 条发现 URL，Global 生成 435 个工具详情页和 510 条发现 URL。五类站点页与工具详情共同计入发现 URL。守卫按实际 Registry 及地区语言计算。
 
 ## 候选预览及验证
 
-当地区已有未发布的目标语言时，DEV 可访问对应前缀的真实页面。用 `SITE_LOCALE_PREVIEW=<Locale>` 或 `SITE_LOCALE_PREVIEW=all` 进行隔离构建，输出到 `.local/i18n-preview/<Locale|all>`。候选页面保持 `noindex, nofollow`。可运行 `node scripts/verify-locale-preview.mjs <Locale|all>` 检查候选路径、元数据、字体及发现隔离。RC-A 两地区已注册的目标语言均为正式语言。
+当地区已有未发布的目标语言时，DEV 可访问对应前缀的真实页面。用 `SITE_LOCALE_PREVIEW=<Locale>` 或 `SITE_LOCALE_PREVIEW=all` 进行隔离构建，输出到 `.local/i18n-preview/<Locale|all>`。候选页面保持 `noindex, nofollow`。可运行 `node scripts/verify-locale-preview.mjs <Locale|all>` 检查候选路径、元数据、字体及发现隔离。I18N-F 后，两地区已注册的目标语言均为正式语言。
 
 地区与生产构建验证覆盖默认前缀、已发布和候选语言、未知前缀、单区工具与 Draft。候选构建和换站验收的历史结果见 [I18N-C](../../evidence/i18n-c/README.md)、[I18N-D](../../evidence/i18n-d/README.md) 和 [I18N-E](../../evidence/i18n-e/README.md)。

@@ -53,7 +53,7 @@
 
 版本以 [package.json](../package.json) 的 engines / packageManager 和锁文件为准；使用 `pnpm install --frozen-lockfile`，不更换工程入口。
 
-- `pnpm dev` 同时启动 CN `127.0.0.1:4321`、Global `127.0.0.1:4322`，分别提供 CN 双语和 Global 九语；Ctrl+C 或 `pnpm dev stop` 同时停止。
+- `pnpm dev` 同时启动 CN `127.0.0.1:4321`、Global `127.0.0.1:4322`，分别提供 CN 双语和 Global 十五语。Ctrl+C 或 `pnpm dev stop` 同时停止。
 - 测试定向运行：`pnpm exec vitest run tests/<受影响测试>.test.ts`（或实际 `.tsx` / `.mjs` 文件）。
 - `pnpm check`：Astro/TypeScript；仅在相关范围需要时执行。
 - `pnpm test`：现有完整 Vitest。

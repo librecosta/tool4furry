@@ -59,6 +59,18 @@ IPv4、JSON、PNG、SVG、UUID 等保留标准拼写。术语用于建立一致�
 
 在实际任务中核对长标签、零与小数的复数、文件限制、错误提示、术语一致性和 SEO 自然度。保持格式、按键、协议、品牌、现有样例及法务语义。 [I18N-D 验收](../../evidence/i18n-d/README.md)
 
+## I18N-F 常用操作
+
+| 概念 | Русский | Italiano | Nederlands | Polski | Türkçe | Bahasa Indonesia |
+| --- | --- | --- | --- | --- | --- | --- |
+| 文件 | Файл | File | Bestand | Plik | Dosya | File |
+| 下载 | Скачать | Scarica | Downloaden | Pobierz | İndir | Unduh |
+| 预览 | Предварительный просмотр | Anteprima | Voorbeeld | Podgląd | Önizleme | Pratinjau |
+| 设置 | Настройки | Impostazioni | Instellingen | Ustawienia | Ayarlar | Pengaturan |
+| QR 生成 | Генератор QR-кодов | Generatore di codici QR | QR-codegenerator | Generator kodów QR | QR Kod Oluşturucu | Generator Kode QR |
+
+俄语和波兰语的计数消息按各自 `one`、`few`、`many` 和 `other` 处理。土耳其语目录搜索采用本地大小写匹配，同时支持 ASCII 格式及协议标识的大小写变体。机器数据沿用原有规则。
+
 ## 技术字段与模板
 
 - UUID 标准字段 `rand_a`、`rand_b` 保留原拼写。时间戳用 `horodatage`、`Zeitstempel`、`타임스탬프` 等对应术语。法语重复项使用 `doublon`，时间排序使用 `ordre chronologique`。

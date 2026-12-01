@@ -1,6 +1,6 @@
 # 国际 SEO 与跨域交付契约
 
-本契约由 I18N-A 建立。RC-A 启用 CN 中英文和 Global 九语，两地区尚未部署。生产部署需要明确授权，跨域关系依据实际可访问性。2026-11-30 从本次审计环境对两个正式 Origin 发起 HTTPS HEAD 探测，均在 DNS 解析阶段失败，未读取线上 HTML。
+本契约由 I18N-A 建立。当前 CN 有中英文，Global 有十五语，两地区尚未部署。生产部署需要明确授权，跨域关系依据实际可访问性。2026-11-30 的 I18N-A 审计对两个正式 Origin 的 HTTPS HEAD 探测均止于 DNS 解析阶段。
 
 ## 源码审计
 
@@ -37,6 +37,12 @@ Google 允许跨域替代链接，要求完整 URL、自引用及互惠。对同
 | Global 巴西葡语 | `pt-BR` | `https://tool4furry.com/pt/tools/{slug}/` |
 | Global Deutsch | `de` | `https://tool4furry.com/de/tools/{slug}/` |
 | Global Français | `fr` | `https://tool4furry.com/fr/tools/{slug}/` |
+| Global Русский | `ru` | `https://tool4furry.com/ru/tools/{slug}/` |
+| Global Italiano | `it` | `https://tool4furry.com/it/tools/{slug}/` |
+| Global Nederlands | `nl` | `https://tool4furry.com/nl/tools/{slug}/` |
+| Global Polski | `pl` | `https://tool4furry.com/pl/tools/{slug}/` |
+| Global Türkçe | `tr` | `https://tool4furry.com/tr/tools/{slug}/` |
+| Global Bahasa Indonesia | `id` | `https://tool4furry.com/id/tools/{slug}/` |
 | 未匹配标签 | `x-default` | 同一集群中的 Global 英文页 |
 
 `x-default` 只在集群内存在 Global 英文同页时发出。Global-only 工具使用 Global 的语言集群与默认英文，CN-only 工具使用 CN 的自指及互链。只有一个合格语言时可以只列自指。404、DEV 候选、未正式语言、Draft 及用途不同的内容排除。地区法务页按用途和对应关系审阅，相同用途才聚入跨地区集群，各自保留独立索引资格。

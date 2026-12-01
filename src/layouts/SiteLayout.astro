@@ -1,6 +1,7 @@
 ---
 import styles from './SiteLayout.module.scss';
 import { localeMetadata, type Locale } from '../i18n/locale';
+import { hasSupplementalFontProfile } from '../i18n/locale-registry';
 import { getLanguageMenu } from '../site/language';
 import { publicPageGraph, resolvePage } from '../site/page-variants';
 import { region, regionConfig, siteLocalePreview } from '../config/site';
@@ -31,7 +32,7 @@ const language = localeMetadata(region, locale);
 const candidate = siteLocalePreview?.locales.includes(locale);
 const candidatePage = candidate && !noindex && resolvePage(Astro.url.pathname, region, tools, false, siteLocalePreview).page;
 const candidateCanonical = candidatePage && new URL(Astro.url.pathname, regionConfig.origin).href;
-const supplementalFont = ['tc', 'jp', 'kr'].includes(language.fontProfile)
+const supplementalFont = hasSupplementalFontProfile(language.fontProfile)
   && (candidate || !!seo) ? `/_fonts/${language.fontProfile}/wght.css` : undefined;
 const resolvedTitle = fullTitle ?? `${title} · Tool4Furry`;
 const resolvedDescription = description ?? t.intro;

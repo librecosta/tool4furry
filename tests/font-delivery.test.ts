@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'sass-embedded';
 import { describe, expect, it } from 'vitest';
 import { locales } from '../src/i18n/locale';
+import { localeFontStylesheet } from '../scripts/locale-fonts.mjs';
 
 describe('font delivery and local fallback metrics', () => {
   it('preloads the same Latin variable font imported by Fontsource, without eager Chinese subsets', () => {
@@ -58,5 +59,23 @@ describe('font delivery and local fallback metrics', () => {
       root.dataset.fontProfile = fontProfile;
       expect(root.matches(selector!)).toBe(locale === 'zh');
     }
+  });
+
+  it('ships Russian from a single upstream variable subset and covers the new Latin profiles', () => {
+    const russian = readFileSync('node_modules/@fontsource-variable/noto-sans/wght.css', 'utf8');
+    const projected = localeFontStylesheet('cyrillic', russian);
+    expect(projected.match(/url\([^)]*\)/g)).toEqual(['url(./files/noto-sans-cyrillic-wght-normal.woff2)']);
+    expect(projected).toContain('font-weight: 100 900');
+    expect(projected).toContain('font-display: swap');
+    const covers = (css: string, characters: string) => {
+      const declarations = [...css.matchAll(/unicode-range:\s*([^;]+)/g)].flatMap(([, range]) => range.split(','));
+      const ranges = declarations.map(range => range.trim().slice(2).split('-').map(code => Number.parseInt(code, 16)));
+      for (const letter of characters) {
+        const code = letter.codePointAt(0)!;
+        expect(ranges.some(([first, last = first]) => first <= code && code <= last), letter).toBe(true);
+      }
+    };
+    covers(projected, 'ЁёАЯая');
+    covers(readFileSync('node_modules/@fontsource-variable/dm-sans/wght.css', 'utf8'), 'àèéìòùïëĲąęćłńóśźżİıÇĞÖŞÜ');
   });
 });

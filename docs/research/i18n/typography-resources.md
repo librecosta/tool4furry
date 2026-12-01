@@ -2,7 +2,7 @@
 
 ## 当前产物
 
-`SiteLayout.astro` 导入 Fontsource Variable 的 DM Sans 和 Noto Sans SC `wght.css`，两者锁定为 5.3.0。全站只预加载 DM Sans Latin 的实际 CSS 同源 URL。两家族使用 `font-display: swap` 及分片 `unicode-range`。I18N-B 用 Locale Registry 投影的 `data-font-profile="sc"` 保留原有混排回退度量。Latin 页面仍可按字形需求读取 SC 分片，供语言本地名与用户输入等场景。TC、JP、KR 字体家族留待语言审阅后引入。现有[字体测试](../../../tests/font-delivery.test.ts)与[构建守卫](../../../scripts/verify-build.mjs)核对预加载、分片、自托管和完整 OFL。
+`SiteLayout.astro` 导入 Fontsource Variable 的 DM Sans 和 Noto Sans SC `wght.css`，两者锁定为 5.3.0。全站只预加载 DM Sans Latin 的实际 CSS 同源 URL。两家族使用 `font-display: swap` 及分片 `unicode-range`。I18N-B 用 Locale Registry 投影的 `data-font-profile="sc"` 保留原有混排回退度量。Latin 页面可按字形需求读取 SC 分片，供语言本地名与用户输入等场景。Global 按页面语言装配 TC、JP、KR 和 Cyrillic 补充家族。现有[字体测试](../../../tests/font-delivery.test.ts)与[构建守卫](../../../scripts/verify-build.mjs)核对预加载、分片、自托管和完整 OFL。
 
 使用上一阶段同提交 `c56fca786af7` 的两区实际静态产物，计数 `dist/{cn,global}/_astro/*.woff2` 并分离公共 CSS 中的 base64 WOFF2。每区公共字体有 100 个独立 WOFF2、共 4,562,376 文件字节（DM Sans 2 个 / 55,160，Noto Sans SC 98 个 / 4,507,216），另有 Noto Sans SC 3 个 CSS 内嵌子集，共 9,292 解码字节。工具及其他字体另有 29 个独立文件、453,544 字节，KaTeX 样式另含一个 3,624 字节的内嵌 WOFF2。独立资源总量和每页实际下载量分别统计。
 
@@ -20,11 +20,12 @@
 
 | 字体配置 | 站点场景 | 正文字体及回退 |
 | --- | --- | --- |
-| Latin | en、es、pt-BR、de、fr | DM Sans Variable，下一层系统 Sans。验收重音、标点、德语 ß 和葡语组合符。Latin Extended 按实际字符命中。 |
+| Latin | en、es、pt-BR、de、fr、it、nl、pl、tr、id | DM Sans Variable，下一层系统 Sans。Latin Extended 按实际字符命中，包括波兰及土耳其字母。 |
 | SC | zh，两区 | DM Sans + Noto Sans SC，回退保留现有简中字形及本地度量，检查全角中英混排。 |
 | TC | zh-Hant | DM Sans + Noto Sans TC，地区适配的本地繁中字形。验收汉字变体、注音、繁中标点和中英混排。 |
 | JP | ja | DM Sans + Noto Sans JP，回退日文系统 Sans，验收假名、常用汉字、长音与标点。 |
 | KR | ko | DM Sans + Noto Sans KR，回退韩文系统 Sans，验收 Hangul、Hanja、韩文标点与换行。 |
+| Cyrillic | ru | DM Sans 保留拉丁字母表现，Noto Sans Variable 提供西里尔字母。 |
 
 候选家族来自 Noto CJK 上游和 Fontsource 对应家族。采用时锁定实际包版本，再测 WOFF2 粒度、CSS 内嵌量及首屏命中。每个采用包提供完整上游 OFL 1.1 与版权声明。自制子集需审计保留字体名称限制及修改、构建溯源，优先采用可重现的现成分片。 [Noto CJK 上游](https://github.com/notofonts/noto-cjk) · [Noto Sans TC](https://fontsource.org/fonts/noto-sans-tc/about) · [Noto Sans JP](https://fontsource.org/fonts/noto-sans-jp/about) · [Noto Sans KR](https://fontsource.org/fonts/noto-sans-kr/about)
 
@@ -54,3 +55,7 @@ I18N-C 时普通 CN 和 Global 构建排除三个候选 Profile。Global DEV 当
 ## I18N-E 九语联合验收
 
 九语隔离构建交付 TC、JP、KR 的分片和完整 OFL。每页只链接对应的补充字体 CSS，打开语言菜单可按字形使用共享 SC 回退。浏览器对比首页和代表工具的冷加载，核对菜单没有引入其他补充 Profile。I18N-E 时正式双语产物排除 TC、JP、KR。RC-A 之后，正式 Global 按实际语种交付三个 Profile，各页面链接对应字体 CSS。CN 正式产物继续无需三个补充 Profile。 [实际产物与请求](../../evidence/i18n-e/README.md#浏览器与资源)
+
+## I18N-F 西里尔字形
+
+俄语页面链接 `/_fonts/cyrillic/wght.css`。从 `@fontsource-variable/noto-sans@5.3.0` 原样投影正体 `100–900` 字重、`font-display: swap` 和 Cyrillic `unicode-range`，并随相应 WOFF2 交付上游完整 `OFL.txt`。DM Sans 继续用于拉丁字形。其他页面菜单的 `Русский` 自名沿用系统回退。 [Fontsource Noto Sans](https://fontsource.org/fonts/noto-sans/about)

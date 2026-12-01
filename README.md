@@ -8,7 +8,7 @@
 
 29 款工具均具备 CN/Global **Published** 源码资格。可用工具包括图像转换、尺寸调整、压缩、取色、PDF、ZIP、文本和开发工具，以及提供标准和艺术预设的 **QR Code Generator**。能力与限制详见 [工具文档索引](docs/README.md)。
 
-CN 正式构建提供简体中文和英文。Global 正式构建提供 English、简体中文、繁體中文、日本語、한국어、Español、Português (Brasil)、Deutsch、Français。两地区均未上线。首次生产上线安排在 [I18N-F 最终六语扩展](docs/research/i18n/implementation-plan.md) 完成后。
+CN 正式构建提供简体中文和英文。Global 正式构建提供 English、简体中文、繁體中文、日本語、한국어、Español、Português (Brasil)、Deutsch、Français、Русский、Italiano、Nederlands、Polski、Türkçe 和 Bahasa Indonesia。两地区均未上线，下一阶段为 [RC-B 全站发布准备](docs/research/i18n/implementation-plan.md#全站发布准备)。
 
 ## 技术与架构
 
@@ -30,7 +30,7 @@ pnpm dev
 | 地区 | 默认语言 | 语言前缀 |
 | --- | --- | --- |
 | CN | 中文 `http://127.0.0.1:4321/` | English `http://127.0.0.1:4321/en/` |
-| Global | English `http://127.0.0.1:4322/` | `/zh/`、`/zh-hant/`、`/ja/`、`/ko/`、`/es/`、`/pt/`、`/de/`、`/fr/` |
+| Global | English `http://127.0.0.1:4322/` | `/zh/`、`/zh-hant/`、`/ja/`、`/ko/`、`/es/`、`/pt/`、`/de/`、`/fr/`、`/ru/`、`/it/`、`/nl/`、`/pl/`、`/tr/`、`/id/` |
 
 相同前缀适用于 `/tools/`、`/tools/image-converter/`、`/tools/image-resize-crop/` 和信息页。语言切换留在当前来源；端口固定，占用会报错，不自动换端口。同仓库旧服务可用 `pnpm dev stop` 关闭后重新启动；不要为调试占用修改端口配置，也不要终止归属不明的进程。Ctrl+C 或 `pnpm dev stop` 同时停止两端。具体约束见 [开发工作流](.agents/playbook.md#本地服务与固定端口)。Lab 与显式目录夹具仅供 DEV，不进入生产。
 

@@ -34,6 +34,13 @@ describe('catalog state, filtering and pagination', () => {
     expect(catalogQuery(parseCatalogState('?q=%20Hello%20%20World%20&page=1', scope))).toBe('?q=Hello+World');
     expect(catalogQuery(parseCatalogState('?page=0002', scope))).toBe('?page=2');
   });
+  it('matches Turkish dotted and dotless I alongside ASCII format names', () => {
+    const all = [{ ...entries(1)[0], search: 'biçim sıkıştırma GIF UUID' }];
+    const state = emptyCatalogState();
+    for (const q of ['BİÇİM SIKIŞTIRMA', 'biçim gif', 'uuid SIKIŞTIRMA']) {
+      expect(catalogPage(all, { ...state, q }, 'tr-TR').total).toBe(1);
+    }
+  });
   it('keeps first, last and neighbors, with noninteractive ellipses only for distant pages', () => {
     expect(pageNumbers(2, 4)).toEqual([1, 2, 3, 4]);
     expect(pageNumbers(6, 12)).toEqual([1, '…', 5, 6, 7, '…', 12]);

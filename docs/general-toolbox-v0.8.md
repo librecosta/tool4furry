@@ -1,6 +1,6 @@
 # V0.8 通用工具初版
 
-V0.8 新增两批共 22 款通用工具。RC-A 起，连同七款既有图片工具，29 款均获 CN / Global Published 源码资格，Draft 为零。CN 正式产物有 58 个工具详情页，Global 有 261 个。两站尚未部署。DEV 入口为 CN `http://127.0.0.1:4321/tools/`、Global `http://127.0.0.1:4322/tools/`。下文分阶段记录当时状态、数量和实测结果，现行资格见 [发布契约](../contracts/publication.md)。
+V0.8 新增两批共 22 款通用工具。RC-A 起，连同七款既有图片工具，29 款均获 CN / Global Published 源码资格，Draft 为零。I18N-F 后，CN 正式产物有 58 个工具详情页，Global 有 435 个。两站尚未部署。DEV 入口为 CN `http://127.0.0.1:4321/tools/`、Global `http://127.0.0.1:4322/tools/`。下文分阶段记录当时状态、数量和实测结果，现行资格见 [发布契约](../contracts/publication.md)。
 
 ## Video Frame Extractor — V0.8-B17-D1
 

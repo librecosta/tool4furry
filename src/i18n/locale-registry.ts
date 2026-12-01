@@ -1,4 +1,9 @@
-export type FontProfile = 'latin' | 'sc' | 'tc' | 'jp' | 'kr';
+export const supplementalFontProfileIds = ['tc', 'jp', 'kr', 'cyrillic'] as const;
+export type FontProfile = 'latin' | 'sc' | typeof supplementalFontProfileIds[number];
+
+export function hasSupplementalFontProfile(profile: FontProfile) {
+  return supplementalFontProfileIds.some(id => id === profile);
+}
 
 interface LocaleSpec {
   nativeName: string;
@@ -22,6 +27,12 @@ export const locales = {
   'pt-BR': { nativeName: 'Português', abbreviation: 'PT', prefix: 'pt', htmlLang: 'pt-BR', hreflang: 'pt-BR', intlLocale: 'pt-BR', ogLocale: 'pt_BR', direction: 'ltr', fontProfile: 'latin' },
   de: { nativeName: 'Deutsch', abbreviation: 'DE', prefix: 'de', htmlLang: 'de', hreflang: 'de', intlLocale: 'de', ogLocale: 'de_DE', direction: 'ltr', fontProfile: 'latin' },
   fr: { nativeName: 'Français', abbreviation: 'FR', prefix: 'fr', htmlLang: 'fr', hreflang: 'fr', intlLocale: 'fr', ogLocale: 'fr_FR', direction: 'ltr', fontProfile: 'latin' },
+  ru: { nativeName: 'Русский', abbreviation: 'RU', prefix: 'ru', htmlLang: 'ru', hreflang: 'ru', intlLocale: 'ru-RU', ogLocale: 'ru_RU', direction: 'ltr', fontProfile: 'cyrillic' },
+  it: { nativeName: 'Italiano', abbreviation: 'IT', prefix: 'it', htmlLang: 'it', hreflang: 'it', intlLocale: 'it-IT', ogLocale: 'it_IT', direction: 'ltr', fontProfile: 'latin' },
+  nl: { nativeName: 'Nederlands', abbreviation: 'NL', prefix: 'nl', htmlLang: 'nl', hreflang: 'nl', intlLocale: 'nl-NL', ogLocale: 'nl_NL', direction: 'ltr', fontProfile: 'latin' },
+  pl: { nativeName: 'Polski', abbreviation: 'PL', prefix: 'pl', htmlLang: 'pl', hreflang: 'pl', intlLocale: 'pl-PL', ogLocale: 'pl_PL', direction: 'ltr', fontProfile: 'latin' },
+  tr: { nativeName: 'Türkçe', abbreviation: 'TR', prefix: 'tr', htmlLang: 'tr', hreflang: 'tr', intlLocale: 'tr-TR', ogLocale: 'tr_TR', direction: 'ltr', fontProfile: 'latin' },
+  id: { nativeName: 'Bahasa Indonesia', abbreviation: 'ID', prefix: 'id', htmlLang: 'id', hreflang: 'id', intlLocale: 'id-ID', ogLocale: 'id_ID', direction: 'ltr', fontProfile: 'latin' },
 } as const satisfies Readonly<Record<string, LocaleSpec>>;
 
 export type Locale = keyof typeof locales;
