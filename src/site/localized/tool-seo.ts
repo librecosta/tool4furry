@@ -355,10 +355,10 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Yerel ses dosyalarını 512 MiB'ye kadar sabit üç dakikalık bir süre sınırı olmadan destekler. İşleme kapasitesi tarayıcınıza ve cihazınıza bağlıdır.",
-        "Tarayıcı ve medya işleme motoru tarafından çözülebilen mono ve stereo sesini destekliyor.",
+        "Tarayıcı ve medya işleme motoru tarafından çözümlenebilen mono ve stereo sesler desteklenir.",
         "Tek bir sürekli seçimi, milimetre hassaslığı zaman girişini ve doğrusal sönmelerini tutmayı veya kaldırmayı destekliyor. Multitrack düzenlemesi desteklenmiyor.",
         "MP3, PCM16 WAV ve FLAC'yi destekler. Tarayıcı tarafından desteklendiğinde M4A/AAC ve OGG/Opus kullanılabilir. Kullanılabilir formatlar çalıştırma ortamına bağlıdır.",
-        "Hatıra içi ihracatın 256 MiB bütçesi var. Büyük ihracatlar doğrudan dosya yazısı için tarayıcı desteği gerektirir. Kayıp kodlayıcılar hafif bir gecikme ve dolandırıcılık yaratabilir.",
+        "Bellekte dışa aktarma 256 MiB ile sınırlıdır. Daha büyük çıktılar için tarayıcı doğrudan dosyaya yazmayı desteklemelidir. Kayıplı kodlama az miktarda gecikmeye ve dolguya yol açabilir.",
         "Ses işleme, kaynak sesini yüklemeden veya sürekli olarak saklamadan tarayıcınızda yerel olarak çalışır."
       ],
       "faq": [
@@ -393,10 +393,10 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Mendukung file audio lokal hingga 512 MiB tanpa batas durasi tiga menit yang tetap. Kapasitas pemrosesan tergantung pada browser dan perangkat Anda.",
-        "Mendukung audio mono dan stereo yang dapat dikodekan oleh browser dan mesin pemrosesan media.",
+        "Mendukung audio mono dan stereo yang dapat didekode oleh browser dan mesin pemrosesan media.",
         "Mendukung penyimpanan atau penghapusan satu pilihan terus menerus, input waktu presisi millisecond dan memudar linier. Editing multitrack tidak didukung.",
         "Mendukung MP3, PCM16 WAV dan FLAC, dengan M4A/AAC dan OGG/Opus tersedia ketika didukung oleh browser. Format yang tersedia tergantung pada lingkungan runtime.",
-        "Ekspor dalam memori memiliki anggaran 256 MiB. Ekspor yang lebih besar membutuhkan dukungan browser untuk menulis file langsung. Pengkodean yang rusak dapat menyebabkan penundaan kecil dan padding.",
+        "Ekspor dalam memori dibatasi hingga 256 MiB. Ekspor yang lebih besar memerlukan dukungan browser untuk menulis langsung ke berkas. Pengodean lossy dapat menimbulkan sedikit jeda dan padding.",
         "Pengolahan audio berjalan secara lokal di browser Anda tanpa mengunggah atau terus menyimpan audio sumber."
       ],
       "faq": [
@@ -4882,14 +4882,14 @@ export const localizedToolSeo = {
       "description": "Converti in serie immagini PNG, JPG, WebP e AVIF nel browser senza inviarle a un server. Regola la qualità, controlla le anteprime e scarica archivi ZIP. I metadati privati comuni vengono rimossi per impostazione predefinita.",
       "intro": "Converti immagini PNG, JPEG, WebP e AVIF direttamente nel browser.",
       "steps": [
-        "**Aggiungere immagini** Selezionare o trascinare PNG, JPEG, WebP o AVIF immagini, oppure aggiungere una cartella. È supportato il trattamento a batch e le immagini aggiunte successivamente vengono allegate all'elenco.",
-        "**Scegli un formato di uscita** La modalità rapida si converte automaticamente utilizzando le impostazioni raccomandate. La modalità avanzata consente di regolare la qualità dell'encodazione, il colore di sfondo JPEG e le opzioni come la conservazione dei bordi colorati AVIF.",
-        "**Rivedere i risultati** Prevedere le immagini originali e convertite e confrontare le dimensioni del file e la risoluzione. Ogni immagine ha il proprio stato di elaborazione e le attività fallite possono essere riprovate individualmente.",
-        "**Scarica le immagini** Scaricare le immagini singolarmente o, una volta completata la lavorazione del lotto, scaricare insieme le immagini convertite con successo come un ZIP."
+        "**Aggiungi immagini:** Seleziona o trascina immagini PNG, JPEG, WebP o AVIF, oppure aggiungi una cartella. Puoi elaborare più immagini e aggiungerne altre all’elenco in qualsiasi momento.",
+        "**Scegli il formato di esportazione:** La modalità rapida converte le immagini con le impostazioni consigliate. In modalità avanzata puoi regolare la qualità di codifica, il colore di sfondo JPEG e opzioni come la conservazione dei bordi colorati in AVIF.",
+        "**Controlla i risultati:** Confronta le immagini originali e convertite, le dimensioni dei file e la risoluzione. Ogni immagine ha il proprio stato. Puoi riprovare le conversioni non riuscite una per una.",
+        "**Scarica le immagini:** Scaricale singolarmente o raggruppa in un archivio ZIP le immagini convertite dopo che l’elaborazione è terminata."
       ],
       "limitations": [
         "Converti immagini statiche da e verso i formati **PNG, JPEG, WebP e AVIF**. GIF, APNG e altri formati animati, oltre a HEIC, TIFF, SVG e altri formati, attualmente non sono supportati. Consulta «Formati supportati e limiti» nello strumento per i limiti su numero, dimensioni e risoluzione dei file.",
-        "**AVIF ha limiti di trasformazione separati** L'input supporta solo le immagini SDR a bit 8 statiche verificate. L'output è attualmente disponibile solo su dispositivi desktop supportati, fino a 4,194,304 pixel e 4096px su entrambi i lati. Le immagini non vengono resizzate automaticamente durante la conversione.",
+        "**AVIF ha limiti specifici.** Si possono importare solo immagini statiche SDR a 8 bit verificate. L’esportazione è disponibile solo sui desktop supportati, fino a 4.194.304 pixel e 4096 px per lato. La conversione non ridimensiona automaticamente le immagini.",
         "JPEG non sostiene sfondo trasparente. Le aree trasparenti sono riempite con il colore selezionato, che è bianco per impostazione predefinita. Le impostazioni di formato e qualità possono influenzare i dettagli, il colore e la dimensione del file; le immagini convertite non possono essere più piccole.",
         "Le informazioni sulla privacy delle fonti comuni, come EXIF e i dati GPS, vengono rimosse per impostazione predefinita. La modalità avanzata può preservare i campi autore e copyright supportati, attualmente solo quando si convertono le fonti JPEG in JPEG, PNG o WebP. Le informazioni necessarie sull'orientamento e sul colore possono rimanere; non sono garantiti i metadati completi, la fedeltà professionale dei colori e le credenziali di provenienza."
       ],
@@ -4926,14 +4926,14 @@ export const localizedToolSeo = {
       "description": "Converteer PNG-, JPG-, WebP- en AVIF-afbeeldingen in bulk in je browser, zonder uploads. Stel de kwaliteit in, bekijk resultaten en download ZIP-bestanden. Gangbare privémetagegevens worden standaard verwijderd.",
       "intro": "Converteer PNG-, JPEG-, WebP- en AVIF-afbeeldingen rechtstreeks in je browser.",
       "steps": [
-        "**Beelden toevoegen** Selecteer of sleep beelden PNG, JPEG, WebP of AVIF in, of voeg een map toe. De batchverwerking wordt ondersteund, en eventuele later toegevoegde afbeeldingen worden aan de lijst toegevoegd.",
-        "**Kies een uitvoerformaat** De snelmodus wordt automatisch omgezet met behulp van aanbevolen instellingen. De geavanceerde modus stelt u in staat om de codekwaliteit, de achtergrondkleur JPEG en opties zoals AVIF kleurrijke randbehoud aan te passen.",
-        "**De resultaten herzien** Bekijk de originele en omgezette afbeeldingen en vergelijk de bestandsgrootte en resolutie. Elke afbeelding heeft zijn eigen verwerkingstatus en mislukte taken kunnen individueel opnieuw worden geprobeerd.",
-        "**Beelden downloaden** Download afzonderlijke afbeeldingen of, zodra de batchverwerking is voltooid, download de succesvol omgezette afbeeldingen samen als een ZIP."
+        "**Voeg afbeeldingen toe:** Selecteer of sleep PNG-, JPEG-, WebP- of AVIF-afbeeldingen of voeg een map toe. Je kunt meerdere afbeeldingen tegelijk verwerken en later meer bestanden aan de lijst toevoegen.",
+        "**Kies een uitvoerformaat:** De snelle modus converteert met de aanbevolen instellingen. In de geavanceerde modus kun je de coderingskwaliteit, JPEG-achtergrondkleur en opties zoals behoud van kleurranden in AVIF aanpassen.",
+        "**Controleer de resultaten:** Vergelijk de oorspronkelijke en geconverteerde afbeeldingen, de bestandsgrootte en resolutie. Elke afbeelding heeft een eigen status. Je kunt mislukte conversies afzonderlijk opnieuw proberen.",
+        "**Download de afbeeldingen:** Download resultaten afzonderlijk of bundel de geslaagde conversies na de verwerking in een ZIP."
       ],
       "limitations": [
         "Converteer statische afbeeldingen van en naar **PNG, JPEG, WebP en AVIF**. GIF, APNG en andere animatieformaten worden momenteel niet ondersteund. Hetzelfde geldt voor HEIC, TIFF, SVG en andere formaten. Bekijk ‘Ondersteunde formaten en limieten’ in de tool voor de limieten voor bestandsaantal, grootte en resolutie.",
-        "**AVIF heeft afzonderlijke verwerkingslimieten** Input ondersteunt alleen geverifieerde statische 8-bit SDR-afbeeldingen. Output is momenteel alleen beschikbaar op ondersteunde desktopapparaten, tot 4,194,304 pixels en 4096px aan beide zijden. Beelden worden tijdens de conversie niet automatisch vergroot.",
+        "**Voor AVIF gelden aparte limieten.** Alleen geverifieerde statische 8-bits SDR-afbeeldingen worden geaccepteerd. Uitvoer is alleen beschikbaar op ondersteunde desktops, tot 4.194.304 pixels en 4096 px per zijde. Afbeeldingen worden bij conversie niet automatisch geschaald.",
         "JPEG ondersteunt geen transparante achtergronden. Doorzichtige gebieden worden gevuld met de geselecteerde kleur, die standaard wit is. Format- en kwaliteitsinstellingen kunnen een invloed hebben op detail, kleur en bestandsgrootte; geconverteerde afbeeldingen mogen niet kleiner zijn.",
         "De algemene bronprivacy-informatie, zoals EXIF en GPS-gegevens, wordt standaard verwijderd. De geavanceerde modus kan de ondersteunde auteurs- en auteursrechtenvelden behouden, momenteel alleen bij het omzetten van JPEG bronnen naar JPEG, PNG of WebP. De noodzakelijke oriëntatie- en kleurinformatie kan blijven bestaan; het behoud van volledige metadata, professionele kleurenvertrouwen en afkomstgegevens zijn niet gegarandeerd."
       ],
@@ -4971,15 +4971,15 @@ export const localizedToolSeo = {
       "intro": "PNG, JPEG, WebP ve AVIF resimlerini tarayıcınızda dönüştürün.",
       "steps": [
         "**Resim ekle.** PNG, JPEG, WebP veya AVIF görüntülerini seçin veya sürükleyin veya bir klasör ekleyin. Toplu işleme desteklenir ve daha sonra eklenen tüm görüntüler listeye eklenir.",
-        "**Çıkış biçimini seçin.** Hızlı mod önerilir ayarları kullanarak otomatik olarak dönüştürülür. Gelişmiş mod, kodlama kalitesini, JPEG arka plan rengi ve AVIF renkli kenar koruma gibi seçenekleri ayarlamanızı sağlar.",
+        "**Çıktı biçimini seçin.** Hızlı mod, önerilen ayarları kullanarak otomatik dönüştürür. Gelişmiş modda kodlama kalitesini, JPEG zemin rengini ve AVIF renkli kenarlarını koruma gibi seçenekleri ayarlayabilirsiniz.",
         "**Sonuçları gözden geçirin.** Orijinal ve dönüştürülmüş resimleri önizleyin ve dosya boyutunu ve çözünürlüğünü karşılaştırın. Her görüntünün kendi işleme statüsü vardır ve başarısız görevler bireysel olarak tekrar denenebilir.",
         "**Resimleri indir.** Resimleri bireysel olarak indirin veya seri işleme tamamlandıktan sonra, başarılı bir şekilde dönüştürülen resimler ZIP olarak birlikte indirilsin."
       ],
       "limitations": [
         "Statik görselleri **PNG, JPEG, WebP ve AVIF** biçimleri arasında dönüştürün. GIF, APNG ve diğer animasyonlu biçimler ile HEIC, TIFF, SVG ve diğer biçimler şu anda desteklenmez. Dosya sayısı, boyutu ve çözünürlük sınırları için araçtaki “Desteklenen biçimler ve sınırlar” bölümüne bakın.",
-        "**AVIF ayrı bir işleme sınırı vardır.** Giriş yalnızca doğrulanmış statik 8 -bit SDR görüntülerini destekler. Dışarı çıkış şu anda sadece desteklenen masaüstü cihazlarda, her iki tarafta da 4,194,304 piksel ve 4096px'e kadar kullanılabilir. Görüntüler dönüşüm sırasında otomatik olarak boyutlandırılmaz.",
+        "**AVIF’in ayrı işleme sınırları vardır.** Girdi olarak yalnızca doğrulanmış statik 8 bit SDR görseller desteklenir. Çıktı şu anda yalnızca desteklenen masaüstü cihazlarında, toplam 4.194.304 piksel ve kenar başına 4.096 piksel sınırları içinde kullanılabilir. Dönüştürme sırasında görseller otomatik olarak yeniden boyutlandırılmaz.",
         "JPEG, şeffaf arka planları desteklemiyor. Şeffaf alanlar seçilen renk ile doldurulur, standart olarak beyaz olur. Format ve kalite ayarları detay, renk ve dosya boyutunu etkileyebilir; dönüştürülen görüntüler daha küçük olmayabilir.",
-        "EXIF ve GPS verileri gibi ortak kaynaklı gizlilik bilgileri varsayılan olarak siliniyor. Gelişmiş mod, şu anda yalnızca JPEG kaynaklarını JPEG, PNG veya WebP'ye dönüştürürken desteklenen yazar ve telif hakkı alanlarını koruyabilir. Gerekli yönelim ve renk bilgileri kalmayabilir; tam metadata, profesyonel renk sadakatine ve köken kimliklerinin korunması garanti edilmez."
+        "EXIF ve GPS verileri gibi yaygın özel üst veriler varsayılan olarak kaldırılır. Gelişmiş modda desteklenen yazar ve telif hakkı alanları yalnızca kaynak JPEG görseli JPEG, PNG veya WebP’ye dönüştürülürken korunabilir. Gerekli yön ve renk bilgileri kalabilir. Üst verilerin tamamının, profesyonel renk doğruluğunun veya kaynak doğrulama bilgilerinin korunması garanti edilmez."
       ],
       "faq": [
         {
@@ -5015,15 +5015,15 @@ export const localizedToolSeo = {
       "intro": "Konversi gambar PNG, JPEG, WebP dan AVIF langsung di browser Anda.",
       "steps": [
         "**Tambahkan gambar.** Pilih atau seret gambar PNG, JPEG, WebP atau AVIF, atau tambahkan folder. Pengolahan batch didukung, dan setiap gambar yang ditambahkan kemudian ditambahkan ke daftar.",
-        "**Pilih format output.** Mode cepat mengkonversi secara otomatis menggunakan pengaturan yang direkomendasikan. Mode lanjutan memungkinkan Anda menyesuaikan kualitas pengodean, warna latar belakang JPEG dan opsi seperti konservasi tepi warna AVIF.",
+        "**Pilih format keluaran.** Mode Cepat mengonversi secara otomatis dengan pengaturan yang disarankan. Mode Lanjutan memungkinkan Anda mengatur kualitas pengodean, warna latar JPEG, dan opsi seperti mempertahankan tepi berwarna pada AVIF.",
         "**Ulasan hasil.** Lihat gambar asli dan yang dikonversi, dan bandingkan ukuran file dan resolusi. Setiap gambar memiliki status pemrosesan sendiri, dan tugas yang gagal dapat dicoba kembali secara individual.",
         "**Unduh gambar.** Unduh gambar secara individual atau, setelah proses batch selesai, unduh gambar yang sukses dikonversi bersama sebagai ZIP."
       ],
       "limitations": [
         "Konversi gambar statis di antara format **PNG, JPEG, WebP, dan AVIF**. GIF, APNG, dan format animasi lainnya, serta HEIC, TIFF, SVG, dan format lainnya, saat ini tidak didukung. Lihat “Format dan batas yang didukung” di alat untuk batas jumlah, ukuran, dan resolusi file.",
-        "**AVIF memiliki batas pemrosesan terpisah.** Input hanya mendukung gambar SDR statis 8 -bit yang diverifikasi. Output saat ini hanya tersedia pada perangkat desktop yang didukung, hingga 4,194,304 piksel dan 4096px di kedua sisi. Gambar tidak secara otomatis dimodifikasi selama konversi.",
+        "**AVIF memiliki batas pemrosesan tersendiri.** Masukan hanya mendukung gambar SDR statis 8-bit yang terverifikasi. Keluaran saat ini hanya tersedia di perangkat desktop yang didukung, dengan batas 4.194.304 piksel secara keseluruhan dan 4.096 piksel per sisi. Dimensi gambar tidak diubah secara otomatis saat dikonversi.",
         "JPEG tidak mendukung latar belakang transparan. Ruang transparan diisi dengan warna yang dipilih, yang secara default putih. Format dan pengaturan kualitas dapat mempengaruhi detail, warna dan ukuran file; gambar yang dikonversi mungkin tidak lebih kecil.",
-        "Informasi privasi sumber umum, seperti data EXIF dan GPS, dihapus secara default. Modus lanjutan dapat menyimpan bidang penulis dan hak cipta yang didukung, saat ini hanya ketika mengkonversi sumber JPEG ke JPEG, PNG atau WebP. Informasi orientasi dan warna yang diperlukan mungkin tetap; metadata lengkap, kesetiaan warna profesional dan kredensial asal tidak dijamin akan dipertahankan."
+        "Metadata pribadi yang umum, seperti EXIF dan GPS, dihapus secara bawaan. Mode Lanjutan dapat mempertahankan kolom penulis dan hak cipta yang didukung, saat ini hanya saat mengonversi JPEG sumber ke JPEG, PNG, atau WebP. Informasi orientasi dan warna yang diperlukan mungkin tetap ada. Metadata lengkap, akurasi warna profesional, dan kredensial asal-usul tidak dijamin tetap terjaga."
       ],
       "faq": [
         {
@@ -5099,7 +5099,7 @@ export const localizedToolSeo = {
     "pl": {
       "title": "Konwerter obrazów online: PNG, JPG, WebP i AVIF | Tool4Furry",
       "h1": "Konwerter obrazów online",
-      "description": "Konwertuj zestawy PNG, JPG, WebP i AVIF obrazów w przeglądarce bez przesyłania plików. Przystosowanie jakości, przegląd wyników i pobranie ZIP. Zwykłe prywatne metadane są usuwane domyślnie.",
+      "description": "Konwertuj zbiorczo obrazy PNG, JPG, WebP i AVIF bezpośrednio w przeglądarce, bez przesyłania plików na serwer. Ustaw jakość, sprawdź podgląd i pobierz wyniki w archiwum ZIP. Typowe prywatne metadane są domyślnie usuwane.",
       "intro": "Konwertuj zdjęcia PNG, JPEG, WebP i AVIF w przeglądarce.",
       "steps": [
         "**Dodaj zdjęcia** Wybierz lub przeciągnij obrazy PNG, JPEG, WebP lub AVIF lub dodaj folder. Przetwarzanie partii jest obsługiwane, a wszelkie później dodawane obrazy są dołączone do listy.",
@@ -5496,14 +5496,14 @@ export const localizedToolSeo = {
         "faq": "Domande frequenti"
       },
       "steps": [
-        "**Aggiungere immagini** Scegliere le immagini dal dispositivo o trascinarle nello strumento. Modificare le immagini singolarmente o elaborare più file in modalità batch.",
-        "**Crop e ridimensionare** Trascinare l'area del raccolto per regolare la composizione, scegliere un rapporto di aspetto e impostare le dimensioni e il formato di uscita preferiti.",
-        "**Dimensione del lotto** Rimensionare più immagini per larghezza, altezza, lato più lungo o percentuale, quindi iniziare il trattamento.",
-        "**Preview e download** Confronta le immagini originali con i risultati. Scaricare le immagini singolarmente o salvare insieme i file trattati con successo come un ZIP."
+        "**Aggiungi immagini:** Sceglile dal dispositivo o trascinale nello strumento. Modifica un’immagine alla volta o elabora più file insieme.",
+        "**Ritaglia e ridimensiona:** Trascina l’area di ritaglio per regolare la composizione, scegli le proporzioni e imposta le dimensioni e il formato di esportazione.",
+        "**Ridimensiona più immagini insieme:** Imposta larghezza, altezza, lato lungo o percentuale, poi avvia l’elaborazione.",
+        "**Controlla e scarica:** Confronta gli originali con i risultati. Scarica le immagini singolarmente oppure raggruppa quelle elaborate con successo in un archivio ZIP."
       ],
       "limitations": [
         "Importazione PNG, JPEG, WebP e supporto di immagini statiche AVIF. Esportazione verso PNG, JPEG o WebP. Le immagini animate e alcuni formati HDR o ad alta profondità di bit non sono supportati.",
-        "Il ridimensionamento di batch conserva il quadro completo e il rapporto di aspetto di ogni immagine senza tagli. Utilizzare l'editing di una singola immagine quando è necessario regolare la composizione.",
+        "Il ridimensionamento in serie mantiene tutta l’immagine e le proporzioni di ogni file, senza ritagli. Modifica le singole immagini per regolare la composizione.",
         "I limiti si applicano al numero dei file, alla dimensione dei file e alla risoluzione. Vedi lo strumento per i dettagli. L'ingrandimento di un'immagine non ripristina i dettagli mancanti.",
         "I metadati di fonte comuni, quali le informazioni sulla posizione e la fotocamera, vengono eliminati per impostazione predefinita. Non è possibile garantire la completa rimozione delle informazioni nascoste o la preservazione esatta dei dati di colore originali."
       ],
@@ -5545,14 +5545,14 @@ export const localizedToolSeo = {
         "faq": "Vaak gestelde vragen"
       },
       "steps": [
-        "**Beelden toevoegen** Kies afbeeldingen uit je apparaat of sleep ze naar het instrument. Bewerk afbeeldingen individueel of verwerk meerdere bestanden in batchmodus.",
-        "**Crop en vergroot** Draag het gewasgebied om de samenstelling aan te passen, kies een aspect ratio en stel je voorkeursdimensies en formaat in.",
-        "**Batchvergrootte** Vergroot meerdere afbeeldingen naar breedte, hoogte, langste zijde of percentage en begin vervolgens met het verwerken.",
-        "**Voorbeeld en download** Vergelijk originele beelden met de resultaten. Download afzonderlijke afbeeldingen of opslaan van met succes verwerkte bestanden samen als een ZIP."
+        "**Voeg afbeeldingen toe:** Kies afbeeldingen op je apparaat of sleep ze naar de tool. Bewerk ze afzonderlijk of verwerk meerdere bestanden tegelijk.",
+        "**Snijd bij en schaal:** Sleep het bijsnijdgebied om de compositie aan te passen, kies de beeldverhouding en stel de gewenste afmetingen en het uitvoerformaat in.",
+        "**Schaal meerdere afbeeldingen tegelijk:** Kies breedte, hoogte, langste zijde of percentage en start de verwerking.",
+        "**Bekijk en download:** Vergelijk de originele afbeeldingen met de resultaten. Download ze afzonderlijk of bundel de geslaagde resultaten in een ZIP."
       ],
       "limitations": [
         "Import PNG, JPEG, WebP en ondersteunde statische beelden AVIF. Uitvoer naar PNG, JPEG of WebP. Geanimeerde afbeeldingen en sommige HDR- of high-bit-diepte-formaten worden niet ondersteund.",
-        "Het vergroten van de batch behoudt de volledige frame- en aspectverhouding van elke afbeelding zonder te knippen. Gebruik één afbeelding bewerken wanneer je de samenstelling moet aanpassen.",
+        "Schalen in bulk behoudt het volledige beeld en de beeldverhouding, zonder bij te snijden. Bewerk afbeeldingen afzonderlijk om de compositie aan te passen.",
         "Het aantal bestanden, de grootte van het bestand en de resolutie zijn beperkt. Zie het instrument voor details. Het vergroten van een afbeelding herstelt geen ontbrekende details.",
         "Metadata van de gemeenschappelijke bron, zoals locatie- en camera-informatie, worden standaard verwijderd. De volledige verwijdering van verborgen informatie of het exact behoud van de originele kleurgegevens kan niet worden gegarandeerd."
       ],
@@ -5595,13 +5595,13 @@ export const localizedToolSeo = {
       },
       "steps": [
         "**Resim ekle.** Cihazınızdan görüntüler seçin veya araç içine sürükleyin. Resimleri bireysel olarak düzenleyin veya çoklu dosyaları seri modunda işlemeyin.",
-        "**Çiçekleme ve boyutlandırma.** Kompozisyonu ayarlamak için ürün alanını çek, bir boyut oranı seç ve tercih ettiğiniz çıkış boyutlarını ve biçimini ayarlayın.",
+        "**Kırpın ve boyutlandırın.** Görselin kompozisyonunu ayarlamak için kırpma alanını sürükleyin, bir en boy oranı seçin ve istediğiniz çıktı boyutlarıyla biçimini ayarlayın.",
         "**Satır boyutunu değiştir.** Genişliği, yüksekliği, en uzun tarafı veya yüzdesi ile birden fazla görüntü yeniden boyutlandırın, sonra işlemeyi başlatın.",
-        "**Önizleme ve indirme.** Orijinal resimleri sonuçlarıyla karşılaştırın. Resimleri ayrı ayrı indirin veya başarılı bir şekilde işlenmiş dosyaları birlikte ZIP olarak kaydetin."
+        "**Önizleyin ve indirin.** Özgün görselleri sonuçlarla karşılaştırın. Görselleri ayrı ayrı indirin veya başarıyla işlenenleri bir ZIP içinde kaydedin."
       ],
       "limitations": [
         "PNG, JPEG, WebP ve desteklenen statik AVIF görüntülerini ithal edin. PNG, JPEG veya WebP'ye ihraç etmek. Animasyonlu görüntüler ve bazı HDR veya yüksek bit derinliği formatları desteklenmez.",
-        "Batch yeniden boyutlandırması, her resmin tüm çerçeve ve boyut oranını kesmeden korur. Kompozisyonunuzu ayarlamanız gerektiğinde tek görüntü düzenlemesini kullanın.",
+        "Toplu boyutlandırma, her görselin tamamını ve en boy oranını korur. Kompozisyonu değiştirmek için tek görsel düzenleme modunu kullanın.",
         "Dosya sayısına, dosya boyutuna ve çözünürlüğüne sınırlar geçerlidir. Ayrıntılar için araçlara bakın. Bir resmin büyütülmesi eksik ayrıntıları geri getirmez.",
         "Ortaklık ve kamera bilgisi gibi ortak kaynak metadataları varsayılan olarak siliniyor. Gizli bilgilerin tamamen kaldırılması veya orijinal renk verilerinin tam olarak korunması garanti edilemez."
       ],
@@ -5644,13 +5644,13 @@ export const localizedToolSeo = {
       },
       "steps": [
         "**Tambahkan gambar.** Pilih gambar dari perangkat Anda atau seret ke alat. Mengedit gambar secara individual atau memproses beberapa file dalam mode batch.",
-        "**Tumbuh dan mengubah ukuran.** Tarik area tanaman untuk menyesuaikan komposisi, pilih rasio aspek, dan atur dimensi dan format output yang Anda inginkan.",
+        "**Pangkas dan ubah ukuran.** Seret area potong untuk mengatur komposisi, pilih rasio aspek, lalu atur dimensi dan format keluaran.",
         "**Mengubah ukuran batch.** Mengubah ukuran beberapa gambar dengan lebar, tinggi, sisi terpanjang atau persentase, kemudian mulai memproses.",
-        "**Pratinjau dan download.** Bandingkan gambar asli dengan hasilnya. Unduh gambar secara individual atau simpan file yang berhasil diproses bersama sebagai ZIP."
+        "**Pratinjau dan unduh.** Bandingkan gambar asli dengan hasilnya. Unduh satu per satu atau simpan semua berkas yang berhasil diproses dalam satu ZIP."
       ],
       "limitations": [
         "Import PNG, JPEG, WebP dan gambar AVIF statis yang didukung. Mengekspor ke PNG, JPEG atau WebP. Gambar animasi dan beberapa format HDR atau kedalaman bit tinggi tidak didukung.",
-        "Batch resizing memelihara seluruh frame dan aspek rasio setiap gambar tanpa memotong. Gunakan editing gambar tunggal ketika Anda perlu menyesuaikan komposisi.",
+        "Pengubahan ukuran massal mempertahankan seluruh gambar dan rasio aspeknya tanpa pemangkasan. Gunakan mode satu gambar untuk menyesuaikan komposisi.",
         "Batas berlaku untuk jumlah file, ukuran file dan resolusi. Lihat alat untuk rincian. Membesarkan gambar tidak mengembalikan detail yang hilang.",
         "Metadata sumber umum, seperti informasi lokasi dan kamera, dihapus secara default. Penghapusan lengkap informasi tersembunyi atau pemeliharaan data warna asli tidak dapat dijamin."
       ],
@@ -5684,7 +5684,7 @@ export const localizedToolSeo = {
     "ru": {
       "title": "Обрезка и пакетное изменение размеров изображений | Tool4Furry",
       "h1": "Изменение размера и обрезка изображений",
-      "description": "Вырезать и изменить размеры изображений в Интернете или разместить партию по ширине, высоте, самой длинной стороне или проценту. Поддерживает изображения PNG, JPEG, WebP и выбранные статические AVIF обрабатываемые локально в браузере.",
+      "description": "Кадрируйте изображения и меняйте их размер онлайн. Пакетно задавайте ширину, высоту, длинную сторону или масштаб в процентах. Поддерживаются PNG, JPEG, WebP и некоторые статические AVIF. Обработка выполняется в браузере.",
       "intro": "Сокращение, изменение размера или обработка изображений прямо в браузере.",
       "headings": {
         "steps": "Как использовать",
@@ -5733,7 +5733,7 @@ export const localizedToolSeo = {
     "pl": {
       "title": "Kadrowanie i zbiorcza zmiana rozmiaru obrazów online | Tool4Furry",
       "h1": "Zmiana rozmiaru i kadrowanie obrazów",
-      "description": "Wycięcie i zmiany rozmiaru obrazów online lub rozmiar serii według szerokości, wysokości, najdłuższej strony lub procenta. Wspiera obrazy PNG, JPEG, WebP i wybrane obrazy statyczne AVIF, przetwarzane lokalnie w przeglądarce.",
+      "description": "Kadruj obrazy i zmieniaj ich rozmiar online. W trybie zbiorczym ustaw szerokość, wysokość, dłuższą krawędź lub skalę procentową. Obsługiwane są PNG, JPEG, WebP i wybrane statyczne obrazy AVIF. Przetwarzanie odbywa się lokalnie w przeglądarce.",
       "intro": "Wyciąć, zmienić rozmiar lub przetworzyć obrazy w serii w przeglądarce.",
       "headings": {
         "steps": "Jak używać",
@@ -8604,206 +8604,206 @@ export const localizedToolSeo = {
       ]
     },
     "it": {
-      "title": "Unisci PDF online - Riordina e scarica le pagine | Tool4Furry",
-      "description": "Unisci gratis più file PDF, disponili nell’ordine che preferisci e scarica il risultato. L’elaborazione avviene nel browser senza caricare i file su un server.",
+      "title": "Unisci PDF online e riordina i file | Tool4Furry",
+      "description": "Unisci gratis più file PDF, disponili nell’ordine che preferisci e scarica il risultato. I file vengono elaborati nel browser, senza essere caricati su un server.",
       "h1": "Unione PDF",
       "intro": "Riunisci più file PDF in un unico documento. Aggiungi i file, riordinali e scarica il PDF finale.",
       "steps": [
-        "**Aggiungere PDF** Scegliere o lasciare i file PDF che si desidera combinare.",
-        "**Arrangere i file** Trascinare i file per cambiare l'ordine, o rimuovere i file che non serve più.",
-        "**Fusione** Selezionare Fusion e lasciare che il browser elabori i documenti.",
-        "**Scarica** Quando la fusione PDF è pronta, selezionare Scaricare per salvarla."
+        "**Aggiungi PDF:** Seleziona o trascina i file PDF che vuoi unire.",
+        "**Riordina i file:** Trascina i file per cambiare l’ordine o rimuovi quelli che non ti servono.",
+        "**Unisci:** Seleziona Unisci e attendi che il browser elabori i documenti.",
+        "**Scarica:** Quando il PDF è pronto, seleziona Scarica per salvarlo."
       ],
       "limitations": [
-        "Combina i file standard PDF localmente nel browser.",
-        "Fino a 100 file, 96 MiB totale, 32 MiB per file e 1,000 pagine combinate.",
-        "Dimensione massima di uscita: 128 MiB.",
-        "I file PDF crittografati, danneggiati o non supportati non possono essere elaborati.",
-        "I file non vengono caricati o archiviati persistentemente da Tool4Furry.",
-        "Il tempo di elaborazione e la capacità disponibile dipendono dal browser e dal dispositivo."
+        "I file PDF standard vengono uniti localmente nel browser.",
+        "Fino a 100 file, 96 MiB in totale, 32 MiB per file e 1.000 pagine nel documento finale.",
+        "Dimensione massima del file di output: 128 MiB.",
+        "Non è possibile elaborare PDF cifrati, danneggiati o non supportati.",
+        "Tool4Furry non riceve i file e non li conserva in modo permanente.",
+        "I tempi di elaborazione e la capacità disponibile dipendono dal browser e dal dispositivo."
       ],
       "faq": [
         {
-          "question": "I miei file PDF sono caricati su un server?",
-          "answer": "- No, no, no, no. I file vengono letti, riordinati e fusi nel tuo browser. Tool4Furry non li riceve né li memorizza persistentemente."
+          "question": "I miei PDF vengono caricati su un server?",
+          "answer": "No. I file vengono letti, riordinati e uniti nel browser. Tool4Furry non li riceve né li conserva in modo permanente."
         },
         {
-          "question": "Posso cambiare l'ordine dei miei PDF?",
-          "answer": "- Sì, è vero. Trascinare le file in ordine. La fusione PDF segue tale elenco. Riordinare i file invaliderà il risultato precedente, quindi riunirsi prima di scaricare."
+          "question": "Posso cambiare l’ordine dei PDF?",
+          "answer": "Sì. Trascina le righe dei file nell’ordine desiderato. Il PDF finale segue questo ordine. Se riordini i file, uniscili di nuovo prima di scaricarli."
         },
         {
-          "question": "Perché non si possono fondersi alcuni PDF?",
-          "answer": "I file crittografati, danneggiati, impercettibili o di dimensioni eccessive possono essere respinti. Controllare che gli originali si aprano correttamente e rimanere entro i limiti del file e della pagina."
+          "question": "Perché alcuni PDF non si possono unire?",
+          "answer": "I file cifrati, danneggiati, illeggibili o troppo grandi possono essere rifiutati. Verifica che i file originali si aprano correttamente e rispettino i limiti di dimensione e numero di pagine."
         }
       ]
     },
     "nl": {
-      "title": "Pdf-bestanden online samenvoegen - Ordenen en downloaden | Tool4Furry",
-      "description": "Meerdere pdf-bestanden gratis samenvoegen, in elke gewenste volgorde. Download het resultaat. De browser verwerkt de bestanden lokaal, zonder uploads.",
-      "h1": "Pdf’s samenvoegen",
-      "intro": "Breng meerdere pdf-bestanden samen in één document. Voeg bestanden toe, bepaal de volgorde en download de samengevoegde pdf.",
+      "title": "PDF-bestanden online samenvoegen | Tool4Furry",
+      "description": "Voeg gratis meerdere PDF-bestanden samen in de gewenste volgorde. Verwerk en download je bestanden rechtstreeks in je browser, zonder uploads.",
+      "h1": "PDF’s samenvoegen",
+      "intro": "Voeg meerdere PDF-bestanden samen tot één document. Voeg bestanden toe, zet ze in de gewenste volgorde en download het resultaat.",
       "steps": [
-        "**PDF's toevoegen** Kies of laat de bestanden PDF vallen die u wilt combineren.",
-        "**Arrangeren van bestanden** Draag bestanden om hun volgorde te veranderen, of verwijder bestanden die je niet meer nodig hebt.",
-        "**Samenvallen** Selecteer Merge en laat je browser de documenten verwerken.",
-        "**Download** Wanneer de samengestelde PDF klaar is, selecteer Download om deze te bewaren."
+        "**Bestanden toevoegen:** Kies de PDF-bestanden of sleep ze naar de uploadzone.",
+        "**Volgorde aanpassen:** Sleep de bestanden naar de gewenste plek of verwijder bestanden die je niet nodig hebt.",
+        "**Samenvoegen:** Klik op Samenvoegen. De browser verwerkt de bestanden.",
+        "**Downloaden:** Klik op Downloaden zodra de samengevoegde PDF klaar is."
       ],
       "limitations": [
-        "Combineert standaardbestanden PDF lokaal in uw browser.",
-        "Tot op 100 dossiers, 96 MiB totaal, 32 MiB per dossier, en 1,000 gecombineerde pagina's.",
-        "Maximale outputgrootte: 128 MiB.",
-        "Gecodeerde, beschadigde of niet ondersteunde PDF's kunnen niet worden verwerkt.",
-        "Bestanden worden niet geüpload of persistent opgeslagen door Tool4Furry.",
-        "De verwerkingstijd en de beschikbare capaciteit zijn afhankelijk van de browser en het apparaat."
+        "Standaard PDF-bestanden worden lokaal in de browser samengevoegd.",
+        "Maximaal 100 bestanden, 96 MiB in totaal, 32 MiB per bestand en 1.000 pagina’s in het eindresultaat.",
+        "Maximale grootte van het uitvoerbestand: 128 MiB.",
+        "Versleutelde, beschadigde en niet-ondersteunde PDF-bestanden kunnen niet worden verwerkt.",
+        "Tool4Furry ontvangt je bestanden niet en bewaart ze niet permanent.",
+        "De verwerkingstijd en beschikbare capaciteit hangen af van je browser en apparaat."
       ],
       "faq": [
         {
-          "question": "Zijn mijn bestanden PDF op een server geüpload?",
-          "answer": "- Nee, dat is niet zo. De bestanden worden gelezen, opnieuw geordend en samengevoegd in uw browser. Tool4Furry ontvangt ze niet of opslaat ze niet."
+          "question": "Worden mijn PDF-bestanden naar een server gestuurd?",
+          "answer": "Nee. Je browser leest, sorteert en combineert de bestanden. Tool4Furry ontvangt ze niet en bewaart ze niet permanent."
         },
         {
-          "question": "Kan ik de volgorde van mijn PDF's veranderen?",
-          "answer": "- Ja, dat is het. Sleep de bestand rijen in de volgorde die je wilt. De samengestelde PDF volgt deze lijst. Het herbestellen van bestanden maakt het vorige resultaat ongeldig, dus verenig het opnieuw voordat het wordt gedownload."
+          "question": "Kan ik de volgorde van de PDF-bestanden wijzigen?",
+          "answer": "Ja. Sleep de bestanden naar de gewenste positie. De samengevoegde PDF volgt die volgorde. Voeg de bestanden na het herschikken opnieuw samen voordat je ze downloadt."
         },
         {
-          "question": "Waarom kunnen sommige PDF's niet worden samengevoegd?",
-          "answer": "Versleutelde, beschadigde, ononderzoekbare of overgrote bestanden kunnen worden afgewezen. Controleer of de originalen correct worden geopend en blijf binnen de bestand- en paginalimieten."
+          "question": "Waarom kan ik sommige PDF-bestanden niet samenvoegen?",
+          "answer": "Versleutelde, beschadigde, onleesbare of te grote bestanden kunnen worden geweigerd. Controleer of je de originele bestanden kunt openen en binnen de limieten voor bestanden en pagina’s blijft."
         }
       ]
     },
     "tr": {
-      "title": "Çevrimiçi PDF Birleştirme ve Sayfaları Sıralama | Tool4Furry",
+      "title": "Çevrimiçi PDF Birleştirme ve Dosya Sıralama | Tool4Furry",
       "description": "Birden fazla PDF dosyasını ücretsiz birleştirin, istediğiniz sıraya koyun ve sonucu indirin. Tüm işlemler dosya yüklemeden tarayıcınızda gerçekleşir.",
       "h1": "PDF Birleştir",
-      "intro": "Bir belgeye birden fazla PDF dosyası getirin. Dosyalarınızı ekleyin, siparişlerini düzenleyin ve birleşmiş sonucu indirin.",
+      "intro": "Birden fazla PDF dosyasını tek belgede toplayın. Dosyaları ekleyin, sıralayın ve birleştirilmiş PDF’yi indirin.",
       "steps": [
-        "**PDF Dosyaları Ekle.** Birleştirmek istediğiniz PDF dosyalarını seçin veya bırakın.",
-        "**Dosyaları düzenle.** Dosyaları sıralamasını değiştirmek için sürükleyin veya artık ihtiyacınız olmayan dosyaları kaldırın.",
-        "**Birleştirme.** Birleştir seçin ve tarayıcınızın belgeleri işlemesine izin verin.",
-        "**İndir.** Birleştirilen PDF hazır olduğunda, kaydetmek için Download seçeneğini seçin."
+        "**PDF dosyalarını ekleyin:** Birleştirmek istediğiniz dosyaları seçin veya sürükleyip bırakın.",
+        "**Dosyaları sıralayın:** Sırayı değiştirmek için dosyaları sürükleyin. Gereksiz dosyaları kaldırabilirsiniz.",
+        "**Birleştirin:** Birleştir’i seçin ve tarayıcının dosyaları işlemesini bekleyin.",
+        "**İndirin:** Birleştirilmiş PDF hazır olduğunda kaydetmek için İndir’i seçin."
       ],
       "limitations": [
-        "Web tarayıcınızdaki standart PDF dosyalarını yerel olarak birleştirir.",
-        "Toplamda 100 dosyalar, toplamda 96 MiB, her dosya için 32 MiB ve birleştirilmiş sayfalar 1,000.",
-        "Maksimum çıkış boyutu: 128 MiB.",
-        "Şifreli, hasarlı veya desteklenmeyen PDF'ler işlenemez.",
-        "Dosyalar Tool4Furry tarafından yüklenmez veya sürekli olarak saklanmaz.",
-        "İşleme süresi ve mevcut kapasite tarayıcıya ve cihaza bağlıdır."
+        "Standart PDF dosyaları tarayıcınızda yerel olarak birleştirilir.",
+        "En çok 100 dosya, toplam 96 MiB, dosya başına 32 MiB ve birleştirilmiş belgede 1.000 sayfa desteklenir.",
+        "Çıktı dosyasının boyutu en çok 128 MiB olabilir.",
+        "Şifreli, hasarlı veya desteklenmeyen PDF’ler işlenemez.",
+        "Tool4Furry dosyalarınızı almaz veya kalıcı olarak saklamaz.",
+        "İşlem süresi ve kullanılabilir kapasite, tarayıcınıza ve cihazınıza bağlıdır."
       ],
       "faq": [
         {
-          "question": "PDF dosyalarım bir sunucuya yüklendi mi?",
-          "answer": "Hayır. Dosyalar tarayıcınızda okunuyor, yeniden düzenleniyor ve birleştiriliyor. Tool4Furry onları almaz veya sürekli olarak saklamaz."
+          "question": "PDF dosyalarım bir sunucuya gönderiliyor mu?",
+          "answer": "Hayır. Dosyaları tarayıcınız okur, sıralar ve birleştirir. Tool4Furry bu dosyaları almaz veya kalıcı olarak saklamaz."
         },
         {
-          "question": "PDF'lerimin sırasını değiştirebilir miyim?",
-          "answer": "Evet. Dosya satırlarını istediğiniz sıraya sürükleyin. Birleştirilen PDF bu listeyi takip eder. Dosyaları yeniden düzenlemek önceki sonucu geçersiz kılar, bu nedenle indirmeden önce tekrar birleştirin."
+          "question": "PDF dosyalarımın sırasını değiştirebilir miyim?",
+          "answer": "Evet. Dosya satırlarını istediğiniz sıraya sürükleyin. Birleştirilmiş PDF bu sırayı izler. Sırayı değiştirirseniz indirmeden önce dosyaları yeniden birleştirin."
         },
         {
-          "question": "Neden bazı PDF'ler birleştirilmiyor?",
-          "answer": "Şifreli, hasarlı, ayırt edilemez veya büyük dosyalar reddedilebilir. Orijinallerin doğru açıldığını kontrol edin ve dosya ve sayfa sınırları içinde kalın."
+          "question": "Bazı PDF dosyalarını neden birleştiremiyorum?",
+          "answer": "Şifreli, hasarlı, okunamayan veya çok büyük PDF dosyaları işlenemeyebilir. Orijinal dosyaların açıldığını ve dosya ile sayfa sınırlarını aşmadığını kontrol edin."
         }
       ]
     },
     "id": {
       "title": "Gabungkan dan Urutkan Berkas PDF Online | Tool4Furry",
-      "description": "Gabungkan beberapa berkas PDF secara gratis, atur urutannya, lalu unduh hasilnya. Semua pemrosesan berlangsung secara lokal di browser tanpa mengunggah berkas.",
+      "description": "Gabungkan beberapa berkas PDF secara gratis, atur urutannya, lalu unduh hasilnya. Pemrosesan berlangsung secara lokal di browser, tanpa mengunggah berkas ke server.",
       "h1": "Gabungkan PDF",
-      "intro": "Bawa beberapa file PDF ke dalam satu dokumen. Tambahkan file Anda, mengatur urutan mereka, dan unduh hasil gabungan.",
+      "intro": "Satukan beberapa berkas PDF menjadi satu dokumen. Tambahkan berkas, atur urutannya, lalu unduh hasilnya.",
       "steps": [
-        "**Tambahkan PDF.** Pilih atau lepaskan file PDF yang ingin Anda gabungkan.",
-        "**Mengatur file.** Drag file untuk mengubah urutan mereka, atau menghapus file yang tidak lagi Anda butuhkan.",
-        "**Merger.** Pilih Merge dan biarkan browser Anda memproses dokumen.",
-        "**Unduh.** Ketika PDF yang digabungkan siap, pilih Unduh untuk menyimpannya."
+        "**Tambahkan PDF:** Pilih atau seret berkas PDF yang ingin digabungkan.",
+        "**Atur urutan:** Seret berkas untuk mengubah urutannya atau hapus berkas yang tidak diperlukan.",
+        "**Gabungkan:** Pilih Gabungkan dan tunggu browser selesai memproses dokumen.",
+        "**Unduh:** Setelah dokumen siap, pilih Unduh untuk menyimpannya."
       ],
       "limitations": [
-        "Menggabungkan file PDF standar secara lokal di browser Anda.",
-        "Hingga 100 file, 96 total MiB, 32 MiB per file, dan 1,000 halaman gabungan.",
-        "Ukuran output maksimum: 128 MiB.",
+        "Berkas PDF standar digabungkan secara lokal di browser.",
+        "Maksimal 100 berkas, total 96 MiB, 32 MiB per berkas, dan 1.000 halaman pada hasil akhir.",
+        "Ukuran maksimal berkas hasil: 128 MiB.",
         "PDF yang terenkripsi, rusak, atau tidak didukung tidak dapat diproses.",
-        "File tidak diunggah atau disimpan secara konsisten oleh Tool4Furry.",
-        "Waktu pemrosesan dan kapasitas yang tersedia tergantung pada browser dan perangkat."
+        "Tool4Furry tidak menerima atau menyimpan berkas secara permanen.",
+        "Waktu pemrosesan dan kapasitas yang tersedia bergantung pada browser dan perangkat."
       ],
       "faq": [
         {
-          "question": "Apakah file PDF saya diunggah ke server?",
-          "answer": "Tidak. File dibaca, disusun ulang dan digabungkan di browser Anda. Tool4Furry tidak menerima atau menyimpan mereka secara terus-menerus."
+          "question": "Apakah PDF saya dikirim ke server?",
+          "answer": "Tidak. Browser Anda membaca, mengurutkan, dan menggabungkan berkas. Tool4Furry tidak menerima atau menyimpan berkas secara permanen."
         },
         {
-          "question": "Bisakah saya mengubah urutan PDF saya?",
-          "answer": "Ya. Seret baris file ke dalam urutan yang Anda inginkan. yang digabungkan PDF mengikuti daftar itu. file reorder invalidates hasil sebelumnya, jadi bergabung lagi sebelum mengunduh."
+          "question": "Bisakah saya mengubah urutan PDF?",
+          "answer": "Bisa. Seret baris berkas ke posisi yang diinginkan. PDF hasil penggabungan mengikuti urutan itu. Jika urutan diubah, gabungkan kembali sebelum mengunduh."
         },
         {
-          "question": "Mengapa beberapa PDF tidak dapat digabungkan?",
-          "answer": "Berkas yang terenkripsi, rusak, tidak bisa di-parse atau berukuran besar dapat ditolak. Periksa apakah asli dibuka dengan benar dan tetap dalam batas file dan halaman."
+          "question": "Mengapa beberapa PDF tidak bisa digabungkan?",
+          "answer": "Berkas yang terenkripsi, rusak, tidak terbaca, atau terlalu besar mungkin ditolak. Pastikan berkas aslinya dapat dibuka dan memenuhi batas berkas serta halaman."
         }
       ]
     },
     "ru": {
-      "title": "Объединить PDF онлайн с изменением порядка страниц | Tool4Furry",
-      "description": "Слиять несколько файлов PDF бесплатно, организовать их в любом порядке и загрузить результат. Вся обработка происходит локально в браузере без загрузки файлов.",
+      "title": "Объединить PDF онлайн и изменить порядок файлов | Tool4Furry",
+      "description": "Объедините несколько PDF бесплатно, расположите их в нужном порядке и скачайте результат. Файлы обрабатываются в браузере без отправки на сервер.",
       "h1": "Объединение PDF",
-      "intro": "Соедините несколько файлов PDF в один документ. Добавьте свои файлы, организовать их порядок и загрузите объединенный результат.",
+      "intro": "Соберите несколько PDF в один документ. Добавьте файлы, задайте их порядок и скачайте результат.",
       "steps": [
-        "**Добавить PDF-файлы** Выберите или отбросьте файлы PDF, которые вы хотите объединить.",
-        "**Разрешить файлы** Перетащи файлы, чтобы изменить их порядок или удалить файлы, которые больше не нужны.",
-        "**Слияние** Выберите Merge и позвольте браузеру обработать документы.",
-        "**Скачать** Когда слияние PDF будет готово, выберите Загрузка, чтобы сохранить его."
+        "**Добавьте PDF:** Выберите или перетащите файлы, которые хотите объединить.",
+        "**Задайте порядок:** Перетащите файлы на нужные места или удалите лишние.",
+        "**Объедините:** Нажмите «Объединить» и дождитесь обработки документов в браузере.",
+        "**Скачайте:** Когда PDF будет готов, нажмите «Скачать»."
       ],
       "limitations": [
-        "Комбинирует файлы стандарта PDF локально в браузере.",
-        "До 100 файлов, 96 MiB в общей сложности, 32 MiB на каждый файл и 1,000 объединенных страниц.",
-        "Максимальный размер выхода: 128 MiB.",
-        "Зашифрованные, поврежденные или не поддерживаемые файлы PDF не могут быть обработаны.",
-        "Файлы не загружаются или постоянно хранятся на Tool4Furry.",
-        "Время обработки и доступная емкость зависят от браузера и устройства."
+        "Стандартные PDF-файлы объединяются локально в браузере.",
+        "До 100 файлов, 96 MiB суммарно, 32 MiB на файл и 1 000 страниц в итоговом документе.",
+        "Максимальный размер итогового файла — 128 MiB.",
+        "Зашифрованные, повреждённые и неподдерживаемые PDF не обрабатываются.",
+        "Tool4Furry не получает файлы и не сохраняет их на постоянной основе.",
+        "Время и возможности обработки зависят от браузера и устройства."
       ],
       "faq": [
         {
-          "question": "Мои файлы PDF загружены на сервер?",
-          "answer": "- Нет, нет. Файлы читаются, перезагружаются и сливаются в вашем браузере. Tool4Furry не получает и не хранит их постоянно."
+          "question": "Отправляются ли мои PDF на сервер?",
+          "answer": "Нет. Файлы читаются, упорядочиваются и объединяются в браузере. Tool4Furry не получает и не сохраняет их на постоянной основе."
         },
         {
-          "question": "Могу ли я изменить порядок моих PDF?",
-          "answer": "- Да, я знаю. Перетащите строки файлов в желаемый порядок. За этим списком следует объединенный PDF. Перезагрузка файлов недействительна для предыдущего результата, поэтому перед загрузкой снова объединяется."
+          "question": "Можно ли изменить порядок PDF?",
+          "answer": "Да. Перетащите строки с файлами в нужном порядке. Порядок в итоговом PDF совпадает с порядком в списке. Если вы измените порядок файлов, объедините их заново перед скачиванием."
         },
         {
-          "question": "Почему некоторые PDF-файлы не могут быть объединены?",
-          "answer": "Зашифрованные, поврежденные, непросматриваемые или чрезмерные файлы могут быть отклонены. Проверьте, правильно ли открываются оригиналы и оставайтесь в пределах файла и страниц."
+          "question": "Почему некоторые PDF не объединяются?",
+          "answer": "Зашифрованные, повреждённые, нечитаемые или слишком большие файлы могут не обработаться. Проверьте, открываются ли исходные PDF и соблюдены ли ограничения на файлы и страницы."
         }
       ]
     },
     "pl": {
-      "title": "Scalanie plików PDF online ze zmianą kolejności stron | Tool4Furry",
-      "description": "Połącz wiele plików PDF za darmo, zorganizuj je w dowolnej kolejności i pobierz wynik. Wszystkie przetwarzania odbywają się lokalnie w przeglądarce bez przesyłania plików.",
+      "title": "Scalanie PDF online ze zmianą kolejności plików | Tool4Furry",
+      "description": "Połącz bezpłatnie pliki PDF w wybranej kolejności i pobierz wynik. Przeglądarka przetwarza pliki lokalnie, bez przesyłania ich na serwer.",
       "h1": "Scalanie PDF",
-      "intro": "Wprowadzenie kilku plików PDF do jednego dokumentu. Dodaj swoje pliki, zorganizuj ich zamówienie i pobierz wynik łączenia.",
+      "intro": "Połącz kilka plików PDF w jeden dokument. Dodaj pliki, ustaw ich kolejność i pobierz gotowy dokument.",
       "steps": [
-        "**Dodawanie plików PDF** Wybierz lub wpuść pliki PDF które chcesz łączyć.",
-        "**Zorganizowanie plików** Przeciągnij pliki, aby zmienić ich kolejność lub usunąć pliki, których już nie potrzebujesz.",
-        "**Połączenie** Wybierz połączenie i pozwól przeglądarce przetwarzać dokumenty.",
-        "**Pobierz** Gdy złączona PDF jest gotowa, wybierz pobranie, aby ją zapisać."
+        "**Dodaj pliki PDF:** Wybierz lub przeciągnij pliki, które chcesz połączyć.",
+        "**Ustaw kolejność:** Przeciągnij pliki, by zmienić ich kolejność, lub usuń te, których nie potrzebujesz.",
+        "**Scal:** Kliknij „Scal” i poczekaj, aż przeglądarka przetworzy pliki.",
+        "**Pobierz:** Gdy dokument będzie gotowy, kliknij „Pobierz”, aby go zapisać."
       ],
       "limitations": [
-        "łączy lokalnie w przeglądarce pliki standardowe PDF.",
-        "Do 100 plików, 96 w sumie MiB, 32 MiB na plik i 1,000 łączonych stron.",
-        "Maksymalna wielkość wyjścia: 128 MiB.",
-        "Nie można przetwarzać zaszyfrowanych, uszkodzonych lub niepopłacanych plików PDF.",
-        "Pliki nie są przesyłane lub przechowywane przez Tool4Furry.",
-        "Czas przetwarzania i dostępna pojemność zależą od przeglądarki i urządzenia."
+        "Standardowe pliki PDF są scalane lokalnie w przeglądarce.",
+        "Maksymalnie 100 plików, łącznie 96 MiB, 32 MiB na plik i 1000 stron w dokumencie wynikowym.",
+        "Maksymalny rozmiar pliku wynikowego: 128 MiB.",
+        "Zaszyfrowane, uszkodzone lub nieobsługiwane pliki PDF nie mogą zostać przetworzone.",
+        "Tool4Furry nie otrzymuje plików i nie przechowuje ich trwale.",
+        "Czas przetwarzania i dostępna wydajność zależą od przeglądarki i urządzenia."
       ],
       "faq": [
         {
-          "question": "Czy moje pliki PDF są przesyłane na serwer?",
-          "answer": "- Nie, nie, nie. Pliki są odczytywane, przerobiane i łączone w przeglądarce. Tool4Furry nie otrzymuje ich ani nie utrzymuje ich w przechowywaniu."
+          "question": "Czy moje pliki PDF trafiają na serwer?",
+          "answer": "Nie. Pliki są odczytywane, porządkowane i scalane w przeglądarce. Tool4Furry ich nie otrzymuje ani nie przechowuje trwale."
         },
         {
-          "question": "Mogę zmienić kolejność moich plików PDF?",
-          "answer": "- Nie, nie. Przeciągnij rzędy plików w żądaną kolejność. Po tym wykazie następuje połączona liczba PDF. Przepisanie plików nieważne wynik poprzedni, więc połączyć ponownie przed pobraniem."
+          "question": "Czy mogę zmienić kolejność plików PDF?",
+          "answer": "Tak. Przeciągnij wiersze plików, aby ustawić kolejność. Scalony PDF zachowa tę kolejność. Po zmianie kolejności scal pliki ponownie przed pobraniem."
         },
         {
-          "question": "Dlaczego nie można łączyć niektórych plików PDF?",
-          "answer": "Możliwe jest odrzucenie szyfrowanych, uszkodzonych, nieprzekrywalnych lub nadmiarów plików. Sprawdź, czy oryginały otwierają się prawidłowo i pozostać w granicach plików i stron."
+          "question": "Dlaczego niektórych plików PDF nie można scalić?",
+          "answer": "Pliki zaszyfrowane, uszkodzone, nieczytelne lub zbyt duże mogą zostać odrzucone. Sprawdź, czy pliki źródłowe się otwierają i czy spełniają limity rozmiaru oraz liczby stron."
         }
       ]
     }
@@ -9782,7 +9782,7 @@ export const localizedToolSeo = {
       "title": "Бесплатный онлайн-генератор QR-кодов с настройкой оформления | Tool4Furry",
       "description": "Создавайте стандартные и художественные QR-коды для ссылок, текста, Wi-Fi, контактов и других данных. Настраивайте узоры, позиционные метки, градиенты и фон. Экспортируйте в PNG, SVG или JPEG.",
       "h1": "Генератор QR-кодов",
-      "intro": "Создавайте QR-коды для ссылок, текста, данных Wi-Fi, контактов и другого содержимого. Начните со стандартного кода или попробуйте линии, геометрические узоры, градиенты и полутоновые изображения. Настраивайте форму, цвет и фон прямо в браузере.",
+      "intro": "Превращайте ссылки, текст, данные Wi-Fi, контакты и другие сведения в QR-коды с собственным оформлением. Используйте стандартный рисунок, линии, геометрические узоры, градиенты или полутоновое изображение. Настраивайте формы, цвета и фон прямо в браузере.",
       "headings": {
         "steps": "Как использовать",
         "limitations": "Поддерживаемые функции и ограничения",
@@ -9799,7 +9799,7 @@ export const localizedToolSeo = {
         "Включает стандартный QR-код и десять творческих стилей, с геометрическими шаблонами, линиями, искусством композиции, полутонами изображения, настраиваемыми поисковыми устройствами, цветами, градиентами и фоном. Доступные конструкционные элементы управления различаются в зависимости от стиля.",
         "Закодированное содержимое ограничено 2 000 кодовыми единицами UTF-16 с учётом форматирования, экранирования и служебных символов сериализации. Фактическая ёмкость QR-кода зависит от содержимого, версии и уровня коррекции ошибок.",
         "Поддерживаются уровни коррекции ошибок L, M, Q и H, версии 1–40, восемь масок и настраиваемое свободное поле. Повышение уровня коррекции или версии может привести к более плотному рисунку.",
-        "Поддерживает экспорт PNG, SVG и JPEG пикселей от 128 до 2400, включая полные произведения искусства и выпуск только с помощью QR. PNG и SVG поддерживают прозрачность, в то время как JPEG использует непрозрачный мат.",
+        "Поддерживается экспорт в PNG, SVG и JPEG размером от 128 до 2400 пикселей. Можно скачать всю композицию или только рисунок QR-кода. PNG и SVG поддерживают прозрачность, а JPEG сохраняется с непрозрачным фоном.",
         "Проверка предварительного сканирования предоставляется для справки. Художественные модели, контраст, прозрачные фоны, размеры выпуска и реальные условия могут повлиять на читаемость. Проверьте окончательное произведение искусства с помощью телефона, прежде чем поделиться или напечатать."
       ],
       "faq": [
@@ -9825,7 +9825,7 @@ export const localizedToolSeo = {
       "title": "Darmowy generator kodów QR online z własnym stylem | Tool4Furry",
       "description": "Twórz bezpłatnie standardowe i artystyczne kody QR do linków, tekstu, Wi-Fi, kontaktów i innych danych. Dostosuj wzory, znaczniki pozycjonujące, gradienty i tła. Eksportuj do PNG, SVG lub JPEG.",
       "h1": "Generator kodów QR",
-      "intro": "Przekształć adresy URL, tekst, dane uwierzytelniające Wi-Fi, dane kontaktowe i wiele innych w spersonalizowane kody QR. Sprawdź wszystko, od prostych standardowych kodów po wyraźne linie, geometryczne wzory, gradienty i półtoni obrazu. Dostosować kształty, kolory i tło, aby kody QR były częścią projektu, w całości w przeglądarce.",
+      "intro": "Zamieniaj linki, tekst, dane Wi-Fi, kontakty i inne informacje w spersonalizowane kody QR. Wybieraj standardowy wzór, linie, figury geometryczne, gradienty lub raster półtonowy. Dostosuj kształty, kolory i tło bezpośrednio w przeglądarce.",
       "headings": {
         "steps": "Jak używać",
         "limitations": "Wspierane funkcje i ograniczenia",
@@ -9842,7 +9842,7 @@ export const localizedToolSeo = {
         "Obejmuje standardowy kod QR i dziesięć stylów kreatywnych, z wzorami geometrycznymi, liniami, sztuką kompozycji, półtoniami obrazu, dostosowalnymi znacznikami, kolorami, gradientami i tłami. Dostępne sterowania projektowe różnią się w zależności od stylu.",
         "Zakodowana treść może zawierać do 2000 jednostek kodowych UTF-16, wliczając formatowanie, znaki ucieczki i narzut serializacji. Rzeczywista pojemność kodu QR zależy od treści, wersji i poziomu korekcji błędów.",
         "Obsługuje poziomy korekcji błędów L, M, Q i H, wersje 1–40, osiem wzorców maski oraz regulowaną strefę ciszy. Wyższy poziom korekcji lub wersja mogą zwiększyć gęstość wzoru.",
-        "Wsparcia PNG, SVG i JPEG wywóz z 128 do 2400 piksel, w tym kompletne obrazy sztuki i wyjście wyłącznie w formie QR. PNG i SVG wspierają przejrzystość, natomiast JPEG wykorzystuje nieprzejrzysty mat.",
+        "Eksportuj do PNG, SVG i JPEG w rozmiarze od 128 do 2400 pikseli. Możesz pobrać całą kompozycję lub sam kod QR. PNG i SVG obsługują przezroczystość. JPEG używa nieprzezroczystego tła.",
         "W celu odniesienia przeprowadzane są kontrole przeglądowe. Wzorce artystyczne, kontrast, przejrzyste tło, wielkość produkcji i realne warunki mogą wpływać na czytelność. Przed udostępnieniem lub drukowaniem sprawdź ostatnie dzieło sztuki telefonem."
       ],
       "faq": [
@@ -10138,13 +10138,13 @@ export const localizedToolSeo = {
       "h1": "Tester per espressioni regolari",
       "intro": "Trova pattern nel testo, sostituisci le corrispondenze o estrai indirizzi email, URL e numeri. Esplora le regex con evidenziazione in tempo reale, spiegazioni ed esempi, oppure verifica un pattern con casi di test dedicati.",
       "steps": [
-        "**Inserisci un'espressione regolare** Scrivi il tuo modello o inizia con un esempio integrato per esplorare le regole comuni di abbinamento.",
-        "**Aggiungere testo di prova** Collare, modificare o importare un file di testo locale per visualizzare le corrispondenze evidenziate e i risultati corrispondenti.",
-        "**Scegli un'operazione** Trovare corrispondenze, sostituire testo, estrarre contenuti o eseguire casi di prova. Aggiustare le opzioni di abbinamento se necessario.",
-        "**Rivista e salvo dei risultati** Controllare le corrispondenze, catturare gruppi e spiegazioni dei modelli, quindi copiare i risultati o scaricare file di sostituzione e estrazione."
+        "**Inserisci un’espressione regolare:** Scrivi un pattern o prova un esempio integrato per esplorare le regole di corrispondenza più comuni.",
+        "**Aggiungi il testo di prova:** Incolla o modifica del testo o importa un file locale. Le corrispondenze vengono evidenziate nel testo e visualizzate nei risultati.",
+        "**Scegli un’operazione:** Trova le corrispondenze, sostituisci il testo, estrai contenuti o esegui casi di test. Se necessario, modifica le opzioni di ricerca.",
+        "**Controlla e salva i risultati:** Esamina le corrispondenze, i gruppi di cattura e le spiegazioni del pattern. Copia il risultato o scarica i file con le sostituzioni o le estrazioni."
       ],
       "limitations": [
-        "Utilizza il motore RegExp nativo JavaScript del browser, compresi i gruppi di cattura ordinari e denominati, affermazioni, backreferences e bandiere supportate. La sintassi e il comportamento possono differire da altri motori regex.",
+        "Usa il motore JavaScript RegExp integrato nel browser per i gruppi di cattura, anche con nome, le asserzioni, i riferimenti all’indietro e i flag supportati. Sintassi e comportamento possono variare rispetto ad altri motori regex.",
         "Supporta la corrispondenza in diretta, la sostituzione delle stringhe, l'estrazione di testo e i casi di prova. I risultati di sostituzione possono essere scaricati come TXT, mentre l'estrazione supporta TXT, JSON e CSV.",
         "I modelli, il testo di prova e le espressioni di sostituzione supportano rispettivamente fino alle unità di codice 16 Ki, 2 Mi e 64 Ki UTF-16. Le importazioni locali UTF-8 sono limitate a 8 MiB e devono anche corrispondere al bilancio del testo decodificato.",
         "Conserva fino a 10,000 record di corrispondenza, soggetti a dati cumulativi di cattura e a bilanci di scansione. Le uscite di sostituzione e di estrazione sono limitate alle unità di codice Mi 16 UTF-16. I risultati parziali o eccessivi sono chiaramente indicati.",
@@ -10176,13 +10176,13 @@ export const localizedToolSeo = {
       "h1": "Regex-tester",
       "intro": "Zoek patronen in tekst, vervang treffers of haal gegevens zoals e-mailadressen, URL’s en getallen op. Verken reguliere expressies met live markering, uitleg en voorbeelden, of controleer patronen met testgevallen.",
       "steps": [
-        "**Enter een regelmatige uitdrukking** Schrijf je eigen patroon of begin met een ingebouwde voorbeeld om gemeenschappelijke overeenkomstige regels te verkennen.",
-        "**Testtekst toevoegen** Een lokaal tekstbestand plakken, bewerken of importeren om te zien welke overeenkomsten en overeenkomende resultaten worden benadrukt.",
-        "**Kies een operatie** Zoek overeenkomsten, vervang tekst, extracteer inhoud of run test cases. Pas opties aan als nodig.",
-        "**Resultaten beoordelen en opslaan** Controleer overeenkomsten, vang groepen en patroonverklaringen vast, kopieer vervolgens de resultaten of download vervangings- en extractiebestanden."
+        "**Voer een reguliere expressie in:** Schrijf een patroon of begin met een ingebouwd voorbeeld om gangbare matchregels te verkennen.",
+        "**Voeg testtekst toe:** Plak of bewerk tekst, of importeer een lokaal tekstbestand. Bekijk gemarkeerde treffers en bijbehorende resultaten.",
+        "**Kies een bewerking:** Zoek treffers, vervang tekst, haal inhoud op of voer testgevallen uit. Pas indien nodig de opties voor overeenkomsten aan.",
+        "**Controleer en bewaar de resultaten:** Bekijk treffers, capturegroepen en patroonuitleg. Kopieer de resultaten of download de bestanden met vervangingen of geëxtraheerde tekst."
       ],
       "limitations": [
-        "Gebruikt de inheemse JavaScript RegExp-machine van de browser, inclusief gewone en benoemde opnamegroepen, beweringen, terugverwijzingen en ondersteunde vlaggen. Syntax en gedrag kunnen verschillen van andere regex-motoren.",
+        "Gebruikt de ingebouwde JavaScript RegExp-engine van de browser, inclusief gewone en benoemde capturegroepen, asserties, terugverwijzingen en ondersteunde vlaggen. Syntaxis en gedrag kunnen verschillen van andere regex-engines.",
         "Ondersteunt live matching, stringvervanging, tekstextractie en testcases. De vervangingsresultaten kunnen worden gedownload als TXT, terwijl extractie TXT, JSON en CSV ondersteunt.",
         "Patterns, testtext en vervangende uitdrukkingen ondersteunen tot respectievelijk 16 Ki, 2 Mi en 64 Ki UTF-16 codeenheden. De invoer van plaatselijke bestanden UTF-8 is beperkt tot 8 MiB en moet ook aansluiten bij de decodering van de tekstbegroting.",
         "Houdt maximaal 10,000 matchrecords bij, onder voorbehoud van cumulatieve opnamegegevens en scanningbegrotingen. De vervangings- en onttrekkingsproducten zijn beperkt tot 16 Mi UTF-16 code-eenheden. De resultaten van een gedeeltelijke of overbegroting zijn duidelijk aangegeven.",
@@ -10286,7 +10286,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Тестер регулярных выражений онлайн: поиск, замена, извлечение | Tool4Furry",
-      "description": "Проверяйте регулярные выражения JavaScript с помощью прямых совпадений, групп захвата, предварительных просмотров замены, экстракции текста, тестовых случаев, объяснений и ссылок на синтаксис. Не требуется загрузки.",
+      "description": "Проверяйте регулярные выражения JavaScript в браузере. Находите совпадения и группы захвата, проверяйте замены, извлекайте текст и запускайте тесты. Доступны разбор выражений и справка по синтаксису. Данные не отправляются на сервер.",
       "h1": "Тестер регулярных выражений",
       "intro": "Найти шаблоны в тексте, заменить соответствующий контент или извлечь полезную информацию, такую как адреса электронной почты, URL-адреса и номера. Исследуйте регулярные выражения с живым освещением, объяснениями и встроенными примерами или проверьте свои шаблоны на основе специальных тестовых случаев.",
       "steps": [
@@ -10324,7 +10324,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Tester wyrażeń regularnych online: dopasuj, zamień i wyodrębnij | Tool4Furry",
-      "description": "Test regularnych wyrażeń JavaScript z dopasowaniem na żywo, grupami wychwytywania, przeglądami zamienników, ekstrakcją tekstu, przypadkami testowymi, wyjaśnieniami i referencjami syntax. Żadnych przesyłek.",
+      "description": "Testuj wyrażenia regularne JavaScript bezpośrednio w przeglądarce. Wyszukuj dopasowania i grupy przechwytujące, sprawdzaj podgląd zamian, wyodrębniaj tekst i uruchamiaj testy. Korzystaj z objaśnień i dokumentacji składni. Dane nie są przesyłane na serwer.",
       "h1": "Tester wyrażeń regularnych",
       "intro": "Znajdź wzory w tekście, zastępuj dopasowane treści lub wyciągnij użyteczne informacje takie jak adresy e-mail, adresy URL i numery. Odkryj regularne wyrażenia z żywym podkreśleniem, wyjaśnieniami i wbudowanymi przykładami lub sprawdź swoje wzory w oparciu o specjalne przypadki testowe.",
       "steps": [
@@ -13641,7 +13641,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Supporta la generazione UUIDv1, v3, v4, v5, v6 e v7, insieme ai valori speciali Nil e Max. La generazione UUIDv2 e UUIDv8 non sono supportate.",
-        "Generazione in massa, generazione del nome di lotto e supporto per la convalidazione di lotti fino a 10,000 record ciascuno. Batch UTF-8 I file di testo input e importati sono limitati a: 2 MiB, con un 4 KiB limite per nome.",
+        "Generazione, generazione da nomi e convalida in serie supportano fino a 10.000 record per operazione. L’input in serie e i file di testo UTF-8 importati hanno un limite di 2 MiB ciascuno, con un massimo di 4 KiB per nome.",
         "UUIDv3 e UUIDv5 sono generati deterministicamente da namespaces e nomi. DNS, URL, OID, X. 500 e nomi spazi personalizzati sono supportati. Versioni, spazi di nome e nomi identici producono UUID identici.",
         "Supporta le rappresentazioni standard, maiuscole, compatte, GUID, URN, Base64 e Base64URL. I UUID generati possono essere esportati come TXT, JSON, CSV o liste di stringhe SQL.",
         "I timestamp incorporati possono essere decodificati da UUIDv1, v6 e v7. L’ordinamento di UUIDv7 è garantito nell’istanza corrente dello strumento. Non è garantito tra dispositivi, schede o dopo aver ricaricato la pagina.",
@@ -13682,7 +13682,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Ondersteunt UUIDv1, v3, v4, v5, v6 en v7 generatie, samen met de speciale Nil en Max waarden. UUIDv2 en UUIDv8 generatie worden niet ondersteund.",
-        "Bulkgeneratie, batchnaamgeneratie en batchvalidatie ondersteunen tot 10,000 records per stuk. Vaststelling UTF-8 Invoer- en ingevoerde tekstbestanden zijn elk beperkt tot: 2 MiB, met een 4 KiB de naam beperkt.",
+        "Bulkgeneratie, generatie op naam en bulkvalidatie ondersteunen elk maximaal 10.000 records per taak. Voor bulkinvoer en geïmporteerde UTF-8-tekstbestanden geldt telkens een limiet van 2 MiB, met maximaal 4 KiB per naam.",
         "UUIDv3 en UUIDv5 worden deterministisch gegenereerd uit naamruimtes en namen. DNS, URL, OID, X. 500 en aangepaste naamruimtes worden ondersteund. Identieke versies, naamruimtes en namen produceren identieke UUID's.",
         "Ondersteunt standaard, grootletters, compacte, GUID, URN, Base64 en Base64URL weergaven. De gegenereerde UUID's kunnen worden geëxporteerd als TXT, JSON, CSV of SQL-stringlijsten.",
         "Ingebedde tijdstempels kunnen worden gedecodeerd van UUIDv1, v6 en v7. UUIDv7 bestelgaranties zijn beperkt tot de huidige toolinstance, niet over apparaten, browser tabbladen of pagina herladen.",
@@ -13791,7 +13791,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Генератор UUID онлайн: UUIDv4, UUIDv7 и пакетная генерация | Tool4Furry",
-      "description": "Генерация UUIDv4, UUIDv7 и других UUID версий онлайн. Поддерживает массовое создание, пространства имен, конверсию формата, валидацию, декодирование временных штампов и экспорт TXT, JSON, CSV или SQL.",
+      "description": "Генерируйте UUIDv4, UUIDv7 и другие версии UUID онлайн. Доступны пакетная генерация, пространства имён, преобразование форматов, проверка, декодирование меток времени и экспорт в TXT, JSON, CSV или SQL.",
       "h1": "Генератор UUID",
       "intro": "Генерировать UUID для разработки программного обеспечения, ключей базы данных и данных тестирования. Используйте режим Quick для генерации и копирования случайных или временных UUID или перейдите на Advanced для массового генерации, преобразования формата, валидации и проверки встроенных временных знаков.",
       "headings": {
@@ -13832,7 +13832,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Generator UUID online: UUIDv4, UUIDv7 i generowanie zbiorcze | Tool4Furry",
-      "description": "Generuj UUIDv4, UUIDv7 i inne wersje UUID online. Wspiera generowanie w masie, przestrzenie nazw, konwersję formatu, walidację, dekodowanie znaków czasowych oraz eksport TXT, JSON, CSV lub SQL.",
+      "description": "Generuj UUIDv4, UUIDv7 i inne wersje UUID online. Dostępne są generowanie zbiorcze, przestrzenie nazw, konwersja formatów, weryfikacja, odczyt znaczników czasu oraz eksport do TXT, JSON, CSV lub SQL.",
       "h1": "Generator UUID",
       "intro": "Generuj UUID dla rozwoju oprogramowania, kluczy bazy danych i danych testowych. Użyj trybu szybkiego do generowania i kopiowania losowych lub opartych na czasie UUID lub przejdź do trudu zaawansowanego w celu generacji masowej, konwersji formatu, walidacji i wbudowanej kontroli zegarków czasowych.",
       "headings": {

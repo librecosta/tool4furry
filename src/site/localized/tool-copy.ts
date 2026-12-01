@@ -1109,33 +1109,33 @@ export const localizedToolCopy = {
     },
     "it": {
       "title": "Unione PDF",
-      "description": "Riordinare e combinare PDF file localmente nel browser, senza caricare.",
-      "summary": "Riordinare e combinare PDF file localmente nel browser, senza caricare."
+      "description": "Unisci gratis più file PDF, disponili nell’ordine che preferisci e scarica il risultato. I file vengono elaborati nel browser, senza essere caricati su un server.",
+      "summary": "Riordina e unisci i PDF nel browser."
     },
     "nl": {
-      "title": "Pdf’s samenvoegen",
-      "description": "Herbestellen en samenvoegen PDF bestanden lokaal in uw browser, zonder uploaden.",
-      "summary": "Herbestellen en samenvoegen PDF bestanden lokaal in uw browser, zonder uploaden."
+      "title": "PDF’s samenvoegen",
+      "description": "Voeg gratis meerdere PDF-bestanden samen in de gewenste volgorde. Verwerk en download je bestanden rechtstreeks in je browser, zonder uploads.",
+      "summary": "Sorteer en combineer PDF-bestanden in je browser."
     },
     "tr": {
       "title": "PDF Birleştir",
-      "description": "PDF dosyalarını yüklemeden, tarayıcınızda yerel olarak yeniden düzenleyin ve birleştirin.",
-      "summary": "PDF dosyalarını yüklemeden, tarayıcınızda yerel olarak yeniden düzenleyin ve birleştirin."
+      "description": "Birden fazla PDF dosyasını ücretsiz birleştirin, istediğiniz sıraya koyun ve sonucu indirin. Tüm işlemler dosya yüklemeden tarayıcınızda gerçekleşir.",
+      "summary": "PDF dosyalarını tarayıcınızda sıralayın ve birleştirin."
     },
     "id": {
       "title": "Gabungkan PDF",
-      "description": "Mengatur ulang dan menggabungkan file PDF secara lokal di browser Anda, tanpa upload.",
-      "summary": "Mengatur ulang dan menggabungkan file PDF secara lokal di browser Anda, tanpa upload."
+      "description": "Gabungkan beberapa berkas PDF secara gratis, atur urutannya, lalu unduh hasilnya. Pemrosesan berlangsung secara lokal di browser, tanpa mengunggah berkas ke server.",
+      "summary": "Urutkan dan gabungkan berkas PDF di browser."
     },
     "ru": {
       "title": "Объединение PDF",
-      "description": "Перезагрузить и объединить файлы PDF локально в браузере, без загрузки.",
-      "summary": "Перезагрузить и объединить файлы PDF локально в браузере, без загрузки."
+      "description": "Объедините несколько PDF бесплатно, расположите их в нужном порядке и скачайте результат. Файлы обрабатываются в браузере без отправки на сервер.",
+      "summary": "Упорядочивайте и объединяйте PDF прямо в браузере."
     },
     "pl": {
       "title": "Scalanie PDF",
-      "description": "Przeporządkowanie i łączenie PDF plików lokalnie w przeglądarce, bez przesyłania.",
-      "summary": "Przeporządkowanie i łączenie PDF plików lokalnie w przeglądarce, bez przesyłania."
+      "description": "Połącz bezpłatnie pliki PDF w wybranej kolejności i pobierz wynik. Przeglądarka przetwarza pliki lokalnie, bez przesyłania ich na serwer.",
+      "summary": "Uporządkuj i scal pliki PDF w przeglądarce."
     }
   },
   "pdf-split": {
