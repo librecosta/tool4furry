@@ -65,18 +65,46 @@
 }
 
 .link {
+  --information-link-scale: 1;
   color: var(--t4f-accent);
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: var(--t4f-space-8);
-  text-underline-offset: 5px;
+  text-decoration: none;
+  transition: color 180ms;
 
-  &:where(:hover) {
+  &:where(:hover, :focus-visible) {
     color: var(--t4f-text-primary);
+    --information-link-scale: 0.62;
   }
 
   &:where(:active) {
     color: var(--t4f-accent);
+  }
+}
+
+.linkText {
+  position: relative;
+  display: inline-block;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -3px;
+    height: 1px;
+    background-color: currentColor;
+    pointer-events: none;
+    transform: scaleX(var(--information-link-scale));
+    transform-origin: left;
+    transition: transform 180ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link,
+  .linkText::after {
+    transition-duration: 0ms;
   }
 }

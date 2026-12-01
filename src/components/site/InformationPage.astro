@@ -19,7 +19,7 @@ const content = getInformationContent(region, locale, kind);
         <h2 id={`information-section-${index}`} class={styles.informationHeading}>{section.heading}</h2>
         {section.paragraphs.map(paragraph => <p class={styles.informationText}>{paragraph}</p>)}
         {section.links && <div class={styles.informationLinks}>
-          {section.links.map(link => <a href={localizedPath(link.href, region, locale)} class={styles.link}>{link.label}</a>)}
+          {section.links.map(link => <a href={localizedPath(link.href, region, locale)} class={styles.link}><span class={styles.linkText}>{link.label}</span></a>)}
         </div>}
       </section>)}
     </article>
