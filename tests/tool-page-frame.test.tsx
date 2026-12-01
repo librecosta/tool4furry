@@ -53,21 +53,26 @@ describe('product navigation', () => {
     expect(screen.getByRole('link', { name: `Tool4Furry · ${getSiteMessages(locale).home}` }).getAttribute('href')).toBe(localizedPath('/', region, locale));
     expect(container.querySelector('[data-language-link]:not([aria-current])')?.getAttribute('href')).toBe('/tools/');
   });
-  it('uses independent navigation picks in editorial order with the catalog link last', async () => {
+  it('keeps the role column beside the curated tools and preserves editorial order', async () => {
     vi.stubEnv('DEV', true);
     const entries = [...registry.tools].reverse();
     vi.spyOn(registry, 'getAvailableTools').mockReturnValue(entries);
     const user = userEvent.setup();
     const { container } = render(<ToolPageFrame region="cn" locale="zh" mode="form" title="Current" currentToolId="fixture-12">Workspace</ToolPageFrame>);
     await user.click(screen.getByLabelText(getSiteMessages('zh').featuredTools, { selector: 'summary' }));
-    expect([...container.querySelectorAll('[data-tool-picks] a')].map(link => link.getAttribute('href')))
+    expect([...container.querySelectorAll('[data-tool-group="featured"] > a')].map(link => link.getAttribute('href')))
       .toEqual(navigationToolIds.map(id => `/tools/${id}/`));
     expect(container.querySelector('[data-tool-panel] [aria-current]')).toBeNull();
     expect(screen.getByRole('link', { name: getSiteMessages('zh').browseAll }).getAttribute('href')).toBe('/tools/');
     const panel = container.querySelector('[data-tool-panel]')!;
-    expect([...panel.children].map(element => element.tagName)).toEqual(['UL', 'A']);
-    expect(panel.lastElementChild).toBe(screen.getByRole('link', { name: getSiteMessages('zh').browseAll }));
-    expect(panel.querySelector('button')).toBeNull();
+    const choices = screen.getByRole('group', { name: getSiteMessages('zh').toolboxFilters });
+    expect(panel.children.length).toBe(2);
+    expect(panel.firstElementChild).toBe(choices);
+    expect(choices.firstElementChild).toBe(screen.getByRole('link', { name: getSiteMessages('zh').browseAll }));
+    expect([...choices.querySelectorAll<HTMLButtonElement>('button')].map(button => button.dataset.toolFilter))
+      .toEqual(['featured', 'painter', 'composer', 'developer', 'animator', 'operations', 'studio']);
+    expect(choices.querySelector('[aria-pressed="true"]')?.textContent).toBe(getSiteMessages('zh').toolboxFeatured);
+    expect(panel.lastElementChild?.querySelector('[data-tool-group="featured"]:not([hidden])')).toBeTruthy();
   });
   it.each([false, true])('preserves disclosure enhancement before hydration (closing=%s)', async closing => {
     const host = document.createElement('div');
@@ -81,6 +86,13 @@ describe('product navigation', () => {
     const positioner = details.querySelector('[data-tool-positioner]')!;
     positioner.setAttribute('aria-hidden', String(closing));
     positioner.toggleAttribute('inert', closing);
+    const selected = details.querySelector('[data-tool-filter="operations"]')!;
+    const featured = details.querySelector<HTMLElement>('[data-tool-group="featured"]')!;
+    const operations = details.querySelector<HTMLElement>('[data-tool-group="operations"]')!;
+    details.querySelector('[data-tool-filter="featured"]')!.setAttribute('aria-pressed', 'false');
+    selected.setAttribute('aria-pressed', 'true');
+    featured.hidden = true;
+    operations.hidden = false;
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     let root: Root | undefined;
     try {
@@ -88,11 +100,15 @@ describe('product navigation', () => {
       expect(host.querySelector('details')!.open).toBe(true);
       expect(positioner.hasAttribute('inert')).toBe(closing);
       expect(details.querySelector('summary')!.getAttribute('aria-expanded')).toBe(String(!closing));
-      const firstPick = details.querySelector('[data-tool-picks] a')!;
+      expect(selected.getAttribute('aria-pressed')).toBe('true');
+      expect(featured.hidden).toBe(true);
+      expect(operations.hidden).toBe(false);
+      const firstPick = operations.querySelector('a')!;
       expect(firstPick.hasAttribute('aria-current')).toBe(false);
       await act(async () => root!.render(<ToolboxDisclosure toolbox={toolbox} currentToolId="qr-code-generator" />));
-      expect(details.querySelector('[data-tool-picks] a')).toBe(firstPick);
+      expect(operations.querySelector('a')).toBe(firstPick);
       expect(firstPick.getAttribute('aria-current')).toBe('page');
+      expect(operations.hidden).toBe(false);
       expect(details.open).toBe(true);
       expect(positioner.hasAttribute('inert')).toBe(closing);
       expect(errors).not.toHaveBeenCalled();
@@ -206,13 +222,18 @@ describe('product navigation', () => {
       await user.click(trigger); // jsdom does not implement native summary Enter activation.
       const panel = container.querySelector('[data-tool-panel]')!;
       const browseAll = screen.getByRole('link', { name: t.browseAll });
-      expect(panel.querySelector('[data-tool-picks]')).toBeNull();
-      expect([...panel.children]).toEqual([browseAll]);
+      expect(panel.querySelector('[data-tool-group="featured"]')?.textContent).toBe(t.toolboxEmpty);
+      expect([...panel.querySelectorAll('a')]).toEqual([browseAll]);
+      expect(panel.firstElementChild?.firstElementChild).toBe(browseAll);
       expect(browseAll.getAttribute('href')).toBe('/tools/');
       expect(screen.queryByRole('menu')).toBeNull();
       expect(container.querySelector('details')?.open).toBe(true);
       await user.tab();
-      expect(document.activeElement).toBe(screen.getByRole('link', { name: t.browseAll }));
+      expect(document.activeElement).toBe(browseAll);
+      for (const button of panel.querySelectorAll('[data-tool-filter]')) {
+        await user.tab();
+        expect(document.activeElement).toBe(button);
+      }
       await user.click(trigger);
       expect(container.querySelector('details')?.open).toBe(false);
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
@@ -271,7 +292,7 @@ describe('product navigation', () => {
     expect(screen.queryByText('image-converter')).toBeNull();
     expect(screen.queryByText('zip-manager')).toBeNull();
     expect(available).toHaveBeenCalledWith('cn', dev, registry.tools);
-    expect([...document.querySelectorAll('[data-tool-picks] a')].map(link => link.getAttribute('href')))
+    expect([...document.querySelectorAll('[data-tool-group="featured"] > a')].map(link => link.getAttribute('href')))
       .toEqual(dev ? ['/tools/qr-code-generator-slug/', '/tools/code-image-generator-slug/'] : ['/tools/code-image-generator-slug/']);
     expect(registry.tools).toEqual(actualTools); // Fixtures never populate the real registry.
     expect(original('cn', false)).toEqual(actualTools);

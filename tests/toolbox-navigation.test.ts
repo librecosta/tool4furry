@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { localizedPath, publishedLocales } from '../src/i18n/locale';
 import { getLocalized } from '../src/i18n/localized';
+import { getSiteMessages } from '../src/i18n/messages';
 import { getHomepageEntries, getNavigationEntries } from '../src/site/catalog';
+import { roleLabel } from '../src/site/role-labels';
 import { getToolboxDisclosureData } from '../src/site/toolbox-navigation';
 import { tools } from '../src/tools/registry';
 import { fixtureTools } from './fixtures/tools';
@@ -10,9 +12,18 @@ describe('native toolbox selections', () => {
   it.each(['cn', 'global'] as const)('projects independent editorial picks for %s in each published language and both environments', region => {
     for (const locale of publishedLocales(region)) for (const dev of [false, true]) {
       const navigation = getToolboxDisclosureData(region, locale, dev);
-      expect(navigation.entries.map(entry => entry.id)).toEqual(['qr-code-generator', 'code-image-generator']);
+      const [featured, ...roleGroups] = navigation.groups;
+      expect(navigation.groups.map(group => group.id)).toEqual(['featured', 'painter', 'composer', 'developer', 'animator', 'operations', 'studio']);
+      expect(featured.label).toBe(getSiteMessages(locale).toolboxFeatured);
+      expect(navigation.groups.map(group => group.entries.map(entry => entry.id))).toEqual([
+        ['qr-code-generator', 'code-image-generator'], [], [], ['code-image-generator'], [], ['qr-code-generator'], [],
+      ]);
       expect(navigation.toolsUrl).toBe(localizedPath('/tools/', region, locale));
-      for (const entry of navigation.entries) {
+      for (const group of roleGroups) {
+        if (group.id === 'featured') throw new Error('Duplicate featured group');
+        expect(group.label).toBe(getLocalized(roleLabel(group.id), locale));
+      }
+      for (const entry of navigation.groups.flatMap(group => group.entries)) {
         const tool = tools.find(tool => tool.id === entry.id)!;
         const { title, description, summary } = getLocalized(tool.copy, locale);
         expect(tool.regions).toContain(region);

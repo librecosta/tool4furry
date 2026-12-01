@@ -7,7 +7,20 @@ const source = readFileSync('src/styles/navigation-disclosure.js', 'utf8');
 let dom;
 function page(fine = true, scripted = true, reduced = false) {
   let motion;
-  dom = new JSDOM(`<body><details data-tool-disclosure><summary>Featured Tools</summary><div data-tool-positioner><div data-tool-panel><ul data-tool-picks><li><a href="/tools/example/">Example</a></li></ul><a data-tool-browse-all href="/tools/">Browse all</a></div></div></details><button>Outside</button>${scripted ? `<script>${source}</script>` : ''}</body>`, {
+  dom = new JSDOM(`<body>
+    <details data-tool-disclosure><summary>Featured Tools</summary><div data-tool-positioner><div data-tool-panel>
+      <div role="group" aria-label="Tool selections">
+        <a data-tool-browse-all href="/tools/">Browse all</a>
+        <button type="button" data-tool-filter="featured" aria-pressed="true">Featured</button>
+        <button type="button" data-tool-filter="composer" aria-pressed="false"><span>Audio Engineers</span></button>
+      </div>
+      <div>
+        <section data-tool-group="featured"><a href="/tools/example/">Example</a></section>
+        <section data-tool-group="composer" hidden><p>No tools available yet.</p></section>
+      </div>
+    </div></div></details>
+    <button>Outside</button>${scripted ? `<script>${source}</script>` : ''}
+  </body>`, {
     runScripts: scripted ? 'dangerously' : undefined,
     beforeParse(window) {
       motion = Object.assign(new window.EventTarget(), { matches: reduced });
@@ -17,10 +30,10 @@ function page(fine = true, scripted = true, reduced = false) {
   const { window } = dom;
   const details = window.document.querySelector('details');
   const summary = details.querySelector('summary');
-  const link = details.querySelector('a');
+  const link = details.querySelector('[data-tool-group="featured"] > a');
   const panel = details.querySelector('[data-tool-panel]');
   const positioner = details.querySelector('[data-tool-positioner]');
-  const outside = window.document.querySelector('button');
+  const outside = window.document.querySelector('body > button');
   const pointer = (target, type, relatedTarget = null, pointerType = 'mouse') => target.dispatchEvent(Object.assign(new window.Event(type, { bubbles: true }), { relatedTarget, pointerType }));
   const endExit = () => panel.dispatchEvent(Object.assign(new window.Event('transitionend', { bubbles: true }), { propertyName: 'mask-size' }));
   return { window, details, summary, link, panel, positioner, outside, pointer, motion, endExit };
@@ -39,6 +52,14 @@ describe('shared native toolbox enhancement', () => {
     expect(panel).toContain('mask-size: 100% calc(100% - var(--toolbox-hidden))');
     expect(panel).toContain('mask-size 420ms');
     expect(css).toContain('transition-duration: 0ms');
+  });
+
+  it('lays out the desktop filter column beside the tools and stacks the mobile layout', () => {
+    const css = compile('src/components/site/ToolboxDisclosure.module.scss').css;
+    expect(css).toMatch(/\.panel\s*\{[^}]*grid-template-columns: 160px minmax\(0, 1fr\)/);
+    expect(css).toMatch(/\.filters\s*\{[^}]*flex-direction: column/);
+    expect(css).toMatch(/@media \(max-width: 600px\)\s*\{\s*\.panel\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+    expect(css).toMatch(/@media \(max-width: 600px\)\s*\{\s*\.filters\s*\{[^}]*flex-direction: row/);
   });
 
   it('cancels a pending leave when the pointer returns to the stable outer area', () => {
@@ -73,11 +94,37 @@ describe('shared native toolbox enhancement', () => {
       clicks.push([event.target, event.defaultPrevented]);
       event.preventDefault(); // Avoid jsdom's unsupported navigation.
     });
-    link.click();
     browseAll.click();
+    link.click();
     expect(details.open).toBe(true);
-    expect([...panel.querySelectorAll('a')]).toEqual([link, browseAll]);
-    expect(clicks).toEqual([[link, false], [browseAll, false]]);
+    expect([...panel.querySelectorAll('a')]).toEqual([browseAll, link]);
+    expect(clicks).toEqual([[browseAll, false], [link, false]]);
+  });
+
+  it('switches between a curated right panel and an empty role while keeping the drawer open', () => {
+    const { window, details, summary, panel } = page();
+    const featured = panel.querySelector('[data-tool-filter="featured"]');
+    const composer = panel.querySelector('[data-tool-filter="composer"]');
+    const featuredPanel = panel.querySelector('[data-tool-group="featured"]');
+    const composerPanel = panel.querySelector('[data-tool-group="composer"]');
+    summary.click();
+    composer.querySelector('span').click();
+    expect(composer.getAttribute('aria-pressed')).toBe('true');
+    expect(featured.getAttribute('aria-pressed')).toBe('false');
+    expect(featuredPanel.hidden).toBe(true);
+    expect(composerPanel.hidden).toBe(false);
+    expect(composerPanel.querySelector('a')).toBeNull();
+    expect(window.location.href).toBe('about:blank');
+    featured.dataset.toolFilter = 'unknown';
+    featured.click();
+    expect(composerPanel.hidden).toBe(false);
+    featured.dataset.toolFilter = 'featured';
+    featured.focus();
+    featured.click(); // Native button activation also supplies the click for Enter or Space.
+    expect(window.document.activeElement).toBe(featured);
+    expect(featuredPanel.hidden).toBe(false);
+    expect(composerPanel.hidden).toBe(true);
+    expect(details.open).toBe(true);
   });
 
   it('delays fine-pointer hover, bridges the panel, and delays leaving', () => {

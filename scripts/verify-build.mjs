@@ -653,7 +653,7 @@ for (const image of document.querySelectorAll('img')) {
   const communityLogo = communityLogos.includes(src) && image.closest('[data-home-community] a');
   const editorialArtwork = stories.some(story => story.querySelector('img')?.getAttribute('src') === src) && image.closest('[data-home-story]');
   const owner = image.closest('[data-home-tool], [data-home-role-tool]');
-  const navigationTool = image.closest('[data-tool-picks] a');
+  const navigationTool = image.closest('[data-tool-group] > a');
   const navigationId = tools.find(tool => tool.status === 'published' && tool.regions.includes(region)
     && navigationTool?.getAttribute('href') === localPath(`/tools/${tool.slug}/`))?.id;
   const id = owner?.dataset.homeTool ?? owner?.dataset.homeRoleTool ?? navigationId;
@@ -1258,22 +1258,38 @@ for (const page of htmlFiles) {
   const featuredTrigger = dom.querySelector('[data-tool-disclosure] > summary');
   assert.equal(featuredTrigger?.getAttribute('aria-label'), siteCopyFor('精选工具', 'Featured Tools', siteCopy.featuredTools), `Featured navigation label in ${page}`);
   const toolbox = dom.querySelector('[data-tool-panel]');
-  const { entries: navigationEntries, toolsUrl, labels } = getToolboxDisclosureData(region, locale);
-  assert.equal(toolbox.querySelectorAll('[data-tool-filter], [data-tool-group]').length, 0,
-    'Featured navigation is a single editorial list');
-  assert.equal(toolbox.querySelectorAll(':scope > ul[data-tool-picks]').length, Number(navigationEntries.length > 0));
-  const navigationLinks = [...toolbox.querySelectorAll(':scope > [data-tool-picks] > li > a')];
-  assert.deepEqual(navigationLinks.map(link => link.getAttribute('href')),
-    navigationEntries.map(entry => entry.href), 'Navigation shows the exact regional editorial picks in order');
-  for (const [index, link] of navigationLinks.entries()) {
-    const entry = navigationEntries[index];
-    assert.deepEqual([...link.querySelectorAll(':scope > span > span')].map(span => span.textContent),
-      [entry.title, entry.description], 'Featured navigation uses localized Registry copy');
-    await assertToolIcon(link, entry.id, 32);
+  const { groups, toolsUrl, labels } = getToolboxDisclosureData(region, locale);
+  const [filterColumn, toolColumn] = toolbox.children;
+  assert.equal(toolbox.children.length, 2, 'Featured navigation has separate filter and tool columns');
+  assert.equal(filterColumn.getAttribute('role'), 'group');
+  assert.equal(filterColumn.getAttribute('aria-label'), labels.filters);
+  assert.equal(filterColumn.children.length, 1 + groups.length, 'The left column contains the catalog link and role filters');
+  assert.equal(toolColumn.children.length, groups.length, 'The right column only contains curated panels');
+  const filters = [...filterColumn.querySelectorAll(':scope > button[data-tool-filter]')];
+  const panels = [...toolColumn.querySelectorAll(':scope > section[data-tool-group]')];
+  assert.deepEqual(filters.map(button => button.dataset.toolFilter), groups.map(group => group.id));
+  assert.deepEqual(panels.map(panel => panel.dataset.toolGroup), groups.map(group => group.id));
+  for (const [index, group] of groups.entries()) {
+    const panel = panels[index];
+    assert.equal(filters[index].textContent.trim(), group.label, 'Navigation filters use shared localized labels');
+    assert.equal(filters[index].getAttribute('aria-pressed'), String(index === 0));
+    assert.equal(panel.getAttribute('aria-label'), group.label);
+    assert.equal(panel.hidden, index !== 0, 'Only the Featured panel is initially visible');
+    assert.deepEqual([...panel.querySelectorAll(':scope > p')].map(empty => empty.textContent.trim()),
+      group.entries.length === 0 ? [labels.empty] : [], 'Empty filters retain the translated empty state');
+    const links = [...panel.querySelectorAll('a')];
+    assert.deepEqual(links.map(link => link.getAttribute('href')), group.entries.map(entry => entry.href),
+      'Navigation groups show only their regional editorial picks in order');
+    for (const [item, link] of links.entries()) {
+      const entry = group.entries[item];
+      assert.deepEqual([...link.querySelectorAll(':scope > span > span')].map(span => span.textContent),
+        [entry.title, entry.description], 'Featured navigation uses localized Registry copy');
+      await assertToolIcon(link, entry.id, 32);
+    }
   }
-  const browseAll = toolbox.querySelector(':scope > a[data-tool-browse-all]:last-child');
+  const browseAll = filterColumn.querySelector(':scope > a[data-tool-browse-all]:first-child');
   assert.equal(browseAll?.getAttribute('href'), toolsUrl, 'Featured navigation retains the real full catalog');
-  assert.equal(browseAll.textContent, labels.browseAll);
+  assert.equal(browseAll.textContent.trim(), labels.browseAll);
   for (const link of dom.querySelectorAll('[data-tool-panel] a')) {
     const href = link.getAttribute('href');
     assert(href?.startsWith(localPath('/tools/')), `Unexpected toolbox navigation in ${page}`);

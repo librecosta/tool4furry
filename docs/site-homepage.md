@@ -13,7 +13,7 @@
 | [home-community.ts](../src/site/home-community.ts) | Region 决定 QQ 或 Discord，Locale 决定文案与 GoFurry 目录语言 |
 | `components/home/*.module.scss` | Astro 首页几何、局部样式与既有动效时间轴；主题和 React 过渡边界见 [V0.9 样式基础](styling-foundation-v0.9.md) |
 
-首页保留 `section#tools` 兼容锚点，Hero CTA 进入本地区当前语言的工具目录。`featuredToolIds` 依次列出 Image Converter、Image Resize & Crop、QR Code Generator 和 Image Compressor。`navigationToolIds` 列出 QR Code Generator 和 Code Image Generator，底部提供「浏览全部工具」。两处精选独立维护，只显示显式选中的可用工具。Astro、React 与 Canvas 导航共用数据投影、原生 details、真实链接和增强脚本。
+首页保留 `section#tools` 兼容锚点，Hero CTA 进入本地区当前语言的工具目录。`featuredToolIds` 依次列出 Image Converter、Image Resize & Crop、QR Code Generator 和 Image Compressor。`navigationToolIds` 列出 QR Code Generator 和 Code Image Generator。导航精选采用左侧分类、右侧结果的布局，左侧包含「浏览全部工具」「总精选」和六种创作身份。总精选显示全部可用的精选工具，身份分类沿用既有工具关联并从同一精选名单筛选。Astro、React 与 Canvas 导航共用数据投影、原生 details、真实链接和增强脚本。
 
 首页六种创作身份继续使用 `getRoleShowcases()`、人工工具关联和登记插画。关联按地区与资格过滤并去重。插画 3:4 底对齐，手机隐藏，工具列表从左上按行排列。完整目录保留搜索、分类、身份筛选及分页。
 
