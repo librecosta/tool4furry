@@ -94,7 +94,7 @@ describe('React native styling and cascade ownership', () => {
     expect(css).toMatch(/\.input:where\(\[aria-invalid=true\]\) \{[^}]*background-color: color-mix/);
     expect(css).toMatch(/@media \(forced-colors: active\)[\s\S]*\.input:where\(:focus-visible\) \{[^}]*outline-color: Highlight/);
     const picker = compile('src/ui/date-time/date-time.module.scss').css;
-    expect(picker).toMatch(/\.popup\s*\{[^}]*--t4f-field-surface: var\(--t4f-input-on-floating\)/);
+    expect(picker).toMatch(/\.popup\s*\{[^}]*--field-surface: var\(--t4f-input-on-floating\)/);
     expect(picker).toMatch(/\.partInput:where\(:focus\) \{[^}]*background-color: color-mix/);
     expect(picker).toContain('transition: background-color 420ms ease-out');
   });

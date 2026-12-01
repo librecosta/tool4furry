@@ -1,4 +1,4 @@
-@mixin fill($surface: var(--t4f-field-surface, var(--t4f-input-surface))) {
+@mixin fill($surface: var(--field-surface, var(--t4f-input-surface))) {
   --field-fill: #{$surface};
   background-color: var(--field-fill);
 

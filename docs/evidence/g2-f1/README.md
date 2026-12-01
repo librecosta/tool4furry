@@ -31,5 +31,6 @@ Canvas 用鼠标选择时卡片和画布均无轮廓，卡片尺寸保持。键�
 - `pnpm i18n:check` 通过，17 个地区语言投影各 2,807 条消息，零英文回退。
 - 15 组定向测试共 182 项通过，覆盖公共控件、日期及时间、工作区、对比度、目录与代表工具。生产样式专项 10 份测试共 127 项通过，与前一批部分重叠。
 - `pnpm build:cn` 与 `pnpm build:global` 通过，CN 为 68 条正式发现 URL，Global 为 510 条。两区 493 个工具详情页的样式归属无差异，正式产物的 Lab 与 Gallery 隔离检查通过。
+- 首轮 CI 的样式契约检测到新增主题变量未列入断言、字段表面上下文变量误用主题前缀。修正后保留原有 67 个主题值的哈希断言，并分别校验新增值及局部变量。三份样式、主题和对比度定向测试共 30 项通过。[首轮 CI](https://github.com/librecosta/tool4furry/actions/runs/46673941777)
 
 提交通过 `git log -1 --format=%H -- docs/evidence/g2-f1/README.md` 定位。实际运行结论见对应提交的 [GitHub Actions CI](https://github.com/librecosta/tool4furry/actions/workflows/ci.yml?query=branch%3Adevelop)。

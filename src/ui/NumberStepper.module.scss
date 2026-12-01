@@ -23,7 +23,7 @@
     font-variant-numeric: tabular-nums;
     outline-style: none;
     transition: background-color 150ms ease-out;
-    @include field.fill(var(--t4f-field-surface, var(--t4f-surface-muted)));
+    @include field.fill(var(--field-surface, var(--t4f-surface-muted)));
 
     &:where(:focus) { @include field.focused; }
   }

@@ -147,7 +147,7 @@
   }
 
   .panel {
-    --t4f-field-surface: var(--t4f-input-on-floating);
+    --field-surface: var(--t4f-input-on-floating);
     border-width: 0;
     background-color: var(--t4f-surface-floating);
     position: absolute;

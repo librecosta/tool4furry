@@ -15,21 +15,24 @@ describe('V0.9 native styling foundation', () => {
   it('preserves every approved Dark/Light token in the compiled source of truth', () => {
     // Baselines cover all 67 original tokens per appearance without copying their
     // values into another runtime/test color table. Contrast tests read the SCSS.
-    const density = new Map([
-      ['--t4f-control-height-compact', '36px'],
-      ['--t4f-control-height-regular', '44px'],
-    ]);
     for (const [selector, hash] of [
       [':root', 'd042076da163c31137ffa1a0632fd1f381ab65ed8adbb84a30b8d0ff475b7544'],
       ['html[data-appearance=light]', 'b0c638c35baace6c0e700103e04c08158f502d85d2015934796e84d5112536c7'],
     ]) {
+      const light = selector !== ':root';
+      const additions = new Map([
+        ['--t4f-control-height-compact', '36px'],
+        ['--t4f-control-height-regular', '44px'],
+        ['--t4f-control-selected', `color-mix(insrgb,var(--t4f-accent)16%,var(${light ? '--t4f-surface-floating' : '--t4f-page'}))`],
+        ['--t4f-input-on-floating', `var(${light ? '--t4f-surface-muted' : '--t4f-input-surface'})`],
+      ]);
       const block = themeCSS.slice(themeCSS.indexOf(selector)).match(/\{([^}]+)\}/)?.[1];
       expect(block, selector).toBeTruthy();
       const values = [...block!.matchAll(/(--t4f-[\w-]+):\s*([^;]+);/g)]
         .map(([, key, value]) => [key, value.replace(/\s+/g, '').toLowerCase()])
         .sort(([a], [b]) => a.localeCompare(b));
-      expect(values.filter(([key]) => density.has(key))).toEqual([...density]);
-      const approvedValues = values.filter(([key]) => !density.has(key));
+      expect(values.filter(([key]) => additions.has(key))).toEqual([...additions]);
+      const approvedValues = values.filter(([key]) => !additions.has(key));
       expect(approvedValues).toHaveLength(67);
       expect(createHash('sha256').update(JSON.stringify(approvedValues)).digest('hex'), selector).toBe(hash);
     }
