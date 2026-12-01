@@ -1,4 +1,5 @@
 @use '../../styles/overlay-surface' as overlay;
+@use '../../styles/field-surface' as field;
 
 @layer t4f-tools {
   .workspace[data-color-contrast-workspace] {
@@ -51,16 +52,22 @@
     gap: var(--t4f-space-4);
     padding: 3px 4px;
     border-radius: var(--t4f-radius-sm);
-    background-color: var(--t4f-input-surface);
+    @include field.fill(var(--t4f-input-surface));
     transition: background-color 420ms ease-out;
 
-    &:has(input:focus) {
-      background-color: color-mix(in srgb, var(--t4f-input-surface) 86%, var(--t4f-focus));
+    &:where(:has(input:focus)) {
+      background-color: color-mix(in srgb, var(--t4f-accent) 20%, var(--field-fill));
     }
-    &[data-invalid] { box-shadow: inset 0 0 0 1px var(--t4f-danger); }
 
     @media (prefers-reduced-motion: reduce) {
       transition: none;
+    }
+    &[data-invalid] {
+      background-color: color-mix(in srgb, var(--t4f-danger) 11%, var(--field-fill));
+
+      &:where(:has(input:focus)) {
+        background-color: color-mix(in srgb, var(--t4f-danger) 23%, var(--field-fill));
+      }
     }
 
     input {
@@ -120,7 +127,7 @@
     width: min(244px, var(--available-width, calc(100vw - 24px)));
     padding: var(--t4f-space-12);
     border-radius: var(--t4f-radius-lg);
-    border: 1px solid var(--t4f-border);
+    border: 1px solid transparent;
     @include overlay.surface;
   }
 

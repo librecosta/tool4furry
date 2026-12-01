@@ -141,6 +141,10 @@
       background-color: color-mix(in srgb, var(--t4f-danger) 14%, var(--qr-entry-surface));
     }
 
+    @media (forced-colors: active) {
+      &:where(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
+    }
+
     // Keep 16px input text on touch screens to avoid focus zoom in iOS.
     @media (pointer: coarse) { font-size: 16px; }
   }

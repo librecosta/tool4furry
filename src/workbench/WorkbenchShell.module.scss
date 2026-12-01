@@ -122,7 +122,7 @@
     background-color: var(--t4f-surface-floating);
     border-width: 1px;
     border-style: solid;
-    border-color: var(--t4f-border);
+    border-color: transparent;
     border-radius: var(--t4f-radius-lg);
     box-shadow: var(--t4f-shadow-soft);
     pointer-events: auto;
@@ -147,6 +147,7 @@
   }
 
   .panel {
+    --t4f-field-surface: var(--t4f-input-on-floating);
     border-width: 0;
     background-color: var(--t4f-surface-floating);
     position: absolute;

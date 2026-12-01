@@ -50,7 +50,7 @@ export default function CanvasDemo({
               size="sm"
               type="button"
               aria-pressed={action === 'select'}
-              variant={action === 'select' ? 'primary' : 'secondary'}
+              variant="ghost"
               onClick={() => setAction('select')}
             >
               <CursorIcon
@@ -66,7 +66,7 @@ export default function CanvasDemo({
               size="sm"
               type="button"
               aria-pressed={action === 'stamp'}
-              variant={action === 'stamp' ? 'primary' : 'secondary'}
+              variant="ghost"
               onClick={() => setAction('stamp')}
             >
               <StarIcon
@@ -112,7 +112,7 @@ export default function CanvasDemo({
             {t.marks}: {marks}
             {selected ? ` · ${t.selected}` : ''}
           </span>
-          <IconButton label={t.reset} title={t.reset} size="sm" onClick={reset}>
+          <IconButton label={t.reset} title={t.reset} size="sm" variant="ghost" onClick={reset}>
             <ArrowCounterClockwiseIcon size={18} aria-hidden />
           </IconButton>
         </>

@@ -369,11 +369,7 @@ export default function ImageConverter({ locale }: ToolProps) {
                         inputMode="numeric"
                         disabled={view.checkingCapabilities}
                         value={qualityText}
-                        className={[
-                          c.input,
-                          s.qualityInput,
-                          qualityInvalid && c.invalid,
-                        ].filter(Boolean).join(' ')}
+                        className={`${c.input} ${s.qualityInput}`}
                         onChange={(event) => {
                           const text = event.target.value;
                           setQualityDraft(text);
@@ -417,7 +413,7 @@ export default function ImageConverter({ locale }: ToolProps) {
                       maxLength={7}
                       aria-invalid={backgroundInvalid || undefined}
                       aria-describedby={backgroundIds.describedBy}
-                      className={[c.input, backgroundInvalid && c.invalid].filter(Boolean).join(' ')}
+                      className={c.input}
                       onChange={(event) =>
                         session?.settings({
                           ...settings,
@@ -434,7 +430,7 @@ export default function ImageConverter({ locale }: ToolProps) {
                           ? lastValidBackground
                           : settings.jpegBackground
                       }
-                      className={[c.input, s.colorPicker].filter(Boolean).join(' ')}
+                      className={`${c.input} ${s.colorPicker}`}
                       onChange={(event) =>
                         session?.settings({
                           ...settings,

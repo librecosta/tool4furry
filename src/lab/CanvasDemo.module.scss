@@ -47,9 +47,18 @@
     background-color: var(--t4f-surface);
     border-width: 1px;
     border-style: solid;
-    border-color: var(--t4f-border);
+    border-color: transparent;
     border-radius: 16px;
     color: var(--t4f-text-primary);
+    transition: background-color var(--t4f-duration-fast) ease-out, color var(--t4f-duration-fast) ease-out;
+
+    &:where(.stage:hover :not(.selected)) {
+      background-color: color-mix(in srgb, var(--t4f-surface) 65%, var(--t4f-surface-hover));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: 0ms;
+    }
 
     @media (max-height: 500px) {
       padding: var(--t4f-space-12);
@@ -58,8 +67,16 @@
   }
 
   .selected {
-    outline: 2px solid var(--t4f-accent);
-    outline-offset: 4px;
+    background-color: var(--t4f-control-selected);
+    color: var(--t4f-accent);
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+
+      > .symbol { color: inherit; }
+    }
   }
 
   .symbol {

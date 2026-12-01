@@ -98,6 +98,14 @@
     cursor: not-allowed;
   }
 
+  @media (forced-colors: active) {
+    .trigger:where(:focus-visible),
+    .item:where([data-highlighted]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
   .check {
     display: flex;
     width: 18px;

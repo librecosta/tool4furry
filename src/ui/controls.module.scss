@@ -1,3 +1,5 @@
+@use '../styles/field-surface' as field;
+
 @layer t4f-controls {
   .workspaceFocus {
     outline-style: none;
@@ -21,7 +23,7 @@
     padding-inline: var(--t4f-space-16);
     border-width: var(--t4f-control-border-width);
     border-style: solid;
-    border-color: var(--t4f-control-border);
+    border-color: transparent;
     border-radius: var(--t4f-radius-md);
     background-color: var(--t4f-surface);
     color: var(--t4f-text-primary);
@@ -29,7 +31,7 @@
     font-weight: 600;
     line-height: 1.5;
     opacity: 1;
-    transition-property: background-color, border-color, color, transform;
+    transition-property: background-color, color, transform;
     transition-timing-function: ease-out;
     transition-duration: 200ms;
     text-decoration: none;
@@ -59,9 +61,24 @@
     }
   }
 
+  .secondary {
+    background-color: var(--t4f-surface-muted);
+
+    &:where(:hover) {
+      background-color: var(--t4f-surface-hover);
+    }
+
+    &:where(:active) {
+      background-color: color-mix(in srgb, var(--t4f-text-secondary) 12%, var(--t4f-surface-muted));
+    }
+
+    &:where(:disabled) {
+      background-color: var(--t4f-surface-muted);
+    }
+  }
+
   .primary {
     background-color: var(--t4f-action);
-    border-color: transparent;
     color: var(--t4f-on-action);
 
     &:where(:hover) {
@@ -80,7 +97,6 @@
   .ghost,
   .fieldButton {
     background-color: transparent;
-    border-color: transparent;
 
     &:where(:hover) {
       background-color: var(--t4f-surface-hover);
@@ -115,7 +131,6 @@
 
   .danger {
     background-color: var(--t4f-danger);
-    border-color: var(--t4f-danger);
     color: var(--t4f-on-danger);
 
     &:where(:hover) {
@@ -136,27 +151,28 @@
     font-size: 13px;
   }
 
-  .active {
-    background-color: var(--t4f-action-tint);
-    border-color: var(--t4f-accent);
-    color: var(--t4f-accent);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-
-    &:where(:hover) {
-      background-color: var(--t4f-action-tint);
-    }
-
-    &:where(:active) {
-      background-color: var(--t4f-action-tint);
-    }
-  }
-
   .fieldButton {
-    background-color: var(--t4f-input-surface);
+    background-color: var(--t4f-field-surface, var(--t4f-input-surface));
 
     &:where(:hover:not(:disabled)) {
       background-color: var(--t4f-surface-hover);
+    }
+
+    &:where(:active) {
+      background-color: var(--t4f-surface-muted);
+    }
+  }
+
+  .active {
+    background-color: var(--t4f-control-selected);
+    color: var(--t4f-accent);
+
+    &:where(:hover:not(:disabled)) {
+      background-color: color-mix(in srgb, var(--t4f-accent) 4%, var(--t4f-control-selected));
+    }
+
+    &:where(:active:not(:disabled)) {
+      background-color: color-mix(in srgb, var(--t4f-accent) 6%, var(--t4f-control-selected));
     }
   }
 
@@ -168,7 +184,7 @@
   }
 
   .input {
-    transition-property: background-color, border-color, color;
+    transition-property: background-color;
     transition-duration: 200ms;
     transition-timing-function: ease-out;
     width: 100%;
@@ -178,32 +194,26 @@
     padding-inline: var(--t4f-space-12);
     border-width: var(--t4f-control-border-width);
     border-style: solid;
-    border-color: var(--t4f-control-border);
+    border-color: transparent;
     border-radius: var(--t4f-radius-md);
-    background-color: var(--t4f-input-surface);
     color: var(--t4f-text-primary);
     font-size: 14px;
     font-weight: 400;
     line-height: 1.5;
     outline-style: none;
-    box-shadow: var(--t4f-shadow-none);
     opacity: 1;
     cursor: auto;
 
-    &:where(:hover) {
-      border-color: var(--t4f-text-secondary);
-    }
+    @include field.fill;
 
+    // Editable inputs match :focus-visible after a pointer click too.
     &:where(:focus) {
-      border-color: var(--t4f-focus);
+      @include field.focused;
     }
 
-    &:where(:is([aria-invalid="true"]):focus) {
-      border-color: var(--t4f-danger);
-    }
+    @include field.invalid;
 
     &:where(:disabled) {
-      border-color: var(--t4f-control-border);
       opacity: 0.55;
       cursor: not-allowed;
     }
@@ -213,16 +223,29 @@
       opacity: 1;
     }
 
-    &:where(:focus-visible) {
-      box-shadow: inset 0 0 0 1px var(--t4f-focus);
-    }
-
-    &:where(:is([aria-invalid="true"]):focus-visible) {
-      box-shadow: inset 0 0 0 1px var(--t4f-danger);
-    }
-
     @media (prefers-reduced-motion: reduce) {
       transition-duration: 0ms;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .button { border-color: ButtonText; }
+    .active { border-color: Highlight; color: Highlight; }
+    .input { border-color: CanvasText; }
+    .input:where([aria-invalid='true']) { border-style: dashed; }
+
+    .button:where(:disabled),
+    .input:where(:disabled) {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
+    }
+
+    .input:where(:focus-visible) {
+      outline-style: solid;
+      outline-width: 2px;
+      outline-color: Highlight;
+      outline-offset: 2px;
     }
   }
 
@@ -262,7 +285,7 @@
 }
 
 @layer t4f-ui {
-  // Error is a final native state, after Checkbox/Slider/dropzone borders.
+  // Functional Checkbox/Slider/dropzone boundaries retain their error color.
   // Repeated specificity makes this independent of lazy CSS chunk ordering;
   // tool-owned overrides occupy the explicit t4f-tools layer.
   .invalid.invalid {

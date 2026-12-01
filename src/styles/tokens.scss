@@ -24,6 +24,7 @@
     --t4f-surface-muted: rgba(229, 231, 235, 0.14);
     --t4f-surface-hover: rgba(229, 231, 235, 0.16);
     --t4f-input-surface: rgba(32, 34, 38, 0.72);
+    --t4f-input-on-floating: var(--t4f-input-surface);
     --t4f-text-primary: rgba(248, 250, 252, 0.94);
     --t4f-text-secondary: rgba(203, 213, 225, 0.76);
     --t4f-border: rgba(226, 232, 240, 0.18);
@@ -32,6 +33,7 @@
     --t4f-control-border-width: 2px;
     --t4f-brand: #c97849;
     --t4f-accent: #c0b0d6;
+    --t4f-control-selected: color-mix(in srgb, var(--t4f-accent) 16%, var(--t4f-page));
     --t4f-action: #755c8c;
     --t4f-action-hover: #806898;
     --t4f-action-pressed: #655078;
@@ -97,6 +99,7 @@
     --t4f-surface-muted: #e9ecef;
     --t4f-surface-hover: #e4e8ec;
     --t4f-input-surface: #ffffff;
+    --t4f-input-on-floating: var(--t4f-surface-muted);
     --t4f-text-primary: #202428;
     --t4f-text-secondary: #58616b;
     --t4f-border: #cdd2d7;
@@ -105,6 +108,7 @@
     --t4f-control-border-width: 2px;
     --t4f-brand: #c97849;
     --t4f-accent: #6d5883;
+    --t4f-control-selected: color-mix(in srgb, var(--t4f-accent) 16%, var(--t4f-surface-floating));
     --t4f-action: #745f8d;
     --t4f-action-hover: #655077;
     --t4f-action-pressed: #584468;

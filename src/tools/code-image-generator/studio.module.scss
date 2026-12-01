@@ -217,11 +217,12 @@
 
   .presetName { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .presetArt img { width: 100%; height: 100%; display: block; object-fit: cover; }
-  .preset[aria-pressed="true"] .presetArt {
-    outline: 2px solid var(--t4f-accent);
-    outline-offset: -2px;
+  .preset:where(:hover) { background-color: var(--t4f-surface-hover); }
+  .preset[aria-pressed="true"] {
+    background-color: var(--t4f-control-selected);
+    color: var(--t4f-accent);
+    font-weight: 700;
   }
-  .preset[aria-pressed="true"] { color: var(--t4f-accent); font-weight: 700; }
   .preset:focus-visible, .swatch:focus-visible, .more summary:focus-visible { outline: 2px solid var(--t4f-accent); outline-offset: 2px; }
 
   .pair {
@@ -275,19 +276,8 @@
     min-height: 32px;
     padding: 5px 8px;
     font-size: 0.82rem;
-    background: var(--t4f-input-surface);
-    border: 0;
+    border-width: 0;
     border-radius: var(--t4f-radius-sm);
-    color: var(--t4f-text-primary);
-  }
-
-  .textField:focus {
-    background: var(--t4f-surface-hover);
-    outline: none;
-  }
-
-  .textField:focus-visible {
-    box-shadow: inset 0 -2px var(--t4f-accent);
   }
 
   .colorRow {

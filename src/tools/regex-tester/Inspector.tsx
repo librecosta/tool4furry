@@ -103,7 +103,7 @@ export function QuickReference({ t, insert, initial = 'all' }: {
     .map(group => ({ ...group, entries: group.entries.filter(([value, key]) =>
       [value, t(key)].some(part => part.toLowerCase().includes(normalized))) }));
   return <div className={s.reference}>
-    <TextField label={t("regex-tester.searchSyntax")} className={s.referenceSearch} value={query} onChange={setQuery} />
+    <TextField label={t("regex-tester.searchSyntax")} value={query} onChange={setQuery} />
     <div className={s.actions}>
       <Button size="sm" variant="ghost" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>{t("regex-tester.all")}</Button>
       {reference.map(group => <Button key={group.id} size="sm" variant="ghost" aria-pressed={category === group.id}

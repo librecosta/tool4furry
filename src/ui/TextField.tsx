@@ -30,12 +30,11 @@ export function TextField({
 }: TextFieldProps) {
   const field = { label, hint, error, id, required };
   const ids = useField(field);
-  const sx = [controls.input, !!error && controls.invalid].filter(Boolean).join(' ');
   return (
     <FieldFrame {...field} ids={ids}>
       <input
         {...props}
-        className={[sx, className].filter(Boolean).join(' ')}
+        className={[controls.input, className].filter(Boolean).join(' ')}
         id={ids.id}
         required={required}
         value={value}
@@ -66,7 +65,6 @@ export function TextAreaField({
   const sx = [
     controls.input,
     fieldStyles.area,
-    !!error && controls.invalid,
   ].filter(Boolean).join(' ');
   return (
     <FieldFrame {...field} ids={ids}>

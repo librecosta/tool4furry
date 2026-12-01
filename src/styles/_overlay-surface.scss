@@ -1,4 +1,5 @@
 @mixin surface {
+  --t4f-field-surface: var(--t4f-input-on-floating);
   background-color: var(--t4f-surface-floating);
   color: var(--t4f-text-primary);
   box-shadow: var(--t4f-shadow-floating);

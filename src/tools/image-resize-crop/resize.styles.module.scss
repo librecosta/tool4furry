@@ -196,9 +196,7 @@
     height: 44px;
     padding: 4px;
     background-color: var(--t4f-input-surface);
-    border-color: var(--t4f-control-border);
-    border-width: var(--t4f-control-border-width);
-    border-style: solid;
+    border: var(--t4f-control-border-width) solid transparent;
     border-radius: var(--t4f-radius-md);
     cursor: pointer;
   }

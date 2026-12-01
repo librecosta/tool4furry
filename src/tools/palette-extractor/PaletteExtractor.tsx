@@ -52,7 +52,7 @@ export function ColorRow({ color, preview, index, length, session, pick, selecte
     <button type="button" className={s.chip} style={{ backgroundColor: preview?.hex ?? color.hex }} aria-label={`${t.selectColor} ${index + 1} · ${color.hex}`} aria-pressed={selected} onClick={() => select?.(color.id)}/>
     <form className={s.hex} onSubmit={event => { event.preventDefault(); setError(!session.edit(color.id, value)); }}>
       <input aria-label={`${t.hex} ${index + 1}`} value={preview && !editing && value === color.hex ? preview.hex : value} spellCheck={false} maxLength={7} aria-invalid={error || undefined} aria-description={error ? t.invalid : undefined}
-        className={[controls.input, s.hexInput, error && controls.invalid].filter(Boolean).join(' ')}
+        className={`${controls.input} ${s.hexInput}`}
         onFocus={() => setEditing(true)} onChange={event => { setValue(event.target.value); setError(false); }} onBlur={() => { setEditing(false); setError(!session.edit(color.id, value)); }}/>
     </form>
     {error && <span role="alert" className={s.srOnly}>{t.invalid}</span>}
@@ -96,7 +96,7 @@ export function AddColor({ disabled, add, t }: { disabled: boolean; add: (hex: s
           <div className={s.row}>
             <span aria-hidden="true" className={s.addPreview} style={{backgroundColor: pickerColor}}/>
             <form id={formId} className={s.addInput} onSubmit={event => { event.preventDefault(); if (!normalizeHex(value)) { setError(true); input.current?.focus(); } else if (add(value)) setOpen(false); }}>
-              <input ref={input} aria-label={t.hex} value={value} maxLength={7} spellCheck={false} aria-invalid={error || undefined} aria-description={error ? t.invalid : undefined} onChange={event => { const next = event.target.value; setValue(next); setError(false); const valid = normalizeHex(next); if (valid) setPickerColor(valid); }} className={[controls.input, error && controls.invalid].filter(Boolean).join(' ')}/>
+              <input ref={input} aria-label={t.hex} value={value} maxLength={7} spellCheck={false} aria-invalid={error || undefined} aria-description={error ? t.invalid : undefined} onChange={event => { const next = event.target.value; setValue(next); setError(false); const valid = normalizeHex(next); if (valid) setPickerColor(valid); }} className={controls.input}/>
             </form>
           </div>
           {error && <p role="alert" className={s.error}>{t.invalid}</p>}

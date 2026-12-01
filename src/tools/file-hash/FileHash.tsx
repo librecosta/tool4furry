@@ -62,7 +62,7 @@ function HashComparison({ task, locale, onChange }: { task: HashTask; locale: To
     : invalid ? translate(locale, "file-hash.invalidHashFormat") : '';
   return <FieldFrame label={label} ids={ids}>
     <div className={s.compareControl}>
-      <input id={ids.id} className={[controls.input, s.compareInput, invalid && controls.invalid].filter(Boolean).join(' ')}
+      <input id={ids.id} className={`${controls.input} ${s.compareInput}`}
         value={task.expected} onChange={event => onChange(event.target.value)} spellCheck={false} autoComplete="off"
         aria-invalid={invalid || undefined} aria-describedby={result ? ids.hintId : undefined} />
       {state === 'match' && <CheckCircleIcon data-hash-indicator="match" className={`${s.indicator} ${s.match}`} size={20} aria-hidden="true" />}

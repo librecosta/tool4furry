@@ -61,7 +61,7 @@ export function PickerField({
       <FieldFrame {...field} ids={ids}>
         <div ref={anchor} className={s.anchor}>
           <input {...input} id={ids.id} type="text" disabled={disabled} readOnly={readOnly} required={required}
-            className={[controls.input, s.input, field.error && controls.invalid, className].filter(Boolean).join(' ')}
+            className={[controls.input, s.input, className].filter(Boolean).join(' ')}
             value={raw ?? value} aria-invalid={!!field.error || input['aria-invalid'] || undefined}
             aria-describedby={[ids.describedBy, input['aria-describedby']].filter(Boolean).join(' ') || undefined}
             onChange={event => {

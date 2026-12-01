@@ -102,6 +102,15 @@ describe.each([
         expect(contrast(color('onDanger'), over(color(fill), background)), `onDanger on ${name}/${fill}`).toBeGreaterThanOrEqual(4.5);
     }
   });
+  it('keeps secondary and selected button labels readable across their filled states', () => {
+    const accent = color('accent');
+    const selectedHost = _appearance === 'light' ? hosts.floating : page;
+    const selected = mix(accent, 0.16, selectedHost);
+    for (const highlight of [selected, mix(accent, 0.04, selected), mix(accent, 0.06, selected)])
+      expect(contrast(accent, highlight), 'selected label on Lavender fill').toBeGreaterThanOrEqual(4.5);
+    for (const host of Object.values(hosts))
+      expect(contrast(color('textPrimary'), over(color('surfaceMuted'), host)), 'secondary label on neutral fill').toBeGreaterThanOrEqual(4.5);
+  });
   it('keeps unified Hero/community CTAs readable in every state with independent focus', () => {
     const hero = parse('#080C09');
     for (const background of [hero, ...Object.values(hosts)]) {
@@ -128,7 +137,7 @@ describe.each([
     for (const weight of [0.20, 0.30])
       expect(contrast(lavender, mix(lavender, weight, hosts.floating)), 'checked gallery icon').toBeGreaterThanOrEqual(3);
   });
-  it('keeps input/select boundaries, focus, selected outlines and progress identifiable', () => {
+  it('keeps functional boundaries, keyboard focus and progress identifiable', () => {
     for (const [name, background] of backgrounds)
       for (const foreground of ['controlBorder', 'focus', 'accent'] as const)
         expect(contrast(color(foreground), background), `${foreground} on ${name}`).toBeGreaterThanOrEqual(3);

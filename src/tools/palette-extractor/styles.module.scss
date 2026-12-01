@@ -456,17 +456,7 @@
 
   .hexInput {
     padding-inline: 12px;
-    background-color: transparent;
-    border-color: transparent;
     font-weight: 600;
-
-    &:where(:hover) {
-      border-color: var(--t4f-border);
-    }
-
-    &:where(:focus) {
-      border-color: var(--t4f-focus);
-    }
 
     @media (max-width: 600px) {
       padding-inline: 6px;

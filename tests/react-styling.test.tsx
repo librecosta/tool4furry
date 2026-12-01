@@ -82,6 +82,23 @@ describe('React native styling and cascade ownership', () => {
     expect(motion).toContain('prefers-reduced-motion: reduce');
   });
 
+  it('keeps ordinary controls filled and restores explicit boundaries in forced colors', () => {
+    const css = compile('src/ui/controls.module.scss').css;
+    const rule = (name: string) => css.match(new RegExp('\\.' + name + ' \\{([^}]*)\\}'))?.[1];
+    expect(rule('button')).toContain('border-color: transparent');
+    expect(rule('secondary')).toContain('background-color: var(--t4f-surface-muted)');
+    expect(rule('active')).toContain('background-color: var(--t4f-control-selected)');
+    expect(rule('active')).not.toMatch(/border|outline|box-shadow|text-decoration/);
+    expect(rule('input')).toContain('border-color: transparent');
+    expect(css).toMatch(/\.input:where\(:focus\) \{[^}]*background-color: color-mix/);
+    expect(css).toMatch(/\.input:where\(\[aria-invalid=true\]\) \{[^}]*background-color: color-mix/);
+    expect(css).toMatch(/@media \(forced-colors: active\)[\s\S]*\.input:where\(:focus-visible\) \{[^}]*outline-color: Highlight/);
+    const picker = compile('src/ui/date-time/date-time.module.scss').css;
+    expect(picker).toMatch(/\.popup\s*\{[^}]*--t4f-field-surface: var\(--t4f-input-on-floating\)/);
+    expect(picker).toMatch(/\.partInput:where\(:focus\) \{[^}]*background-color: color-mix/);
+    expect(picker).toContain('transition: background-color 420ms ease-out');
+  });
+
   it('hydrates a narrow Canvas without replacing the workspace or parameter draft', async () => {
     const resize = setViewport(true);
     const view = <WorkbenchShell mode="canvas" labels={getLabMessages('en')}

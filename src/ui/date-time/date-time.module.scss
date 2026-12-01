@@ -149,7 +149,6 @@
     &[aria-pressed="true"] {
       background: var(--t4f-action);
       color: var(--t4f-on-action);
-      text-decoration: none;
     }
   }
 
@@ -198,19 +197,30 @@
     font-size: 16px;
     font-variant-numeric: tabular-nums;
 
-    &:where([aria-invalid="true"]) { color: var(--t4f-danger); }
-    &:focus-visible {
-      outline: 2px solid var(--t4f-focus);
-      outline-offset: -2px;
+    outline-style: none;
+
+    &:where(:focus) { background-color: color-mix(in srgb, var(--t4f-accent) 24%, transparent); }
+    &:where([aria-invalid="true"]) {
+      color: var(--t4f-danger);
+      background-color: color-mix(in srgb, var(--t4f-danger) 12%, transparent);
+    }
+    &:where([aria-invalid="true"]:focus) {
+      background-color: color-mix(in srgb, var(--t4f-danger) 24%, transparent);
     }
 
-    .timeParts[data-whole-seconds] & {
-      outline: none;
+    .timeParts[data-whole-seconds] &:where(:not([aria-invalid="true"])) {
       transition: background-color 420ms ease-out;
 
-      &:focus { background-color: color-mix(in srgb, var(--t4f-accent) 24%, transparent); }
-
       @media (prefers-reduced-motion: reduce) { transition: none; }
+    }
+
+    @media (forced-colors: active) {
+      &:where(:focus-visible) {
+        outline-style: solid;
+        outline-width: 2px;
+        outline-color: Highlight;
+        outline-offset: -2px;
+      }
     }
   }
 
