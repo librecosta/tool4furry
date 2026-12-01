@@ -122,18 +122,18 @@ export default function FileHash({ locale }: ToolProps) {
           <strong className={s.filename} title={selected.file.name}>{selected.file.name}</strong>
           <div className={s.digestRow} data-hash-value>
             <code className={s.fullDigest} data-hash-digest>{selected.digest}</code>
-            <Tooltip content={translate(locale, "file-hash.copyHash2")}><IconButton variant="ghost" size="sm" className={s.copyDigest} label={translate(locale, "file-hash.copyHash2")} disabled={!selected.digest} onClick={() => { if (selected.digest) void copy(selected.digest); }}><CopyIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
+            <Tooltip content={translate(locale, "file-hash.copyHash2")}><IconButton size="sm" className={s.copyDigest} label={translate(locale, "file-hash.copyHash2")} disabled={!selected.digest} onClick={() => { if (selected.digest) void copy(selected.digest); }}><CopyIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
           </div>
           <HashComparison task={selected} locale={locale} onChange={value => queue.setExpected(selected.id, value)} />
         </section>}
         <div className={form.actions} data-hash-actions>
           <Button className={`${form.action} ${s.action}`} variant="primary" disabled={!completed.length} onClick={() => void copy(checklist(), completed.length)}>{translate(locale, "file-hash.copyResults")}</Button>
-          <Button className={`${form.action} ${s.action} ${s.secondary}`} disabled={!completed.length} onClick={() => {
+          <Button className={`${form.action} ${s.action}`} disabled={!completed.length} onClick={() => {
             saveBlob(new Blob([checklist()], {type:'text/plain;charset=utf-8'}), checksumDownloadName(algorithm));
             feedback.current++;
             setMessage(translate(locale, "file-hash.exportedCompletedResults", { length: (completed.length) }));
           }}>{translate(locale, "file-hash.downloadTxt")}</Button>
-          <Button className={`${form.action} ${s.action} ${s.secondary}`} disabled={!items.length} onClick={() => { resetFeedback(); queue.clear(); }}>{translate(locale, "file-hash.clear")}</Button>
+          <Button className={`${form.action} ${s.action}`} disabled={!items.length} onClick={() => { resetFeedback(); queue.clear(); }}>{translate(locale, "file-hash.clear")}</Button>
         </div>
         {!!message && <span role="status">{message}</span>}
       </aside>

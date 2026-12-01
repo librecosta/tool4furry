@@ -50,8 +50,8 @@ export default function ImagesToPdf({locale}: ToolProps) {
           return imagesPdf(sources, collection.resources, signal, count => {if (alive.current && !signal.aborted) setProgress(count);});
         }));
       }}>{translate(locale, "images-to-pdf.createPdf")}</Button>
-      <Button className={`${s.action} ${s.secondary}`} disabled={!job.result || job.busy} onClick={() => {if (job.result && !job.busy) saveBlob(job.result, pdfDownloadName('images'));}}>{translate(locale, "images-to-pdf.download")}</Button>
-      <Button className={`${s.action} ${s.secondary}`} onClick={() => change(() => collection.clear())}>{translate(locale, "images-to-pdf.clear")}</Button>
+      <Button className={s.action} disabled={!job.result || job.busy} onClick={() => {if (job.result && !job.busy) saveBlob(job.result, pdfDownloadName('images'));}}>{translate(locale, "images-to-pdf.download")}</Button>
+      <Button className={s.action} onClick={() => change(() => collection.clear())}>{translate(locale, "images-to-pdf.clear")}</Button>
     </div>
     <FilePreviewDialog open={!!preview} onOpenChange={open => {if (!open) collection.closePreview();}} title={page?.file.name ?? labels.viewport} finalFocus={() => trigger.current} labels={{close: translate(locale, "images-to-pdf.close"), maximize: translate(locale, "images-to-pdf.fullscreen"), restore: translate(locale, "images-to-pdf.restore")}}>
       <div className={s.preview}>{preview?.url ? <ImagePreviewViewport src={preview.url} width={preview.source.width} height={preview.source.height} alt={page?.file.name ?? ''} labels={labels} onError={() => {}} /> : <p className={s.feedback} role={preview?.error ? 'alert' : 'status'}>{preview?.error ? labels.error : labels.loading}</p>}</div>

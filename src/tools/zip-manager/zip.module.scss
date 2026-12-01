@@ -1,6 +1,6 @@
 @layer t4f-tools {
   .selectionActions { display: flex; flex-wrap: wrap; gap: var(--t4f-space-8); }
-  .lightButton { border: 0; background: var(--t4f-surface-muted); text-decoration: none; }
+  .lightButton { border: 0; }
   .summary, .note { margin: 0; color: var(--t4f-text-secondary); font-size: 13px; overflow-wrap: anywhere; }
   .zipFileBrowser { display: grid; gap: 12px; min-width: 0; }
   .listTitle { margin: 0; font-size: 14px; font-weight: 600; }
@@ -24,17 +24,12 @@
   .fileName { font-size: 14px; }
   .path { color: var(--t4f-text-secondary); font-size: 11px; }
   .size { flex-shrink: 0; color: var(--t4f-text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .iconAction { border: 0; background: var(--t4f-surface-muted); width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; flex-shrink: 0; border-radius: var(--t4f-radius-sm); }
-  .iconAction:where(:hover), .lightButton:where(:hover) { background: var(--t4f-surface-hover); }
-  .iconAction:where(:disabled), .lightButton:where(:disabled) { background: var(--t4f-surface-muted); }
+  .iconAction { border: 0; width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; flex-shrink: 0; border-radius: var(--t4f-radius-sm); }
   .check { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; min-width: 24px; padding: 0; border: 1px solid var(--t4f-control-border); border-radius: 5px; background: var(--t4f-surface); color: var(--t4f-on-action); cursor: pointer; }
   .check[data-checked], .check[data-indeterminate] { background: var(--t4f-action); border-color: transparent; }
   .check[data-disabled] { opacity: .55; cursor: not-allowed; }
   .indicator { display: flex; }
   .feedback { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
   .action { border: 0; }
-  .secondary { color: var(--t4f-text-primary); background: var(--t4f-surface-muted); }
-  .secondary:where(:hover) { background: var(--t4f-surface-hover); }
-  .secondary:where(:disabled) { background: var(--t4f-surface-muted); }
   @media (max-width: 420px) { .fileRow { gap: 5px; padding-inline: 2px; } .children { padding-left: 8px; } }
 }

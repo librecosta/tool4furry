@@ -2,7 +2,11 @@
 
 @layer t4f-ui {
   .quiet {
-    background-color: var(--t4f-surface-panel);
+    background-color: var(--quiet-select-fill, var(--t4f-surface-panel));
+  }
+
+  :global(html[data-appearance='light']) .quiet {
+    --quiet-select-fill: var(--secondary-surface, var(--t4f-surface-panel));
   }
 
   .trigger {

@@ -23,8 +23,10 @@ describe('V0.9 native styling foundation', () => {
       const additions = new Map([
         ['--t4f-control-height-compact', '36px'],
         ['--t4f-control-height-regular', '44px'],
-        ['--t4f-control-selected', `color-mix(insrgb,var(--t4f-accent)16%,var(${light ? '--t4f-surface-floating' : '--t4f-page'}))`],
+        ['--t4f-control-selected', `color-mix(insrgb,var(--t4f-accent)${light ? '24%,var(--t4f-surface-floating)' : '16%,var(--t4f-page)'})`],
+        ['--t4f-control-selected-text', `var(${light ? '--t4f-action-hover' : '--t4f-accent'})`],
         ['--t4f-input-on-floating', `var(${light ? '--t4f-surface-muted' : '--t4f-input-surface'})`],
+        ['--t4f-secondary-on-panel', `var(${light ? '--t4f-surface' : '--t4f-surface-muted'})`],
       ]);
       const block = themeCSS.slice(themeCSS.indexOf(selector)).match(/\{([^}]+)\}/)?.[1];
       expect(block, selector).toBeTruthy();

@@ -86,7 +86,11 @@ describe('React native styling and cascade ownership', () => {
     const css = compile('src/ui/controls.module.scss').css;
     const rule = (name: string) => css.match(new RegExp('\\.' + name + ' \\{([^}]*)\\}'))?.[1];
     expect(rule('button')).toContain('border-color: transparent');
-    expect(rule('secondary')).toContain('background-color: var(--t4f-surface-muted)');
+    expect(rule('secondary')).toContain('background-color: var(--secondary-fill)');
+    expect(rule('secondary')).toContain('--secondary-fill: var(--secondary-surface, var(--t4f-surface-muted))');
+    expect(rule('card')).toContain('--secondary-surface: var(--t4f-secondary-on-panel)');
+    expect(compile('src/workbench/form-tool-layout.module.scss').css).toMatch(/\.settingsPanel \{[^}]*--secondary-surface: var\(--t4f-secondary-on-panel\)/);
+    expect(compile('src/ui/FilePreviewDialog.module.scss').css).toMatch(/\.popup \{[^}]*--field-surface: var\(--t4f-input-on-floating\)/);
     expect(rule('active')).toContain('background-color: var(--t4f-control-selected)');
     expect(rule('active')).not.toMatch(/border|outline|box-shadow|text-decoration/);
     expect(rule('input')).toContain('border-color: transparent');

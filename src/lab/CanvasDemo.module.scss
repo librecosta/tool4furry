@@ -68,7 +68,7 @@
 
   .selected {
     background-color: var(--t4f-control-selected);
-    color: var(--t4f-accent);
+    color: var(--t4f-control-selected-text);
 
     @media (forced-colors: active) {
       forced-color-adjust: none;

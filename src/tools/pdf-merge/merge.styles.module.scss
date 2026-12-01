@@ -50,23 +50,6 @@
     }
   }
 
-  .secondary {
-    background-color: var(--t4f-surface-muted);
-    color: var(--t4f-text-primary);
-
-    &:where(:hover) {
-      background-color: var(--t4f-surface-hover);
-    }
-
-    &:where(:active) {
-      background-color: var(--t4f-action-tint);
-    }
-
-    &:where(:disabled) {
-      background-color: var(--t4f-surface-muted);
-    }
-  }
-
   .clear {
     background-color: var(--t4f-surface-panel);
     color: var(--t4f-text-secondary);

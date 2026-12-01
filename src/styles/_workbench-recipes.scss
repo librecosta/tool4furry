@@ -1,4 +1,5 @@
 @mixin panel($padding: var(--t4f-space-16)) {
+  --secondary-surface: var(--t4f-secondary-on-panel);
   min-width: 0;
   padding: $padding;
   background-color: var(--t4f-surface-panel);

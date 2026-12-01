@@ -20,6 +20,10 @@
       text-decoration: none;
     }
   }
+  :global(html[data-appearance='light']) .choice:not(.modeNav) button[aria-pressed='true'] {
+    background: var(--t4f-control-selected);
+    color: var(--t4f-control-selected-text);
+  }
   .modeNav button[aria-pressed='true'] { background: var(--t4f-input-surface); }
 
   .modeNav {

@@ -109,7 +109,7 @@
 
   .chosen {
     background-color: var(--t4f-control-selected);
-    color: var(--t4f-accent);
+    color: var(--t4f-control-selected-text);
 
     &:where(:hover) {
       background-color: color-mix(in srgb, var(--t4f-control-selected) 75%, var(--t4f-surface-hover));

@@ -133,8 +133,8 @@ export default function ZipManager({ locale }: ToolProps) {
               void perform(exportJob, async signal => createZip(await extractZip(archive, items, paths.filter(path => selected.has(path)), signal), signal));
             }
           }}>{mode === 'create' ? translate(locale, "zip-manager.createZip") : translate(locale, "zip-manager.exportSelected")}</Button>
-          <Button className={`${form.action} ${s.action} ${s.secondary}`} disabled={busy || !result} onClick={() => {if (!active.current && result) saveBlob(result, zipDownloadName(mode === 'create' ? folderStem(files) : archive?.name ?? 'archive', mode === 'open'));}}>{translate(locale, "zip-manager.download")}</Button>
-          <Button className={`${form.action} ${s.action} ${s.secondary}`} onClick={clear}>{translate(locale, "zip-manager.clear")}</Button>
+          <Button className={`${form.action} ${s.action}`} disabled={busy || !result} onClick={() => {if (!active.current && result) saveBlob(result, zipDownloadName(mode === 'create' ? folderStem(files) : archive?.name ?? 'archive', mode === 'open'));}}>{translate(locale, "zip-manager.download")}</Button>
+          <Button className={`${form.action} ${s.action}`} onClick={clear}>{translate(locale, "zip-manager.clear")}</Button>
         </div>
       </aside>
     </div>

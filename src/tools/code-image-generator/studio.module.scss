@@ -220,7 +220,7 @@
   .preset:where(:hover) { background-color: var(--t4f-surface-hover); }
   .preset[aria-pressed="true"] {
     background-color: var(--t4f-control-selected);
-    color: var(--t4f-accent);
+    color: var(--t4f-control-selected-text);
     font-weight: 700;
   }
   .preset:focus-visible, .swatch:focus-visible, .more summary:focus-visible { outline: 2px solid var(--t4f-accent); outline-offset: 2px; }
@@ -267,6 +267,10 @@
     background: color-mix(in srgb, var(--t4f-accent) 17%, var(--t4f-input-surface));
     color: var(--t4f-accent);
     font-weight: 650;
+  }
+  :global(html[data-appearance='light']) .choice[data-checked] {
+    background: var(--t4f-control-selected);
+    color: var(--t4f-control-selected-text);
   }
   .choice:focus-visible { outline: 2px solid var(--t4f-accent); outline-offset: -2px; }
   .choice[data-disabled] { opacity: 0.5; cursor: default; }

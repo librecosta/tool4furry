@@ -103,13 +103,26 @@ describe.each([
     }
   });
   it('keeps secondary and selected button labels readable across their filled states', () => {
+    const isLight = _appearance === 'light';
     const accent = color('accent');
-    const selectedHost = _appearance === 'light' ? hosts.floating : page;
-    const selected = mix(accent, 0.16, selectedHost);
-    for (const highlight of [selected, mix(accent, 0.04, selected), mix(accent, 0.06, selected)])
-      expect(contrast(accent, highlight), 'selected label on Lavender fill').toBeGreaterThanOrEqual(4.5);
-    for (const host of Object.values(hosts))
-      expect(contrast(color('textPrimary'), over(color('surfaceMuted'), host)), 'secondary label on neutral fill').toBeGreaterThanOrEqual(4.5);
+    const selected = mix(accent, isLight ? 0.24 : 0.16, isLight ? hosts.floating : page);
+    const selectedText = isLight ? color('actionHover') : accent;
+    for (const highlight of [selected, mix(accent, 0.04, selected), mix(accent, 0.06, selected)]) {
+      expect(contrast(selectedText, highlight), 'selected label on Lavender fill').toBeGreaterThanOrEqual(4.5);
+      if (isLight) expect(contrast(highlight, workspace), 'Lavender fill on the gray workspace').toBeGreaterThanOrEqual(1.18);
+    }
+    const neutral = color('textSecondary'), muted = color('surfaceMuted');
+    for (const [name, host] of Object.entries(hosts)) {
+      const onPanel = isLight && (name === 'panel' || name === 'settings');
+      const fill = onPanel ? color('surface') : muted;
+      const hover = isLight ? mix(accent, 0.04, fill) : color('surfaceHover');
+      const pressed = isLight ? mix(accent, 0.07, fill) : mix(neutral, 0.12, fill);
+      for (const state of [fill, hover, pressed])
+        expect(contrast(color('textPrimary'), over(state, host)), 'secondary label on neutral fill').toBeGreaterThanOrEqual(4.5);
+      if (onPanel) expect(contrast(fill, host), 'white fill on a Light card').toBeGreaterThanOrEqual(1.14);
+      if (isLight && name === 'floating')
+        expect(contrast(fill, host), 'neutral fill on a white popup').toBeGreaterThanOrEqual(1.16);
+    }
   });
   it('keeps unified Hero/community CTAs readable in every state with independent focus', () => {
     const hero = parse('#080C09');

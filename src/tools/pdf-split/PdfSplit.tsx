@@ -66,8 +66,8 @@ export default function PdfSplit({ locale }: ToolProps) {
         const indices = [...pages];
         void job.run(async signal => ({ blob: await createOutput(source.doc, indices, kind, signal), kind }));
       }}>{kind === 'pdf' ? translate(locale, "pdf-split.extract") : translate(locale, "pdf-split.createZip")}</Button>
-      <Button className={[s.action, s.secondary].join(' ')} disabled={job.busy || intake.busy || !job.result} onClick={() => { if (source && job.result && !job.busy && !intake.busy) saveBlob(job.result.blob, pdfDownloadName(job.result.kind === 'pdf' ? 'extracted' : 'pages', source.file.name)); }}>{translate(locale, "pdf-split.download")}</Button>
-      <Button className={[s.action, s.secondary].join(' ')} onClick={reset}>{translate(locale, "pdf-split.clear")}</Button>
+      <Button className={s.action} disabled={job.busy || intake.busy || !job.result} onClick={() => { if (source && job.result && !job.busy && !intake.busy) saveBlob(job.result.blob, pdfDownloadName(job.result.kind === 'pdf' ? 'extracted' : 'pages', source.file.name)); }}>{translate(locale, "pdf-split.download")}</Button>
+      <Button className={s.action} onClick={reset}>{translate(locale, "pdf-split.clear")}</Button>
     </div>
   </Frame>;
 }

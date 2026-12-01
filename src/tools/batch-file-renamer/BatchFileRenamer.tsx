@@ -86,8 +86,8 @@ export default function BatchFileRenamer({ locale }: ToolProps) {
         <ErrorText error={job.error} />
         <div className={form.actions} data-renamer-actions>
           <Button className={`${form.action} ${s.action}`} variant="primary" loading={job.busy} disabled={job.busy || !files.length || !!error} onClick={() => void job.run(signal => packZip(files.map((file, i) => ({ name: plan[i].name, blob: file })), signal))}>{translate(locale, "batch-file-renamer.createZip")}</Button>
-          <Button className={`${form.action} ${s.action} ${s.secondary}`} disabled={job.busy || !job.result} onClick={() => { if (!job.busy && job.result) saveBlob(job.result, zipDownloadName('renamed-files')); }}>{translate(locale, "batch-file-renamer.download")}</Button>
-          <Button className={`${form.action} ${s.action} ${s.secondary}`} onClick={() => { job.invalidate(); setFiles([]); setRules(defaultRules); setAdvanced(false); }}>{translate(locale, "batch-file-renamer.clear")}</Button>
+          <Button className={`${form.action} ${s.action}`} disabled={job.busy || !job.result} onClick={() => { if (!job.busy && job.result) saveBlob(job.result, zipDownloadName('renamed-files')); }}>{translate(locale, "batch-file-renamer.download")}</Button>
+          <Button className={`${form.action} ${s.action}`} onClick={() => { job.invalidate(); setFiles([]); setRules(defaultRules); setAdvanced(false); }}>{translate(locale, "batch-file-renamer.clear")}</Button>
         </div>
       </aside>
     </div>

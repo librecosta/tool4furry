@@ -25,6 +25,12 @@ Canvas 用鼠标选择时卡片和画布均无轮廓，卡片尺寸保持。键�
 
 六项实际操作在 Global 的 1280 px 深色与 390 px 浅色各回归一次，包括图片转换 PNG、ZIP 创建与提取并核对源字节、时间戳 ISO 文本复制、二维码网址及 Wi-Fi PNG 解码与 UTF-8 字节核对、代码分享图 PNG、UUID TXT。时间戳组件另验证无效日期和年份、月日键盘选择、分段校验及毫秒提交。每区另做十组样式及操作检查，涵盖选中格式、颜色校验、取色 HEX、图片水印色盘、键盘调色、Escape 返回焦点，以及代码分享图预设。对照图和原始数据位于 `.local/frontend-governance/g2-f1/` 的 `before/`、`after/` 和 `after-cn/`。
 
+## 浅色按钮复核
+
+Chromium 遍历 29 款工具的初始工作区，并加载样本文件复查 ZIP、批量重命名及文件哈希。问题中的浅灰面板为 `#edeff2`，按钮原填充 `#e9ecef` 与它过于接近。共享卡片和设置面板为次要按钮提供纯白填充，悬停和按下使用很浅的 Lavender 过渡。页面底色上的按钮及白底浮层使用柔和中性色。ZIP、文件哈希、批量重命名和 PDF 家族的常规次要动作统一走公共状态样式。
+
+共享文件预览的 Zoom 选择器使用浮层内的字段表面。SVG 转换及代码分享图的选中项沿用 Lavender，并同步前景颜色以保持文字对比。截图和量测保存在 `.local/frontend-governance/g2-f1/secondary-contrast/`。
+
 ## 工程检查
 
 - `pnpm check` 通过，738 个文件，0 错误、0 警告、0 提示。
@@ -32,5 +38,6 @@ Canvas 用鼠标选择时卡片和画布均无轮廓，卡片尺寸保持。键�
 - 15 组定向测试共 182 项通过，覆盖公共控件、日期及时间、工作区、对比度、目录与代表工具。生产样式专项 10 份测试共 127 项通过，与前一批部分重叠。
 - `pnpm build:cn` 与 `pnpm build:global` 通过，CN 为 68 条正式发现 URL，Global 为 510 条。两区 493 个工具详情页的样式归属无差异，正式产物的 Lab 与 Gallery 隔离检查通过。
 - 首轮 CI 的样式契约检测到新增主题变量未列入断言、字段表面上下文变量误用主题前缀。修正后保留原有 67 个主题值的哈希断言，并分别校验新增值及局部变量。三份样式、主题和对比度定向测试共 30 项通过。[首轮 CI](https://github.com/librecosta/tool4furry/actions/runs/46673941777)
+- 浅色复核后的样式与对比度定向测试 30 项通过，ZIP、批量重命名、文件哈希、PDF 及表单布局定向测试另外 48 项通过。
 
 提交通过 `git log -1 --format=%H -- docs/evidence/g2-f1/README.md` 定位。实际运行结论见对应提交的 [GitHub Actions CI](https://github.com/librecosta/tool4furry/actions/workflows/ci.yml?query=branch%3Adevelop)。

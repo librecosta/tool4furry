@@ -66,7 +66,7 @@ export default function PdfMerge({ locale }: ToolProps) {
         >
           {translate(locale, "pdf-merge.merge")}
         </Button>
-        <Button className={[s.button, s.secondary].filter(Boolean).join(' ')} disabled={job.busy || sorting || !job.result?.size}
+        <Button className={s.button} disabled={job.busy || sorting || !job.result?.size}
           onClick={() => { if (!job.busy && !sorting && job.result?.size) saveBlob(job.result, pdfDownloadName('merged')); }}>
           {translate(locale, "pdf-merge.download")}
         </Button>

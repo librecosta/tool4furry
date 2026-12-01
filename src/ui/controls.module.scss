@@ -1,4 +1,5 @@
 @use '../styles/field-surface' as field;
+@use '../styles/workbench-recipes' as workbench;
 
 @layer t4f-controls {
   .workspaceFocus {
@@ -62,18 +63,26 @@
   }
 
   .secondary {
-    background-color: var(--t4f-surface-muted);
+    --secondary-fill: var(--secondary-surface, var(--t4f-surface-muted));
+    --secondary-hover: var(--t4f-surface-hover);
+    --secondary-pressed: color-mix(in srgb, var(--t4f-text-secondary) 12%, var(--secondary-fill));
+    background-color: var(--secondary-fill);
+
+    :global(html[data-appearance='light']) & {
+      --secondary-hover: color-mix(in srgb, var(--t4f-accent) 4%, var(--secondary-fill));
+      --secondary-pressed: color-mix(in srgb, var(--t4f-accent) 7%, var(--secondary-fill));
+    }
 
     &:where(:hover) {
-      background-color: var(--t4f-surface-hover);
+      background-color: var(--secondary-hover);
     }
 
     &:where(:active) {
-      background-color: color-mix(in srgb, var(--t4f-text-secondary) 12%, var(--t4f-surface-muted));
+      background-color: var(--secondary-pressed);
     }
 
     &:where(:disabled) {
-      background-color: var(--t4f-surface-muted);
+      background-color: var(--secondary-fill);
     }
   }
 
@@ -165,7 +174,7 @@
 
   .active {
     background-color: var(--t4f-control-selected);
-    color: var(--t4f-accent);
+    color: var(--t4f-control-selected-text);
 
     &:where(:hover:not(:disabled)) {
       background-color: color-mix(in srgb, var(--t4f-accent) 4%, var(--t4f-control-selected));
@@ -276,10 +285,7 @@
   }
 
   .card {
-    padding: var(--t4f-space-24);
-    min-width: 0;
-    background-color: var(--t4f-surface-panel);
-    border-radius: var(--t4f-radius-lg);
+    @include workbench.panel(var(--t4f-space-24));
   }
 
 }
