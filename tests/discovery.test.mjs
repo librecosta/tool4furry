@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { regions } from '../src/config/region';
+import { region as siteRegion } from '../src/config/site';
 import { locales, localePaths, localizedPath } from '../src/i18n/locale';
+import { GET as getLlms } from '../src/pages/llms.txt';
 import { publicPages, robotsText, sitemapIndex, sitemapXML, securityText, llmsText } from '../src/site/discovery';
 import { createPageGraph, staticPages } from '../src/site/page-variants';
 import { getPublishedTools } from '../src/tools/registry';
 import { fixtureTool } from './fixtures/tools';
 
 const registry = [
-  fixtureTool('shared'), fixtureTool('cn-only', { regions: ['cn'] }),
-  fixtureTool('global-only', { regions: ['global'] }), fixtureTool('draft', { status: 'draft' }),
+  fixtureTool('shared'), fixtureTool('cn-only', { regions: ['cn'], category: 'files', group: 'file-operations' }),
+  fixtureTool('global-only', { regions: ['global'], category: 'development', group: 'developer-utilities' }),
+  fixtureTool('draft', { status: 'draft' }),
 ];
 const parseXML = (text) => new JSDOM(text, { contentType: 'application/xml' }).window.document;
 const localTags = {
@@ -42,14 +45,10 @@ describe.each(['cn', 'global'])('%s discovery', region => {
     expect(actualPages.filter(page => new URL(page.url).pathname.match(/\/tools\/[^/]+\/$/))).toHaveLength(realTools.length * published.length);
     expect(realTools.map(tool => tool.slug)).toContain('qr-code-generator');
     const sitemapURLs = [...parseXML(sitemapXML(region)).querySelectorAll('url > loc')].map(node => node.textContent);
-    const markdown = llmsText(region);
     for (const { slug } of realTools) {
       const toolURLs = published.map(locale => origin + localizedPath(`/tools/${slug}/`, region, locale));
       expect(actualPages.filter(page => page.url.includes(`/tools/${slug}/`)).map(page => page.url)).toEqual(toolURLs);
-      for (const url of toolURLs) {
-        expect(sitemapURLs).toContain(url);
-        expect(markdown).toContain(`](${url})`);
-      }
+      for (const url of toolURLs) expect(sitemapURLs).toContain(url);
     }
   });
   it('generates parseable Sitemap XML and reciprocal local alternates without invented dates', () => {
@@ -72,15 +71,51 @@ describe.each(['cn', 'global'])('%s discovery', region => {
     expect(securityText(region, new Date('2026-01-02T00:00:00Z'))).toContain('2026-07-01T00:00:00.000Z');
     expect(text).not.toMatch(/Policy:|Encryption:|Acknowledgments:|Hiring:/);
   });
-  it('provides only real local content links in the optional Markdown index', () => {
-    const text = llmsText(region, registry);
-    expect([...text.matchAll(/^## (.+)$/gm)].map(match => match[1])).toEqual(
-      localePaths(region).map(({ props }) => locales[props.locale].nativeName),
+  it('lists default-language tools by category and links to each published language directory', () => {
+    const isCN = region === 'cn';
+    const { origin, defaultLocale } = regions[region];
+    const [shared] = registry;
+    const copy = { ...shared.copy[defaultLocale], summary: isCN ? '简短摘要' : 'Short summary' };
+    const text = llmsText(region, [{ ...shared, copy: { ...shared.copy, [defaultLocale]: copy } }, ...registry.slice(1)]);
+    const local = isCN ? 'cn-only' : 'global-only';
+    const directories = localePaths(region).map(({ props: { locale } }) =>
+      `- [${locales[locale].nativeName}](${origin}${localizedPath('/tools/', region, locale)})`,
     );
-    const urls = [...text.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(match => match[1]);
-    expect(urls).toEqual(publicPages(region, registry).map(page => page.url));
-    expect(text).not.toMatch(/\/lab\/|\/preview\/|\/404|\/docs\/|\/blog\/|\/tools\/draft\/|undefined/);
+    const repository = 'https://github.com/librecosta/tool4furry';
+    expect(text).toMatch(/^# Tool4Furry\n\n> \S/);
+    expect(text).toContain(isCN ? '工具在你的浏览器中本地处理文件。' : 'The tools process files locally in your browser.');
+    expect(text.split(/^## /m).slice(1).map(section => section.trim())).toEqual([
+      [
+        isCN ? '图像与素材' : 'Images & Assets', '',
+        `- [${copy.title}](${origin}/tools/shared/): ${copy.summary}`,
+      ].join('\n'),
+      [
+        isCN ? '文件与效率' : 'Development & Data', '',
+        isCN
+          ? `- [cn-only 中文](${origin}/tools/${local}/): 仅用于测试的说明`
+          : `- [global-only English](${origin}/tools/${local}/): Test-only description`,
+      ].join('\n'),
+      [isCN ? '各语言工具目录' : 'Tool directories by language', '', ...directories].join('\n'),
+      [
+        isCN ? '项目' : 'Project', '',
+        `- [${isCN ? '关于' : 'About'}](${origin}/about/)`,
+        `- [${isCN ? '隐私说明' : 'Privacy'}](${origin}/privacy/)`,
+        `- [${isCN ? '使用条款' : 'Terms'}](${origin}/terms/)`,
+        `- [${isCN ? '源代码' : 'Source code'} (GitHub)](${repository})`,
+      ].join('\n'),
+    ]);
+    const realLinks = llmsText(region).matchAll(/\]\((https:\/\/[^)]+\/tools\/[^/]+\/)\): \S/g);
+    expect([...realLinks].map(([, url]) => url).sort()).toEqual(
+      getPublishedTools(region).map(({ slug }) => `${origin}/tools/${slug}/`).sort(),
+    );
   });
+});
+
+it('serves llms.txt as UTF-8 Markdown text', async () => {
+  const response = getLlms();
+  expect(response.headers.get('Content-Type')).toBe('text/plain; charset=utf-8');
+  const text = new TextDecoder('utf-8', { fatal: true }).decode(await response.arrayBuffer());
+  expect(text).toBe(llmsText(siteRegion));
 });
 
 describe('cross-region SEO graph', () => {
@@ -165,7 +200,8 @@ describe('cross-region SEO graph', () => {
     for (const path of ['/en/', '/pt-br/', '/pt/404/', '/pt/tools/draft/', '/lab/canvas/'])
       expect(simulated.find(path, 'global')).toBeUndefined();
     expect(sitemapXML('global', registry)).toContain('/pt/tools/shared/');
-    expect(llmsText('global', registry)).toContain('/pt/tools/shared/');
+    expect(llmsText('global', registry)).toContain('/pt/tools/)');
+    expect(llmsText('global', registry)).not.toContain('/pt/tools/shared/');
     expect(sitemapXML('cn', registry)).not.toContain('/pt/');
     expect(llmsText('cn', registry)).not.toContain('/pt/');
   });

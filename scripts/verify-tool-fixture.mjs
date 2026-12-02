@@ -146,7 +146,7 @@ async function build(phase, failure, graphFailure) {
         if (!expected) assert(!text[page].includes(`href="/${prefix}tools/${id}/"`), 'No excluded discovery link');
       }
       assert.equal(text['sitemap-0.xml'].includes(`/${prefix}tools/${id}/`), expected);
-      assert.equal(text['llms.txt'].includes(`/${prefix}tools/${id}/`), expected);
+      assert.equal(text['llms.txt'].includes(`/${prefix}tools/${id}/`), expected && !prefix);
     }
   }
   const check = spawnSync(process.execPath, ['scripts/verify-build.mjs', region, outDir, '--fixture'], { cwd: source, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });

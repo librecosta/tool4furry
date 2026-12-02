@@ -17,9 +17,9 @@ export type InformationContent = {
   }[];
 };
 
-const repository = 'https://github.com/librecosta/tool4furry';
-const feedback = `${repository}/issues`;
-const license = `${repository}/blob/master/LICENSE`;
+export const sourceRepositoryUrl = 'https://github.com/librecosta/tool4furry';
+const feedback = `${sourceRepositoryUrl}/issues`;
+const license = `${sourceRepositoryUrl}/blob/master/LICENSE`;
 
 const translatedInformation: Localized<Record<InformationKind, InformationContent>> = {
   ...localizedInformation,
@@ -41,7 +41,7 @@ const translatedInformation: Localized<Record<InformationKind, InformationConten
         {
           heading: '代码与反馈',
           paragraphs: ['代码仓库记录实现与开发进展，欢迎通过 GitHub 提交问题。仓库代码按 BSD-3-Clause 许可证提供，使用或再分发时应遵守许可条件；该许可不改变用户素材与处理结果的权利归属。'],
-          links: [{ label: 'GitHub 仓库', href: repository }, { label: 'BSD-3-Clause License', href: license }],
+          links: [{ label: 'GitHub 仓库', href: sourceRepositoryUrl }, { label: 'BSD-3-Clause License', href: license }],
         },
       ],
     },
@@ -116,7 +116,7 @@ const translatedInformation: Localized<Record<InformationKind, InformationConten
         {
           heading: 'Code and feedback',
           paragraphs: ['The GitHub repository records implementation and progress, and welcomes issue reports. Repository code is provided under the BSD-3-Clause license, subject to its conditions for use and redistribution. This license does not change ownership of your assets or processed results.'],
-          links: [{ label: 'GitHub repository', href: repository }, { label: 'BSD-3-Clause License', href: license }],
+          links: [{ label: 'GitHub repository', href: sourceRepositoryUrl }, { label: 'BSD-3-Clause License', href: license }],
         },
       ],
     },
