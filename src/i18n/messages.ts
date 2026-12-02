@@ -81,9 +81,10 @@ const zh = {
   emptyDetail:
     '首批工具仍在打磨中。从创作中的小事出发，让每一次灵感都有更多发挥的空间。',
   development: '在 GitHub 查看进展',
-  notFound: '这里还没有页面',
+  notFound: '未找到页面',
   notFoundDetail: '这个地址不存在，或内容尚未发布。',
   back: '返回首页',
+  exploreTools: '探索工具',
   loading: '正在加载工作区…',
   unavailable: '工作区暂时不可用，请稍后重试。',
 };
@@ -167,10 +168,11 @@ const en = {
   emptyDetail:
     'Our first tools are still taking shape. Starting with the little things in your creative day, so your ideas have more room to grow.',
   development: 'Follow progress on GitHub',
-  notFound: 'Nothing here yet',
+  notFound: 'Page not found',
   notFoundDetail:
     'This address does not exist, or the content has not been published.',
   back: 'Back to home',
+  exploreTools: 'Explore tools',
   loading: 'Loading workspace…',
   unavailable: 'The workspace is unavailable. Please try again.',
  } as const;
@@ -261,6 +263,7 @@ const zhHant = {
   "notFound": "找不到這個頁面",
   "notFoundDetail": "頁面不存在，或內容尚未發布。",
   "back": "回到首頁",
+  "exploreTools": "探索工具",
   "loading": "載入工作區…",
   "unavailable": "工作區暫時不可用，請稍後重試。",
 } as const;
@@ -343,6 +346,7 @@ const ja = {
   "notFound": "ページが見つかりません",
   "notFoundDetail": "このアドレスにページが存在しないか、コンテンツはまだ公開されていません。",
   "back": "ホームへ戻る",
+  "exploreTools": "ツールを探す",
   "loading": "作業画面を読み込み中…",
   "unavailable": "作業画面を開けませんでした。もう一度お試しください。",
 } as const;
@@ -425,6 +429,7 @@ const ko = {
   "notFound": "페이지를 찾을 수 없습니다",
   "notFoundDetail": "주소가 존재하지 않거나 아직 공개되지 않은 콘텐츠입니다.",
   "back": "홈으로 돌아가기",
+  "exploreTools": "도구 둘러보기",
   "loading": "작업 공간을 불러오는 중…",
   "unavailable": "작업 공간을 열 수 없습니다. 다시 시도해 주세요.",
 } as const;
@@ -504,9 +509,10 @@ const es = {
   "empty": "Pronto habrá herramientas",
   "emptyDetail": "Nuestras primeras herramientas están tomando forma. Empezamos por las pequeñas tareas cotidianas para darte más tiempo para crear.",
   "development": "Sigue el desarrollo en GitHub",
-  "notFound": "No encontramos esta página",
+  "notFound": "Página no encontrada",
   "notFoundDetail": "Esta dirección no existe o su contenido aún no se ha publicado.",
   "back": "Volver al inicio",
+  "exploreTools": "Explorar herramientas",
   "loading": "Cargando el espacio de trabajo…",
   "unavailable": "El espacio de trabajo no está disponible. Inténtalo de nuevo.",
 } as const;
@@ -586,9 +592,10 @@ const ptBR = {
   "empty": "As ferramentas estão a caminho",
   "emptyDetail": "Nossas primeiras ferramentas ainda estão tomando forma. Começamos pelas pequenas tarefas do dia a dia para que você tenha mais tempo de criar.",
   "development": "Acompanhe o progresso no GitHub",
-  "notFound": "Não há nada aqui ainda",
+  "notFound": "Página não encontrada",
   "notFoundDetail": "Este endereço não existe ou o conteúdo ainda não foi publicado.",
   "back": "Voltar ao início",
+  "exploreTools": "Explorar ferramentas",
   "loading": "Carregando área de trabalho…",
   "unavailable": "A área de trabalho está indisponível. Tente novamente.",
 } as const;
@@ -668,9 +675,10 @@ const de = {
   "empty": "Tools sind in Arbeit",
   "emptyDetail": "Unsere ersten Tools nehmen noch Form an. Wir beginnen mit den kleinen Aufgaben im kreativen Alltag, damit mehr Platz für deine Ideen bleibt.",
   "development": "Entwicklung auf GitHub verfolgen",
-  "notFound": "Hier gibt es noch nichts",
+  "notFound": "Seite nicht gefunden",
   "notFoundDetail": "Diese Adresse existiert nicht oder der Inhalt wurde noch nicht veröffentlicht.",
   "back": "Zur Startseite",
+  "exploreTools": "Tools entdecken",
   "loading": "Arbeitsbereich wird geladen …",
   "unavailable": "Der Arbeitsbereich ist nicht verfügbar. Bitte versuche es erneut.",
 } as const;
@@ -753,6 +761,7 @@ const fr = {
   "notFound": "Page introuvable",
   "notFoundDetail": "Cette adresse n’existe pas ou le contenu n’a pas encore été publié.",
   "back": "Retour à l’accueil",
+  "exploreTools": "Explorer les outils",
   "loading": "Chargement de l’espace de travail…",
   "unavailable": "L’espace de travail est indisponible. Réessayez.",
 } as const;
@@ -832,9 +841,10 @@ const it = {
   "empty": "Stiamo preparando gli strumenti",
   "emptyDetail": "I nostri primi strumenti stanno prendendo forma. Partiamo dalle piccole attività quotidiane per lasciare più spazio alle tue idee.",
   "development": "Segui lo sviluppo su GitHub",
-  "notFound": "Qui non c’è ancora nulla",
+  "notFound": "Pagina non trovata",
   "notFoundDetail": "Questo indirizzo non esiste o il contenuto non è ancora stato pubblicato.",
   "back": "Torna alla home",
+  "exploreTools": "Esplora gli strumenti",
   "loading": "Caricamento dell’area di lavoro…",
   "unavailable": "L’area di lavoro non è disponibile. Riprova.",
 } as const;
@@ -914,9 +924,10 @@ const nl = {
   "empty": "De tools zijn onderweg",
   "emptyDetail": "Onze eerste tools krijgen vorm. We beginnen met de kleine taken in je creatieve dag, zodat je ideeën meer ruimte krijgen.",
   "development": "Volg de voortgang op GitHub",
-  "notFound": "Hier staat nog niets",
+  "notFound": "Pagina niet gevonden",
   "notFoundDetail": "Dit adres bestaat niet of de inhoud is nog niet gepubliceerd.",
   "back": "Terug naar de startpagina",
+  "exploreTools": "Bekijk de tools",
   "loading": "Werkruimte laden…",
   "unavailable": "De werkruimte is niet beschikbaar. Probeer het opnieuw.",
 } as const;
@@ -996,9 +1007,10 @@ const tr = {
   "empty": "Araçlar yakında",
   "emptyDetail": "İlk araçlarımız şekilleniyor. Fikirlerinize daha çok zaman kalması için günlük yaratıcı işlerinizin küçük adımlarından başlıyoruz.",
   "development": "Gelişmeleri GitHub’da takip et",
-  "notFound": "Burada henüz bir şey yok",
+  "notFound": "Sayfa bulunamadı",
   "notFoundDetail": "Bu adres mevcut değil veya içerik henüz yayımlanmadı.",
   "back": "Ana sayfaya dön",
+  "exploreTools": "Araçları keşfet",
   "loading": "Çalışma alanı yükleniyor…",
   "unavailable": "Çalışma alanı kullanılamıyor. Lütfen yeniden deneyin.",
 } as const;
@@ -1078,9 +1090,10 @@ const id = {
   "empty": "Alat segera hadir",
   "emptyDetail": "Alat pertama kami sedang dikerjakan. Kami mulai dari tugas-tugas kecil dalam kegiatan kreatif sehari-hari agar Anda punya lebih banyak ruang untuk mengembangkan ide.",
   "development": "Ikuti perkembangannya di GitHub",
-  "notFound": "Belum ada apa pun di sini",
+  "notFound": "Halaman tidak ditemukan",
   "notFoundDetail": "Alamat ini tidak ada atau kontennya belum diterbitkan.",
   "back": "Kembali ke beranda",
+  "exploreTools": "Jelajahi alat",
   "loading": "Memuat ruang kerja…",
   "unavailable": "Ruang kerja tidak tersedia. Silakan coba lagi.",
 } as const;
@@ -1160,9 +1173,10 @@ const ru = {
   "empty": "Инструменты в разработке",
   "emptyDetail": "Мы готовим первые инструменты. Начинаем с небольших повседневных задач, чтобы оставалось больше времени для ваших идей.",
   "development": "Следить за разработкой на GitHub",
-  "notFound": "Здесь пока ничего нет",
+  "notFound": "Страница не найдена",
   "notFoundDetail": "Такого адреса нет или содержимое ещё не опубликовано.",
   "back": "На главную",
+  "exploreTools": "Посмотреть инструменты",
   "loading": "Загрузка рабочей области…",
   "unavailable": "Рабочая область недоступна. Попробуйте ещё раз.",
 } as const;
@@ -1242,9 +1256,10 @@ const pl = {
   "empty": "Narzędzia są w przygotowaniu",
   "emptyDetail": "Przygotowujemy pierwsze narzędzia. Zaczynamy od drobnych codziennych zadań, by zostawić więcej miejsca na Twoje pomysły.",
   "development": "Śledź postępy na GitHubie",
-  "notFound": "Tu jeszcze nic nie ma",
+  "notFound": "Nie znaleziono strony",
   "notFoundDetail": "Ten adres nie istnieje lub treść nie została opublikowana.",
   "back": "Wróć na stronę główną",
+  "exploreTools": "Przeglądaj narzędzia",
   "loading": "Wczytywanie obszaru roboczego…",
   "unavailable": "Obszar roboczy jest niedostępny. Spróbuj ponownie.",
 } as const;

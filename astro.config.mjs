@@ -66,8 +66,8 @@ const scopeToolStyles = {
   },
 };
 
-const cloudflarePagesHeaders = {
-  name: 'cloudflare-pages-headers',
+const cloudflareStaticHeaders = {
+  name: 'cloudflare-static-headers',
   hooks: {
     'astro:build:done': ({ dir }) =>
       copyFile(new URL('./deploy/cloudflare/_headers', import.meta.url), new URL('_headers', dir)),
@@ -84,7 +84,7 @@ export default defineConfig({
     react(),
     scopeToolStyles,
     localeFonts.integration,
-    ...(region === 'global' && !selectedLocale ? [cloudflarePagesHeaders] : []),
+    ...(region === 'global' && !selectedLocale ? [cloudflareStaticHeaders] : []),
   ],
   vite: {
     // Audio export loads the selected encoder from a module Worker.
