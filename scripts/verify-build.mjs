@@ -26,6 +26,7 @@ const { getLanguageMenu } = await staticData('src/site/language.ts');
 const { getComplianceEntries } = await staticData('src/config/compliance.ts');
 const { defaultLocale, locales, localeMetadata, localePaths, localizedPath, publishedLocales } = await staticData('src/i18n/locale.ts');
 const { publicPageGraph, staticPages } = await staticData('src/site/page-variants.ts');
+const { getPageKeywords } = await staticData('src/site/localized/metadata-keywords.ts');
 const { llmsText } = await staticData('src/site/discovery.ts');
 const { getCatalogMessages } = await staticData('src/site/catalog-copy.ts');
 const { projectToolMessages } = await staticData('src/i18n/tool-messages.ts');
@@ -424,7 +425,7 @@ const expectedTitle = siteCopyFor(
 );
 const expectedDescription = siteCopyFor(
   'Tool4Furry 是面向 Furry 创作者的浏览器工具箱，围绕图片处理、素材转换、创作辅助与日常效率，持续打磨轻巧实用的工具。',
-  'Tool4Furry is a browser-based toolbox for furry creators, with thoughtful tools for image processing, asset conversion, creative work and everyday productivity.',
+  'Free online tools for furry creators. Convert images, generate QR codes, edit media and process files locally in your browser.',
   siteCopy.homeDescription,
 );
 assert.equal(
@@ -946,12 +947,27 @@ for (const page of htmlFiles) {
     assert.equal(data.parentElement, dom.head);
     assert.deepEqual([...data.attributes].map(attribute => attribute.name).sort(), ['id', 'type']);
     assert.equal(data.id, 't4f-website');
-    assert.deepEqual(JSON.parse(data.textContent), { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tool4Furry', url: origin + '/' });
+    assert.deepEqual(JSON.parse(data.textContent), {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Tool4Furry',
+      url: origin + '/',
+      publisher: {
+        '@type': 'Organization',
+        '@id': 'https://librecosta.com/#organization',
+        name: 'LibreCosta',
+        url: 'https://librecosta.com/',
+      },
+    });
   }
   assert.equal(dom.querySelectorAll('title').length, 1, `Exactly one title in ${page}`);
   assert.equal(dom.querySelectorAll('meta[name="description"]').length, 1, `Exactly one description in ${page}`);
-  assert.equal(dom.querySelectorAll('meta[name="robots"]').length, page === '404.html' ? 1 : 0, 'Only the 404 is noindex in public static output');
-  assert.equal(dom.querySelectorAll('meta[name="keywords"]').length, 0, 'No keyword metadata');
+  assert.deepEqual(
+    [...dom.querySelectorAll('meta[name="robots"]')].map(tag => tag.content),
+    [page === '404.html' ? 'noindex, nofollow' : 'index, follow'],
+    'Exactly one Robots directive in ' + page,
+  );
+  assert.deepEqual([...dom.querySelectorAll('meta[name="publisher"]')].map(tag => tag.content), ['LibreCosta']);
   assert.equal(dom.querySelectorAll('link[rel="canonical"]').length, page === '404.html' ? 0 : 1, `Exactly one indexable canonical in ${page}`);
   assert.equal(dom.documentElement.hasAttribute('data-catalog-workbench'), page === 'tools/index.html', 'Fixed catalog shell is route-specific');
   const footers = dom.querySelectorAll('[data-site-footer]');
@@ -1145,11 +1161,6 @@ for (const page of htmlFiles) {
       1,
       'Single brand in tool title',
     );
-    assert.equal(
-      dom.querySelectorAll('meta[name="robots"]').length,
-      0,
-      'No unpublished/noindex/alternate tool routes',
-    );
     const related = dom.querySelector('[data-related-tools]');
     const expectedRelated = getRelatedCatalogEntries(tool, region, tools, false, locale);
     assert.equal(!!related, expectedRelated.length > 0, 'No empty related section');
@@ -1180,6 +1191,11 @@ for (const page of htmlFiles) {
     const pathname = localPath('/' + page.replace(/index\.html$/, ''));
     const variant = publicPageGraph.find(pathname, region);
     assert(variant && variant.locale === locale, `URL resolves to its own published locale and page: ${pathname}`);
+    assert.deepEqual(
+      [...dom.querySelectorAll('meta[name="keywords"]')].map(tag => tag.content),
+      [getPageKeywords(variant)],
+      'Localized keywords in ' + page,
+    );
     const seo = publicPageGraph.getSeo(variant);
     const canonical = seo.canonical;
     const alternates = [...dom.querySelectorAll('link[rel="alternate"][hreflang]')];
@@ -1223,6 +1239,7 @@ for (const page of htmlFiles) {
       },
       name: {
         'twitter:card': 'summary_large_image',
+        'twitter:description': dom.querySelector('meta[name="description"]').content,
         'twitter:image': socialImageURL,
         'twitter:image:alt': imageAlt,
       },
@@ -1236,6 +1253,7 @@ for (const page of htmlFiles) {
     assert.deepEqual([...dom.querySelectorAll('meta[property="og:locale:alternate"]')].map(tag => tag.content), seo.ogAlternates);
     assert.equal(dom.querySelectorAll('meta[name="twitter:site"], meta[name="twitter:creator"]').length, 0, 'No invented social account');
   } else {
+    assert.equal(dom.querySelectorAll('meta[name="keywords"]').length, 0, 'No keywords on noindex pages');
     assert.equal(dom.querySelectorAll('link[rel="alternate"][hreflang]').length, 0, 'No search alternatives on a noindex page');
     assert.equal(dom.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"]').length, 0, 'No social metadata on noindex pages');
   }

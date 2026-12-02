@@ -57,7 +57,7 @@ export const imageResizeCropContent = {
     title: 'Image Cropper & Resizer – Batch Resize | Tool4Furry',
     h1: 'Image Resize & Crop',
     description:
-      'Crop and resize images online, or batch resize by width, height, longest side or percentage. Supports PNG, JPEG, WebP and selected static AVIF images, processed locally in your browser.',
+      'Crop pictures or resize batches by width, height, longest side or percentage. Process PNG, JPEG, WebP and supported AVIF images in your browser.',
     intro: 'Crop, resize or batch process images right in your browser.',
     headings: {
       steps: 'How to Use',

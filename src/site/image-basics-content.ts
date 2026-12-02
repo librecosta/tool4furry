@@ -15,7 +15,7 @@ export const imageCompressorContent = {
     ],
   },
   en: {
-    title: 'Online Image Compressor – Batch Image Compression | Tool4Furry', description: 'Compress JPEG, PNG, WebP and supported static AVIF images in your browser. Adjust compression strength, quality, target file size or dimensions, compare results, and download images or a ZIP. No uploads required.',
+    title: 'Online Image Compressor – Batch Image Compression | Tool4Furry', description: 'Compress images in your browser. Set quality, dimensions or a target size, compare results and download JPEG, PNG, WebP or supported AVIF files.',
     h1: 'Image Compressor', intro: 'Compress one image or a whole batch, compare quality and file size, and download the results you like.', headings: englishHeadings,
     steps: ['**Add images:** Choose images or a folder to process multiple files at once.', '**Adjust compression:** Choose an output format and compression strength in Quick mode, or fine-tune quality, target size and longest side in Advanced mode.', '**Preview and download:** Check actual file sizes, compare originals with compressed results, and download images individually or together as a ZIP.'],
     limitations: ['Supports JPEG, PNG, WebP and selected static AVIF inputs. PNG, JPEG and WebP outputs are available, with AVIF output subject to device and dimension limits. Animated images and some specialized formats are not supported.', 'Target file sizes are available for JPEG and WebP but cannot be guaranteed. PNG has no lossy quality setting, and re-encoding some images may increase their size.', 'Images are processed entirely in your browser without being uploaded. File count, size and resolution limits depend on your device. Common source privacy metadata is removed by default.'],
@@ -51,7 +51,7 @@ export const comicPageOrganizerContent = {
   },
   en: {
     title: 'Comic Page Organizer - ZIP, CBZ & PDF | Tool4Furry',
-    description: 'Organize comic pages locally in your browser. Reorder images, customize page names, optionally convert formats and adjust quality, then export ZIP, CBZ or PDF.',
+    description: 'Reorder comic pages, rename images and adjust export quality. Save your organized pages as ZIP, CBZ or PDF directly in your browser.',
     h1: 'Comic Page Organizer', intro: 'Arrange your comic pages and illustrations, then save an image archive or a PDF.', headings: englishHeadings,
     steps: [
       '**Add images:** Choose multiple images or a folder. Files are naturally sorted by name.',
@@ -108,7 +108,7 @@ export const imageWatermarkContent = {
   },
   en: {
     title: 'Online Image Watermark Tool – Text, Logo & Batch | Tool4Furry',
-    description: 'Add text or logo watermarks to images in your browser. Apply watermarks in batches, adjust rotation, tiled patterns, position and opacity, and export PNG, JPEG, WebP or supported AVIF images. Safe static SVG logos are supported.',
+    description: 'Add text or logo watermarks to batches of images. Adjust placement, tilt, tiling and opacity, then export the results from your browser.',
     h1: 'Image Watermark',
     intro: 'Add text or logo watermarks to your artwork, fine-tune the result, and save multiple images with ease.',
     headings: englishHeadings,
@@ -155,7 +155,7 @@ export const exifMetadataContent = {
     ],
   },
   en: {
-    title: 'Online EXIF Viewer & Batch Metadata Cleaner | Tool4Furry', description: 'View EXIF, camera, date and GPS metadata in JPEG, PNG and WebP images. Remove supported private metadata in batches without re-encoding pixels. Compare fields and download cleaned images or a ZIP, all in your browser.', h1: 'EXIF Metadata', intro: 'See what information your images carry and remove unwanted metadata before sharing your work.', headings: englishHeadings,
+    title: 'Online EXIF Viewer & Batch Metadata Cleaner | Tool4Furry', description: 'View camera, date and GPS metadata in JPEG, PNG and WebP. Remove supported metadata in batches without re-encoding the image pixels.', h1: 'EXIF Metadata', intro: 'See what information your images carry and remove unwanted metadata before sharing your work.', headings: englishHeadings,
     steps: ['**Add images:** Choose images or a folder to import multiple JPEG, PNG or WebP files.', '**Inspect metadata:** Select a file to view recognizable camera, date, GPS and other metadata fields, including potentially private details.', '**Clean and download:** Remove metadata from individual files or the entire batch, review the changes, and download cleaned images separately or as a ZIP.'],
     limitations: ['Supports static JPEG, PNG and WebP images. Lossless AVIF metadata cleaning, animated images and some specialized formats are not supported.', 'Only source metadata that can be safely recognized and processed is removed. Necessary orientation and supported color information may remain. Complete removal of all hidden information cannot be guaranteed.', 'Cleanup does not re-encode image pixels or modify your original files. Processing happens locally in your browser, subject to device file-count, size and resolution limits.'],
     faq: [

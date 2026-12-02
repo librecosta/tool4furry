@@ -9,7 +9,7 @@ describe('Palette Extractor finalized bilingual content', () => {
       '从图片中自动提取配色，手动取色、编辑色卡、复制 HEX 和 RGB，下载调色板或生成图片与色带组合的 PNG 分享图。全部在浏览器本地完成。',
       '图片调色板提取', '从作品中发现配色，调整每一种颜色，再把图片与色带一起保存下来。'],
     ['en', 'Image Color Palette Extractor & Picker | Tool4Furry',
-      'Extract colors from images, pick and edit swatches, copy HEX and RGB values, and create PNG palette cards with your artwork. Everything runs locally in your browser.',
+      'Pick colors from images, edit swatches, copy HEX or RGB values and export a PNG palette card with your artwork, all in your browser.',
       'Palette Extractor',
       'Discover the colors in your artwork, fine-tune your palette, and bring your image and colors together in a shareable card.'],
   ] as const)('retains the approved %s metadata and intro', (locale, title, description, h1, intro) => {

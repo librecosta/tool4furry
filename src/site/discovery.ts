@@ -42,10 +42,12 @@ export function securityText(region: Region, now = new Date()) {
 }
 const llmsCopy = {
   en: {
+    intro: 'Tool4Furry is a browser-based toolbox for furry creators, with thoughtful tools for image processing, asset conversion, creative work and everyday productivity.',
     processing: 'The tools process files locally in your browser.',
     directories: 'Tool directories by language',
   },
   zh: {
+    intro: 'Tool4Furry 是面向 Furry 创作者的浏览器工具箱，围绕图片处理、素材转换、创作辅助与日常效率，持续打磨轻巧实用的工具。',
     processing: '工具在你的浏览器中本地处理文件。',
     directories: '各语言工具目录',
   },
@@ -78,7 +80,7 @@ export function llmsText(region: Region, registry?: readonly ToolDefinition[]) {
     markdownLink(`${t.source} (GitHub)`, sourceRepositoryUrl),
   ];
   return [
-    '# Tool4Furry', `> ${t.homeDescription}`, copy.processing, ...tools,
+    '# Tool4Furry', `> ${copy.intro}`, copy.processing, ...tools,
     markdownSection(copy.directories, directories), markdownSection(t.footerProject, project),
   ].join('\n\n') + '\n';
 }

@@ -48,7 +48,7 @@ describe.each(['cn', 'global'] as const)('%s published basic image tools', regio
     const tool = tools.find(tool => tool.id === 'image-compressor')!;
     const expected = {
       zh: {title: '在线图片压缩工具 - 批量压缩与大小调整 | Tool4Furry', h1: '图片压缩', intro: '压缩单张或多张图片，比较画质与文件大小，满意后再下载。', description: '在线批量压缩 JPEG、PNG、WebP 和受支持的静态 AVIF 图片。快速调整压缩强度，或设置质量、目标大小与最长边，预览压缩效果并下载图片或 ZIP。全部在浏览器本地处理。'},
-      en: {title: 'Online Image Compressor – Batch Image Compression | Tool4Furry', h1: 'Image Compressor', intro: 'Compress one image or a whole batch, compare quality and file size, and download the results you like.', description: 'Compress JPEG, PNG, WebP and supported static AVIF images in your browser. Adjust compression strength, quality, target file size or dimensions, compare results, and download images or a ZIP. No uploads required.'},
+      en: {title: 'Online Image Compressor – Batch Image Compression | Tool4Furry', h1: 'Image Compressor', intro: 'Compress one image or a whole batch, compare quality and file size, and download the results you like.', description: 'Compress images in your browser. Set quality, dimensions or a target size, compare results and download JPEG, PNG, WebP or supported AVIF files.'},
     };
     for (const locale of ['zh', 'en'] as const) {
       const content = getToolPageContent(tool, region, undefined, false, locale);
@@ -62,7 +62,7 @@ describe.each(['cn', 'global'] as const)('%s published basic image tools', regio
     const tool = tools.find(tool => tool.id === 'comic-page-organizer')!;
     const expected = {
       zh: {title: '漫画页整理 - 图片排序与 ZIP/CBZ/PDF 导出 | Tool4Furry', description: '在浏览器本地整理漫画页与连续插画。支持拖动排序、自定义页面命名、可选统一图片格式和质量设置，导出 ZIP、CBZ 或 PDF。', h1: '漫画页整理', intro: '排好漫画与插画的顺序，按需要打包归档或保存为 PDF。'},
-      en: {title: 'Comic Page Organizer - ZIP, CBZ & PDF | Tool4Furry', description: 'Organize comic pages locally in your browser. Reorder images, customize page names, optionally convert formats and adjust quality, then export ZIP, CBZ or PDF.', h1: 'Comic Page Organizer', intro: 'Arrange your comic pages and illustrations, then save an image archive or a PDF.'},
+      en: {title: 'Comic Page Organizer - ZIP, CBZ & PDF | Tool4Furry', description: 'Reorder comic pages, rename images and adjust export quality. Save your organized pages as ZIP, CBZ or PDF directly in your browser.', h1: 'Comic Page Organizer', intro: 'Arrange your comic pages and illustrations, then save an image archive or a PDF.'},
     };
     for (const locale of ['zh', 'en'] as const) {
       const content = getToolPageContent(tool, region, undefined, true, locale);
@@ -93,7 +93,7 @@ describe.each(['cn', 'global'] as const)('%s published basic image tools', regio
       },
       en: {
         title: 'Online Image Watermark Tool – Text, Logo & Batch | Tool4Furry',
-        description: 'Add text or logo watermarks to images in your browser. Apply watermarks in batches, adjust rotation, tiled patterns, position and opacity, and export PNG, JPEG, WebP or supported AVIF images. Safe static SVG logos are supported.',
+        description: 'Add text or logo watermarks to batches of images. Adjust placement, tilt, tiling and opacity, then export the results from your browser.',
         h1: 'Image Watermark',
         intro: 'Add text or logo watermarks to your artwork, fine-tune the result, and save multiple images with ease.',
       },
@@ -113,7 +113,7 @@ describe.each(['cn', 'global'] as const)('%s published basic image tools', regio
     const tool = tools.find(tool => tool.id === 'exif-metadata')!;
     const expected = {
       zh: {title: '在线 EXIF 查看与批量清理 - 图片元数据 | Tool4Furry', description: '在线查看 JPEG、PNG、WebP 图片的 EXIF、拍摄时间、设备和 GPS 等信息。支持浏览器本地批量无损清理、清理前后字段对照、逐张下载与 ZIP 打包，无需上传图片。', h1: '图片元数据', intro: '查看图片携带的拍摄信息，清理不需要的元数据，安心分享作品。'},
-      en: {title: 'Online EXIF Viewer & Batch Metadata Cleaner | Tool4Furry', description: 'View EXIF, camera, date and GPS metadata in JPEG, PNG and WebP images. Remove supported private metadata in batches without re-encoding pixels. Compare fields and download cleaned images or a ZIP, all in your browser.', h1: 'EXIF Metadata', intro: 'See what information your images carry and remove unwanted metadata before sharing your work.'},
+      en: {title: 'Online EXIF Viewer & Batch Metadata Cleaner | Tool4Furry', description: 'View camera, date and GPS metadata in JPEG, PNG and WebP. Remove supported metadata in batches without re-encoding the image pixels.', h1: 'EXIF Metadata', intro: 'See what information your images carry and remove unwanted metadata before sharing your work.'},
     };
     for (const locale of ['zh', 'en'] as const) {
       const content = getToolPageContent(tool, region, undefined, false, locale);

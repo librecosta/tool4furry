@@ -50,7 +50,7 @@ export const paletteExtractorContent: Record<'zh' | 'en', ToolPageContent> = {
   en: {
     title: 'Image Color Palette Extractor & Picker | Tool4Furry',
     description:
-      'Extract colors from images, pick and edit swatches, copy HEX and RGB values, and create PNG palette cards with your artwork. Everything runs locally in your browser.',
+      'Pick colors from images, edit swatches, copy HEX or RGB values and export a PNG palette card with your artwork, all in your browser.',
     h1: 'Palette Extractor',
     intro:
       'Discover the colors in your artwork, fine-tune your palette, and bring your image and colors together in a shareable card.',
