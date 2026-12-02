@@ -2,7 +2,7 @@
 
 ## Development
 
-Use the current project toolchain from `package.json`, `.nvmrc` and the lockfile. Install with `pnpm install --frozen-lockfile`. Read repository guidance and the relevant task context. Work from the current implementation and tests. Keep changes proportional to the requested outcome. Review the final diff and preserve unrelated user work.
+Use Node.js 24 for local development or another version supported by `package.json`. Use the pnpm version pinned in `package.json` and install with `pnpm install --frozen-lockfile`. Read repository guidance and the relevant task context. Work from the current implementation and tests. Keep changes proportional to the requested outcome. Review the final diff and preserve unrelated user work.
 
 ## Local services
 
