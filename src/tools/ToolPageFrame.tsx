@@ -1,165 +1,138 @@
+import { localizedPath, type Locale } from '../i18n/locale';
 import type { ReactNode } from 'react';
-import { Menu } from '@base-ui/react/menu';
-import { ToolboxIcon } from '@phosphor-icons/react';
-import * as stylex from '@stylexjs/stylex';
+import { Popover } from '@base-ui/react/popover';
+import { DotsThreeIcon } from '@phosphor-icons/react';
 import type { Region } from '../config/region';
 import type { WorkspaceMode } from './types';
-import { getPublishedTools } from './registry';
-import { getSwitcherTools } from '../site/catalog';
-import { messages } from '../i18n/messages';
-import { controls as c } from '../styles/controls';
-import { tokens } from '../styles/tokens.stylex';
-import { menuStyles as menu } from '../styles/menu';
+import type { ToolChromeMessages } from '../i18n/messages';
+import c from '../ui/controls.module.scss';
+import menu from '../styles/menu.module.scss';
+import site from '../layouts/SiteLayout.module.scss';
+import brand from '../components/site/Brand.module.scss';
+import introStyles from '../components/site/ToolIntro.module.scss';
+import n from '../components/site/NavigationControls.module.scss';
+import s from './ToolPageFrame.module.scss';
+import { NavigationControls } from '../components/site/NavigationControls';
+import { ToolboxDisclosure } from '../components/site/ToolboxDisclosure';
+import type { LanguageMenuData } from '../site/language';
+import type { ToolboxDisclosureData } from '../site/toolbox-navigation';
 
 // Product navigation belongs to page composition, never to a tool's local modes.
 export default function ToolPageFrame({
   region,
+  locale,
   mode,
   title,
   currentToolId,
   debug,
   children,
   intro,
+  navigation,
+  toolbox,
+  labels: t,
 }: {
-  region: Region;
+  region: Region; locale: Locale;
   mode: WorkspaceMode;
   title: string;
   currentToolId?: string;
   debug?: ReactNode;
   children: ReactNode;
   intro?: ReactNode;
+  navigation: LanguageMenuData;
+  toolbox: ToolboxDisclosureData;
+  labels: ToolChromeMessages;
 }) {
-  const t = messages[region];
-  const published = getPublishedTools(region);
-  const shortcuts = getSwitcherTools(published, currentToolId);
+  const floating = mode === 'canvas' && !intro;
   return (
-    <div {...stylex.props(s.frame)}>
+    <div className={[s.frame, floating && s.canvasFrame].filter(Boolean).join(' ')}>
       <header
         data-tool-page-entry
-        {...stylex.props(s.header, mode === 'canvas' && !intro && s.floating)}
+        className={[
+          !floating && site.productHeader,
+          !floating && site.fullBleed,
+          floating && s.header,
+          floating && s.floating,
+        ].filter(Boolean).join(' ')}
       >
-        <div {...stylex.props(s.entry, mode === 'canvas' && s.elevated)}>
-          <a
-            href="/"
-            aria-label={`Tool4Furry · ${t.home}`}
-            {...stylex.props(c.button, c.ghost, s.brand)}
+        <nav
+          aria-label={t.headerNav}
+          className={[
+            !floating && site.fluid,
+            !floating && site.nav,
+            floating && s.entry,
+            floating && s.elevated,
+          ].filter(Boolean).join(' ')}
+        >
+          <div
+            className={[
+              !floating && site.navLinks,
+              floating && s.canvasLinks,
+            ].filter(Boolean).join(' ')}
           >
-            <img
-              src="/brand/tool4furry-mark.svg"
-              alt=""
-              width={24}
-              height={24}
-            />
-            Tool4Furry
-          </a>
-          <Menu.Root>
-            <Menu.Trigger
-              aria-label={t.tools}
-              {...stylex.props(c.button, c.ghost, s.icon)}
+            <a
+              href={localizedPath('/', region, locale)}
+              aria-label={`Tool4Furry · ${t.home}`}
+              className={[
+                !floating && brand.brand,
+                brand.navigationBrand,
+                floating && c.button,
+                floating && c.ghost,
+                floating && s.brand,
+              ].filter(Boolean).join(' ')}
             >
-              <ToolboxIcon size={20} aria-hidden />
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Positioner
-                align="start"
-                sideOffset={8}
-                collisionPadding={16}
-                {...stylex.props(menu.positioner)}
-              >
-                <Menu.Popup aria-label={t.tools} {...stylex.props(menu.popup)}>
-                  <Menu.Group>
-                    <Menu.GroupLabel {...stylex.props(menu.label)}>
-                      {t.tools}
-                    </Menu.GroupLabel>
-                    {published.length === 0 && (
-                      <p {...stylex.props(menu.note)}>{t.empty}</p>
-                    )}
-                    {shortcuts.map((tool) => (
-                      <Menu.LinkItem
-                        key={tool.id}
-                        href={`/tools/${tool.slug}/`}
-                        aria-current={
-                          tool.id === currentToolId ? 'page' : undefined
-                        }
-                        {...stylex.props(menu.item)}
-                      >
-                        {tool.copy[region].title}
-                      </Menu.LinkItem>
-                    ))}
-                    <Menu.LinkItem href="/tools/" {...stylex.props(menu.item)}>
-                      {t.browseAll}
-                    </Menu.LinkItem>
-                    <Menu.LinkItem href="/" {...stylex.props(menu.item)}>
-                      {t.back}
-                    </Menu.LinkItem>
-                  </Menu.Group>
-                </Menu.Popup>
-              </Menu.Positioner>
-            </Menu.Portal>
-          </Menu.Root>
-          {intro ? (
-            <p data-tool-identity title={title} {...stylex.props(s.title)}>
-              {title}
-            </p>
-          ) : (
-            <h1 title={title} {...stylex.props(s.title)}>
+              <span
+                data-brand-symbol aria-hidden="true"
+                className={[brand.symbol, !floating && brand.mark].filter(Boolean).join(' ')}
+              />
+              <span data-brand-wordmark className={brand.brandFull}>Tool4Furry</span>
+              <span aria-hidden className={brand.brandShort}>T4F</span>
+            </a>
+            <ToolboxDisclosure toolbox={toolbox} currentToolId={currentToolId} compact={floating} />
+          </div>
+          {floating && (
+            <h1 title={title} className={s.title}>
               {title}
             </h1>
           )}
-          {debug}
-        </div>
+          {!floating && (
+            <div className={n.actions}>
+              <NavigationControls navigation={navigation} labels={t} />
+              {debug && <div className={s.debug}>{debug}</div>}
+            </div>
+          )}
+          {floating && debug}
+          {floating && (
+            <Popover.Root>
+              <Popover.Trigger
+                aria-label={t.navigationOptions}
+                className={n.control}
+              >
+                <DotsThreeIcon size={22} aria-hidden />
+              </Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Positioner
+                  align="end" sideOffset={8} collisionPadding={16}
+                  className={menu.positioner}
+                >
+                  <Popover.Popup
+                    aria-label={t.navigationOptions}
+                    className={[menu.popup, s.canvasOverflow, n.chrome].filter(Boolean).join(' ')}
+                  >
+                    <NavigationControls navigation={navigation} labels={t} inPopover />
+                  </Popover.Popup>
+                </Popover.Positioner>
+              </Popover.Portal>
+            </Popover.Root>
+          )}
+        </nav>
       </header>
+      {!intro && !floating && (
+        <div className={[site.fluid, introStyles.toolIntro].filter(Boolean).join(' ')}>
+          <h1 className={introStyles.toolTitle}>{title}</h1>
+        </div>
+      )}
       {intro}
       {children}
     </div>
   );
 }
-
-const s = stylex.create({
-  frame: { position: 'relative', minWidth: 0 },
-  header: {
-    padding: tokens.space16,
-    paddingTop: 'max(16px, env(safe-area-inset-top))',
-    paddingLeft: 'max(16px, env(safe-area-inset-left))',
-    paddingRight: 'max(16px, env(safe-area-inset-right))',
-  },
-  floating: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    maxWidth: {
-      default: 'calc(100% - 160px)',
-      '@media (max-width: 900px)': '100%',
-    },
-    zIndex: tokens.layerDock,
-    pointerEvents: 'none',
-  },
-  entry: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.space4,
-    width: 'fit-content',
-    maxWidth: '100%',
-    minWidth: 0,
-    padding: tokens.space4,
-    backgroundColor: tokens.surface,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: tokens.border,
-    borderRadius: tokens.radiusLg,
-    pointerEvents: 'auto',
-  },
-  brand: { paddingInline: tokens.space8, flexShrink: 0 },
-  elevated: { boxShadow: tokens.shadowSoft },
-  icon: { paddingInline: tokens.space8, flexShrink: 0 },
-  title: {
-    minWidth: 0,
-    margin: 0,
-    paddingInline: tokens.space8,
-    overflow: 'hidden',
-    whiteSpace: 'nowrap',
-    textOverflow: 'ellipsis',
-    fontSize: 14,
-    fontWeight: 600,
-  },
-});

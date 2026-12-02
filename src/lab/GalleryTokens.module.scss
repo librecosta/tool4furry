@@ -1,0 +1,126 @@
+@use 'sass:list';
+
+$accent-scales: 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950;
+$experimental-accents: (
+  ocean: (
+    (#eff6fc, #ddeaf5, #cbdff0, #b4cee9, #79a7cc, #467eaa, #3e6f99, #305f86, #254a70, #1d3650, #18283b),
+    #a1bedd, #40729c, #2c3f51
+  ),
+  mint: (
+    (#eff8f3, #ddeee6, #c8e4d6, #acd5c2, #77b29a, #43866f, #37765e, #306751, #24543f, #1c3e30, #152e25),
+    #9bc5b2, #39795f, #2a4139
+  ),
+  rose: (
+    (#fcf1f6, #f3dfe8, #edcfdd, #e6b8ca, #cc8ea8, #af607c, #9b4c6b, #883c59, #6d2e46, #502337, #371b2a),
+    #d2a4b6, #9f506e, #493442
+  ),
+  amber: (
+    (#fcf5ec, #f4e7d7, #ebd6bb, #dfc49d, #cba470, #a87538, #8c5d2a, #795021, #624018, #482f16, #342416),
+    #ccaf87, #90612e, #493a2f
+  )
+);
+
+@layer t4f-tools {
+  // Root scope reaches both the Gallery and its real portal surfaces.
+  @each $name, $palette in $experimental-accents {
+    :global(html[data-color-theme='#{$name}']) {
+      @for $index from 1 through list.length($accent-scales) {
+        --t4f-palette-accent-#{list.nth($accent-scales, $index)}: #{list.nth(list.nth($palette, 1), $index)};
+      }
+      --accent-dark-text: #{list.nth($palette, 2)};
+      --accent-dark-action-hover: #{list.nth($palette, 3)};
+      --accent-dark-selected: #{list.nth($palette, 4)};
+    }
+  }
+
+  .board { display: contents; }
+
+  .scale, .mapping, .statuses, .typeSamples {
+    display: grid;
+    gap: var(--t4f-space-8);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .scale {
+    grid-template-columns: repeat(auto-fit, minmax(min(68px, 100%), 1fr));
+  }
+
+  .mapping {
+    grid-template-columns: repeat(auto-fit, minmax(min(144px, 100%), 1fr));
+  }
+
+  .statuses {
+    grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr));
+  }
+
+  .typeSamples {
+    grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  }
+
+  .color {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    text-align: start;
+    min-width: 0;
+    width: 100%;
+    gap: var(--t4f-space-4);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--t4f-text-primary);
+  }
+
+  .colorSample {
+    display: block;
+    min-block-size: 34px;
+    border-radius: var(--t4f-radius-sm);
+    background-color: var(--lab-color);
+
+    &[data-matches-panel] {
+      outline: 1px solid var(--t4f-border);
+      outline-offset: -1px;
+    }
+  }
+
+  .colorName, .value, .statusValues {
+    padding-inline: var(--t4f-space-4);
+    overflow-wrap: anywhere;
+  }
+
+  .colorName { font-size: 13px; }
+  .value, .statusValues { color: var(--t4f-text-secondary); font-size: 12px; }
+  .palettePicker { flex-wrap: wrap; width: fit-content; max-width: 100%; }
+
+  .statusPreview, .typeSample {
+    display: grid;
+    gap: var(--t4f-space-4);
+    padding: var(--t4f-space-12);
+    border-radius: var(--t4f-radius-sm);
+  }
+
+  .statusPreview {
+    justify-content: stretch;
+    min-height: 44px;
+    background-color: var(--lab-status-surface);
+    color: var(--lab-status);
+    font-weight: 600;
+  }
+
+  .statusValues {
+    display: grid;
+    gap: var(--t4f-space-4);
+    margin-block-start: var(--t4f-space-4);
+  }
+
+  .typeSample {
+    background-color: var(--lab-color);
+    p { margin: 0; }
+  }
+
+  .secondaryText { color: var(--t4f-text-secondary); }
+  .tertiaryText { color: var(--t4f-text-tertiary); }
+  .accentText { color: var(--t4f-accent); }
+}

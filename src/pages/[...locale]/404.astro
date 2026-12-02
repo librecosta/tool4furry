@@ -1,0 +1,11 @@
+---
+import NotFoundPage from '../../components/site/NotFoundPage.astro';
+import { localePaths } from '../../i18n/locale';
+import { region, siteLocalePreview } from '../../config/site';
+
+export function getStaticPaths() {
+  return localePaths(region, siteLocalePreview).filter(({ props }) => siteLocalePreview?.locales.includes(props.locale));
+}
+const { locale } = Astro.props;
+---
+<NotFoundPage locale={locale} />

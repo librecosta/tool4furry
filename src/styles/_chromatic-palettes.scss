@@ -1,0 +1,27 @@
+// Primitive swatches shared by the semantic theme and the DEV Gallery.
+@mixin defaults {
+  --t4f-palette-neutral-0: #fcfcfd;
+  --t4f-palette-neutral-50: #f7f7fa;
+  --t4f-palette-neutral-100: #eeeff4;
+  --t4f-palette-neutral-200: #e1e3ec;
+  --t4f-palette-neutral-300: #cdd0dc;
+  --t4f-palette-neutral-400: #a8aabb;
+  --t4f-palette-neutral-500: #85889b;
+  --t4f-palette-neutral-600: #5b5e70;
+  --t4f-palette-neutral-700: #363844;
+  --t4f-palette-neutral-800: #2b2d37;
+  --t4f-palette-neutral-900: #22242c;
+  --t4f-palette-neutral-950: #18191f;
+
+  --t4f-palette-accent-50: #f6f2fc;
+  --t4f-palette-accent-100: #eae3f7;
+  --t4f-palette-accent-200: #d9ccf0;
+  --t4f-palette-accent-300: #c4b1e6;
+  --t4f-palette-accent-400: #ad96d7;
+  --t4f-palette-accent-500: #947bc5;
+  --t4f-palette-accent-600: #775cb0;
+  --t4f-palette-accent-700: #6953a1;
+  --t4f-palette-accent-800: #544181;
+  --t4f-palette-accent-900: #3c2e5c;
+  --t4f-palette-accent-950: #281f3d;
+}

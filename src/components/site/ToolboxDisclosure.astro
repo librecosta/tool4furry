@@ -1,0 +1,37 @@
+---
+import styles from './ToolboxDisclosure.module.scss';
+import type { Locale } from '../../i18n/locale';
+import { ToolboxIcon, CaretDownIcon } from '@phosphor-icons/react/ssr';
+import { region } from '../../config/site';
+import { getToolboxDisclosureData } from '../../site/toolbox-navigation';
+import FeaturedToolIcon from '../home/FeaturedToolIcon.astro';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { labels: t, groups, toolsUrl } = getToolboxDisclosureData(region, locale, import.meta.env.DEV);
+---
+<details data-tool-disclosure class={styles.disclosure}>
+  <summary aria-label={t.featuredTools} class:list={[styles.control, styles.trigger]}>
+    <span class={styles.mobileToolbox}><ToolboxIcon size={20} aria-hidden /></span>
+    <span class={styles.toolboxLabel}><span class={styles.labelFull}>{t.featuredTools}</span><span class={styles.labelShort}>{t.featuredToolsShort}</span></span>
+    <span class={styles.chevron}><CaretDownIcon size={16} aria-hidden className={styles.svg} /></span>
+  </summary>
+  <div data-tool-positioner class={styles.positioner}>
+    <div data-tool-panel class={styles.panel}>
+      <div role="group" aria-label={t.filters} class={styles.filters}>
+        <a href={toolsUrl} data-tool-browse-all class={styles.filter}>{t.browseAll}</a>
+        {groups.map(group => <button type="button" data-tool-filter={group.id}
+          aria-pressed={group.id === 'featured'} class={styles.filter}>{group.label}</button>)}
+      </div>
+      <div class={styles.groups}>
+        {groups.map(group => <section data-tool-group={group.id} hidden={group.id !== 'featured'} aria-label={group.label} class={styles.tools}>
+          {group.entries.length === 0 && <p class={styles.empty}>{t.empty}</p>}
+          {group.entries.map(tool => <a href={tool.href} class={styles.tool}>
+            <FeaturedToolIcon id={tool.id} size={32} />
+            <span class={styles.toolCopy}><span class={styles.toolTitle}>{tool.title}</span>
+            <span class={styles.description}>{tool.description}</span></span>
+          </a>)}
+        </section>)}
+      </div>
+    </div>
+  </div>
+</details>

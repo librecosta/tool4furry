@@ -1,0 +1,23 @@
+@mixin fill($surface: var(--field-surface, var(--t4f-input-surface))) {
+  --field-fill: #{$surface};
+  background-color: var(--field-fill);
+
+  &:where(:hover:not(:disabled)) {
+    background-color: color-mix(in srgb, var(--t4f-text-secondary) 7%, var(--field-fill));
+  }
+}
+
+@mixin focused {
+  background-color: color-mix(in srgb, var(--t4f-accent) 20%, var(--field-fill));
+  transition-duration: 0ms;
+}
+
+@mixin invalid {
+  &:where([aria-invalid='true']) {
+    background-color: var(--t4f-danger-surface);
+  }
+
+  &:where([aria-invalid='true']:focus) {
+    background-color: color-mix(in srgb, var(--t4f-danger) 12%, var(--t4f-danger-surface));
+  }
+}

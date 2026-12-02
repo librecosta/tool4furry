@@ -1,12 +1,16 @@
+import s from './ToolRuntime.module.scss';
+import { type Locale } from '../i18n/locale';
 import { Component, lazy, Suspense, useMemo, type ReactNode } from 'react';
 import type { Region } from '../config/region';
-import { messages } from '../i18n/messages';
+import type { ToolChromeMessages } from '../i18n/messages';
+import { installMessages } from '../i18n/runtime';
+import type { MessageProjection } from '../i18n/translator';
 import { toolLoaders } from './loaders';
 import { UiProvider } from '../ui/UiProvider';
-import { getPublishedTools, tools } from './registry';
 import ToolPageFrame from './ToolPageFrame';
-import * as stylex from '@stylexjs/stylex';
-import { tokens } from '../styles/tokens.stylex';
+import type { LanguageMenuData } from '../site/language';
+import type { ToolboxDisclosureData } from '../site/toolbox-navigation';
+import type { WorkspaceMode } from './types';
 class LoadBoundary extends Component<
   { children: ReactNode; fallback: ReactNode },
   { failed: boolean }
@@ -22,52 +26,61 @@ class LoadBoundary extends Component<
 export default function ToolRuntime({
   toolId,
   region,
+  locale,
   intro,
-  preview = false,
+  navigation,
+  toolbox,
+  labels: t,
+  title,
+  mode,
+  messageProjection,
 }: {
   toolId: string;
-  region: Region;
+  region: Region; locale: Locale;
   intro?: ReactNode;
-  preview?: boolean;
+  navigation: LanguageMenuData;
+  toolbox: ToolboxDisclosureData;
+  labels: ToolChromeMessages;
+  title: string;
+  mode: WorkspaceMode;
+  messageProjection: MessageProjection;
 }) {
-  const t = messages[region];
-  const definition = (
-    import.meta.env.DEV && preview
-      ? tools.filter((tool) => tool.regions.includes(region))
-      : getPublishedTools(region)
-  ).find((tool) => tool.id === toolId);
   const Tool = useMemo(() => {
+    installMessages(locale, messageProjection);
     const loader = toolLoaders[toolId];
     return loader ? lazy(loader) : null;
-  }, [toolId]);
-  const statusStyle = stylex.props(
+  }, [toolId, locale, messageProjection]);
+  const statusStyle = [
     s.status,
-    definition?.mode === 'canvas' && !intro && s.canvasStatus,
-  );
+    mode === 'canvas' && !intro && s.canvasStatus,
+  ].filter(Boolean).join(' ');
   const fallback = (
-    <p role="alert" {...statusStyle}>
+    <p role="alert" className={statusStyle}>
       {t.unavailable}
     </p>
   );
   return (
     <UiProvider labels={t}>
       <ToolPageFrame
-        region={region}
-        mode={definition?.mode ?? 'custom'}
-        title={definition?.copy[region].title ?? t.unavailable}
-        currentToolId={definition?.id}
+        region={region} locale={locale}
+        mode={mode}
+        title={title}
+        currentToolId={toolId}
         intro={intro}
+        navigation={navigation}
+        toolbox={toolbox}
+        labels={t}
       >
         <div data-tool-runtime={toolId}>
           <LoadBoundary key={toolId} fallback={fallback}>
             <Suspense
               fallback={
-                <p role="status" {...statusStyle}>
+                <p role="status" className={`${statusStyle} ${s.loading}`}>
                   {t.loading}
                 </p>
               }
             >
-              {definition && Tool ? <Tool region={region} /> : fallback}
+              {Tool ? <Tool region={region} locale={locale} /> : fallback}
             </Suspense>
           </LoadBoundary>
         </div>
@@ -75,9 +88,3 @@ export default function ToolRuntime({
     </UiProvider>
   );
 }
-
-const s = stylex.create({
-  status: { padding: tokens.space24, margin: 0 },
-  // Loading/error copy stays below the product entry before a Canvas tool mounts.
-  canvasStatus: { paddingTop: 96 },
-});

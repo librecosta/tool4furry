@@ -1,0 +1,44 @@
+---
+import { localePaths } from '../../../i18n/locale';
+import { getLocalized } from '../../../i18n/localized';
+import { getToolChromeMessages } from '../../../i18n/messages';
+import { projectToolMessages } from '../../../i18n/tool-messages';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { pageLanguageLink } from '../../../config/navigation';
+import ToolRuntime from '../../../tools/ToolRuntime';
+import { getAvailableTools } from '../../../tools/registry';
+import { region, siteLocalePreview } from '../../../config/site';
+import { tools } from '../../../tools/registry';
+import { toolLoaders } from '../../../tools/loaders';
+import { assertValidRegistry } from '../../../tools/validate-registry';
+import { assertPublishedContent, getToolPageContent, getRelatedCatalogEntries } from '../../../site/tool-content';
+import ToolIntro from '../../../components/site/ToolIntro.astro';
+import ToolGuide from '../../../components/site/ToolGuide.astro';
+import { getToolboxDisclosureData } from '../../../site/toolbox-navigation';
+export function getStaticPaths() {
+  assertValidRegistry(tools, toolLoaders, region);
+  assertPublishedContent();
+  return localePaths(region, siteLocalePreview).flatMap(route => getAvailableTools(region, import.meta.env.DEV).map(tool => ({ params: { ...route.params, slug: tool.slug }, props: { ...route.props, tool } })));
+}
+const { tool, locale } = Astro.props;
+const { title } = getLocalized(tool.copy, locale);
+const content = getToolPageContent(tool, region, undefined, import.meta.env.DEV, locale);
+const related = getRelatedCatalogEntries(tool, region, undefined, import.meta.env.DEV, locale);
+---
+<SiteLayout locale={locale} title={title} fullTitle={content.title} description={content.description} workspace noindex={tool.status === 'draft'} documentScroll={tool.mode !== 'canvas'}>
+  <main id="main-content" data-tool-id={tool.id} data-tool-region={region} data-tool-locale={locale}>
+    <ToolRuntime
+      navigation={pageLanguageLink(Astro.url.pathname)}
+      toolbox={getToolboxDisclosureData(region, locale, import.meta.env.DEV)}
+      labels={getToolChromeMessages(locale)}
+      messageProjection={projectToolMessages(tool.id, locale)}
+      title={title}
+      mode={tool.mode}
+      toolId={tool.id}
+      region={region}
+      locale={locale}
+      client:load
+    ><ToolIntro slot="intro" content={content} toolId={tool.id} /></ToolRuntime>
+    <ToolGuide content={content} related={related} locale={locale} />
+  </main>
+</SiteLayout>

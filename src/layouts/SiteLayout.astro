@@ -1,81 +1,112 @@
 ---
-import * as stylex from '@stylexjs/stylex';
-import { region, regionConfig } from '../config/site';
-import { messages } from '../i18n/messages';
-import { siteStyles as s } from '../styles/site';
-import { tokens } from '../styles/tokens.stylex';
+import styles from './SiteLayout.module.scss';
+import { localeMetadata, type Locale } from '../i18n/locale';
+import { hasSupplementalFontProfile } from '../i18n/locale-registry';
+import { getLanguageMenu } from '../site/language';
+import { publicPageGraph, resolvePage } from '../site/page-variants';
+import { region, regionConfig, siteLocalePreview } from '../config/site';
+import { tools } from '../tools/registry';
+import { getSiteMessages } from '../i18n/messages';
+import { resolvePageTheme } from '../styles/theme';
+import appearanceSource from '../styles/appearance-controller.js?raw';
+import navigationSource from '../styles/navigation-disclosure.js?raw';
+import scrollMetrics from '../ui/scroll-metrics.js?raw';
+import scrollSource from '../styles/document-scroll.js?raw';
+import { devOrigins, regions } from '../config/region';
+import DocumentScrollDock from '../components/site/DocumentScrollDock.astro';
+import NavigationControls from '../components/site/NavigationControls.astro';
+import ToolboxDisclosure from '../components/site/ToolboxDisclosure.astro';
 import '@fontsource-variable/dm-sans/wght.css';
 import '@fontsource-variable/noto-sans-sc/wght.css';
-import '../styles/global.css';
+import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import '../styles/global.scss';
 import Brand from '../components/site/Brand.astro';
-interface Props { title: string; fullTitle?: string; description?: string; workspace?: boolean; noindex?: boolean }
-const { title, fullTitle, description, workspace = false, noindex = false } = Astro.props;
-const t = messages[region];
-const canonical = new URL(Astro.url.pathname, regionConfig.site);
+import SiteFooter from '../components/site/SiteFooter.astro';
+interface Props { locale: Locale; title: string; fullTitle?: string; description?: string; workspace?: boolean; noindex?: boolean; documentScroll?: boolean; catalogWorkbench?: boolean }
+const { locale, title, fullTitle, description, workspace = false, noindex = false, documentScroll = true, catalogWorkbench = false } = Astro.props;
+const scrollEnabled = documentScroll && !catalogWorkbench;
+const t = getSiteMessages(locale);
+const page = noindex ? undefined : publicPageGraph.find(Astro.url.pathname, region);
+const seo = page && publicPageGraph.getSeo(page);
+const language = localeMetadata(region, locale);
+const candidate = siteLocalePreview?.locales.includes(locale);
+const candidatePage = candidate && !noindex && resolvePage(Astro.url.pathname, region, tools, false, siteLocalePreview).page;
+const candidateCanonical = candidatePage && new URL(Astro.url.pathname, regionConfig.origin).href;
+const supplementalFont = hasSupplementalFontProfile(language.fontProfile)
+  && (candidate || !!seo) ? `/_fonts/${language.fontProfile}/wght.css` : undefined;
 const resolvedTitle = fullTitle ?? `${title} · Tool4Furry`;
 const resolvedDescription = description ?? t.intro;
-const github = 'https://github.com/librecosta/tool4furry';
+// Static data on the default-locale root only; never an executable enhancement.
+const website = seo && Astro.url.pathname === '/' && locale === regionConfig.defaultLocale
+  ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tool4Furry', url: new URL('/', regionConfig.origin).href }).replace(/</g, '\\u003c')
+  : undefined;
+const socialImage = new URL('/brand/tool4furry-og.png', regionConfig.origin).href;
+const socialImageAlt = t.socialImageAlt;
+const theme = resolvePageTheme(import.meta.env.DEV, import.meta.env.T4F_DEV_APPEARANCE);
+const regionOrigins = JSON.stringify(import.meta.env.DEV ? Object.values(devOrigins) : Object.values(regions).map(value => value.origin));
+// One exact audited inline script; the React and Astro docks share the pure math.
+const documentScrollSource = `(() => {\n${scrollMetrics.replace('export function ', 'function ')}\n${scrollSource}\n})();`;
 ---
 <!doctype html>
-<html lang={regionConfig.lang}>
+<html lang={language.htmlLang} dir={language.direction} data-font-profile={language.fontProfile} data-color-theme={theme.colorTheme} data-appearance={theme.appearance} data-catalog-workbench={catalogWorkbench || undefined} class:list={[styles.themeRoot, catalogWorkbench && styles.viewport]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" as="font" type="font/woff2" href={dmSansLatin} crossorigin="anonymous" />
+    {supplementalFont && <link rel="stylesheet" href={supplementalFont} />}
+    <script is:inline id="t4f-appearance" data-default={theme.appearance} data-region-origins={regionOrigins} set:html={appearanceSource} />
     <meta name="description" content={resolvedDescription} />
     <title>{resolvedTitle}</title>
-    <link rel="icon" type="image/svg+xml" href="/brand/tool4furry-mark.svg" />
-    {!noindex && <>
-      <link rel="canonical" href={canonical} />
+    {website && <script is:inline type="application/ld+json" id="t4f-website" set:html={website} />}
+    <link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/brand/tool4furry-favicon.png" />
+    {seo && <>
+      <link rel="canonical" href={seo.canonical} />
+      {seo.alternates.map(({ lang, url }) => <link rel="alternate" hreflang={lang} href={url} />)}
       <meta property="og:title" content={resolvedTitle} />
       <meta property="og:description" content={resolvedDescription} />
-      <meta property="og:url" content={canonical} />
+      <meta property="og:url" content={seo.canonical} />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="Tool4Furry" />
+      <meta property="og:image" content={socialImage} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:type" content="image/png" />
+      <meta property="og:image:alt" content={socialImageAlt} />
+      <meta property="og:locale" content={seo.ogLocale} />
+      {seo.ogAlternates.map(value => <meta property="og:locale:alternate" content={value} />)}
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={socialImage} />
+      <meta name="twitter:image:alt" content={socialImageAlt} />
     </>}
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
-    {import.meta.env.DEV && <>
-      <link rel="stylesheet" href="/virtual:stylex.css" />
-      <script is:inline type="module" src="/@id/virtual:stylex:css-only"></script>
-    </>}
+    {candidateCanonical && <link rel="canonical" href={candidateCanonical} />}
+    {candidateCanonical && <meta property="og:locale" content={language.ogLocale} />}
+    {!seo && <meta name="robots" content="noindex, nofollow" />}
   </head>
-  <body {...stylex.attrs(s.body)} style={`--t4f-focus: ${tokens.focus};`}>
-    <div {...stylex.attrs(s.frame)}>
-      <a {...stylex.attrs(s.skip)} href="#main-content">{t.skip}</a>
-      {!workspace && <header {...stylex.attrs(s.width)}>
-        <nav {...stylex.attrs(s.nav)} aria-label={t.headerNav}>
-          <Brand />
-          <div {...stylex.attrs(s.navLinks)}>
-            <a {...stylex.attrs(s.navLink)} href="/tools/">{t.tools}</a>
-            <a {...stylex.attrs(s.navLink, s.githubLink)} href={github} aria-label="GitHub">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.61-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
-              </svg>
-              <span {...stylex.attrs(s.githubLabel)}>GitHub</span>
-            </a>
+  <body class:list={[styles.body, catalogWorkbench && styles.viewport]}>
+    <div class:list={[styles.frame, catalogWorkbench && styles.catalogFrame]}>
+      <div data-site-background aria-hidden="true" class={styles.pageBackground}></div>
+      <div data-page-dots aria-hidden="true" class:list={[styles.pageDots, workspace && !documentScroll && styles.workspaceDotsHidden]}>
+        <span data-page-dot-side="left" class:list={[styles.pageDotSide, styles.pageDotsLeft]}></span>
+        <span data-page-dot-side="right" class:list={[styles.pageDotSide, styles.pageDotsRight]}></span>
+      </div>
+      <a class={styles.skip} href="#main-content">{t.skip}</a>
+      {!workspace && <header data-site-header class:list={[styles.fullBleed, styles.productHeader, catalogWorkbench && styles.header]}>
+        <nav class:list={[styles.fluid, styles.nav]} aria-label={t.headerNav}>
+          <div class={styles.navLinks}>
+            <Brand navigation locale={locale} />
+            <ToolboxDisclosure locale={locale} />
           </div>
+          <NavigationControls locale={locale} navigation={getLanguageMenu(Astro.url.pathname, region, undefined, import.meta.env.DEV, siteLocalePreview)} />
         </nav>
       </header>}
       <slot />
-      {!workspace && <footer {...stylex.attrs(s.width)}>
-        <div {...stylex.attrs(s.footer)}>
-          <div {...stylex.attrs(s.footerTop)}>
-            <div>
-              <Brand />
-              <p {...stylex.attrs(s.footerIntro)}>{t.footerIntro}</p>
-              <p {...stylex.attrs(s.ecosystem)}>{t.ecosystem}</p>
-            </div>
-            <nav aria-label={t.footerNav} {...stylex.attrs(s.footerLinks)}>
-              <a {...stylex.attrs(s.navLink)} href="/tools/">{t.tools}</a>
-              <a {...stylex.attrs(s.navLink)} href={github}>GitHub</a>
-              <a {...stylex.attrs(s.navLink)} href={`${github}/blob/master/LICENSE`}>BSD-3-Clause License</a>
-            </nav>
-          </div>
-          <div {...stylex.attrs(s.footerBottom)}>
-            <span>© {new Date().getFullYear()} Tool4Furry</span>
-            <span>{t.footer}</span>
-          </div>
-        </div>
-      </footer>}
+      {!catalogWorkbench && <SiteFooter region={region} locale={locale} />}
     </div>
+    <script is:inline id="t4f-navigation" set:html={navigationSource} />
+    {scrollEnabled && <>
+      <DocumentScrollDock region={region} locale={locale} />
+      <script is:inline id="t4f-document-scroll" set:html={documentScrollSource} />
+    </>}
   </body>
 </html>

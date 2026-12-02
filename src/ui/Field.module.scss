@@ -1,0 +1,23 @@
+@layer t4f-ui {
+  .error {
+    margin: 0;
+    color: var(--t4f-danger);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .area {
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  .disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .label {
+    font-weight: 500;
+  }
+
+}

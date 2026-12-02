@@ -1,0 +1,79 @@
+---
+import styles from './SiteFooter.module.scss';
+import { localizedPath, type Locale } from '../../i18n/locale';
+import { GithubLogoIcon, XLogoIcon } from '@phosphor-icons/react/ssr';
+import type { Region } from '../../config/region';
+import { siteLocalePreview } from '../../config/site';
+import { getComplianceEntries, showCompliancePreview } from '../../config/compliance';
+import { regionLink } from '../../site/language';
+import { getSiteMessages } from '../../i18n/messages';
+import Brand from './Brand.astro';
+
+interface Props { region: Region; locale: Locale }
+const { region, locale } = Astro.props;
+const t = getSiteMessages(locale);
+const github = 'https://github.com/librecosta/tool4furry';
+const companyName = t.footerCompany;
+const compliance = getComplianceEntries(region);
+const icpPreview = showCompliancePreview(region, import.meta.env.DEV, compliance, 'icp');
+const policePreview = showCompliancePreview(region, import.meta.env.DEV, compliance, 'public-security');
+---
+<footer data-site-footer class:list={[styles.fullBleed, styles.fluid, styles.footerRoot]}>
+  <div class={styles.homeWidth}>
+    <div data-footer-brand class={styles.footerTop}>
+      <Brand locale={locale} />
+      <div class={styles.footerSocials}>
+        <a data-footer-social href={github} target="_blank" rel="noopener noreferrer" aria-label={t.github} class={styles.footerSocial}>
+          <GithubLogoIcon size={24} aria-hidden className={styles.footerSocialIcon} />
+        </a>
+        <a data-footer-social href="https://x.com/LibreCostaHQ" target="_blank" rel="noopener noreferrer" aria-label={t.footerX} class={styles.footerSocial}>
+          <XLogoIcon size={24} aria-hidden className={styles.footerSocialIcon} />
+        </a>
+      </div>
+    </div>
+    <nav aria-label={t.footerNav} class={styles.footerLinks}>
+      <div class={styles.footerGroup}>
+        <p class={styles.footerGroupHeading}>{t.footerTools}</p>
+        <a class={styles.footerLink} href={localizedPath('/#tools', region, locale)}><span class={styles.footerLinkText}>{t.featuredTools}</span></a>
+        <a class={styles.footerLink} href={localizedPath('/tools/', region, locale)}><span class={styles.footerLinkText}>{t.browseAll}</span></a>
+      </div>
+      <div class={styles.footerGroup}>
+        <p class={styles.footerGroupHeading}>{t.footerProject}</p>
+        <a class={styles.footerLink} href={localizedPath('/about/', region, locale)}><span class={styles.footerLinkText}>{t.about}</span></a>
+        <a class={styles.footerLink} href={github} target="_blank" rel="noopener noreferrer"><span class={styles.footerLinkText}>{t.source}</span></a>
+        <a data-region-link href={regionLink(Astro.url.pathname, region, undefined, import.meta.env.DEV, siteLocalePreview)} class={styles.footerLink}><span class={styles.footerLinkText}>{region === 'cn' ? t.internationalSite : t.chinaSite}</span></a>
+      </div>
+      <div class={styles.footerGroup}>
+        <p class={styles.footerGroupHeading}>{t.footerSupport}</p>
+        <a class={styles.footerLink} href={`${github}/issues`} target="_blank" rel="noopener noreferrer"><span class={styles.footerLinkText}>{t.feedback}</span></a>
+        <a class={styles.footerLink} href="mailto:contact@librecosta.com"><span class={styles.footerLinkText}>{t.reportVulnerability}</span></a>
+      </div>
+    </nav>
+    <div data-footer-compliance-slot class={styles.footerComplianceSlot}>
+      {(compliance.length > 0 || icpPreview || policePreview) && <div data-site-compliance={compliance.length > 0 || undefined} aria-label={t.footerCompliance} class={styles.footerCompliance}>
+        {icpPreview && <p data-footer-compliance-preview="icp" class:list={[styles.complianceCell, styles.compliancePreview]}>{t.footerIcpPreview}</p>}
+        {compliance.map(entry => <div data-compliance-kind={entry.kind} class:list={[styles.complianceCell, entry.kind === 'public-security' && styles.compliancePolice, entry.kind === 'additional' && styles.complianceAdditional]}>
+          {entry.href ? <a href={entry.href} class={styles.complianceLink}>
+            {entry.iconSrc && <img src={entry.iconSrc} width="20" height="20" alt="" aria-hidden="true" class={styles.complianceIcon} />}
+            <span class={styles.footerLinkText}>{entry.label}</span>
+          </a> : <span class={styles.complianceText}>{entry.label}</span>}
+        </div>)}
+        {policePreview && <p data-footer-compliance-preview="public-security" class:list={[styles.complianceCell, styles.compliancePolice, styles.compliancePreview]}>{t.footerPolicePreview}</p>}
+      </div>}
+    </div>
+    <div data-footer-legal class={styles.footerBottom}>
+      <div class={styles.footerLegal}>
+        <nav aria-label={t.footerLegal} class={styles.footerLegalLinks}>
+          <a class:list={[styles.footerLink, styles.footerLegalLink]} href={localizedPath('/privacy/', region, locale)}><span class={styles.footerLinkText}>{t.privacy}</span></a>
+          <a class:list={[styles.footerLink, styles.footerLegalLink]} href={localizedPath('/terms/', region, locale)}><span class={styles.footerLinkText}>{t.terms}</span></a>
+          <a class:list={[styles.footerLink, styles.footerLegalLink]} href={`${github}/blob/master/LICENSE`}><span class={styles.footerLinkText}>BSD-3-Clause License</span></a>
+        </nav>
+      </div>
+      <span class={styles.footerCopyright}>© {new Date().getFullYear()} {region === 'cn'
+        ? <><a data-footer-attribution href="https://librecosta.cn" target="_blank" rel="noopener noreferrer" class={styles.complianceLink}><span class={styles.footerLinkText}>{companyName}</span></a> ·&nbsp;LibreCosta</>
+        : <>Tool4Furry ·&nbsp;<a data-footer-attribution href="https://librecosta.com" target="_blank" rel="noopener noreferrer" class={styles.complianceLink}><span class={styles.footerLinkText}>LibreCosta</span></a></>
+      }</span>
+    </div>
+
+  </div>
+</footer>

@@ -1,0 +1,17 @@
+# Upstream dependencies
+
+[Package metadata](../package.json) and [the lockfile](../pnpm-lock.yaml) own exact versions. Preserve the upstream assumptions that have actual consumers.
+
+| Upstream boundary | Where to verify |
+| --- | --- |
+| Astro/React generate static content and hydrate scoped islands. Sass/CSS Modules and native variables provide scoped styling. | [Architecture](../.agents/architecture.md), [Astro configuration](../astro.config.mjs), [build guards](../scripts/verify-build.mjs) |
+| Canvas format negotiation can fall back. Native capability and outputs require real format and decode checks. | [Browser codec](../src/tools/image/browser-codec.ts), [codec research](../docs/research/browser-image-codecs.md) |
+| jSquash AVIF uses bounded inputs and the pinned single-thread encoder/hashed WASM. | [AVIF encoder](../src/tools/image/avif-encoder.ts), [notice](../src/tools/image/avif.NOTICE.txt), [Image processing](image-processing.md) |
+| qrcode exposes the reservation layout used by independent QR module classification. Changes to its pinned representation must preserve topology and readback. | [QR matrix tests](../tests/qr-matrix.test.ts), [Creative QR](../docs/creative-qr.md), [qrcode notice](../src/tools/qr-code-generator/qrcode.NOTICE.txt) |
+| Base UI manages overlay, keyboard, and focus mechanics. fflate assists ZIP handling. Tool logic still owns decisions, snapshots and resource validation. | [UI primitives](../docs/ui-primitives.md), [Browser processing](../docs/browser-processing.md), [fflate notice](../src/tools/general/fflate.NOTICE.txt) |
+| react-image-crop owns selection interaction and delegates source geometry, orientation and export to Resize & Crop. | [Crop editor](../src/tools/image-resize-crop/CropEditor.tsx), [notice](../src/tools/image-resize-crop/crop.NOTICE.txt) |
+| Audio MP3/FLAC uses isolated worker resources and a replaceable MP3 worker. | [Audio notice](../src/tools/audio-trimmer/audio-trimmer.NOTICE.txt), [MP3 source kit and rebuild](../src/tools/audio-trimmer/licenses/README.md), [Deployment](../docs/deployment.md#response-headers) |
+
+Project code uses [BSD-3-Clause](../LICENSE). Preserve third-party license terms in [public licenses](../public/licenses/), scoped tool/UI notices and accompanying source or rebuild material. Keep [Wavefield's attribution and license](../src/visuals/wavefield/NOTICE.md) and its served copy. Full font licenses follow their [actual profiles](../docs/localization.md#fonts-and-verification). Keep existing attribution for reused navigation and scrolling references in [TuneShape](../public/licenses/tuneshape.txt) and [Gopher Atlas](../public/licenses/gopher-atlas.txt).
+
+Review upgrades against real boundary changes, including native output behavior, payload/format correctness, memory, cancellation, failure, artifact isolation, and worker/MIME requirements. For binary dependencies, package audit output does not cover embedded codec code. Connect advisories to actual binary versions, wrapper options and reachable paths. [Earlier AVIF implementation and advisory notes](https://github.com/librecosta/tool4furry/blob/47bc92b55c58876da6a2f54e3d75c83102467c8f/docs/history/image-converter-v0.4-v0.6.md) describe their original baseline. [The retired StyleX issue](https://github.com/librecosta/tool4furry/issues/1) is historical. Current styles follow SCSS ownership and delivery in [Architecture](../.agents/architecture.md). Validate CDN behavior and response headers on the relevant host when deploying.

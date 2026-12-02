@@ -1,8 +1,7 @@
+import styles from './SelectField.module.scss';
 import { Select } from '@base-ui/react/select';
 import { CaretDownIcon, CheckIcon } from '@phosphor-icons/react';
-import * as stylex from '@stylexjs/stylex';
-import { controls } from '../styles/controls';
-import { tokens } from '../styles/tokens.stylex';
+import controls from './controls.module.scss';
 import { FieldFrame, useField, type FieldProps } from './Field';
 
 export interface SelectOption {
@@ -16,6 +15,7 @@ export interface SelectFieldProps extends FieldProps {
   options: readonly SelectOption[];
   placeholder?: string;
   name?: string;
+  appearance?: 'default' | 'quiet';
 }
 export function SelectField({
   value,
@@ -23,6 +23,7 @@ export function SelectField({
   options,
   placeholder,
   name,
+  appearance = 'default',
   ...field
 }: SelectFieldProps) {
   const ids = useField(field);
@@ -41,11 +42,11 @@ export function SelectField({
           aria-labelledby={ids.labelId}
           aria-describedby={ids.describedBy}
           aria-invalid={!!field.error || undefined}
-          {...stylex.props(
+          className={[
             controls.input,
             styles.trigger,
-            !!field.error && controls.invalid,
-          )}
+            appearance === 'quiet' && styles.quiet,
+          ].filter(Boolean).join(' ')}
         >
           <Select.Value placeholder={placeholder} />
           <Select.Icon>
@@ -58,24 +59,17 @@ export function SelectField({
             alignItemWithTrigger={false}
             sideOffset={6}
             collisionPadding={12}
-            {...stylex.props(styles.positioner)}
+            className={styles.positioner}
           >
-            <Select.Popup {...stylex.props(styles.popup)}>
+            <Select.Popup className={styles.popup}>
               {options.map((option) => (
                 <Select.Item
                   key={option.value}
                   value={option.value}
                   disabled={option.disabled}
-                  className={(state) =>
-                    stylex.props(
-                      styles.item,
-                      state.selected && styles.selected,
-                      state.highlighted && styles.highlighted,
-                      state.disabled && styles.disabled,
-                    ).className
-                  }
+                  className={styles.item}
                 >
-                  <Select.ItemIndicator {...stylex.props(styles.check)}>
+                  <Select.ItemIndicator className={styles.check}>
                     <CheckIcon size={18} aria-hidden="true" />
                   </Select.ItemIndicator>
                   <Select.ItemText>{option.label}</Select.ItemText>
@@ -88,53 +82,3 @@ export function SelectField({
     </FieldFrame>
   );
 }
-const styles = stylex.create({
-  trigger: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: tokens.space12,
-    textAlign: 'start',
-    cursor: { default: 'pointer', ':disabled': 'not-allowed' },
-    overflowWrap: 'anywhere',
-  },
-  positioner: { zIndex: tokens.layerFloating, maxWidth: 'calc(100vw - 24px)' },
-  popup: {
-    width: 'var(--anchor-width)',
-    maxWidth: 'calc(100vw - 24px)',
-    maxHeight: 'min(320px, var(--available-height))',
-    overflowY: 'auto',
-    overscrollBehavior: 'contain',
-    backgroundColor: tokens.surface,
-    color: tokens.textPrimary,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: tokens.border,
-    borderRadius: tokens.radiusLg,
-    padding: tokens.space4,
-    boxShadow: tokens.shadowFloating,
-  },
-  item: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.space8,
-    minHeight: 44,
-    paddingBlock: tokens.space8,
-    paddingInline: tokens.space12,
-    borderRadius: tokens.radiusSm,
-    fontSize: 14,
-    fontWeight: 500,
-    outline: 'none',
-    cursor: 'pointer',
-    overflowWrap: 'anywhere',
-  },
-  selected: { backgroundColor: tokens.actionTint, color: tokens.action },
-  highlighted: {
-    backgroundColor: tokens.actionTint,
-    color: tokens.action,
-    outline: `2px solid ${tokens.focus}`,
-    outlineOffset: -2,
-  },
-  disabled: { opacity: 0.5, cursor: 'not-allowed' },
-  check: { display: 'flex', width: 18, flexShrink: 0 },
-});

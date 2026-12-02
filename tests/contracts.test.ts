@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import ts from 'typescript';
 import { parseRegion, regions } from '../src/config/region';
-import { getPublishedTools, tools } from '../src/tools/registry';
+import { getAvailableTools, getPublishedTools, tools } from '../src/tools/registry';
 import { toolLoaders } from '../src/tools/loaders';
 import type { ToolDefinition } from '../src/tools/types';
 import { getLabPaths } from '../src/lab/routes';
@@ -19,9 +22,22 @@ const fixture = (
   status,
   regions,
   copy: {
-    cn: { title: '测试', description: '测试' },
-    global: { title: 'Test', description: 'Test' },
+    zh: { title: '测试', description: '测试' },
+    en: { title: 'Test', description: 'Test' },
   },
+});
+it('does not draw focus outlines from focus-within in interaction styles', () => {
+  const files = (dir: string): string[] => readdirSync(dir, {withFileTypes: true}).flatMap(entry => entry.isDirectory() ? files(join(dir, entry.name)) : /\.tsx?$/.test(entry.name) ? [join(dir, entry.name)] : []);
+  const violations: string[] = [];
+  for (const path of files('src')) {
+    const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
+    const visit = (node: ts.Node) => {
+      if (ts.isPropertyAssignment(node) && node.name.getText(source).includes(':focus-within') && /\boutline(?:Style|Width|Color|Offset)?\s*:/.test(node.initializer.getText(source))) violations.push(path);
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  expect(violations).toEqual([]);
 });
 describe('published route boundary', () => {
   it('filters drafts and tools unavailable in the build region', () => {
@@ -43,13 +59,21 @@ describe('published route boundary', () => {
     for (const tool of tools.filter((tool) => tool.status === 'published'))
       expect(toolLoaders[tool.id]).toBeTypeOf('function');
   });
-  it('registers all five lab URLs in dev only', () => {
+  it('allows regional drafts only in development, on the same tool routes', () => {
+    const registry = [fixture('draft', 'draft', ['cn']), fixture('published', 'published', ['cn', 'global'])];
+    expect(getAvailableTools('cn', true, registry).map(tool => tool.slug)).toEqual(['draft', 'published']);
+    expect(getAvailableTools('global', true, registry).map(tool => tool.slug)).toEqual(['published']);
+    expect(getAvailableTools('cn', false, registry)).toEqual(getPublishedTools('cn', registry));
+  });
+  it('registers all lab URLs in dev only', () => {
     expect(getLabPaths(true).map((path) => path.params.mode)).toEqual([
       'canvas',
       'form',
       'batch',
       'ui',
       'files',
+      'hero-effects',
+      'image-fusion',
     ]);
     expect(getLabPaths(false)).toEqual([]);
   });
@@ -57,13 +81,15 @@ describe('published route boundary', () => {
 describe('region configuration', () => {
   it('defaults to Chinese without environment configuration', () => {
     expect(parseRegion(undefined)).toBe('cn');
-    expect(regions.cn).toEqual({
-      lang: 'zh-CN',
-      site: 'https://tool4furry.cn',
+    expect(regions.cn).toMatchObject({
+      defaultLocale: 'zh',
+      origin: 'https://tool4furry.cn',
+      publishedLocales: ['zh', 'en'],
     });
-    expect(regions.global).toEqual({
-      lang: 'en',
-      site: 'https://tool4furry.com',
+    expect(regions.global).toMatchObject({
+      defaultLocale: 'en',
+      origin: 'https://tool4furry.com',
+      publishedLocales: ['en', 'zh', 'zh-Hant', 'ja', 'ko', 'es', 'pt-BR', 'de', 'fr', 'ru', 'it', 'nl', 'pl', 'tr', 'id'],
     });
   });
   it('rejects a typo instead of silently publishing the wrong region', () => {

@@ -1,0 +1,47 @@
+@mixin group {
+  display: flex;
+  padding: var(--t4f-space-4);
+  background-color: var(--t4f-input-surface);
+  border-radius: var(--t4f-radius-md);
+}
+
+@mixin item($size) {
+  transition-property: color, background-color;
+  transition-timing-function: ease-out;
+  transition-duration: 280ms;
+  min-height: $size;
+  min-width: $size;
+  padding-inline: var(--t4f-space-12);
+  border-width: 0;
+  border-radius: var(--t4f-radius-sm);
+  background-color: transparent;
+  color: var(--t4f-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+
+  &:where(:hover) {
+    background-color: var(--t4f-surface-hover);
+    color: var(--t4f-text-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0ms;
+  }
+}
+
+@mixin selected {
+  background-color: var(--t4f-control-selected);
+  color: var(--t4f-control-selected-text);
+  border-width: 0;
+  border-style: none;
+  text-decoration: none;
+  box-shadow: none;
+
+  &:where(:hover:not(:disabled, [aria-disabled='true'])) {
+    background-color: color-mix(in srgb, var(--t4f-accent) 4%, var(--t4f-control-selected));
+  }
+
+  &:where(:active:not(:disabled, [aria-disabled='true'])) {
+    background-color: color-mix(in srgb, var(--t4f-accent) 6%, var(--t4f-control-selected));
+  }
+}

@@ -1,0 +1,13 @@
+---
+import { localePaths } from '../../../i18n/locale';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import ToolsCatalog from '../../../components/site/ToolsCatalog.astro';
+import { region, siteLocalePreview } from '../../../config/site';
+import { getSiteMessages } from '../../../i18n/messages';
+export function getStaticPaths() { return localePaths(region, siteLocalePreview); }
+const { locale } = Astro.props;
+const t = getSiteMessages(locale);
+---
+<SiteLayout locale={locale} title={t.tools} fullTitle={t.catalogTitle} description={t.catalogDescription} catalogWorkbench>
+  <ToolsCatalog region={region} locale={locale} />
+</SiteLayout>

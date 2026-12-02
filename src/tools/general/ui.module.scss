@@ -1,0 +1,13 @@
+@use '../../styles/workbench-recipes' as workbench;
+
+@layer t4f-tools {
+  .stack {
+    @include workbench.field-stack;
+    min-width: 0;
+  }
+
+  .error {
+    color: var(--t4f-danger);
+    overflow-wrap: anywhere;
+  }
+}

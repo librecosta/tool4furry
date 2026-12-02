@@ -1,25 +1,209 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { definition as qrCodeDefinition } from '../src/tools/qr-code-generator/definition';
+import { defaultLocale, localizedPath, type Locale } from '../src/i18n/locale';
+import type { Region } from '../src/config/region';
+import { getLocalized } from '../src/i18n/localized';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import ToolPageFrame from '../src/tools/ToolPageFrame';
+import ToolPageFrameComponent from '../src/tools/ToolPageFrame';
 import WorkbenchLab from '../src/lab/WorkbenchLab';
 import { UiProvider } from '../src/ui/UiProvider';
 import * as registry from '../src/tools/registry';
-import { imageConverterDefinition } from '../src/tools/image-converter/definition';
 import type { ToolDefinition } from '../src/tools/types';
-import { messages } from '../src/i18n/messages';
+import { renderToString } from 'react-dom/server';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import type { ComponentProps } from 'react';
+import { ToolboxDisclosure } from '../src/components/site/ToolboxDisclosure';
+import { getSiteMessages, getToolChromeMessages } from '../src/i18n/messages';
+import { navigationToolIds } from '../src/site/catalog';
+import { getToolboxDisclosureData } from '../src/site/toolbox-navigation';
+import { getLanguageMenu } from '../src/site/language';
 import { setViewport } from './setup';
 
-afterEach(() => vi.restoreAllMocks());
+function frameContext(region: Region, locale: Locale) {
+  return {
+    labels: getToolChromeMessages(locale),
+    navigation: getLanguageMenu(localizedPath('/tools/', region, locale), region),
+    toolbox: getToolboxDisclosureData(region, locale, import.meta.env.DEV),
+  };
+}
+
+function ToolPageFrame(props: Omit<ComponentProps<typeof ToolPageFrameComponent>, keyof ReturnType<typeof frameContext>>) {
+  return <ToolPageFrameComponent {...props} {...frameContext(props.region, props.locale)} />;
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 describe('product navigation', () => {
+  it.each(['form', 'canvas'] as const)('uses one decorative symbol and one responsive wordmark in %s navigation', mode => {
+    render(<ToolPageFrame region="cn" locale="zh" mode={mode} title="Tool">Workspace</ToolPageFrame>);
+    const brand = screen.getByRole('link', { name: `Tool4Furry · ${getSiteMessages('zh').home}` });
+    expect(brand.querySelectorAll('[data-brand-symbol][aria-hidden="true"]')).toHaveLength(1);
+    expect(brand.querySelectorAll('[data-brand-wordmark]')).toHaveLength(1);
+    expect(brand.querySelector('[data-brand-wordmark]')?.textContent).toBe('Tool4Furry');
+    expect(brand.querySelector('img')).toBeNull();
+  });
+
+  it.each([['cn', 'en'], ['global', 'zh']] as const)('renders %s navigation in independent locale %s', (region, locale) => {
+    const { container } = render(<ToolPageFrame region={region} locale={locale} mode="form" title="Tool">Workspace</ToolPageFrame>);
+    expect(screen.getByRole('navigation', { name: getSiteMessages(locale).headerNav })).toBeTruthy();
+    expect(screen.getByRole('link', { name: `Tool4Furry · ${getSiteMessages(locale).home}` }).getAttribute('href')).toBe(localizedPath('/', region, locale));
+    expect(container.querySelector('[data-language-link]:not([aria-current])')?.getAttribute('href')).toBe('/tools/');
+  });
+  it('keeps the role column beside the curated tools and preserves editorial order', async () => {
+    vi.stubEnv('DEV', true);
+    const entries = [...registry.tools].reverse();
+    vi.spyOn(registry, 'getAvailableTools').mockReturnValue(entries);
+    const user = userEvent.setup();
+    const { container } = render(<ToolPageFrame region="cn" locale="zh" mode="form" title="Current" currentToolId="fixture-12">Workspace</ToolPageFrame>);
+    await user.click(screen.getByLabelText(getSiteMessages('zh').featuredTools, { selector: 'summary' }));
+    expect([...container.querySelectorAll('[data-tool-group="featured"] > a')].map(link => link.getAttribute('href')))
+      .toEqual(navigationToolIds.map(id => `/tools/${id}/`));
+    expect(container.querySelector('[data-tool-panel] [aria-current]')).toBeNull();
+    expect(screen.getByRole('link', { name: getSiteMessages('zh').browseAll }).getAttribute('href')).toBe('/tools/');
+    const panel = container.querySelector('[data-tool-panel]')!;
+    const choices = screen.getByRole('group', { name: getSiteMessages('zh').toolboxFilters });
+    expect(panel.children.length).toBe(2);
+    expect(panel.firstElementChild).toBe(choices);
+    expect(choices.firstElementChild).toBe(screen.getByRole('link', { name: getSiteMessages('zh').browseAll }));
+    expect([...choices.querySelectorAll<HTMLButtonElement>('button')].map(button => button.dataset.toolFilter))
+      .toEqual(['featured', 'painter', 'composer', 'developer', 'animator', 'operations', 'studio']);
+    expect(choices.querySelector('[aria-pressed="true"]')?.textContent).toBe(getSiteMessages('zh').toolboxFeatured);
+    expect(panel.lastElementChild?.querySelector('[data-tool-group="featured"]:not([hidden])')).toBeTruthy();
+  });
+  it.each([false, true])('preserves disclosure enhancement before hydration (closing=%s)', async closing => {
+    const host = document.createElement('div');
+    const toolbox = getToolboxDisclosureData('cn', 'zh');
+    host.innerHTML = renderToString(<ToolboxDisclosure toolbox={toolbox} />);
+    document.body.append(host);
+    const details = host.querySelector('details')!;
+    details.open = true;
+    if (closing) details.dataset.toolMotion = 'closing';
+    details.querySelector('summary')!.setAttribute('aria-expanded', String(!closing));
+    const positioner = details.querySelector('[data-tool-positioner]')!;
+    positioner.setAttribute('aria-hidden', String(closing));
+    positioner.toggleAttribute('inert', closing);
+    const selected = details.querySelector('[data-tool-filter="operations"]')!;
+    const featured = details.querySelector<HTMLElement>('[data-tool-group="featured"]')!;
+    const operations = details.querySelector<HTMLElement>('[data-tool-group="operations"]')!;
+    details.querySelector('[data-tool-filter="featured"]')!.setAttribute('aria-pressed', 'false');
+    selected.setAttribute('aria-pressed', 'true');
+    featured.hidden = true;
+    operations.hidden = false;
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let root: Root | undefined;
+    try {
+      await act(async () => { root = hydrateRoot(host, <ToolboxDisclosure toolbox={toolbox} />); });
+      expect(host.querySelector('details')!.open).toBe(true);
+      expect(positioner.hasAttribute('inert')).toBe(closing);
+      expect(details.querySelector('summary')!.getAttribute('aria-expanded')).toBe(String(!closing));
+      expect(selected.getAttribute('aria-pressed')).toBe('true');
+      expect(featured.hidden).toBe(true);
+      expect(operations.hidden).toBe(false);
+      const firstPick = operations.querySelector('a')!;
+      expect(firstPick.hasAttribute('aria-current')).toBe(false);
+      await act(async () => root!.render(<ToolboxDisclosure toolbox={toolbox} currentToolId="qr-code-generator" />));
+      expect(operations.querySelector('a')).toBe(firstPick);
+      expect(firstPick.getAttribute('aria-current')).toBe('page');
+      expect(operations.hidden).toBe(false);
+      expect(details.open).toBe(true);
+      expect(positioner.hasAttribute('inert')).toBe(closing);
+      expect(errors).not.toHaveBeenCalled();
+    } finally {
+      await act(async () => root?.unmount());
+      host.remove();
+    }
+  });
+  it('lets keyboard users reach the compact canvas controls and return to their trigger', async () => {
+    const user = userEvent.setup();
+    render(<ToolPageFrame region="cn" locale="zh" mode="canvas" title="Canvas">Canvas content</ToolPageFrame>);
+    const trigger = screen.getByRole('button', { name: getSiteMessages('zh').navigationOptions });
+    await user.click(trigger);
+    const language = await screen.findByLabelText('切换语言（当前为简体中文）', { selector: 'summary' });
+    await waitFor(() => expect(document.activeElement).toBe(language));
+    await user.click(language);
+    expect(screen.getByRole('link', { name: 'English' }).getAttribute('href')).toBe('/en/tools/');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
+  it('uses the shared appearance controller without replacing tool content or focusing the account slot', async () => {
+    let appearance: 'light' | 'dark' = 'light';
+    vi.stubGlobal('t4fAppearance', {
+      get: () => appearance,
+      toggle: () => {
+        appearance = appearance === 'light' ? 'dark' : 'light';
+        window.dispatchEvent(new Event('t4f:appearance'));
+      },
+    });
+    const user = userEvent.setup();
+    const { container } = render(
+      <ToolPageFrame region="cn" locale="zh" mode="form" title="Tool">
+        <input aria-label="Retained value" defaultValue="file loaded" />
+      </ToolPageFrame>,
+    );
+    const input = screen.getByRole('textbox') as HTMLInputElement;
+    await user.type(input, ' and ready');
+    await user.click(screen.getByRole('button', { name: getSiteMessages('zh').switchDark }));
+    expect(appearance).toBe('dark');
+    expect(screen.getByRole('button', { name: getSiteMessages('zh').switchLight }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('textbox')).toBe(input);
+    expect(input.value).toBe('file loaded and ready');
+    act(() => { appearance = 'light'; window.dispatchEvent(new Event('t4f:appearance')); });
+    expect(screen.getByRole('button', { name: getSiteMessages('zh').switchDark }).getAttribute('aria-pressed')).toBe('true');
+    const account = screen.getByRole('img', { name: getSiteMessages('zh').accountReserved });
+    expect(account.matches('button, a, [tabindex]')).toBe(false);
+    expect(account.querySelector('svg')?.getAttribute('width')).toBe('20');
+    expect(account.querySelector('svg')?.getAttribute('height')).toBe('20');
+    const controls = container.querySelector('[data-navigation-controls]')!;
+    expect([...controls.children].map(element => element.tagName)).toEqual(['DETAILS', 'A', 'BUTTON', 'SPAN']);
+    expect(controls.children[1].getAttribute('href')).toBe('https://github.com/librecosta/tool4furry');
+    expect(controls.children[1].getAttribute('rel')).toBe('noopener noreferrer');
+    expect(controls.querySelector('[data-language-link]:not([aria-current])')?.getAttribute('href')).toBe('/en/tools/');
+  });
+
+  it('keeps form identity in content and lets the Astro intro own the sole H1', () => {
+    const { container, rerender } = render(
+      <ToolPageFrame region="cn" locale="zh" mode="form" title="Form identity">
+        Workspace
+      </ToolPageFrame>,
+    );
+    const header = container.querySelector('[data-tool-page-entry]')!;
+    expect(header.querySelector('h1')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'Form identity',
+    );
+    expect(
+      screen.getByRole('navigation', { name: getSiteMessages('zh').headerNav }),
+    ).toBeTruthy();
+    expect(container.querySelector('summary')!.getAttribute('aria-label')).toBe(getSiteMessages('zh').featuredTools);
+    rerender(
+      <ToolPageFrame
+        region="cn" locale="zh"
+        mode="form"
+        title="Form identity"
+        intro={<h1>Static intro</h1>}
+      >
+        Workspace
+      </ToolPageFrame>,
+    );
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.queryByText('Form identity')).toBeNull();
+    expect(container.querySelectorAll('[data-tool-page-entry]')).toHaveLength(1);
+  });
+
   it.each(['cn', 'global'] as const)(
-    'shows an honest empty toolbox in %s with keyboard dismissal',
+    'keeps the native empty production toolbox and ordinary catalog link in %s',
     async (region) => {
+      vi.stubEnv('DEV', false);
+      vi.spyOn(registry, 'getAvailableTools').mockReturnValue([]);
       const user = userEvent.setup();
-      const t = messages[region];
+      const t = getSiteMessages(defaultLocale(region));
       const { container } = render(
-        <ToolPageFrame region={region} mode="canvas" title="Current identity">
+        <ToolPageFrame region={region} locale={defaultLocale(region)} mode="canvas" title="Current identity">
           Workspace
         </ToolPageFrame>,
       );
@@ -31,42 +215,35 @@ describe('product navigation', () => {
           .getByRole('link', { name: `Tool4Furry · ${t.home}` })
           .getAttribute('href'),
       ).toBe('/');
-      const trigger = screen.getByRole('button', { name: t.tools });
+      const trigger = container.querySelector('summary')!;
       await user.tab(); // Brand link and toolbox are separate focus targets.
       await user.tab();
       expect(document.activeElement).toBe(trigger);
-      await user.keyboard('{Enter}');
-      expect(await screen.findByText(t.empty)).toBeTruthy();
-      expect(
-        screen
-          .getByRole('menu', { name: t.tools })
-          .querySelectorAll(
-            'a[href^="/tools/"]:not([href="/tools/"]), a[href^="/lab/"]',
-          ),
-      ).toHaveLength(0);
-      expect(
-        screen
-          .getByRole('menuitem', { name: t.browseAll })
-          .getAttribute('href'),
-      ).toBe('/tools/');
-      expect(
-        screen.getByRole('menuitem', { name: t.back }).getAttribute('href'),
-      ).toBe('/');
-      await waitFor(() =>
-        expect(document.activeElement).toBe(
-          screen.getByRole('menuitem', { name: t.browseAll }),
-        ),
-      );
-      await user.keyboard('{Escape}');
-      await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
-      expect(document.activeElement).toBe(trigger);
+      await user.click(trigger); // jsdom does not implement native summary Enter activation.
+      const panel = container.querySelector('[data-tool-panel]')!;
+      const browseAll = screen.getByRole('link', { name: t.browseAll });
+      expect(panel.querySelector('[data-tool-group="featured"]')?.textContent).toBe(t.toolboxEmpty);
+      expect([...panel.querySelectorAll('a')]).toEqual([browseAll]);
+      expect(panel.firstElementChild?.firstElementChild).toBe(browseAll);
+      expect(browseAll.getAttribute('href')).toBe('/tools/');
+      expect(screen.queryByRole('menu')).toBeNull();
+      expect(container.querySelector('details')?.open).toBe(true);
+      await user.tab();
+      expect(document.activeElement).toBe(browseAll);
+      for (const button of panel.querySelectorAll('[data-tool-filter]')) {
+        await user.tab();
+        expect(document.activeElement).toBe(button);
+      }
+      await user.click(trigger);
+      expect(container.querySelector('details')?.open).toBe(false);
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
         'Current identity',
       );
     },
   );
 
-  it('only links registry tools published for this region, using flat slugs', async () => {
+  it.each([false, true])('links only available regional tools with DEV=%s, using flat slugs', async (dev) => {
+    vi.stubEnv('DEV', dev);
     const entry = (
       id: string,
       status: ToolDefinition['status'],
@@ -80,49 +257,67 @@ describe('product navigation', () => {
       group: 'image-processing',
       mode: 'form',
       copy: {
-        cn: { title: id, description: '' },
-        global: { title: id, description: '' },
+        zh: { title: id, description: '' },
+        en: { title: id, description: '' },
       },
     });
     const fixtures = [
-      entry('draft', 'draft', ['cn']),
-      entry('overseas', 'published', ['global']),
-      entry('current', 'published', ['cn']),
+      entry('qr-code-generator', 'draft', ['cn']),
+      entry('zip-manager', 'published', ['global']),
+      entry('image-converter', 'published', ['cn']),
+      entry('code-image-generator', 'published', ['cn']),
     ];
-    const original = registry.getPublishedTools;
-    const published = vi
-      .spyOn(registry, 'getPublishedTools')
-      .mockImplementation((region) => original(region, fixtures));
+    const actualTools = structuredClone(registry.tools);
+    const original = registry.getAvailableTools;
+    const available = vi
+      .spyOn(registry, 'getAvailableTools')
+      .mockImplementation((region, dev) => original(region, dev, fixtures));
     const user = userEvent.setup();
     render(
       <ToolPageFrame
-        region="cn"
+        region="cn" locale="zh"
         mode="form"
-        currentToolId="current"
+        currentToolId="code-image-generator"
         title="current"
       >
         Workspace
       </ToolPageFrame>,
     );
-    await user.click(screen.getByRole('button', { name: messages.cn.tools }));
-    const item = await screen.findByRole('menuitem', { name: 'current' });
-    expect(item.getAttribute('href')).toBe('/tools/current-slug/');
+    await user.click(screen.getByLabelText(getSiteMessages('zh').featuredTools, { selector: 'summary' }));
+    const item = await screen.findByRole('link', { name: 'code-image-generator' });
+    expect(item.getAttribute('href')).toBe('/tools/code-image-generator-slug/');
     expect(item.getAttribute('aria-current')).toBe('page');
-    expect(screen.queryByText('draft')).toBeNull();
-    expect(screen.queryByText('overseas')).toBeNull();
-    expect(published).toHaveBeenCalledWith('cn');
-    expect(registry.tools).toEqual([imageConverterDefinition]); // Fixtures never populate the real registry.
-    expect(imageConverterDefinition.status).toBe('draft');
-    expect(original('cn')).toEqual([]);
-    expect(original('global')).toEqual([]);
+    expect(screen.queryByRole('link', { name: 'qr-code-generator' })?.getAttribute('href') ?? null)
+      .toBe(dev ? '/tools/qr-code-generator-slug/' : null);
+    expect(screen.queryByText('image-converter')).toBeNull();
+    expect(screen.queryByText('zip-manager')).toBeNull();
+    expect(available).toHaveBeenCalledWith('cn', dev, registry.tools);
+    expect([...document.querySelectorAll('[data-tool-group="featured"] > a')].map(link => link.getAttribute('href')))
+      .toEqual(dev ? ['/tools/qr-code-generator-slug/', '/tools/code-image-generator-slug/'] : ['/tools/code-image-generator-slug/']);
+    expect(registry.tools).toEqual(actualTools); // Fixtures never populate the real registry.
+    expect(original('cn', false)).toEqual(actualTools);
+    expect(original('global', false)).toEqual(actualTools);
+  });
+
+  it.each([{ region: 'cn', dev: false }, { region: 'global', dev: false }, { region: 'cn', dev: true }, { region: 'global', dev: true }] as const)('links the real published QR Code Generator in the $region toolbox (DEV=$dev)', async ({ region, dev }) => {
+    vi.stubEnv('DEV', dev);
+    const user = userEvent.setup();
+    render(<ToolPageFrame region={region} locale={defaultLocale(region)} mode="form" currentToolId="qr-code-generator" title="QR Code Generator">Workspace</ToolPageFrame>);
+    await user.click(screen.getByLabelText(getSiteMessages(defaultLocale(region)).featuredTools, { selector: 'summary' }));
+    const title = getLocalized(qrCodeDefinition.copy, defaultLocale(region)).title;
+    const item = await screen.findByRole('link', { name: name => name.startsWith(title) });
+    expect(item.getAttribute('href')).toBe('/tools/qr-code-generator/');
+    expect(item.getAttribute('aria-current')).toBe('page');
+    expect(screen.queryByText(getSiteMessages(defaultLocale(region)).empty)).toBeNull();
+    expect(qrCodeDefinition.status).toBe('published');
   });
 
   it('separates DEV navigation from the toolbox and local canvas actions', async () => {
     setViewport();
     const user = userEvent.setup();
     const { container } = render(
-      <UiProvider labels={messages.cn}>
-        <WorkbenchLab region="cn" mode="canvas" />
+      <UiProvider labels={getSiteMessages('zh')}>
+        <WorkbenchLab region="cn" locale="zh" mode="canvas" {...frameContext('cn', 'zh')} />
       </UiProvider>,
     );
     expect(container.querySelectorAll('[data-tool-page-entry]')).toHaveLength(
@@ -147,6 +342,8 @@ describe('product navigation', () => {
       '/lab/batch',
       '/lab/ui',
       '/lab/files',
+      '/lab/hero-effects',
+      '/lab/image-fusion',
     ]);
     expect(
       screen

@@ -1,10 +1,8 @@
-import { defineConfig } from 'vitest/config';
-import stylex from '@stylexjs/unplugin';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  // Compile with the same StyleX transform, without Vite's dev CSS polling server.
-  plugins: [stylex.rollup({ dev: false, runtimeInjection: false })],
   test: {
+    exclude: [...configDefaults.exclude, '**/.local/**', '**/dist/**'],
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
     restoreMocks: true,

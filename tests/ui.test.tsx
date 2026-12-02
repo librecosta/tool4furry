@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Button, IconButton } from '../src/ui/Button';
@@ -7,17 +7,17 @@ import { TextField, TextAreaField } from '../src/ui/TextField';
 import { SelectField } from '../src/ui/SelectField';
 import { CheckboxField } from '../src/ui/CheckboxField';
 import { SliderField } from '../src/ui/SliderField';
-import { Tooltip } from '../src/ui/Tooltip';
+import { HelpPopover, Tooltip } from '../src/ui/Tooltip';
 import { ConfirmDialog } from '../src/ui/ConfirmDialog';
 import { UiProvider } from '../src/ui/UiProvider';
 import { useToast } from '../src/ui/Toast';
-import { messages } from '../src/i18n/messages';
+import { getSiteMessages } from '../src/i18n/messages';
 import UILab from '../src/lab/UILab';
-import { messages as labMessages } from '../src/lab/messages';
+import { getLabMessages } from '../src/lab/messages';
 import { setViewport } from './setup';
 
 beforeEach(() => setViewport());
-const labels = messages.global;
+const labels = getSiteMessages('en');
 
 describe('UI primitives', () => {
   it('keeps button semantics and prevents disabled/loading activation', async () => {
@@ -166,6 +166,7 @@ describe('UI primitives', () => {
           />
           <SliderField
             label="Size"
+            accent="lavender"
             min={0}
             max={10}
             step={2}
@@ -210,6 +211,32 @@ describe('UI primitives', () => {
     );
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByText('Extra help')).toBeNull());
+  });
+  it('opens ordinary hover help after 150ms and makes crop help clickable and keyboard dismissible', async () => {
+    vi.useFakeTimers();
+    try {
+      render(<UiProvider labels={labels}><Tooltip content="Fast hover"><IconButton label="Hover help">?</IconButton></Tooltip></UiProvider>);
+      fireEvent.mouseEnter(screen.getByRole('button', {name: 'Hover help'}));
+      fireEvent.mouseMove(screen.getByRole('button', {name: 'Hover help'}));
+      await act(async () => { await vi.advanceTimersByTimeAsync(149); });
+      expect(screen.queryByText('Fast hover')).toBeNull();
+      await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+      expect(screen.getByText('Fast hover')).toBeDefined();
+    } finally {
+      vi.useRealTimers();
+    }
+    const keyboard = userEvent.setup();
+    render(<HelpPopover label="Crop help" content="Drag or use arrow keys"><IconButton label="Crop help">?</IconButton></HelpPopover>);
+    const trigger = screen.getByRole('button', {name: 'Crop help'});
+    await keyboard.click(trigger);
+    expect(await screen.findByRole('dialog', {name: 'Crop help'})).toBeDefined();
+    expect(screen.getByText('Drag or use arrow keys')).toBeDefined();
+    await keyboard.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await keyboard.tab();
+    act(() => trigger.focus());
+    await keyboard.keyboard('{Enter}');
+    expect(await screen.findByRole('dialog', {name: 'Crop help'})).toBeDefined();
   });
   it('cancels by button/Escape, traps focus and confirms exactly once', async () => {
     const user = userEvent.setup();
@@ -262,16 +289,21 @@ describe('UI primitives', () => {
   });
   it('exposes observable validation and confirmation in the gallery', async () => {
     const user = userEvent.setup();
-    const t = labMessages.cn;
+    const t = getLabMessages('zh');
     render(
-      <UiProvider labels={messages.cn}>
+      <UiProvider labels={getSiteMessages('zh')}>
         <UILab t={t} header={null} />
       </UiProvider>,
     );
-    const fields = within(screen.getByRole('region', { name: t.fields }));
+    expect(screen.getByRole('link', { name: t.gallerySelection }).getAttribute('aria-current')).toBe('location');
+    await user.click(screen.getByRole('link', { name: t.galleryInputs }));
+    const fields = within(await screen.findByRole('form', { name: t.fields }));
+    expect(window.location.hash).toBe('#inputs');
     await user.clear(fields.getByRole('textbox', { name: t.demoName }));
     await user.click(fields.getByRole('button', { name: t.validate }));
     expect(screen.getByRole('alert').textContent).toBe(t.nameError);
+    await user.click(screen.getByRole('link', { name: t.galleryOverlays }));
+    await screen.findByRole('heading', { name: t.galleryOverlays, level: 1 });
     await user.click(screen.getByRole('button', { name: t.confirmTrigger }));
     await user.click(screen.getByRole('button', { name: t.cancel }));
     expect(screen.getByText(`${t.confirmed}: 0`)).toBeTruthy();
@@ -280,11 +312,27 @@ describe('UI primitives', () => {
       screen.getByRole('button', { name: t.confirm }),
     );
     expect(screen.getByText(`${t.confirmed}: 1`)).toBeTruthy();
+    window.history.replaceState(null, '', window.location.pathname);
   });
 });
 
 describe('island toast queue', () => {
-  it('upserts by id, limits to three, labels types and closes manually', async () => {
+  it('coalesces repeated success feedback and dismisses it in 2–2.5 seconds', async () => {
+    const user = userEvent.setup();
+    function Example() {
+      const toast = useToast();
+      return <Button onClick={() => toast.notify({ type: 'success', title: 'Copied' })}>Copy</Button>;
+    }
+    render(<UiProvider labels={labels}><Example/></UiProvider>);
+    await user.click(screen.getByRole('button', { name: 'Copy' }));
+    await user.click(screen.getByRole('button', { name: 'Copy' }));
+    await user.click(screen.getByRole('button', { name: 'Copy' }));
+    expect(document.querySelectorAll('[data-toast]')).toHaveLength(1);
+    expect(screen.getByRole('dialog', { name: 'Copied' })).toBeTruthy();
+    expect(screen.queryByText(labels.toastSuccess)).toBeNull();
+    await waitFor(() => expect(screen.queryByText('Copied')).toBeNull(), { timeout: 2800 });
+  });
+  it('upserts by id, limits to three, avoids duplicate type titles and closes manually', async () => {
     const user = userEvent.setup();
     function Example() {
       const toast = useToast();
@@ -328,7 +376,7 @@ describe('island toast queue', () => {
     expect(
       document.querySelectorAll('[data-toast][data-type="error"]'),
     ).toHaveLength(1);
-    expect(screen.getByText(labels.toastError)).toBeTruthy();
+    expect(screen.queryByText(labels.toastError)).toBeNull();
     await user.tab();
     const firstToast = document.querySelector('[data-toast]')!;
     await user.click(

@@ -1,14 +1,26 @@
 ---
+import { defaultLocale } from '../../i18n/locale';
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import { pageLanguageLink } from '../../config/navigation';
 import LabRuntime from '../../lab/LabRuntime';
 import { getLabPaths, type LabMode } from '../../lab/routes';
 import { region } from '../../config/site';
-import { messages } from '../../lab/messages';
+import { getLabMessages } from '../../lab/messages';
+import { getToolChromeMessages } from '../../i18n/messages';
+import { projectToolMessages } from '../../i18n/tool-messages';
+import { getToolboxDisclosureData } from '../../site/toolbox-navigation';
 export function getStaticPaths() { return getLabPaths(import.meta.env.DEV); }
 interface Props { mode: LabMode }
 const { mode } = Astro.props;
-const t = messages[region];
+const locale = defaultLocale(region);
+const t = getLabMessages(locale);
 ---
-<SiteLayout title={`${t.lab} / ${t[mode]}`} workspace noindex>
-  <main id="main-content"><LabRuntime mode={mode} region={region} client:load /></main>
+<SiteLayout locale={locale} title={`${t.lab} / ${t[mode]}`} workspace noindex documentScroll={false}>
+  <main id="main-content"><LabRuntime
+    navigation={pageLanguageLink(Astro.url.pathname)}
+    toolbox={getToolboxDisclosureData(region, locale, true)}
+    labels={getToolChromeMessages(locale)}
+    messageProjection={projectToolMessages('lab', locale)}
+    mode={mode} region={region} locale={locale} client:load
+  /></main>
 </SiteLayout>

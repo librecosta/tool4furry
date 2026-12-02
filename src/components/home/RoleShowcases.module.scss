@@ -1,0 +1,178 @@
+@use '../../styles/editorial-link';
+
+.inner {
+  max-width: 1600px;
+  margin-inline: auto;
+  width: 100%;
+  padding-inline: clamp(16px, 3vw, 48px);
+}
+
+.rolesSection {
+  padding-block: 0 40px;
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 32px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (max-width: 760px) {
+    gap: 32px;
+  }
+}
+
+.role {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.roleHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  @media (max-width: 360px) {
+    flex-wrap: wrap;
+  }
+}
+
+.roleIdentity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.roleTitle {
+  font-size: 21px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.roleDescription {
+  margin: 4px 0 0;
+  color: var(--t4f-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.link {
+  @include editorial-link.action;
+
+  font-size: 14px;
+}
+
+.roleMore {
+  flex-shrink: 0;
+}
+
+.linkText {
+  @include editorial-link.label;
+}
+
+.roleBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.roleWithArtwork {
+  grid-template-columns: clamp(110px, 10vw, 145px) minmax(0, 1fr);
+
+  @media (max-width: 600px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.roleVisual {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  align-self: end;
+
+  @media (max-width: 600px) {
+    display: none;
+  }
+}
+
+.roleToolArea {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.roleTools {
+  display: grid;
+  grid-auto-flow: row;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+
+  @container (min-width: 300px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (min-width: 460px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.roleTool {
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 8px;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--t4f-radius-sm);
+  background-color: transparent;
+  transition-property: background-color;
+  transition-duration: 220ms;
+  transition-timing-function: ease;
+
+  &:where(:hover) {
+    background-color: var(--t4f-surface-hover);
+  }
+
+  &:where(:focus-visible) {
+    background-color: var(--t4f-surface-hover);
+  }
+
+  &:where(:active) {
+    background-color: var(--t4f-surface-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0ms;
+  }
+}
+
+.roleToolTitle {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.roleEmpty {
+  align-self: center;
+  color: var(--t4f-text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}

@@ -1,4 +1,5 @@
 import type { ToolDefinition } from '../../src/tools/types';
+import { localeIds } from '../../src/i18n/locale-registry';
 
 // Never imported by application code or committed to the production registry.
 export function fixtureTool(
@@ -16,8 +17,11 @@ export function fixtureTool(
     status: 'published',
     regions: ['cn', 'global'],
     copy: {
-      cn: { title: `${id} 中文`, description: '仅用于测试的说明' },
-      global: { title: `${id} English`, description: 'Test-only description' },
+      ...Object.fromEntries(localeIds.map(locale => [
+        locale, { title: `${id} ${locale}`, description: 'Test-only description' },
+      ])),
+      zh: { title: `${id} 中文`, description: '仅用于测试的说明' },
+      en: { title: `${id} English`, description: 'Test-only description' },
     },
     ...overrides,
   };

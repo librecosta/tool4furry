@@ -1,0 +1,13 @@
+@mixin syntax-colors {
+  --syntax-structure: #6d5883;
+  --syntax-string: #28634c;
+  --syntax-number: #785313;
+  --syntax-literal: #365f7a;
+
+  :global(html[data-appearance='dark']) & {
+    --syntax-structure: #c0b0d6;
+    --syntax-string: #83d6ae;
+    --syntax-number: #e7c47c;
+    --syntax-literal: #acc7d1;
+  }
+}

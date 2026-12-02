@@ -1,14 +1,17 @@
+import { defaultLocale } from '../src/i18n/locale';
 import { describe, expect, it } from 'vitest';
 import {
   getCatalogEntries,
   getHomepageEntries,
   getCatalogSections,
-  getDiscoverySections,
-  getSwitcherTools,
 } from '../src/site/catalog';
 import type { ToolDefinition } from '../src/tools/types';
 import { fixtureTools } from './fixtures/tools';
 import { assertValidRegistry } from '../src/tools/validate-registry';
+import { imageResizeCropDefinition } from '../src/tools/image-resize-crop/definition';
+import { imageConverterDefinition } from '../src/tools/image-converter/definition';
+import { tools } from '../src/tools/registry';
+import { paletteExtractorDefinition } from '../src/tools/palette-extractor/definition';
 
 // Test-only metadata; never registered as a real tool or given a loader.
 function fixture(
@@ -24,8 +27,8 @@ function fixture(
     status: 'published',
     regions: ['cn', 'global'],
     copy: {
-      cn: { title: `${id} 中文`, description: '中文说明' },
-      global: { title: `${id} English`, description: 'English description' },
+      zh: { title: `${id} 中文`, description: '中文说明' },
+      en: { title: `${id} English`, description: 'English description' },
     },
     ...overrides,
   };
@@ -36,6 +39,66 @@ describe('static tool discovery', () => {
     expect(getCatalogEntries('cn', [])).toEqual([]);
     expect(getCatalogEntries('global', [])).toEqual([]);
   });
+
+  it.each(['cn', 'global'] as const)(
+    'discovers the complete Published catalog in %s',
+    (region) => {
+      const entries = getCatalogEntries(region, undefined, true);
+      expect(entries.map((entry) => [entry.id, entry.href, entry.title])).toEqual([
+        ['image-converter', '/tools/image-converter/', imageConverterDefinition.copy[defaultLocale(region)]!.title],
+        ['image-resize-crop', '/tools/image-resize-crop/', imageResizeCropDefinition.copy[defaultLocale(region)]!.title],
+        ['palette-extractor', '/tools/palette-extractor/', paletteExtractorDefinition.copy[defaultLocale(region)]!.title],
+        ...tools.slice(3).map(tool => [tool.id, `/tools/${tool.slug}/`, tool.copy[defaultLocale(region)]!.title]),
+      ]);
+      expect(getHomepageEntries(region, undefined, [], true)).toEqual([]);
+      const categoryOrder = [
+        'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata',
+        'qr-code-generator', 'color-contrast',
+        'video-frame-extractor', 'code-image-generator', 'svg-converter',
+        'audio-trimmer',
+        'text-cleaner', 'text-diff', 'markdown-editor', 'subtitle-tools',
+        'pdf-merge', 'pdf-split', 'images-to-pdf',
+        'json-formatter', 'url-base64', 'timestamp-converter',
+        'csv-json-converter', 'regex-tester', 'uuid-generator',
+        'zip-manager', 'batch-file-renamer', 'file-hash',
+      ];
+      const published = entries.filter(entry => entry.status === 'published');
+      expect(getCatalogEntries(region)).toEqual(published);
+      expect(published).toEqual(entries);
+      expect(getHomepageEntries(region).map(entry => entry.id)).toEqual([
+        'image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor',
+      ]);
+      for (const dev of [false, true]) {
+        expect(getCatalogSections(region, undefined, dev).flatMap(section =>
+          section.groups.flatMap(group => group.entries.map(entry => entry.id)),
+        )).toEqual(categoryOrder);
+      }
+      expect(imageConverterDefinition.status).toBe('published');
+      expect(imageResizeCropDefinition.status).toBe('published');
+      expect(paletteExtractorDefinition.status).toBe('published');
+    },
+  );
+
+  it.each(['cn', 'global'] as const)(
+    'keeps regional draft visibility consistent across DEV %s discovery',
+    (region) => {
+      const otherRegion = region === 'cn' ? 'global' : 'cn';
+      const list: ToolDefinition[] = [
+        ...fixtureTools(1),
+        { ...fixtureTools(1)[0], id: 'local-draft', slug: 'local-draft', status: 'draft', regions: [region] },
+        { ...fixtureTools(1)[0], id: 'other-draft', slug: 'other-draft', status: 'draft', regions: [otherRegion] },
+      ];
+      const entries = getCatalogEntries(region, list, true);
+      expect(entries.map((entry) => entry.id)).toEqual(['fixture-1', 'local-draft']);
+      expect(getHomepageEntries(region, list, ['other-draft'], true)).toEqual([]);
+      expect(getHomepageEntries(region, list, ['local-draft'], true).map(entry => entry.id)).toEqual(['local-draft']);
+      expect(getHomepageEntries(region, list, ['local-draft'])).toEqual([]);
+      expect(getCatalogSections(region, list, true).flatMap((section) =>
+        section.groups.flatMap((group) => group.entries),
+      )).toEqual(entries);
+      expect(getCatalogEntries(region, list).map((entry) => entry.id)).toEqual(['fixture-1']);
+    },
+  );
 
   it.each(['cn', 'global'] as const)(
     'includes only published tools for %s, with localized card data and real route shapes',
@@ -57,8 +120,8 @@ describe('static tool discovery', () => {
         categoryId: 'images',
         groupId: 'image-processing',
         group: region === 'cn' ? '图片处理' : 'Image Processing',
-        audiences: [],
-        contexts: [],
+        roles: [],
+        status: 'published',
       });
       expect(registry.map((tool) => tool.status)).toEqual([
         'published',
@@ -109,25 +172,18 @@ describe('static tool discovery', () => {
       const list = fixtureTools(count);
       const entries = getCatalogEntries('cn', list);
       const sections = getCatalogSections('cn', list);
+      expect(getCatalogEntries('cn', list, true)).toEqual(entries);
+      expect(getHomepageEntries('cn', list, undefined, true)).toEqual(getHomepageEntries('cn', list));
+      expect(getCatalogSections('cn', list, true)).toEqual(sections);
       expect(
         sections.flatMap((section) =>
           section.groups.flatMap((group) => group.entries),
         ),
       ).toEqual(entries);
-      expect(getHomepageEntries('cn', list)).toHaveLength(Math.min(9, count));
-      expect(getSwitcherTools(list)).toHaveLength(Math.min(6, count));
-      for (const discovery of getDiscoverySections('cn', list)) {
-        expect(new Set(discovery.entries.map((entry) => entry.id)).size).toBe(
-          count,
-        );
-        expect(discovery.entries.map((entry) => entry.href)).toEqual(
-          entries.map((entry) => entry.href),
-        );
-      }
-      if (!count) expect(getDiscoverySections('cn', list)).toEqual([]);
+      expect(getHomepageEntries('cn', list)).toEqual([]);
     },
   );
-  it('filters editorial IDs, deduplicates and fills in stable registry order', () => {
+  it('filters editorial IDs and deduplicates without filling empty slots', () => {
     const list = [
       fixture('draft', { status: 'draft' }),
       fixture('global', { regions: ['global'] }),
@@ -141,15 +197,9 @@ describe('static tool discovery', () => {
         'fixture-12',
         'fixture-12',
       ]).map((entry) => entry.id),
-    ).toEqual([
-      'fixture-12',
-      ...Array.from({ length: 8 }, (_, i) => `fixture-${i + 1}`),
-    ]);
+    ).toEqual(['fixture-12']);
     expect(getCatalogSections('cn', list).map((section) => section.id)).toEqual(
       ['images'],
     );
-    expect(
-      getDiscoverySections('cn', list).map((section) => section.id),
-    ).toEqual(['audience-creator', 'audience-developer', 'context-studio']);
   });
 });

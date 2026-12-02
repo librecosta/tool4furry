@@ -21,10 +21,11 @@ jobs:
           run_install: false
       - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version-file: '.nvmrc'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: pnpm i18n:check
       - run: pnpm test
       - run: pnpm build:cn
       - run: pnpm build:global

@@ -1,0 +1,27 @@
+---
+import { getLocalized } from '../../i18n/localized';
+import styles from './PrinciplesStory.module.scss';
+import type { Region } from '../../config/region';
+import type { Locale } from '../../i18n/locale';
+import { homepageCopy } from '../../site/homepage-showcase';
+import revealSource from '../../styles/principles-reveal.js?raw';
+interface Props { region: Region; locale: Locale }
+const { locale } = Astro.props;
+const c = getLocalized(homepageCopy, locale);
+---
+<section data-home-section="principles" aria-labelledby="principles-heading" class:list={[styles.inner, styles.principles]}>
+  <div class={styles.editorial}>
+    <div data-principles-part="title" class:list={[styles.principlesTitle, styles.principlesMotion, styles.principlesTitleReveal]}>
+      <h2 id="principles-heading" class:list={[styles.principlesHeading, locale === 'en' && styles.principlesHeadingEnglish]}>{c.principlesTitle}</h2>
+      {c.principlesSubtitle && <span lang="en" class={styles.principlesSubtitle}>{c.principlesSubtitle}</span>}
+    </div>
+    <div class={styles.principlesText}>
+      <p data-principles-part="intro" class:list={[styles.principlesBody, styles.principlesMotion, styles.principlesIntroReveal]}>{c.principlesIntro}</p>
+      <p data-principles-part="detail" class:list={[styles.principlesBody, styles.principlesDetail, styles.principlesMotion, styles.principlesDetailReveal]}>{c.principlesDetail}</p>
+    </div>
+    <div data-principles-part="link" class:list={[styles.principlesLink, styles.principlesMotion, styles.principlesLinkReveal]}>
+      <a href="https://github.com/librecosta/tool4furry" target="_blank" rel="noopener noreferrer" class={styles.link}><span class={styles.linkText}>{c.principlesSource}</span></a>
+    </div>
+  </div>
+</section>
+<script is:inline id="t4f-home-principles" set:html={revealSource} />
