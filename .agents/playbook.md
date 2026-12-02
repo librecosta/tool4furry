@@ -12,14 +12,18 @@ Stop both confirmed DEV services before check/build to avoid shared generated-ca
 
 ## Verification
 
-Use checks that establish the affected behavior. Existing commands:
+Use lightweight, targeted verification for routine development. Existing tests and guards may be simplified, updated, or removed when they no longer provide meaningful assurance. Reserve comprehensive verification for integration, release preparation, and changes with substantial impact. Judge verification by the product behavior it establishes. Test counts, coverage, and gate counts are secondary.
+
+Keep engineering limits permissive and proportional to real technical, security, and correctness needs. Support valid inputs and real user workflows, and keep internal engineering complexity out of the user experience.
+
+The repository provides these verification commands.
 
 - `pnpm check` — Astro and TypeScript.
 - `pnpm i18n:check` — locale resources, message contracts and production projection.
 - `pnpm exec vitest run tests/<relevant-file>` — focused tests; `pnpm test` — full suite.
 - `pnpm build:cn` and `pnpm build:global` — regional static outputs and the built-in `scripts/verify-build.mjs` guards. `pnpm build` is the CN alias.
 
-For a full pass, run check, i18n check, tests and the two builds after stopping DEV. Existing GitHub Actions use the repository commands with a frozen install. No new test matrix is needed for routine work.
+For a full pass, run check, i18n check, tests and the two builds after stopping DEV. Existing GitHub Actions use the repository commands with a frozen install.
 
 For UI changes, inspect the actual affected browser behavior and visual state, including relevant viewport, keyboard, motion and theme conditions. For file/algorithm changes, verify actual output bytes, correctness, task ownership and failure/cancellation behavior where applicable. A build is not proof of visual or runtime quality. Measure before/after under comparable conditions for performance work. Report what was actually checked. Simulated mobile viewports are not physical device tests.
 
