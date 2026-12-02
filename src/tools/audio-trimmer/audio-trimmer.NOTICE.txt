@@ -30,7 +30,7 @@ The same-origin "MP3 source and rebuild kit" download beside this notice
 includes the complete LAME source, Bridge, Worker source and build script.
 Copies of the kit and rebuild/replacement instructions are also here:
 https://github.com/librecosta/tool4furry/raw/refs/heads/develop/src/tools/audio-trimmer/licenses/mp3-encoder-rebuild.tar.gz
-https://github.com/librecosta/tool4furry/blob/develop/docs/evidence/b15-audio/mp3-rebuild.md
+https://github.com/librecosta/tool4furry/blob/develop/src/tools/audio-trimmer/licenses/README.md
 
 Recipients may modify the LGPL-covered component for their own use and
 reverse engineer this work to debug those modifications. The separately

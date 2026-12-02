@@ -1,32 +1,17 @@
-# 上游依赖契约
+# Upstream dependencies
 
-只记录实际影响兼容性和维护的边界；版本以 [package.json](../package.json) / [pnpm-lock.yaml](../pnpm-lock.yaml) 为准，不复制整份依赖表。
+[Package metadata](../package.json) and [the lockfile](../pnpm-lock.yaml) own exact versions. Preserve the upstream assumptions that have actual consumers.
 
-| 上游 | 实际依赖与假设 | 验证入口 |
-| --- | --- | --- |
-| 浏览器原生编解码 | PNG/JPEG/WebP 原生优先；能显示不等于能编码，非空 toBlob 不等于所请求格式；检查实际输出和能力失败 | `browser-codec.ts`、`inspect-image.ts`、`inspect-avif.ts` 及真实浏览器证据 |
-| Astro / React | SSG 正文与固定 Island 边界；无 SSR 服务，动态工具在 ToolRuntime 内懒加载 | `astro.config.mjs`、`ToolRuntime.tsx`、静态产物守卫 |
-| Sass / CSS Modules | Astro/Vite 原生编译、工具按需 CSS、原生变量驱动主题；无运行时 CSS 注入 | `tokens.scss`、主题/样式测试、正式产物 CSS |
-| jSquash AVIF | 固定单线程 encoder 与独立哈希 WASM，只接受受限 RGBA/参数；不分发包内 decoder 或多线程变体 | `avif-encoder.ts`、`avif.worker.ts`、AVIF 检查/测试与 NOTICE |
-| Base UI / fflate | 弹层键盘/焦点/Portal 与按需 ZIP；资源和快照责任仍归工具，不由库替代业务校验 | UI、预览、ZIP 相关测试 |
-| react-image-crop | Resize & Crop 单图裁剪的指针/触控/键盘交互；只负责响应式选区，方向、Source 像素与输出仍归工具；局部变量及 Reduced Motion 覆盖 | `image-resize-crop/CropEditor.tsx`、`crop.css`、`crop.NOTICE.txt`（ISC）与 Resize 定向测试 |
+| Upstream boundary | Where to verify |
+| --- | --- |
+| Astro/React generate static content and hydrate scoped islands. Sass/CSS Modules and native variables provide scoped styling. | [Architecture](../.agents/architecture.md), [Astro configuration](../astro.config.mjs), [build guards](../scripts/verify-build.mjs) |
+| Canvas format negotiation can fall back. Native capability and outputs require real format and decode checks. | [Browser codec](../src/tools/image/browser-codec.ts), [codec research](../docs/research/browser-image-codecs.md) |
+| jSquash AVIF uses bounded inputs and the pinned single-thread encoder/hashed WASM. | [AVIF encoder](../src/tools/image/avif-encoder.ts), [notice](../src/tools/image/avif.NOTICE.txt), [Image processing](image-processing.md) |
+| qrcode exposes the reservation layout used by independent QR module classification. Changes to its pinned representation must preserve topology and readback. | [QR matrix tests](../tests/qr-matrix.test.ts), [Creative QR](../docs/creative-qr.md), [qrcode notice](../src/tools/qr-code-generator/qrcode.NOTICE.txt) |
+| Base UI manages overlay, keyboard, and focus mechanics. fflate assists ZIP handling. Tool logic still owns decisions, snapshots and resource validation. | [UI primitives](../docs/ui-primitives.md), [Browser processing](../docs/browser-processing.md), [fflate notice](../src/tools/general/fflate.NOTICE.txt) |
+| react-image-crop owns selection interaction and delegates source geometry, orientation and export to Resize & Crop. | [Crop editor](../src/tools/image-resize-crop/CropEditor.tsx), [notice](../src/tools/image-resize-crop/crop.NOTICE.txt) |
+| Audio MP3/FLAC uses isolated worker resources and a replaceable MP3 worker. | [Audio notice](../src/tools/audio-trimmer/audio-trimmer.NOTICE.txt), [MP3 source kit and rebuild](../src/tools/audio-trimmer/licenses/README.md), [Deployment](../docs/deployment.md#response-headers) |
 
-## 已退役的开发兼容补丁
+Project code uses [BSD-3-Clause](../LICENSE). Preserve third-party license terms in [public licenses](../public/licenses/), scoped tool/UI notices and accompanying source or rebuild material. Keep [Wavefield's attribution and license](../src/visuals/wavefield/NOTICE.md) and its served copy. Full font licenses follow their [actual profiles](../docs/localization.md#fonts-and-verification). Keep existing attribution for reused navigation and scrolling references in [TuneShape](../public/licenses/tuneshape.txt) and [Gopher Atlas](../public/licenses/gopher-atlas.txt).
 
-V0.9-C 完成 SCSS 迁移后移除 StyleX、虚拟 CSS link 和本地刷新模块，主题只使用原生变量。原 [Tool4Furry #1](https://github.com/librecosta/tool4furry/issues/1) 与 [历史基础记录](../docs/history/foundation-v0.1.md) 保留当时的 FOUC 定位证据，不构成继续恢复该补丁或运行时样式注入的要求。
-
-## 许可与安全维护
-
-- 项目自有代码采用 [BSD-3-Clause](../LICENSE)；第三方组件保持各自条款，不能用项目许可证替代。
-- 自托管字体授权保留于 [DM Sans OFL](../public/licenses/dm-sans-OFL.txt)、[Noto Sans SC OFL](../public/licenses/noto-sans-sc-OFL.txt)；滚动参考许可见 [gopher-atlas.txt](../public/licenses/gopher-atlas.txt)。
-- TC、JP、KR 和 Cyrillic 补充字体随各地区实际启用的字体配置交付，并在 `/_fonts/<profile>/OFL.txt` 附带相应包的完整许可及版权声明。[字体交付契约](../docs/research/i18n/typography-resources.md)
-- AVIF [avif.NOTICE.txt](../src/tools/image/avif.NOTICE.txt) 保留 wrapper 的 Apache-2.0、libavif/libaom 许可与专利声明，随实际资源交付。Wavefield 来源/修改及 BSD 通知见 [NOTICE](../src/visuals/wavefield/NOTICE.md)。品牌及正式素材来源见 [视觉说明](../docs/visual-foundation.md)。
-- Wavefield NOTICE 同时保留参考场景/设计授权尚未独立确认的来源边界；自有代码的 BSD 和 Motion 包的 MIT 不能被描述为替第三方设计授权。文档整理不将该既有待核验事项改写为已解决。
-- 已固定的 AVIF 二进制包含旧底层编码组件；npm audit 不覆盖 WASM 内 C++。D2 没有确认当前受限单帧编码入口可达的严重阻断路径，**不等于无漏洞证明**。新通告须结合 wrapper、启用参数、二进制版本和可达路径评估；明确可触发的严重问题阻止交付。
-- D2 对构建依赖审计的告警和当时判断保留于 [历史审计](../docs/history/image-converter-v0.4-v0.6.md)；本文不把该次检查称作持续有效的全量安全结论，也不自行升级依赖。
-
-## 升级与部署假设
-
-重要依赖升级先检查上游变更/许可与实际适配边界，再验证受影响真实输出、取消/失败、内存/缓存和静态资源隔离；主题/框架升级验证首帧、Portal 与 HMR。重大依赖方向变化才考虑 ADR。
-
-当前资源以静态 URL 交付，加载失败明确报错且不无限重试或偷偷换格式。不增加 COOP/COEP、多线程或缓存系统作为隐含要求。本地 HTTP MIME/哈希/304 证据不能推导 EdgeOne/Cloudflare 等 CDN 已通过；真实 CDN、HTTPS、缓存与托管单文件限制待部署时独立确认。
+Review upgrades against real boundary changes, including native output behavior, payload/format correctness, memory, cancellation, failure, artifact isolation, and worker/MIME requirements. For binary dependencies, package audit output does not cover embedded codec code. Connect advisories to actual binary versions, wrapper options and reachable paths. [Earlier AVIF implementation and advisory notes](https://github.com/librecosta/tool4furry/blob/47bc92b55c58876da6a2f54e3d75c83102467c8f/docs/history/image-converter-v0.4-v0.6.md) describe their original baseline. [The retired StyleX issue](https://github.com/librecosta/tool4furry/issues/1) is historical. Current styles follow SCSS ownership and delivery in [Architecture](../.agents/architecture.md). Validate CDN behavior and response headers on the relevant host when deploying.

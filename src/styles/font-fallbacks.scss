@@ -4,7 +4,7 @@
 // Chinese mixed text needs a different 400 face; applying that fit to English
 // causes a new wrap. Both aliases retain the verified brand match at 700.
 // Each override divides the target metric by size-adjust. See the font audit in
-// docs/styling-foundation-v0.9.md for the corpus, platform and remaining limits.
+// docs/localization.md#fonts-and-verification for the corpus, platform and limits.
 @layer base {
   @each $family in ('T4F DM Sans Fallback', 'T4F DM Mixed Fallback') {
     @each $weight, $face, $size, $ascent, $descent in (

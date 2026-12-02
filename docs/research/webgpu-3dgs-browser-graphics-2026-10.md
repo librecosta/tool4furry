@@ -1,6 +1,6 @@
 # WebGPU、3D Gaussian Splatting 与浏览器图形技术路线调研
 
-> **Research / 历史技术储备**：保留 2026-10-20 的研究判断，不代表本轮批准新图形功能。后续正式首页的 Wavefield 移植与 DEV-only HSN-1 是不同实现，当前边界见 [站点说明](../site-homepage.md)；本文不取代源码、测试或现行契约。
+> **Research / 历史技术储备**：保留 2026-10-20 的研究判断，不代表本轮批准新图形功能。后续正式首页的 Wavefield 移植与 DEV-only HSN-1 是不同实现，当前边界见 [站点说明](../site-and-discovery.md)；本文不取代源码、测试或现行契约。
 
 > 调研日期：2026-10-20  
 > 项目：Tool4Furry  
@@ -17,7 +17,7 @@
 - 若未来确有大型高斯场景需求，优先研究 PlayCanvas / SuperSplat 的 WebGPU 渲染与 WebGL 2 回退、SOG 和 Streamed SOG；若以 Mesh/角色为主，优先验证 Three.js。
 - **按真实需求选型，不按“Canvas → WASM → WebGL → WebGPU”的固定顺序升级。** WASM 和 GPU API 不存在上下代关系。
 
-与当前仓库的关系：遵守 [AGENTS.md](../../AGENTS.md)、[Foundation](../foundation.md)、[Tool Platform & Image Foundation](../tool-platform-image-foundation.md)。首页继续零客户端脚本与零 Island；正式工具保持 Registry 发布门禁、ToolRuntime / loader 按需导入及 Tool Module 自有状态；不引入全局画布引擎或新的全站运行时。
+与当前仓库的关系：遵守 [AGENTS.md](../../AGENTS.md)、[Foundation](../../.agents/architecture.md)、[Tool Platform & Image Foundation](../site-and-discovery.md#routes-and-discovery)。首页继续零客户端脚本与零 Island；正式工具保持 Registry 发布门禁、ToolRuntime / loader 按需导入及 Tool Module 自有状态；不引入全局画布引擎或新的全站运行时。
 
 ## 2. 技术层次与适用边界
 
@@ -143,7 +143,7 @@ Three.js 官方指出：旧 `ShaderMaterial`、`RawShaderMaterial`、`onBeforeCo
 
 只在验证结果显示真实价值时继续，例如：沉浸体验明显优于普通图像/视频展示，目标设备上可流畅运行，流量成本可承受，且页面与工具原有性能不被污染。否则搁置 3DGS，将投入继续用于 Image Converter、图像特效或其他更有明确用户需求的工具。
 
-遵守现有 [L1/L2/L3 政策](../../AGENTS.md#mvp-beta-release-policy)：文档调研不构成 Beta 发布门；未测环境必须如实标注，未来实施时按实际风险做定向验证。
+这份历史调研仅记录当时的选择与参考数据。近期验证方法见 [Engineering Playbook](../../.agents/playbook.md#verification)。
 
 ## 10. 参考资料与有效期
 

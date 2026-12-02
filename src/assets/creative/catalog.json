@@ -13,13 +13,6 @@
     "thumbnailWidth": 396,
     "thumbnailHeight": 480,
     "thumbnailBytes": 8764,
-    "source": {
-      "filename": "astoko-light-4507218_1920.jpg",
-      "width": 1582,
-      "height": 1920,
-      "bytes": 192068,
-      "sha256": "03e5cb9615f9203de5d6e8bd5c6e16f61f5c29adeecbe330f55b1e80125d9e92"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 46.31,
@@ -41,13 +34,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 270,
     "thumbnailBytes": 14882,
-    "source": {
-      "filename": "charlvera-polar-lights-5858654_1920.jpg",
-      "width": 1920,
-      "height": 1080,
-      "bytes": 634888,
-      "sha256": "3399c0d6fab4b628da5ab45ce82fd32541d311956cdf2daebdc754fb951689f6"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 41.23,
@@ -69,13 +55,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 270,
     "thumbnailBytes": 15138,
-    "source": {
-      "filename": "charlvera-polar-lights-5858656_1920.jpg",
-      "width": 1920,
-      "height": 1080,
-      "bytes": 666411,
-      "sha256": "15fe413129adb89a90f2a3264c89b3f7578ac1f2c0bbe06e6d214e5c3709ee35"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 41.03,
@@ -97,13 +76,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 320,
     "thumbnailBytes": 27100,
-    "source": {
-      "filename": "colfelly-wolf-1992716_1920.jpg",
-      "width": 1920,
-      "height": 1280,
-      "bytes": 641502,
-      "sha256": "95cd35ee0ede6ecda7ebbf9bf864727b05c601b26552c868037ea86b39a0434d"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 42.26,
@@ -125,13 +97,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 320,
     "thumbnailBytes": 6676,
-    "source": {
-      "filename": "elg21-clouds-8409879.jpg",
-      "width": 5568,
-      "height": 3712,
-      "bytes": 5992385,
-      "sha256": "b2a169529841b37acfcb6e9672780e5e91ed8eee2ef16adee504f2995a8ee51e"
-    },
     "processing": {
       "avifQuality": 70,
       "rgbPsnrDb": 38.77,
@@ -153,13 +118,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 320,
     "thumbnailBytes": 2554,
-    "source": {
-      "filename": "engin_akyurt-pink-3727880_1920.jpg",
-      "width": 1920,
-      "height": 1281,
-      "bytes": 358684,
-      "sha256": "a39f52b0dedf2b3df443d9be363f0991ce54dec5e81dcf0202c462b95c101619"
-    },
     "processing": {
       "avifQuality": 82,
       "rgbPsnrDb": 45.48,
@@ -181,13 +139,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 360,
     "thumbnailBytes": 6976,
-    "source": {
-      "filename": "flutie8211-sky-7294754.jpg",
-      "width": 4766,
-      "height": 3576,
-      "bytes": 1527246,
-      "sha256": "54e85a0866c8ed748416dfffea0d9c66a30d34ff3137a982ec8168f6e2af1844"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 45.1,
@@ -209,13 +160,6 @@
     "thumbnailWidth": 360,
     "thumbnailHeight": 480,
     "thumbnailBytes": 8558,
-    "source": {
-      "filename": "hans-curtain-56008_1920.jpg",
-      "width": 1440,
-      "height": 1920,
-      "bytes": 716546,
-      "sha256": "d495192ab18a083f7348e9e33f8c2078772375519e5acdc468bf39dc3fa8328d"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 41.79,
@@ -237,13 +181,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 480,
     "thumbnailBytes": 1900,
-    "source": {
-      "filename": "kaKtl_InMSyTpdF26O4YKEtA9-mD4PBC8r_JAMM9b-fp3DDVZuAGkPIxMYRELFGu9ry17Um66On_pkaisdstS9CkVNbN7MNc93rIDc-PW2kKpsg-2pMUJOsalJGzfPl6v6XrOoq2vekSoQslkyrjI30OXyab25zRddvinat9FziS2uBykzZWZSi2zEQv_QCb.jpg",
-      "width": 2400,
-      "height": 2400,
-      "bytes": 46143,
-      "sha256": "ae22c68d750ce86f9a09636811eb4ce30bf822f268acb8884fb8383f62be2efa"
-    },
     "processing": {
       "avifQuality": 82,
       "rgbPsnrDb": 46.98,
@@ -265,13 +202,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 270,
     "thumbnailBytes": 18066,
-    "source": {
-      "filename": "kaneb-blue-1254774_1920.jpg",
-      "width": 1920,
-      "height": 1080,
-      "bytes": 411445,
-      "sha256": "5e932d28deafa93d7f9879867dea8908a259ee10c7b2f12c8485e0e22d9c98ec"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 42.11,
@@ -293,13 +223,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 327,
     "thumbnailBytes": 14188,
-    "source": {
-      "filename": "kodl68-forest-10394495_1920.jpg",
-      "width": 1920,
-      "height": 1307,
-      "bytes": 145391,
-      "sha256": "6165490f395e05326666c75dcbac96e16b5b6054fd8744b2d85a02b4ba584533"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 46.01,
@@ -321,13 +244,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 319,
     "thumbnailBytes": 8224,
-    "source": {
-      "filename": "levanevsky-sunset-4086848.jpg",
-      "width": 6000,
-      "height": 3989,
-      "bytes": 2999314,
-      "sha256": "68cd569ea6d81458c13d1a687c2fdf5f0a9eae59c31352ce2307847209f67739"
-    },
     "processing": {
       "avifQuality": 70,
       "rgbPsnrDb": 41.1,
@@ -349,13 +265,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 270,
     "thumbnailBytes": 21016,
-    "source": {
-      "filename": "michasager-sea-2755858_1920.jpg",
-      "width": 1920,
-      "height": 1079,
-      "bytes": 636423,
-      "sha256": "652b0cbd80ac5db60249e533d45b167a124f93b190a0d30dac254560da78f3b9"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 40.86,
@@ -377,13 +286,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 268,
     "thumbnailBytes": 2172,
-    "source": {
-      "filename": "Nd7Sr3kJvYzYnWZxbeS8bck8sQd-AoUuaI6uP-mngQEmQ2C9IEawBXDMLAk5Jb5NjlMe5tTQSa0X3wu5CVr2WoVfjY5V05l40jkoeGaqTNvuDTUKGifbVKuAFBZfF3vje5CEK8luKTUEvD3H9TkCSUwv5oR5uigJVudZXN9YpAZZl13Bn4hambPZVRzB0ktJ.jpg",
-      "width": 1376,
-      "height": 768,
-      "bytes": 20642,
-      "sha256": "90e84caa7732beb523e6f510dc24e122bf6317a997bfeeb83a8b6364e62fb136"
-    },
     "processing": {
       "avifQuality": 82,
       "rgbPsnrDb": 47.18,
@@ -405,13 +307,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 321,
     "thumbnailBytes": 15722,
-    "source": {
-      "filename": "north_studio-marble-2362262_1920.jpg",
-      "width": 1920,
-      "height": 1285,
-      "bytes": 492105,
-      "sha256": "1978a4c5dbaa780ef801441daf908de1594c3106f845c0828b73475637cd2a02"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 43.48,
@@ -433,13 +328,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 321,
     "thumbnailBytes": 52768,
-    "source": {
-      "filename": "north_studio-marble-2362266_1920.jpg",
-      "width": 1920,
-      "height": 1285,
-      "bytes": 1080307,
-      "sha256": "75d9b0bc888509e82c9c48d5c91c527ec5d031cc613eecde06cd401fe99465ae"
-    },
     "processing": {
       "avifQuality": 70,
       "rgbPsnrDb": 38.43,
@@ -461,13 +349,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 320,
     "thumbnailBytes": 36256,
-    "source": {
-      "filename": "pexels-ocean-1838340_1920.jpg",
-      "width": 1920,
-      "height": 1280,
-      "bytes": 790345,
-      "sha256": "c004a9c40ccf3bf729e65e354cb809ca9a14056e401ff24d9e91857a869703b2"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 41.23,
@@ -489,13 +370,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 251,
     "thumbnailBytes": 10414,
-    "source": {
-      "filename": "piro4d-tunnel-2033982_1920.jpg",
-      "width": 1920,
-      "height": 1002,
-      "bytes": 333429,
-      "sha256": "e36c11afd412a8a7b9d3ea65258baa5ee80cc5dfa20bfdc62629721b49895b6a"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 44.58,
@@ -517,13 +391,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 320,
     "thumbnailBytes": 4846,
-    "source": {
-      "filename": "publicdomainpictures-abstract-19772_1920.jpg",
-      "width": 1920,
-      "height": 1280,
-      "bytes": 135938,
-      "sha256": "8bb37e29ad1b03084f587ab571966425cc29680ceda5ef7fae5ee8c867b16f86"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 48.38,
@@ -545,13 +412,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 270,
     "thumbnailBytes": 38764,
-    "source": {
-      "filename": "romain_huet-ocean-7890172_1920.jpg",
-      "width": 1920,
-      "height": 1080,
-      "bytes": 1013433,
-      "sha256": "be545ba685e6513451051b4392836a76ffaaf45769c81621563c663dfa6e2190"
-    },
     "processing": {
       "avifQuality": 70,
       "rgbPsnrDb": 35.93,
@@ -573,13 +433,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 462,
     "thumbnailBytes": 12062,
-    "source": {
-      "filename": "smdesigns-watercolors-413270_1920.jpg",
-      "width": 1920,
-      "height": 1849,
-      "bytes": 582414,
-      "sha256": "c3a073694935c31987c9390e9c41c58cd181899d6b9f50b7b26dca3135f5369d"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 43.84,
@@ -601,13 +454,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 320,
     "thumbnailBytes": 33684,
-    "source": {
-      "filename": "stocksnap-bubbles-2595227_1920.jpg",
-      "width": 1920,
-      "height": 1280,
-      "bytes": 720495,
-      "sha256": "4a1fd2a4f2d15c2f6edada6347838c98bc40dc5f0bc058816ee525313a45eb96"
-    },
     "processing": {
       "avifQuality": 78,
       "rgbPsnrDb": 40.82,
@@ -629,13 +475,6 @@
     "thumbnailWidth": 480,
     "thumbnailHeight": 320,
     "thumbnailBytes": 39680,
-    "source": {
-      "filename": "stux-watercolor-1734410_1920.jpg",
-      "width": 1920,
-      "height": 1280,
-      "bytes": 1180001,
-      "sha256": "bfbf7e0637c74d8242ee09f12dea2d42b8454fbdf9d7bdae8d0f9264d8a6cdf8"
-    },
     "processing": {
       "avifQuality": 70,
       "rgbPsnrDb": 37.44,

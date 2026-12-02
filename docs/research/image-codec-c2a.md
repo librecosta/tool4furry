@@ -1,6 +1,6 @@
 # V0.6-C2-A：AVIF 质量与元数据评估
 
-> **Research / 历史实验**：本文描述所列代码基线上的研究，原始结论和数据不改写。后续 C2-B/C2-C/C2-D 已实施默认清理、AVIF 与受限作者版权功能，D2 已批准源码 Published；当前行为请以 [模块说明](../image-converter-implementation.md)、源码/测试及 [图片契约](../../contracts/image-processing.md) 为准，不把本研究候选或旧直通风险当作当前实现。
+> **Research / 历史实验**：本文描述所列代码基线上的研究，原始结论和数据不改写。后续 C2-B/C2-C/C2-D 已实施默认清理、AVIF 与受限作者版权功能，D2 已批准源码 Published；当前行为请以 [模块说明](../image-processing.md)、源码/测试及 [图片契约](../../contracts/image-processing.md) 为准，不把本研究候选或旧直通风险当作当前实现。
 
 日期：2026-10-30。生产代码基线：`1456402`。**仅研究，没有增加正式 AVIF 支持或改变元数据行为。**
 

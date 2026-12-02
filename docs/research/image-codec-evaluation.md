@@ -1,6 +1,6 @@
 # V0.6-C1 — Native-first Codec Strategy & WASM Evaluation
 
-> **Research / 历史实验**：本文保留 C1 基线、测量和当时结论，不是当前产品状态。AVIF 和隐私处理后续已落地，D2 源码 Published，CN/Global 均未部署；当前实现见 [Converter 说明](../image-converter-implementation.md)，稳定边界见 [图片契约](../../contracts/image-processing.md) / [上游契约](../../contracts/upstream.md)。候选参数与桌面实测不能覆盖当前限制或推定移动安全。
+> **Research / 历史实验**：本文保留 C1 基线、测量和当时结论，不是当前产品状态。AVIF 和隐私处理后续已落地，D2 源码 Published，CN/Global 均未部署；当前实现见 [Converter 说明](../image-processing.md)，稳定边界见 [图片契约](../../contracts/image-processing.md) / [上游契约](../../contracts/upstream.md)。候选参数与桌面实测不能覆盖当前限制或推定移动安全。
 
 日期：2026-10-30（Asia/Shanghai）。审计基线：`develop` / `14564024d8dd44b672ea6991ff0c030ed299df2d`。
 
@@ -17,7 +17,7 @@
 
 ## 1. 现有生产路径审计
 
-已阅读 `AGENTS.md`、`docs/image-converter-implementation.md`、`src/tools/image/`、Converter 的 Session/预设/URL 所有权，以及 inspector、browser-codec、能力实验相关测试。
+已阅读 `AGENTS.md`、[基线 Converter 说明](https://github.com/librecosta/tool4furry/blob/47bc92b55c58876da6a2f54e3d75c83102467c8f/docs/image-converter-implementation.md)、`src/tools/image/`、Converter 的 Session/预设/URL 所有权，以及 inspector、browser-codec、能力实验相关测试。
 
 | 项目 | 当前代码事实 |
 | --- | --- |

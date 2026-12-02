@@ -1,0 +1,19 @@
+# Image processing
+
+[Image Core](../src/tools/image/) provides bounded container inspection, actual decode, orientation, metadata decisions, encoding and output checks. Inspect before decoding, apply orientation once, and verify format, dimensions, alpha policy and decodability before marking a result ready. [Image processing contract](../contracts/image-processing.md) covers resource and privacy commitments. [Codec research](research/browser-image-codecs.md) describes the distinction between browser claims and verified encode capability.
+
+## Conversion and geometry
+
+- [Image Converter](../src/tools/image-converter/) uses a single effective parameter model for Quick/Advanced. Its [session](../src/tools/image-converter/session.ts) owns batch/source/settings/request identity, original and output previews, retries and valid output snapshots. Browser-native formats follow genuine capability checks. Same-format Quick picks passthrough only when the privacy policy allows it. Supported safe metadata cleanup can avoid re-encoding. AVIF output requests the separate [AVIF encoder](../src/tools/image/avif-encoder.ts) and worker as needed. Surface errors rather than silently changing the target. Download individual verified results or an eligible ZIP. [Converter tests](../tests/converter-session.test.ts) cover state and delivery.
+- [Resize & Crop](../src/tools/image-resize-crop/) separates oriented Source pixels, a committed integer Crop rectangle and Output dimensions and encoding. [Geometry](../src/tools/image-resize-crop/geometry.ts) owns bounds, ratio and canvas projection rules. [Render](../src/tools/image-resize-crop/render.ts) draws from Source directly, then encodes and validates. Responsive preview and unfinished input are separate from output. Preview and export retain task identity across source/settings changes.
+- [Image Compressor](../src/tools/image-compressor/) compares the actual encoded output against source and requested target. A target size is a bounded attempt. Expose misses or larger results honestly. [Image Watermark](../src/tools/image-watermark/) keeps watermark geometry and opacity consistent across preview/output and applies its output privacy rules to newly encoded images. Source inputs remain untouched.
+
+## Metadata and image collections
+
+[EXIF Metadata](../src/tools/exif-metadata/) supports read-only inspection and an explicit cleaning action. The verified cleaner preserves necessary orientation and supported color descriptors while removing recognized metadata. It reports unsupported/unsafe structures. The Converter's opt-in author/copyright path is explicitly narrower than general metadata preservation. [Metadata delivery tests](../tests/converter-metadata-delivery.test.ts) exercise the relevant encoding and roundtrip cases.
+
+[Comic Page Organizer](../src/tools/comic-page-organizer/) owns stable page order, selection, naming, thumbnail tasks and export snapshots. ZIP/CBZ preserves original bytes by default, which can preserve source metadata. An explicit format choice re-encodes and verifies each page. PDF follows its own embedding/rendering rules. Large archive output can stream with bounded memory, user-selected destination, cancellation and commit checks. Consult its definition and tests for actual limits and formats.
+
+## Color tools
+
+[Palette Extractor](../src/tools/palette-extractor/) samples locally, manages editable palette entries and uses a separate share composition for image export. Preview/sampling state and current output ownership belong to the tool. See its [Color Thief notice](../src/tools/palette-extractor/colorthief.NOTICE.txt). [Color Contrast](../src/tools/color-contrast/) computes contrast for the displayed colors and reports WCAG checks according to text size and use. Application theme colors and editing controls do not change the user's chosen values or creative output.

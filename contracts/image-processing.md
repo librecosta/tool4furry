@@ -1,35 +1,20 @@
-# 浏览器本地图片处理契约
+# Image processing contract
 
-范围是已实现的图片工具正确性、安全、隐私和生命周期；具体预算与参数以 [limits.ts](../src/tools/image/limits.ts)、[presets.ts](../src/tools/image-converter/presets.ts)、编码适配器及对应测试为准，不在多份文档维护数值。
+Browser-local tools process and preview user files without uploading or persisting them. Site codec assets are downloaded independently. Use [the core limits](../src/tools/image/limits.ts), active adapters and tool-specific settings for exact budgets and format support.
 
-## 文件与真实输出
+## Input and output integrity
 
-- 用户文件只在浏览器内读取、处理、预览与下载，不上传或持久保存。加载本站编码资源不等于上传图片。
-- 扩展名/MIME 只是线索：真实容器、尺寸、帧数、方向、能力、资源预算和完整解码必须验证。不可信结构检查有界，异常偏移/长度/CRC/未知不可靠结构安全拒绝。
-- 不静默替换输出格式，不自动缩小图片绕过预算，不把动画第一帧当作完整转换。不支持的高位深/HDR/特殊容器明确拒绝。
-- EXIF/容器方向只应用一次；预览、实际显示尺寸、输出方向一致。无损重封装不能套用所有重编码结果方向必须为 1 的假设。
-- PNG/WebP/AVIF 的透明度与 JPEG 背景合成遵守实际参数；不承诺无条件无损、文件必定更小、ICC/广色域或来源凭证保真。
+Treat extension and MIME as hints. Apply bounded container, dimension, frame, orientation and budget checks and genuine decode. Reject malformed structures, unsupported variants and animation where unsupported. Apply orientation once. Preview, decoded dimensions and delivered orientation must agree. Passthrough can retain a valid orientation tag. Honor alpha and JPEG matte settings. Output must match its selected format, dimensions, byte/container checks and actual decodability. Surface failure instead of silently changing format, reducing dimensions to bypass a limit, or returning an incomplete image. A valid result can be larger than its source.
 
-## 默认隐私与受限保留
+## Metadata and privacy
 
-- 默认 `privacy-v1` 移除可识别的常见 EXIF/GPS、XMP、IPTC、文本注释等来源信息；必要且验证过的方向和色彩描述可保留，ICC 不等同 GPS。不能宣称清除所有私有数据、像素水印或隐写。
-- Quick 同格式 PNG/JPEG/WebP 仅在确认无需清理时原字节直通；可安全清理时无损重封装。不能可靠清理则明确失败，允许用户主动 Advanced，不能静默回传隐私数据或自动有损重编码。
-- AVIF 没有可靠的无损清理器，Quick 同格式也重新编码；不复制来源附加字段。所有输出执行符合实际策略的独立格式/元数据复检。
-- Advanced `author-rights-v1` 仅支持 JPEG 来源到 JPEG/PNG/WebP 的已验证 Artist/Copyright 白名单，受限有界读取并写入新的最小结构；不复制完整 EXIF、GPS、设备、时间、缩略图或旧方向。不支持的组合明确禁用或逐项失败，不虚称保留成功。不能通过简单复制宣称 C2PA 签名有效。
-- Comic Page Organizer 的 ZIP/CBZ 默认保持原格式，以原始图片字节归档，只排序和命名，不重新编码或清理元数据；用户主动选择统一格式时，逐页复用 Image Core/AvifEncoder 编码与 `privacy-v1` 复检后写入，临时结果不整批缓存，预算以实际输出字节为准。界面须说明默认来源信息仍可能保留、转换文件可能变大。EXIF Metadata 的清理使用既有无损清理器，保留必要方向，不以有损转换替代失败。
-- Comic PDF 使用独立有界预算，JPEG/PNG 直接嵌入并在页面应用方向，WebP/受支持 AVIF 逐页转换；不承诺全部格式零重编码或来源元数据清除。漫画的大归档只在用户主动选择文件后流式保存，遵守写入背压、ZIP32 边界与取消/失败回滚；普通 Blob 下载继续受限。原子提交开始前复检快照，提交期间不能再改变该次导出。
-- 正常编码/基础清理 → 受控白名单写回 → 按选定策略最终验证；不得跳过复检，也不能在最终复检时误删已批准的白名单。
-- 元数据策略属于有效 Settings 和结果标记；切换策略使旧结果失效，Quick 始终恢复默认隐私。原始 File 不修改。
+- Default `privacy-v1` removes recognized common source metadata such as EXIF/GPS, XMP, IPTC and text comments. Necessary supported orientation/color descriptors can survive. The policy cannot remove pixel watermarks, steganography or unknown private data.
+- Quick same-format PNG/JPEG/WebP can reuse verified original bytes when safe or use verified lossless cleanup. When cleanup cannot be verified, report failure and leave an explicit Advanced choice. AVIF Quick uses re-encoding with safe metadata rules.
+- Advanced `author-rights-v1` optionally retains only verified JPEG Artist/Copyright for supported JPEG/PNG/WebP outputs. Bound and validate reads and write a minimal structure. Apply base cleaning, allowlisted writeback and final verification in that order. Unsupported combinations fail or remain unavailable. Preserving metadata does not establish C2PA signature validity. The source file stays unchanged, and policy changes affect result validity.
+- Comic ZIP/CBZ defaults to original page bytes, which can contain source metadata. Explicit conversion validates output page by page. Comic PDF has separate bounds and supported embedding rules. Large archive streaming keeps ZIP32, real-byte budgets and backpressure, handles cancellation/failure, and validates the snapshot before commit. EXIF Metadata uses an explicit, lossless cleanup step with its supported orientation and structure rules.
 
-## 任务、交付与资源
+## Tasks, delivery and resources
 
-Resize & Crop 单图编辑额外区分 Source（已验证且方向校正后的原图）、Crop（Source 整数像素矩形）和 Output（最终宽高/格式/质量/背景）。裁剪宽高统一最近整数取整，位置遵循稳定中心和 Source 边界约束；响应式只做坐标投影。未应用的输入字符串不写入处理状态；改变输出比例通过重构图匹配，不拉伸像素。导出从原图一次绘制裁剪与目标尺寸，再编码、默认隐私清理和完整输出复检；不得经中间有损文件二次编码。数值及联动细节以 [geometry](../src/tools/image-resize-crop/geometry.ts)、[render](../src/tools/image-resize-crop/render.ts) 和对应测试为准。
+Each tool owns files, settings, source/request versions and resources. Only ready, verified results linked to the current state can be delivered. Retries preserve explicit format choices. Name-only changes do not encode again, and batch ZIP snapshots recheck current result versions, names and order before download. On a shared serial lane, native work that cannot stop still owns it until it completes. Cancel or retire async work as supported, discard stale responses and release assets. AVIF output loads the bounded single-thread worker on demand, resets on cancellation/timeout and can recreate it.
 
-- 工具拥有批次、稳定任务 ID/序号、source/settings/request 版本与业务状态；只有当前已验证 ready 结果可以预览为有效输出、下载或进入 ZIP。删除、清空、换参数与跨批次晚到结果不能写回。
-- 单通道 FIFO 不丢任务，单项失败不阻塞后续。原生不可硬取消操作在真实结束前继续占用通道；不能因 UI 取消提前启动另一重型操作。
-- AVIF 编码按实际输出任务懒加载独立单线程 Worker/WASM，普通格式及 AVIF 输入不加载编码器；复用初始化，超时/取消真实终止 Worker，隔离晚到响应，随后可重建。资源预算、空闲/高水位回收不可无界放宽。
-- 改文件名不编码；实际影响编码/隐私的设置进入 equality、预设/恢复和请求快照。能力重试不得覆盖用户主动选择的格式。
-- 单项下载与 ZIP 共用有效结果资格；ZIP 快照在实际下载前再校验批次、任务顺序、结果版本和名称/参数。变化时丢弃，不能混入过期 Blob。打包逐项逐块、有界输出，最终 Blob 仍占浏览器内存，不宣称零内存。
-- 工具级 `ImageResources` / URL owner 释放 Bitmap、Canvas、Object URL 和 Worker；替换/删除/卸载清理，仍由缩略图使用的原图 URL 不能随 Dialog 关闭提前撤销。公共 FileTaskList/预览外壳不持有 File/Blob、解码器或任务队列。
-
-实现与验证入口见 [当前 Converter 说明](../docs/image-converter-implementation.md) 和 [Resize/Crop 说明](../docs/image-resize-crop-implementation.md)，架构理由见 [ADR-0002](../docs/decisions/0002-browser-local-image-processing.md)。未测浏览器、真实移动设备和总内存范围按 L3 披露，不将桌面结果推广为全设备保证。
+[Resize & Crop geometry](../src/tools/image-resize-crop/geometry.ts) keeps committed integer coordinates in oriented Source pixels and [renders](../src/tools/image-resize-crop/render.ts) from that source directly to the output. Projection and draft input do not change the source. Tool URL owners release Bitmap, Canvas, object URL and Worker resources on replacement or retirement. A dialog closes without invalidating a URL still used by another view. Shared file primitives present caller-owned state. See [Image processing guide](../docs/image-processing.md) and [ADR-0002](../docs/decisions/0002-browser-local-image-processing.md).

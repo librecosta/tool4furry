@@ -25,6 +25,6 @@ Accepted。2026-10-30 整理从早期原生实验、C1/C2 到 D2 已确立的选
 
 ## Consequences
 
-用户文件留在本地，普通格式不下载 AVIF 引擎；真实验证与版本资格统一保护预览、下载和 ZIP。代价是浏览器/设备差异、有界解析器与资源回收维护、特殊变体明确不支持，以及旧二进制的安全维护责任。桌面证据不能推出移动真机安全，未知平台按 L3 跟进，不能承诺完整元数据或专业色彩保全。
+用户文件留在本地，普通格式不下载 AVIF 引擎；真实验证与版本资格统一保护预览、下载和 ZIP。代价是浏览器/设备差异、有界解析器与资源回收维护、特殊变体明确不支持，以及旧二进制的安全维护责任。桌面证据不能推出移动真机安全，未测平台需据实际结果跟进，不能承诺完整元数据或专业色彩保全。
 
-依据：[C1 研究](../research/image-codec-evaluation.md)、[C2-A](../research/image-codec-c2a.md)、[历史实施与审计](../history/image-converter-v0.4-v0.6.md)。现行边界见 [image-processing](../../contracts/image-processing.md)、[upstream](../../contracts/upstream.md) 和 [模块说明](../image-converter-implementation.md)。
+依据：[C1 研究](../research/image-codec-evaluation.md)、[C2-A](../research/image-codec-c2a.md)、[历史实施与审计](https://github.com/librecosta/tool4furry/blob/47bc92b55c58876da6a2f54e3d75c83102467c8f/docs/history/image-converter-v0.4-v0.6.md)。现行边界见 [image-processing](../../contracts/image-processing.md)、[upstream](../../contracts/upstream.md) 和 [模块说明](../image-processing.md)。
