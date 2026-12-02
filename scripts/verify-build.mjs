@@ -224,11 +224,11 @@ const files = (await readdir(root, { recursive: true })).map((file) =>
   file.replaceAll('\\', '/'),
 );
 assert(!files.includes('edgeone.json'), 'EdgeOne project configuration stays outside both public outputs');
-assert.equal(files.includes('_headers'), region === 'global', 'Pages headers must be exclusive to the Global build');
+assert.equal(files.includes('_headers'), region === 'global', 'Cloudflare Static Assets headers must be exclusive to the Global build');
 if (region === 'global') {
-  const pagesHeaders = await readFile(new URL('../deploy/cloudflare/_headers', import.meta.url), 'utf8');
-  assert.equal(await readFile(resolve(root, '_headers'), 'utf8'), pagesHeaders);
-  // The Pages browser cache rule covers the whole Astro asset directory.
+  const staticHeaders = await readFile(new URL('../deploy/cloudflare/_headers', import.meta.url), 'utf8');
+  assert.equal(await readFile(resolve(root, '_headers'), 'utf8'), staticHeaders);
+  // The Workers Static Assets cache rule covers the whole Astro asset directory.
   const assets = await readdir(resolve(root, '_astro'), { recursive: true, withFileTypes: true });
   for (const asset of assets)
     if (asset.isFile()) assert.match(asset.name, /[.-][A-Za-z0-9_-]{8}\.[^.]+$/, 'Immutable assets need a fingerprinted URL');

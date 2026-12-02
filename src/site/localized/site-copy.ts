@@ -62,7 +62,7 @@ export const localizedInformation = {
         {
           "heading": "存取網站的記錄",
           "paragraphs": [
-            "為了提供網頁內容、維護安全及排查問題，網頁託管、CDN 或內容分發服務可能處理 IP 位址、請求時間、瀏覽器識別資訊等存取記錄。實際記錄範圍與保存時間取決於服務及其設定。目前的網頁程式碼未使用第三方流量統計指令碼。這不代表託管服務沒有存取記錄，也不表示在瀏覽器中處理的檔案會寫入存取記錄。"
+            "為了提供網頁內容、維護安全及排查問題，網頁託管、CDN 或內容分發服務可能處理 IP 位址、請求時間、瀏覽器識別資訊等存取記錄。實際記錄範圍與保存時間取決於服務及其設定。國際站（tool4furry.com）使用 Cloudflare Web Analytics 了解網頁造訪情況及載入效能。網站統計與瀏覽器內的檔案處理是分開的，工具處理的檔案會留在你的瀏覽器中。"
           ]
         },
         {
@@ -190,7 +190,7 @@ export const localizedInformation = {
         {
           "heading": "サイトのアクセス記録",
           "paragraphs": [
-            "ホスティング、CDN、コンテンツ配信サービスは、ページの配信、セキュリティの維持、問題の調査のために、IP アドレスやリクエスト時刻、ブラウザー識別情報などのアクセス記録を処理する場合があります。対象範囲や保存期間は、利用するサービスおよびその設定によって異なります。現在のページには、第三者のアクセス解析スクリプトを組み込んでいません。ただし、ホスティングサービスが記録を保持しないことや、ブラウザー内で処理されるファイルがアクセス記録に書き込まれることを意味するものではありません。"
+            "ホスティング、CDN、コンテンツ配信サービスは、ページの配信、セキュリティの維持、問題の調査のために、IP アドレスやリクエスト時刻、ブラウザー識別情報などのアクセス記録を処理する場合があります。対象範囲や保存期間は、利用するサービスおよびその設定によって異なります。国際版サイト（tool4furry.com）では、ページの閲覧状況や読み込みのパフォーマンスを把握するために Cloudflare Web Analytics を使用しています。サイトの利用統計は、ブラウザー内で行うファイル処理とは別に収集されます。"
           ]
         },
         {
@@ -318,7 +318,7 @@ export const localizedInformation = {
         {
           "heading": "웹사이트 접속 기록",
           "paragraphs": [
-            "호스팅, CDN 또는 콘텐츠 전송 서비스는 페이지 제공, 보안 유지 및 장애 조사를 위해 IP 주소, 요청 시각, 브라우저 식별자 등의 접속 기록을 처리할 수 있습니다. 수집 범위와 보관 기간은 실제 서비스 및 설정에 따라 달라집니다. 현재 페이지 코드에는 제3자 방문 분석 스크립트가 포함되어 있지 않습니다. 이 사실이 호스팅 서비스에 로그가 없다는 뜻은 아니며, 브라우저에서 처리하는 파일이 접속 로그에 저장된다는 뜻도 아닙니다."
+            "호스팅, CDN 또는 콘텐츠 전송 서비스는 페이지 제공, 보안 유지 및 장애 조사를 위해 IP 주소, 요청 시각, 브라우저 식별자 등의 접속 기록을 처리할 수 있습니다. 수집 범위와 보관 기간은 실제 서비스 및 설정에 따라 달라집니다. 국제 사이트(tool4furry.com)는 페이지 방문 현황과 로딩 성능을 파악하기 위해 Cloudflare Web Analytics를 사용합니다. 이 통계는 브라우저 내 로컬 파일 처리와 별도로 수집됩니다."
           ]
         },
         {
@@ -446,7 +446,7 @@ export const localizedInformation = {
         {
           "heading": "Registros de acceso al sitio",
           "paragraphs": [
-            "El alojamiento, la CDN u otros servicios de distribución de contenido pueden tratar registros de acceso, como direcciones IP, horas de las peticiones e identificadores del navegador, para servir las páginas, mantener la seguridad e investigar fallos. El alcance y la conservación dependen del servicio y de su configuración. El código actual de las páginas no integra scripts de analítica de tráfico de terceros. Esto no significa que el alojamiento carezca de registros ni que el procesamiento local incluya tus archivos en los registros de acceso."
+            "El alojamiento, la CDN u otros servicios de distribución de contenido pueden tratar registros de acceso, como direcciones IP, horas de las peticiones e identificadores del navegador, para servir las páginas, mantener la seguridad e investigar fallos. El alcance y la conservación dependen del servicio y de su configuración. El sitio internacional (tool4furry.com) utiliza Cloudflare Web Analytics para conocer las visitas a las páginas y su rendimiento de carga. Estas estadísticas se recopilan por separado del procesamiento local de archivos, que se realiza en tu navegador."
           ]
         },
         {
@@ -574,7 +574,7 @@ export const localizedInformation = {
         {
           "heading": "Registros de acesso ao site",
           "paragraphs": [
-            "Serviços de hospedagem, CDN ou distribuição de conteúdo podem tratar registros de acesso, como endereços IP, horários de requisição e identificadores de navegador, para entregar páginas, manter a segurança e investigar falhas. O alcance e o prazo de retenção dependem do serviço e das configurações utilizados. O código atual das páginas não integra scripts de análise de tráfego de terceiros. Isso não significa que os serviços de hospedagem não mantenham registros, nem que os arquivos processados no navegador sejam incluídos nos registros de acesso."
+            "Serviços de hospedagem, CDN ou distribuição de conteúdo podem tratar registros de acesso, como endereços IP, horários de requisição e identificadores de navegador, para entregar páginas, manter a segurança e investigar falhas. O alcance e o prazo de retenção dependem do serviço e das configurações utilizados. O site internacional (tool4furry.com) usa o Cloudflare Web Analytics para entender as visitas às páginas e o desempenho de carregamento. Essas estatísticas são coletadas separadamente do processamento local dos arquivos, que acontece no seu navegador."
           ]
         },
         {
@@ -702,7 +702,7 @@ export const localizedInformation = {
         {
           "heading": "Website-Zugriffsprotokolle",
           "paragraphs": [
-            "Hosting-, CDN- oder andere Auslieferungsdienste können Zugriffsdaten wie IP-Adressen, Anfragezeiten und Browserkennungen verarbeiten, um Seiten bereitzustellen, die Sicherheit zu wahren und Störungen zu untersuchen. Umfang und Speicherdauer richten sich nach Dienst und Konfiguration. Der aktuelle Seitencode bindet keine Skripte von Drittanbietern zur Reichweitenanalyse ein. Daraus folgt weder, dass Hosting-Dienste keine Protokolle führen, noch, dass die lokale Verarbeitung im Browser deine Dateien in solche Protokolle schreibt."
+            "Hosting-, CDN- oder andere Auslieferungsdienste können Zugriffsdaten wie IP-Adressen, Anfragezeiten und Browserkennungen verarbeiten, um Seiten bereitzustellen, die Sicherheit zu wahren und Störungen zu untersuchen. Umfang und Speicherdauer richten sich nach Dienst und Konfiguration. Die internationale Website (tool4furry.com) nutzt Cloudflare Web Analytics, um Seitenbesuche und Ladeleistung auszuwerten. Diese Statistiken werden getrennt von der lokalen Dateiverarbeitung erfasst, die in deinem Browser stattfindet."
           ]
         },
         {
@@ -830,7 +830,7 @@ export const localizedInformation = {
         {
           "heading": "Journaux d’accès au site",
           "paragraphs": [
-            "Les services d’hébergement, les CDN et les services de diffusion peuvent traiter des données d’accès telles que les adresses IP, les heures de requête et les identifiants de navigateur pour servir les pages, assurer la sécurité et rechercher l’origine de dysfonctionnements. Les données concernées et leur durée de conservation varient selon le service et sa configuration. Le code actuel des pages n’intègre aucun script tiers de mesure du trafic. Cela ne signifie ni que les hébergeurs ne tiennent pas de journaux, ni que le traitement local dans le navigateur inscrit vos fichiers dans ces journaux."
+            "Les services d’hébergement, les CDN et les services de diffusion peuvent traiter des données d’accès telles que les adresses IP, les heures de requête et les identifiants de navigateur pour servir les pages, assurer la sécurité et rechercher l’origine de dysfonctionnements. Les données concernées et leur durée de conservation varient selon le service et sa configuration. Le site international (tool4furry.com) utilise Cloudflare Web Analytics pour mesurer la fréquentation des pages et leurs performances de chargement. Ces statistiques sont recueillies indépendamment du traitement local des fichiers, qui se déroule dans votre navigateur."
           ]
         },
         {
@@ -958,7 +958,7 @@ export const localizedInformation = {
         {
           "heading": "Registri di accesso al sito",
           "paragraphs": [
-            "I servizi di hosting, CDN o distribuzione dei contenuti possono elaborare dati di accesso, come indirizzi IP, orari delle richieste e identificativi del browser, per fornire le pagine, garantire la sicurezza e individuare malfunzionamenti. L’ambito e la durata di conservazione dipendono dai servizi effettivi e dalla loro configurazione. Il codice attuale delle pagine non integra script di terze parti per l’analisi del traffico. I servizi di hosting possono comunque mantenere registri. L’elaborazione locale nel browser non inserisce i tuoi file nei registri di accesso."
+            "I servizi di hosting, CDN o distribuzione dei contenuti possono elaborare dati di accesso, come indirizzi IP, orari delle richieste e identificativi del browser, per fornire le pagine, garantire la sicurezza e individuare malfunzionamenti. L’ambito e la durata di conservazione dipendono dai servizi effettivi e dalla loro configurazione. Il sito internazionale (tool4furry.com) usa Cloudflare Web Analytics per misurare le visite alle pagine e le prestazioni di caricamento. Queste statistiche vengono raccolte separatamente dall’elaborazione locale dei file, che avviene nel tuo browser."
           ]
         },
         {
@@ -1086,7 +1086,7 @@ export const localizedInformation = {
         {
           "heading": "Toegangslogboeken van de website",
           "paragraphs": [
-            "Hosting-, CDN- en andere diensten voor de levering van inhoud kunnen toegangsgegevens verwerken, zoals IP-adressen, tijdstippen van verzoeken en browseridentificatoren. Dit kan nodig zijn om pagina’s te leveren, de beveiliging te handhaven en storingen te onderzoeken. Welke gegevens worden verwerkt en hoe lang ze worden bewaard, hangt af van de gebruikte dienst en configuratie. De huidige paginacode bevat geen scripts van derden voor verkeersanalyse. Hostingdiensten kunnen desondanks toegangslogboeken bijhouden. Je bestanden komen door lokale verwerking in de browser niet in die logboeken terecht."
+            "Hosting-, CDN- en andere diensten voor de levering van inhoud kunnen toegangsgegevens verwerken, zoals IP-adressen, tijdstippen van verzoeken en browseridentificatoren. Dit kan nodig zijn om pagina’s te leveren, de beveiliging te handhaven en storingen te onderzoeken. Welke gegevens worden verwerkt en hoe lang ze worden bewaard, hangt af van de gebruikte dienst en configuratie. De internationale site (tool4furry.com) gebruikt Cloudflare Web Analytics om inzicht te krijgen in paginabezoeken en laadprestaties. Deze statistieken worden apart verzameld. Bestanden worden lokaal in je browser verwerkt."
           ]
         },
         {
@@ -1214,7 +1214,7 @@ export const localizedInformation = {
         {
           "heading": "Site erişim kayıtları",
           "paragraphs": [
-            "Barındırma, CDN veya içerik dağıtım hizmetleri; sayfaları sunmak, güvenliği sağlamak ve arızaları incelemek için IP adresleri, istek zamanları ve tarayıcı tanımlayıcıları gibi erişim kayıtlarını işleyebilir. Bu kayıtların kapsamı ve saklama süresi kullanılan hizmete ve yapılandırmaya bağlıdır. Mevcut sayfa kodunda üçüncü taraf trafik analizi betikleri bulunmaz. Barındırma hizmetleri ayrıca erişim kaydı tutabilir. Dosyaların tarayıcıda yerel olarak işlenmesi, dosyaların erişim kayıtlarına girmesine neden olmaz."
+            "Barındırma, CDN veya içerik dağıtım hizmetleri; sayfaları sunmak, güvenliği sağlamak ve arızaları incelemek için IP adresleri, istek zamanları ve tarayıcı tanımlayıcıları gibi erişim kayıtlarını işleyebilir. Bu kayıtların kapsamı ve saklama süresi kullanılan hizmete ve yapılandırmaya bağlıdır. Uluslararası site (tool4furry.com), sayfa ziyaretlerini ve yükleme performansını ölçmek için Cloudflare Web Analytics kullanır. Bu istatistikler, tarayıcınızda gerçekleşen yerel dosya işlemlerinden bağımsız olarak toplanır."
           ]
         },
         {
@@ -1342,7 +1342,7 @@ export const localizedInformation = {
         {
           "heading": "Catatan akses situs",
           "paragraphs": [
-            "Hosting, CDN, atau layanan pengiriman konten dapat memproses catatan akses seperti alamat IP, waktu permintaan, dan pengenal browser untuk menyajikan halaman, menjaga keamanan, serta menyelidiki gangguan. Cakupan dan masa penyimpanan bergantung pada layanan dan konfigurasi yang digunakan. Kode halaman saat ini tidak menyertakan skrip analitik lalu lintas pihak ketiga. Layanan hosting tetap dapat menyimpan catatan akses. Pemrosesan berkas secara lokal di browser tidak membuat berkas Anda masuk ke catatan akses."
+            "Hosting, CDN, atau layanan pengiriman konten dapat memproses catatan akses seperti alamat IP, waktu permintaan, dan pengenal browser untuk menyajikan halaman, menjaga keamanan, serta menyelidiki gangguan. Cakupan dan masa penyimpanan bergantung pada layanan dan konfigurasi yang digunakan. Situs internasional (tool4furry.com) menggunakan Cloudflare Web Analytics untuk memahami kunjungan halaman dan kinerja pemuatan. Statistik ini dikumpulkan secara terpisah dari pemrosesan berkas yang berlangsung secara lokal di browser Anda."
           ]
         },
         {
@@ -1470,7 +1470,7 @@ export const localizedInformation = {
         {
           "heading": "Журналы доступа к сайту",
           "paragraphs": [
-            "Хостинг, CDN и службы доставки контента могут обрабатывать записи о доступе, включая IP-адреса, время запросов и идентификаторы браузера, чтобы доставлять страницы, обеспечивать безопасность и расследовать сбои. Состав и срок хранения записей зависят от конкретной службы и её настроек. Текущий код страниц не подключает сторонние скрипты аналитики посещений. Это не означает, что хостинг не хранит журналы или что обработка в браузере помещает ваши файлы в журналы доступа."
+            "Хостинг, CDN и службы доставки контента могут обрабатывать записи о доступе, включая IP-адреса, время запросов и идентификаторы браузера, чтобы доставлять страницы, обеспечивать безопасность и расследовать сбои. Состав и срок хранения записей зависят от конкретной службы и её настроек. Международный сайт (tool4furry.com) использует Cloudflare Web Analytics для оценки посещаемости страниц и скорости их загрузки. Эта статистика собирается отдельно от локальной обработки файлов, которая выполняется в вашем браузере."
           ]
         },
         {
@@ -1598,7 +1598,7 @@ export const localizedInformation = {
         {
           "heading": "Rejestry dostępu do witryny",
           "paragraphs": [
-            "Usługi hostingu, CDN lub dostarczania treści mogą przetwarzać dane o dostępie, takie jak adresy IP, czasy żądań i identyfikatory przeglądarki, aby dostarczać strony, dbać o bezpieczeństwo i badać awarie. Zakres i czas przechowywania danych zależą od faktycznie użytej usługi oraz jej ustawień. Aktualny kod stron nie zawiera skryptów analityki ruchu dostawców zewnętrznych. Nie oznacza to, że hosting nie prowadzi dzienników ani że lokalne przetwarzanie w przeglądarce umieszcza Twoje pliki w dziennikach dostępu."
+            "Usługi hostingu, CDN lub dostarczania treści mogą przetwarzać dane o dostępie, takie jak adresy IP, czasy żądań i identyfikatory przeglądarki, aby dostarczać strony, dbać o bezpieczeństwo i badać awarie. Zakres i czas przechowywania danych zależą od faktycznie użytej usługi oraz jej ustawień. Witryna międzynarodowa (tool4furry.com) korzysta z Cloudflare Web Analytics, aby mierzyć odwiedziny na stronach i wydajność ich wczytywania. Statystyki te są zbierane niezależnie od lokalnego przetwarzania plików, które odbywa się w Twojej przeglądarce."
           ]
         },
         {

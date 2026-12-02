@@ -1,5 +1,6 @@
 ---
 import styles from '../../pages/404.module.scss';
+import controls from '../../ui/controls.module.scss';
 import { localizedPath, type Locale } from '../../i18n/locale';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { region } from '../../config/site';
@@ -8,11 +9,21 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = getSiteMessages(locale);
 ---
-<SiteLayout locale={locale} title="404" noindex>
-  <main id="main-content" class:list={[styles.fluid, styles.readable, styles.main]}>
-    <span class={styles.badge}>404</span>
+<SiteLayout locale={locale} title="404" description={t.notFoundDetail} noindex>
+  <main id="main-content" class={styles.main}>
+    <div class={styles.mark} aria-hidden="true">
+      <svg class={styles.orbit} viewBox="0 0 390 182" fill="none" focusable="false">
+        <ellipse cx="195" cy="91" rx="171" ry="58" transform="rotate(-13 195 91)" />
+        <circle cx="57" cy="141" r="4" />
+        <circle cx="339" cy="40" r="5" />
+      </svg>
+      <span class={styles.code}>404</span>
+    </div>
     <h1 class={styles.title}>{t.notFound}</h1>
     <p class={styles.intro}>{t.notFoundDetail}</p>
-    <a href={localizedPath('/', region, locale)} class={styles.link}>{t.back}</a>
+    <div class={styles.actions}>
+      <a href={localizedPath('/', region, locale)} class:list={[controls.button, controls.primary]}>{t.back}</a>
+      <a href={localizedPath('/tools/', region, locale)} class:list={[controls.button, controls.secondary]}>{t.exploreTools}</a>
+    </div>
   </main>
 </SiteLayout>

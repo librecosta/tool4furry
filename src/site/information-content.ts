@@ -63,7 +63,7 @@ const translatedInformation: Localized<Record<InformationKind, InformationConten
         },
         {
           heading: '访问网站的记录',
-          paragraphs: ['网页的托管、CDN 或分发服务可能为交付内容、保障安全和排查故障处理 IP 地址、请求时间、浏览器标识等访问记录，具体范围与保存时间取决于实际服务及配置。当前页面代码未集成第三方访问统计脚本；这不代表托管服务没有日志，也不表示浏览器本地文件处理会将文件写入访问记录。'],
+          paragraphs: ['网页的托管、CDN 或分发服务可能为交付内容、保障安全和排查故障处理 IP 地址、请求时间、浏览器标识等访问记录，具体范围与保存时间取决于实际服务及配置。国际站（tool4furry.com）使用 Cloudflare Web Analytics 了解页面访问情况和加载性能。网站统计与浏览器本地文件处理相互独立，工具处理的文件留在你的浏览器中。'],
         },
         {
           heading: '第三方链接与联系',
@@ -139,7 +139,7 @@ const translatedInformation: Localized<Record<InformationKind, InformationConten
         },
         {
           heading: 'Website access records',
-          paragraphs: ['Hosting, CDN or content delivery services may process access records such as IP addresses, request times and browser identifiers to deliver pages, maintain security and investigate faults. Their scope and retention depend on the actual service and configuration. The current page code does not integrate third-party traffic analytics scripts. This does not mean hosting services keep no logs, or that browser-local file processing places your files in access logs.'],
+          paragraphs: ['Hosting, CDN or content delivery services may process access records such as IP addresses, request times and browser identifiers to deliver pages, maintain security and investigate faults. Their scope and retention depend on the actual service and configuration. The international site (tool4furry.com) uses Cloudflare Web Analytics to understand page visits and load performance. These statistics are collected separately from local file processing, which takes place in your browser.'],
         },
         {
           heading: 'External links and contact',
