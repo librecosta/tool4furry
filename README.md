@@ -10,7 +10,7 @@ Tools process user files locally. The site downloads its own code and assets as 
 
 ## Quick start
 
-Use the Node.js version specified in [`.nvmrc`](.nvmrc) and the pnpm version pinned in [`package.json`](package.json).
+Use Node.js 24 for local development or another version supported by [`package.json`](package.json). Use the pnpm version pinned in the same file.
 
 ```sh
 git clone --branch develop https://github.com/librecosta/tool4furry.git
