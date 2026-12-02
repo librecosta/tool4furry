@@ -425,7 +425,7 @@ const expectedTitle = siteCopyFor(
 );
 const expectedDescription = siteCopyFor(
   'Tool4Furry 是面向 Furry 创作者的浏览器工具箱，围绕图片处理、素材转换、创作辅助与日常效率，持续打磨轻巧实用的工具。',
-  'Tool4Furry is a browser-based toolbox for furry creators, with thoughtful tools for image processing, asset conversion, creative work and everyday productivity.',
+  'Free online tools for furry creators. Convert images, generate QR codes, edit media and process files locally in your browser.',
   siteCopy.homeDescription,
 );
 assert.equal(
