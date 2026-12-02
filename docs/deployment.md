@@ -1,6 +1,6 @@
 # Deployment
 
-CN and Global are independent Astro static builds from the `librecosta/tool4furry` repository root. Integrate through `develop` → `pre-master` → `master`. GitHub Actions verifies both builds on Node.js 24. The live Global site uses Cloudflare Workers Static Assets at [tool4furry.com](https://tool4furry.com/).
+CN and Global are independent Astro static builds from the `librecosta/tool4furry` repository root. Integrate through `develop` → `pre-master` → `master`. GitHub Actions verifies both builds on Node.js 24. The canonical origins are [tool4furry.cn](https://tool4furry.cn/) on EdgeOne Makers and [tool4furry.com](https://tool4furry.com/) on Cloudflare Workers Static Assets.
 
 | Setting | Global · Cloudflare Workers Builds | CN · EdgeOne Makers |
 | --- | --- | --- |
@@ -39,6 +39,8 @@ If adding CSP, test Report-Only first against real output. Astro inline scripts 
 
 ## Host verification and alternates
 
+EdgeOne uses the native `$wwwhost` → `$host` redirect in [edgeone.json](../edgeone.json). The maintainer manages the Global WWW redirect through Cloudflare Redirect Rules. Verify that each HTTPS WWW alias returns HTTP 301 to its regional apex and preserves the original path and query string, including on a localized tool URL. [EdgeOne redirects](https://pages.edgeone.ai/document/edgeone-json#redirects), [Cloudflare redirects](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/).
+
 1. Verify DNS, HTTPS, regional home, language variants and direct tool routes, including trailing-slash resolution and missing route, locale and file 404s. Check MIME, caching and preview/production indexing. Open the tool directory and language menu, and check a real QR, image and audio export.
-2. Inspect robots, Sitemap index and files, llms, security.txt, styled and social metadata, canonical and same-region hreflang. The [static performance baseline](research/static-performance-baseline.md) is a historical reference for local output and test conditions.
-3. When both domains are reachable, verify HTTPS `200`, self-canonical and matching content for each proposed cross-domain URL. Record eligible URLs in [the deployment snapshot](../src/config/alternate-publication.ts). Add legal-page equivalence only where the pages match semantically. Build both regions and check reciprocal alternates before rolling out both sets. To roll back cross-domain links, restore the previous verified snapshot or disable it, rebuild and recheck the two outputs.
+2. Verify HTTPS `200`, a self-canonical, the expected HTML language and page identity for each URL from the two live Sitemaps. Record verified URLs in [the deployment snapshot](../src/config/alternate-publication.ts). Include Privacy or Terms in cross-region clusters only when their documents are substantively equivalent.
+3. After both production builds are live, verify that each participating HTML page and its Sitemap entry list the same reciprocal alternates, with `zh-CN` and `en-CN` for CN and `x-default` on the matching Global English URL. Check robots, llms.txt, security.txt and social metadata. To roll back cross-region alternates, restore the preceding snapshot or set its deployment to `null` and rebuild both sites.
