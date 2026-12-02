@@ -1,8 +1,11 @@
 import { regions, type Region } from '../config/region';
-import { locales, localePaths } from '../i18n/locale';
+import { defaultLocale, locales, localePaths, localizedPath } from '../i18n/locale';
+import { getLocalized } from '../i18n/localized';
 import { getSiteMessages } from '../i18n/messages';
 import type { ToolDefinition } from '../tools/types';
-import { createPageGraph, publicPageGraph } from './page-variants';
+import { getCatalogSections } from './catalog';
+import { sourceRepositoryUrl } from './information-content';
+import { createPageGraph, publicPageGraph, staticPages } from './page-variants';
 
 // Astro/build only. The shared page graph supplies real canonical variants and alternates.
 export function publicPages(region: Region, registry?: readonly ToolDefinition[]) {
@@ -37,11 +40,45 @@ export function securityText(region: Region, now = new Date()) {
   const expires = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000).toISOString();
   return `Contact: mailto:contact@librecosta.com\nExpires: ${expires}\nPreferred-Languages: zh, en\nCanonical: ${regions[region].origin}/.well-known/security.txt\n`;
 }
+const llmsCopy = {
+  en: {
+    processing: 'The tools process files locally in your browser.',
+    directories: 'Tool directories by language',
+  },
+  zh: {
+    processing: '工具在你的浏览器中本地处理文件。',
+    directories: '各语言工具目录',
+  },
+};
+
+const markdownLine = (value: string) => value.trim().replace(/\s*[\r\n]+\s*/g, ' ');
+const markdownLink = (label: string, url: string) =>
+  `- [${markdownLine(label).replace(/[\\[\]]/g, '\\$&')}](${url})`;
+const markdownSection = (title: string, lines: readonly string[]) => `## ${title}\n\n${lines.join('\n')}`;
+
 export function llmsText(region: Region, registry?: readonly ToolDefinition[]) {
-  const pages = publicPages(region, registry);
-  const sections = localePaths(region).map(({ props: { locale } }) =>
-    `## ${locales[locale].nativeName}\n\n` + pages.filter(page => page.locale === locale)
-      .map(page => `- [${page.label.replace(/[\\[\]]/g, '\\$&').replace(/[\r\n]/g, ' ')}](${page.url})`).join('\n'),
+  const locale = defaultLocale(region);
+  const { origin } = regions[region];
+  const t = getSiteMessages(locale);
+  const copy = getLocalized(llmsCopy, locale);
+  const tools = getCatalogSections(region, registry).map(({ label, groups }) =>
+    markdownSection(label, groups.flatMap(({ entries }) =>
+      entries.map(({ href, title, summary, description }) =>
+        `${markdownLink(title, origin + href)}: ${markdownLine(summary?.trim() || description)}`,
+      ),
+    )),
   );
-  return '# Tool4Furry\n\n> Browser-based tools for furry creators. The catalog lists currently published tools.\n\n' + sections.join('\n\n') + '\n';
+  const directories = localePaths(region).map(({ props: { locale: language } }) => markdownLink(
+    locales[language].nativeName, origin + localizedPath(staticPages.catalog, region, language),
+  ));
+  const project = [
+    ...(['about', 'privacy', 'terms'] as const).map(key =>
+      markdownLink(t[key], origin + localizedPath(staticPages[key], region, locale)),
+    ),
+    markdownLink(`${t.source} (GitHub)`, sourceRepositoryUrl),
+  ];
+  return [
+    '# Tool4Furry', `> ${t.homeDescription}`, copy.processing, ...tools,
+    markdownSection(copy.directories, directories), markdownSection(t.footerProject, project),
+  ].join('\n\n') + '\n';
 }

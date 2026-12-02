@@ -18,15 +18,15 @@ const { tools } = await staticData('src/tools/registry.ts');
 const { getToolIcon } = await staticData('src/site/tool-icons.ts');
 const { getCatalogEntries, getHomepageEntries } = await staticData('src/site/catalog.ts');
 const { getRelatedCatalogEntries, toolPageContents } = await staticData('src/site/tool-content.ts');
-const { getInformationContent } = await staticData('src/site/information-content.ts');
+const { getInformationContent, sourceRepositoryUrl } = await staticData('src/site/information-content.ts');
 const { getCommunityCards } = await staticData('src/site/home-community.ts');
 const { homepageCopy, homepagePillars, homepageStories, roleShowcases } = await staticData('src/site/homepage-showcase.ts');
 const { getToolboxDisclosureData } = await staticData('src/site/toolbox-navigation.ts');
 const { getLanguageMenu } = await staticData('src/site/language.ts');
 const { getComplianceEntries } = await staticData('src/config/compliance.ts');
 const { defaultLocale, locales, localeMetadata, localePaths, localizedPath, publishedLocales } = await staticData('src/i18n/locale.ts');
-const { publicPageGraph } = await staticData('src/site/page-variants.ts');
-const { publicPages } = await staticData('src/site/discovery.ts');
+const { publicPageGraph, staticPages } = await staticData('src/site/page-variants.ts');
+const { llmsText } = await staticData('src/site/discovery.ts');
 const { getCatalogMessages } = await staticData('src/site/catalog-copy.ts');
 const { projectToolMessages } = await staticData('src/i18n/tool-messages.ts');
 const { getSiteMessages, getToolChromeMessages } = await staticData('src/i18n/messages.ts');
@@ -2521,22 +2521,17 @@ assert.equal(securityFields.Canonical, `${siteOrigin}/.well-known/security.txt`)
 assert(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(securityFields.Expires), 'RFC 3339 UTC expiry');
 const remaining = Date.parse(securityFields.Expires) - Date.now();
 assert(remaining > 0 && remaining <= 181 * 86400000, 'Security contact must be refreshed before its approximately 180-day expiry');
-const llms = await readFile(resolve(root, 'llms.txt'), 'utf8');
-assert(llms.startsWith('# Tool4Furry\n'));
-const llmsSections = llms.split(/^## /m).slice(1).map(section => {
-  const newline = section.indexOf('\n');
-  return { title: section.slice(0, newline), lines: section.slice(newline).trim().split('\n') };
-});
-assert.deepEqual(llmsSections.map(({ title }) => title), publishedLocalePaths.map(({ props }) => locales[props.locale].nativeName),
-  'llms.txt has one native-language heading for each published locale in registry order');
-const discoveryPages = publicPages(region);
-for (const [index, { title, lines }] of llmsSections.entries()) {
-  const { locale } = publishedLocalePaths[index].props;
-  const expected = discoveryPages.filter(page => page.locale === locale).map(({ label, url }) =>
-    `- [${label.replace(/[\\[\]]/g, '\\$&').replace(/[\r\n]/g, ' ')}](${url})`);
-  assert.deepEqual(lines, expected, `llms.txt contains the current localized titles and URLs for ${title}`);
-}
+const llms = new TextDecoder('utf-8', { fatal: true }).decode(await readFile(resolve(root, 'llms.txt')));
+assert.equal(llms, llmsText(region), 'llms.txt reflects the current regional catalog and editorial copy');
 const contentLinks = [...llms.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(match => match[1]);
-assert.equal(contentLinks.length, indexed.size, 'No duplicate or missing content index links');
-assert.deepEqual(new Set(contentLinks), new Set(indexed.keys()), 'llms.txt only links real regional indexable pages');
+const expectedContentPaths = [
+  ...published.map(({ slug }) => `/tools/${slug}/`),
+  ...publishedLocalePaths.map(({ props }) => localizedPath(staticPages.catalog, region, props.locale)),
+  staticPages.about, staticPages.privacy, staticPages.terms,
+];
+const expectedContentLinks = expectedContentPaths.map(path => siteOrigin + path);
+assert.equal(contentLinks.length, expectedContentLinks.length + 1, 'No duplicate or missing llms.txt links');
+assert.deepEqual(new Set(contentLinks), new Set([...expectedContentLinks, sourceRepositoryUrl]),
+  'llms.txt lists the default-language tools, published language directories, project pages and GitHub');
+assert(expectedContentLinks.every(url => indexed.has(url)), 'Regional llms.txt links match real indexable canonicals');
 console.log(`Verified ${region} discovery: ${indexed.size} local HTML URLs, reciprocal hreflang, robots/Sitemap, RFC 9116 expiry/contact and llms.txt.`);

@@ -8,7 +8,7 @@ import { localeFontFamilies, localeFontStylesheet } from './locale-fonts.mjs';
 const selection = process.argv[2];
 const [{ getPageLocalePreview }, { locales, localeMetadata }, { createPageGraph, publicPageGraph },
   { getToolPageContent }, { projectToolMessages }, { getSiteMessages }, { getInformationContent },
-  { getCatalogMessages }, { regions }, { sitemapIndex, robotsText }] = await Promise.all([
+  { getCatalogMessages }, { regions }, { sitemapIndex, robotsText, llmsText }] = await Promise.all([
   'src/config/locale-preview.ts', 'src/i18n/locale.ts', 'src/site/page-variants.ts',
   'src/site/tool-content.ts', 'src/i18n/tool-messages.ts', 'src/i18n/messages.ts', 'src/site/information-content.ts',
   'src/site/catalog-copy.ts', 'src/config/region.ts', 'src/site/discovery.ts',
@@ -136,7 +136,7 @@ assert.equal(await read('sitemap-index.xml'), sitemapIndex('global'));
 assert.equal(await read('robots.txt'), robotsText('global'));
 assert.match(await read('.well-known/security.txt'), /^Preferred-Languages: zh, en$/m);
 const llms = await read('llms.txt');
-assert.deepEqual([...llms.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(([, url]) => url), published.map(page => page.url));
+assert.equal(llms, llmsText('global'), 'Locale preview leaves the published llms.txt unchanged');
 
 for (const page of pages) {
   const { alternates } = graph.getSeo(page);
