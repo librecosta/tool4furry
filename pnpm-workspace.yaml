@@ -1,7 +1,12 @@
 allowBuilds:
   '@parcel/watcher': false
+  esbuild@0.28.2: true
+  workerd@1.20261129.1: true
 minimumReleaseAgeExclude:
   - astro@7.3.8
   - '@mediabunny/flac-encoder@1.66.3'
   - '@mediabunny/mp3-encoder@1.66.3'
   - mediabunny@1.66.3
+  - '@cloudflare/workers-utils@0.60.0'
+  - miniflare@5.20261129.0-beta
+  - wrangler@4.170.0
