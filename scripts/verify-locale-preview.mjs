@@ -53,7 +53,10 @@ for (const page of pages) {
   assert.equal(document.documentElement.dataset.fontProfile, fontProfile);
   assert.equal(document.querySelectorAll('h1').length, 1);
   assert.equal(document.querySelector('link[rel="canonical"]').href, page.url);
-  assert.equal(meta(document, 'meta[name="robots"]'), candidate ? 'noindex, nofollow' : undefined);
+  assert.deepEqual(
+    [...document.querySelectorAll('meta[name="robots"]')].map(tag => tag.content),
+    [candidate ? 'noindex, nofollow' : 'index, follow'],
+  );
   assert.equal(meta(document, 'meta[property="og:locale"]'), ogLocale);
   const links = [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map(link => ({ lang: link.hreflang, url: link.href }));
   const actual = publicPageGraph.find(new URL(page.url).pathname, 'global');
@@ -71,10 +74,22 @@ for (const page of pages) {
     assert.equal(meta(document, 'meta[property="og:title"]'), document.title);
     assert.equal(meta(document, 'meta[property="og:url"]'), page.url);
     assert.equal(meta(document, 'meta[name="twitter:card"]'), 'summary_large_image');
+    assert.equal(meta(document, 'meta[name="twitter:description"]'), meta(document, 'meta[name="description"]'));
   }
   const schema = document.querySelector('#t4f-website');
   if (key === 'home' && locale === regions.global.defaultLocale) {
-    assert.deepEqual(JSON.parse(schema.textContent), { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tool4Furry', url: page.url });
+    assert.deepEqual(JSON.parse(schema.textContent), {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Tool4Furry',
+      url: page.url,
+      publisher: {
+        '@type': 'Organization',
+        '@id': 'https://librecosta.com/#organization',
+        name: 'LibreCosta',
+        url: 'https://librecosta.com/',
+      },
+    });
   } else assert.equal(schema, null);
   if (page.tool) {
     const tool = page.tool;

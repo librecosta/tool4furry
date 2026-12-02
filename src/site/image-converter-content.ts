@@ -56,7 +56,7 @@ export const imageConverterContent: ToolContentMap[string] = {
     title: 'Online Image Converter - PNG, JPG, WebP & AVIF | Tool4Furry',
     h1: 'Online Image Converter',
     description:
-      'Batch convert PNG, JPG, WebP and AVIF images in your browser without uploading files. Adjust quality, preview results and download ZIPs. Common private metadata is removed by default.',
+      'Batch convert PNG, JPEG, WebP and AVIF in your browser. Adjust quality, preview results and download individual images or a ZIP.',
     intro: 'Convert PNG, JPEG, WebP and AVIF images right in your browser.',
     steps: [
       '**Add images**: Select or drag in PNG, JPEG, WebP or AVIF images, or add a folder. Batch processing is supported, and any images added later are appended to the list.',

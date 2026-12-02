@@ -4,6 +4,7 @@ import { localeMetadata, type Locale } from '../i18n/locale';
 import { hasSupplementalFontProfile } from '../i18n/locale-registry';
 import { getLanguageMenu } from '../site/language';
 import { publicPageGraph, resolvePage } from '../site/page-variants';
+import { getPageKeywords } from '../site/localized/metadata-keywords';
 import { region, regionConfig, siteLocalePreview } from '../config/site';
 import { tools } from '../tools/registry';
 import { getSiteMessages } from '../i18n/messages';
@@ -36,9 +37,16 @@ const supplementalFont = hasSupplementalFontProfile(language.fontProfile)
   && (candidate || !!seo) ? `/_fonts/${language.fontProfile}/wght.css` : undefined;
 const resolvedTitle = fullTitle ?? `${title} · Tool4Furry`;
 const resolvedDescription = description ?? t.intro;
+const keywords = page && getPageKeywords(page);
+const publisher = {
+  '@type': 'Organization',
+  '@id': 'https://librecosta.com/#organization',
+  name: 'LibreCosta',
+  url: 'https://librecosta.com/',
+};
 // Static data on the default-locale root only; never an executable enhancement.
-const website = seo && Astro.url.pathname === '/' && locale === regionConfig.defaultLocale
-  ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tool4Furry', url: new URL('/', regionConfig.origin).href }).replace(/</g, '\\u003c')
+const website = seo && page?.key === 'home' && locale === regionConfig.defaultLocale
+  ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tool4Furry', url: seo.canonical, publisher }).replace(/</g, '\\u003c')
   : undefined;
 const socialImage = new URL('/brand/tool4furry-og.png', regionConfig.origin).href;
 const socialImageAlt = t.socialImageAlt;
@@ -56,6 +64,9 @@ const documentScrollSource = `(() => {\n${scrollMetrics.replace('export function
     {supplementalFont && <link rel="stylesheet" href={supplementalFont} />}
     <script is:inline id="t4f-appearance" data-default={theme.appearance} data-region-origins={regionOrigins} set:html={appearanceSource} />
     <meta name="description" content={resolvedDescription} />
+    {keywords && <meta name="keywords" content={keywords} />}
+    <meta name="publisher" content={publisher.name} />
+    <meta name="robots" content={seo ? 'index, follow' : 'noindex, nofollow'} />
     <title>{resolvedTitle}</title>
     {website && <script is:inline type="application/ld+json" id="t4f-website" set:html={website} />}
     <link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" href="/favicon.ico" />
@@ -76,12 +87,12 @@ const documentScrollSource = `(() => {\n${scrollMetrics.replace('export function
       <meta property="og:locale" content={seo.ogLocale} />
       {seo.ogAlternates.map(value => <meta property="og:locale:alternate" content={value} />)}
       <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:description" content={resolvedDescription} />
       <meta name="twitter:image" content={socialImage} />
       <meta name="twitter:image:alt" content={socialImageAlt} />
     </>}
     {candidateCanonical && <link rel="canonical" href={candidateCanonical} />}
     {candidateCanonical && <meta property="og:locale" content={language.ogLocale} />}
-    {!seo && <meta name="robots" content="noindex, nofollow" />}
   </head>
   <body class:list={[styles.body, catalogWorkbench && styles.viewport]}>
     <div class:list={[styles.frame, catalogWorkbench && styles.catalogFrame]}>

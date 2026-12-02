@@ -192,7 +192,7 @@ export const localizedToolSeo = {
     },
     "de": {
       "title": "Audio online schneiden – MP3, WAV und FLAC | Tool4Furry",
-      "description": "Schneide Audio mit einer interaktiven Wellenform, präziser Auswahl und Blenden. Verarbeite Dateien bis 512 MiB lokal im Browser und exportiere den Ausschnitt im gewünschten Format.",
+      "description": "Schneide Audio direkt an der Wellenform, höre die Auswahl vor und füge Blenden hinzu. Exportiere MP3, WAV oder FLAC im Browser.",
       "h1": "Audio schneiden",
       "intro": "Wähle in der interaktiven Wellenform den gewünschten Abschnitt. Höre die Vorschau an, füge Blenden hinzu und exportiere den Ausschnitt.",
       "steps": [
@@ -230,7 +230,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Couper des fichiers audio MP3, WAV et FLAC en ligne | Tool4Furry",
-      "description": "Découpez un fichier audio à l’aide de la forme d’onde. Écoutez l’extrait, ajoutez des fondus et exportez dans plusieurs formats. Les fichiers jusqu’à 512 MiB sont traités dans votre navigateur.",
+      "description": "Coupez un extrait sur la forme d’onde, écoutez la sélection et ajoutez des fondus. Exportez en MP3, WAV ou FLAC depuis votre navigateur.",
       "h1": "Découpe audio",
       "intro": "Découpez un fichier audio à l’aide d’une forme d’onde interactive. Conservez les passages voulus, supprimez un passage indésirable, écoutez le résultat et exportez-le dans le format de votre choix.",
       "steps": [
@@ -420,7 +420,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Обрезка аудио онлайн в форматах MP3, WAV и FLAC | Tool4Furry",
-      "description": "Сокращение звука с интерактивной формой волны, точным выбором, воспроизведением, исчезающим и несколькими экспортными форматами. Процессуйте файлы до 512 MiB локально в браузере.",
+      "description": "Обрезайте звук по волновой форме, прослушивайте выделение и добавляйте затухание. Экспортируйте MP3, WAV или FLAC в браузере.",
       "h1": "Обрезка аудио",
       "intro": "Сократите аудио с интерактивной формой волны. Сохраняйте любимые разделы, удаляйте нежелательные части, просматривайте результат и экспортируйте в предпочтительный формат.",
       "steps": [
@@ -458,7 +458,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Przycinanie audio online: MP3, WAV i FLAC | Tool4Furry",
-      "description": "Skorzystanie dźwięku z interaktywną formą fal, precyzyjnym wyborem, odtwarzaniem, zanikającym i wieloma formatami eksportowymi. Przetwarzanie plików do 512 MiB lokalnie w przeglądarce.",
+      "description": "Przycinaj dźwięk i wybieraj zakres na fali. Odsłuchaj fragment i pobierz go w jednym z dostępnych formatów.",
       "h1": "Przycinanie audio",
       "intro": "Trim dźwięk z interaktywną formą fal. Zachowaj swoje ulubione sekcje, usuwaj niepożądane części, przeglądaj wynik i wyeksportuj w preferowanym formatie.",
       "steps": [
@@ -916,7 +916,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Пакетное переименование файлов онлайн с предпросмотром | Tool4Furry",
-      "description": "Переименовать несколько файлов в браузере. Введите факультативное совместное имя, добавьте последовательные номера, просмотрите каждый результат и загрузите ZIP без загрузки файлов.",
+      "description": "Переименовывайте сразу несколько файлов. Задайте общее имя и нумерацию, проверьте новые имена и скачайте ZIP из браузера.",
       "h1": "Пакетное переименование файлов",
       "intro": "Дайте своим файлам последовательные имена. Установите факультативное название и нумерационный шаблон, ознакомьтесь с результатами и загрузите их вместе.",
       "steps": [
@@ -1260,7 +1260,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Generatore online di immagini di codice - Catture di codice personalizzate | Tool4Furry",
-      "description": "Crea immagini di codice con evidenziazione della sintassi, preset grafici, font per programmare, sfondi personalizzati, stili per le finestre ed evidenziazione delle righe. Esporta in PNG, JPEG, WebP o SVG.",
+      "description": "Crea immagini del codice con sintassi evidenziata, sfondi personalizzati e righe in risalto. Esporta in PNG, JPEG, WebP o SVG.",
       "h1": "Generatore di immagini di codice",
       "intro": "Dai al codice una presentazione più espressiva. Crea immagini personalizzate con preset grafici, temi, font e sfondi creativi per blog tecnici, note di sviluppo, presentazioni di progetti o post sui social.",
       "steps": [
@@ -1298,7 +1298,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "Online codeafbeeldingen maken - Schermafbeeldingen van code op maat | Tool4Furry",
-      "description": "Maak codeafbeeldingen met syntaxisaccentuering, ontwerpvoorinstellingen, codelettertypen, aangepaste achtergronden, vensterstijlen en regelmarkeringen. Exporteer als PNG, JPEG, WebP of SVG.",
+      "description": "Maak deelbare codeafbeeldingen met syntaxisaccentuering, eigen achtergronden en gemarkeerde regels. Exporteer PNG, JPEG, WebP of SVG.",
       "h1": "Codeafbeeldingen maken",
       "intro": "Presenteer je code op een sprekende manier. Maak codeafbeeldingen op maat met ontwerpvoorinstellingen, syntaxisstijlen, codelettertypen en creatieve achtergronden. Geschikt voor technische blogs, notities, projectintroducties en sociale media.",
       "steps": [
@@ -1336,7 +1336,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Çevrimiçi Kod Görseli Oluşturucu – Özelleştirilebilir Kod Ekran Görüntüleri | Tool4Furry",
-      "description": "Sözdizimi renklendirme, sanatsal hazır ayarlar, kod yazı tipleri, özel arka planlar, pencere stilleri ve satır vurgularıyla kod görselleri oluşturun. PNG, JPEG, WebP veya SVG olarak dışa aktarın.",
+      "description": "Sözdizimi vurgulama, özel arka plan ve satır vurgularıyla paylaşılabilir kod görselleri hazırlayın. PNG, JPEG, WebP veya SVG olarak kaydedin.",
       "h1": "Kod Görseli Oluşturucu",
       "intro": "Kodunuzu daha ifade edici bir görsel sunum yapın. Teknik bloglar, geliştiriciler notları, proje girişleri ve sosyal paylaşım için sanat ön ayarları, sentaks temeleri, kodlama şifreleri ve yaratıcı arka planlar ile özelleştirilebilir kod görüntülerini oluşturun.",
       "steps": [
@@ -1412,7 +1412,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Генератор изображений кода онлайн | Tool4Furry",
-      "description": "Создайте красивые скриншоты кода с подчеркиванием синтаксиса, предварительными настройками искусства, кодирующими шрифтами, пользовательскими фонами, стилями окон и линиями. Экспорт PNG, JPEG, WebP или SVG.",
+      "description": "Создавайте изображения кода с подсветкой синтаксиса, выбранным фоном и выделением строк. Сохраняйте их в PNG, JPEG, WebP или SVG.",
       "h1": "Генератор изображений кода",
       "intro": "Дайте своему коду более выраженную визуальную презентацию. Создайте настраиваемые изображения кода с предварительными настройками искусства, темами синтаксиса, шрифтами кодирования и творческими фонами для технических блогов, записей разработчиков, введений проектов и социального обмена.",
       "steps": [
@@ -1450,7 +1450,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Generator obrazów z kodu online | Tool4Furry",
-      "description": "Tworzyć piękne zdjęcia ekranu kodu z podkreśleniem syntaxy, ustawieniami artystycznymi, czcionkami kodowania, niestandardowymi tłami, stylami okna i podkreśleniami linii. Wywóz PNG, JPEG, WebP lub SVG.",
+      "description": "Twórz grafiki z kodu z podświetlaniem składni, własnym tłem i wyróżnionymi wierszami. Eksportuj jako PNG, JPEG, WebP lub SVG.",
       "h1": "Generator obrazów z kodu",
       "intro": "Dawaj swój kod bardziej wyraźną wizualizację. Stwórz dostosowalne obrazy kodu z ustawieniami artystycznymi, tematykami syntaxy, czcionkami kodowymi i twórczymi tłaami do blogów technicznych, notatek dla programistów, wprowadzenia projektów i udostępniania społecznościowego.",
       "steps": [
@@ -1791,7 +1791,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Verifica il contrasto dei colori e converti HEX, RGB e HSL | Tool4Furry",
-      "description": "Converti colori HEX, RGB e HSL, verifica i rapporti di contrasto WCAG 2.2, guarda l’anteprima del testo e dei colori dell’interfaccia e trova regolazioni adatte al contrasto desiderato.",
+      "description": "Controlla il contrasto con WCAG 2.2, converti colori HEX, RGB e HSL e visualizza anteprime di testo e interfaccia sullo sfondo scelto.",
       "h1": "Colore e contrasto",
       "intro": "Prova diverse combinazioni di primo piano e sfondo. Converti i formati dei colori, controlla il contrasto per l’accessibilità e trova regolazioni per un risultato più leggibile.",
       "headings": {
@@ -1963,7 +1963,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Проверка контраста и преобразование HEX, RGB и HSL | Tool4Furry",
-      "description": "Преобразуйте HEX, RGB и цвета HSL, проверьте соотношения контраста WCAG 2.2, текст предварительного просмотра и цвета интерфейса пользователя и найдите корректировки цвета для вашего целевого соотношения контраста.",
+      "description": "Проверяйте контраст по WCAG 2.2, преобразуйте цвета между HEX, RGB и HSL и смотрите образцы текста и интерфейса на выбранном фоне.",
       "h1": "Цвет и контраст",
       "intro": "Исследуйте комбинации цветов в foreground и фоне, конвертируйте форматы цвета, проверьте соотношения контраста доступности и найдите настройки для более читаемых дизайнов.",
       "headings": {
@@ -2006,7 +2006,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Sprawdzanie kontrastu i konwersja kolorów HEX, RGB i HSL | Tool4Furry",
-      "description": "Konwertuj kolory HEX, RGB i HSL, sprawdź współczynnik kontrastu WCAG 2.2, tekst wstępny i kolory interfejsu użytkownika i znajdź korekty kolorów dla wskaźnika kontrastu docelowego.",
+      "description": "Sprawdzaj kontrast według WCAG 2.2, przeliczaj kolory HEX, RGB i HSL oraz oglądaj podgląd tekstu i interfejsu na wybranym tle.",
       "h1": "Kolor i kontrast",
       "intro": "Sprawdź kombinacje kolorów z przodu i tła, konwertuj formaty kolorów, sprawdź współczynniki kontrastu dostępności i znajdź dostosowania do bardziej czytelnych projektów.",
       "headings": {
@@ -2168,7 +2168,7 @@ export const localizedToolSeo = {
     },
     "es": {
       "title": "Organizador de páginas de cómic en línea – Exportar a ZIP, CBZ o PDF | Tool4Furry",
-      "description": "Ordena páginas de cómic y exporta el resultado a ZIP, CBZ o PDF.",
+      "description": "Reordena las páginas de un cómic, ajusta los nombres y guarda el resultado como ZIP, CBZ o PDF directamente en el navegador.",
       "h1": "Organizador de páginas de cómic",
       "intro": "Ordena viñetas e ilustraciones, ajusta los nombres y guárdalas en un archivo de imágenes o en un PDF.",
       "headings": {
@@ -2324,7 +2324,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Organizza le pagine dei fumetti - ZIP, CBZ e PDF | Tool4Furry",
-      "description": "Organizza le tavole dei fumetti nel browser. Riordina le immagini, personalizza i nomi delle pagine, converti facoltativamente il formato e regola la qualità. Esporta in ZIP, CBZ o PDF.",
+      "description": "Riordina le pagine del fumetto, modifica i nomi e imposta la qualità di esportazione. Scarica il risultato come ZIP, CBZ o PDF dal browser.",
       "h1": "Organizza tavole di fumetti",
       "intro": "Metti in ordine tavole e illustrazioni di un fumetto, poi salva un archivio di immagini o un PDF.",
       "headings": {
@@ -2402,7 +2402,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Çizgi Roman Sayfalarını Düzenle – ZIP, CBZ ve PDF | Tool4Furry",
-      "description": "Çizgi roman sayfalarını tarayıcınızda düzenleyin. Görselleri sıralayın, sayfa adlarını özelleştirin, isterseniz biçimleri dönüştürüp kaliteyi ayarlayın. ZIP, CBZ veya PDF olarak dışa aktarın.",
+      "description": "Çizgi roman sayfalarını yeniden sıralayın ve adlandırın. Sayfaları hazırladığınız sırada indirin.",
       "h1": "Çizgi Roman Sayfa Düzenleyici",
       "intro": "Komik sayfalarınızı ve resimlerinizi düzenleyin, sonra bir görüntü arşivini veya PDF'yi kaydetin.",
       "headings": {
@@ -2480,7 +2480,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Сортировка страниц комиксов в ZIP, CBZ и PDF | Tool4Furry",
-      "description": "Организуйте комиксы локально в браузере. Перезагрузить изображения, настроить имена страниц, выборочно конвертировать форматы и скорректировать качество, а затем экспортировать ZIP, CBZ или PDF.",
+      "description": "Меняйте порядок страниц комикса, задавайте имена и качество экспорта. Скачивайте готовые страницы в ZIP, CBZ или PDF прямо из браузера.",
       "h1": "Сортировка страниц комиксов",
       "intro": "Составьте свои комиксы и иллюстрации, а затем сохраните архив изображений или PDF.",
       "headings": {
@@ -2519,7 +2519,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Porządkowanie stron komiksów w ZIP, CBZ i PDF | Tool4Furry",
-      "description": "Organizuj strony komiksów lokalnie w przeglądarce. Przeporządkowanie obrazów, dostosowywanie nazw stron, opcjonalne konwersja formatów i dostosowanie jakości, a następnie eksport ZIP, CBZ lub PDF.",
+      "description": "Uporządkuj strony komiksu, zmień ich kolejność i nazwy, a następnie pobierz je w ustalonej kolejności.",
       "h1": "Porządkowanie stron komiksów",
       "intro": "Zorganizuj swoje komiksy i ilustracje, a następnie zapisz archiwum obrazów lub PDF.",
       "headings": {
@@ -2673,8 +2673,8 @@ export const localizedToolSeo = {
       ]
     },
     "es": {
-      "title": "Conversor CSV y JSON en línea – Convertir CSV, TSV y JSON en el navegador | Tool4Furry",
-      "description": "Convierte, inspecciona y exporta datos CSV, TSV y JSON.",
+      "title": "Conversor de CSV, TSV y JSON en línea | Tool4Furry",
+      "description": "Convierte CSV, TSV y JSON en el navegador. Detecta separadores, revisa la tabla y controla la inferencia de tipos al convertir los datos.",
       "h1": "Conversor CSV y JSON",
       "intro": "Convierte datos entre CSV y JSON. Ajusta los delimitadores, las cabeceras y los tipos de datos, revisa el resultado como texto o tabla y descarga el archivo completo.",
       "steps": [
@@ -2750,7 +2750,7 @@ export const localizedToolSeo = {
     },
     "de": {
       "title": "CSV in JSON und JSON in CSV oder TSV umwandeln | Tool4Furry",
-      "description": "Konvertiere CSV und TSV in JSON oder JSON in CSV und TSV. Mit Trennzeichenerkennung, Typerkennung, verschachtelten Objekten, Erhalt der Zahlengenauigkeit und Tabellenvorschau. Alles lokal im Browser.",
+      "description": "Konvertiere CSV, TSV und JSON im Browser. Erkenne Trennzeichen, prüfe die Tabellenvorschau und steuere die automatische Typerkennung.",
       "h1": "CSV- und JSON-Konverter",
       "intro": "Wandle CSV und JSON ineinander um. Stimme Trennzeichen, Kopfzeilen und Datentypen ab, prüfe das Ergebnis in der Quell- oder Tabellenansicht und speichere die vollständige Datei.",
       "steps": [
@@ -2978,7 +2978,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Конвертер CSV в JSON и JSON в CSV | Tool4Furry",
-      "description": "Перевод CSV на JSON или JSON на CSV и TSV. Поддерживает обнаружение делимитера, вывод типов, заложенные объекты, числовую точность и предварительные показатели таблиц, локально в вашем браузере.",
+      "description": "Конвертируйте CSV, TSV и JSON в браузере. Определяйте разделители, просматривайте таблицы и настраивайте распознавание типов данных.",
       "h1": "Конвертер CSV / JSON",
       "intro": "Конвертировать данные между CSV и JSON с гибкими настройками делимитера, заголовка и типа данных. Проверьте свои результаты в изображении источника или таблицы и загрузите полностью конвертированный файл.",
       "steps": [
@@ -3016,7 +3016,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Konwerter CSV na JSON i JSON na CSV | Tool4Furry",
-      "description": "Konwersja CSV do JSON lub JSON do CSV i TSV. Wspiera wykrywanie delimiterów, wywnioskowanie typów, obiekty w gniazdach, precyzję liczbową i przeglądanie tabel lokalnie w przeglądarce.",
+      "description": "Konwertuj dane między CSV i JSON. Wybierz separator i sposób obsługi nagłówków, sprawdź tabelę i pobierz wynik.",
       "h1": "Konwerter CSV / JSON",
       "intro": "Konwersja danych między CSV a JSON z elastycznymi ustawieniami delimiterów, nagłówków i typów danych. Sprawdź wyniki w widoku źródła lub tabeli i pobierz kompletny skomponowany plik.",
       "steps": [
@@ -3251,7 +3251,7 @@ export const localizedToolSeo = {
     },
     "de": {
       "title": "EXIF-Metadaten online ansehen und entfernen | Tool4Furry",
-      "description": "Prüfe EXIF-, Kamera-, Datums- und GPS-Daten in JPEG-, PNG- und WebP-Bildern. Entferne unterstützte private Metadaten im Stapel ohne erneute Pixelkodierung und speichere Bilder oder ein ZIP.",
+      "description": "Zeige Kamera-, Datums- und GPS-Daten in JPEG, PNG und WebP an. Entferne unterstützte Metadaten aus mehreren Bildern ohne erneute Pixelkodierung.",
       "h1": "EXIF-Metadaten",
       "intro": "Sieh nach, welche Informationen deine Bilder enthalten und entferne unerwünschte Metadaten vor dem Teilen.",
       "headings": {
@@ -3329,7 +3329,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Visualizza dati EXIF online e rimuovi metadati in serie | Tool4Furry",
-      "description": "Consulta metadati EXIF, informazioni sulla fotocamera, date e GPS nelle immagini JPEG, PNG e WebP. Rimuovi in serie i metadati privati supportati senza ricodificare i pixel. Confronta i campi e scarica le immagini pulite o un archivio ZIP nel browser.",
+      "description": "Visualizza dati di fotocamera, data e GPS in JPEG, PNG e WebP. Rimuovi in blocco i metadati supportati senza ricodificare i pixel.",
       "h1": "Metadati EXIF",
       "intro": "Scopri quali informazioni contengono le immagini e rimuovi i metadati indesiderati prima di condividere il tuo lavoro.",
       "headings": {
@@ -3368,7 +3368,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "EXIF online bekijken en metagegevens in bulk wissen | Tool4Furry",
-      "description": "Bekijk EXIF-, camera-, datum- en GPS-gegevens van JPEG-, PNG- en WebP-afbeeldingen. Verwijder ondersteunde privégegevens in bulk zonder pixels opnieuw te coderen. Vergelijk velden en download de opgeschoonde afbeeldingen of een ZIP in je browser.",
+      "description": "Bekijk camera-, datum- en gps-gegevens in JPEG, PNG en WebP. Verwijder ondersteunde metadata in bulk zonder de pixels opnieuw te coderen.",
       "h1": "EXIF-metagegevens",
       "intro": "Bekijk welke informatie in je afbeeldingen staat en verwijder ongewenste metagegevens voordat je je werk deelt.",
       "headings": {
@@ -3407,7 +3407,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Çevrimiçi EXIF Görüntüleyici ve Toplu Üst Veri Temizleyici | Tool4Furry",
-      "description": "JPEG, PNG ve WebP görsellerinde EXIF, kamera, tarih ve GPS üst verilerini görüntüleyin. Desteklenen özel üst verileri pikselleri yeniden kodlamadan toplu olarak kaldırın. Alanları karşılaştırın, temizlenen görselleri veya ZIP’i tarayıcınızda indirin.",
+      "description": "JPEG, PNG ve WebP dosyalarında kamera, tarih ve GPS bilgilerini görüntüleyin. Uyumlu meta verileri pikselleri yeniden kodlamadan kaldırın.",
       "h1": "EXIF Üst Verileri",
       "intro": "Resimlerinizde ne tür bilgiler olduğunu görün ve çalışmalarınızı paylaşmadan önce istenmeyen metadataları kaldırın.",
       "headings": {
@@ -3446,7 +3446,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Penampil EXIF dan Pembersih Metadata Massal Online | Tool4Furry",
-      "description": "Lihat EXIF, kamera, tanggal, dan metadata GPS pada JPEG, PNG, dan WebP. Hapus metadata pribadi yang didukung secara massal tanpa mengodekan ulang piksel. Bandingkan kolom metadata dan unduh gambar bersih atau ZIP di browser.",
+      "description": "Lihat data kamera, tanggal, dan GPS pada JPEG, PNG, dan WebP. Hapus metadata yang didukung tanpa menyandikan ulang piksel.",
       "h1": "Metadata EXIF",
       "intro": "Lihat informasi apa yang ada di gambar Anda dan hapus metadata yang tidak diinginkan sebelum berbagi karya Anda.",
       "headings": {
@@ -3485,7 +3485,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Просмотр EXIF онлайн и пакетное удаление метаданных | Tool4Furry",
-      "description": "Просматривайте данные EXIF, сведения о камере, дате и координатах GPS в изображениях JPEG, PNG и WebP. Удаляйте поддерживаемые конфиденциальные метаданные пакетно без перекодирования пикселей. Сравнивайте поля и скачивайте обработанные изображения или ZIP-архив прямо в браузере.",
+      "description": "Просматривайте сведения о камере, дате и GPS в JPEG, PNG и WebP. Удаляйте поддерживаемые метаданные пакетами без перекодирования пикселей.",
       "h1": "Метаданные EXIF",
       "intro": "Узнайте, какую информацию содержат ваши изображения и удалите нежелательные метаданные перед тем, как поделиться своей работой.",
       "headings": {
@@ -3524,7 +3524,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Podgląd EXIF online i zbiorcze usuwanie metadanych | Tool4Furry",
-      "description": "Wyświetlanie EXIF, kamera, data i metadata GPS w zdjęciach JPEG, PNG i WebP. Usunięcie obsługiwanych prywatnych metadanych w partiach bez ponownego kodowania pikseli. Porównuj pola i pobierz wyczyszczone obrazy lub ZIP w przeglądarce.",
+      "description": "Sprawdź informacje o aparacie, dacie i położeniu GPS w plikach JPEG, PNG i WebP. Usuwaj obsługiwane metadane bez ponownego kodowania obrazu.",
       "h1": "Metadane EXIF",
       "intro": "Sprawdź, jakie informacje zawierają twoje obrazy i usuwaj niepożądane metadany przed udostępnieniem pracy.",
       "headings": {
@@ -3793,7 +3793,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Calculer les empreintes MD5 et SHA-256 de fichiers en ligne | Tool4Furry",
-      "description": "Calculez des empreintes MD5, SHA-1, SHA-256, SHA-512 et CRC32 pour plusieurs fichiers. Comparez et copiez les valeurs ou téléchargez une liste TXT sans envoyer de fichiers à un serveur.",
+      "description": "Calculez les sommes MD5, SHA-1, SHA-256, SHA-512 et CRC32 de plusieurs fichiers. Comparez les résultats, copiez-les ou téléchargez un fichier TXT.",
       "h1": "Calcul d’empreintes de fichiers",
       "intro": "Déposez vos fichiers pour calculer automatiquement leurs empreintes. Choisissez un algorithme, comparez les résultats et exportez une liste, sans envoyer vos fichiers à un serveur.",
       "steps": [
@@ -3869,7 +3869,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "Bestandshashes berekenen - MD5, SHA-256 en controlesommen in bulk | Tool4Furry",
-      "description": "Bereken MD5-, SHA-1-, SHA-256-, SHA-512- en CRC32-controlesommen voor meerdere bestanden. Vergelijk hashes, kopieer de resultaten of download een TXT-lijst. Uploaden is niet nodig.",
+      "description": "Bereken MD5, SHA-1, SHA-256, SHA-512 en CRC32 voor meerdere bestanden. Vergelijk of kopieer de waarden en sla ze op als TXT.",
       "h1": "Bestandshash",
       "intro": "Sleep bestanden naar de tool om de controlesommen automatisch te berekenen. Kies een algoritme, vergelijk de resultaten en exporteer een lijst zonder iets te uploaden.",
       "steps": [
@@ -3907,7 +3907,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Dosya Hash Hesaplayıcı – MD5, SHA-256 ve Toplu Sağlama Toplamı | Tool4Furry",
-      "description": "Birden fazla dosya için MD5, SHA-1, SHA-256, SHA-512 ve CRC32 sağlama toplamlarını hesaplayın. Hash değerlerini karşılaştırın, sonuçları kopyalayın veya TXT olarak indirin. Dosya yüklemeniz gerekmez.",
+      "description": "Birden fazla dosya için MD5, SHA-1, SHA-256, SHA-512 ve CRC32 hesaplayın. Değerleri karşılaştırın, kopyalayın veya TXT olarak kaydedin.",
       "h1": "Dosya Hash Hesaplayıcı",
       "intro": "Dosyaları otomatik olarak hesaplamak için bırakın. Bir algoritma seçin, sonuçları karşılaştırın ve hiçbir şey yüklemeden bir listeyi ihraç edin.",
       "steps": [
@@ -4178,7 +4178,7 @@ export const localizedToolSeo = {
     },
     "es": {
       "title": "Compresor de imágenes en línea – Compresión por lotes | Tool4Furry",
-      "description": "Comprime JPEG, PNG, WebP y AVIF estáticos compatibles en tu navegador. Ajusta la compresión, las dimensiones o el tamaño objetivo, compara resultados y descárgalos en imágenes o ZIP.",
+      "description": "Comprime JPEG, PNG, WebP y AVIF estáticos compatibles. Ajusta la calidad o el tamaño objetivo, compara resultados y descarga las imágenes o un ZIP.",
       "h1": "Compresor de imágenes",
       "intro": "Comprime una imagen o un lote completo. Compara la calidad y el tamaño de los archivos y descarga los resultados que prefieras.",
       "headings": {
@@ -4295,7 +4295,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Compresser des images en ligne par lot | Tool4Furry",
-      "description": "Compressez des images JPEG, PNG, WebP et certaines images AVIF fixes dans votre navigateur. Réglez la qualité ou les dimensions, comparez les résultats et téléchargez les images ou un ZIP.",
+      "description": "Compressez des images dans votre navigateur. Fixez la qualité, les dimensions ou la taille cible, puis comparez et téléchargez les résultats.",
       "h1": "Compresseur d’images",
       "intro": "Compressez une image ou un lot, comparez la qualité et la taille des fichiers, puis téléchargez les résultats qui vous conviennent.",
       "headings": {
@@ -4334,7 +4334,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Comprimi immagini online - Compressione in serie | Tool4Furry",
-      "description": "Comprimi JPEG, PNG, WebP e immagini AVIF statiche supportate nel browser. Regola compressione, qualità, dimensione del file o dell’immagine, confronta i risultati e scarica le immagini o un archivio ZIP. Nessun upload richiesto.",
+      "description": "Comprimi immagini nel browser. Imposta qualità, dimensioni o peso desiderato, confronta i risultati e scarica le immagini singole o in ZIP.",
       "h1": "Compressione immagini",
       "intro": "Comprimi una o più immagini, confronta qualità e dimensione dei file e scarica i risultati che preferisci.",
       "headings": {
@@ -4373,7 +4373,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "Afbeeldingen online comprimeren - Compressie in bulk | Tool4Furry",
-      "description": "Comprimeer JPEG, PNG, WebP en ondersteunde statische AVIF-bestanden in je browser. Stel compressie, kwaliteit, bestandsgrootte of afmetingen in, vergelijk de resultaten en download afbeeldingen of een ZIP. Zonder uploads.",
+      "description": "Comprimeer afbeeldingen in je browser. Kies kwaliteit, afmetingen of bestandsgrootte, vergelijk de resultaten en download ze los of als ZIP.",
       "h1": "Afbeeldingen comprimeren",
       "intro": "Comprimeer één afbeelding of een hele reeks. Vergelijk kwaliteit en bestandsgrootte en download de resultaten die je wilt houden.",
       "headings": {
@@ -4412,7 +4412,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Çevrimiçi Görsel Sıkıştırıcı – Toplu Görsel Sıkıştırma | Tool4Furry",
-      "description": "Tarayıcınızda JPEG, PNG, WebP ve desteklenen statik AVIF görselleri sıkıştırın. Sıkıştırma düzeyini, kaliteyi, hedef dosya boyutunu veya ölçüleri ayarlayın. Sonuçları karşılaştırın, görselleri ayrı ayrı ya da ZIP olarak indirin. Yükleme gerekmez.",
+      "description": "Görselleri tarayıcıda sıkıştırın. Kaliteyi, boyutları veya hedef dosya boyutunu ayarlayın ve sonuçları tek tek ya da ZIP olarak indirin.",
       "h1": "Görsel Sıkıştırıcı",
       "intro": "Bir resim ya da tüm bir partiyi sıkıştır, kaliteyi ve dosya boyutunu karşılaştır ve beğendiğiniz sonuçları indirin.",
       "headings": {
@@ -4451,7 +4451,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Kompresor Gambar Online – Kompresi Massal | Tool4Furry",
-      "description": "Kompres gambar JPEG, PNG, WebP, dan AVIF statis yang didukung di browser. Atur tingkat kompresi, kualitas, ukuran berkas target, atau dimensi, bandingkan hasil, lalu unduh gambar atau ZIP tanpa mengunggah berkas.",
+      "description": "Kompres gambar di browser. Tentukan kualitas, dimensi, atau ukuran berkas, bandingkan hasil, lalu unduh satu per satu atau sebagai ZIP.",
       "h1": "Kompresor Gambar",
       "intro": "Kompres satu gambar atau seluruh batch, bandingkan kualitas dan ukuran file, dan download hasil yang Anda sukai.",
       "headings": {
@@ -4490,7 +4490,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Пакетное сжатие изображений онлайн | Tool4Furry",
-      "description": "Сжатие JPEG, PNG, WebP и поддерживаемые статические AVIF изображения в браузере. Регулировать прочность сжатия, качество, размер или размеры целевого файла, сравнивать результаты и загружать изображения или ZIP. Не требуется загрузки.",
+      "description": "Сжимайте изображения в браузере. Задайте качество, размеры или размер файла, сравните результаты и скачайте их по одному или в ZIP.",
       "h1": "Сжатие изображений",
       "intro": "Сжимайте изображение или полную партию, сравнивайте качество и размер файла и скачивайте результаты, которые вам нравятся.",
       "headings": {
@@ -4529,7 +4529,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Zbiorcza kompresja obrazów online | Tool4Furry",
-      "description": "Kompresja JPEG, PNG, WebP i obsługiwane obrazy statyczne AVIF w przeglądarce. Dostosowanie wytrzymałości kompresji, jakości, wielkości lub wymiarów docelowego pliku, porównanie wyników i pobieranie obrazów lub zdjęć ZIP. Żadnych przesyłek.",
+      "description": "Kompresuj obrazy w przeglądarce. Ustaw jakość, wymiary lub rozmiar pliku, porównaj efekty i pobierz wyniki pojedynczo albo w ZIP.",
       "h1": "Kompresor obrazów",
       "intro": "Wyciskaj jeden obraz lub całą partię, porównaj jakość i rozmiar pliku i pobierz wyniki, które ci się podobają.",
       "headings": {
@@ -4791,7 +4791,7 @@ export const localizedToolSeo = {
     "de": {
       "title": "Bilder online konvertieren – PNG, JPG, WebP und AVIF | Tool4Furry",
       "h1": "Bildkonverter",
-      "description": "Konvertiere PNG, JPG, WebP und AVIF im Browser. Passe die Qualität an, prüfe die Vorschau und lade die Dateien einzeln oder als ZIP herunter. Gängige private Metadaten werden standardmäßig entfernt.",
+      "description": "Konvertiere PNG, JPEG, WebP und AVIF stapelweise im Browser. Passe die Qualität an, prüfe die Vorschau und lade Bilder einzeln oder als ZIP herunter.",
       "intro": "Wandle PNG-, JPEG-, WebP- und AVIF-Bilder direkt im Browser um.",
       "steps": [
         "**Bilder hinzufügen** Wähle PNG-, JPEG-, WebP- oder AVIF-Dateien aus, ziehe sie in den Arbeitsbereich oder füge einen Ordner hinzu. Du kannst mehrere Bilder verarbeiten und die Liste später erweitern.",
@@ -4835,7 +4835,7 @@ export const localizedToolSeo = {
     "fr": {
       "title": "Convertir des images PNG, JPG, WebP et AVIF en ligne | Tool4Furry",
       "h1": "Convertisseur d’images",
-      "description": "Convertissez PNG, JPEG, WebP et AVIF en lot dans votre navigateur. Réglez la qualité et téléchargez les images ou un ZIP. Les métadonnées privées courantes sont supprimées par défaut.",
+      "description": "Convertissez par lots des images PNG, JPEG, WebP ou AVIF dans votre navigateur. Réglez la qualité, vérifiez l’aperçu et téléchargez les résultats.",
       "intro": "Convertissez des images PNG, JPEG, WebP et AVIF directement dans votre navigateur.",
       "steps": [
         "**Ajouter des images** Sélectionnez ou faites glisser des images PNG, JPEG, WebP ou AVIF, ou ajoutez un dossier. Le traitement par lots est pris en charge et les images ajoutées ultérieurement sont ajoutées à la liste.",
@@ -4879,7 +4879,7 @@ export const localizedToolSeo = {
     "it": {
       "title": "Converti immagini online - PNG, JPG, WebP e AVIF | Tool4Furry",
       "h1": "Convertitore di immagini",
-      "description": "Converti in serie immagini PNG, JPG, WebP e AVIF nel browser senza inviarle a un server. Regola la qualità, controlla le anteprime e scarica archivi ZIP. I metadati privati comuni vengono rimossi per impostazione predefinita.",
+      "description": "Converti più immagini PNG, JPEG, WebP e AVIF nel browser. Regola la qualità, controlla l’anteprima e scarica i risultati singoli o in ZIP.",
       "intro": "Converti immagini PNG, JPEG, WebP e AVIF direttamente nel browser.",
       "steps": [
         "**Aggiungi immagini:** Seleziona o trascina immagini PNG, JPEG, WebP o AVIF, oppure aggiungi una cartella. Puoi elaborare più immagini e aggiungerne altre all’elenco in qualsiasi momento.",
@@ -4923,7 +4923,7 @@ export const localizedToolSeo = {
     "nl": {
       "title": "Afbeeldingen online converteren - PNG, JPG, WebP en AVIF | Tool4Furry",
       "h1": "Afbeeldingsconverter",
-      "description": "Converteer PNG-, JPG-, WebP- en AVIF-afbeeldingen in bulk in je browser, zonder uploads. Stel de kwaliteit in, bekijk resultaten en download ZIP-bestanden. Gangbare privémetagegevens worden standaard verwijderd.",
+      "description": "Converteer PNG, JPEG, WebP en AVIF in bulk in je browser. Stel de kwaliteit in, bekijk het resultaat en download de afbeeldingen los of als ZIP.",
       "intro": "Converteer PNG-, JPEG-, WebP- en AVIF-afbeeldingen rechtstreeks in je browser.",
       "steps": [
         "**Voeg afbeeldingen toe:** Selecteer of sleep PNG-, JPEG-, WebP- of AVIF-afbeeldingen of voeg een map toe. Je kunt meerdere afbeeldingen tegelijk verwerken en later meer bestanden aan de lijst toevoegen.",
@@ -4967,7 +4967,7 @@ export const localizedToolSeo = {
     "tr": {
       "title": "Çevrimiçi Görsel Dönüştürücü – PNG, JPG, WebP ve AVIF | Tool4Furry",
       "h1": "Görsel Dönüştürücü",
-      "description": "PNG, JPG, WebP ve AVIF görsellerini dosya yüklemeden tarayıcınızda toplu dönüştürün. Kaliteyi seçin, sonuçları önizleyin ve ZIP olarak indirin. Yaygın özel üst veriler varsayılan olarak kaldırılır.",
+      "description": "PNG, JPEG, WebP ve AVIF görsellerini topluca dönüştürün. Kaliteyi ayarlayın, sonucu önizleyin ve tek tek ya da ZIP olarak indirin.",
       "intro": "PNG, JPEG, WebP ve AVIF resimlerini tarayıcınızda dönüştürün.",
       "steps": [
         "**Resim ekle.** PNG, JPEG, WebP veya AVIF görüntülerini seçin veya sürükleyin veya bir klasör ekleyin. Toplu işleme desteklenir ve daha sonra eklenen tüm görüntüler listeye eklenir.",
@@ -5011,7 +5011,7 @@ export const localizedToolSeo = {
     "id": {
       "title": "Konverter Gambar Online – PNG, JPG, WebP, dan AVIF | Tool4Furry",
       "h1": "Konverter Gambar",
-      "description": "Konversi gambar PNG, JPG, WebP, dan AVIF secara massal di browser tanpa mengunggah berkas. Atur kualitas, periksa pratinjau hasil, dan unduh ZIP. Metadata pribadi yang umum dihapus secara bawaan.",
+      "description": "Konversi banyak gambar PNG, JPEG, WebP, dan AVIF di browser. Atur kualitas, lihat pratinjau, lalu unduh satu per satu atau sebagai ZIP.",
       "intro": "Konversi gambar PNG, JPEG, WebP dan AVIF langsung di browser Anda.",
       "steps": [
         "**Tambahkan gambar.** Pilih atau seret gambar PNG, JPEG, WebP atau AVIF, atau tambahkan folder. Pengolahan batch didukung, dan setiap gambar yang ditambahkan kemudian ditambahkan ke daftar.",
@@ -5055,7 +5055,7 @@ export const localizedToolSeo = {
     "ru": {
       "title": "Конвертер изображений онлайн: PNG, JPG, WebP и AVIF | Tool4Furry",
       "h1": "Онлайн-конвертер изображений",
-      "description": "Пакетно преобразуйте изображения PNG, JPG, WebP и AVIF прямо в браузере без отправки файлов на сервер. Настраивайте качество, просматривайте результаты и скачивайте ZIP-архивы. Распространённые конфиденциальные метаданные удаляются по умолчанию.",
+      "description": "Конвертируйте PNG, JPEG, WebP и AVIF пакетами в браузере. Настройте качество, проверьте результат и скачайте изображения или ZIP.",
       "intro": "Преобразуйте изображения PNG, JPEG, WebP и AVIF прямо в браузере.",
       "steps": [
         "**Добавить изображения** Выберите или перетащите изображения PNG, JPEG, WebP или AVIF, или добавьте папку. Поддерживается партия обработки, и любые изображения, добавленные позже, приложены к списку.",
@@ -5099,7 +5099,7 @@ export const localizedToolSeo = {
     "pl": {
       "title": "Konwerter obrazów online: PNG, JPG, WebP i AVIF | Tool4Furry",
       "h1": "Konwerter obrazów online",
-      "description": "Konwertuj zbiorczo obrazy PNG, JPG, WebP i AVIF bezpośrednio w przeglądarce, bez przesyłania plików na serwer. Ustaw jakość, sprawdź podgląd i pobierz wyniki w archiwum ZIP. Typowe prywatne metadane są domyślnie usuwane.",
+      "description": "Konwertuj wsadowo pliki PNG, JPEG, WebP i AVIF. Ustaw jakość, zobacz podgląd i pobierz obrazy pojedynczo lub jako ZIP.",
       "intro": "Konwertuj zdjęcia PNG, JPEG, WebP i AVIF w przeglądarce.",
       "steps": [
         "**Dodaj zdjęcia** Wybierz lub przeciągnij obrazy PNG, JPEG, WebP lub AVIF lub dodaj folder. Przetwarzanie partii jest obsługiwane, a wszelkie później dodawane obrazy są dołączone do listy.",
@@ -5292,7 +5292,7 @@ export const localizedToolSeo = {
     "es": {
       "title": "Recortar y redimensionar imágenes en línea – Edición individual y por lotes | Tool4Furry",
       "h1": "Recortar y redimensionar imágenes",
-      "description": "Recorta y redimensiona imágenes o procesa lotes por ancho, alto, lado más largo o porcentaje. Admite PNG, JPEG, WebP y algunas imágenes AVIF estáticas. Todo se procesa en tu navegador.",
+      "description": "Recorta imágenes y cambia su tamaño por ancho, alto o porcentaje. Procesa lotes de PNG, JPEG, WebP y AVIF estático compatible en el navegador.",
       "intro": "Recorta, redimensiona o procesa varias imágenes a la vez directamente en tu navegador.",
       "headings": {
         "steps": "Cómo se usa",
@@ -5439,7 +5439,7 @@ export const localizedToolSeo = {
     "fr": {
       "title": "Recadrer et redimensionner des images en ligne | Tool4Furry",
       "h1": "Recadrage et redimensionnement d’images",
-      "description": "Recadrez et redimensionnez des images, à l’unité ou par lot. Choisissez la largeur, la hauteur, le côté le plus long ou le pourcentage. PNG, JPEG, WebP et certaines images AVIF fixes sont traités dans votre navigateur.",
+      "description": "Recadrez ou redimensionnez vos images par lots. Réglez les dimensions ou le pourcentage pour les PNG, JPEG, WebP et AVIF statiques compatibles.",
       "intro": "Recadrez, redimensionnez ou traitez des images par lot directement dans votre navigateur.",
       "headings": {
         "steps": "Mode d’emploi",
@@ -5488,7 +5488,7 @@ export const localizedToolSeo = {
     "it": {
       "title": "Ritaglia e ridimensiona immagini online - Anche in serie | Tool4Furry",
       "h1": "Ridimensiona e ritaglia immagini",
-      "description": "Ritaglia e ridimensiona immagini online, anche in serie per larghezza, altezza, lato lungo o percentuale. Elabora PNG, JPEG, WebP e alcuni AVIF statici direttamente nel browser.",
+      "description": "Ritaglia o ridimensiona immagini in blocco per larghezza, altezza o percentuale. Lavora con PNG, JPEG, WebP e AVIF compatibili nel browser.",
       "intro": "Ritaglia e ridimensiona immagini, anche in serie, direttamente nel browser.",
       "headings": {
         "steps": "Come utilizzare",
@@ -5537,7 +5537,7 @@ export const localizedToolSeo = {
     "nl": {
       "title": "Afbeeldingen bijsnijden en schalen - Ook in bulk | Tool4Furry",
       "h1": "Afbeeldingen schalen en bijsnijden",
-      "description": "Snijd afbeeldingen online bij of schaal ze op breedte, hoogte, langste zijde of percentage, ook in bulk. Verwerk PNG, JPEG, WebP en bepaalde statische AVIF-bestanden lokaal in je browser.",
+      "description": "Snijd beelden bij of wijzig het formaat in bulk op breedte, hoogte of percentage. Verwerk PNG, JPEG, WebP en ondersteunde AVIF in je browser.",
       "intro": "Snijd afbeeldingen bij, schaal ze of verwerk ze in bulk, rechtstreeks in je browser.",
       "headings": {
         "steps": "Hoe te gebruiken",
@@ -5586,7 +5586,7 @@ export const localizedToolSeo = {
     "tr": {
       "title": "Çevrimiçi Görsel Kırpma ve Toplu Boyutlandırma | Tool4Furry",
       "h1": "Görsel Boyutlandırma ve Kırpma",
-      "description": "Görselleri çevrimiçi kırpın ve genişliğe, yüksekliğe, en uzun kenara veya yüzdeye göre toplu boyutlandırın. PNG, JPEG, WebP ve seçili statik AVIF görselleri tarayıcınızda işlenir.",
+      "description": "Görselleri kırpın veya genişlik, yükseklik ya da yüzdeye göre topluca boyutlandırın. PNG, JPEG, WebP ve uyumlu AVIF dosyalarını işleyin.",
       "intro": "Fotoğrafları tarayıcınızda biçin, boyutlandırın veya toplayın.",
       "headings": {
         "steps": "Nasıl kullanılır?",
@@ -5635,7 +5635,7 @@ export const localizedToolSeo = {
     "id": {
       "title": "Pangkas dan Ubah Ukuran Gambar Massal Online | Tool4Furry",
       "h1": "Ubah Ukuran dan Pangkas Gambar",
-      "description": "Pangkas dan ubah ukuran gambar online, termasuk secara massal berdasarkan lebar, tinggi, sisi terpanjang, atau persentase. Mendukung PNG, JPEG, WebP, dan AVIF statis tertentu. Pemrosesan berlangsung di browser.",
+      "description": "Potong atau ubah ukuran banyak gambar berdasarkan lebar, tinggi, atau persentase. Mendukung PNG, JPEG, WebP, dan AVIF yang kompatibel.",
       "intro": "Potong, ubah ukuran atau batch proses gambar langsung di browser Anda.",
       "headings": {
         "steps": "Cara menggunakan",
@@ -5684,7 +5684,7 @@ export const localizedToolSeo = {
     "ru": {
       "title": "Обрезка и пакетное изменение размеров изображений | Tool4Furry",
       "h1": "Изменение размера и обрезка изображений",
-      "description": "Кадрируйте изображения и меняйте их размер онлайн. Пакетно задавайте ширину, высоту, длинную сторону или масштаб в процентах. Поддерживаются PNG, JPEG, WebP и некоторые статические AVIF. Обработка выполняется в браузере.",
+      "description": "Обрезайте изображения и меняйте размер по ширине, высоте или процентам. Обрабатывайте PNG, JPEG, WebP и поддерживаемые AVIF в браузере.",
       "intro": "Сокращение, изменение размера или обработка изображений прямо в браузере.",
       "headings": {
         "steps": "Как использовать",
@@ -5733,7 +5733,7 @@ export const localizedToolSeo = {
     "pl": {
       "title": "Kadrowanie i zbiorcza zmiana rozmiaru obrazów online | Tool4Furry",
       "h1": "Zmiana rozmiaru i kadrowanie obrazów",
-      "description": "Kadruj obrazy i zmieniaj ich rozmiar online. W trybie zbiorczym ustaw szerokość, wysokość, dłuższą krawędź lub skalę procentową. Obsługiwane są PNG, JPEG, WebP i wybrane statyczne obrazy AVIF. Przetwarzanie odbywa się lokalnie w przeglądarce.",
+      "description": "Kadruj i skaluj obrazy wsadowo według szerokości, wysokości lub procentu. Obsługuje PNG, JPEG, WebP i zgodne pliki AVIF.",
       "intro": "Wyciąć, zmienić rozmiar lub przetworzyć obrazy w serii w przeglądarce.",
       "headings": {
         "steps": "Jak używać",
@@ -5939,7 +5939,7 @@ export const localizedToolSeo = {
     },
     "pt-BR": {
       "title": "Adicionar marca-d’água a imagens online e em lote | Tool4Furry",
-      "description": "Aplique marcas-d’água de texto ou logotipo em lote, com rotação, repetição, posição e opacidade. Exporte PNG, JPEG, WebP e AVIF compatível. Aceita logotipos SVG estáticos seguros.",
+      "description": "Adicione marcas d’água de texto ou logotipo em lote. Ajuste a posição, a rotação e a opacidade e exporte as imagens no navegador.",
       "h1": "Marca-d’água em imagens",
       "intro": "Adicione uma marca-d’água de texto ou logotipo às suas imagens. Ajuste o resultado e salve várias imagens de uma vez.",
       "headings": {
@@ -5978,7 +5978,7 @@ export const localizedToolSeo = {
     },
     "de": {
       "title": "Wasserzeichen online hinzufügen – Text, Logo und Stapelverarbeitung | Tool4Furry",
-      "description": "Füge Bildern Text- oder Logo-Wasserzeichen hinzu. Passe Drehung, Kachelung, Position und Deckkraft an und exportiere PNG, JPEG, WebP oder unterstütztes AVIF. Sichere statische SVG-Logos werden unterstützt.",
+      "description": "Füge mehreren Bildern Text- oder Logo-Wasserzeichen hinzu. Passe Position, Drehung und Deckkraft an und exportiere die Bilder im Browser.",
       "h1": "Wasserzeichen für Bilder",
       "intro": "Versieh deine Bilder mit Text- oder Logo-Wasserzeichen, passe das Ergebnis in der Vorschau an und speichere mehrere Dateien auf einmal.",
       "headings": {
@@ -6056,7 +6056,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Aggiungi filigrane alle immagini online - Testo, logo e applicazione in serie | Tool4Furry",
-      "description": "Aggiungi filigrane di testo o logo alle immagini nel browser. Applica la filigrana in serie, regola rotazione, ripetizione, posizione e opacità. Esporta PNG, JPEG, WebP o AVIF supportati. Sono accettati loghi SVG statici sicuri.",
+      "description": "Aggiungi filigrane di testo o logo a più immagini. Regola posizione, rotazione e opacità, poi esporta il risultato dal browser.",
       "h1": "Filigrana per immagini",
       "intro": "Aggiungi filigrane di testo o logo alle tue opere, regola il risultato e salva più immagini insieme.",
       "headings": {
@@ -6095,7 +6095,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "Online watermerken toevoegen - Tekst, logo en verwerking in bulk | Tool4Furry",
-      "description": "Zet een tekst- of logowatermerk op afbeeldingen in je browser. Verwerk meerdere beelden tegelijk, stel rotatie, herhaling, positie en dekking in en exporteer PNG, JPEG, WebP of ondersteunde AVIF. Veilige statische SVG-logo’s worden ondersteund.",
+      "description": "Voeg een tekstwatermerk of logo toe aan meerdere afbeeldingen. Stel positie, hoek en dekking in en exporteer het resultaat in je browser.",
       "h1": "Watermerk toevoegen",
       "intro": "Voeg tekst of een logo toe als watermerk op je werk. Stel het resultaat nauwkeurig in en sla meerdere afbeeldingen tegelijk op.",
       "headings": {
@@ -6134,7 +6134,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Çevrimiçi Görsel Filigranı – Metin, Logo ve Toplu İşleme | Tool4Furry",
-      "description": "Görsellere tarayıcınızda metin veya logo filigranı ekleyin. Toplu uygulama, döndürme, döşeme, konum ve opaklık ayarlarını kullanın. PNG, JPEG, WebP ve desteklenen AVIF çıktılarını alın. Güvenli statik SVG logoları desteklenir.",
+      "description": "Birden fazla görsele metin filigranı veya logo ekleyin. Konumu, açıyı ve opaklığı ayarlayıp görselleri dışa aktarın.",
       "h1": "Görsele Filigran Ekle",
       "intro": "Sanat eserinize metin veya logo su işaretlerini ekleyin, sonucu ince ayarlayın ve çok sayıda resmi kolayca kaydetin.",
       "headings": {
@@ -6173,7 +6173,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Tanda Air Gambar Online – Teks, Logo, dan Pemrosesan Massal | Tool4Furry",
-      "description": "Tambahkan tanda air teks atau logo ke gambar di browser. Terapkan secara massal, atur rotasi, pola ubin, posisi, dan opasitas, lalu ekspor PNG, JPEG, WebP, atau AVIF yang didukung. Logo SVG statis yang aman didukung.",
+      "description": "Tambahkan watermark teks atau logo ke banyak gambar. Atur posisi, sudut, dan opasitas sebelum mengekspor hasil.",
       "h1": "Tambahkan Tanda Air ke Gambar",
       "intro": "Tambahkan tanda air teks atau logo ke karya seni Anda, menyempurnakan hasil, dan menyimpan beberapa gambar dengan mudah.",
       "headings": {
@@ -6212,7 +6212,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Водяные знаки онлайн: текст, логотип и пакетная обработка | Tool4Furry",
-      "description": "Добавьте водяные знаки текста или логотипа к изображениям в браузере. Применить водяные знаки в партиях, скорректировать вращение, шаблоны плитки, положение и непрозрачность и экспортировать PNG, JPEG, WebP или поддерживаемые AVIF изображения. Поддерживаются безопасные статические логотипы SVG.",
+      "description": "Добавляйте текстовые водяные знаки или логотипы сразу к нескольким изображениям. Настраивайте положение, поворот и прозрачность в браузере.",
       "h1": "Водяной знак на изображении",
       "intro": "Добавьте к картинке текстовые или логотипы, отрегулируйте результат и с легкостью сохраните несколько изображений.",
       "headings": {
@@ -6251,7 +6251,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Znaki wodne online: tekst, logo i tryb zbiorczy | Tool4Furry",
-      "description": "Dodawaj tekstowe lub graficzne znaki wodne w przeglądarce. Stosuj je zbiorczo, ustawiaj obrót, powtarzanie, pozycję i krycie, a następnie eksportuj obrazy jako PNG, JPEG, WebP lub obsługiwany AVIF. Narzędzie przyjmuje bezpieczne, statyczne logo SVG.",
+      "description": "Dodawaj tekstowy znak wodny lub logo do wielu obrazów. Ustaw położenie, kąt i krycie, a następnie pobierz gotowe pliki.",
       "h1": "Znak wodny na obrazie",
       "intro": "Dodaj znaków wodnych tekstu lub logo do obrazu, dostosowuj wynik i łatwo zapisz kilka zdjęć.",
       "headings": {
@@ -6558,7 +6558,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Converti immagini in PDF - Anteprima e riordino delle pagine | Tool4Furry",
-      "description": "Riunisci le immagini PNG e JPEG in un PDF. Controlla le anteprime, trascina le pagine per riordinarle e scarica il documento direttamente dal browser, senza caricare file su un server.",
+      "description": "Riunisci immagini PNG e JPEG in un PDF. Guarda l’anteprima, trascina le immagini per riordinarle e scarica il PDF dal browser.",
       "h1": "Immagini in PDF",
       "intro": "Disponi le immagini come preferisci, controlla l’anteprima e trasformale in un unico PDF nel browser.",
       "steps": [
@@ -6978,7 +6978,7 @@ export const localizedToolSeo = {
     },
     "de": {
       "title": "JSON online formatieren, minifizieren und validieren | Tool4Furry",
-      "description": "Formatiere, minifiziere und validiere JSON im Browser. Finde Syntaxfehler mit Zeilen- und Spaltenangabe und erkunde die Struktur in der Baumansicht. Zahlenliterale, Reihenfolge und doppelte Schlüssel bleiben erhalten.",
+      "description": "Formatiere, minimiere und prüfe JSON im Browser. Finde Fehler nach Zeile und Spalte und erkunde die Struktur in einer aufklappbaren Baumansicht.",
       "h1": "JSON-Formatierer",
       "intro": "Füge JSON ein oder importiere eine Datei. Prüfe die Syntax, formatiere oder minifiziere den Inhalt und erkunde ihn in der Baumansicht.",
       "steps": [
@@ -7054,7 +7054,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Formatta e convalida JSON - Espandi, minimizza ed esplora | Tool4Furry",
-      "description": "Formatta, minimizza e convalida JSON nel browser. Individua errori di sintassi per riga e colonna ed esplora un albero espandibile, conservando letterali numerici, ordine delle chiavi e chiavi duplicate.",
+      "description": "Formatta, minimizza e convalida JSON nel browser. Trova gli errori per riga e colonna ed esplora la struttura con la vista ad albero.",
       "h1": "Formattazione JSON",
       "intro": "Incolla o importa JSON per verificarne la sintassi, formattarlo o minimizzarlo ed esplorarne la struttura in un albero leggibile.",
       "steps": [
@@ -7092,7 +7092,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "JSON formatteren en valideren - Opmaak, minificatie en verkenning | Tool4Furry",
-      "description": "Formatteer, minificeer en valideer JSON in de browser. Zoek syntaxisfouten op regel en kolom, verken een uitklapbare boomstructuur en behoud numerieke literals, sleutelvolgorde en dubbele sleutels.",
+      "description": "Formatteer, minificeer en valideer JSON in je browser. Vind fouten op regel en kolom en bekijk de structuur in een uitklapbare boom.",
       "h1": "JSON-formatter",
       "intro": "Plak of importeer JSON om de syntaxis te controleren, de inhoud te formatteren of minificeren en de structuur in een overzichtelijke boom te bekijken.",
       "steps": [
@@ -7130,7 +7130,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Çevrimiçi JSON Biçimlendirici ve Doğrulayıcı | Tool4Furry",
-      "description": "JSON’u tarayıcınızda biçimlendirin, küçültün ve doğrulayın. Sözdizimi hatalarını satır ve sütuna göre bulun, yapıyı açılır ağaçta inceleyin, sayı gösterimlerini, anahtar sırasını ve yinelenen anahtarları koruyun.",
+      "description": "JSON verisini biçimlendirin, küçültün ve doğrulayın. Hataları satır ve sütuna göre bulun veya yapıyı açılır bir ağaçta inceleyin.",
       "h1": "JSON Biçimlendirici",
       "intro": "JSON'u yapıştırın veya içeriği doğrulamak, biçimlendirmek veya küçültmek için ithal edin ve yapılarını okuyabilir bir ağaçta araştırın.",
       "steps": [
@@ -7168,7 +7168,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Pemformat dan Validator JSON Online | Tool4Furry",
-      "description": "Format, minifikasi, dan validasi JSON di browser. Temukan kesalahan sintaks menurut baris dan kolom, telusuri struktur pohon yang dapat diciutkan, dan pertahankan literal angka, urutan kunci, serta kunci duplikat.",
+      "description": "Format, minifikasi, dan validasi JSON di browser. Temukan kesalahan menurut baris dan kolom atau periksa struktur dalam tampilan pohon.",
       "h1": "Pemformat JSON",
       "intro": "Paste atau import JSON untuk memvalidasi sintaksnya, format atau meminimalkan konten, dan mengeksplorasi strukturnya di pohon yang dapat dibaca.",
       "steps": [
@@ -7206,7 +7206,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Форматирование, проверка, минификация и просмотр JSON | Tool4Furry",
-      "description": "Форматирование, минификация и проверка JSON в браузере. Найти ошибки синтаксиса по строке и столбцу, исследовать сгибаемое дерево и сохранить числовые буквали, порядок ключей и дублирующие ключи.",
+      "description": "Форматируйте, минимизируйте и проверяйте JSON в браузере. Находите ошибки по строке и столбцу и просматривайте данные в дереве.",
       "h1": "Форматирование JSON",
       "intro": "Вставить или импортировать JSON для подтверждения его синтаксиса, форматирования или минификации содержания и изучения его структуры в читаемом дереве.",
       "steps": [
@@ -7244,7 +7244,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Formatowanie, sprawdzanie, minifikacja i przeglądanie JSON | Tool4Furry",
-      "description": "Format, minifikacja i zatwierdzenie JSON w przeglądarce. Znajdź błędy w syntaxii według linii i kolumny, zbadaj złożony drzew i zachowaj liczbowe literalne, kolejność kluczy i duplikowane klucze.",
+      "description": "Formatuj, minifikuj i sprawdzaj JSON. Znajdź błędy według wiersza i kolumny lub przejrzyj strukturę w rozwijanym drzewie.",
       "h1": "Formatowanie JSON",
       "intro": "Wpisanie lub importowanie JSON w celu zatwierdzenia jego syntaxy, formatowania lub minifikacji treści oraz zbadanie jego struktury w czytelnym drzewie.",
       "steps": [
@@ -7398,7 +7398,7 @@ export const localizedToolSeo = {
     },
     "es": {
       "title": "Editor de Markdown en línea – Vista previa y exportación en el navegador | Tool4Furry",
-      "description": "Edita, previsualiza y guarda documentos Markdown en un mismo espacio.",
+      "description": "Escribe Markdown con vista previa, tablas GFM y fórmulas. Abre archivos del dispositivo y exporta el resultado como Markdown o HTML.",
       "h1": "Editor de Markdown",
       "intro": "Escribir, editar y previsualizar documentos en un espacio de trabajo unificado Markdown. Formato de su contenido con herramientas de edición y guardar su trabajo como Markdown o HTML.",
       "steps": [
@@ -7550,7 +7550,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Editor Markdown online - Anteprima in tempo reale ed esportazione HTML | Tool4Furry",
-      "description": "Scrivi e visualizza Markdown online con evidenziazione della sintassi, strumenti di formattazione, tabelle GFM, formule e scorrimento sincronizzato. Importa file ed esporta Markdown o HTML.",
+      "description": "Scrivi Markdown con anteprima in tempo reale, sintassi evidenziata, tabelle GFM e formule. Apri ed esporta file Markdown o HTML.",
       "h1": "Editor Markdown",
       "intro": "Scrivi, modifica e visualizza i documenti in un’unica area di lavoro Markdown. Formatta il contenuto con gli strumenti di modifica e salva in Markdown o HTML.",
       "steps": [
@@ -7588,7 +7588,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "Online Markdown-editor - Livevoorbeeld en HTML-export | Tool4Furry",
-      "description": "Schrijf en bekijk Markdown online met syntaxisaccentuering, opmaaktools, GFM-tabellen, formules en gesynchroniseerd scrollen. Importeer bestanden en exporteer Markdown of HTML.",
+      "description": "Schrijf Markdown met livevoorbeeld, syntaxiskleuren, GFM-tabellen en formules. Open bestanden en exporteer als Markdown of HTML.",
       "h1": "Markdown-editor",
       "intro": "Schrijf, bewerk en bekijk documenten in één Markdown-werkruimte. Gebruik de editor om je tekst op te maken en sla op als Markdown of HTML.",
       "steps": [
@@ -7626,7 +7626,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Çevrimiçi Markdown Düzenleyici – Canlı Önizleme ve HTML | Tool4Furry",
-      "description": "Markdown yazıp anında önizleyin. Sözdizimi renklendirme, biçimlendirme araçları, GFM tabloları, matematik formülleri ve eşzamanlı kaydırmayı kullanın. Dosya içe aktarın, Markdown veya HTML olarak dışa aktarın.",
+      "description": "Canlı önizleme, sözdizimi vurgulama, GFM tabloları ve formüllerle Markdown yazın. Markdown veya HTML dosyası olarak dışa aktarın.",
       "h1": "Markdown Düzenleyici",
       "intro": "Birleştirilmiş Markdown çalışma alanında belgeleri yazın, düzenleyin ve önizleyin. İçeriğinizi düzenleme araçlarıyla biçimlendirin ve işinizi Markdown veya HTML olarak kaydetin.",
       "steps": [
@@ -7664,7 +7664,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Editor Markdown Online – Pratinjau Langsung dan Ekspor HTML | Tool4Furry",
-      "description": "Tulis dan pratinjau Markdown online dengan penyorotan sintaks, pemformatan, tabel GFM, rumus matematika, serta gulir tersinkron. Impor berkas dan ekspor sebagai Markdown atau HTML.",
+      "description": "Tulis Markdown dengan pratinjau langsung, sorotan sintaks, tabel GFM, dan rumus. Buka berkas dan ekspor hasil sebagai Markdown atau HTML.",
       "h1": "Editor Markdown",
       "intro": "Tulis, edit dan pratinjau dokumen di ruang kerja Unified Markdown. Format konten Anda dengan alat pengeditan dan simpan karya Anda sebagai Markdown atau HTML.",
       "steps": [
@@ -7702,7 +7702,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Онлайн-редактор Markdown с предпросмотром и экспортом HTML | Tool4Furry",
-      "description": "Напишите и просмотрите Markdown онлайн с помощью синтаксисного подчеркивания, инструментов форматирования, таблиц GFM, математических формул и синхронизированного прокрутки. Импорт файлов и экспорт Markdown или HTML.",
+      "description": "Пишите Markdown с предпросмотром, подсветкой синтаксиса, таблицами GFM и формулами. Открывайте файлы и сохраняйте результат как Markdown или HTML.",
       "h1": "Редактор Markdown",
       "intro": "Пишите, редактируйте и просматривайте документы в едином рабочем пространстве Markdown. Форматируйте свой контент с помощью инструментов редактирования и сохраняйте свою работу как Markdown или HTML.",
       "steps": [
@@ -7740,7 +7740,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Edytor Markdown online z podglądem na żywo i eksportem HTML | Tool4Furry",
-      "description": "Napisz i przejrzyj Markdown online z wyróżnieniem syntaxy, narzędziem formatowania, tabelami GFM, formułami matematycznymi i synchronizowanym przesuwaniem. Import plików i eksport Markdown lub HTML.",
+      "description": "Pisz w Markdown z podglądem na żywo, podświetlaniem składni, tabelami GFM i wzorami. Otwieraj i zapisuj pliki Markdown lub HTML.",
       "h1": "Edytor Markdown",
       "intro": "Napisanie, edycja i przeglądanie dokumentów w zjednoczonym przestrzeni roboczym Markdown. Formatuj treść za pomocą narzędzi edycji i zapisz pracę jako Markdown lub HTML.",
       "steps": [
@@ -8185,7 +8185,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Görsel Renk Paleti Çıkarma ve Renk Seçme Aracı | Tool4Furry",
-      "description": "Görsellerden renk çıkarın, renk örneklerini seçip düzenleyin ve HEX ile RGB değerlerini kopyalayın. Eserinizle birlikte PNG palet kartları oluşturun. Her şey tarayıcınızda çalışır.",
+      "description": "Bir görselden renk çıkarın, palet oluşturun ve tonları ayarlayın. HEX değerlerini kopyalayın veya paleti dışa aktarın.",
       "h1": "Renk Paleti Çıkarıcı",
       "intro": "Sanat eserinizdeki renkleri keşfedin, paletinizi ince ayarlayın ve resimlerinizi ve renkleri paylaşılabilir bir kartta bir araya getirin.",
       "headings": {
@@ -8275,7 +8275,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Извлечение палитры из изображения и выбор цвета | Tool4Furry",
-      "description": "Извлечь цвета из изображений, выбрать и редактировать образцы, скопировать значения HEX и RGB, а также создать карты палитра PNG с вашей художественной работой. Все работает локально в вашем браузере.",
+      "description": "Извлекайте цвета из изображений, редактируйте образцы и копируйте значения HEX или RGB. Сохраняйте палитру с иллюстрацией в PNG.",
       "h1": "Извлечение палитры",
       "intro": "Откройте цвета в своих произведениях искусства, настроите палитру и объедините свой образ и цвета в совместимую карту.",
       "headings": {
@@ -8320,7 +8320,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Wyodrębnianie palety z obrazu i wybieranie kolorów | Tool4Furry",
-      "description": "Wyciągnij kolory z obrazów, wybierz i edytuj próbki, skopiować wartości HEX i RGB oraz tworzyć karty palety PNG ze swoimi dziełami sztuki. Wszystko działa lokalnie w przeglądarce.",
+      "description": "Pobierz kolory ze zdjęcia, zbuduj paletę i dostosuj jej odcienie. Kopiuj wartości HEX lub zapisz gotową paletę.",
       "h1": "Wyodrębnianie palety",
       "intro": "Odkryj kolory w swojej sztuce, dostosowuj paletę i łącz obraz i kolory w kartce.",
       "headings": {
@@ -9077,7 +9077,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Dividi PDF online - Visualizza ed estrai le pagine | Tool4Furry",
-      "description": "Visualizza le pagine del PDF, selezionale in anteprima o indica un intervallo. Scarica un PDF unico o un archivio ZIP con una pagina per file. L’elaborazione avviene nel browser.",
+      "description": "Visualizza le pagine PDF e selezionale dalle miniature o per intervallo. Salva la selezione come PDF o come ZIP con le singole pagine.",
       "h1": "Divisione PDF",
       "intro": "Controlla ogni pagina prima di dividere il PDF. Seleziona ciò che ti serve e scarica un unico documento o le singole pagine in un archivio ZIP.",
       "steps": [
@@ -9191,7 +9191,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Pisahkan PDF Online dan Ekstrak Halaman | Tool4Furry",
-      "description": "Pratinjau halaman PDF, pilih halaman secara visual atau masukkan rentang halaman, lalu unduh satu PDF atau ZIP berisi halaman terpisah. Berkas diproses secara lokal di browser.",
+      "description": "Ekstrak halaman PDF atau pisahkan dokumen menurut rentang halaman. Periksa pratinjau, lalu unduh PDF terpisah atau arsip ZIP.",
       "h1": "Pisahkan PDF",
       "intro": "Lihat setiap halaman sebelum Anda pergi. Pilih apa yang Anda butuhkan, lalu unduh satu PDF atau halaman terpisah di ZIP.",
       "steps": [
@@ -9229,7 +9229,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Разделить PDF онлайн с предпросмотром и извлечением страниц | Tool4Furry",
-      "description": "Предварительный просмотр PDF страниц, визуально выберите страницы или введите диапазон страниц, а затем загрузите одну PDF или ZIP отдельных страниц. Обработка происходит локально в вашем браузере.",
+      "description": "Просматривайте PDF и выбирайте нужные страницы по миниатюрам или диапазонам. Сохраните результат одним PDF или ZIP с отдельными страницами.",
       "h1": "Разделение PDF",
       "intro": "Посмотрите каждую страницу, прежде чем расстаться. Выберите то, что вам нужно, затем загрузите одну PDF или отдельные страницы в ZIP.",
       "steps": [
@@ -9267,7 +9267,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Dzielenie PDF online z podglądem i wyodrębnianiem stron | Tool4Furry",
-      "description": "Przejrzyj strony PDF, wybierz je na podglądzie lub podaj zakres i pobierz jeden plik PDF albo archiwum ZIP z osobnymi stronami. Przetwarzanie odbywa się lokalnie w przeglądarce.",
+      "description": "Wyodrębnij strony PDF lub podziel dokument według zakresów. Sprawdź podgląd i pobierz osobne pliki PDF lub archiwum ZIP.",
       "h1": "Dzielenie PDF",
       "intro": "Sprawdź każdą stronę, zanim odejdziesz. Wybierz to, czego potrzebujesz, a następnie pobierz jedną PDF lub odrębne strony w ZIP.",
       "steps": [
@@ -9522,7 +9522,7 @@ export const localizedToolSeo = {
     },
     "de": {
       "title": "Kostenloser QR-Code-Generator – individuelle und kreative QR-Codes | Tool4Furry",
-      "description": "Erstelle kostenlose Standard- und Design-QR-Codes für URLs, Text, WLAN, Kontakte und mehr. Gestalte Formen, Positionsmuster, Farbverläufe und Hintergründe. Exportiere PNG, SVG oder JPEG.",
+      "description": "Erstelle kostenlose QR-Codes für Links, WLAN und mehr. Gestalte Muster, Positionsmarken und Farben und exportiere PNG, SVG oder JPEG.",
       "h1": "QR-Code-Generator",
       "intro": "Erstelle persönliche QR-Codes für URLs, Text, WLAN-Zugangsdaten, Kontakte und mehr. Wähle zwischen schlichten Standard-Codes, ausdrucksstarken Linien, geometrischen Mustern, Farbverläufen und Bildrastern. Passe Formen, Farben und Hintergründe direkt im Browser an dein Design an.",
       "headings": {
@@ -9607,7 +9607,7 @@ export const localizedToolSeo = {
       ]
     },
     "it": {
-      "title": "Generatore gratuito di codici QR online - Codici QR creativi e personalizzati | Tool4Furry",
+      "title": "Generatore gratuito di codici QR personalizzati | Tool4Furry",
       "description": "Crea gratis codici QR standard o creativi per URL, testo, Wi-Fi, contatti e altro. Personalizza moduli, motivi di posizione, sfumature e sfondo. Esporta in PNG, SVG o JPEG.",
       "h1": "Generatore di codici QR",
       "intro": "Trasforma URL, testo, credenziali Wi-Fi, contatti e altro in codici QR personalizzati. Scegli fra codici standard, linee espressive, motivi geometrici, sfumature e retini da immagini. Regola forme, colori e sfondi per integrare il codice QR nel tuo progetto, direttamente nel browser.",
@@ -9651,7 +9651,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "Gratis online QR-codegenerator - Creatieve QR-codes op maat | Tool4Furry",
-      "description": "Maak gratis standaard en creatieve QR-codes voor URL’s, tekst, wifi, contacten en meer. Pas patronen, positievormen, verlopen en achtergronden aan. Exporteer als PNG, SVG of JPEG.",
+      "description": "Maak gratis QR-codes voor links, wifi en meer. Pas patronen, hoekmarkeringen en kleuren aan en download een PNG, SVG of JPEG.",
       "h1": "QR-codegenerator",
       "intro": "Zet URL’s, tekst, wifi-gegevens, contactgegevens en meer om in persoonlijke QR-codes. Kies uit eenvoudige standaardcodes, sprekende lijnen, geometrische patronen, kleurverlopen en halftonen op basis van afbeeldingen. Pas de vormen, kleuren en achtergronden aan je ontwerp aan, rechtstreeks in de browser.",
       "headings": {
@@ -9694,7 +9694,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Ücretsiz Çevrimiçi QR Kod Oluşturucu – Özel ve Sanatsal Tasarımlar | Tool4Furry",
-      "description": "Bağlantılar, metin, Wi-Fi, kişiler ve daha fazlası için ücretsiz standart veya sanatsal QR kodları oluşturun. Desenleri, konum desenlerini, renk geçişlerini ve arka planları özelleştirip PNG, SVG veya JPEG olarak indirin.",
+      "description": "Bağlantı, Wi-Fi ve diğer içerikler için ücretsiz QR kod oluşturun. Desenleri, renkleri ve köşe işaretlerini ayarlayın; PNG, SVG veya JPEG indirin.",
       "h1": "QR Kod Oluşturucu",
       "intro": "Bağlantıları, metni, Wi-Fi bilgilerini ve kişi bilgilerini kişiselleştirilmiş QR kodlarına dönüştürün. Standart kodlardan çizgilere, geometrik desenlere, renk geçişlerine ve tramlı görsellere kadar farklı tarzları keşfedin. Şekilleri, renkleri ve arka planları özelleştirerek QR kodunu tasarımınıza katın. Tüm işlemler tarayıcınızda gerçekleşir.",
       "headings": {
@@ -9737,7 +9737,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Generator Kode QR Online Gratis – Desain Kustom dan Artistik | Tool4Furry",
-      "description": "Buat kode QR standar dan artistik gratis untuk URL, teks, Wi-Fi, kontak, dan lainnya. Sesuaikan pola, bentuk penanda posisi, gradasi, dan latar, lalu ekspor sebagai PNG, SVG, atau JPEG.",
+      "description": "Buat kode QR gratis untuk tautan, Wi-Fi, dan data lainnya. Atur pola, penanda sudut, dan warna, lalu unduh sebagai PNG, SVG, atau JPEG.",
       "h1": "Generator Kode QR",
       "intro": "Ubah URL, teks, kredensial Wi-Fi, detail kontak, dan lainnya menjadi kode QR personal. Pilih dari kode standar hingga desain dengan garis, pola geometris, gradasi, dan efek halftone gambar. Sesuaikan bentuk, warna, dan latar agar kode QR menyatu dengan desain Anda, semuanya di browser.",
       "headings": {
@@ -9780,7 +9780,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Бесплатный онлайн-генератор QR-кодов с настройкой оформления | Tool4Furry",
-      "description": "Создавайте стандартные и художественные QR-коды для ссылок, текста, Wi-Fi, контактов и других данных. Настраивайте узоры, позиционные метки, градиенты и фон. Экспортируйте в PNG, SVG или JPEG.",
+      "description": "Создавайте бесплатные QR-коды для ссылок, Wi-Fi и других данных. Меняйте рисунок, угловые маркеры и цвета, затем скачивайте PNG, SVG или JPEG.",
       "h1": "Генератор QR-кодов",
       "intro": "Превращайте ссылки, текст, данные Wi-Fi, контакты и другие сведения в QR-коды с собственным оформлением. Используйте стандартный рисунок, линии, геометрические узоры, градиенты или полутоновое изображение. Настраивайте формы, цвета и фон прямо в браузере.",
       "headings": {
@@ -9823,7 +9823,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Darmowy generator kodów QR online z własnym stylem | Tool4Furry",
-      "description": "Twórz bezpłatnie standardowe i artystyczne kody QR do linków, tekstu, Wi-Fi, kontaktów i innych danych. Dostosuj wzory, znaczniki pozycjonujące, gradienty i tła. Eksportuj do PNG, SVG lub JPEG.",
+      "description": "Twórz darmowe kody QR do linków, Wi-Fi i innych danych. Zmieniaj wzory, znaczniki narożne i kolory, a wynik pobierz jako PNG, SVG lub JPEG.",
       "h1": "Generator kodów QR",
       "intro": "Zamieniaj linki, tekst, dane Wi-Fi, kontakty i inne informacje w spersonalizowane kody QR. Wybieraj standardowy wzór, linie, figury geometryczne, gradienty lub raster półtonowy. Dostosuj kształty, kolory i tło bezpośrednio w przeglądarce.",
       "headings": {
@@ -10134,7 +10134,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Testa regex online - Trova, sostituisci ed estrai testo | Tool4Furry",
-      "description": "Testa espressioni regolari JavaScript con corrispondenze in tempo reale, gruppi di cattura, anteprime delle sostituzioni, estrazione di testo, casi di test, spiegazioni e riferimenti di sintassi. Non serve caricare file.",
+      "description": "Prova espressioni regolari JavaScript. Visualizza le corrispondenze e i gruppi di cattura, simula le sostituzioni ed estrai il testo.",
       "h1": "Tester per espressioni regolari",
       "intro": "Trova pattern nel testo, sostituisci le corrispondenze o estrai indirizzi email, URL e numeri. Esplora le regex con evidenziazione in tempo reale, spiegazioni ed esempi, oppure verifica un pattern con casi di test dedicati.",
       "steps": [
@@ -10210,7 +10210,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Çevrimiçi Regex Test Aracı – Eşleştirme, Değiştirme ve Ayıklama | Tool4Furry",
-      "description": "JavaScript düzenli ifadelerini anında test edin. Yakalama gruplarını, değiştirme önizlemelerini, metin ayıklamayı, test senaryolarını ve sözdizimi açıklamalarını inceleyin. Dosya yüklemeniz gerekmez.",
+      "description": "JavaScript düzenli ifadelerini test edin. Eşleşmeleri ve yakalama gruplarını inceleyin, değiştirmeleri deneyin ve metin çıkarın.",
       "h1": "Düzenli İfade Test Aracı",
       "intro": "Metinde kalıplar bul, eşleşen içeriği değiştir veya e-posta adresleri, URL'ler ve numaralar gibi yararlı bilgileri çıkar. Canlı vurgulama, açıklamalar ve yerleşik örneklerle düzenli ifadeleri keşfedin veya kalıplarınızı özel test vakalarına göre doğrulayın.",
       "steps": [
@@ -10248,7 +10248,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Penguji Regex Online – Cocokkan, Ganti, dan Ekstrak Teks | Tool4Furry",
-      "description": "Uji ekspresi reguler JavaScript dengan pencocokan langsung, grup tangkap, pratinjau penggantian, ekstraksi teks, kasus uji, penjelasan, dan referensi sintaks. Berkas tidak perlu diunggah.",
+      "description": "Uji ekspresi reguler JavaScript. Periksa kecocokan dan grup tangkapan, coba penggantian, dan ekstrak bagian teks.",
       "h1": "Penguji Ekspresi Reguler",
       "intro": "Temukan pola dalam teks, ganti konten yang cocok atau ekstrak informasi berguna seperti alamat email, URL dan nomor. Jelajahi ekspresi reguler dengan pencahayaan langsung, penjelasan dan contoh built-in, atau validasikan pola Anda terhadap kasus tes khusus.",
       "steps": [
@@ -10286,7 +10286,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Тестер регулярных выражений онлайн: поиск, замена, извлечение | Tool4Furry",
-      "description": "Проверяйте регулярные выражения JavaScript в браузере. Находите совпадения и группы захвата, проверяйте замены, извлекайте текст и запускайте тесты. Доступны разбор выражений и справка по синтаксису. Данные не отправляются на сервер.",
+      "description": "Проверяйте регулярные выражения JavaScript. Просматривайте совпадения и группы захвата, пробуйте замены и извлекайте текст в браузере.",
       "h1": "Тестер регулярных выражений",
       "intro": "Найти шаблоны в тексте, заменить соответствующий контент или извлечь полезную информацию, такую как адреса электронной почты, URL-адреса и номера. Исследуйте регулярные выражения с живым освещением, объяснениями и встроенными примерами или проверьте свои шаблоны на основе специальных тестовых случаев.",
       "steps": [
@@ -10324,7 +10324,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Tester wyrażeń regularnych online: dopasuj, zamień i wyodrębnij | Tool4Furry",
-      "description": "Testuj wyrażenia regularne JavaScript bezpośrednio w przeglądarce. Wyszukuj dopasowania i grupy przechwytujące, sprawdzaj podgląd zamian, wyodrębniaj tekst i uruchamiaj testy. Korzystaj z objaśnień i dokumentacji składni. Dane nie są przesyłane na serwer.",
+      "description": "Testuj wyrażenia regularne JavaScript. Sprawdzaj dopasowania i grupy przechwytujące, wypróbuj zamiany i wyodrębniaj tekst.",
       "h1": "Tester wyrażeń regularnych",
       "intro": "Znajdź wzory w tekście, zastępuj dopasowane treści lub wyciągnij użyteczne informacje takie jak adresy e-mail, adresy URL i numery. Odkryj regularne wyrażenia z żywym podkreśleniem, wyjaśnieniami i wbudowanymi przykładami lub sprawdź swoje wzory w oparciu o specjalne przypadki testowe.",
       "steps": [
@@ -10668,7 +10668,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "SRT naar VTT en VTT naar SRT converteren | Tool4Furry",
-      "description": "Converteer SRT- en WebVTT-ondertitels online. Bekijk afzonderlijke fragmenten, verschuif de timing, bewerk tekst en tijdstempels of download de geconverteerde bestanden lokaal in je browser.",
+      "description": "Converteer SRT- en WebVTT-ondertitels. Bekijk de cues, verschuif de timing, bewerk tekst en tijdcodes en download het resultaat.",
       "h1": "Ondertitelingstools",
       "intro": "Importeer ondertitels, bekijk elk fragment en converteer tussen SRT en WebVTT. Pas de timing en tekst zo nodig aan.",
       "steps": [
@@ -10782,7 +10782,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Конвертер субтитров SRT в VTT и VTT в SRT | Tool4Furry",
-      "description": "Преобразовать SRT и WebVTT субтитров онлайн. Просмотреть отдельные сигналы, время смены, редактировать текст субтитров и часовые марки или загрузить конвертированные файлы локально в браузере.",
+      "description": "Преобразуйте субтитры SRT и WebVTT. Просматривайте реплики, сдвигайте время, редактируйте текст и сохраняйте результат в браузере.",
       "h1": "Работа с субтитрами",
       "intro": "Импортируйте субтитры, просматривайте каждый сигнал и конвертируйте между SRT и WebVTT. Измените время и редактируйте текст, когда вам нужно.",
       "steps": [
@@ -10820,7 +10820,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Konwerter napisów SRT na VTT i VTT na SRT | Tool4Furry",
-      "description": "Konwertuj SRT i WebVTT podtytuły online. Przewidzieć poszczególne wskazówki, czas zmiany, edytować tekst podtytułów i zegarków czasowych lub pobrać konwertowane pliki lokalnie w przeglądarce.",
+      "description": "Konwertuj napisy między SRT i WebVTT. Edytuj tekst i kody czasu, przesuń synchronizację i pobierz wynik w wybranym formacie.",
       "h1": "Narzędzia do napisów",
       "intro": "Importuj podtytuły, przeglądaj każdą wskazówkę i konwertuj między SRT a WebVTT. Dostosowuj czas i edytuj tekst, kiedy tylko będziesz potrzebował.",
       "steps": [
@@ -11202,7 +11202,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Çevrimiçi SVG Dönüştürücü – Görsel Dönüştürme ve Vektörleştirme | Tool4Furry",
-      "description": "SVG’yi PNG, JPEG, WebP, AVIF veya ICO’ya dönüştürün. Raster görsellerden vektör yolları çıkarın, piksel sanatını koruyun veya görselleri SVG’ye gömün. Dosyalar tarayıcınızda işlenir.",
+      "description": "SVG dosyalarını PNG, JPEG, WebP, AVIF veya ICO biçimine dönüştürün. Raster görselleri vektörleştirin veya SVG içine gömün.",
       "h1": "SVG Dönüştürücü",
       "intro": "Üç özel modla vektör grafikleri ve raster görüntüler arasında dönüştürülür: SVG rasterizasyon, bitmap vektörleştirme ve resim yerleştirme. Yüksek çözünürlüklü görüntüler, web sitesi simgeleri ve düzenlenebilir SVG grafikleri, logolardan, resimlerden, çizgi sanatlarından ve piksel sanatlarından oluşturun.",
       "steps": [
@@ -11240,7 +11240,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Konverter SVG Online – Konversi dan Vektorisasi Gambar | Tool4Furry",
-      "description": "Konversi SVG ke PNG, JPEG, WebP, AVIF, atau ICO. Ubah gambar raster menjadi jalur vektor, pertahankan seni piksel, atau sematkan gambar ke SVG. Berkas diproses secara lokal di browser.",
+      "description": "Konversi SVG ke PNG, JPEG, WebP, AVIF, atau ICO. Vektorkan gambar raster atau sematkan gambar ke SVG langsung di browser.",
       "h1": "Konverter SVG",
       "intro": "Konversi antara grafik vektor dan gambar raster dengan tiga mode khusus: SVG rasterization, bitmap vectorization dan embedding gambar. Buat gambar resolusi tinggi, ikon situs web dan grafik SVG yang dapat diedit dari logo, ilustrasi, seni garis dan seni piksel.",
       "steps": [
@@ -11278,7 +11278,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Конвертер SVG онлайн: экспорт изображений и векторизация | Tool4Furry",
-      "description": "Преобразовать SVG в PNG, JPEG, WebP, AVIF или ICO. Превратить растерные изображения в векторные пути, сохранить пиксельное искусство или вставить изображения в SVG. Обработка файлов локально в браузере.",
+      "description": "Конвертируйте SVG в PNG, JPEG, WebP, AVIF или ICO. Превращайте растровые изображения в векторные контуры или встраивайте их в SVG.",
       "h1": "Конвертер SVG",
       "intro": "Преобразование между векторной графикой и расстерными изображениями с тремя специальными режимами: SVG расстеризация, векторизация бит-карты и вкладка изображений. Создание изображений высокого разрешения, икон веб-сайта и графики SVG с помощью логотипов, иллюстраций, линейных и пиксельных изображений.",
       "steps": [
@@ -11316,7 +11316,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Konwerter SVG online: eksport obrazów i wektoryzacja | Tool4Furry",
-      "description": "Konwersja SVG na PNG, JPEG, WebP, AVIF lub ICO. Zmieniaj obrazy raster na ścieżki wektorowe, zachowaj sztukę pikseli lub wkładaj obrazy w SVG. Przetwarzanie plików lokalnie w przeglądarce.",
+      "description": "Konwertuj SVG na PNG, JPEG, WebP, AVIF lub ICO. Przekształcaj obrazy rastrowe w wektory lub osadzaj je w plikach SVG.",
       "h1": "Konwerter SVG",
       "intro": "Konwersja pomiędzy grafiką wektorową a obrazem rasterowym z trzema dedykowanymi trybami: SVG rasteryzacja, wektoryzacja bitmapy i umieszczenie obrazu. Tworzenie obrazów o wysokiej rozdzielczości, ikon witryny internetowej i grafiki edytowalnej SVG z logo, ilustracji, sztuki linii i sztuki pikseli.",
       "steps": [
@@ -11774,7 +11774,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Очистка текста онлайн: пробелы и окончания строк | Tool4Furry",
-      "description": "Чистое отслеживающее белое пространство, пустые линии и концы линий в Интернете. Предусмотреть изменения мгновенно, сохранить вкладку, выбрать LF или CRLF и загрузить файл TXT локально.",
+      "description": "Удаляйте пробелы в конце строк и лишние пустые строки. Сохраняйте отступы, меняйте LF и CRLF и проверяйте результат перед сохранением.",
       "h1": "Очистка текста",
       "intro": "Вставьте свой текст и сразу увидите более чистую версию. Устраивайте белое пространство, пустые линии и концы строк в браузере.",
       "steps": [
@@ -12080,7 +12080,7 @@ export const localizedToolSeo = {
     },
     "fr": {
       "title": "Comparer deux textes ligne par ligne en ligne | Tool4Furry",
-      "description": "Comparez deux textes côte à côte et repérez les lignes ajoutées, supprimées ou inchangées. Affichez les numéros de ligne, ignorez les espaces de fin et téléchargez un rapport TXT.",
+      "description": "Comparez deux textes côte à côte, ligne par ligne. Repérez ajouts et suppressions, ignorez les espaces de fin de ligne et exportez un rapport TXT.",
       "h1": "Comparaison de textes",
       "intro": "Collez deux versions d’un texte pour voir ce qui a changé. Comparez-les ligne par ligne et repérez immédiatement les ajouts et suppressions.",
       "steps": [
@@ -12156,7 +12156,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "Tekst online vergelijken - Verschillen per regel | Tool4Furry",
-      "description": "Vergelijk twee teksten naast elkaar en bekijk toegevoegde, verwijderde en ongewijzigde regels. Toon regelnummers, negeer witruimte aan het regeleinde en download lokaal een TXT-verschillenrapport.",
+      "description": "Vergelijk twee teksten naast elkaar. Bekijk toegevoegde en verwijderde regels, negeer eindspaties en download een TXT-rapport.",
       "h1": "Tekst vergelijken",
       "intro": "Plak twee versies van je tekst en zie direct wat er is veranderd. Vergelijk de regels en vind toevoegingen en verwijderingen.",
       "steps": [
@@ -12232,7 +12232,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Bandingkan Teks Online – Perbedaan per Baris | Tool4Furry",
-      "description": "Bandingkan dua teks berdampingan dan lihat baris yang ditambahkan, dihapus, atau tetap sama. Tampilkan nomor baris, abaikan spasi di ujung baris, lalu unduh laporan perbedaan dalam TXT.",
+      "description": "Bandingkan dua teks berdampingan. Lihat baris yang ditambah atau dihapus, abaikan spasi di akhir baris, dan unduh laporan TXT.",
       "h1": "Pembanding Teks",
       "intro": "Tempelkan dua versi teks Anda dan lihat apa yang berubah. Bandingkan garis, temukan penjumlahan dan penghapusan, dan periksa perbedaan dengan segera.",
       "steps": [
@@ -12270,7 +12270,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Построчное сравнение текстов онлайн | Tool4Furry",
-      "description": "Сравните два текста бок о бок и посмотрите добавленные, удаленные и неизменные строки. Просмотреть номера линий, игнорировать отслеживаемое белое пространство и загрузить отчет о различиях TXT на местном уровне.",
+      "description": "Сравнивайте два текста рядом, строка за строкой. Смотрите добавления и удаления, игнорируйте концевые пробелы и сохраняйте отчёт в TXT.",
       "h1": "Сравнение текста",
       "intro": "Вставьте два варианта текста и посмотрите, что изменилось. Сравните строки, найдите добавки и удаления и немедленно пересмотрите различия.",
       "steps": [
@@ -12308,7 +12308,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Porównywanie tekstów online wiersz po wierszu | Tool4Furry",
-      "description": "Porównuj dwa teksty obok siebie i zobacz kolejki dodane, usunięte i niezmienione. Wyświetlanie numerów linii, ignorowanie śledzenia białej przestrzeni i pobieranie lokalnego raportu różnicy TXT.",
+      "description": "Porównaj dwa teksty obok siebie. Zobacz dodane i usunięte wiersze, pomiń końcowe spacje i pobierz raport TXT.",
       "h1": "Porównanie tekstu",
       "intro": "Wklej dwie wersje tekstu i zobacz, co się zmieniło. Porównaj linie, znajdź dodatki i usunięcia i natychmiast przeanalizuj różnice.",
       "steps": [
@@ -12462,7 +12462,7 @@ export const localizedToolSeo = {
     },
     "es": {
       "title": "Conversor de marcas de tiempo en línea – Unix, ISO 8601, UTC y hora local | Tool4Furry",
-      "description": "Convierte entre marcas de tiempo Unix y fechas ISO, UTC o locales.",
+      "description": "Convierte marcas de tiempo Unix en segundos o milisegundos. Usa fechas ISO 8601, UTC u hora local y copia el resultado.",
       "h1": "Conversor de marcas de tiempo",
       "intro": "Convierte marcas de tiempo Unix y fechas de calendario con precisión de milisegundos. Consulta UTC, hora local y otras representaciones al instante.",
       "steps": [
@@ -12652,7 +12652,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "Unix-tijdstempels converteren - Seconden, milliseconden en datums | Tool4Furry",
-      "description": "Zet Unix-tijdstempels om in datums en omgekeerd. Ondersteunt seconden, milliseconden, ISO 8601, UTC en lokale tijd, met datum- en tijdkiezers, tijdzones en kopiëren met één klik.",
+      "description": "Zet Unix-tijdstempels in seconden of milliseconden om naar datums en terug. Werk met ISO 8601, UTC en lokale tijd.",
       "h1": "Tijdstempelconverter",
       "intro": "Converteer tussen Unix-tijdstempels en kalenderdatums met millisecondenprecisie. Bekijk direct UTC, lokale tijd en andere nuttige weergaven.",
       "steps": [
@@ -12690,7 +12690,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Unix Zaman Damgası Dönüştürücü – Saniye, Milisaniye ve Tarih | Tool4Furry",
-      "description": "Unix zaman damgaları ile tarihleri iki yönde dönüştürün. Saniye, milisaniye, ISO 8601, UTC ve yerel saat desteğinin yanı sıra tarih ve saat seçicileri, saat dilimleri ve tek tıklamayla kopyalama sunar.",
+      "description": "Saniye veya milisaniye cinsinden Unix zaman damgalarını tarihe ve tersine dönüştürün. ISO 8601, UTC ve yerel saati kullanın.",
       "h1": "Zaman Damgası Dönüştürücü",
       "intro": "Unix zaman damgaları ve takvim tarihleri arasında milisaniye hassasiyeti ile dönüştürün. UTC, yerel zaman ve diğer yararlı temsilleri anında görüntüleyin.",
       "steps": [
@@ -12728,7 +12728,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Konverter Stempel Waktu Unix – Detik, Milidetik, dan Tanggal | Tool4Furry",
-      "description": "Konversi stempel waktu Unix ke tanggal dan sebaliknya. Mendukung detik, milidetik, ISO 8601, UTC, dan waktu lokal, dilengkapi pemilih tanggal dan waktu, zona waktu, serta salin dalam sekali klik.",
+      "description": "Konversi timestamp Unix dalam detik atau milidetik ke tanggal dan sebaliknya. Mendukung ISO 8601, UTC, dan waktu lokal.",
       "h1": "Konverter Stempel Waktu",
       "intro": "Mengubah antara timestamp Unix dan tanggal kalender dengan presisi millisecond. Lihat UTC, waktu lokal dan representasi berguna lainnya secara instan.",
       "steps": [
@@ -12766,7 +12766,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Конвертер меток времени Unix: секунды, миллисекунды, даты | Tool4Furry",
-      "description": "Преобразовать часовые марки Unix в даты и обратно. Поддерживает секунды, миллисекунды, ISO 8601, UTC и местное время, с выборщиками дат и времени, часовыми поясами и копированием одним щелчком мыши.",
+      "description": "Преобразуйте метки Unix в секундах и миллисекундах в даты и обратно. Работайте с ISO 8601, UTC и местным временем и копируйте результат.",
       "h1": "Конвертер меток времени",
       "intro": "Преобразовать между часовыми знаками Unix и датами календаря с точностью миллисекунд. Смотреть UTC, местное время и другие полезные представления мгновенно.",
       "steps": [
@@ -12804,7 +12804,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Konwerter czasu Unix: sekundy, milisekundy i daty | Tool4Furry",
-      "description": "Konwertuj znaki czasu Unix na daty i powrót. Wspiera sekundy, millisekundy, ISO 8601, UTC i czas lokalny, z wyborcami daty i czasu, strefami czasowymi i kopiowaniem jednym kliknięciem.",
+      "description": "Konwertuj znaczniki czasu Unix w sekundach i milisekundach na daty i odwrotnie. Obsługuje ISO 8601, UTC i czas lokalny.",
       "h1": "Konwerter znaczników czasu",
       "intro": "Konwertuj pomiędzy znakami czasu Unix i datami kalendarzowymi z precyzją millisekundową. Zobacz UTC, czas lokalny i inne użyteczne reprezentacje natychmiast.",
       "steps": [
@@ -13110,7 +13110,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Codifica URL e conversione Base64 - Codifica e decodifica | Tool4Furry",
-      "description": "Codifica e decodifica testo URL e Base64 UTF-8 nel browser. Sono supportati componenti URL, valori di modulo, Base64URL, opzioni di padding, risultati in tempo reale e download TXT.",
+      "description": "Codifica e decodifica URL e Base64 UTF-8 nel browser. Gestisci componenti degli URL, valori dei moduli, Base64URL e riempimento.",
       "h1": "URL e Base64",
       "intro": "Scegli URL o Base64, poi Codifica o Decodifica, e guarda il risultato mentre scrivi. Puoi riportare il risultato nell’input in qualsiasi momento.",
       "steps": [
@@ -13148,7 +13148,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "URL en Base64 - Online coderen en decoderen | Tool4Furry",
-      "description": "Codeer en decodeer URL-tekst en UTF-8 Base64 lokaal in je browser. Met ondersteuning voor URL-componenten, formulierwaarden, Base64URL, opvulopties, live resultaten en TXT-downloads.",
+      "description": "Codeer en decodeer URL-tekst en UTF-8 Base64 in je browser. Ondersteunt URL-onderdelen, formulierwaarden, Base64URL en opvulling.",
       "h1": "URL en Base64",
       "intro": "Kies URL of Base64 en vervolgens Coderen of Decoderen. Bekijk het resultaat terwijl je typt. Je kunt de uitvoer weer als invoer gebruiken.",
       "steps": [
@@ -13186,7 +13186,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Çevrimiçi URL ve Base64 Kodlama ve Çözme | Tool4Furry",
-      "description": "URL metnini ve UTF-8 Base64 verisini tarayıcınızda kodlayın veya çözün. URL bileşenlerini, form değerlerini, Base64URL ve dolgu ayarlarını destekler. Sonuçları anında görün ve TXT olarak indirin.",
+      "description": "URL metnini ve UTF-8 Base64 verisini kodlayın ve çözün. URL bileşenlerini, form değerlerini, Base64URL ve dolguyu destekler.",
       "h1": "URL ve Base64",
       "intro": "URL veya Base64 seçin, Encode veya Decode seçin ve yazdığınızda sonucu görün. Gerektiğinde sonucu geri girişe değiştir.",
       "steps": [
@@ -13262,7 +13262,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Кодирование и декодирование URL и Base64 | Tool4Furry",
-      "description": "Кодируйте и декодируйте текст в формате URL и UTF-8 Base64 прямо в браузере. Поддерживаются компоненты URL, значения форм, Base64URL, настройки заполнения, результаты по мере ввода и скачивание TXT.",
+      "description": "Кодируйте и декодируйте URL и Base64 в UTF-8 прямо в браузере. Поддерживаются компоненты URL, значения форм, Base64URL и настройки заполнения.",
       "h1": "URL и Base64",
       "intro": "Выберите URL или Base64, выберите Encode или Decode и посмотрите результат, когда впишите. Смените результат обратно в вход, когда вам нужно.",
       "steps": [
@@ -13300,7 +13300,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Kodowanie i dekodowanie URL i Base64 | Tool4Furry",
-      "description": "Koduj i dekoduj tekst URL i UTF-8 Base64 bezpośrednio w przeglądarce. Narzędzie obsługuje składniki URL, wartości formularzy, Base64URL, opcje dopełnienia, podgląd na żywo i pobieranie TXT.",
+      "description": "Koduj i dekoduj dane URL i tekst UTF-8 w Base64. Obsługuje składniki adresu, wartości formularzy, Base64URL i dopełnienie.",
       "h1": "URL i Base64",
       "intro": "Wybierz URL lub Base64, wybierz Encode lub Decode i zobacz wynik wpisując. Zmień wynik z powrotem do wejścia, kiedy tylko będziesz potrzebował.",
       "steps": [
@@ -13463,7 +13463,7 @@ export const localizedToolSeo = {
     },
     "es": {
       "title": "Generador de UUID en línea – Generar y validar UUID v4 y v7 | Tool4Furry",
-      "description": "Genera, convierte y valida identificadores UUID.",
+      "description": "Genera UUIDv4 y UUIDv7 por lotes, valida o convierte identificadores y exporta el resultado como TXT, JSON, CSV o SQL.",
       "h1": "Generador de UUID",
       "intro": "Genera UUID para desarrollo, claves de bases de datos o datos de prueba. En modo rápido puedes copiar UUID aleatorios o basados en el tiempo. En modo avanzado puedes generarlos por lotes, cambiar de formato, validarlos e inspeccionar la marca de tiempo.",
       "headings": {
@@ -13545,7 +13545,7 @@ export const localizedToolSeo = {
     },
     "de": {
       "title": "UUID online generieren – UUIDv4, UUIDv7 und Stapelgenerierung | Tool4Furry",
-      "description": "Erzeuge UUIDv4, UUIDv7 und weitere Versionen einzeln oder in Serie. Wähle Namensräume, ändere das Format, prüfe UUIDs, lies Zeitstempel aus und exportiere TXT, JSON, CSV oder SQL.",
+      "description": "Erzeuge UUIDv4 und UUIDv7 in Serie, prüfe oder konvertiere UUIDs und exportiere die Ergebnisse als TXT, JSON, CSV oder SQL.",
       "h1": "UUID-Generator",
       "intro": "Erzeuge UUIDs für Entwicklung, Datenbankschlüssel und Testdaten. Generiere und kopiere im Schnellmodus zufällige oder zeitbasierte UUIDs. Im erweiterten Modus kannst du Formate ändern, UUIDs prüfen, Zeitstempel auslesen und UUIDs in Serie erzeugen.",
       "headings": {
@@ -13627,7 +13627,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Generatore UUID online - UUIDv4, UUIDv7 e generazione in serie | Tool4Furry",
-      "description": "Genera UUIDv4, UUIDv7 e altre versioni UUID online. Supporta generazione in serie, namespace, conversione dei formati, convalida, lettura dei timestamp ed esportazione TXT, JSON, CSV o SQL.",
+      "description": "Genera UUIDv4 e UUIDv7 in blocco, verifica e converti gli identificatori. Esporta i risultati in TXT, JSON, CSV o SQL dal browser.",
       "h1": "Generatore UUID",
       "intro": "Genera UUID per lo sviluppo software, le chiavi di database e i dati di test. In modalità rapida genera e copia UUID casuali o basati sul tempo. Passa alla modalità avanzata per generazione in serie, conversione, convalida e lettura dei timestamp incorporati.",
       "headings": {
@@ -13668,7 +13668,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "Online UUID-generator - UUIDv4, UUIDv7 en bulkgeneratie | Tool4Furry",
-      "description": "Genereer UUIDv4, UUIDv7 en andere UUID-versies online. Met bulkgeneratie, naamruimten, formaatconversie, validatie, uitlezen van tijdstempels en export naar TXT, JSON, CSV of SQL.",
+      "description": "Genereer UUIDv4 en UUIDv7 in bulk, controleer of converteer de identificatoren en exporteer het resultaat als TXT, JSON, CSV of SQL.",
       "h1": "UUID-generator",
       "intro": "Genereer UUID’s voor softwareontwikkeling, databasesleutels en testgegevens. Maak en kopieer snel willekeurige of tijdgebonden UUID’s. Gebruik de geavanceerde modus om UUID’s in bulk te genereren, te converteren, te valideren of ingebouwde tijdstempels te bekijken.",
       "headings": {
@@ -13709,7 +13709,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Çevrimiçi UUID Oluşturucu – UUIDv4, UUIDv7 ve Toplu Üretim | Tool4Furry",
-      "description": "UUIDv4, UUIDv7 ve diğer UUID sürümlerini çevrimiçi oluşturun. Toplu üretim, ad alanları, biçim dönüştürme, doğrulama, zaman damgası çözümleme ve TXT, JSON, CSV veya SQL çıktısı desteklenir.",
+      "description": "Toplu UUIDv4 ve UUIDv7 oluşturun, kimlikleri doğrulayıp dönüştürün. Sonuçları TXT, JSON, CSV veya SQL olarak dışa aktarın.",
       "h1": "UUID Oluşturucu",
       "intro": "Yazılım geliştirme, veritabanı anahtarları ve test verileri için UUID'ler oluşturun. Rastgele veya zaman tabanlı UUID'leri oluşturmak ve kopyalamak için hızlı mod kullanın veya toplu jenerasyon, biçim dönüşümü, doğrulama ve gömülü zaman damgası denetimi için Gelişmiş moduna geçin.",
       "headings": {
@@ -13750,7 +13750,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Generator UUID Online – UUIDv4, UUIDv7, dan Pembuatan Massal | Tool4Furry",
-      "description": "Buat UUIDv4, UUIDv7, dan versi UUID lainnya secara online. Mendukung pembuatan massal, namespace, konversi format, validasi, penguraian stempel waktu, dan ekspor TXT, JSON, CSV, atau SQL.",
+      "description": "Buat UUIDv4 dan UUIDv7 secara massal, validasi dan konversi pengenal, lalu ekspor hasil sebagai TXT, JSON, CSV, atau SQL.",
       "h1": "Generator UUID",
       "intro": "Menghasilkan UUID untuk pengembangan perangkat lunak, kunci database dan data uji. Gunakan mode Cepat untuk menghasilkan dan menyalin UUID acak atau berbasis waktu, atau beralih ke mode Advanced untuk generasi massal, konversi format, validasi dan pemeriksaan timestamp tertanam.",
       "headings": {
@@ -13791,7 +13791,7 @@ export const localizedToolSeo = {
     },
     "ru": {
       "title": "Генератор UUID онлайн: UUIDv4, UUIDv7 и пакетная генерация | Tool4Furry",
-      "description": "Генерируйте UUIDv4, UUIDv7 и другие версии UUID онлайн. Доступны пакетная генерация, пространства имён, преобразование форматов, проверка, декодирование меток времени и экспорт в TXT, JSON, CSV или SQL.",
+      "description": "Генерируйте UUIDv4 и UUIDv7 пакетами, проверяйте и преобразуйте идентификаторы. Экспортируйте результаты в TXT, JSON, CSV или SQL.",
       "h1": "Генератор UUID",
       "intro": "Генерировать UUID для разработки программного обеспечения, ключей базы данных и данных тестирования. Используйте режим Quick для генерации и копирования случайных или временных UUID или перейдите на Advanced для массового генерации, преобразования формата, валидации и проверки встроенных временных знаков.",
       "headings": {
@@ -13832,7 +13832,7 @@ export const localizedToolSeo = {
     },
     "pl": {
       "title": "Generator UUID online: UUIDv4, UUIDv7 i generowanie zbiorcze | Tool4Furry",
-      "description": "Generuj UUIDv4, UUIDv7 i inne wersje UUID online. Dostępne są generowanie zbiorcze, przestrzenie nazw, konwersja formatów, weryfikacja, odczyt znaczników czasu oraz eksport do TXT, JSON, CSV lub SQL.",
+      "description": "Generuj zbiorczo UUIDv4 i UUIDv7, sprawdzaj i konwertuj identyfikatory oraz eksportuj wyniki do TXT, JSON, CSV lub SQL.",
       "h1": "Generator UUID",
       "intro": "Generuj UUID dla rozwoju oprogramowania, kluczy bazy danych i danych testowych. Użyj trybu szybkiego do generowania i kopiowania losowych lub opartych na czasie UUID lub przejdź do trudu zaawansowanego w celu generacji masowej, konwersji formatu, walidacji i wbudowanej kontroli zegarków czasowych.",
       "headings": {
@@ -13988,7 +13988,7 @@ export const localizedToolSeo = {
       ]
     },
     "es": {
-      "title": "Extractor de fotogramas de vídeo en línea – Capturar y guardar imágenes de un vídeo | Tool4Furry",
+      "title": "Extractor de fotogramas de vídeo en línea | Tool4Furry",
       "description": "Extrae fotogramas individuales o a intervalos y crea láminas de fotogramas. Exporta PNG, JPEG, WebP o ZIP en tu navegador desde vídeos de hasta 2 GiB.",
       "h1": "Extractor de fotogramas de vídeo",
       "intro": "Captura fotogramas de vídeo con precisión. Extrae imágenes sueltas o secuencias, organiza las capturas y crea láminas de fotogramas.",
@@ -14179,7 +14179,7 @@ export const localizedToolSeo = {
     },
     "nl": {
       "title": "Online videoframes extraheren - Schermafbeeldingen en overzichtsbladen | Tool4Furry",
-      "description": "Extraheer videoframes op exacte tijdstippen, leg beelden vast, neem frames op vaste intervallen en maak overzichtsbladen. Exporteer lokaal als PNG, JPEG, WebP of ZIP uit video’s tot 2 GiB.",
+      "description": "Sla losse videoframes op of neem beelden met een vast interval. Exporteer PNG, JPEG, WebP of ZIP, of maak een overzichtsblad in je browser.",
       "h1": "Videoframes extraheren",
       "intro": "Leg nauwkeurig videoframes vast in een visuele werkruimte. Extraheer afzonderlijke frames of beeldreeksen, orden je beelden en maak overzichtsbladen.",
       "steps": [
@@ -14217,7 +14217,7 @@ export const localizedToolSeo = {
     },
     "tr": {
       "title": "Çevrimiçi Video Karesi Çıkarma ve Küçük Resim Tablosu | Tool4Furry",
-      "description": "Videodan hassas kareler yakalayın, aralıklarla kare alın ve küçük resim tabloları oluşturun. 2 GiB’a kadar videolardan PNG, JPEG, WebP veya ZIP çıktısı alın. İşlemler tarayıcınızda yapılır.",
+      "description": "Videodan tek kare veya belirli aralıklarla kareler alın. PNG, JPEG, WebP ya da ZIP olarak indirin veya bir önizleme sayfası oluşturun.",
       "h1": "Video Karesi Çıkarıcı",
       "intro": "Görsel bir çalışma alanında doğru video çerçeveleri al. Bireysel çerçeveleri veya görüntü dizilerini çıkarın, çekimlerinizi organize edin ve video iletişim sayfaları oluşturun.",
       "steps": [
@@ -14255,7 +14255,7 @@ export const localizedToolSeo = {
     },
     "id": {
       "title": "Ekstraktor Bingkai Video Online dan Lembar Kontak | Tool4Furry",
-      "description": "Ekstrak bingkai video dengan presisi, ambil tangkapan gambar, cuplik bingkai pada interval tertentu, dan buat lembar kontak. Ekspor PNG, JPEG, WebP, atau ZIP secara lokal dari video hingga 2 GiB.",
+      "description": "Ambil satu frame video atau beberapa frame pada interval tertentu. Unduh sebagai PNG, JPEG, WebP, atau ZIP, atau buat lembar pratinjau.",
       "h1": "Ekstraktor Bingkai Video",
       "intro": "Catat bingkai video yang tepat di ruang kerja visual. Ekstrak bingkai atau urutan gambar individu, mengatur tangkapan Anda dan membuat lembar kontak video.",
       "steps": [
@@ -14637,7 +14637,7 @@ export const localizedToolSeo = {
     },
     "it": {
       "title": "Crea ed estrai archivi ZIP - Esplora i file online | Tool4Furry",
-      "description": "Crea archivi ZIP, esplora le cartelle ed estrai i file selezionati nel browser. Mantieni i percorsi delle cartelle o scarica solo il contenuto desiderato, senza inviare file a un server.",
+      "description": "Crea archivi ZIP mantenendo i percorsi delle cartelle. Sfoglia i contenuti ed estrai i singoli file direttamente nel browser.",
       "h1": "Gestione ZIP",
       "intro": "Crea un archivio ZIP dai tuoi file oppure aprine uno esistente per esplorarlo e scaricare ciò che ti serve.",
       "steps": [
