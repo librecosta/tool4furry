@@ -54,7 +54,11 @@ function assertSnapshot(snapshot: AlternatePublicationSnapshot, variants: readon
     throw new Error('Invalid legal equivalence in alternate publication snapshot');
 }
 
-export function createPageGraph(registry: readonly ToolDefinition[] = tools, snapshot = activeSnapshot, preview?: LocalePreview) {
+export function createPageGraph(
+  registry: readonly ToolDefinition[] = tools,
+  snapshot: AlternatePublicationSnapshot = registry === tools ? activeSnapshot : { schemaVersion: 1, deployment: null },
+  preview?: LocalePreview,
+) {
   const variants = regionIds.flatMap(region => {
     const pages = pageDefinitions(region, registry);
     return localePaths(region, preview).flatMap(({ props: { locale } }) => pages.map((page): PageVariant => ({

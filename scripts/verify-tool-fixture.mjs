@@ -19,6 +19,9 @@ for (const directory of ['src', 'public', 'tests', 'scripts', 'deploy'])
   await cp(join(root, directory), join(source, directory), { recursive: true });
 for (const file of ['astro.config.mjs', 'tsconfig.json', 'package.json'])
   await cp(join(root, file), join(source, file));
+// The isolated Registry below replaces real routes, so use a local-only SEO graph.
+await writeFile(join(source, 'src/config/alternate-publication.ts'),
+  'export const activeSnapshot = { schemaVersion: 1, deployment: null } as const;\n');
 await symlink(join(root, 'node_modules'), join(source, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
 const outDir = resolve(source, '../.validation/platform-v04a', region);
 const registryPath = 'src/tools/registry.ts';

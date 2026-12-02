@@ -140,12 +140,13 @@ assert.match(await read('.well-known/security.txt'), /^Preferred-Languages: zh, 
 const llms = await read('llms.txt');
 assert.equal(llms, llmsText('global'), 'Locale preview leaves the published llms.txt unchanged');
 
+const variantsByUrl = new Map([...graph.pages('cn'), ...pages].map(page => [page.url, page]));
 for (const page of pages) {
   const { alternates } = graph.getSeo(page);
   assert(alternates.some(alternate => alternate.url === page.url && alternate.lang === locales[page.locale].hreflang));
   assert.equal(new Set(alternates.map(link => link.lang)).size, alternates.length);
   for (const alternate of alternates) {
-    const target = graph.find(new URL(alternate.url).pathname, 'global');
+    const target = variantsByUrl.get(alternate.url);
     assert(target?.key === page.key);
     assert.deepEqual(graph.getSeo(target).alternates, alternates);
   }
