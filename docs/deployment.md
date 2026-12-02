@@ -1,12 +1,12 @@
 # Deployment
 
-CN and Global are independent Astro static builds from the `librecosta/tool4furry` repository root. Integrate through `develop` → `pre-master` → `master`. The live Global site uses Cloudflare Workers Static Assets at [tool4furry.com](https://tool4furry.com/).
+CN and Global are independent Astro static builds from the `librecosta/tool4furry` repository root. Integrate through `develop` → `pre-master` → `master`. GitHub Actions verifies both builds on Node.js 24. The live Global site uses Cloudflare Workers Static Assets at [tool4furry.com](https://tool4furry.com/).
 
 | Setting | Global · Cloudflare Workers Builds | CN · EdgeOne Makers |
 | --- | --- | --- |
 | Production branch | `master` | `master` |
 | Project root | Repository root `.` | Repository root `.` |
-| Node | [`.nvmrc`](../.nvmrc) | [`.nvmrc`](../.nvmrc) |
+| Node | `NODE_VERSION=24` in Workers Builds | Compatible preinstalled LTS version in Makers project settings |
 | pnpm | [`packageManager`](../package.json) | `npx --yes pnpm@12.8.1` |
 | Install | Included in the build command | `npx --yes pnpm@12.8.1 install --frozen-lockfile` |
 | Build | `pnpm install --frozen-lockfile && pnpm build:global` | `npx --yes pnpm@12.8.1 build:cn` |
@@ -24,6 +24,8 @@ Check `index.html`, `404.html` and `_headers` in the Global artifact. Wrangler e
 Astro copies [Global headers](../deploy/cloudflare/_headers) into the Global artifact. The one-year immutable policy applies to fingerprinted `/_astro/` output. The rule matches by path, so a missing URL under `/_astro/` also carried the header in local Wrangler testing. Stable HTML, font, asset and discovery URLs use Static Assets' default cache and revalidation. The zone's Browser Cache TTL respects existing headers. Always Use HTTPS, minimum TLS 1.2, HTTP/3 and Brotli are enabled, and Rocket Loader is disabled. Cloudflare Web Analytics is injected by Cloudflare on the international site. Keep that setting in Cloudflare and check the live response after deployment. For rollback, select a known good Workers deployment and confirm the custom domain serves it. [Static asset headers](https://developers.cloudflare.com/workers/static-assets/headers/), [Web Analytics](https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/), [Workers rollback](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
 
 ## EdgeOne Makers
+
+Select a preinstalled Node.js LTS version in Makers project settings that satisfies the project's `engines.node` range. [Project engines](../package.json), [Makers build environment](https://pages.edgeone.ai/document/build-guide).
 
 Import as a static site and select the appropriate China service area. Serve built paths directly, with the region's `404.html` and no SPA rewrite. Bind the production domain with the console's verification and DNS records, including root-domain support from the DNS provider, then verify the certificate. The CN footer uses [compliance configuration](../src/config/compliance.ts), with the existing ICP record and public security registration only when its actual data is provided. [Static 404](https://pages.edgeone.ai/zh/document/custom-404-page), [custom domains](https://pages.edgeone.ai/zh/document/custom-domain), [project configuration](https://pages.edgeone.ai/zh/document/edgeone-json).
 
