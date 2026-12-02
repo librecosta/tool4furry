@@ -88,7 +88,7 @@ describe('Resize & Crop frozen editorial content', () => {
       '图片尺寸与裁剪',
       '自由裁剪、调整尺寸或批量处理图片，全部在浏览器本地完成。'],
     ['en', 'Image Cropper & Resizer – Batch Resize | Tool4Furry',
-      'Crop and resize images online, or batch resize by width, height, longest side or percentage. Supports PNG, JPEG, WebP and selected static AVIF images, processed locally in your browser.',
+      'Crop pictures or resize batches by width, height, longest side or percentage. Process PNG, JPEG, WebP and supported AVIF images in your browser.',
       'Image Resize & Crop',
       'Crop, resize or batch process images right in your browser.'],
   ] as const)('uses the frozen %s metadata and intro', (locale, title, description, h1, intro) => {

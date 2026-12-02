@@ -79,7 +79,7 @@ it('publishes Regex Tester in both regions with a static guide for the JavaScrip
     },
     en: {
       title: 'Online Regex Tester - Match, Replace & Extract Text | Tool4Furry',
-      description: 'Test JavaScript regular expressions with live matching, capture groups, replacement previews, text extraction, test cases, explanations and syntax references. No uploads required.',
+      description: 'Test JavaScript regular expressions with live matches and capture groups. Preview replacements, extract text and check test cases in your browser.',
     },
   };
   for (const region of tool.regions) for (const locale of ['zh', 'en'] as const) {
@@ -109,7 +109,7 @@ it('publishes the bilingual Video Frame Extractor guide and registry copy', () =
     },
     en: {
       title: 'Online Video Frame Extractor - Screenshots & Contact Sheets | Tool4Furry',
-      description: 'Extract precise video frames, capture screenshots, sample frames at intervals and create contact sheets. Export PNG, JPEG, WebP or ZIP locally from videos up to 2 GiB.',
+      description: 'Capture individual frames or sample them at intervals. Export PNG, JPEG, WebP or ZIP, or create a contact sheet from videos up to 2 GiB.',
     },
   };
   for (const region of tool.regions) for (const locale of ['zh', 'en'] as const) {
@@ -130,7 +130,7 @@ it('publishes Text Cleaner SEO and short copy for its frozen live editor workflo
   expect(tool).toMatchObject({ id: 'text-cleaner', slug: 'text-cleaner', category: 'text', group: 'text-processing', roles: ['operations', 'studio'], mode: 'form', status: 'published', regions: ['cn', 'global'] });
   const expected = {
     zh: { title: '在线文本清理工具 - 空白处理与换行格式化 | Tool4Furry', description: '在线清理文本中的行尾空白、连续空行与换行符。支持实时预览、保留缩进、高级清理规则、LF/CRLF 转换及 TXT 下载，全部在浏览器本地完成。', h1: '文本清理', intro: '粘贴文本，实时查看清理结果。整理空白、空行和换行符，让文本更整洁。' },
-    en: { title: 'Text Cleaner Online - Whitespace & Line Ending Cleanup | Tool4Furry', description: 'Clean trailing whitespace, blank lines and line endings online. Preview changes instantly, preserve indentation, choose LF or CRLF, and download a TXT file locally.', h1: 'Text Cleaner', intro: 'Paste your text and see a cleaner version instantly. Tidy up whitespace, blank lines and line endings in your browser.' },
+    en: { title: 'Text Cleaner Online - Whitespace & Line Ending Cleanup | Tool4Furry', description: 'Remove trailing whitespace and extra blank lines. Preserve indentation, switch between LF and CRLF, and preview the cleaned text before saving.', h1: 'Text Cleaner', intro: 'Paste your text and see a cleaner version instantly. Tidy up whitespace, blank lines and line endings in your browser.' },
   };
   for (const region of ['cn', 'global'] as const) for (const locale of ['zh', 'en'] as const) {
     const content = getToolPageContent(tool, region, toolPageContents, false, locale);
@@ -151,7 +151,7 @@ it('publishes File Hash bilingual static SEO and concise metadata matching its f
   expect(tool).toMatchObject({ id: 'file-hash', slug: 'file-hash', category: 'files', group: 'file-operations', roles: ['developer', 'studio'], mode: 'form', regions: ['cn', 'global'], status: 'published' });
   const expected = {
     zh: { title: '在线文件哈希计算器 - MD5、SHA-256 与批量校验 | Tool4Furry', description: '免费在线计算文件 MD5、SHA-1、SHA-256、SHA-512 和 CRC32。支持批量文件自动校验、实时进度、哈希比对、复制结果和 TXT 下载，全部在浏览器本地完成。', h1: '文件哈希', intro: '拖入文件，即刻计算哈希值。支持常用算法、批量处理与完整性比对，无需上传文件。' },
-    en: { title: 'File Hash Calculator - MD5, SHA-256 & Batch Checksums | Tool4Furry', description: 'Calculate MD5, SHA-1, SHA-256, SHA-512 and CRC32 checksums for multiple files. Compare hashes, copy results or download a TXT list. No file uploads required.', h1: 'File Hash', intro: 'Drop files to calculate their checksums automatically. Choose an algorithm, compare results and export a list without uploading anything.' },
+    en: { title: 'File Hash Calculator - MD5, SHA-256 & Batch Checksums | Tool4Furry', description: 'Calculate MD5, SHA-1, SHA-256, SHA-512 and CRC32 for batches of files. Compare checksums, copy results or export a TXT list locally.', h1: 'File Hash', intro: 'Drop files to calculate their checksums automatically. Choose an algorithm, compare results and export a list without uploading anything.' },
   };
   for (const region of ['cn', 'global'] as const) for (const locale of ['zh', 'en'] as const) {
     const content = getToolPageContent(tool, region, toolPageContents, false, locale);
@@ -212,7 +212,7 @@ it('publishes the complete tool registry in both regions and preserves both impl
 it('publishes the frozen PDF Split SEO in both locales through the existing static content map', () => {
   const expected = {
     zh: { title: '在线 PDF 拆分工具 - 预览选页与提取 PDF | Tool4Furry', description: '在线预览 PDF 页面，点击选择或输入页码范围，提取指定页面为一个 PDF，或将选中页面逐页导出为 ZIP。全部在浏览器本地处理，无需上传文件。', h1: 'PDF 拆分', intro: '预览每一页，选出需要的内容。将选中页面合成 PDF，或逐页打包下载。' },
-    en: { title: 'Split PDF Online - Preview & Extract Pages | Tool4Furry', description: 'Preview PDF pages, select pages visually or enter page ranges, then download one PDF or a ZIP of individual pages. Processing happens locally in your browser.', h1: 'PDF Split', intro: 'See each page before you split. Choose what you need, then download one PDF or separate pages in a ZIP.' },
+    en: { title: 'Split PDF Online - Preview & Extract Pages | Tool4Furry', description: 'Preview PDF pages and select them visually or by range. Save the selection as one PDF or a ZIP of individual pages from your browser.', h1: 'PDF Split', intro: 'See each page before you split. Choose what you need, then download one PDF or separate pages in a ZIP.' },
   };
   for (const locale of ['zh', 'en'] as const) {
     expect(toolPageContents['pdf-split'][locale]).toMatchObject(expected[locale]);
@@ -224,7 +224,7 @@ it('publishes the frozen PDF Split SEO in both locales through the existing stat
 it('publishes the frozen PDF Merge metadata without changing the first-batch set', () => {
   const expected = {
     zh: { title: '在线 PDF 合并工具 - 拖拽排序与本地合并 | Tool4Furry', description: '免费在线合并多个 PDF 文件，自由调整文件顺序，一键生成并下载合并后的 PDF。无需上传服务器，所有处理均在浏览器本地完成。', h1: 'PDF 合并', intro: '将多个 PDF 整理成一份文档。添加文件、调整顺序，然后合并下载。' },
-    en: { title: 'Merge PDF Files Online - Reorder & Download | Tool4Furry', description: 'Merge multiple PDF files for free, arrange them in any order, and download the result. All processing happens locally in your browser without uploading files.', h1: 'PDF Merge', intro: 'Bring multiple PDF files into one document. Add your files, arrange their order, and download the merged result.' },
+    en: { title: 'Merge PDF Files Online - Reorder & Download | Tool4Furry', description: 'Merge PDF files in your browser. Reorder documents before combining them, then download a single PDF without uploading your files.', h1: 'PDF Merge', intro: 'Bring multiple PDF files into one document. Add your files, arrange their order, and download the merged result.' },
   };
   for (const locale of ['zh', 'en'] as const) {
     expect(toolPageContents['pdf-merge'][locale]).toMatchObject(expected[locale]);
@@ -276,7 +276,7 @@ it('publishes ZIP Manager static SEO with accurate packaging, extraction and res
     },
     en: {
       title: 'ZIP Creator & Extractor - Browse Files Online | Tool4Furry',
-      description: 'Create ZIP archives, browse folders, and extract selected files in your browser. Pack files with their folder paths or download selected ZIP contents without uploads.',
+      description: 'Create ZIP archives with folder paths intact. Browse archive contents and extract selected files directly in your browser.',
       h1: 'ZIP Manager', intro: 'Create a ZIP from your files, or open an existing archive to browse and download what you need.',
     },
   };
@@ -299,7 +299,7 @@ it('publishes ZIP Manager static SEO with accurate packaging, extraction and res
 it('publishes the Visual Filename Composer SEO without advertising removed or direct-disk rename operations', () => {
   const tool=tools.find(tool=>tool.id==='batch-file-renamer')!;
   expect(tool).toMatchObject({id:'batch-file-renamer',slug:'batch-file-renamer',category:'files',group:'file-operations',roles:['studio','operations'],mode:'form',status:'published',regions:['cn','global']});
-  const expected={zh:{title:'批量文件重命名在线工具 - 实时预览与序号命名 | Tool4Furry',description:'在浏览器本地批量重命名文件。直接设置统一名称、开启或关闭序号，实时预览新文件名。支持自定义编号与连接符，打包为 ZIP 下载，无需上传文件。',h1:'批量文件重命名',intro:'轻松整理一批文件的名称。编辑统一名称或序号，实时检查结果，再打包下载。'},en:{title:'Batch Rename Files Online - Preview & Number | Tool4Furry',description:'Rename multiple files in your browser. Enter an optional shared name, add sequence numbers, preview every result, and download a ZIP without uploading files.',h1:'Batch File Renamer',intro:'Give your files consistent names. Set an optional name and numbering pattern, preview the results, and download them together.'}};
+  const expected={zh:{title:'批量文件重命名在线工具 - 实时预览与序号命名 | Tool4Furry',description:'在浏览器本地批量重命名文件。直接设置统一名称、开启或关闭序号，实时预览新文件名。支持自定义编号与连接符，打包为 ZIP 下载，无需上传文件。',h1:'批量文件重命名',intro:'轻松整理一批文件的名称。编辑统一名称或序号，实时检查结果，再打包下载。'},en:{title:'Batch Rename Files Online - Preview & Number | Tool4Furry',description:'Set a shared name and optional sequence numbers for a batch of files. Preview the new names and download a ZIP directly in your browser.',h1:'Batch File Renamer',intro:'Give your files consistent names. Set an optional name and numbering pattern, preview the results, and download them together.'}};
   for(const region of ['cn','global'] as const) for(const locale of ['zh','en'] as const){
     const content=getToolPageContent(tool,region,toolPageContents,false,locale);
     expect(content).toMatchObject(expected[locale]); expect(content.title.match(/Tool4Furry/g)).toHaveLength(1);

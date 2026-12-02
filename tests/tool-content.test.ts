@@ -88,7 +88,7 @@ describe('Astro-only content boundary', () => {
       },
       en: {
         title: 'Unix Timestamp Converter - Seconds, Milliseconds & Dates | Tool4Furry',
-        description: 'Convert Unix timestamps to dates and back. Supports seconds, milliseconds, ISO 8601, UTC and local time, with date and time pickers, time zones and one-click copying.',
+        description: 'Convert Unix timestamps in seconds or milliseconds to dates and back. Work with ISO 8601, UTC and local time, and copy the result.',
         h1: 'Timestamp Converter',
         intro: 'Convert between Unix timestamps and calendar dates with millisecond precision. View UTC, local time and other useful representations instantly.',
       },
@@ -173,7 +173,7 @@ describe('Astro-only content boundary', () => {
       },
       en: {
         title: 'URL Encoder & Base64 Converter - Encode or Decode | Tool4Furry',
-        description: 'Encode or decode URL text and UTF-8 Base64 locally in your browser. Supports URL components, form values, Base64URL, padding options, live results and TXT downloads.',
+        description: 'Encode or decode URL text and UTF-8 Base64 in your browser. Handle form values, URL components, Base64URL variants and padding.',
         h1: 'URL & Base64',
         intro: 'Choose URL or Base64, select Encode or Decode, and see the result as you type. Swap the result back into the input whenever you need.',
       },
@@ -216,7 +216,7 @@ describe('Astro-only content boundary', () => {
       },
       en: {
         title: 'JSON Formatter & Validator - Beautify, Minify & Explore | Tool4Furry',
-        description: 'Format, minify and validate JSON in your browser. Find syntax errors by line and column, explore a collapsible tree, and preserve numeric literals, key order and duplicate keys.',
+        description: 'Format, minify and validate JSON in your browser. Locate errors by line and column, explore the tree and preserve numeric literals and key order.',
         h1: 'JSON Formatter',
         intro: 'Paste or import JSON to validate its syntax, format or minify the content, and explore its structure in a readable tree.',
       },
@@ -258,7 +258,7 @@ describe('Astro-only content boundary', () => {
       },
       en: {
         title: 'SRT to VTT & VTT to SRT Converter | Tool4Furry',
-        description: 'Convert SRT and WebVTT subtitles online. Preview individual cues, shift timing, edit subtitle text and timestamps, or download converted files locally in your browser.',
+        description: 'Convert between SRT and WebVTT. Preview cues, shift their timing, edit text and timestamps, and save the result from your browser.',
         h1: 'Subtitle Tools',
         intro: 'Import subtitles, preview every cue, and convert between SRT and WebVTT. Adjust timing and edit text whenever you need.',
       },
@@ -296,7 +296,7 @@ describe('Astro-only content boundary', () => {
       },
       en: {
         title: 'Compare Text Online - Line-by-Line Diff | Tool4Furry',
-        description: 'Compare two texts side by side and see added, removed and unchanged lines. View line numbers, ignore trailing whitespace and download a TXT diff report locally.',
+        description: 'Compare two texts side by side with line numbers. Spot additions and deletions, ignore trailing spaces or download a TXT report.',
         h1: 'Text Diff',
         intro: 'Paste two versions of your text and see what changed. Compare lines, find additions and deletions, and review the differences instantly.',
       },
@@ -332,7 +332,7 @@ describe('Astro-only content boundary', () => {
       '在线图片格式转换器',
       '轻松转换 PNG、JPEG、WebP 和 AVIF 图片，全部在浏览器本地完成。'],
     ['en', 'Online Image Converter - PNG, JPG, WebP & AVIF | Tool4Furry',
-      'Batch convert PNG, JPG, WebP and AVIF images in your browser without uploading files. Adjust quality, preview results and download ZIPs. Common private metadata is removed by default.',
+      'Batch convert PNG, JPEG, WebP and AVIF in your browser. Adjust quality, preview results and download individual images or a ZIP.',
       'Online Image Converter',
       'Convert PNG, JPEG, WebP and AVIF images right in your browser.'],
   ] as const)('retains the frozen %s SEO and full four-format guide for the accepted tool', (locale, title, description, h1, intro) => {
@@ -470,7 +470,7 @@ it('publishes bilingual Audio Trimmer pages and concise Registry copy in both re
     },
     en: {
       title: 'Online Audio Trimmer - Cut MP3, WAV & FLAC Audio | Tool4Furry',
-      description: 'Trim audio with an interactive waveform, precise selection, playback, fades and multiple export formats. Process files up to 512 MiB locally in your browser.',
+      description: 'Trim audio on a waveform, preview the selection, apply fades and export MP3, WAV or FLAC. Process files up to 512 MiB in your browser.',
       h1: 'Audio Trimmer',
     },
   };

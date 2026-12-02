@@ -427,7 +427,7 @@ export const localizedInformation = {
     },
     "privacy": {
       "title": "Privacidad | Tool4Furry",
-      "description": "Cómo procesa Tool4Furry los archivos en tu navegador, guarda las preferencias de apariencia y distingue el tratamiento de archivos de los registros de acceso al sitio.",
+      "description": "Consulta cómo Tool4Furry procesa archivos en tu navegador, guarda tus preferencias de apariencia y gestiona los registros de acceso al sitio.",
       "h1": "Privacidad",
       "sections": [
         {
@@ -811,7 +811,7 @@ export const localizedInformation = {
     },
     "privacy": {
       "title": "Confidentialité · Tool4Furry",
-      "description": "Comprendre comment Tool4Furry traite les fichiers dans votre navigateur, mémorise vos préférences d’apparence et distingue le traitement local des journaux d’accès au site.",
+      "description": "Découvrez comment Tool4Furry traite les fichiers en local, mémorise vos préférences d’affichage et gère les données de fréquentation du site.",
       "h1": "Confidentialité",
       "sections": [
         {
@@ -898,7 +898,7 @@ export const localizedInformation = {
   "it": {
     "about": {
       "title": "Informazioni su Tool4Furry",
-      "description": "Scopri Tool4Furry, la raccolta di strumenti nel browser per la comunità creativa furry sviluppata da LibreCosta, e come vengono curati la manutenzione e il codice open source.",
+      "description": "Scopri Tool4Furry, la raccolta di strumenti per la community furry sviluppata da LibreCosta, e il suo approccio al software open source.",
       "h1": "Informazioni su Tool4Furry",
       "sections": [
         {
@@ -1538,7 +1538,7 @@ export const localizedInformation = {
   "pl": {
     "about": {
       "title": "O Tool4Furry",
-      "description": "Poznaj Tool4Furry, zestaw przeglądarkowych narzędzi dla twórców ze społeczności furry, rozwijany przez LibreCosta. Dowiedz się, jak utrzymujemy projekt i udostępniamy jego kod.",
+      "description": "Poznaj Tool4Furry, narzędzia przeglądarkowe dla twórców furry od LibreCosta. Dowiedz się, jak działa projekt i gdzie znaleźć jego otwarty kod.",
       "h1": "O Tool4Furry",
       "sections": [
         {

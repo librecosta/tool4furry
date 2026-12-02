@@ -29,7 +29,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Merge PDF Files Online - Reorder & Download | Tool4Furry',
-      description: 'Merge multiple PDF files for free, arrange them in any order, and download the result. All processing happens locally in your browser without uploading files.',
+      description: 'Merge PDF files in your browser. Reorder documents before combining them, then download a single PDF without uploading your files.',
       h1: 'PDF Merge',
       intro: 'Bring multiple PDF files into one document. Add your files, arrange their order, and download the merged result.',
       steps: [
@@ -82,7 +82,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Split PDF Online - Preview & Extract Pages | Tool4Furry',
-      description: 'Preview PDF pages, select pages visually or enter page ranges, then download one PDF or a ZIP of individual pages. Processing happens locally in your browser.',
+      description: 'Preview PDF pages and select them visually or by range. Save the selection as one PDF or a ZIP of individual pages from your browser.',
       h1: 'PDF Split',
       intro: 'See each page before you split. Choose what you need, then download one PDF or separate pages in a ZIP.',
       steps: [
@@ -190,7 +190,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'ZIP Creator & Extractor - Browse Files Online | Tool4Furry',
-      description: 'Create ZIP archives, browse folders, and extract selected files in your browser. Pack files with their folder paths or download selected ZIP contents without uploads.',
+      description: 'Create ZIP archives with folder paths intact. Browse archive contents and extract selected files directly in your browser.',
       h1: 'ZIP Manager',
       intro: 'Create a ZIP from your files, or open an existing archive to browse and download what you need.',
       steps: [
@@ -244,7 +244,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Batch Rename Files Online - Preview & Number | Tool4Furry',
-      description: 'Rename multiple files in your browser. Enter an optional shared name, add sequence numbers, preview every result, and download a ZIP without uploading files.',
+      description: 'Set a shared name and optional sequence numbers for a batch of files. Preview the new names and download a ZIP directly in your browser.',
       h1: 'Batch File Renamer',
       intro: 'Give your files consistent names. Set an optional name and numbering pattern, preview the results, and download them together.',
       steps: [
@@ -298,7 +298,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'File Hash Calculator - MD5, SHA-256 & Batch Checksums | Tool4Furry',
-      description: 'Calculate MD5, SHA-1, SHA-256, SHA-512 and CRC32 checksums for multiple files. Compare hashes, copy results or download a TXT list. No file uploads required.',
+      description: 'Calculate MD5, SHA-1, SHA-256, SHA-512 and CRC32 for batches of files. Compare checksums, copy results or export a TXT list locally.',
       h1: 'File Hash',
       intro: 'Drop files to calculate their checksums automatically. Choose an algorithm, compare results and export a list without uploading anything.',
       steps: [
@@ -352,7 +352,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Text Cleaner Online - Whitespace & Line Ending Cleanup | Tool4Furry',
-      description: 'Clean trailing whitespace, blank lines and line endings online. Preview changes instantly, preserve indentation, choose LF or CRLF, and download a TXT file locally.',
+      description: 'Remove trailing whitespace and extra blank lines. Preserve indentation, switch between LF and CRLF, and preview the cleaned text before saving.',
       h1: 'Text Cleaner',
       intro: 'Paste your text and see a cleaner version instantly. Tidy up whitespace, blank lines and line endings in your browser.',
       steps: [
@@ -406,7 +406,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Compare Text Online - Line-by-Line Diff | Tool4Furry',
-      description: 'Compare two texts side by side and see added, removed and unchanged lines. View line numbers, ignore trailing whitespace and download a TXT diff report locally.',
+      description: 'Compare two texts side by side with line numbers. Spot additions and deletions, ignore trailing spaces or download a TXT report.',
       h1: 'Text Diff',
       intro: 'Paste two versions of your text and see what changed. Compare lines, find additions and deletions, and review the differences instantly.',
       steps: [
@@ -460,7 +460,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'SRT to VTT & VTT to SRT Converter | Tool4Furry',
-      description: 'Convert SRT and WebVTT subtitles online. Preview individual cues, shift timing, edit subtitle text and timestamps, or download converted files locally in your browser.',
+      description: 'Convert between SRT and WebVTT. Preview cues, shift their timing, edit text and timestamps, and save the result from your browser.',
       h1: 'Subtitle Tools',
       intro: 'Import subtitles, preview every cue, and convert between SRT and WebVTT. Adjust timing and edit text whenever you need.',
       steps: [
@@ -514,7 +514,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'JSON Formatter & Validator - Beautify, Minify & Explore | Tool4Furry',
-      description: 'Format, minify and validate JSON in your browser. Find syntax errors by line and column, explore a collapsible tree, and preserve numeric literals, key order and duplicate keys.',
+      description: 'Format, minify and validate JSON in your browser. Locate errors by line and column, explore the tree and preserve numeric literals and key order.',
       h1: 'JSON Formatter',
       intro: 'Paste or import JSON to validate its syntax, format or minify the content, and explore its structure in a readable tree.',
       steps: [
@@ -568,7 +568,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'URL Encoder & Base64 Converter - Encode or Decode | Tool4Furry',
-      description: 'Encode or decode URL text and UTF-8 Base64 locally in your browser. Supports URL components, form values, Base64URL, padding options, live results and TXT downloads.',
+      description: 'Encode or decode URL text and UTF-8 Base64 in your browser. Handle form values, URL components, Base64URL variants and padding.',
       h1: 'URL & Base64',
       intro: 'Choose URL or Base64, select Encode or Decode, and see the result as you type. Swap the result back into the input whenever you need.',
       steps: [
@@ -622,7 +622,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Unix Timestamp Converter - Seconds, Milliseconds & Dates | Tool4Furry',
-      description: 'Convert Unix timestamps to dates and back. Supports seconds, milliseconds, ISO 8601, UTC and local time, with date and time pickers, time zones and one-click copying.',
+      description: 'Convert Unix timestamps in seconds or milliseconds to dates and back. Work with ISO 8601, UTC and local time, and copy the result.',
       h1: 'Timestamp Converter',
       intro: 'Convert between Unix timestamps and calendar dates with millisecond precision. View UTC, local time and other useful representations instantly.',
       steps: [
@@ -676,7 +676,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Free Online QR Code Generator - Custom & Artistic QR Codes | Tool4Furry',
-      description: 'Create free standard and artistic QR codes for URLs, text, Wi-Fi, contacts and more. Customize patterns, finder shapes, gradients, backgrounds and export PNG, SVG or JPEG.',
+      description: 'Create free QR codes for links, Wi-Fi and more. Customize patterns, finder shapes and colors, then download PNG, SVG or JPEG.',
       h1: 'QR Code Generator',
       intro: 'Turn URLs, text, Wi-Fi credentials, contact details and more into personalized QR codes. Explore everything from simple standard codes to expressive lines, geometric patterns, gradients and image halftones. Customize shapes, colors and backgrounds to make QR codes part of your design, entirely within your browser.',
       headings: { steps: 'How to Use', limitations: 'Supported Features & Limitations', faq: 'FAQ' },
@@ -810,7 +810,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Online Audio Trimmer - Cut MP3, WAV & FLAC Audio | Tool4Furry',
-      description: 'Trim audio with an interactive waveform, precise selection, playback, fades and multiple export formats. Process files up to 512 MiB locally in your browser.',
+      description: 'Trim audio on a waveform, preview the selection, apply fades and export MP3, WAV or FLAC. Process files up to 512 MiB in your browser.',
       h1: 'Audio Trimmer',
       intro: 'Trim audio with an interactive waveform. Keep your favorite sections, remove unwanted parts, preview the result and export in your preferred format.',
       steps: [
@@ -864,7 +864,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Online Markdown Editor - Live Preview & HTML Export | Tool4Furry',
-      description: 'Write and preview Markdown online with syntax highlighting, formatting tools, GFM tables, math formulas and synchronized scrolling. Import files and export Markdown or HTML.',
+      description: 'Write Markdown with live preview, syntax highlighting, GFM tables and math. Open local files and export your work as Markdown or HTML.',
       h1: 'Markdown Editor',
       intro: 'Write, edit and preview documents in a unified Markdown workspace. Format your content with editing tools and save your work as Markdown or HTML.',
       steps: [
@@ -918,7 +918,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Online Video Frame Extractor - Screenshots & Contact Sheets | Tool4Furry',
-      description: 'Extract precise video frames, capture screenshots, sample frames at intervals and create contact sheets. Export PNG, JPEG, WebP or ZIP locally from videos up to 2 GiB.',
+      description: 'Capture individual frames or sample them at intervals. Export PNG, JPEG, WebP or ZIP, or create a contact sheet from videos up to 2 GiB.',
       h1: 'Video Frame Extractor',
       intro: 'Capture precise video frames in a visual workspace. Extract individual frames or image sequences, organize your captures and create video contact sheets.',
       steps: [
@@ -972,7 +972,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'CSV to JSON & JSON to CSV Converter | Tool4Furry',
-      description: 'Convert CSV to JSON or JSON to CSV and TSV. Supports delimiter detection, type inference, nested objects, numeric precision and table previews, locally in your browser.',
+      description: 'Convert CSV, TSV and JSON in your browser. Detect delimiters, preview tables and control type inference when converting structured data.',
       h1: 'CSV / JSON Converter',
       intro: 'Convert data between CSV and JSON with flexible delimiter, header and data type settings. Inspect your results in source or table view and download the complete converted file.',
       steps: [
@@ -1026,7 +1026,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Online Code Image Generator - Beautiful Code Screenshots | Tool4Furry',
-      description: 'Create beautiful code screenshots with syntax highlighting, art presets, coding fonts, custom backgrounds, window styles and line highlights. Export PNG, JPEG, WebP or SVG.',
+      description: 'Turn code into shareable images with syntax highlighting, custom backgrounds and line highlights. Export PNG, JPEG, WebP or SVG.',
       h1: 'Code Image Generator',
       intro: 'Give your code a more expressive visual presentation. Create customizable code images with art presets, syntax themes, coding fonts and creative backgrounds for technical blogs, developer notes, project introductions and social sharing.',
       steps: [
@@ -1080,7 +1080,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Online SVG Converter - SVG to Images & Image Vectorization | Tool4Furry',
-      description: 'Convert SVG to PNG, JPEG, WebP, AVIF or ICO. Turn raster images into vector paths, preserve pixel art or embed images in SVG. Process files locally in your browser.',
+      description: 'Convert SVG to PNG, JPEG, WebP, AVIF or ICO. Vectorize raster images or embed an image in SVG, all locally in your browser.',
       h1: 'SVG Converter',
       intro: 'Convert between vector graphics and raster images with three dedicated modes: SVG rasterization, bitmap vectorization and image embedding. Create high-resolution images, website icons and editable SVG graphics from logos, illustrations, line art and pixel art.',
       steps: [
@@ -1134,7 +1134,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Online Regex Tester - Match, Replace & Extract Text | Tool4Furry',
-      description: 'Test JavaScript regular expressions with live matching, capture groups, replacement previews, text extraction, test cases, explanations and syntax references. No uploads required.',
+      description: 'Test JavaScript regular expressions with live matches and capture groups. Preview replacements, extract text and check test cases in your browser.',
       h1: 'Regex Tester',
       intro: 'Find patterns in text, replace matching content or extract useful information such as email addresses, URLs and numbers. Explore regular expressions with live highlighting, explanations and built-in examples, or validate your patterns against dedicated test cases.',
       steps: [
@@ -1188,7 +1188,7 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Online UUID Generator - UUIDv4, UUIDv7 & Bulk Generation | Tool4Furry',
-      description: 'Generate UUIDv4, UUIDv7 and other UUID versions online. Supports bulk generation, namespaces, format conversion, validation, timestamp decoding and TXT, JSON, CSV or SQL exports.',
+      description: 'Generate UUIDv4 and UUIDv7 in bulk, inspect or convert identifiers, and export TXT, JSON, CSV or SQL directly from your browser.',
       h1: 'UUID Generator',
       intro: 'Generate UUIDs for software development, database keys and test data. Use Quick mode to generate and copy random or time-based UUIDs, or switch to Advanced mode for bulk generation, format conversion, validation and embedded timestamp inspection.',
       headings: { limitations: 'Supported Features & Limitations' },
