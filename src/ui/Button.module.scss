@@ -1,0 +1,16 @@
+@layer t4f-ui {
+  .content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--t4f-space-8);
+  }
+
+  .hidden {
+    opacity: 0;
+  }
+
+  .spinner {
+    position: absolute;
+  }
+}

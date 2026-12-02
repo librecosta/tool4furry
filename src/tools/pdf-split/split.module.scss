@@ -1,0 +1,34 @@
+@use '../pdf-file-actions' as pdf;
+@use '../../styles/workbench-recipes' as workbench;
+
+@layer t4f-tools {
+  .summary, .selectionBar, .output, .choices, .pagination {
+    @include workbench.toolbar(var(--t4f-space-12));
+    min-width: 0;
+  }
+  .summary { gap: 8px 16px; }
+  .filename { overflow-wrap: anywhere; min-width: 0; }
+  .note { margin: 0; color: var(--t4f-text-secondary); font-size: 13px; }
+  .range { flex: 1 1 400px; min-width: 0; }
+  .choices { gap: 8px; }
+  .choice { border: 0; text-decoration: none; background: var(--t4f-surface-muted); }
+  .selectedChoice { background: var(--t4f-control-selected); color: var(--t4f-control-selected-text); }
+  .selectedChoice:where(:hover) { background: color-mix(in srgb, var(--t4f-accent) 4%, var(--t4f-control-selected)); }
+  .pages { display: grid; gap: 12px; min-width: 0; }
+  .pageScroll { max-height: min(640px, 75dvh); overflow: auto; padding: 4px; overscroll-behavior: contain; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); align-items: start; gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .page { position: relative; min-width: 0; border-radius: var(--t4f-radius-sm); background: var(--t4f-surface-panel); }
+  .page[data-selected] { outline: 2px solid var(--t4f-action); outline-offset: 1px; }
+  .pageSelect { display: grid; width: 100%; padding: 6px; gap: 6px; border: 0; border-radius: inherit; background: transparent; color: var(--t4f-text-primary); cursor: pointer; }
+  .pageSelect:hover { background: var(--t4f-surface-hover); }
+  .paper { position: relative; height: 190px; display: grid; place-items: center; min-width: 0; }
+  .canvas { display: block; max-width: 100%; max-height: 190px; width: auto; height: auto; visibility: hidden; }
+  .canvas[data-ready] { visibility: visible; }
+  .previewStatus { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; color: var(--t4f-text-secondary); font-size: 12px; text-align: center; }
+  .pageNumber { font-size: 13px; }
+  .eye { position: absolute; right: 8px; top: 8px; border: 0; background: var(--t4f-surface-floating); color: var(--t4f-text-primary); }
+  .eye:where(:hover) { background: color-mix(in srgb, var(--t4f-surface-floating) 85%, var(--t4f-text-primary)); }
+  .pagination { justify-content: center; }
+  .enlarged { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+  @include pdf.delivery($padding-block: 0);
+}

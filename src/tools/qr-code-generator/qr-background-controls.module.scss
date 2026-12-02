@@ -1,0 +1,38 @@
+@layer t4f-tools {
+  .photo {
+    display: grid;
+    min-width: 0;
+    gap: var(--t4f-space-8);
+    padding-block-start: var(--t4f-space-8);
+    border-block-start: 1px solid var(--t4f-border);
+  }
+
+  .photoHeading, .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--t4f-space-8);
+  }
+
+  .photoHeading {
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .actions {
+    flex-shrink: 0;
+    gap: var(--t4f-space-4);
+  }
+
+  .pending {
+    margin: 0;
+    color: var(--t4f-text-secondary);
+    font-size: 13px;
+  }
+
+  .sliders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    gap: var(--t4f-space-8) var(--t4f-space-12);
+  }
+}

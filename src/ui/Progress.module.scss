@@ -1,0 +1,67 @@
+@layer t4f-ui {
+  .level { min-inline-size: 0; }
+
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--t4f-space-4) var(--t4f-space-12);
+    margin-block-end: var(--t4f-space-8);
+    overflow-wrap: anywhere;
+  }
+
+  .readout {
+    margin-inline-start: auto;
+    color: var(--level-readout, var(--t4f-text-secondary));
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .description {
+    margin: var(--t4f-space-4) 0 0;
+    color: var(--t4f-text-secondary);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .track {
+    block-size: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--t4f-border);
+  }
+
+  .compact { block-size: 3px; }
+
+  .indicator {
+    block-size: 100%;
+    border-radius: inherit;
+    background-color: var(--level-fill, var(--t4f-accent));
+
+    &[data-indeterminate] {
+      inline-size: 35%;
+      margin-inline-start: 32.5%;
+      animation: progress-pulse 1.5s ease-in-out infinite;
+    }
+  }
+
+  @keyframes progress-pulse {
+    0%, 100% { opacity: 0.65; transform: translateX(-65%); }
+    50% { opacity: 1; transform: translateX(65%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .indicator[data-indeterminate] { animation: none; }
+  }
+
+  @media (forced-colors: active) {
+    .track,
+    .indicator {
+      forced-color-adjust: none;
+    }
+
+    .track { background-color: GrayText; }
+    .indicator { background-color: Highlight; }
+  }
+}

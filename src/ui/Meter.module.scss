@@ -1,0 +1,16 @@
+@layer t4f-ui {
+  .positive {
+    --level-fill: var(--t4f-positive);
+    --level-readout: var(--t4f-positive);
+  }
+
+  .warning {
+    --level-fill: var(--t4f-warning);
+    --level-readout: var(--t4f-warning);
+  }
+
+  .danger {
+    --level-fill: var(--t4f-danger);
+    --level-readout: var(--t4f-danger);
+  }
+}

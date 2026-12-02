@@ -1,7 +1,14 @@
-import type { Region } from '../config/region';
+import { generalToolboxContent } from './general-toolbox-content';
+import { getCatalogEntries } from './catalog';
+import { defaultLocale, publishedLocales, type Locale } from '../i18n/locale';
+import { regionIds, type Region } from '../config/region';
 import type { ToolDefinition } from '../tools/types';
-import { getPublishedTools, tools } from '../tools/registry';
+import { getAvailableTools, getPublishedTools, tools } from '../tools/registry';
 import { imageConverterContent } from './image-converter-content';
+import { imageResizeCropContent } from './image-resize-crop-content';
+import { paletteExtractorContent } from './palette-extractor-content';
+import { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent } from './image-basics-content';
+import { localizedToolSeo } from './localized/tool-seo';
 
 // Astro/build only. Never import this content module from React or the registry.
 export type ToolPageContent = {
@@ -9,27 +16,41 @@ export type ToolPageContent = {
   description: string;
   h1: string;
   intro: string;
+  headings?: Partial<Record<'steps' | 'limitations' | 'faq', string>>;
   features?: readonly string[];
   steps?: readonly string[];
   limitations?: readonly string[];
   faq?: readonly { question: string; answer: string }[];
 };
 export type ToolContentMap = Readonly<
-  Record<string, Partial<Record<Region, ToolPageContent>>>
+  Record<string, Partial<Record<Locale, ToolPageContent>>>
 >;
-export const toolPageContents: ToolContentMap = {
+const sourceContents: ToolContentMap = {
+  ...generalToolboxContent,
+  'image-compressor': imageCompressorContent,
+  'comic-page-organizer': comicPageOrganizerContent,
+  'image-watermark': imageWatermarkContent,
+  'exif-metadata': exifMetadataContent,
+  'palette-extractor': paletteExtractorContent,
+  'image-resize-crop': imageResizeCropContent,
   'image-converter': imageConverterContent,
 };
+const translations: ToolContentMap = localizedToolSeo;
+export const toolPageContents: ToolContentMap = Object.fromEntries(
+  Object.entries(sourceContents).map(([id, content]) => [id, { ...content, ...translations[id] }]),
+);
 
 export function getToolPageContent(
   tool: ToolDefinition,
   region: Region,
   contents = toolPageContents,
+  dev = false,
+  locale: Locale = defaultLocale(region),
 ) {
-  if (tool.status !== 'published' || !tool.regions.includes(region))
-    throw new Error(`Unpublished tool content: ${tool.id}/${region}`);
+  if (!getAvailableTools(region, dev, [tool]).length)
+    throw new Error(`Unpublished tool content: ${tool.id}/${region}/${locale}`);
   const content = Object.hasOwn(contents, tool.id)
-    ? contents[tool.id]?.[region]
+    ? contents[tool.id]?.[locale]
     : undefined;
   if (
     !content ||
@@ -37,31 +58,45 @@ export function getToolPageContent(
       (key) => !content[key as keyof ToolPageContent]?.toString().trim(),
     )
   )
-    throw new Error(`Missing tool content: ${tool.id}/${region}`);
+    throw new Error(`Missing tool content: ${tool.id}/${region}/${locale}`);
   if ((content.title.match(/Tool4Furry/g) ?? []).length !== 1)
-    throw new Error(`Tool title needs one brand: ${tool.id}/${region}`);
+    throw new Error(`Tool title needs one brand: ${tool.id}/${region}/${locale}`);
   for (const values of [content.features, content.steps, content.limitations]) {
     if (values?.some((value) => !value.trim()))
-      throw new Error(`Empty tool guide item: ${tool.id}/${region}`);
+      throw new Error(`Empty tool guide item: ${tool.id}/${region}/${locale}`);
   }
   if (content.faq?.some((item) => !item.question.trim() || !item.answer.trim()))
-    throw new Error(`Empty FAQ: ${tool.id}/${region}`);
+    throw new Error(`Empty FAQ: ${tool.id}/${region}/${locale}`);
   return content;
 }
 export function assertPublishedContent(
   registry = tools,
   contents = toolPageContents,
 ) {
-  for (const region of ['cn', 'global'] as const)
+  for (const region of regionIds)
     for (const tool of getPublishedTools(region, registry))
-      getToolPageContent(tool, region, contents);
+      for (const locale of publishedLocales(region))
+        getToolPageContent(tool, region, contents, false, locale);
 }
 export function getRelatedTools(
   tool: ToolDefinition,
   region: Region,
   registry = tools,
+  dev = false,
 ) {
-  return getPublishedTools(region, registry)
+  return getAvailableTools(region, dev, registry)
     .filter((entry) => entry.id !== tool.id && entry.group === tool.group)
     .slice(0, 3);
+}
+
+/** Catalog presentation of the existing related selection; no catalog-only fixtures. */
+export function getRelatedCatalogEntries(
+  tool: ToolDefinition, region: Region, registry = tools, dev = false,
+  locale: Locale = defaultLocale(region),
+) {
+  const entries = new Map(getCatalogEntries(region, registry, dev, locale).map(entry => [entry.id, entry]));
+  return getRelatedTools(tool, region, registry, dev).flatMap(related => {
+    const entry = entries.get(related.id);
+    return entry ? [entry] : [];
+  });
 }

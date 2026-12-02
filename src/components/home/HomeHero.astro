@@ -1,0 +1,28 @@
+---
+import styles from './HomeHero.module.scss';
+import type { Locale } from '../../i18n/locale';
+import { localizedPath } from '../../i18n/locale';
+import type { Region } from '../../config/region';
+import { getSiteMessages } from '../../i18n/messages';
+import wavefieldPoster from '../../assets/visuals/wavefield.avif?url&no-inline';
+interface Props { region: Region; locale: Locale }
+const { region, locale } = Astro.props;
+const t = getSiteMessages(locale);
+---
+<section data-home-section="hero" aria-labelledby="hero-heading" class={styles.hero}>
+  <div data-hero-media data-wavefield="static" class={styles.heroScene}>
+    <img src={wavefieldPoster} width="1440" height="576" alt="" aria-hidden="true" fetchpriority="high" decoding="async" class={styles.wavePoster} />
+    <canvas data-wavefield-canvas aria-hidden="true" class={styles.waveCanvas}></canvas>
+    <div aria-hidden="true" class={styles.waveVeil}></div>
+  </div>
+  <div class={styles.inner}>
+    <div class={styles.heroContent}>
+      <h1 id="hero-heading" class={styles.heroTitle}><span class:list={[styles.heroLine, styles.heroReveal, styles.revealTitleLead]}>{t.homeHeroLead}</span>{locale === 'en' ? ' ' : ''}<span class:list={[styles.heroLine, styles.heroReveal, styles.revealTitleClose]}>{t.homeHeroClose}</span></h1>
+      <p class:list={[styles.heroIntro, styles.heroReveal, styles.revealIntroLead]}>{t.homeHeroIntroLead}</p>
+      <p class:list={[styles.heroIntro, styles.heroIntroLast, styles.heroReveal, styles.revealIntroDetail]}>{t.homeHeroIntroDetail}</p>
+      <a href={localizedPath('/tools/', region, locale)} data-home-cta class:list={[styles.heroCta, styles.heroReveal, styles.revealCta]}>{t.explore}</a>
+    </div>
+  </div>
+</section>
+
+<script src="../../visuals/wavefield/entry.ts"></script>

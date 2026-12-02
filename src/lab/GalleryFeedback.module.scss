@@ -1,0 +1,36 @@
+@layer t4f-tools {
+  .preview,
+  .previewText {
+    display: grid;
+    gap: var(--t4f-space-8);
+  }
+
+  .previewHeader {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--t4f-space-12);
+    align-items: center;
+  }
+
+  .avatar { inline-size: 38px; }
+  .title { inline-size: 82%; }
+  .shortLine { inline-size: 58%; }
+  .longLine { inline-size: 90%; }
+  .previewSurface { block-size: 60px; }
+
+  .spinnerStage {
+    display: grid;
+    min-block-size: 100px;
+    place-content: center;
+    justify-items: center;
+    gap: var(--t4f-space-12);
+    color: var(--t4f-accent);
+    text-align: center;
+
+    p {
+      margin: 0;
+      color: var(--t4f-text-secondary);
+      font-size: 13px;
+    }
+  }
+}

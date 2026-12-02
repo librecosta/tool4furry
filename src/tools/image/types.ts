@@ -1,17 +1,21 @@
-export const formats = ['webp', 'jpeg', 'png'] as const;
-export type ImageFormat = (typeof formats)[number];
+import { mobileImageLimits, type ImageLimits } from './limits';
+import type { MetadataPolicy } from './metadata';
+export const nativeFormats = ['webp', 'jpeg', 'png'] as const;
+export type NativeImageFormat = (typeof nativeFormats)[number];
+export const formats = [...nativeFormats, 'avif'] as const;
+export type ImageOutputFormat = (typeof formats)[number];
+export type ImageInputFormat = NativeImageFormat | 'avif';
+// Compatibility alias for existing output controls; input metadata uses its own type.
+export type ImageFormat = ImageOutputFormat;
 export const mime = {
   png: 'image/png',
   jpeg: 'image/jpeg',
   webp: 'image/webp',
+  avif: 'image/avif',
 } as const;
-export const extension = { png: 'png', jpeg: 'jpg', webp: 'webp' } as const;
-// Development guardrails, NOT validated limits for every device. Publication stays blocked.
-export const imageBudget = {
-  bytes: 20 * 1024 * 1024,
-  pixels: 16_000_000,
-  edge: 8192,
-} as const;
+export const extension = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif' } as const;
+// Conservative default for isolated callers; Converter passes its fixed workspace limits.
+export const imageBudget = mobileImageLimits;
 export type ImageErrorCode =
   | 'empty'
   | 'bytes'
@@ -22,6 +26,15 @@ export type ImageErrorCode =
   | 'decode'
   | 'encode'
   | 'output'
+  | 'metadata'
+  | 'metadataSource'
+  | 'metadataFields'
+  | 'orientation'
+  | 'avifVariant'
+  | 'avifBudget'
+  | 'avifDevice'
+  | 'avifLoad'
+  | 'avifTimeout'
   | 'timeout'
   | 'cancelled';
 export class ImageFailure extends Error {
@@ -35,7 +48,7 @@ export class ImageFailure extends Error {
 export const failureCode = (error: unknown): ImageErrorCode =>
   error instanceof ImageFailure ? error.code : 'decode';
 export type ImageInfo = Readonly<{
-  format: ImageFormat;
+  format: ImageInputFormat;
   width: number;
   height: number;
   orientation: number;
@@ -48,7 +61,8 @@ export type ImageSource = Readonly<{
   blob: Blob;
 }>;
 export type ImageResult = Readonly<{
-  kind: 'encoded' | 'passthrough';
+  kind: 'encoded' | 'passthrough' | 'cleaned';
+  metadataPolicy: MetadataPolicy;
   blob: Blob;
   mime: string;
   width: number;
@@ -56,7 +70,11 @@ export type ImageResult = Readonly<{
   bytes: number;
   suggestedFilename: string;
 }>;
-export function checkDimensions(width: number, height: number) {
+export function checkDimensions(
+  width: number,
+  height: number,
+  limits: ImageLimits = imageBudget,
+) {
   if (
     !Number.isSafeInteger(width) ||
     !Number.isSafeInteger(height) ||
@@ -65,9 +83,9 @@ export function checkDimensions(width: number, height: number) {
   )
     throw new ImageFailure('corrupt');
   if (
-    width > imageBudget.edge ||
-    height > imageBudget.edge ||
-    width * height > imageBudget.pixels
+    width > limits.edge ||
+    height > limits.edge ||
+    width * height > limits.pixels
   )
     throw new ImageFailure('dimensions', `${width}×${height}`);
 }

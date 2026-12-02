@@ -1,0 +1,95 @@
+@layer t4f-ui {
+  .viewport {
+    // The scrollport needs room to paint each card's shadow without a hard edge.
+    --toast-shadow-bleed: var(--t4f-space-12);
+    position: fixed;
+    z-index: var(--t4f-layer-toast);
+    top: calc(16px + env(safe-area-inset-top, 0px) - var(--toast-shadow-bleed));
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(min(440px, 100% - 32px) + 2 * var(--toast-shadow-bleed));
+    max-height: calc(min(36dvh, 320px) + 2 * var(--toast-shadow-bleed));
+    padding: var(--toast-shadow-bleed);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: grid;
+    justify-items: center;
+    gap: var(--t4f-space-8);
+    pointer-events: none;
+  }
+
+  .toast {
+    display: flex;
+    gap: var(--t4f-space-8);
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    background-color: var(--toast-surface, var(--t4f-surface-floating));
+    border-radius: var(--t4f-radius-lg);
+    padding: 6px 8px 6px 12px;
+    box-shadow: var(--t4f-shadow-soft);
+    pointer-events: auto;
+    opacity: 1;
+    transform: translateY(0);
+    transition-property: opacity, transform;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+
+    &:where(:is([data-starting-style], [data-ending-style])) {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: 0ms;
+    }
+  }
+
+  .toast:where([data-limited]) {
+    display: none;
+  }
+
+  .content {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .title {
+    font-weight: 600;
+    color: var(--t4f-text-primary);
+    font-size: 14px;
+    margin: 0;
+  }
+
+  .description {
+    font-size: 13px;
+    color: var(--t4f-text-secondary);
+    margin-top: 4px;
+  }
+
+  .icon {
+    flex-shrink: 0;
+  }
+
+  .success {
+    --toast-surface: var(--t4f-positive-surface);
+    color: var(--t4f-positive);
+  }
+
+  .info {
+    --toast-surface: var(--t4f-info-surface);
+    color: var(--t4f-info);
+  }
+
+  .warning {
+    --toast-surface: var(--t4f-warning-surface);
+    color: var(--t4f-warning);
+  }
+
+  .error {
+    --toast-surface: var(--t4f-danger-surface);
+    color: var(--t4f-danger);
+  }
+
+}

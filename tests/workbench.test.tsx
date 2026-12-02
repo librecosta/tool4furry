@@ -5,14 +5,29 @@ import WorkbenchShell from '../src/workbench/WorkbenchShell';
 import CanvasDemo from '../src/lab/CanvasDemo';
 import FormDemo from '../src/lab/FormDemo';
 import BatchDemo from '../src/lab/BatchDemo';
-import { messages } from '../src/lab/messages';
+import { getLabMessages } from '../src/lab/messages';
 import { setViewport } from './setup';
-const t = messages.cn;
+const t = getLabMessages('zh');
 
 beforeEach(() => {
   setViewport();
 });
 describe('shell contract', () => {
+  it('opts into a wide Form without remounting its main or settings slots', async () => {
+    const user = userEvent.setup();
+    const view = (wide: boolean) => <WorkbenchShell mode="form" labels={t} formWidth={wide ? 'wide' : 'default'} right={<input aria-label="Settings slot" defaultValue="original" />}><input aria-label="Main slot" defaultValue="source" /></WorkbenchShell>;
+    const { rerender } = render(view(false));
+    const main = screen.getByRole('textbox', { name: 'Main slot' });
+    const settings = screen.getByRole('textbox', { name: 'Settings slot' });
+    await user.type(settings, '-kept');
+    rerender(view(true));
+    expect(screen.getByRole('textbox', { name: 'Main slot' })).toBe(main);
+    expect(screen.getByRole('textbox', { name: 'Settings slot' })).toBe(settings);
+    expect((settings as HTMLInputElement).value).toBe('original-kept');
+    rerender(view(false));
+    expect(screen.getByRole('textbox', { name: 'Settings slot' })).toBe(settings);
+  });
+
   it('opens directly on a compact viewport with focus and nested Select intact', async () => {
     setViewport(true);
     const user = userEvent.setup();

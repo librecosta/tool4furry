@@ -10,7 +10,7 @@ import type { ToolDefinition } from '../src/tools/types';
 import { fixtureTool, fixtureTools, fixtureLoaders } from './fixtures/tools';
 
 describe('publication metadata gate', () => {
-  it('has seven domains and only the real first direction', () => {
+  it('has seven domains and only implemented tools', () => {
     expect(Object.keys(domains)).toEqual([
       'images',
       'creative',
@@ -20,19 +20,37 @@ describe('publication metadata gate', () => {
       'development',
       'files',
     ]);
-    expect(groups).toEqual({
+    expect(Object.fromEntries(Object.entries(groups).map(([id, { category, zh, en }]) => [id, { category, zh, en }]))).toEqual({
+      'pdf-tools': {category:'documents',zh:'PDF 工具',en:'PDF Tools'},
+      'file-operations': {category:'files',zh:'文件操作',en:'File Operations'},
+      'text-processing': {category:'text',zh:'文本处理',en:'Text Processing'},
+      'subtitles': {category:'text',zh:'字幕',en:'Subtitles'},
+      'developer-utilities': {category:'development',zh:'开发实用工具',en:'Developer Utilities'},
+      'design-utilities': {category:'creative',zh:'设计实用工具',en:'Design Utilities'},
+      'audio-processing': {category:'creative',zh:'音频处理',en:'Audio Processing'},
       'image-processing': {
         category: 'images',
-        cn: '图片处理',
-        global: 'Image Processing',
+        zh: '图片处理',
+        en: 'Image Processing',
       },
     });
+    for (const group of Object.values(groups)) {
+      for (const locale of ['zh-Hant', 'ja', 'ko'] as const) expect(Object.hasOwn(group, locale)).toBe(true);
+    }
     expect(() => assertValidRegistry(tools, toolLoaders)).not.toThrow();
-    expect(tools.map((tool) => [tool.id, tool.status])).toEqual([
-      ['image-converter', 'draft'],
-    ]);
-    expect(getPublishedTools('cn')).toEqual([]);
-    expect(getPublishedTools('global')).toEqual([]);
+    const publishedIds = [
+      'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor',
+      'comic-page-organizer', 'image-watermark', 'exif-metadata', 'pdf-merge', 'pdf-split',
+      'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner',
+      'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter',
+      'qr-code-generator', 'color-contrast', 'audio-trimmer', 'markdown-editor',
+      'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter',
+      'regex-tester', 'uuid-generator',
+    ];
+    expect(tools.map(tool => [tool.id, tool.status])).toEqual(publishedIds.map(id => [id, 'published']));
+    for (const region of ['cn', 'global'] as const) {
+      expect(getPublishedTools(region).map(tool => tool.id)).toEqual(publishedIds);
+    }
   });
   it.each([0, 3, 20, 100])(
     'validates %i test-only tools without registering them',
@@ -43,12 +61,9 @@ describe('publication metadata gate', () => {
               fixtureTool(id),
             )
           : fixtureTools(count);
+      const productTools = structuredClone(tools);
       expect(registryIssues(list, fixtureLoaders(list))).toEqual([]);
-      expect(tools.map((tool) => [tool.id, tool.status])).toEqual([
-        ['image-converter', 'draft'],
-      ]);
-      expect(getPublishedTools('cn')).toEqual([]);
-      expect(getPublishedTools('global')).toEqual([]);
+      expect(tools).toEqual(productTools);
     },
   );
   it.each([
@@ -59,6 +74,8 @@ describe('publication metadata gate', () => {
     { contexts: ['personal'] },
     { audiences: ['creator', 'creator'] },
     { contexts: ['studio', 'studio'] },
+    { roles: ['unknown'] },
+    { roles: ['painter', 'painter'] },
     { regions: ['other'] },
     { regions: ['cn', 'cn'] },
     { regions: [] },
@@ -88,14 +105,27 @@ describe('publication metadata gate', () => {
       registryIssues(
         [
           fixtureTool('one', {
-            copy: { ...tool.copy, cn: { title: '', description: '' } },
+            copy: { ...tool.copy, zh: { title: '', description: '' } },
           }),
         ],
         fixtureLoaders([tool]),
       ),
-    ).toContain('one: missing cn copy');
+    ).toContain('one: missing zh copy');
     expect(
       registryIssues([fixtureTool('draft', { status: 'draft' })], {}),
     ).toEqual([]);
+  });
+  it('requires only regional loaders while still validating all publication metadata', () => {
+    const tool = fixtureTool('cn-only', { regions: ['cn'] });
+    expect(registryIssues([tool], {}, 'cn')).toContain('cn-only: missing loader');
+    expect(registryIssues([tool], {}, 'global')).toEqual([]);
+    expect(registryIssues([tool], {})).toContain('cn-only: missing loader');
+    expect(registryIssues([{ ...tool, copy: { ...tool.copy, en: { title: '', description: '' } } }], {}, 'global'))
+      .toContain('cn-only: missing en copy');
+    expect(registryIssues([tool, { ...tool }], {}, 'global')).toContain('cn-only: duplicate id');
+  });
+  it('rejects implementation entries not registered as metadata', () => {
+    expect(registryIssues([], { unknown: () => Promise.resolve({ default: () => null }) }))
+      .toContain('unknown: unregistered loader');
   });
 });

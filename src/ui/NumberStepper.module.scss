@@ -1,0 +1,58 @@
+@use '../styles/field-surface' as field;
+
+@layer t4f-ui {
+  .field { display: grid; gap: 3px; min-width: 0; }
+  .label { color: var(--t4f-text-primary); font-size: 0.78rem; font-weight: 500; }
+  .group {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) 30px;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+    max-width: 10rem;
+  }
+
+  .input, .step { border: 0; background: transparent; color: inherit; font: inherit; }
+  .input {
+    width: 100%;
+    min-width: 0;
+    padding: 3px 0;
+    border-bottom: 1px solid transparent;
+    border-radius: var(--t4f-radius-sm);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    outline-style: none;
+    transition: background-color 150ms ease-out;
+    @include field.fill(var(--field-surface, var(--t4f-surface-muted)));
+
+    &:where(:focus) { @include field.focused; }
+  }
+
+  .step {
+    display: grid;
+    place-items: center;
+    min-height: 32px;
+    padding: 0;
+    border-radius: var(--t4f-radius-sm);
+    color: var(--t4f-text-secondary);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .step:hover:not(:disabled), .step:focus-visible { background: var(--t4f-surface-hover); color: var(--t4f-accent); }
+  .step:focus-visible { outline: 2px solid var(--t4f-accent); outline-offset: -2px; }
+  .step:disabled, .input:disabled { opacity: 0.45; cursor: default; }
+
+  @media (forced-colors: active) {
+    .input { border-bottom-color: CanvasText; }
+    .input:where(:focus-visible) {
+      outline-style: solid;
+      outline-width: 2px;
+      outline-color: Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .input, .step { transition: none; }
+  }
+}

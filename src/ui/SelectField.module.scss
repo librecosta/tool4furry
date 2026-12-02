@@ -1,0 +1,135 @@
+@use '../styles/overlay-surface' as overlay;
+
+@layer t4f-ui {
+  .quiet {
+    background-color: var(--quiet-select-fill, var(--t4f-surface-panel));
+  }
+
+  :global(html[data-appearance='light']) .quiet {
+    --quiet-select-fill: var(--secondary-surface, var(--t4f-surface-panel));
+  }
+
+  .trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t4f-space-12);
+    text-align: start;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    transition-property: background-color, color;
+
+    &:where(:hover:not(:disabled), [data-popup-open]) {
+      background-color: var(--t4f-surface-hover);
+    }
+
+    &:where(:focus-visible) {
+      background-color: color-mix(in srgb, var(--t4f-accent) 14%, var(--field-fill));
+      color: var(--t4f-accent);
+    }
+
+    &:where([aria-invalid='true']) {
+      background-color: var(--t4f-danger-surface);
+      color: var(--t4f-danger);
+    }
+
+    &:where([aria-invalid='true']:focus-visible) {
+      background-color: color-mix(in srgb, var(--t4f-danger) 6%, var(--t4f-danger-surface));
+    }
+
+    &:where(:disabled) {
+      cursor: not-allowed;
+    }
+  }
+
+  .positioner {
+    z-index: var(--t4f-layer-floating);
+    max-width: calc(100vw - 24px);
+  }
+
+  .popup {
+    width: var(--anchor-width);
+    max-width: calc(100vw - 24px);
+    max-height: min(320px, var(--available-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    @include overlay.surface;
+    border: 0;
+    outline: none;
+    border-radius: var(--t4f-radius-lg);
+    padding: var(--t4f-space-4);
+    transition-property: opacity, translate;
+    transition-duration: 180ms;
+
+    &:where([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      translate: 0 3px;
+    }
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: var(--t4f-space-8);
+    min-height: 44px;
+    padding-block: var(--t4f-space-8);
+    padding-inline: var(--t4f-space-12);
+    margin-block: 2px;
+    border-radius: var(--t4f-radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    border: 0;
+    outline: none;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition-property: background-color, color;
+  }
+
+  .item:where([data-highlighted]) {
+    background-color: var(--t4f-surface-hover);
+    color: var(--t4f-text-primary);
+  }
+
+  .item:where([data-selected]) {
+    background-color: var(--t4f-control-selected);
+    color: var(--t4f-control-selected-text);
+
+    &:where([data-highlighted]:not([data-disabled])) {
+      background-color: color-mix(in srgb, var(--t4f-accent) 6%, var(--t4f-control-selected));
+    }
+  }
+
+  .item:where([data-disabled]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    .trigger:where(:focus-visible),
+    .item:where([data-highlighted]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  .check {
+    display: flex;
+    width: 18px;
+    flex-shrink: 0;
+  }
+
+  .trigger, .item {
+    transition-duration: var(--t4f-duration-fast);
+  }
+
+  .trigger, .popup, .item {
+    transition-timing-function: ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: 0ms;
+    }
+  }
+}

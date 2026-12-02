@@ -1,0 +1,28 @@
+@layer t4f-ui {
+  .status {
+    padding: var(--t4f-space-24);
+    margin: 0;
+  }
+
+  .canvasStatus {
+    padding-top: 96px;
+  }
+
+  // Keep the guide in place while the streamed artwork workspaces replace the loading message.
+  :global([data-tool-runtime='qr-code-generator']) > .loading {
+    min-block-size: clamp(470px, 67svh, 740px);
+
+    @media (max-width: 590px) {
+      min-block-size: clamp(430px, calc(56svh + 48px), 590px);
+    }
+  }
+
+  :global([data-tool-runtime='code-image-generator']) > .loading {
+    min-block-size: calc(clamp(500px, 73vh, 750px) + 62px);
+
+    @media (max-width: 700px) {
+      min-block-size: calc(clamp(335px, 54vh, 520px) + 62px);
+    }
+  }
+
+}

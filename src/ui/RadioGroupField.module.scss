@@ -1,0 +1,63 @@
+@layer t4f-ui {
+  .group {
+    display: grid;
+    gap: var(--t4f-space-4) var(--t4f-space-16);
+
+    &[aria-orientation='horizontal'] {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: var(--t4f-space-8);
+    min-inline-size: 0;
+    min-block-size: var(--t4f-control-height-regular);
+    border-radius: var(--t4f-radius-sm);
+    cursor: pointer;
+
+    &[data-disabled] {
+      color: var(--t4f-text-tertiary);
+      cursor: not-allowed;
+    }
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 20px;
+    block-size: 20px;
+    border: var(--t4f-control-border-width) solid var(--t4f-control-border);
+    border-radius: 50%;
+    color: var(--t4f-accent);
+  }
+
+  .option:where(:hover:not([data-disabled])) .mark { background-color: var(--t4f-surface-hover); }
+  .option[data-checked] .mark { border-color: currentColor; }
+  .option[data-disabled] .mark { opacity: 0.55; }
+
+  .dot {
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+
+  .text {
+    display: grid;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (forced-colors: active) {
+    .mark { border-color: ButtonText; }
+    .option[data-checked] .mark { border-color: Highlight; }
+    .dot { forced-color-adjust: none; background-color: Highlight; }
+    .option[data-disabled] .mark { border-color: GrayText; opacity: 1; }
+    .option[data-disabled] .dot { background-color: GrayText; }
+  }
+}

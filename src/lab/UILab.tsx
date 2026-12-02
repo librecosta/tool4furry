@@ -1,256 +1,229 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import * as stylex from '@stylexjs/stylex';
-import { QuestionIcon } from '@phosphor-icons/react';
+import type { Region } from '../config/region';
+import { localizedPath, type Locale } from '../i18n/locale';
+import { defaultTheme } from '../styles/theme';
+import { Button } from '../ui/Button';
+import { SegmentedControl } from '../ui/SegmentedControl';
 import WorkbenchShell from '../workbench/WorkbenchShell';
-import { Button, IconButton } from '../ui/Button';
-import { TextField, TextAreaField } from '../ui/TextField';
-import { SelectField } from '../ui/SelectField';
-import { CheckboxField } from '../ui/CheckboxField';
-import { SliderField } from '../ui/SliderField';
-import { Tooltip } from '../ui/Tooltip';
-import { ConfirmDialog } from '../ui/ConfirmDialog';
-import { useToast, type ToastType } from '../ui/Toast';
-import { controls as c } from '../styles/controls';
+import form from '../workbench/form-tool-layout.module.scss';
+import {
+  Buttons, ColorControls, Feedback, Inputs, Motion, Overlays, Selection,
+} from './GalleryControls';
+import { GalleryExample, type GalleryContext } from './GalleryExample';
+import GalleryCatalog from './GalleryCatalog';
+import { ComboboxDemo } from './GalleryChoices';
+import { DisclosureExamples } from './GalleryDisclosure';
+import { GalleryFeedback } from './GalleryFeedback';
+import GalleryFiles from './GalleryFiles';
+import { MenuExamples } from './GalleryMenus';
+import { GalleryIconography, GalleryNative } from './GalleryNative';
+import GalleryTokens, { type GalleryPalette } from './GalleryTokens';
 import type { LabMessages } from './messages';
+import s from './UILab.module.scss';
+
+const groups = [
+  { label: 'galleryFoundation', ids: ['tokens', 'typography', 'iconography', 'motion', 'native'] },
+  { label: 'galleryActions', ids: ['buttons', 'menus'] },
+  { label: 'gallerySelectionGroup', ids: ['selection'] },
+  { label: 'galleryInputsGroup', ids: ['inputs', 'combobox', 'color'] },
+  { label: 'galleryDisclosureGroup', ids: ['disclosure'] },
+  { label: 'galleryOverlaysGroup', ids: ['overlays'] },
+  { label: 'galleryFeedbackGroup', ids: ['feedback'] },
+  { label: 'galleryDataNavigation', ids: ['catalog'] },
+  { label: 'galleryPatterns', ids: ['files', 'workbench'] },
+] as const;
+type SectionId = (typeof groups)[number]['ids'][number];
+
+const sections = {
+  tokens: { title: 'galleryTokens', summary: 'galleryTokensSummary' },
+  typography: { title: 'galleryTypography', summary: 'galleryTypographySummary' },
+  iconography: { title: 'galleryIconography', summary: 'galleryIconographySummary' },
+  motion: { title: 'galleryMotion', summary: 'galleryMotionSummary' },
+  native: { title: 'galleryNative', summary: 'galleryNativeSummary' },
+  buttons: { title: 'galleryButtons', summary: 'galleryButtonsSummary' },
+  menus: { title: 'galleryMenus', summary: 'galleryMenusSummary' },
+  selection: { title: 'gallerySelection', summary: 'gallerySelectionSummary' },
+  inputs: { title: 'galleryInputs', summary: 'galleryInputsSummary' },
+  combobox: { title: 'galleryCombobox', summary: 'galleryComboboxSummary' },
+  color: { title: 'galleryColor', summary: 'galleryColorSummary' },
+  disclosure: { title: 'galleryDisclosure', summary: 'galleryDisclosureSummary' },
+  overlays: { title: 'galleryOverlays', summary: 'galleryOverlaysSummary' },
+  files: { title: 'galleryFiles', summary: 'galleryFilesSummary' },
+  feedback: { title: 'galleryFeedback', summary: 'galleryFeedbackSummary' },
+  catalog: { title: 'galleryCatalog', summary: 'galleryCatalogSummary' },
+  workbench: { title: 'galleryWorkbench', summary: 'galleryWorkbenchSummary' },
+} as const satisfies Record<SectionId, { title: keyof LabMessages; summary: keyof LabMessages }>;
+
+function selectedSection(): SectionId {
+  const hash = window.location.hash.slice(1);
+  return Object.hasOwn(sections, hash) ? hash as SectionId : 'selection';
+}
+
+function Typography(props: GalleryContext) {
+  const { t } = props;
+  return (
+    <GalleryExample {...props} wide title={t.galleryTypography} source={['src/styles/global.scss', 'src/components/site/ToolIntro.module.scss']}
+      consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryRegexTester, 'regex-tester']]}
+      snippet={'<h2>Preview</h2>\n<p>Design tools for the furry community.</p>\n<code>const quality = 80;</code>'}>
+      <div className={s.typography}>
+        <p className={s.typeTitle}>{t.galleryTypeTitle}</p>
+        <p>{t.galleryTypeBody}</p>
+        <p className={s.description}>{t.galleryTypeSecondary}</p>
+        <code>const quality = 80;</code>
+        <p lang="de">Vorschau der Dateiformate und Ausgabegrößen</p>
+        <p lang="zh-Hant">預覽檔案格式與輸出大小</p>
+        <p lang="ja">画像の出力サイズとファイル形式</p>
+      </div>
+    </GalleryExample>
+  );
+}
+
+const workbenchHints = { form: 'galleryFormHint', batch: 'galleryBatchHint', canvas: 'galleryCanvasHint' } as const;
+
+function Workbench(props: GalleryContext) {
+  const { t } = props;
+  const [advanced, setAdvanced] = useState(false);
+  const [preview, setPreview] = useState<boolean>();
+  return (
+    <>
+      <GalleryExample {...props} wide title="WorkbenchShell / TextWorkbench"
+        source={['src/workbench/WorkbenchShell.tsx', 'src/workbench/form-tool-layout.module.scss', 'src/ui/text-editor/TextWorkbench.tsx']}
+        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryTextCleaner, 'text-cleaner']]}
+        snippet={'<WorkbenchShell mode="form" formWidth="wide" labels={labels} right={settings}>\n  {preview}\n</WorkbenchShell>'}>
+        <ul className={s.patterns}>
+          {(['form', 'batch', 'canvas'] as const).map(mode => (
+            <li key={mode}>
+              <h3>{t[mode]}</h3>
+              <p className={s.description}>{t[workbenchHints[mode]]}</p>
+              <a className={s.link} href={`/lab/${mode}/`}>{t.galleryOpenExample} · {t[mode]}</a>
+            </li>
+          ))}
+          <li>
+            <h3>{t.galleryTextWorkbench}</h3>
+            <p className={s.description}>{t.galleryTextHint}</p>
+            <a className={s.link} href={localizedPath('/tools/text-cleaner/', props.region, props.locale)}>{t.galleryTextCleaner}</a>
+          </li>
+        </ul>
+      </GalleryExample>
+      <GalleryExample {...props} wide title={t.gallerySettingsPanel}
+        source={['src/workbench/form-tool-layout.module.scss', 'src/styles/_workbench-recipes.scss']}
+        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryZipManager, 'zip-manager']]}
+        snippet={'<section className={form.settingsPanel}>\n  <header className={form.settingsHeader}>\n    <h3 className={form.settingsTitle}>Settings</h3>\n    <SegmentedControl {...modeProps} />\n  </header>\n  <div className={styles.row}>{actions}</div>\n</section>'}>
+        <section className={form.settingsPanel} aria-labelledby="gallery-settings-title">
+          <header className={form.settingsHeader}>
+            <h3 id="gallery-settings-title" className={form.settingsTitle}>{t.gallerySettings}</h3>
+            <SegmentedControl label={t.gallerySettings} value={advanced} onValueChange={setAdvanced}
+              items={[{ value: false, label: t.galleryQuick }, { value: true, label: t.galleryAdvanced }]} />
+          </header>
+          <div className={s.row}>
+            <Button variant="primary" onClick={() => setPreview(advanced)}>{t.preview}</Button>
+            <Button variant="ghost" onClick={() => { setAdvanced(false); setPreview(undefined); }}>{t.reset}</Button>
+          </div>
+          {preview !== undefined && <p className={s.description} role="status">
+            {t.galleryPreview} · {preview ? t.galleryAdvanced : t.galleryQuick}
+          </p>}
+        </section>
+      </GalleryExample>
+    </>
+  );
+}
+
+function FeedbackSection(props: GalleryContext) {
+  return <><Feedback {...props} /><GalleryFeedback {...props} /></>;
+}
+
+const content = {
+  typography: Typography, iconography: GalleryIconography, motion: Motion, native: GalleryNative,
+  buttons: Buttons, menus: MenuExamples, selection: Selection, inputs: Inputs, combobox: ComboboxDemo,
+  color: ColorControls, disclosure: DisclosureExamples, overlays: Overlays, files: GalleryFiles,
+  feedback: FeedbackSection, catalog: GalleryCatalog, workbench: Workbench,
+} satisfies Record<Exclude<SectionId, 'tokens'>, (props: GalleryContext) => ReactNode>;
 
 export default function UILab({
-  t,
-  header,
-}: {
-  t: LabMessages;
-  header: ReactNode;
-}) {
-  const [clicks, setClicks] = useState(0);
-  const [name, setName] = useState(t.sampleLabel);
-  const [notes, setNotes] = useState('');
-  const [choice, setChoice] = useState('');
-  const [enabled, setEnabled] = useState(false);
-  const [intensity, setIntensity] = useState(40);
-  const [error, setError] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [confirmed, setConfirmed] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const toast = useToast();
-  const options = [
-    { value: 'green', label: t.green },
-    { value: 'orange', label: t.orange },
-    { value: 'blue', label: t.blue },
-    { value: 'unavailable', label: t.optionDisabled, disabled: true },
-  ];
-  const clickButton = (title: string) => {
-    setClicks((n) => n + 1);
-    toast.notify({ id: 'button-feedback', title });
-  };
-  const toastNames: Record<ToastType, string> = {
-    success: t.successToast,
-    info: t.infoToast,
-    warning: t.warningToast,
-    error: t.errorToast,
-  };
+  t, header, locale = 'zh', region = 'cn',
+}: { t: LabMessages; header: ReactNode; locale?: Locale; region?: Region }) {
+  const [active, setActive] = useState<SectionId>('selection');
+  const [palette, setPalette] = useState<GalleryPalette>(defaultTheme.colorTheme);
+  const panel = useRef<HTMLElement>(null);
+  const navigation = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const restore = () => { root.dataset.colorTheme = defaultTheme.colorTheme; };
+    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) setPalette(defaultTheme.colorTheme); };
+    window.addEventListener('pagehide', restore);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      window.removeEventListener('pagehide', restore);
+      window.removeEventListener('pageshow', onPageShow);
+      restore();
+    };
+  }, []);
+
+  useEffect(() => { document.documentElement.dataset.colorTheme = palette; }, [palette]);
+
+  useEffect(() => {
+    setActive(selectedSection());
+    const onHashChange = () => {
+      setActive(selectedSection());
+      panel.current?.scrollIntoView?.({ block: 'start' });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const menu = navigation.current;
+    const selected = menu?.querySelector('[aria-current="location"]');
+    if (!menu || !selected) return;
+    const itemBounds = selected.getBoundingClientRect();
+    const menuBounds = menu.getBoundingClientRect();
+    if (menu.scrollWidth > menu.clientWidth && (itemBounds.left < menuBounds.left || itemBounds.right > menuBounds.right))
+      menu.scrollLeft += itemBounds.left - menuBounds.left;
+
+    const sidebar = menu.parentElement;
+    if (sidebar && sidebar.scrollHeight > sidebar.clientHeight) {
+      const sidebarBounds = sidebar.getBoundingClientRect();
+      if (itemBounds.top < sidebarBounds.top || itemBounds.bottom > sidebarBounds.bottom)
+        sidebar.scrollTop += itemBounds.top - sidebarBounds.top;
+    }
+  }, [active]);
+
+  const section = sections[active];
+  const Section = active === 'tokens' ? undefined : content[active];
   return (
     <WorkbenchShell mode="custom" labels={t} header={header}>
-      <div data-ui-lab {...stylex.props(c.stack)}>
-        <p {...stylex.props(c.muted)}>{t.uiIntro}</p>
-        <div {...stylex.props(s.grid)}>
-          <section {...stylex.props(c.card, c.stack)} aria-label={t.buttons}>
-            <h2 {...stylex.props(c.heading)}>{t.buttons}</h2>
-            <div {...stylex.props(c.row)}>
-              <Button variant="primary" onClick={() => clickButton(t.primary)}>
-                {t.primary}
-              </Button>
-              <Button onClick={() => clickButton(t.secondary)}>
-                {t.secondary}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => clickButton(t.ghost)}
-              >
-                {t.ghost}
-              </Button>
-              <Button disabled>{t.disabled}</Button>
-              <Tooltip content={t.helpDetail}>
-                <IconButton
-                  label={t.help}
-                  onClick={() =>
-                    toast.notify({ id: 'help', title: t.helpOpened })
-                  }
-                >
-                  <QuestionIcon size={20} aria-hidden="true" />
-                </IconButton>
-              </Tooltip>
-            </div>
-            <Button
-              loading={loading}
-              onClick={() => {
-                setLoading(true);
-                timer.current = setTimeout(() => {
-                  setLoading(false);
-                  setClicks((n) => n + 1);
-                  toast.notify({ type: 'success', title: t.successToast });
-                }, 1000);
-              }}
-            >
-              {t.loadingDemo}
-            </Button>
-            <p role="status">
-              {t.clicks}: {clicks}
-            </p>
-            <ConfirmDialog
-              open={open}
-              onOpenChange={setOpen}
-              title={t.confirmTitle}
-              description={t.confirmDescription}
-              confirmLabel={t.confirm}
-              cancelLabel={t.cancel}
-              danger
-              trigger={<Button variant="danger">{t.confirmTrigger}</Button>}
-              onConfirm={() => {
-                setConfirmed((n) => n + 1);
-                toast.notify({ type: 'success', title: t.successToast });
-              }}
-            />
-            <p role="status">
-              {t.confirmed}: {confirmed}
-            </p>
-          </section>
-          <section {...stylex.props(c.card, c.stack)} aria-label={t.fields}>
-            <h2 {...stylex.props(c.heading)}>{t.fields}</h2>
-            <form
-              noValidate
-              {...stylex.props(c.stack)}
-              onSubmit={(event) => {
-                event.preventDefault();
-                const invalid = name.trim().length < 2;
-                setError(invalid);
-                if (!invalid) toast.notify({ type: 'success', title: t.valid });
-              }}
-            >
-              <TextField
-                label={t.demoName}
-                hint={t.nameHint}
-                required
-                value={name}
-                onChange={(value) => {
-                  setName(value);
-                  setError(false);
-                }}
-                error={error ? t.nameError : undefined}
-              />
-              <TextAreaField
-                label={t.notes}
-                placeholder={t.notesPlaceholder}
-                value={notes}
-                onChange={setNotes}
-              />
-              <SelectField
-                label={t.choice}
-                placeholder={t.choose}
-                value={choice}
-                onValueChange={setChoice}
-                options={options}
-              />
-              <CheckboxField
-                label={t.enabled}
-                checked={enabled}
-                onCheckedChange={setEnabled}
-              />
-              <SliderField
-                label={t.intensity}
-                value={intensity}
-                onValueChange={setIntensity}
-                step={5}
-                unit="%"
-              />
-              <Button type="submit" variant="primary">
-                {t.validate}
-              </Button>
-            </form>
-            <div {...stylex.props(s.values)}>
-              <strong>{t.values}</strong>
-              <pre {...stylex.props(s.pre)}>
-                {JSON.stringify(
-                  { name, notes, choice, enabled, intensity },
-                  null,
-                  2,
-                )}
-              </pre>
-            </div>
-          </section>
-          <section {...stylex.props(c.card, c.stack)} aria-label={t.feedback}>
-            <h2 {...stylex.props(c.heading)}>{t.feedback}</h2>
-            <p {...stylex.props(c.muted)}>{t.toastDetail}</p>
-            <div {...stylex.props(c.row)}>
-              {(['success', 'info', 'warning', 'error'] as const).map(
-                (type) => (
-                  <Button
-                    key={type}
-                    onClick={() =>
-                      toast.notify({
-                        id: `ui-${type}`,
-                        type,
-                        title: toastNames[type],
-                        description: t.toastDetail,
-                      })
-                    }
-                  >
-                    {toastNames[type]}
-                  </Button>
-                ),
-              )}
-            </div>
-          </section>
-          <section {...stylex.props(c.card, c.stack)} aria-label={t.disabled}>
-            <h2 {...stylex.props(c.heading)}>{t.disabled}</h2>
-            <TextField
-              label={t.demoName}
-              value={t.sampleLabel}
-              onChange={() => {}}
-              disabled
-            />
-            <TextAreaField
-              label={t.notes}
-              value={t.formNote}
-              onChange={() => {}}
-              disabled
-            />
-            <SelectField
-              label={t.choice}
-              value="green"
-              onValueChange={() => {}}
-              options={options}
-              disabled
-            />
-            <CheckboxField
-              label={t.enabled}
-              checked
-              onCheckedChange={() => {}}
-              disabled
-            />
-            <SliderField
-              label={t.intensity}
-              value={40}
-              onValueChange={() => {}}
-              disabled
-            />
-          </section>
-        </div>
+      <div data-ui-lab className={s.layout}>
+        <aside className={s.sidebar}>
+          <p className={s.galleryName}>{t.ui}</p>
+          <nav ref={navigation} aria-label={t.galleryNavigation} className={s.navigation}>
+            {groups.map(({ label, ids }) => (
+              <div className={s.navGroup} key={label} role="group" aria-label={t[label]}>
+                <p className={s.navLabel} aria-hidden="true">{t[label]}</p>
+                <ul className={s.navList}>
+                  {ids.map(id => (
+                    <li key={id}>
+                      <a href={`#${id}`} aria-current={active === id ? 'location' : undefined} className={s.navLink}>
+                        {t[sections[id].title]}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </aside>
+        <section ref={panel} id={active} data-gallery-section={active} aria-labelledby="gallery-section-title" className={s.panel}>
+          <header className={s.sectionHeader}>
+            <h1 id="gallery-section-title">{t[section.title]}</h1>
+            <p className={s.description}>{t[section.summary]}</p>
+          </header>
+          <div className={s.examples}>
+            {Section ? <Section key={active} t={t} locale={locale} region={region} /> : (
+              <GalleryTokens t={t} locale={locale} region={region} palette={palette} onPaletteChange={setPalette} />
+            )}
+          </div>
+        </section>
       </div>
     </WorkbenchShell>
   );
 }
-const s = stylex.create({
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: {
-      default: 'repeat(2, minmax(0, 1fr))',
-      '@media (max-width: 760px)': 'minmax(0, 1fr)',
-    },
-    alignItems: 'start',
-    gap: 20,
-  },
-  values: { minWidth: 0, fontSize: 13 },
-  pre: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', marginBottom: 0 },
-});

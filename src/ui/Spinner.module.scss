@@ -1,0 +1,22 @@
+@layer t4f-ui {
+  .spinner {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    color: inherit;
+  }
+
+  .icon {
+    animation: spin 1s linear infinite;
+  }
+
+  .spinner[data-paused] .icon { animation-play-state: paused; }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon { animation-play-state: paused; }
+  }
+}

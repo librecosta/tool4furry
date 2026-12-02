@@ -1,0 +1,42 @@
+@layer t4f-tools {
+  .catalog, .parameters {
+    display: grid;
+    gap: var(--t4f-space-12);
+    min-width: 0;
+  }
+
+  .sliderGrid {
+    display: grid;
+    gap: var(--t4f-space-8);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    align-items: start;
+
+    &:empty { display: none; }
+  }
+
+  .colorRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--t4f-space-8);
+  }
+
+  .linked { align-self: center; color: var(--t4f-text-secondary); font-size: 13px; }
+
+  .reset {
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  .finderActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--t4f-space-8);
+    align-items: center;
+  }
+
+  .finderActions [aria-pressed='true'] {
+    background: var(--t4f-action-tint);
+    color: var(--t4f-accent);
+  }
+}

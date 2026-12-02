@@ -2,13 +2,19 @@ import { inspectImage } from './inspect-image';
 import { ImageResources } from './resources';
 import {
   ImageFailure,
+  checkDimensions,
   imageBudget,
   mime,
-  formats,
+  nativeFormats,
   type ImageInfo,
   type ImageSource,
   type ImageFormat,
 } from './types';
+import { allowsAvifOutput, avifOutputLimits, type ImageLimits } from './limits';
+import { cleanImageMetadata } from './metadata';
+import { inspectAvif, qualifyCanvasAvif } from './inspect-avif';
+import { AvifEncoder } from './avif-encoder';
+import { sourceAuthorship, attachAuthorship, verifyAuthorshipOutput, type Authorship } from './authorship';
 
 export function orientedSize(info: ImageInfo) {
   return info.orientation >= 5
@@ -19,7 +25,13 @@ export async function decodeChecked(
   blob: Blob,
   info: ImageInfo,
   resources: ImageResources,
+  limits: ImageLimits = imageBudget,
 ) {
+  checkDimensions(info.width, info.height, limits);
+  // Chromium can ignore WebP EXIF mirrors as well as rotations; dimensions alone
+  // cannot detect orientations 2–4. Do not return a silently misoriented image.
+  if (info.format === 'webp' && info.orientation !== 1)
+    throw new ImageFailure('orientation');
   let bitmap: ImageBitmap;
   try {
     bitmap = await resources.bitmap(blob);
@@ -36,10 +48,11 @@ export async function decodeChecked(
 export async function acceptImage(
   file: File,
   resources: ImageResources,
+  limits: ImageLimits = imageBudget,
 ): Promise<ImageSource> {
-  const info = await inspectImage(file);
+  const info = await inspectImage(file, limits.bytes, limits);
   const blob = file.slice(0, file.size, mime[info.format]);
-  const bitmap = await decodeChecked(blob, info, resources);
+  const bitmap = await decodeChecked(blob, info, resources, limits);
   resources.close(bitmap);
   return { file, info, blob, ...orientedSize(info) };
 }
@@ -68,12 +81,23 @@ export async function validateOutput(
   width: number,
   height: number,
   resources: ImageResources,
+  limits: ImageLimits = imageBudget,
+  authorship?: Authorship,
 ) {
-  if (!blob.size || blob.type !== mime[format])
+  if (!blob.size || blob.size > limits.pixels * 5 + 1024 ** 2 || blob.type !== mime[format])
     throw new ImageFailure('output');
   try {
+    if (format === 'avif' && authorship) throw new ImageFailure('metadataSource');
     // Source byte guard is not an output size promise: a JPEG can become a larger PNG.
-    const info = await inspectImage(blob, imageBudget.pixels * 5 + 1024 * 1024);
+    const cleaned = format === 'avif' ? {
+      blob,
+      info: await inspectAvif(blob, { ...limits, ...avifOutputLimits }, true),
+    } : authorship ? await verifyAuthorshipOutput(blob, format, authorship, limits) : await cleanImageMetadata(
+      blob,
+      limits.pixels * 5 + 1024 * 1024,
+      limits,
+    );
+    const info = cleaned.info;
     if (
       info.format !== format ||
       info.orientation !== 1 ||
@@ -81,8 +105,9 @@ export async function validateOutput(
       info.height !== height
     )
       throw new ImageFailure('output');
-    const bitmap = await decodeChecked(blob, info, resources);
+    const bitmap = await decodeChecked(cleaned.blob, info, resources, limits);
     resources.close(bitmap);
+    return cleaned.blob;
   } catch (error) {
     throw new ImageFailure(
       'output',
@@ -91,7 +116,22 @@ export async function validateOutput(
         : String(error),
     );
   }
-  return blob;
+}
+
+// Unlike re-encoding, lossless cleanup keeps the source's stored dimensions and
+// minimum EXIF direction. Both metadata policy and actual decode are rechecked.
+export async function prepareQuickOutput(
+  source: ImageSource,
+  resources: ImageResources,
+  limits: ImageLimits = imageBudget,
+) {
+  const cleaned = await cleanImageMetadata(source.blob, limits.bytes, limits);
+  if (['format', 'width', 'height', 'orientation'].some(
+    k => cleaned.info[k as keyof ImageInfo] !== source.info[k as keyof ImageInfo],
+  )) throw new ImageFailure('output');
+  const bitmap = await decodeChecked(cleaned.blob, cleaned.info, resources, limits);
+  resources.close(bitmap);
+  return { ...cleaned, kind: cleaned.changed ? 'cleaned' as const : 'passthrough' as const };
 }
 export async function encodeImage(
   source: ImageSource,
@@ -99,10 +139,39 @@ export async function encodeImage(
     format: ImageFormat;
     quality: number | null;
     jpegBackground: string;
+    avif444?: boolean;
+    preserveAuthorship?: boolean;
   },
   resources: ImageResources,
+  limits: ImageLimits = imageBudget,
+  operation?: { signal?: AbortSignal; avif: AvifEncoder },
 ) {
   const { format, quality, jpegBackground } = settings;
+  if (settings.preserveAuthorship && (source.info.format !== 'jpeg' || format === 'avif'))
+    throw new ImageFailure('metadataSource');
+  const authorship = settings.preserveAuthorship ? await sourceAuthorship(source.blob, limits) : undefined;
+  if (format === 'avif') {
+    if (!allowsAvifOutput(limits)) throw new ImageFailure('avifDevice');
+    if (source.width > avifOutputLimits.edge || source.height > avifOutputLimits.edge || source.width * source.height > avifOutputLimits.pixels)
+      throw new ImageFailure('avifBudget');
+    if (!Number.isInteger(quality) || quality! < 1 || quality! > 100) throw new ImageFailure('encode');
+    if (!operation) throw new ImageFailure('avifLoad');
+    const bitmap = await decodeChecked(source.blob, source.info, resources, limits);
+    let canvas: HTMLCanvasElement | undefined;
+    let pixels: ImageData;
+    try {
+      if (operation.signal?.aborted) throw new ImageFailure('cancelled');
+      canvas = resources.canvas(source.width, source.height);
+      const context = canvas.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true });
+      if (!context) throw new ImageFailure('encode');
+      context.drawImage(bitmap, 0, 0);
+      pixels = context.getImageData(0, 0, source.width, source.height);
+    } finally { resources.close(bitmap); if (canvas) resources.release(canvas); }
+    const buffer = await operation.avif.encode(pixels.data.buffer as ArrayBuffer, source.width, source.height, quality!, !!settings.avif444, operation.signal);
+    if (operation.signal?.aborted) throw new ImageFailure('cancelled');
+    const blob = await qualifyCanvasAvif(new Blob([buffer], { type: mime.avif }), limits);
+    return validateOutput(blob, 'avif', source.width, source.height, resources, limits);
+  }
   if (
     format !== 'png' &&
     (!Number.isInteger(quality) || quality! < 1 || quality! > 100)
@@ -110,7 +179,13 @@ export async function encodeImage(
     throw new ImageFailure('encode');
   if (format === 'jpeg' && !/^#[0-9a-f]{6}$/i.test(jpegBackground))
     throw new ImageFailure('encode');
-  const bitmap = await decodeChecked(source.blob, source.info, resources);
+  checkDimensions(source.width, source.height, limits);
+  const bitmap = await decodeChecked(
+    source.blob,
+    source.info,
+    resources,
+    limits,
+  );
   let canvas: HTMLCanvasElement | undefined;
   try {
     canvas = resources.canvas(source.width, source.height);
@@ -135,13 +210,17 @@ export async function encodeImage(
     );
     resources.release(canvas!);
     canvas = undefined;
-    return await validateOutput(
+    const cleaned = await validateOutput(
       blob,
       format,
       source.width,
       source.height,
       resources,
+      limits,
     );
+    if (!authorship) return cleaned;
+    const tagged = await attachAuthorship(cleaned, format, authorship, source.width, source.height);
+    return await validateOutput(tagged, format, source.width, source.height, resources, limits, authorship);
   } finally {
     if (canvas) resources.release(canvas);
   }
@@ -153,9 +232,10 @@ export type Capabilities = Record<
 >;
 export async function detectCapabilities(
   resources: ImageResources,
+  limits: ImageLimits = imageBudget,
 ): Promise<Capabilities> {
   const result = {} as Capabilities;
-  for (const format of formats) {
+  for (const format of nativeFormats) {
     const canvas = resources.canvas(2, 2);
     try {
       const context = canvas.getContext('2d');
@@ -163,7 +243,7 @@ export async function detectCapabilities(
       context.fillStyle = '#A6532C';
       context.fillRect(0, 0, 1, 2);
       const blob = await toBlob(canvas, mime[format], 0.85);
-      await validateOutput(blob, format, 2, 2, resources);
+      await validateOutput(blob, format, 2, 2, resources, limits);
       result[format] = { supported: true };
     } catch (error) {
       result[format] = {
@@ -174,5 +254,8 @@ export async function detectCapabilities(
       resources.release(canvas);
     }
   }
+  // Canvas serialization cannot express fixed S6/420/444/Alpha100 semantics, so
+  // an unverified native AVIF encoder never silently substitutes for this preset.
+  result.avif = { supported: allowsAvifOutput(limits) && typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined', reason: 'avifDevice' };
   return result;
 }

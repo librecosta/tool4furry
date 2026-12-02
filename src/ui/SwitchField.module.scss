@@ -1,0 +1,89 @@
+@layer t4f-ui {
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t4f-space-12);
+    min-block-size: var(--t4f-control-height-regular);
+    cursor: pointer;
+
+    &[data-disabled] {
+      color: var(--t4f-text-tertiary);
+      cursor: not-allowed;
+    }
+  }
+
+  .text {
+    display: grid;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .control {
+    display: grid;
+    place-items: center;
+    border-radius: var(--t4f-radius-sm);
+    min-block-size: var(--t4f-control-height-regular);
+    min-inline-size: var(--t4f-control-height-regular);
+    flex-shrink: 0;
+
+    &[data-disabled] { opacity: 0.55; }
+  }
+
+  .track {
+    display: flex;
+    align-items: center;
+    inline-size: 42px;
+    block-size: 24px;
+    padding-inline: 3px;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--t4f-control-border) 86%, var(--t4f-surface-muted));
+    transition: background-color var(--t4f-duration-fast) ease-out;
+  }
+
+  .thumb {
+    flex: none;
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: 50%;
+    background-color: var(--t4f-on-action);
+    transition: translate var(--t4f-duration-fast) ease-out;
+  }
+
+  .control[data-checked] {
+    .track { background-color: var(--t4f-action); }
+    .thumb { translate: 18px; }
+    &:dir(rtl) .thumb { translate: -18px; }
+  }
+
+  :where(.row:hover:not([data-disabled])) .control[data-checked] .track {
+    background-color: var(--t4f-action-hover);
+  }
+
+  :where(.row:hover:not([data-disabled])) .control:not([data-checked]) .track {
+    background-color: var(--t4f-control-border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track, .thumb { transition-duration: 0ms; }
+  }
+
+  @media (forced-colors: active) {
+    .track {
+      forced-color-adjust: none;
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+      background-color: Canvas;
+    }
+    .thumb { background-color: ButtonText; }
+    .control[data-checked] {
+      .track { background-color: Highlight; outline-color: Highlight; }
+      .thumb { background-color: HighlightText; }
+    }
+    .control[data-disabled] {
+      opacity: 1;
+      .track { background-color: Canvas; outline-color: GrayText; }
+      .thumb { background-color: GrayText; }
+    }
+  }
+}

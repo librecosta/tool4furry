@@ -1,0 +1,20 @@
+---
+import styles from './NavigationControls.module.scss';
+import { type Locale } from '../../i18n/locale';
+import { SunIcon, MoonIcon, UserIcon, GithubLogoIcon } from '@phosphor-icons/react/ssr';
+import type { LanguageMenuData } from '../../site/language';
+import { getSiteMessages } from '../../i18n/messages';
+import { LanguageMenu } from './LanguageMenu';
+interface Props { locale: Locale; navigation: LanguageMenuData }
+const { locale, navigation } = Astro.props;
+const t = getSiteMessages(locale);
+---
+<div data-navigation-controls class={styles.actions}>
+  <LanguageMenu navigation={navigation} />
+  <a href="https://github.com/librecosta/tool4furry" target="_blank" rel="noopener noreferrer" aria-label={t.github} class:list={[styles.control, styles.controlMotion, styles.github]}><GithubLogoIcon size={20} aria-hidden /></a>
+  <button type="button" data-appearance-toggle="static" data-light-label={t.switchLight} data-dark-label={t.switchDark} aria-label={t.appearanceControl} disabled class:list={[styles.control, styles.controlMotion]}>
+    <span data-appearance-icon="light" class={styles.appearanceIcon}><SunIcon size={20} aria-hidden className={styles.svg} /></span>
+    <span data-appearance-icon="dark" class={styles.appearanceIcon}><MoonIcon size={20} aria-hidden className={styles.svg} /></span>
+  </button>
+  <span data-account-slot role="img" aria-label={t.accountReserved} class={styles.account}><UserIcon size={20} aria-hidden /></span>
+</div>

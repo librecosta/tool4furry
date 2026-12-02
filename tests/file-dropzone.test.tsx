@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { FileDropzone } from '../src/ui/FileDropzone';
 import FilesLab from '../src/lab/FilesLab';
 import { UiProvider } from '../src/ui/UiProvider';
-import { messages } from '../src/i18n/messages';
-import { messages as labMessages } from '../src/lab/messages';
+import { getSiteMessages } from '../src/i18n/messages';
+import { getLabMessages } from '../src/lab/messages';
 import { setViewport } from './setup';
 
 const issueMessages = {
@@ -15,7 +15,7 @@ const issueMessages = {
 };
 const imageFile = (name = 'a.png') =>
   new File(['test'], name, { type: 'image/png' });
-function setup(disabled = false) {
+function setup(disabled = false, accent?: 'lavender') {
   const onFilesSelected = vi.fn();
   const onRejected = vi.fn();
   const props = {
@@ -26,6 +26,7 @@ function setup(disabled = false) {
     maxFiles: 2,
     maxSizeBytes: 4,
     disabled,
+    accent,
     issueMessages,
     onFilesSelected,
     onRejected,
@@ -41,6 +42,25 @@ function setup(disabled = false) {
   };
 }
 describe('FileDropzone', () => {
+  it('delegates original references to workspace validation without duplicate per-file errors', () => {
+    const receive = vi.fn();
+    const selected = vi.fn();
+    const { container } = render(
+      <FileDropzone
+        label="Workspace"
+        accept=".png"
+        multiple
+        issueMessages={issueMessages}
+        onFilesReceived={receive}
+        onFilesSelected={selected}
+      />,
+    );
+    const files = [imageFile(), new File(['x'], 'unsupported.txt')];
+    fireEvent.change(container.querySelector('input')!, { target: { files } });
+    expect(receive).toHaveBeenCalledWith(files);
+    expect(selected).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
   it('opens the native input with button, Enter and Space', async () => {
     const user = userEvent.setup();
     const { input, button } = setup();
@@ -102,8 +122,8 @@ describe('FileDropzone', () => {
     expect(screen.getByRole('alert').textContent).toContain('Too large');
     expect(onFilesSelected).toHaveBeenCalledTimes(2);
   });
-  it('tracks nested drag boundaries, partially accepts drop and leaves unrelated drops alone', () => {
-    const { button, onFilesSelected, onRejected } = setup();
+  it.each([undefined, 'lavender'] as const)('tracks nested drag boundaries, partially accepts drop and leaves unrelated drops alone (%s accent)', (accent) => {
+    const { button, onFilesSelected, onRejected } = setup(false, accent);
     const file = imageFile();
     const bad = new File(['x'], 'bad.txt');
     const dataTransfer = {
@@ -189,9 +209,9 @@ describe('FileDropzone', () => {
 it('keeps the FilesLab queue with its caller and supports repeat, remove and confirmed clear', async () => {
   setViewport();
   const user = userEvent.setup();
-  const t = labMessages.cn;
+  const t = getLabMessages('zh');
   const { container } = render(
-    <UiProvider labels={messages.cn}>
+    <UiProvider labels={getSiteMessages('zh')}>
       <FilesLab t={t} header={null} />
     </UiProvider>,
   );
