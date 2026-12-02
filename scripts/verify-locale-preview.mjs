@@ -24,8 +24,10 @@ const pages = graph.pages('global');
 const candidates = pages.filter(page => preview.locales.includes(page.locale));
 const candidate404s = preview.locales.map(locale => [locale, `${locales[locale].prefix}/404/index.html`]);
 const htmlPath = ({ url }) => new URL(url).pathname.slice(1) + 'index.html';
+const publicHTMLFiles = (await readdir('public', { withFileTypes: true }))
+  .filter(file => file.isFile() && file.name.endsWith('.html')).map(file => file.name);
 assert.deepEqual(files.filter(path => path.endsWith('.html')).sort(),
-  ['404.html', ...pages.map(htmlPath), ...candidate404s.map(([, path]) => path)].sort());
+  ['404.html', ...publicHTMLFiles, ...pages.map(htmlPath), ...candidate404s.map(([, path]) => path)].sort());
 const profileOf = locale => localeMetadata('global', locale).fontProfile;
 const supplementalProfiles = [...new Set(pages.map(page => profileOf(page.locale)))].filter(profile => Object.hasOwn(localeFontFamilies, profile));
 const fontRoots = files.filter(path => /^_fonts\/[^/]+$/.test(path)).map(path => path.split('/')[1]);

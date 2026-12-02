@@ -337,7 +337,10 @@ const waveRuntime = await readFile(resolve(root, '_astro', runtimeImport[2]), 'u
 assert(waveRuntime.includes('createShaderModule') && waveRuntime.includes('sampleNodes') && waveRuntime.includes('premultiplied'));
 assert(!/waveReference|waveSeed|waveFail|waveDpr|3592\.922|react-particle-orb/.test(waveRuntime), 'No article reference/DEV controls in production GPU core');
 assert(files.includes('visuals/wavefield/NOTICE.txt'), 'Redistributed core retains its license and reference notices');
-const allHTMLFiles = files.filter((file) => file.endsWith('.html'));
+const publicHTMLFiles = (await readdir('public', { withFileTypes: true }))
+  .filter(file => file.isFile() && file.name.endsWith('.html')).map(file => file.name);
+const htmlOutputs = files.filter(file => file.endsWith('.html'));
+const allHTMLFiles = htmlOutputs.filter(file => !publicHTMLFiles.includes(file));
 if (!fixtureMode)
   assert(
     !files.some((file) =>
@@ -362,10 +365,11 @@ assert(
   'Lab entry assets leaked into production',
 );
 assert(allHTMLFiles.includes('404.html'), 'Missing static 404');
-assert.deepEqual([...allHTMLFiles].sort(), [
+assert.deepEqual(htmlOutputs.sort(), [
   '404.html',
+  ...publicHTMLFiles,
   ...publicPageGraph.pages(region).map(page => `${new URL(page.url).pathname.slice(1)}index.html`),
-].sort(), 'Formal HTML matches the publishable page graph, excluding candidate languages and Draft tools');
+].sort(), 'Formal HTML matches the publishable page graph and public HTML assets');
 const origin = region === 'cn' ? 'https://tool4furry.cn' : 'https://tool4furry.com';
 const socialImagePath = '/brand/tool4furry-og.png';
 const socialImageURL = origin + socialImagePath;
