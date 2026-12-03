@@ -344,6 +344,7 @@ describe('product navigation', () => {
       '/lab/files',
       '/lab/hero-effects',
       '/lab/image-fusion',
+      '/lab/background-remover',
     ]);
     expect(
       screen

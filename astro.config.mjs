@@ -9,6 +9,7 @@ import { getPageLocalePreview } from './src/config/locale-preview.ts';
 import { locales } from './src/i18n/locale-registry.ts';
 import { localeFontDelivery } from './scripts/locale-fonts.mjs';
 import { scopedToolStyleStem, toolStyleOwners } from './scripts/tool-style-scope.mjs';
+import { backgroundRemoverDevAssets } from './scripts/background-remover-dev.mjs';
 
 assertLocaleConfiguration();
 const region = parseRegion(process.env.SITE_REGION);
@@ -105,6 +106,7 @@ export default defineConfig({
     server: { strictPort: true },
     plugins: [
       localeFonts.vite,
+      backgroundRemoverDevAssets,
       guardTranslationProjection(),
       {
         // Assert module ownership even when the bundler merges an experiment into a shared chunk.

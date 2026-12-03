@@ -1,0 +1,137 @@
+import {
+  defaultSelection, type Dimensions, type Failure, type Phase, type RemovalResult,
+  type ResourceProgress, type RunRequest, type Runtime, type Selection, type WorkerMessage,
+} from './protocol';
+
+export type InferenceState = {
+  phase: Phase;
+  selection: Selection;
+  source?: Dimensions;
+  progress?: ResourceProgress;
+  runtime?: Runtime;
+  error?: Failure;
+  startedAt?: number;
+  phaseStartedAt?: number;
+  finishedAt?: number;
+  lastResult?: RemovalResult & { image: Blob; selection: Selection };
+};
+
+export function removalElapsed(state: InferenceState, now = performance.now()) {
+  const end = state.finishedAt ?? now;
+  return {
+    totalMs: end - (state.startedAt ?? end),
+    phaseMs: end - (state.phaseStartedAt ?? end),
+  };
+}
+
+// One controller per workspace. Its worker owns the only resident ORT session.
+export class BackgroundRemoval {
+  private state: InferenceState = { phase: 'idle', selection: defaultSelection };
+  private worker?: Worker;
+  private pending?: RunRequest;
+  private serial = 0;
+
+  constructor(private readonly onChange: (state: InferenceState) => void) {}
+
+  private update(patch: Partial<InferenceState>) {
+    this.state = { ...this.state, ...patch };
+    this.onChange(this.state);
+  }
+
+  dispose() {
+    // Terminating the worker interrupts its requests and native inference.
+    this.pending = undefined;
+    this.worker?.terminate();
+    this.worker = undefined;
+  }
+
+  select(selection: Selection) {
+    if (selection.model === this.state.selection.model && selection.backend === this.state.selection.backend) return;
+    this.dispose();
+    this.update({
+      selection, phase: 'idle', runtime: undefined, progress: undefined, error: undefined,
+      startedAt: undefined, phaseStartedAt: undefined, finishedAt: undefined,
+    });
+  }
+
+  run(image: Blob) {
+    if (this.pending) return;
+    const request = { ...this.state.selection, image, id: ++this.serial };
+    const now = performance.now();
+    const phase = this.worker ? 'removing-background' : 'preparing-resources';
+    this.pending = request;
+    this.update({
+      phase, source: undefined, progress: undefined, error: undefined,
+      startedAt: now, phaseStartedAt: now, finishedAt: undefined,
+    });
+    if (this.pending !== request) return;
+    try {
+      const worker = this.worker ?? this.createWorker();
+      worker.postMessage(request);
+    } catch (error) {
+      this.fail({ code: 'worker', message: String(error) });
+    }
+  }
+
+  cancel() {
+    if (!this.pending) return;
+    this.dispose();
+    this.update({ phase: 'cancelled', runtime: undefined, progress: undefined, finishedAt: performance.now() });
+  }
+
+  private fail(error: Failure) {
+    this.dispose();
+    this.update({ error, phase: 'failed', runtime: undefined, progress: undefined,
+      finishedAt: this.state.finishedAt ?? performance.now() });
+  }
+
+  private createWorker() {
+    const worker = new Worker(new URL('./inference.worker.ts', import.meta.url), { type: 'module' });
+    this.worker = worker;
+    worker.onmessage = ({ data }: MessageEvent<WorkerMessage>) => {
+      if (worker !== this.worker) return;
+      if (data.type === 'device-lost') {
+        this.fail({ code: 'device-lost', message: data.message });
+        return;
+      }
+      const request = this.pending;
+      if (!request || data.id !== request.id) return;
+
+      switch (data.type) {
+        case 'phase':
+          if (data.phase !== this.state.phase) {
+            this.update({ phase: data.phase, phaseStartedAt: performance.now(), progress: undefined });
+          }
+          break;
+        case 'source':
+          this.update({ source: data.source });
+          break;
+        case 'progress':
+          this.update({ progress: data.progress });
+          break;
+        case 'runtime':
+          this.update({ runtime: data.runtime });
+          break;
+        case 'completed':
+          this.pending = undefined;
+          this.update({
+            phase: 'completed', finishedAt: performance.now(),
+            lastResult: { ...data.result, image: request.image, selection: this.state.selection },
+          });
+          break;
+        case 'failed':
+          this.fail(data.error);
+          break;
+      }
+    };
+    worker.onerror = event => {
+      if (worker !== this.worker) return;
+      event.preventDefault();
+      this.fail({ code: 'worker', message: event.message || 'The inference worker stopped unexpectedly.' });
+    };
+    worker.onmessageerror = () => {
+      if (worker === this.worker) this.fail({ code: 'worker', message: 'The inference worker sent an unreadable result.' });
+    };
+    return worker;
+  }
+}

@@ -224,6 +224,8 @@ if (fixtureMode)
 const files = (await readdir(root, { recursive: true })).map((file) =>
   file.replaceAll('\\', '/'),
 );
+assert(!files.some(file => /(?:background-remover|BackgroundRemovalLab|ort-wasm-simd|ort\.(?:wasm|webgpu)\.min|\.onnx(?:$|\.part-))/.test(file)),
+  'Background Remover is DEV-only and its implementation and local weights must stay outside regional builds');
 assert(!files.includes('edgeone.json'), 'EdgeOne project configuration stays outside both public outputs');
 assert.equal(files.includes('_headers'), region === 'global', 'Cloudflare Static Assets headers must be exclusive to the Global build');
 if (region === 'global') {
