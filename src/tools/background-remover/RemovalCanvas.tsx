@@ -13,10 +13,6 @@ import type { Brush, Mask } from './mask-edits';
 import type { PreviewMode, RemovalImage } from './removal-image';
 import s from './BackgroundRemover.module.scss';
 
-const arrowOffsets: Record<string, PreviewPoint> = {
-  ArrowLeft: { x: -32, y: 0 }, ArrowRight: { x: 32, y: 0 },
-  ArrowUp: { x: 0, y: -32 }, ArrowDown: { x: 0, y: 32 },
-};
 const origin = { x: 0, y: 0 };
 
 function pointInStage(element: HTMLDivElement, clientX: number, clientY: number) {
@@ -33,7 +29,7 @@ function gesture(points: ReadonlyMap<number, PreviewPoint>) {
   };
 }
 
-export function RemovalCanvas({ t, locale, image, composition, backgroundImage, previewMask, mode, tool, disabled, temporaryPan, brush,
+export function RemovalCanvas({ t, locale, image, composition, backgroundImage, previewMask, mode, tool, disabled, brush,
   onTool, onEdit, onPick, backdrop, adjustmentControls, historyControls, fileActions, previewControls, workspaceActions, intake, crop, cropActions, overlay }: {
   t: Translate;
   locale: string;
@@ -44,7 +40,6 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   mode: PreviewMode;
   tool: EditingTool;
   disabled: boolean;
-  temporaryPan: boolean;
   brush: Omit<Brush, 'restore'>;
   onTool: (tool: EditingTool) => void;
   onEdit: () => void;
@@ -56,7 +51,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   previewControls: ReactNode;
   workspaceActions: ReactNode;
   intake: ReactNode;
-  crop?: (viewport: PreviewSize, view: PreviewView, panning: boolean) => ReactNode;
+  crop?: (viewport: PreviewSize, view: PreviewView) => ReactNode;
   cropActions?: ReactNode;
   overlay?: ReactNode;
 }) {
@@ -88,8 +83,8 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   const left = size.width / 2 + current.x - width * current.scale / 2;
   const top = size.height / 2 + current.y - height * current.scale / 2;
   const magic = magicDirection(tool);
-  const canSample = !disabled && !temporaryPan && !!magic && (mode === 'original' || mode === 'result');
-  const activeTool = disabled || temporaryPan || comparing || mode === 'original' && !canSample || mode === 'mask' && magic
+  const canSample = !disabled && !!magic && (mode === 'original' || mode === 'result');
+  const activeTool = disabled || comparing || mode === 'original' && !canSample || mode === 'mask' && magic
     ? 'view' : tool;
   const painting = activeTool === 'erase' || activeTool === 'restore';
 
@@ -197,14 +192,6 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     ring.hidden = false;
   };
   useLayoutEffect(() => {
-    if (temporaryPan) {
-      picking.current = undefined;
-      if (points.current.size) panning.current = true;
-      if (drawing.current) {
-        drawing.current = undefined;
-        if (image?.editor.endStroke(false)) schedulePaint();
-      }
-    }
     if (cursorPoint.current) showCursor(cursorPoint.current.point, cursorPoint.current.type);
   });
   const paintTo = (event: PointerEvent<HTMLDivElement>, point: PreviewPoint) => {
@@ -243,15 +230,15 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
       <div className={s.toolbarStart}>
         <div className={s.tools} role="group" aria-label={t('background-remover.editTools')}>
           {canvasTools.map(({ id, label, icon: Icon, shortcut }) => <Tooltip key={id}
-            content={shortcut ? <>{t(label)} <kbd>{shortcut}</kbd></> : t(label)}>
+            content={shortcut ? <>{t(label)} · <kbd>{shortcut}</kbd></> : t(label)}>
             <IconButton label={t(label)} variant="ghost" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
               disabled={!image || disabled && id !== 'view'}
-              onClick={() => onTool(id)}><Icon size={20} aria-hidden /></IconButton>
+              onClick={() => onTool(id)}><Icon size={18} aria-hidden /></IconButton>
           </Tooltip>)}
         </div>
         {adjustmentControls}
-        {historyControls}
       </div>
+      {historyControls}
       {fileActions}
     </div>
     {workspaceActions}
@@ -266,7 +253,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
           if (cropping && event.target instanceof HTMLCanvasElement) event.currentTarget.focus({ preventScroll: true });
         }}
         onPointerDown={event => {
-          if (!image || !frame || cropping && !temporaryPan || event.button !== 0 || points.current.size >= 2) return;
+          if (!image || !frame || cropping || event.button !== 0 || points.current.size >= 2) return;
           const point = pointerPoint(event);
           event.currentTarget.focus({ preventScroll: true });
           points.current.set(event.pointerId, point);
@@ -307,18 +294,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
           }
         }}
         onPointerUp={endPointer} onPointerCancel={endPointer} onLostPointerCapture={endPointer}
-        onPointerLeave={() => { cursorPoint.current = undefined; hideCursor(); }}
-        onKeyDown={event => {
-          if (!image || event.target !== event.currentTarget || event.ctrlKey || event.metaKey || event.altKey ||
-              event.nativeEvent.isComposing || drawing.current) return;
-          if (event.key === '0') setCamera(undefined);
-          else if (event.key === '1') actualSize();
-          else if (event.key === '+' || event.key === '=') zoom(1.25);
-          else if (event.key === '-') zoom(0.8);
-          else if (Object.hasOwn(arrowOffsets, event.key)) transform(1, origin, arrowOffsets[event.key]);
-          else return;
-          event.preventDefault();
-        }}>
+        onPointerLeave={() => { cursorPoint.current = undefined; hideCursor(); }}>
         {image && !crop && <>
           <div className={s.picture} data-background={mode === 'mask' ? 'black' : backdrop}
             style={{ width: width * current.scale, height: height * current.scale, translate: `${current.x}px ${current.y}px` }} />
@@ -327,7 +303,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
             frame={{ left, top, width: width * current.scale, height: height * current.scale }} />}
           <div ref={cursor} hidden className={s.brushCursor} aria-hidden />
         </>}
-        {crop?.(size, current, temporaryPan)}
+        {crop?.(size, current)}
         <div hidden={!!image} className={s.intake}>{intake}</div>
       </div>
       {cropActions}

@@ -8,15 +8,14 @@ import { InlineAlert } from '../../ui/InlineAlert';
 import { Tooltip } from '../../ui/Tooltip';
 import { saveBlob } from '../general/ui';
 import { constrainCrop, fromPercent, fullCrop, toPercent, type CropRect } from '../image-resize-crop/geometry';
-import { clamp, type PreviewPoint } from '../image/preview-geometry';
+import type { PreviewPoint } from '../image/preview-geometry';
 import type { ToolProps } from '../types';
 import { frameFor, mapRect, rotate, type Composition, type OutputBackground } from './composition';
 import { detectRemovalDevice } from './device';
-import { adjustmentTools, brushLimits, compareShortcut, editingTools, magicDirection, type EditingTool } from './editing-tools';
+import { adjustmentTools, compareShortcut, editingTools, magicDirection, type EditingTool } from './editing-tools';
 import { ApplyActions, BackgroundControls, CropControls, ExportControls, MaskAdjustment, MaskControls,
   type BackgroundKind, type ColorSettings, type ExportSettings, type PreviewBackdrop, type TransformAction } from './EditingControls';
 import { BackgroundRemoval, type InferenceState } from './inference-client';
-import { KeyboardShortcuts } from './KeyboardShortcuts';
 import { adjustMask } from './mask-edits';
 import { defaultSelection, preferredBackend, type Backend, type DeviceCapabilities, type Model } from './protocol';
 import { RemovalCanvas } from './RemovalCanvas';
@@ -41,7 +40,6 @@ const previewModes = [
 const isTextInput = (target: EventTarget | null) => target instanceof Element &&
   !!target.closest('textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"],input:not([type="file"],[type="button"],[type="checkbox"],[type="range"])');
 const keyboardControl = 'input,select,textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="slider"],[role="spinbutton"],[role="combobox"],[role="menu"],[role="listbox"],[role="dialog"],[role="alertdialog"],[aria-expanded="true"][aria-haspopup]';
-const activationControl = 'button,a[href],summary,[role="button"],[role="checkbox"],[role="radio"],[role="switch"]';
 const sameRect = (a: CropRect, b: CropRect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 
 function decode(file: File) {
@@ -81,7 +79,6 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const [error, setError] = useState<PlainMessageKey>();
   const [tool, setTool] = useState<EditingTool>('view');
   const [settings, setSettings] = useState<SettingsPanel>();
-  const [temporaryPan, setTemporaryPan] = useState(false);
   const [brush, setBrush] = useState({ size: 38, hardness: 75 });
   const [colorSettings, setColorSettings] = useState<ColorSettings>({ scope: 'connected', tolerance: 12 });
   const [colorSeed, setColorSeed] = useState<number>();
@@ -174,19 +171,6 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   }, [fullscreen]);
 
   useEffect(() => {
-    const release = (event: globalThis.KeyboardEvent) => {
-      if (event.code === 'Space' || event.key === ' ') setTemporaryPan(false);
-    };
-    const blur = () => setTemporaryPan(false);
-    window.addEventListener('keyup', release);
-    window.addEventListener('blur', blur);
-    return () => {
-      window.removeEventListener('keyup', release);
-      window.removeEventListener('blur', blur);
-    };
-  }, []);
-
-  useEffect(() => {
     const section = workbench.current;
     if (source && section && (document.activeElement === document.body || section.contains(document.activeElement))) {
       section.querySelector<HTMLElement>('[data-removal-stage] [data-picture]')?.focus({ preventScroll: true });
@@ -236,7 +220,6 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       setSourceKey(request);
       setTool('view');
       setSettings(undefined);
-      setTemporaryPan(false);
       setMode('original');
       setBackdrop('checker');
       beforeCompare.current = 'original';
@@ -510,25 +493,13 @@ export default function BackgroundRemover({ locale }: ToolProps) {
         !(target instanceof Element) || !event.currentTarget.contains(target)) return;
     const key = event.key.toUpperCase();
     if (target.closest(keyboardControl) && !(key === compareShortcut && target.closest('[data-compare-divider]'))) return;
-    if (key === 'ESCAPE' && !event.shiftKey && !event.ctrlKey && !event.metaKey && fullscreen && !ownsFullscreen.current &&
-        (!pendingPreview || editingDisabled || mode === 'compare')) {
-      event.preventDefault();
-      exitFullscreen();
-      return;
-    }
     if (!editor) return;
     if (event.ctrlKey || event.metaKey) {
       const redo = key === 'Y' && event.ctrlKey && !event.shiftKey || key === 'Z' && event.shiftKey;
       if ((key === 'Z' || redo) && history(redo)) event.preventDefault();
       return;
     }
-    if (event.code === 'Space' || event.key === ' ') {
-      if (target.closest(activationControl)) return;
-      event.preventDefault();
-      setTemporaryPan(true);
-      return;
-    }
-    if (editor.drawing || temporaryPan) return;
+    if (editor.drawing) return;
     if (key === compareShortcut && !event.shiftKey && !cropOpen) {
       event.preventDefault();
       if (!event.repeat) {
@@ -545,36 +516,6 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           if (!cropOpen) startCrop();
         } else chooseTool(command.id);
       }
-      return;
-    }
-    if (editingDisabled || mode === 'compare') return;
-    if (tool === 'erase' || tool === 'restore') {
-      const step = event.code === 'BracketLeft' || key === '[' || key === '{' ? -1
-        : event.code === 'BracketRight' || key === ']' || key === '}' ? 1 : 0;
-      if (step) {
-        event.preventDefault();
-        const setting = event.shiftKey ? 'hardness' : 'size';
-        const { min, max } = brushLimits[setting];
-        setBrush(previous => ({ ...previous, [setting]: clamp(previous[setting] + step * (event.shiftKey ? 5 : 10), min, max) }));
-        return;
-      }
-    }
-    if ((key !== 'ENTER' && key !== 'ESCAPE') || event.shiftKey || event.repeat ||
-        key === 'ENTER' && target.closest(activationControl)) return;
-    const apply = key === 'ENTER';
-    if (cropOpen) {
-      if (apply && (!cropSelection?.width || !cropSelection.height)) return;
-      event.preventDefault();
-      (apply ? applyCrop : cancelCrop)();
-    } else if (editPreview) {
-      if (apply && (color.pending || !previewMask)) return;
-      event.preventDefault();
-      (apply ? applyMaskPreview : cancelMaskPreview)();
-    } else if (backgroundDraft || invalidHex !== undefined) {
-      if (apply && (!backgroundDraft || invalidHex !== undefined)) return;
-      event.preventDefault();
-      if (apply && backgroundDraft) applyBackground(backgroundDraft);
-      else cancelBackground();
     }
   };
 
@@ -590,9 +531,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
 
   return <section ref={workbench} className={s.shell} aria-labelledby="tool-heading" data-background-workbench data-ready={ready || undefined}
     data-fullscreen={fullscreen || undefined}
-    onKeyDown={shortcut} onBlur={event => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setTemporaryPan(false);
-    }}>
+    onKeyDown={shortcut}>
     {error && !exportError && <InlineAlert tone="danger" announce="assertive" className={s.pageError}>{t(error)}</InlineAlert>}
     <div className={s.body} data-dragging={dragging || undefined}
       onDragEnter={event => { if (isFileDrag(event)) { event.preventDefault(); dragDepth.current += 1; setDragging(true); } }}
@@ -606,11 +545,11 @@ export default function BackgroundRemover({ locale }: ToolProps) {
         void receive(Array.from(event.dataTransfer.files));
       }}>
       <RemovalCanvas key={sourceKey} t={t} locale={locale} image={source} composition={composition} backgroundImage={backgroundImage}
-        previewMask={previewMask} mode={mode} tool={tool} brush={brush} temporaryPan={temporaryPan} disabled={editingDisabled} onTool={chooseTool}
+        previewMask={previewMask} mode={mode} tool={tool} brush={brush} disabled={editingDisabled} onTool={chooseTool}
         onEdit={refresh} onPick={pickColor} backdrop={backdrop}
         adjustmentControls={<div className={s.adjustments} role="group" aria-label={t('background-remover.adjustmentTools')}>
           {adjustmentTools.map(({ id, label, icon: Icon, shortcut }) => <ToolbarPanel key={id} label={t(label)} shortcut={shortcut}
-            icon={<Icon size={19} aria-hidden />} disabled={!source || editingDisabled} open={settings === id} active={id === 'crop' && cropOpen}
+            icon={<Icon size={18} aria-hidden />} disabled={!source || editingDisabled} open={settings === id} active={id === 'crop' && cropOpen}
             onOpenChange={open => changeSettings(id, open)}>
             {id === 'adjust' ? <MaskAdjustment t={t} adjustment={adjustment} onAdjustment={setAdjustment}
               onApply={applyMaskPreview} onCancel={cancelMaskPreview} modified={editor?.modified ?? false} disabled={editingDisabled || mode === 'compare'}
@@ -621,20 +560,23 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           </ToolbarPanel>)}
         </div>}
         historyControls={<div className={s.history} role="group" aria-label={t('background-remover.history')}>
-          <Tooltip content={t('background-remover.undo')}><IconButton label={t('background-remover.undo')} variant="ghost"
-            disabled={editingDisabled || mode === 'compare' || !editor?.canUndo} onClick={() => history(false)}><ArrowArcLeftIcon size={19} aria-hidden /></IconButton></Tooltip>
-          <Tooltip content={t('background-remover.redo')}><IconButton label={t('background-remover.redo')} variant="ghost"
-            disabled={editingDisabled || mode === 'compare' || !editor?.canRedo} onClick={() => history(true)}><ArrowArcRightIcon size={19} aria-hidden /></IconButton></Tooltip>
+          <Tooltip content={<>{t('background-remover.undo')} · <kbd>Ctrl/⌘+Z</kbd></>}><IconButton
+            label={t('background-remover.undo')} aria-keyshortcuts="Control+Z Meta+Z" variant="ghost"
+            disabled={editingDisabled || mode === 'compare' || !editor?.canUndo} onClick={() => history(false)}><ArrowArcLeftIcon size={18} aria-hidden /></IconButton></Tooltip>
+          <Tooltip content={<>{t('background-remover.redo')} · <kbd>Ctrl/⌘+Shift+Z</kbd> / <kbd>Ctrl+Y</kbd></>}><IconButton
+            label={t('background-remover.redo')} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" variant="ghost"
+            disabled={editingDisabled || mode === 'compare' || !editor?.canRedo} onClick={() => history(true)}><ArrowArcRightIcon size={18} aria-hidden /></IconButton></Tooltip>
         </div>}
-        workspaceActions={<div className={s.leftControls}>
-          <KeyboardShortcuts t={t} />
-          <WorkspaceActions t={t} canReset={canReset} canExport={canExport}
-            fullscreen={fullscreen} onReset={resetEdits} onFullscreen={toggleFullscreen} onExport={format => void exportImage(format)} />
-        </div>}
+        workspaceActions={<WorkspaceActions t={t} canReset={canReset} canExport={canExport}
+          fullscreen={fullscreen} onReset={resetEdits} onFullscreen={toggleFullscreen} onExport={format => void exportImage(format)} />}
         fileActions={<div className={s.fileActions}>
           <Tooltip content={openLabel}><IconButton label={openLabel} size="sm" variant="ghost"
-            disabled={!ready} onClick={openImage}><FolderOpenIcon size={19} aria-hidden /></IconButton></Tooltip>
-          <ToolbarPanel label={t('background-remover.adjustBackground')} icon={<PaintBucketIcon size={19} aria-hidden />}
+            disabled={!ready} onClick={openImage}>
+            <span className={s.toolbarCaption}>
+              <FolderOpenIcon size={18} aria-hidden /><span aria-hidden>{openLabel}</span>
+            </span>
+          </IconButton></Tooltip>
+          <ToolbarPanel label={t('background-remover.background')} icon={<PaintBucketIcon size={18} aria-hidden />}
             disabled={!source || opening || cropOpen} open={settings === 'background'} onOpenChange={open => changeSettings('background', open)}>
             {source && committed && <BackgroundControls t={t} background={committed.background} draft={backgroundDraft}
               invalidHex={invalidHex} onInvalidHex={setInvalidHex}
@@ -649,7 +591,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
               backdrop={backdrop} onBackdrop={setBackdrop} backdropDisabled={mode === 'mask'}
               disabled={editingDisabled || mode === 'compare'} />}
           </ToolbarPanel>
-          <ToolbarPanel label={t('background-remover.advancedExport')} icon={<ExportIcon size={19} aria-hidden />} primary
+          <ToolbarPanel label={t('background-remover.export')} icon={<ExportIcon size={18} aria-hidden />} primary
             disabled={!source || opening || cropOpen} open={settings === 'export'} onOpenChange={open => changeSettings('export', open)}>
             <ExportControls t={t} options={options} onOptions={setOptions} dimensions={dimensions}
               error={exportError} disabled={!canExport} onExport={format => void exportImage(format)} />
@@ -659,7 +601,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           {previewModes.map(([value, key, Icon]) => {
             const label = t(key);
             const compare = value === 'compare';
-            return <Tooltip key={value} content={compare ? <>{label} <kbd>{compareShortcut}</kbd></> : label}>
+            return <Tooltip key={value} content={compare ? <>{label} · <kbd>{compareShortcut}</kbd></> : label}>
               <IconButton label={label} variant="ghost" aria-pressed={mode === value} disabled={!source || cropOpen}
                 aria-keyshortcuts={compare ? compareShortcut : undefined}
                 onClick={() => choosePreview(compare && mode === 'compare' ? beforeCompare.current : value)}>
@@ -671,8 +613,8 @@ export default function BackgroundRemover({ locale }: ToolProps) {
         intake={<FileDropzone id={input} label={t('background-remover.drop')} hint={t('background-remover.paste')} accent="lavender" accept={accept} disabled={!ready}
           issueMessages={{ type: t('general.unsupportedFileType'), size: t('general.fileIsTooLarge'), count: t('general.tooManyFiles') }}
           onFilesReceived={receive} />}
-        crop={source && composition && cropOpen ? (viewport, view, panning) => <RemovalCrop image={source} composition={composition} background={backgroundImage}
-          viewport={viewport} view={view} panning={panning} t={t} selection={cropSelection} onChange={setCropSelection} /> : undefined}
+        crop={source && composition && cropOpen ? (viewport, view) => <RemovalCrop image={source} composition={composition} background={backgroundImage}
+          viewport={viewport} view={view} t={t} selection={cropSelection} onChange={setCropSelection} /> : undefined}
         cropActions={cropOpen && <div className={s.cropActions}>
           <ApplyActions t={t} action={t('background-remover.applyCrop')} apply={applyCrop} cancel={cancelCrop}
             disabled={!cropSelection?.width || !cropSelection.height || editingDisabled} />

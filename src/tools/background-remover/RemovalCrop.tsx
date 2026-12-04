@@ -9,13 +9,12 @@ import type { Dimensions } from './protocol';
 import type { RemovalImage } from './removal-image';
 import s from './BackgroundRemover.module.scss';
 
-export function RemovalCrop({ image, composition, background, viewport, view, panning, t, selection, onChange }: {
+export function RemovalCrop({ image, composition, background, viewport, view, t, selection, onChange }: {
   image: RemovalImage;
   composition: Composition;
   background?: ImageBitmap;
   viewport: Dimensions;
   view: PreviewView;
-  panning: boolean;
   t: Translate;
   selection?: PercentCrop;
   onChange: (crop: PercentCrop) => void;
@@ -38,7 +37,7 @@ export function RemovalCrop({ image, composition, background, viewport, view, pa
   return <div className={s.cropPlane} data-image-resize-crop role="group" aria-label={t('background-remover.cropCanvas')}>
     <ReactCrop style={{ ...display, position: 'absolute', left: '50%', top: '50%', maxWidth: 'none',
       transform: `translate(-50%, -50%) translate(${view.x}px, ${view.y}px)` }}
-      crop={selection} ruleOfThirds keepSelection disabled={panning} onChange={(_, percent) => onChange(percent)}
+      crop={selection} ruleOfThirds keepSelection onChange={(_, percent) => onChange(percent)}
       ariaLabels={{
         cropArea: t('background-remover.cropCanvas'),
         nwDragHandle: t('background-remover.cropHandle.nw'), nDragHandle: t('background-remover.cropHandle.n'),

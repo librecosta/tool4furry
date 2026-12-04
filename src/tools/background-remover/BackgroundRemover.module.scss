@@ -53,7 +53,7 @@
   }
 
   .toolbar, .toolbarStart, .fileActions, .tools, .canvasFooter,
-  .adjustments, .history, .backdrops, .leftControls, .quickActions, .previewModes, .zoomButtons {
+  .adjustments, .history, .backdrops, .quickActions, .previewModes, .zoomButtons {
     display: flex;
     gap: var(--t4f-space-4);
     align-items: center;
@@ -61,11 +61,11 @@
   }
 
   .toolbar {
-    --toolbar-icon-width: 36px;
+    --toolbar-button-width: 34px;
+    --toolbar-button-height: 34px;
     --toolbar-divider: color-mix(in srgb, var(--t4f-text-secondary) 30%, transparent);
     grid-area: toolbar;
     flex-wrap: wrap;
-    justify-content: space-between;
     gap: var(--t4f-space-4);
     padding: var(--t4f-space-4) var(--t4f-space-8);
     border-radius: var(--t4f-radius-lg) var(--t4f-radius-lg) 0 0;
@@ -76,8 +76,8 @@
 
   .toolbar :is(.tools, .adjustments, .history, .fileActions) { gap: 2px; }
   .toolbar button {
-    inline-size: var(--toolbar-icon-width);
-    block-size: 38px;
+    inline-size: var(--toolbar-button-width);
+    block-size: var(--toolbar-button-height);
     min-inline-size: 0;
     min-block-size: 0;
     padding: 0;
@@ -98,15 +98,43 @@
     }
   }
 
-  @container (max-width: 440px) {
-    .toolbar { --toolbar-icon-width: 34px; padding-inline: var(--t4f-space-4); }
+  .toolbarCaption {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--t4f-space-4);
+    white-space: nowrap;
+
+    > span { display: none; }
   }
 
-  @container (max-width: 350px) {
-    .toolbar { --toolbar-icon-width: 28px; }
-    .toolbarStart { gap: 2px; }
-    .adjustments, .history { padding-inline-start: var(--t4f-space-4); }
-    .toolbar :is(.tools, .adjustments, .history, .fileActions) { gap: 1px; }
+  @container (min-width: 740px) {
+    .toolbar button:has(.toolbarCaption) { inline-size: auto; padding-inline: var(--t4f-space-8); }
+    .toolbarCaption > span { display: inline; }
+  }
+
+  @media (pointer: coarse) {
+    .toolbar {
+      --toolbar-button-width: 40px;
+      --toolbar-button-height: 44px;
+    }
+  }
+
+  @container (max-width: 440px) {
+    .toolbar {
+      --toolbar-button-width: 36px;
+      --toolbar-button-height: 42px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding-inline: var(--t4f-space-4);
+    }
+
+    .toolbarStart { grid-column: 1 / -1; }
+    .adjustments { padding-inline-start: var(--t4f-space-4); }
+    .history {
+      padding-inline-start: 0;
+
+      &::before { display: none; }
+    }
   }
 
   .quickActions, .previewModes, .zoomButtons {
@@ -118,7 +146,7 @@
     button { inline-size: 34px; block-size: 34px; min-inline-size: 0; min-block-size: 0; padding: 0; }
   }
 
-  .leftControls {
+  .quickActions {
     grid-area: actions;
     align-self: end;
     justify-self: start;
@@ -126,9 +154,8 @@
     margin: 0 var(--t4f-space-4) var(--t4f-space-4) var(--t4f-space-8);
   }
 
-  .quickActions, .previewModes { flex-direction: column; }
-
   .previewModes {
+    flex-direction: column;
     grid-area: preview;
     align-self: end;
     justify-self: end;
@@ -295,18 +322,6 @@
     button { min-inline-size: 0; padding-inline: var(--t4f-space-4); }
   }
 
-  .shortcutsTrigger { inline-size: 40px; min-inline-size: 0; padding-inline: 0; }
-  .shortcuts {
-    width: min(330px, calc(100vw - 24px));
-    max-width: none;
-    max-height: min(70dvh, 480px);
-    overflow-y: auto;
-
-    dl { display: grid; gap: var(--t4f-space-8); margin: var(--t4f-space-8) 0 0; }
-    dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--t4f-space-8); }
-    dd { margin: 0; text-align: end; }
-  }
-
   .intake { width: min(80%, 410px); }
   .canvasFooter { grid-area: footer; min-height: 44px; padding: 0 var(--t4f-space-8) var(--t4f-space-4); }
   .zoomButtons { margin-inline-start: auto; }
@@ -446,8 +461,8 @@
       grid-template-rows: auto clamp(278px, 48svh, 465px) auto auto;
       grid-template-areas: 'toolbar toolbar' 'stage stage' 'actions actions' 'preview footer';
     }
-    .leftControls, .quickActions, .previewModes { flex-direction: row; }
-    .leftControls, .previewModes { margin: 0 var(--t4f-space-4) var(--t4f-space-4); }
+    .quickActions, .previewModes { flex-direction: row; }
+    .quickActions, .previewModes { margin: 0 var(--t4f-space-4) var(--t4f-space-4); }
     .previewModes { justify-self: start; }
     .quickDivider { inline-size: 0; block-size: 20px; border-block-start: 0; border-inline-start: 1px solid var(--t4f-border); margin: 0 2px; }
     .canvasFooter { padding-inline: var(--t4f-space-4); }

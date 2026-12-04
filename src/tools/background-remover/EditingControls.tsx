@@ -140,7 +140,7 @@ export function BackgroundControls({ t, background, draft, invalidHex, onInvalid
 
   return <div className={s.controlSection}>
     <div>
-      <div id={backdropLabel}>{t('background-remover.background')}</div>
+      <div id={backdropLabel}>{t('background-remover.previewBackground')}</div>
       <div className={s.backdrops} role="group" aria-labelledby={backdropLabel}>
         {previewBackdrops.map(([value, key]) => <Tooltip key={value} content={t(key)}>
           <IconButton label={t(key)} variant="ghost" aria-pressed={backdrop === value} disabled={backdropDisabled}
@@ -219,7 +219,6 @@ export function ExportControls({ t, options, onOptions, dimensions, disabled, on
     <SliderField label={t('background-remover.lossyQuality')} value={options.quality} min={1}
       unit="%" onValueChange={quality => onOptions({ ...options, quality })} accent="lavender" />
     <CheckboxField label={t('background-remover.trim')} checked={options.trim} onCheckedChange={trim => onOptions({ ...options, trim })} />
-    <p className={s.note}>{t('background-remover.jpegHint')}</p>
     {error && <InlineAlert tone="danger" announce="assertive">{error}</InlineAlert>}
     <div className={s.exportDownloads}>
       {exportFormats.map(([format, label, Icon]) => <Button key={format} size="sm" variant="secondary" disabled={disabled}

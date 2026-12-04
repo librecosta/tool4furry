@@ -12,7 +12,7 @@ export const canvasTools = [
 ] as const;
 
 export const adjustmentTools = [
-  { id: 'adjust', label: 'background-remover.adjust', icon: SlidersHorizontalIcon, shortcut: undefined },
+  { id: 'adjust', label: 'background-remover.mask', icon: SlidersHorizontalIcon, shortcut: undefined },
   { id: 'crop', label: 'background-remover.crop', icon: CropIcon, shortcut: 'C' },
 ] as const;
 
