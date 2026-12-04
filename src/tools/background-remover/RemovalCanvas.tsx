@@ -37,7 +37,7 @@ function gesture(points: ReadonlyMap<number, PreviewPoint>) {
 }
 
 export function RemovalCanvas({ t, locale, image, composition, backgroundImage, previewMask, mode, tool, disabled, temporaryPan, brush,
-  onTool, onEdit, onPick, intake, crop, overlay }: {
+  onTool, onEdit, onPick, previewControls, intake, crop, overlay }: {
   t: Translate;
   locale: string;
   image?: RemovalImage;
@@ -52,6 +52,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   onTool: (tool: EditingTool) => void;
   onEdit: () => void;
   onPick: (point: PreviewPoint) => void;
+  previewControls: ReactNode;
   intake: ReactNode;
   crop?: (viewport: PreviewSize, view: PreviewView, panning: boolean) => ReactNode;
   overlay?: ReactNode;
@@ -235,14 +236,17 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     showCursor(point, event.pointerType);
   };
 
-  return <>
-    <div className={s.tools} role="group" aria-label={t('background-remover.editTools')}>
-      {editingTools.map(({ id, label, icon: Icon, shortcut }) => <Tooltip key={id}
-        content={shortcut ? <>{t(label)} <kbd>{shortcut}</kbd></> : t(label)}>
-        <IconButton label={t(label)} variant="ghost" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
-          disabled={!image || disabled && id !== 'view'}
-          onClick={() => onTool(id)}><Icon size={21} aria-hidden /></IconButton>
-      </Tooltip>)}
+  return <div className={s.workspace}>
+    <div className={s.toolbar}>
+      <div className={s.tools} role="group" aria-label={t('background-remover.editTools')}>
+        {editingTools.map(({ id, label, icon: Icon, shortcut }) => <Tooltip key={id}
+          content={shortcut ? <>{t(label)} <kbd>{shortcut}</kbd></> : t(label)}>
+          <IconButton label={t(label)} variant="ghost" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
+            disabled={!image || disabled && id !== 'view'}
+            onClick={() => onTool(id)}><Icon size={21} aria-hidden /></IconButton>
+        </Tooltip>)}
+      </div>
+      {previewControls}
     </div>
     <div className={s.stage} data-removal-stage>
       <div ref={stage} className={s.viewport} role={image ? 'region' : undefined} tabIndex={image ? 0 : undefined}
@@ -342,5 +346,5 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
         </Tooltip>
       </div>
     </div>
-  </>;
+  </div>;
 }

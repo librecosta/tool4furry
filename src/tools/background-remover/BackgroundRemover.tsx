@@ -502,23 +502,23 @@ export default function BackgroundRemover({ locale }: ToolProps) {
         setDragging(false);
         void receive(Array.from(event.dataTransfer.files));
       }}>
-      <div className={s.previewBar}>
-        <div className={s.previewChoices}>
-          <SegmentedControl<PreviewMode> label={t('background-remover.preview')} value={mode} items={previewModes}
-            onValueChange={choosePreview} density="compact" />
-          <Tooltip content={<>{t('background-remover.compare')} <kbd>{compareShortcut}</kbd></>}>
-            <Button size="sm" variant="ghost" className={s.compareToggle} aria-pressed={mode === 'compare'}
-              aria-keyshortcuts={compareShortcut} disabled={!source || cropOpen}
-              onClick={() => choosePreview(mode === 'compare' ? beforeCompare.current : 'compare')}>
-              {t('background-remover.compare')}
-            </Button>
-          </Tooltip>
-        </div>
-        <KeyboardShortcuts t={t} />
-      </div>
       <RemovalCanvas key={sourceKey} t={t} locale={locale} image={source} composition={composition} backgroundImage={backgroundImage}
         previewMask={previewMask} mode={mode} tool={tool} brush={brush} temporaryPan={temporaryPan} disabled={editingDisabled} onTool={chooseTool}
         onEdit={refresh} onPick={pickColor}
+        previewControls={<div className={s.previewControls}>
+          <div className={s.previewChoices}>
+            <SegmentedControl<PreviewMode> label={t('background-remover.preview')} value={mode} items={previewModes}
+              onValueChange={choosePreview} density="compact" />
+            <Tooltip content={<>{t('background-remover.compare')} <kbd>{compareShortcut}</kbd></>}>
+              <Button size="sm" variant="ghost" className={s.compareToggle} aria-pressed={mode === 'compare'}
+                aria-keyshortcuts={compareShortcut} disabled={!source || cropOpen}
+                onClick={() => choosePreview(mode === 'compare' ? beforeCompare.current : 'compare')}>
+                {t('background-remover.compare')}
+              </Button>
+            </Tooltip>
+          </div>
+          <KeyboardShortcuts t={t} />
+        </div>}
         intake={<FileDropzone id={input} label={t('background-remover.drop')} hint={t('background-remover.paste')} accent="lavender" accept={accept} disabled={!ready}
           issueMessages={{ type: t('general.unsupportedFileType'), size: t('general.fileIsTooLarge'), count: t('general.tooManyFiles') }}
           onFilesReceived={receive} />}
