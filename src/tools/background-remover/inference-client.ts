@@ -13,7 +13,6 @@ export type InferenceState = {
   startedAt?: number;
   phaseStartedAt?: number;
   finishedAt?: number;
-  lastResult?: RemovalResult & { image: Blob; selection: Selection };
 };
 
 export function removalElapsed(state: InferenceState, now = performance.now()) {
@@ -31,7 +30,10 @@ export class BackgroundRemoval {
   private pending?: RunRequest;
   private serial = 0;
 
-  constructor(private readonly onChange: (state: InferenceState) => void) {}
+  constructor(
+    private readonly onChange: (state: InferenceState) => void,
+    private readonly onResult: (result: RemovalResult, image: Blob, selection: Selection) => void,
+  ) {}
 
   private update(patch: Partial<InferenceState>) {
     this.state = { ...this.state, ...patch };
@@ -57,7 +59,7 @@ export class BackgroundRemoval {
   replaceSource() {
     if (this.pending) this.dispose();
     this.update({
-      phase: 'idle', source: undefined, progress: undefined, error: undefined, lastResult: undefined,
+      phase: 'idle', source: undefined, progress: undefined, error: undefined,
       runtime: this.worker ? this.state.runtime : undefined,
       startedAt: undefined, phaseStartedAt: undefined, finishedAt: undefined,
     });
@@ -122,11 +124,15 @@ export class BackgroundRemoval {
           this.update({ runtime: data.runtime });
           break;
         case 'completed':
+          try {
+            this.onResult(data.result, request.image, { model: request.model, backend: request.backend });
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            this.fail({ code: error instanceof RangeError ? 'memory' : 'result', message, phase: 'preparing-result' });
+            break;
+          }
           this.pending = undefined;
-          this.update({
-            phase: 'completed', finishedAt: performance.now(),
-            lastResult: { ...data.result, image: request.image, selection: this.state.selection },
-          });
+          this.update({ phase: 'completed', finishedAt: performance.now() });
           break;
         case 'failed':
           this.fail(data.error);

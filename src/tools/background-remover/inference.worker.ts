@@ -1,6 +1,6 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import { adapterInfo, getAdapter } from './device';
-import { applyInitialMask, modelProbability, normalizeInput } from './mask';
+import { createInitialMask, modelProbability, normalizeInput } from './mask';
 import { models, type Failure, type RunRequest, type Runtime, type WorkerMessage, type WorkPhase } from './protocol';
 import { assetUrl, readManifest, readResources } from './static-assets';
 
@@ -113,15 +113,8 @@ async function run({ id, image, model, backend }: RunRequest) {
     const probability = modelProbability(await output.getData() as Float32Array, size, model);
 
     step('preparing-result', 'result');
-    const { canvas, ctx } = surface(source.width, source.height);
-    ctx.drawImage(bitmap, 0, 0);
-    const pixels = ctx.getImageData(0, 0, source.width, source.height);
-    const initialMask = applyInitialMask(pixels.data, source, probability, model);
-    ctx.putImageData(pixels, 0, 0);
-    const png = await canvas.convertToBlob({ type: 'image/png' });
-    canvas.width = 0;
-    canvas.height = 0;
-    send({ id, type: 'completed', result: { source, probability, initialMask, png, reusedSession, runtime } },
+    const initialMask = createInitialMask(source, probability, model);
+    send({ id, type: 'completed', result: { source, probability, initialMask, reusedSession, runtime } },
       [probability.values.buffer, initialMask.buffer]);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

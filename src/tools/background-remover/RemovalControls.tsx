@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CheckIcon, LightningIcon, SparkleIcon } from '@phosphor-icons/react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { Collapsible } from '../../ui/Disclosure';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { Progress } from '../../ui/Progress';
@@ -79,11 +80,14 @@ export function ProcessingNotice({ t, locale, state, retained, onCancel }: {
   </div>;
 }
 
-export function RemovalControls({ t, locale, state, device, busy, canRun, retained, onModel, onBackend, onRun }: {
+export function RemovalControls({ t, locale, state, device, busy, canRun, modified, onModel, onBackend, onRun, children, output }: {
   t: Translate; locale: string; state: InferenceState; device?: DeviceCapabilities; busy: boolean; canRun: boolean;
-  retained: boolean; onModel: (model: Model) => void; onBackend: (backend: Backend) => void; onRun: () => void;
+  modified: boolean; onModel: (model: Model) => void; onBackend: (backend: Backend) => void; onRun: () => void;
+  children?: ReactNode;
+  output?: ReactNode;
 }) {
   const [deviceOpen, setDeviceOpen] = useState(false);
+  const [confirmRun, setConfirmRun] = useState(false);
   const { selection, runtime, error } = state;
   const backendLabel = (backend: Backend) => t(backend === 'webgpu' ? 'background-remover.webgpu' : 'background-remover.wasm');
   const availability = (available?: boolean) => t(available === undefined ? 'background-remover.unknown'
@@ -91,10 +95,14 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, retain
   const mb = new Intl.NumberFormat(locale, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 });
   const total = (model: Model, backend: Backend) => (removalAssetBytes.models[model] + removalAssetBytes.runtime[backend]) / 1_000_000;
   const retry = state.phase === 'failed' || state.phase === 'cancelled';
-  const lastModel = state.lastResult?.selection.model;
-  const lastBackend = state.lastResult?.selection.backend;
+  const runLabel = t(retry ? 'background-remover.retry' : 'background-remover.remove');
+  const run = <Button variant="primary" className={s.run} disabled={!canRun || busy} onClick={modified ? undefined : onRun}>
+    <SparkleIcon size={18} aria-hidden /> {runLabel}
+  </Button>;
 
   return <aside className={s.inspector} aria-label={t('background-remover.removal')}>
+    {children}
+    <section className={s.controlSection}>
     <h2>{t('background-remover.removal')}</h2>
     <div className={s.models} role="group" aria-label={t('background-remover.removal')}>
       {models.map(({ id, icon: Icon, name, hint }) => {
@@ -116,13 +124,12 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, retain
     </div>
     <p className={s.note}>{t('background-remover.firstUse')}</p>
     {selection.model === 'birefnet' && device?.detailedMemoryWarning && <InlineAlert tone="warning">{t('background-remover.memoryWarning')}</InlineAlert>}
-    <Button variant="primary" className={s.run} disabled={!canRun || busy} onClick={onRun}>
-      <SparkleIcon size={18} aria-hidden /> {t(retry ? 'background-remover.retry' : 'background-remover.remove')}
-    </Button>
+    {modified ? <ConfirmDialog open={confirmRun} onOpenChange={setConfirmRun} title={t('background-remover.replaceMask')}
+      description={t('background-remover.replaceMaskHint')} confirmLabel={runLabel}
+      cancelLabel={t('background-remover.cancel')} trigger={run} onConfirm={onRun} /> : run}
     {error && <InlineAlert tone="danger" announce="assertive">{t(failures[error.code])}</InlineAlert>}
-    {retained && lastModel && (state.phase !== 'completed' || lastModel !== selection.model || lastBackend !== selection.backend) && (
-      <p className={s.note}>{t('background-remover.kept', { model: modelLabel(t, lastModel) })}</p>
-    )}
+    </section>
+    {output}
     <div className={s.runtime}>
       <Collapsible label={t('background-remover.device')} open={deviceOpen} onOpenChange={setDeviceOpen}>
         <SelectField label={t('background-remover.backend')} value={selection.backend} disabled={busy}

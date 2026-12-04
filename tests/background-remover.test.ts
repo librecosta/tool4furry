@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BackgroundRemoval, type InferenceState } from '../src/tools/background-remover/inference-client';
-import { applyInitialMask, modelProbability, normalizeInput } from '../src/tools/background-remover/mask';
+import { createInitialMask, modelProbability, normalizeInput } from '../src/tools/background-remover/mask';
 import type { RunRequest, WorkerMessage } from '../src/tools/background-remover/protocol';
 
 describe('background removal model contracts', () => {
@@ -16,25 +16,21 @@ describe('background removal model contracts', () => {
     expect(() => modelProbability(new Float32Array([NaN]), 1, 'u2netp')).toThrow();
   });
 
-  it('inverts the square stretch at pixel centers and multiplies source alpha without altering RGB', () => {
+  it('inverts the square stretch at pixel centers and preserves the probability grid', () => {
     const grid = { width: 2, height: 2, values: new Float32Array([0, 1, 0, 1]) };
-    const rgba = new Uint8ClampedArray([10, 20, 30, 255, 40, 50, 60, 128, 70, 80, 90, 0]);
-    const mask = applyInitialMask(rgba, { width: 3, height: 1 }, grid, 'birefnet');
+    const mask = createInitialMask({ width: 3, height: 1 }, grid, 'birefnet');
     expect([...mask]).toEqual([0, 128, 255]);
-    expect([...rgba]).toEqual([10, 20, 30, 0, 40, 50, 60, 64, 70, 80, 90, 0]);
     expect([...grid.values]).toEqual([0, 1, 0, 1]);
   });
 
   it('remaps Quick Removal continuously after interpolation', () => {
     const grid = { width: 2, height: 1, values: new Float32Array([0, 1]) };
-    const rgba = new Uint8ClampedArray(12).fill(255);
-    const mask = applyInitialMask(rgba, { width: 3, height: 1 }, grid, 'u2netp');
+    const mask = createInitialMask({ width: 3, height: 1 }, grid, 'u2netp');
     expect([...mask]).toEqual([0, 143, 255]);
-    expect([rgba[3], rgba[7], rgba[11]]).toEqual([0, 143, 255]);
   });
 });
 
-it('clears a replaced image result, reuses an idle worker and ignores a replaced pending task', () => {
+it('reuses an idle worker and never delivers the result of a replaced pending task', () => {
   const workers: TestWorker[] = [];
   class TestWorker {
     onmessage?: ({ data }: { data: WorkerMessage }) => void;
@@ -47,20 +43,22 @@ it('clears a replaced image result, reuses an idle worker and ignores a replaced
     const initial = new Blob(['first']);
     const next = new Blob(['next']);
     let state: InferenceState | undefined;
-    const controller = new BackgroundRemoval(value => { state = value; });
+    const onResult = vi.fn();
+    const controller = new BackgroundRemoval(value => { state = value; }, onResult);
     controller.run(initial);
     const [worker] = workers;
     const result = {
       source: { width: 1, height: 1 }, probability: { width: 1, height: 1, values: new Float32Array([1]) },
-      initialMask: new Uint8ClampedArray([255]), png: new Blob(), reusedSession: false,
+      initialMask: new Uint8ClampedArray([255]), reusedSession: false,
       runtime: { status: 'ready', backend: 'wasm', cpuFallbackAllowed: false } as const,
     };
     const completed = (id: number) => worker.onmessage?.({ data: { type: 'completed', id, result } });
     completed(worker.postMessage.mock.calls[0][0].id);
-    expect(state?.lastResult?.image).toBe(initial);
+    expect(onResult).toHaveBeenCalledWith(result, initial, { model: 'u2netp', backend: 'wasm' });
+    expect(state?.phase).toBe('completed');
 
     controller.replaceSource();
-    expect(state).toMatchObject({ phase: 'idle', lastResult: undefined });
+    expect(state?.phase).toBe('idle');
     controller.run(next);
     expect(workers).toHaveLength(1);
     expect(worker.postMessage.mock.calls[1][0].image).toBe(next);
@@ -68,7 +66,8 @@ it('clears a replaced image result, reuses an idle worker and ignores a replaced
     controller.replaceSource();
     expect(worker.terminate).toHaveBeenCalledOnce();
     completed(worker.postMessage.mock.calls[1][0].id);
-    expect(state).toMatchObject({ phase: 'idle', lastResult: undefined });
+    expect(state?.phase).toBe('idle');
+    expect(onResult).toHaveBeenCalledOnce();
   } finally {
     vi.unstubAllGlobals();
   }

@@ -45,9 +45,8 @@ function axis(target: number, size: number) {
   return { indices, fractions };
 }
 
-// Keep the original model grid intact for later editing. Only the PNG uses source alpha.
-export function applyInitialMask(
-  rgba: Uint8ClampedArray, { width, height }: Dimensions, grid: Probability, model: Model,
+export function createInitialMask(
+  { width, height }: Dimensions, grid: Probability, model: Model,
 ) {
   const mask = new Uint8ClampedArray(width * height);
   const columns = axis(width, grid.width);
@@ -66,9 +65,7 @@ export function applyInitialMask(
       const bottom = grid.values[row1 + x0] * (1 - dx) + grid.values[row1 + x1] * dx;
       const probability = top * (1 - dy) + bottom * dy;
       const alpha = quick ? clamp01((probability - 0.05) / (0.85 - 0.05)) : probability;
-      const index = y * width + x;
-      mask[index] = Math.round(255 * alpha);
-      rgba[index * 4 + 3] *= alpha;
+      mask[y * width + x] = Math.round(255 * alpha);
     }
   }
   return mask;

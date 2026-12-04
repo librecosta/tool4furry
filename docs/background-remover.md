@@ -16,9 +16,13 @@ Open the draft tool on CN at `http://127.0.0.1:4321/tools/background-remover/` o
 
 ## Workbench interface
 
-The workbench accepts a file selection, drop or pasted image. It opens on Original, with PNG export available before inference. Original, Result and Mask share the same view transform. The checkerboard, white and black preview backgrounds affect only the display. On the canvas, drag to pan, pinch or Ctrl/Command-scroll to zoom, and use `0` to fit or `1` for actual size.
+The workbench accepts file selection, drop or paste. You can edit from the original image or use either model to generate an initial mask. Original, Result and Mask share the same view transform. Use View to pan, pinch or Ctrl/Command-scroll to zoom, and press `0` to fit or `1` for actual size. Press Ctrl/Command+Z to undo and Ctrl/Command+Shift+Z or Ctrl+Y to redo.
 
-One `BackgroundRemoval` controller owns the resident Worker. Selecting a different model or backend releases it. Cancelling or failing keeps the current source, view and last successful PNG. A source replacement discards that result and can reuse an idle session. The last result retains the original probability grid and initial mask. P2 uses that mask as the effective model mask and displays the alpha of the same source-alpha-composited PNG it exports.
+One `BackgroundRemoval` controller owns the resident Worker. Selecting a different model or backend releases it. The worker returns the original probability grid and initial mask. A successful run adds a history step so the previous mask can be restored. Cancelling or failing leaves the current mask, composition, view and history in place. Source replacement clears editing history and can reuse an idle session.
+
+Erase, restore, color removal and mask adjustment edit a byte-per-pixel mask in original image coordinates. The renderer multiplies source Alpha by the mask before applying crop, rotation and flips. A brush gesture records touched mask tiles. Whole-mask edits and composition settings have bounded history. The canvas updates dirty mask regions and the renderer also produces the final export. Color previews coalesce requests in a temporary local worker so large flood fills leave the canvas and sliders responsive.
+
+The checkerboard, white and black preview backgrounds affect the display. Transparent, solid, blurred original and local custom image backgrounds are output settings. PNG is the default, WebP supports Alpha and JPEG requires an opaque result. Trimming uses foreground Alpha even when the artboard has an opaque background, and a fully transparent foreground retains the current frame.
 
 The byte counter measures the model and, for WebGPU, the Asyncify WASM stream. Read bytes can come from the HTTP cache or the network. On CPU WASM, ORT streams its paired runtime during the indeterminate initialization stage. Separately loaded JavaScript and runtime factories have no byte indicator. First-use estimates include the complete pinned runtime and model. The asset preparer checks those estimates against the manifest inputs.
 

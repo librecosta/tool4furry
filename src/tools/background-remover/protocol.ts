@@ -54,7 +54,6 @@ export type RemovalResult = {
   probability: Probability;
   // One mask byte per original image pixel, before multiplication by source alpha.
   initialMask: Uint8ClampedArray<ArrayBuffer>;
-  png: Blob;
   reusedSession: boolean;
   runtime: Runtime;
 };
