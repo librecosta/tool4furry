@@ -16,7 +16,7 @@ Open the draft tool on CN at `http://127.0.0.1:4321/tools/background-remover/` o
 
 ## Workbench interface
 
-The workbench accepts file selection, drop or paste. You can edit from the original image or use either model to generate an initial mask. Original, Result, Mask and Before / After share the same view transform. Drag the comparison divider to inspect the crop and background alongside the original. Use View to pan, pinch or Ctrl/Command-scroll to zoom, and use the canvas controls for Fit or Actual size. Tooltips show shortcuts for tool selection, comparison, undo and redo.
+The workbench accepts file selection, drop or paste. You can edit from the original image or use either model to generate an initial mask. Original, Result, Mask and Before / After share the same view transform. Drag the comparison divider to inspect the crop and background alongside the original. Use View to pan, pinch or Ctrl/Command-scroll to zoom, and use the canvas controls for Fit or Actual size. The info button above the lower-left controls lists the current shortcuts. Individual tooltips also show their shortcuts.
 
 One `BackgroundRemoval` controller owns the resident Worker. Selecting a different model or backend releases it. The worker returns the original probability grid and initial mask. A successful run adds a history step so the previous mask can be restored. Cancelling or failing leaves the current mask, composition, view and history in place. Source replacement clears editing history and can reuse an idle session.
 

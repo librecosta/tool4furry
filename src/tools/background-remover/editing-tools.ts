@@ -20,6 +20,7 @@ export const editingTools = [...canvasTools, ...adjustmentTools] as const;
 
 export type EditingTool = typeof editingTools[number]['id'];
 export const compareShortcut = 'X';
+export const historyShortcutLabels = { undo: 'Ctrl/⌘+Z', redo: 'Ctrl/⌘+Shift+Z / Ctrl+Y' };
 export const brushLimits = { size: { min: 1, max: 500 }, hardness: { min: 0, max: 100 } };
 
 export function magicDirection(tool: EditingTool): MaskDirection | undefined {

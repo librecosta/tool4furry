@@ -12,10 +12,11 @@ import type { PreviewPoint } from '../image/preview-geometry';
 import type { ToolProps } from '../types';
 import { frameFor, mapRect, rotate, type Composition, type OutputBackground } from './composition';
 import { detectRemovalDevice } from './device';
-import { adjustmentTools, compareShortcut, editingTools, magicDirection, type EditingTool } from './editing-tools';
+import { adjustmentTools, compareShortcut, editingTools, historyShortcutLabels, magicDirection, type EditingTool } from './editing-tools';
 import { ApplyActions, BackgroundControls, CropControls, ExportControls, MaskAdjustment, MaskControls,
   type BackgroundKind, type ColorSettings, type ExportSettings, type PreviewBackdrop, type TransformAction } from './EditingControls';
 import { BackgroundRemoval, type InferenceState } from './inference-client';
+import { KeyboardShortcuts } from './KeyboardShortcuts';
 import { adjustMask } from './mask-edits';
 import { defaultSelection, preferredBackend, type Backend, type DeviceCapabilities, type Model } from './protocol';
 import { RemovalCanvas } from './RemovalCanvas';
@@ -560,15 +561,18 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           </ToolbarPanel>)}
         </div>}
         historyControls={<div className={s.history} role="group" aria-label={t('background-remover.history')}>
-          <Tooltip content={<>{t('background-remover.undo')} · <kbd>Ctrl/⌘+Z</kbd></>}><IconButton
+          <Tooltip content={<>{t('background-remover.undo')} · <kbd>{historyShortcutLabels.undo}</kbd></>}><IconButton
             label={t('background-remover.undo')} aria-keyshortcuts="Control+Z Meta+Z" variant="ghost"
             disabled={editingDisabled || mode === 'compare' || !editor?.canUndo} onClick={() => history(false)}><ArrowArcLeftIcon size={18} aria-hidden /></IconButton></Tooltip>
-          <Tooltip content={<>{t('background-remover.redo')} · <kbd>Ctrl/⌘+Shift+Z</kbd> / <kbd>Ctrl+Y</kbd></>}><IconButton
+          <Tooltip content={<>{t('background-remover.redo')} · <kbd>{historyShortcutLabels.redo}</kbd></>}><IconButton
             label={t('background-remover.redo')} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" variant="ghost"
             disabled={editingDisabled || mode === 'compare' || !editor?.canRedo} onClick={() => history(true)}><ArrowArcRightIcon size={18} aria-hidden /></IconButton></Tooltip>
         </div>}
-        workspaceActions={<WorkspaceActions t={t} canReset={canReset} canExport={canExport}
-          fullscreen={fullscreen} onReset={resetEdits} onFullscreen={toggleFullscreen} onExport={format => void exportImage(format)} />}
+        workspaceActions={<div className={s.leftControls}>
+          <KeyboardShortcuts t={t} />
+          <WorkspaceActions t={t} canReset={canReset} canExport={canExport}
+            fullscreen={fullscreen} onReset={resetEdits} onFullscreen={toggleFullscreen} onExport={format => void exportImage(format)} />
+        </div>}
         fileActions={<div className={s.fileActions}>
           <Tooltip content={openLabel}><IconButton label={openLabel} size="sm" variant="ghost"
             disabled={!ready} onClick={openImage}>
