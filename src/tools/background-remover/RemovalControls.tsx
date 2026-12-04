@@ -80,11 +80,10 @@ export function ProcessingNotice({ t, locale, state, retained, onCancel }: {
   </div>;
 }
 
-export function RemovalControls({ t, locale, state, device, busy, canRun, modified, onModel, onBackend, onRun, children, output }: {
+export function RemovalControls({ t, locale, state, device, busy, canRun, modified, onModel, onBackend, onRun, children }: {
   t: Translate; locale: string; state: InferenceState; device?: DeviceCapabilities; busy: boolean; canRun: boolean;
   modified: boolean; onModel: (model: Model) => void; onBackend: (backend: Backend) => void; onRun: () => void;
   children?: ReactNode;
-  output?: ReactNode;
 }) {
   const [deviceOpen, setDeviceOpen] = useState(false);
   const [confirmRun, setConfirmRun] = useState(false);
@@ -129,7 +128,6 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, modifi
       cancelLabel={t('background-remover.cancel')} trigger={run} onConfirm={onRun} /> : run}
     {error && <InlineAlert tone="danger" announce="assertive">{t(failures[error.code])}</InlineAlert>}
     </section>
-    {output}
     <div className={s.runtime}>
       <Collapsible label={t('background-remover.device')} open={deviceOpen} onOpenChange={setDeviceOpen}>
         <SelectField label={t('background-remover.backend')} value={selection.backend} disabled={busy}

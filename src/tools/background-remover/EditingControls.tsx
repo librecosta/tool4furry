@@ -1,12 +1,13 @@
 import { useId, useState } from 'react';
 import {
-  ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowsHorizontalIcon, ArrowsVerticalIcon, CheckerboardIcon, ImageSquareIcon,
+  ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowsHorizontalIcon, ArrowsVerticalIcon, CheckerboardIcon,
+  FileImageIcon, FileJpgIcon, FilePngIcon, ImageSquareIcon,
 } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
 import { CheckboxField } from '../../ui/CheckboxField';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
-import { Collapsible } from '../../ui/Disclosure';
+import { InlineAlert } from '../../ui/InlineAlert';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
 import { TextField } from '../../ui/TextField';
@@ -21,7 +22,7 @@ import s from './BackgroundRemover.module.scss';
 export type ColorScope = 'connected' | 'all';
 export type ColorSettings = { scope: ColorScope; tolerance: number };
 
-function ApplyActions({ t, action, apply, cancel, disabled }: {
+export function ApplyActions({ t, action, apply, cancel, disabled }: {
   t: Translate; action: string; apply: () => void; cancel: () => void; disabled?: boolean;
 }) {
   return <div className={s.actions}>
@@ -30,21 +31,19 @@ function ApplyActions({ t, action, apply, cancel, disabled }: {
   </div>;
 }
 
-export function MaskControls({ t, tool, brush, onBrush, color, colorPending, colorSettings, onColorSettings, samplingOriginal, onSampleOriginal, adjustment, onAdjustment,
-  onApply, onCancel, onReset, modified, disabled }: {
+export function MaskControls({ t, tool, brush, onBrush, color, colorPending, colorSettings, onColorSettings, samplingOriginal, onSampleOriginal,
+  onApply, onCancel, disabled }: {
   t: Translate; tool: EditingTool; brush: Omit<Brush, 'restore'>; onBrush: (value: Omit<Brush, 'restore'>) => void;
   color?: string; colorPending: boolean; colorSettings: ColorSettings; onColorSettings: (settings: ColorSettings) => void;
   samplingOriginal: boolean; onSampleOriginal: () => void;
-  adjustment: number; onAdjustment: (value: number) => void;
-  onApply: () => void; onCancel: () => void; onReset: () => void; modified: boolean; disabled: boolean;
+  onApply: () => void; onCancel: () => void; disabled: boolean;
 }) {
-  const [confirmReset, setConfirmReset] = useState(false);
   const painting = tool === 'erase' || tool === 'restore';
   const magic = magicDirection(tool);
-  if (!painting && !magic && tool !== 'adjust') return null;
+  if (!painting && !magic) return null;
   return <section className={s.controlSection}>
     <h2>{t(painting ? tool === 'erase' ? 'background-remover.erase' : 'background-remover.restore'
-      : magic === 'erase' ? 'background-remover.magicErase' : magic === 'restore' ? 'background-remover.magicRestore' : 'background-remover.adjust')}</h2>
+      : magic === 'erase' ? 'background-remover.magicErase' : 'background-remover.magicRestore')}</h2>
     {painting && <>
       <SliderField label={t('background-remover.brushSize')} value={brush.size} {...brushLimits.size} unit=" px" disabled={disabled}
         onValueChange={size => onBrush({ ...brush, size })} accent="lavender" />
@@ -64,17 +63,24 @@ export function MaskControls({ t, tool, brush, onBrush, color, colorPending, col
       {(color || colorPending) && <ApplyActions t={t} action={t(magic === 'erase' ? 'background-remover.applyMagicErase' : 'background-remover.applyMagicRestore')} apply={onApply}
         cancel={onCancel} disabled={disabled || colorPending} />}
     </>}
-    {tool === 'adjust' && <>
-      <SliderField label={t('background-remover.retention')} value={adjustment} min={-100} max={100} unit="%" disabled={disabled}
-        onValueChange={onAdjustment} accent="lavender" />
-      <p className={s.note}>{t('background-remover.retentionHint')}</p>
-      {adjustment !== 0 && <ApplyActions t={t} action={t('background-remover.applyMask')} apply={onApply} cancel={onCancel} disabled={disabled} />}
-      <ConfirmDialog open={confirmReset} onOpenChange={setConfirmReset} title={t('background-remover.resetMask')}
-        description={t('background-remover.resetHint')} confirmLabel={t('background-remover.resetMask')}
-        cancelLabel={t('background-remover.cancel')} onConfirm={onReset}
-        trigger={<Button size="sm" variant="secondary" disabled={disabled || !modified}>{t('background-remover.resetMask')}</Button>} />
-    </>}
   </section>;
+}
+
+export function MaskAdjustment({ t, adjustment, onAdjustment, onApply, onCancel, onReset, modified, disabled }: {
+  t: Translate; adjustment: number; onAdjustment: (value: number) => void;
+  onApply: () => void; onCancel: () => void; onReset: () => void; modified: boolean; disabled: boolean;
+}) {
+  const [confirmReset, setConfirmReset] = useState(false);
+  return <div className={s.controlSection}>
+    <SliderField label={t('background-remover.retention')} value={adjustment} min={-100} max={100} unit="%" disabled={disabled}
+      onValueChange={onAdjustment} accent="lavender" />
+    <p className={s.note}>{t('background-remover.retentionHint')}</p>
+    {adjustment !== 0 && <ApplyActions t={t} action={t('background-remover.applyMask')} apply={onApply} cancel={onCancel} disabled={disabled} />}
+    <ConfirmDialog open={confirmReset} onOpenChange={setConfirmReset} title={t('background-remover.resetMask')}
+      description={t('background-remover.resetHint')} confirmLabel={t('background-remover.resetMask')}
+      cancelLabel={t('background-remover.cancel')} onConfirm={onReset}
+      trigger={<Button size="sm" variant="secondary" disabled={disabled || !modified}>{t('background-remover.resetMask')}</Button>} />
+  </div>;
 }
 
 export type TransformAction = 'left' | 'right' | 'horizontal' | 'vertical';
@@ -85,26 +91,22 @@ const transforms = [
   ['vertical', 'background-remover.flipVertical', ArrowsVerticalIcon],
 ] as const;
 
-export function CropControls({ t, selecting, valid, onTransform, onApply, onCancel, onNew, onReset, onTrim, cropped, disabled }: {
-  t: Translate; selecting: boolean; valid: boolean; cropped: boolean; disabled: boolean;
-  onTransform: (action: TransformAction) => void; onApply: () => void; onCancel: () => void;
+export function CropControls({ t, onTransform, onNew, onReset, onTrim, cropped, disabled }: {
+  t: Translate; cropped: boolean; disabled: boolean;
+  onTransform: (action: TransformAction) => void;
   onNew: () => void; onReset: () => void; onTrim: () => void;
 }) {
-  return <section className={s.controlSection}>
-    <h2>{t('background-remover.crop')}</h2>
+  return <div className={s.controlSection}>
     <div className={s.transformButtons}>
       {transforms.map(([action, key, Icon]) => <Tooltip key={action} content={t(key)}>
         <IconButton variant="secondary" label={t(key)} disabled={disabled} onClick={() => onTransform(action)}><Icon size={19} aria-hidden /></IconButton>
       </Tooltip>)}
     </div>
-    {selecting ? <>
-      <p className={s.note}>{t('background-remover.cropHint')}</p>
-      <Button size="sm" variant="secondary" onClick={onNew}>{t('background-remover.newCrop')}</Button>
-      <ApplyActions t={t} action={t('background-remover.applyCrop')} apply={onApply} cancel={onCancel} disabled={!valid || disabled} />
-    </> : <Button size="sm" variant="secondary" disabled={disabled} onClick={onNew}>{t('background-remover.newCrop')}</Button>}
+    <p className={s.note}>{t('background-remover.cropHint')}</p>
+    <Button size="sm" variant="secondary" disabled={disabled} onClick={onNew}>{t('background-remover.newCrop')}</Button>
     {cropped && <Button size="sm" variant="secondary" disabled={disabled} onClick={onReset}>{t('background-remover.resetCrop')}</Button>}
     <Button size="sm" variant="secondary" disabled={disabled} onClick={onTrim}>{t('background-remover.trim')}</Button>
-  </section>;
+  </div>;
 }
 
 const hex = /^#[0-9a-f]{6}$/i;
@@ -118,108 +120,112 @@ const previewBackdrops = [
 ] as const;
 export type PreviewBackdrop = typeof previewBackdrops[number][0];
 
-export function OutputControls({ t, background, draft, invalidHex, onInvalidHex, choosingImage, onKind, onDraft, onApply, onCancel, onImage, onFit,
-  backdrop, onBackdrop, backdropDisabled, options, onOptions, dimensions, disabled }: {
+export function BackgroundControls({ t, background, draft, invalidHex, onInvalidHex, choosingImage, onKind, onDraft, onApply, onCancel, onImage, onFit,
+  backdrop, onBackdrop, backdropDisabled, disabled }: {
   t: Translate; background: OutputBackground; draft?: OutputBackground; choosingImage: boolean;
   invalidHex?: string; onInvalidHex: (value?: string) => void;
   onKind: (kind: BackgroundKind) => void; onDraft: (value: OutputBackground) => void;
   onApply: () => void; onCancel: () => void; onImage: (file: File) => void; onFit: (fit: 'cover' | 'contain') => void;
   backdrop: PreviewBackdrop; onBackdrop: (value: PreviewBackdrop) => void; backdropDisabled: boolean;
-  options: ExportOptions; onOptions: (value: ExportOptions) => void; dimensions: string; disabled: boolean;
+  disabled: boolean;
 }) {
   const input = useId();
   const picker = useId();
   const backdropLabel = useId();
-  const [backgroundOpen, setBackgroundOpen] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const preview = draft ?? background;
   const pending = !!draft || invalidHex !== undefined;
   const resetText = () => onInvalidHex(undefined);
   const imageMode = background.kind === 'image' || choosingImage;
 
-  return <>
-    <div className={s.runtime}>
-      <Collapsible label={t('background-remover.outputBg')} open={backgroundOpen} onOpenChange={setBackgroundOpen}>
-        <div className={s.controlSection}>
-          <div>
-            <div id={backdropLabel}>{t('background-remover.background')}</div>
-            <div className={s.backdrops} role="group" aria-labelledby={backdropLabel}>
-              {previewBackdrops.map(([value, key]) => <Tooltip key={value} content={t(key)}>
-                <IconButton label={t(key)} variant="ghost" aria-pressed={backdrop === value} disabled={backdropDisabled}
-                  onClick={() => onBackdrop(value)}>
-                  {value === 'checker' ? <CheckerboardIcon size={18} aria-hidden /> : <span className={s.swatch} data-swatch={value} aria-hidden />}
-                </IconButton>
-              </Tooltip>)}
-            </div>
-          </div>
-          <SelectField label={t('background-remover.outputBgKind')} value={imageMode ? 'image' : background.kind} disabled={disabled}
-            options={backgrounds.map(([value, key]) => ({ value, label: t(key) }))}
-            onValueChange={value => {
-              const match = backgrounds.find(([kind]) => kind === value);
-              if (!match) return;
-              resetText();
-              setPickerOpen(false);
-              if (value === 'image' && background.kind !== 'image') {
-                document.getElementById(input)?.click();
-              } else onKind(match[0]);
-            }} />
-          <input id={input} hidden type="file" accept="image/*" onChange={event => {
-            const file = event.currentTarget.files?.[0];
-            event.currentTarget.value = '';
-            if (file) onImage(file);
-          }} />
-          {preview.kind === 'solid' && <>
-            <Button variant="secondary" size="sm" aria-expanded={pickerOpen} aria-controls={picker} disabled={disabled}
-              onClick={() => setPickerOpen(open => !open)}>
-              <span className={s.swatch} style={{ backgroundColor: preview.color }} aria-hidden />{t('background-remover.chooseColor')}
-            </Button>
-            <div id={picker} hidden={!pickerOpen} inert={disabled || undefined}>
-              {pickerOpen && <HexColorPicker color={preview.color} label={t('background-remover.chooseColor')}
-                onChange={color => { resetText(); onDraft({ kind: 'solid', color }); }} />}
-            </div>
-            <TextField label="HEX" value={invalidHex ?? preview.color.toUpperCase()} disabled={disabled}
-              maxLength={7} spellCheck={false} autoComplete="off" autoCapitalize="off" placeholder="#RRGGBB"
-              error={invalidHex !== undefined ? t('background-remover.colorHex') : undefined}
-              onChange={color => {
-                if (hex.test(color)) { resetText(); onDraft({ kind: 'solid', color }); }
-                else onInvalidHex(color);
-              }} />
-          </>}
-          {preview.kind === 'blur' && <SliderField label={t('background-remover.blurAmount')} value={preview.radius}
-            min={1} max={80} unit=" px" disabled={disabled} accent="lavender" onValueChange={radius => onDraft({ kind: 'blur', radius })} />}
-          {imageMode && <>
-            <Button variant="secondary" size="sm" loading={choosingImage} disabled={disabled}
-              onClick={() => document.getElementById(input)?.click()}>
-              <ImageSquareIcon size={18} aria-hidden />{t('background-remover.openBackground')}
-            </Button>
-            {background.kind === 'image' && <>
-              <span className={s.backgroundFile} title={background.file.name}>{background.file.name}</span>
-              <SelectField label={t('background-remover.imageFit')} value={background.fit} disabled={disabled || choosingImage}
-                options={[{ value: 'cover', label: t('background-remover.cover') }, { value: 'contain', label: t('background-remover.contain') }]}
-                onValueChange={value => { if (value === 'cover' || value === 'contain') onFit(value); }} />
-            </>}
-          </>}
-          {pending && <ApplyActions t={t} action={t('background-remover.applyBackground')} disabled={disabled || invalidHex !== undefined || !draft}
-            apply={() => { resetText(); onApply(); }} cancel={() => { resetText(); onCancel(); }} />}
-        </div>
-      </Collapsible>
+  return <div className={s.controlSection}>
+    <div>
+      <div id={backdropLabel}>{t('background-remover.background')}</div>
+      <div className={s.backdrops} role="group" aria-labelledby={backdropLabel}>
+        {previewBackdrops.map(([value, key]) => <Tooltip key={value} content={t(key)}>
+          <IconButton label={t(key)} variant="ghost" aria-pressed={backdrop === value} disabled={backdropDisabled}
+            onClick={() => onBackdrop(value)}>
+            {value === 'checker' ? <CheckerboardIcon size={18} aria-hidden /> : <span className={s.swatch} data-swatch={value} aria-hidden />}
+          </IconButton>
+        </Tooltip>)}
+      </div>
     </div>
-    <div className={s.runtime}>
-      <Collapsible label={t('background-remover.exportOptions')} open={exportOpen} onOpenChange={setExportOpen}>
-        <div className={s.controlSection}>
-          <SelectField label={t('background-remover.format')} value={options.format}
-            options={[{ value: 'png', label: 'PNG' }, { value: 'webp', label: 'WebP' }, { value: 'jpeg', label: 'JPEG' }]}
-            onValueChange={format => {
-              if (format === 'png' || format === 'webp' || format === 'jpeg') onOptions({ ...options, format });
-            }} />
-          {options.format !== 'png' && <SliderField label={t('background-remover.quality')} value={options.quality} min={1}
-            unit="%" onValueChange={quality => onOptions({ ...options, quality })} accent="lavender" />}
-          <CheckboxField label={t('background-remover.trim')} checked={options.trim} onCheckedChange={trim => onOptions({ ...options, trim })} />
-          {options.format === 'jpeg' && <p className={s.note}>{t('background-remover.jpegHint')}</p>}
-          <p className={s.note}>{t('background-remover.outputDimensions', { dimensions })}</p>
-        </div>
-      </Collapsible>
+    <SelectField label={t('background-remover.outputBgKind')} value={imageMode ? 'image' : background.kind} disabled={disabled}
+      options={backgrounds.map(([value, key]) => ({ value, label: t(key) }))}
+      onValueChange={value => {
+        const match = backgrounds.find(([kind]) => kind === value);
+        if (!match) return;
+        resetText();
+        setPickerOpen(false);
+        if (value === 'image' && background.kind !== 'image') {
+          document.getElementById(input)?.click();
+        } else onKind(match[0]);
+      }} />
+    <input id={input} hidden type="file" accept="image/*" onChange={event => {
+      const file = event.currentTarget.files?.[0];
+      event.currentTarget.value = '';
+      if (file) onImage(file);
+    }} />
+    {preview.kind === 'solid' && <>
+      <Button variant="secondary" size="sm" aria-expanded={pickerOpen} aria-controls={picker} disabled={disabled}
+        onClick={() => setPickerOpen(open => !open)}>
+        <span className={s.swatch} style={{ backgroundColor: preview.color }} aria-hidden />{t('background-remover.chooseColor')}
+      </Button>
+      <div id={picker} hidden={!pickerOpen} inert={disabled || undefined}>
+        {pickerOpen && <HexColorPicker color={preview.color} label={t('background-remover.chooseColor')}
+          onChange={color => { resetText(); onDraft({ kind: 'solid', color }); }} />}
+      </div>
+      <TextField label="HEX" value={invalidHex ?? preview.color.toUpperCase()} disabled={disabled}
+        maxLength={7} spellCheck={false} autoComplete="off" autoCapitalize="off" placeholder="#RRGGBB"
+        error={invalidHex !== undefined ? t('background-remover.colorHex') : undefined}
+        onChange={color => {
+          if (hex.test(color)) { resetText(); onDraft({ kind: 'solid', color }); }
+          else onInvalidHex(color);
+        }} />
+    </>}
+    {preview.kind === 'blur' && <SliderField label={t('background-remover.blurAmount')} value={preview.radius}
+      min={1} max={80} unit=" px" disabled={disabled} accent="lavender" onValueChange={radius => onDraft({ kind: 'blur', radius })} />}
+    {imageMode && <>
+      <Button variant="secondary" size="sm" loading={choosingImage} disabled={disabled}
+        onClick={() => document.getElementById(input)?.click()}>
+        <ImageSquareIcon size={18} aria-hidden />{t('background-remover.openBackground')}
+      </Button>
+      {background.kind === 'image' && <>
+        <span className={s.backgroundFile} title={background.file.name}>{background.file.name}</span>
+        <SelectField label={t('background-remover.imageFit')} value={background.fit} disabled={disabled || choosingImage}
+          options={[{ value: 'cover', label: t('background-remover.cover') }, { value: 'contain', label: t('background-remover.contain') }]}
+          onValueChange={value => { if (value === 'cover' || value === 'contain') onFit(value); }} />
+      </>}
+    </>}
+    {pending && <ApplyActions t={t} action={t('background-remover.applyBackground')} disabled={disabled || invalidHex !== undefined || !draft}
+      apply={() => { resetText(); onApply(); }} cancel={() => { resetText(); onCancel(); }} />}
+  </div>;
+}
+
+export type ExportSettings = Omit<ExportOptions, 'format'>;
+
+const exportFormats = [
+  ['png', 'PNG', FilePngIcon],
+  ['webp', 'WebP', FileImageIcon],
+  ['jpeg', 'JPEG', FileJpgIcon],
+] as const;
+
+export function ExportControls({ t, options, onOptions, dimensions, disabled, onExport, error }: {
+  t: Translate; options: ExportSettings; onOptions: (value: ExportSettings) => void;
+  dimensions: string; disabled: boolean; onExport: (format: ExportOptions['format']) => void; error?: string;
+}) {
+  return <div className={s.controlSection}>
+    <p className={s.note}>{t('background-remover.outputDimensions', { dimensions })}</p>
+    <SliderField label={t('background-remover.lossyQuality')} value={options.quality} min={1}
+      unit="%" onValueChange={quality => onOptions({ ...options, quality })} accent="lavender" />
+    <CheckboxField label={t('background-remover.trim')} checked={options.trim} onCheckedChange={trim => onOptions({ ...options, trim })} />
+    <p className={s.note}>{t('background-remover.jpegHint')}</p>
+    {error && <InlineAlert tone="danger" announce="assertive">{error}</InlineAlert>}
+    <div className={s.exportDownloads}>
+      {exportFormats.map(([format, label, Icon]) => <Button key={format} size="sm" variant="secondary" disabled={disabled}
+        aria-label={t('background-remover.exportFormat', { format: label })} onClick={() => onExport(format)}>
+        <Icon size={17} aria-hidden /> {label}
+      </Button>)}
     </div>
-  </>;
+  </div>;
 }

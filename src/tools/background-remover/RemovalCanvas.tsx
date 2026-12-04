@@ -8,7 +8,7 @@ import { fullCrop } from '../image-resize-crop/geometry';
 import { ComparisonDivider } from './ComparisonDivider';
 import { frameFor, type Composition } from './composition';
 import type { PreviewBackdrop } from './EditingControls';
-import { editingTools, magicDirection, type EditingTool } from './editing-tools';
+import { canvasTools, magicDirection, type EditingTool } from './editing-tools';
 import type { Brush, Mask } from './mask-edits';
 import type { PreviewMode, RemovalImage } from './removal-image';
 import s from './BackgroundRemover.module.scss';
@@ -34,7 +34,7 @@ function gesture(points: ReadonlyMap<number, PreviewPoint>) {
 }
 
 export function RemovalCanvas({ t, locale, image, composition, backgroundImage, previewMask, mode, tool, disabled, temporaryPan, brush,
-  onTool, onEdit, onPick, backdrop, historyControls, fileActions, previewControls, workspaceActions, intake, crop, overlay }: {
+  onTool, onEdit, onPick, backdrop, adjustmentControls, historyControls, fileActions, previewControls, workspaceActions, intake, crop, cropActions, overlay }: {
   t: Translate;
   locale: string;
   image?: RemovalImage;
@@ -50,12 +50,14 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   onEdit: () => void;
   onPick: (point: PreviewPoint) => void;
   backdrop: PreviewBackdrop;
+  adjustmentControls: ReactNode;
   historyControls: ReactNode;
   fileActions: ReactNode;
   previewControls: ReactNode;
   workspaceActions: ReactNode;
   intake: ReactNode;
   crop?: (viewport: PreviewSize, view: PreviewView, panning: boolean) => ReactNode;
+  cropActions?: ReactNode;
   overlay?: ReactNode;
 }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -239,15 +241,16 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   return <div className={s.workspace}>
     <div className={s.toolbar}>
       <div className={s.toolbarStart}>
-        {historyControls}
         <div className={s.tools} role="group" aria-label={t('background-remover.editTools')}>
-          {editingTools.map(({ id, label, icon: Icon, shortcut }) => <Tooltip key={id}
+          {canvasTools.map(({ id, label, icon: Icon, shortcut }) => <Tooltip key={id}
             content={shortcut ? <>{t(label)} <kbd>{shortcut}</kbd></> : t(label)}>
             <IconButton label={t(label)} variant="ghost" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
               disabled={!image || disabled && id !== 'view'}
               onClick={() => onTool(id)}><Icon size={20} aria-hidden /></IconButton>
           </Tooltip>)}
         </div>
+        {adjustmentControls}
+        {historyControls}
       </div>
       {fileActions}
     </div>
@@ -327,6 +330,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
         {crop?.(size, current, temporaryPan)}
         <div hidden={!!image} className={s.intake}>{intake}</div>
       </div>
+      {cropActions}
       {overlay}
     </div>
     {previewControls}
