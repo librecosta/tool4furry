@@ -54,6 +54,15 @@ export class BackgroundRemoval {
     });
   }
 
+  replaceSource() {
+    if (this.pending) this.dispose();
+    this.update({
+      phase: 'idle', source: undefined, progress: undefined, error: undefined, lastResult: undefined,
+      runtime: this.worker ? this.state.runtime : undefined,
+      startedAt: undefined, phaseStartedAt: undefined, finishedAt: undefined,
+    });
+  }
+
   run(image: Blob) {
     if (this.pending) return;
     const request = { ...this.state.selection, image, id: ++this.serial };

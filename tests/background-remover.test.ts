@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { BackgroundRemoval, type InferenceState } from '../src/tools/background-remover/inference-client';
 import { applyInitialMask, modelProbability, normalizeInput } from '../src/tools/background-remover/mask';
+import type { RunRequest, WorkerMessage } from '../src/tools/background-remover/protocol';
 
 describe('background removal model contracts', () => {
   it('uses image-maximum normalization only for U²-NetP', () => {
@@ -30,4 +32,44 @@ describe('background removal model contracts', () => {
     expect([...mask]).toEqual([0, 143, 255]);
     expect([rgba[3], rgba[7], rgba[11]]).toEqual([0, 143, 255]);
   });
+});
+
+it('clears a replaced image result, reuses an idle worker and ignores a replaced pending task', () => {
+  const workers: TestWorker[] = [];
+  class TestWorker {
+    onmessage?: ({ data }: { data: WorkerMessage }) => void;
+    postMessage = vi.fn<(request: RunRequest) => void>();
+    terminate = vi.fn();
+    constructor() { workers.push(this); }
+  }
+  vi.stubGlobal('Worker', TestWorker);
+  try {
+    const initial = new Blob(['first']);
+    const next = new Blob(['next']);
+    let state: InferenceState | undefined;
+    const controller = new BackgroundRemoval(value => { state = value; });
+    controller.run(initial);
+    const [worker] = workers;
+    const result = {
+      source: { width: 1, height: 1 }, probability: { width: 1, height: 1, values: new Float32Array([1]) },
+      initialMask: new Uint8ClampedArray([255]), png: new Blob(), reusedSession: false,
+      runtime: { status: 'ready', backend: 'wasm', cpuFallbackAllowed: false } as const,
+    };
+    const completed = (id: number) => worker.onmessage?.({ data: { type: 'completed', id, result } });
+    completed(worker.postMessage.mock.calls[0][0].id);
+    expect(state?.lastResult?.image).toBe(initial);
+
+    controller.replaceSource();
+    expect(state).toMatchObject({ phase: 'idle', lastResult: undefined });
+    controller.run(next);
+    expect(workers).toHaveLength(1);
+    expect(worker.postMessage.mock.calls[1][0].image).toBe(next);
+
+    controller.replaceSource();
+    expect(worker.terminate).toHaveBeenCalledOnce();
+    completed(worker.postMessage.mock.calls[1][0].id);
+    expect(state).toMatchObject({ phase: 'idle', lastResult: undefined });
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

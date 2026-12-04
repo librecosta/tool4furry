@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs';
 import { copyFile, mkdir, open, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { removalAssetBytes } from '../src/tools/background-remover/asset-sizes.mjs';
 
 const [modelDir, ...extra] = process.argv.slice(2);
 if (!modelDir || extra.length) {
@@ -88,6 +89,7 @@ const sources = {
 const models = {};
 for (const [id, [name, sha256]] of Object.entries(sources)) {
   models[id] = await packageAsset(resolve(modelDir, name), name, sha256);
+  if (models[id].bytes !== removalAssetBytes.models[id]) throw new Error('Update first-use size for ' + id);
 }
 
 const runtime = {};
@@ -110,6 +112,10 @@ for (const backend of Object.keys(runtimeHashes)) {
     factory: (await fromOrt(stem + '.mjs', factoryHash)).parts[0],
     wasm: await fromOrt(stem + '.wasm', wasmHash),
   };
+  const { module, factory, wasm } = runtime[backend];
+  if (module.bytes + factory.bytes + wasm.bytes !== removalAssetBytes.runtime[backend]) {
+    throw new Error('Update first-use runtime size for ' + backend);
+  }
 }
 
 // Publish the manifest only after all of its content-addressed files pass verification.

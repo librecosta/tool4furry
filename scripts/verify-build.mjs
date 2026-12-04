@@ -66,7 +66,8 @@ async function assertToolIcon(container, id, size) {
 }
 const plain = text => text.replaceAll('**', '').replace(/\s+/g, ' ').trim();
 const toolLongCopy = Object.values(toolPageContents).flatMap(contents => Object.values(contents)).flatMap(content => [
-  ...content.steps, ...content.limitations, ...content.faq.flatMap(item => [item.question, item.answer]), ...(content.features ?? []),
+  ...(content.steps ?? []), ...(content.limitations ?? []),
+  ...(content.faq ?? []).flatMap(item => [item.question, item.answer]), ...(content.features ?? []),
 ]);
 function assertToolContent(dom, locale, contents, faqCount = 6, instructionCount = 4, limitationCount = instructionCount) {
   const toolId = dom.querySelector('main[data-tool-id]')?.dataset.toolId;

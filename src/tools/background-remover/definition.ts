@@ -12,5 +12,9 @@ export const backgroundRemoverDefinition = {
       title: '背景移除',
       description: '在浏览器本地移除图片背景，导出原分辨率透明 PNG。',
     },
+    'zh-Hant': {
+      title: '背景移除',
+      description: '在瀏覽器本機移除圖片背景，匯出原始解析度的透明 PNG。',
+    },
   },
 } satisfies ToolDefinition;

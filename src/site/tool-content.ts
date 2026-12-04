@@ -6,6 +6,7 @@ import { regionIds, type Region } from '../config/region';
 import type { ToolDefinition } from '../tools/types';
 import { getAvailableTools, getPublishedTools, tools } from '../tools/registry';
 import { imageConverterContent } from './image-converter-content';
+import { backgroundRemoverContent } from './background-remover-content';
 import { imageResizeCropContent } from './image-resize-crop-content';
 import { paletteExtractorContent } from './palette-extractor-content';
 import { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent } from './image-basics-content';
@@ -28,6 +29,7 @@ export type ToolContentMap = Readonly<
 >;
 const sourceContents: ToolContentMap = {
   ...generalToolboxContent,
+  'background-remover': backgroundRemoverContent,
   'image-compressor': imageCompressorContent,
   'comic-page-organizer': comicPageOrganizerContent,
   'image-watermark': imageWatermarkContent,
