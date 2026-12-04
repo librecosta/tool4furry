@@ -1,4 +1,4 @@
-import { ArrowsInIcon, ArrowsOutIcon, ArrowCounterClockwiseIcon, FileImageIcon, FileJpgIcon, FilePngIcon, FolderOpenIcon } from '@phosphor-icons/react';
+import { ArrowsInIcon, ArrowsOutIcon, ArrowCounterClockwiseIcon, FileImageIcon, FileJpgIcon, FilePngIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import type { Translate } from '../../i18n/runtime';
 import { IconButton } from '../../ui/Button';
@@ -13,13 +13,12 @@ const formats = [
   ['webp', 'WebP', FileImageIcon],
 ] as const;
 
-export function WorkspaceActions({ t, ready, hasImage, canReset, canExport, fullscreen, onOpen, onReset, onFullscreen, onExport }: {
-  t: Translate; ready: boolean; hasImage: boolean; canReset: boolean; canExport: boolean; fullscreen: boolean;
-  onOpen: () => void; onReset: () => void; onFullscreen: () => void; onExport: (format: ExportOptions['format']) => void;
+export function WorkspaceActions({ t, canReset, canExport, fullscreen, onReset, onFullscreen, onExport }: {
+  t: Translate; canReset: boolean; canExport: boolean; fullscreen: boolean;
+  onReset: () => void; onFullscreen: () => void; onExport: (format: ExportOptions['format']) => void;
 }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const reset = t('background-remover.resetEdits');
-  const open = t(hasImage ? 'background-remover.replace' : 'background-remover.open');
   const screen = t(fullscreen ? 'background-remover.exitFullscreen' : 'background-remover.fullscreen');
   const ScreenIcon = fullscreen ? ArrowsInIcon : ArrowsOutIcon;
 
@@ -29,12 +28,10 @@ export function WorkspaceActions({ t, ready, hasImage, canReset, canExport, full
       onConfirm={onReset} trigger={<IconButton label={reset} title={reset} variant="ghost" disabled={!canReset}>
         <ArrowCounterClockwiseIcon size={18} aria-hidden />
       </IconButton>} />
-    <Tooltip content={open}>
-      <IconButton label={open} variant="ghost" disabled={!ready} onClick={onOpen}><FolderOpenIcon size={18} aria-hidden /></IconButton>
-    </Tooltip>
     <Tooltip content={screen}>
       <IconButton label={screen} variant="ghost" aria-pressed={fullscreen} onClick={onFullscreen}><ScreenIcon size={18} aria-hidden /></IconButton>
     </Tooltip>
+    <span className={s.quickDivider} aria-hidden />
     {formats.map(([format, name, Icon]) => {
       const label = t('background-remover.quickExport', { format: name });
       return <Tooltip key={format} content={label}>

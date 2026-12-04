@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
-import { ArrowArcLeftIcon, ArrowArcRightIcon, DownloadSimpleIcon, LockSimpleIcon } from '@phosphor-icons/react';
+import { ArrowArcLeftIcon, ArrowArcRightIcon, ColumnsIcon, DownloadSimpleIcon, FolderOpenIcon, LockSimpleIcon } from '@phosphor-icons/react';
 import type { PercentCrop } from 'react-image-crop';
 import { translator, type PlainMessageKey } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
@@ -541,6 +541,8 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     { value: 'result', label: t('background-remover.result'), disabled: !source || cropOpen },
     { value: 'mask', label: t('background-remover.mask'), disabled: !source || cropOpen },
   ] as const;
+  const openLabel = t(source ? 'background-remover.replace' : 'background-remover.open');
+  const compareLabel = t('background-remover.compare');
   const exportLabel = t('background-remover.exportFormat', { format: options.format === 'webp' ? 'WebP' : options.format.toUpperCase() });
   const statusMessage = opening ? t('background-remover.decoding')
     : saving ? t('background-remover.exporting')
@@ -574,22 +576,25 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           <Tooltip content={t('background-remover.redo')}><IconButton label={t('background-remover.redo')} variant="ghost"
             disabled={editingDisabled || mode === 'compare' || !editor?.canRedo} onClick={() => history(true)}><ArrowArcRightIcon size={19} aria-hidden /></IconButton></Tooltip>
         </div>}
-        workspaceActions={<WorkspaceActions t={t} ready={ready} hasImage={!!source} canReset={canReset} canExport={canExport}
-          fullscreen={fullscreen} onOpen={openImage} onReset={resetEdits} onFullscreen={toggleFullscreen} onExport={format => void exportImage(format)} />}
+        workspaceActions={<WorkspaceActions t={t} canReset={canReset} canExport={canExport}
+          fullscreen={fullscreen} onReset={resetEdits} onFullscreen={toggleFullscreen} onExport={format => void exportImage(format)} />}
         previewControls={<div className={s.previewControls}>
           <div className={s.previewChoices}>
             <SegmentedControl<PreviewMode> label={t('background-remover.preview')} value={mode} items={previewModes}
               onValueChange={choosePreview} density="compact" />
-            <Tooltip content={<>{t('background-remover.compare')} <kbd>{compareShortcut}</kbd></>}>
+            <Tooltip content={<>{compareLabel} <kbd>{compareShortcut}</kbd></>}>
               <Button size="sm" variant="ghost" className={s.compareToggle} aria-pressed={mode === 'compare'}
-                aria-keyshortcuts={compareShortcut} disabled={!source || cropOpen}
+                aria-label={compareLabel} aria-keyshortcuts={compareShortcut} disabled={!source || cropOpen}
                 onClick={() => choosePreview(mode === 'compare' ? beforeCompare.current : 'compare')}>
-                {t('background-remover.compare')}
+                <span className={s.compareText}>{compareLabel}</span>
+                <ColumnsIcon className={s.compareIcon} size={18} aria-hidden />
               </Button>
             </Tooltip>
           </div>
           <div className={s.previewActions}>
             <KeyboardShortcuts t={t} />
+            <Tooltip content={openLabel}><IconButton label={openLabel} size="sm" variant="ghost"
+              disabled={!ready} onClick={openImage}><FolderOpenIcon size={19} aria-hidden /></IconButton></Tooltip>
             <Tooltip content={exportLabel}><IconButton label={exportLabel} size="sm" variant="primary"
               disabled={!canExport} loading={saving} onClick={() => void exportImage()}>
               <DownloadSimpleIcon size={19} aria-hidden />

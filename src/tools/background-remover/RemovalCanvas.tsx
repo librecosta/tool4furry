@@ -237,14 +237,16 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
 
   return <div className={s.workspace}>
     <div className={s.toolbar}>
-      <div className={s.tools} role="group" aria-label={t('background-remover.editTools')}>
+      <div className={s.toolbarStart}>
         {historyControls}
-        {editingTools.map(({ id, label, icon: Icon, shortcut }) => <Tooltip key={id}
-          content={shortcut ? <>{t(label)} <kbd>{shortcut}</kbd></> : t(label)}>
-          <IconButton label={t(label)} variant="ghost" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
-            disabled={!image || disabled && id !== 'view'}
-            onClick={() => onTool(id)}><Icon size={21} aria-hidden /></IconButton>
-        </Tooltip>)}
+        <div className={s.tools} role="group" aria-label={t('background-remover.editTools')}>
+          {editingTools.map(({ id, label, icon: Icon, shortcut }) => <Tooltip key={id}
+            content={shortcut ? <>{t(label)} <kbd>{shortcut}</kbd></> : t(label)}>
+            <IconButton label={t(label)} variant="ghost" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
+              disabled={!image || disabled && id !== 'view'}
+              onClick={() => onTool(id)}><Icon size={20} aria-hidden /></IconButton>
+          </Tooltip>)}
+        </div>
       </div>
       {previewControls}
     </div>
