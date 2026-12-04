@@ -7,7 +7,6 @@ export type Model = keyof typeof models;
 export type Backend = 'wasm' | 'webgpu';
 export type Selection = { model: Model; backend: Backend };
 export const defaultSelection: Selection = { model: 'u2netp', backend: 'wasm' };
-export const preferredBackend = (model: Model): Backend => model === 'birefnet' ? 'webgpu' : 'wasm';
 
 export type Dimensions = { width: number; height: number };
 export type Probability = Dimensions & { values: Float32Array<ArrayBuffer> };
@@ -63,7 +62,6 @@ export type WorkerMessage =
   | { id: number; type: 'phase'; phase: WorkPhase }
   | { id: number; type: 'source'; source: Dimensions }
   | { id: number; type: 'progress'; progress: ResourceProgress }
-  | { id: number; type: 'runtime'; runtime: Runtime }
   | { id: number; type: 'completed'; result: RemovalResult }
   | { id: number; type: 'failed'; error: Failure }
   | { type: 'device-lost'; message: string };

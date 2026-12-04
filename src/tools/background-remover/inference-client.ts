@@ -1,6 +1,6 @@
 import {
   defaultSelection, type Dimensions, type Failure, type Phase, type RemovalResult,
-  type ResourceProgress, type RunRequest, type Runtime, type Selection, type WorkerMessage,
+  type ResourceProgress, type RunRequest, type Selection, type WorkerMessage,
 } from './protocol';
 
 export type InferenceState = {
@@ -8,7 +8,6 @@ export type InferenceState = {
   selection: Selection;
   source?: Dimensions;
   progress?: ResourceProgress;
-  runtime?: Runtime;
   error?: Failure;
   startedAt?: number;
   phaseStartedAt?: number;
@@ -51,7 +50,7 @@ export class BackgroundRemoval {
     if (selection.model === this.state.selection.model && selection.backend === this.state.selection.backend) return;
     this.dispose();
     this.update({
-      selection, phase: 'idle', runtime: undefined, progress: undefined, error: undefined,
+      selection, phase: 'idle', progress: undefined, error: undefined,
       startedAt: undefined, phaseStartedAt: undefined, finishedAt: undefined,
     });
   }
@@ -60,7 +59,6 @@ export class BackgroundRemoval {
     if (this.pending) this.dispose();
     this.update({
       phase: 'idle', source: undefined, progress: undefined, error: undefined,
-      runtime: this.worker ? this.state.runtime : undefined,
       startedAt: undefined, phaseStartedAt: undefined, finishedAt: undefined,
     });
   }
@@ -87,12 +85,12 @@ export class BackgroundRemoval {
   cancel() {
     if (!this.pending) return;
     this.dispose();
-    this.update({ phase: 'cancelled', runtime: undefined, progress: undefined, finishedAt: performance.now() });
+    this.update({ phase: 'cancelled', progress: undefined, finishedAt: performance.now() });
   }
 
   private fail(error: Failure) {
     this.dispose();
-    this.update({ error, phase: 'failed', runtime: undefined, progress: undefined,
+    this.update({ error, phase: 'failed', progress: undefined,
       finishedAt: this.state.finishedAt ?? performance.now() });
   }
 
@@ -119,9 +117,6 @@ export class BackgroundRemoval {
           break;
         case 'progress':
           this.update({ progress: data.progress });
-          break;
-        case 'runtime':
-          this.update({ runtime: data.runtime });
           break;
         case 'completed':
           try {

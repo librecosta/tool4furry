@@ -91,7 +91,6 @@ async function run({ id, image, model, backend }: RunRequest) {
       const info = device?.adapterInfo ?? adapter?.info;
       const details = device && info ? adapterInfo(info, device.features, device.limits) : undefined;
       active = { ort, session, runtime: { status: 'ready', backend, cpuFallbackAllowed, adapter: details } };
-      send({ id, type: 'runtime', runtime: active.runtime });
     }
 
     const { ort, session, runtime } = active;

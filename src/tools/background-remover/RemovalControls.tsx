@@ -4,10 +4,9 @@ import { motion, useReducedMotion } from 'motion/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
-import { Collapsible } from '../../ui/Disclosure';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { Progress } from '../../ui/Progress';
-import { SelectField } from '../../ui/SelectField';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { removalAssetBytes } from './asset-sizes.mjs';
 import { removalElapsed, type InferenceState } from './inference-client';
 import type { Backend, DeviceCapabilities, Failure, Model } from './protocol';
@@ -85,14 +84,14 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, modifi
   modified: boolean; onModel: (model: Model) => void; onBackend: (backend: Backend) => void; onRun: () => void;
   children?: ReactNode;
 }) {
-  const [deviceOpen, setDeviceOpen] = useState(false);
   const [confirmRun, setConfirmRun] = useState(false);
-  const { selection, runtime, error } = state;
-  const backendLabel = (backend: Backend) => t(backend === 'webgpu' ? 'background-remover.webgpu' : 'background-remover.wasm');
-  const availability = (available?: boolean) => t(available === undefined ? 'background-remover.unknown'
-    : available ? 'background-remover.available' : 'background-remover.unavailable');
+  const { selection, error } = state;
+  const wasmAvailable = !!device?.wasm;
+  const memory = device?.deviceMemoryGiB;
   const mb = new Intl.NumberFormat(locale, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 });
-  const total = (model: Model, backend: Backend) => (removalAssetBytes.models[model] + removalAssetBytes.runtime[backend]) / 1_000_000;
+  const runtimeBytes = removalAssetBytes.runtime[selection.backend];
+  const offerWasm = selection.backend === 'webgpu' && wasmAvailable &&
+    (error?.code === 'device-lost' || error?.code === 'unsupported' || error?.code === 'initialization' || error?.code === 'inference');
   const retry = state.phase === 'failed' || state.phase === 'cancelled';
   const runLabel = t(retry ? 'background-remover.retry' : 'background-remover.remove');
   const run = <Button variant="primary" className={s.run} disabled={!canRun || busy} onClick={modified ? undefined : onRun}>
@@ -102,48 +101,48 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, modifi
   return <aside className={s.inspector} aria-label={t('background-remover.removal')}>
     {children}
     <section className={s.controlSection}>
-    <h2>{t('background-remover.removal')}</h2>
-    <div className={s.models} role="group" aria-label={t('background-remover.removal')}>
-      {models.map(({ id, icon: Icon, name, hint }) => {
-        const selected = selection.model === id;
-        const cost = id === 'birefnet' && (!device || device.adapter)
-          ? mb.formatRange(total(id, 'wasm'), total(id, 'webgpu'))
-          : mb.format(total(id, selected ? selection.backend : 'wasm'));
-        return <Button key={id} variant="secondary" className={s.modelOption} aria-pressed={selected}
-          disabled={busy} onClick={() => onModel(id)}>
-          <Icon size={19} className={s.modelIcon} aria-hidden />
-          <span className={s.modelText}>
-            <strong>{t(name)}</strong>
-            <span className={s.modelCost}>{cost}</span>
-            <span className={s.modelHint}>{t(hint)}</span>
-          </span>
-          {selected && <CheckIcon size={18} aria-hidden className={s.modelCheck} />}
-        </Button>;
-      })}
-    </div>
-    <p className={s.note}>{t('background-remover.firstUse')}</p>
-    {selection.model === 'birefnet' && device?.detailedMemoryWarning && <InlineAlert tone="warning">{t('background-remover.memoryWarning')}</InlineAlert>}
-    {modified ? <ConfirmDialog open={confirmRun} onOpenChange={setConfirmRun} title={t('background-remover.replaceMask')}
-      description={t('background-remover.replaceMaskHint')} confirmLabel={runLabel}
-      cancelLabel={t('background-remover.cancel')} trigger={run} onConfirm={onRun} /> : run}
-    {error && <InlineAlert tone="danger" announce="assertive">{t(failures[error.code])}</InlineAlert>}
+      <h2>{t('background-remover.removal')}</h2>
+      <div className={s.models} role="group" aria-label={t('background-remover.removal')}>
+        {models.map(({ id, icon: Icon, name, hint }) => {
+          const selected = selection.model === id;
+          const cost = mb.format((removalAssetBytes.models[id] + runtimeBytes) / 1_000_000);
+          return <Button key={id} variant="secondary" className={s.modelOption} aria-pressed={selected}
+            disabled={busy} onClick={() => onModel(id)}>
+            <Icon size={19} className={s.modelIcon} aria-hidden />
+            <span className={s.modelText}>
+              <strong>{t(name)}</strong>
+              <span className={s.modelCost}>{cost}</span>
+              <span className={s.modelHint}>{t(hint)}</span>
+            </span>
+            {selected && <CheckIcon size={18} aria-hidden className={s.modelCheck} />}
+          </Button>;
+        })}
+      </div>
+      <p className={s.note}>{t('background-remover.firstUse')}</p>
+      {selection.model === 'birefnet' && device?.detailedMemoryWarning && <InlineAlert tone="warning">{t('background-remover.memoryWarning')}</InlineAlert>}
+      {modified ? <ConfirmDialog open={confirmRun} onOpenChange={setConfirmRun} title={t('background-remover.replaceMask')}
+        description={t('background-remover.replaceMaskHint')} confirmLabel={runLabel}
+        cancelLabel={t('background-remover.cancel')} trigger={run} onConfirm={onRun} /> : run}
+      {error && <InlineAlert tone="danger" announce="assertive">
+        <div className={s.controlSection}>
+          {t(failures[error.code])}
+          {offerWasm && <Button variant="secondary" size="sm" onClick={() => onBackend('wasm')}>
+            {t('background-remover.switchWasm')}
+          </Button>}
+        </div>
+      </InlineAlert>}
     </section>
     <div className={s.runtime}>
-      <Collapsible label={t('background-remover.device')} open={deviceOpen} onOpenChange={setDeviceOpen}>
-        <SelectField label={t('background-remover.backend')} value={selection.backend} disabled={busy}
-          options={[
-            { value: 'wasm', label: backendLabel('wasm'), disabled: device?.wasm === false },
-            { value: 'webgpu', label: backendLabel('webgpu'), disabled: !!device && !device.adapter },
-          ]} onValueChange={value => { if (value === 'wasm' || value === 'webgpu') onBackend(value); }} />
-        {selection.model === 'birefnet' && device && !device.adapter && <p className={s.note}>{t('background-remover.compatible')}</p>}
-        <dl className={s.deviceDetails}>
-          <dt>WebAssembly</dt><dd>{availability(device?.wasm)}</dd>
-          <dt>{t('background-remover.adapter')}</dt><dd>{availability(device && !!device.adapter)}</dd>
-          <dt>{t('background-remover.memory')}</dt><dd>{device?.deviceMemoryGiB === undefined ? t('background-remover.unknown') : t('background-remover.memoryValue', { size: device.deviceMemoryGiB })}</dd>
-          <dt>{t('background-remover.runtime')}</dt><dd>{runtime && state.phase === 'idle' ? t('background-remover.ready') : t(phaseLabels[state.phase])}</dd>
-        </dl>
-        {error && <p className={s.runtimeDetail}>{error.message}</p>}
-      </Collapsible>
+      <SegmentedControl<Backend> label={t('background-remover.backend')} value={selection.backend}
+        density="compact" className={s.backends} itemClassName={s.backendOption} disabled={busy} onValueChange={onBackend}
+        items={[
+          { value: 'wasm', label: 'WASM', disabled: !wasmAvailable },
+          { value: 'webgpu', label: 'WebGPU', disabled: !wasmAvailable || !device?.adapter },
+        ]} />
+      <dl className={s.deviceMemory}>
+        <dt>{t('background-remover.memory')}</dt>
+        <dd>{memory === undefined ? t('background-remover.unknown') : t('background-remover.memoryValue', { size: memory })}</dd>
+      </dl>
     </div>
   </aside>;
 }

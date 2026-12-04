@@ -18,7 +18,7 @@ import { ApplyActions, BackgroundControls, CropControls, ExportControls, MaskAdj
 import { BackgroundRemoval, type InferenceState } from './inference-client';
 import { KeyboardShortcuts } from './KeyboardShortcuts';
 import { adjustMask } from './mask-edits';
-import { defaultSelection, preferredBackend, type Backend, type DeviceCapabilities, type Model } from './protocol';
+import { defaultSelection, type Backend, type DeviceCapabilities, type Model } from './protocol';
 import { RemovalCanvas } from './RemovalCanvas';
 import { RemovalCrop } from './RemovalCrop';
 import { RemovalImage, TransparentJpegError, type ExportOptions, type ImagePreview, type PreviewMode } from './removal-image';
@@ -86,7 +86,6 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const [adjustment, setAdjustment] = useState(0);
   const [cropOpen, setCropOpen] = useState(false);
   const [cropSelection, setCropSelection] = useState<PercentCrop>();
-  const [backendChoices, setBackendChoices] = useState<Partial<Record<Model, Backend>>>({});
   const [backgroundDraft, setBackgroundDraft] = useState<OutputBackground>();
   const [invalidHex, setInvalidHex] = useState<string>();
   const [backgroundAsset, setBackgroundAsset] = useState<{ file: File; bitmap: ImageBitmap }>();
@@ -134,7 +133,12 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   useEffect(() => {
     let mounted = true;
     setReady(true);
-    void detectRemovalDevice().then(value => { if (mounted) setDevice(value); });
+    void detectRemovalDevice().then(value => {
+      if (!mounted) return;
+      const backend = value.wasm && value.adapter ? 'webgpu' : 'wasm';
+      removal.select({ ...defaultSelection, backend });
+      setDevice(value);
+    });
     return () => {
       mounted = false;
       intake.current += 1;
@@ -252,21 +256,8 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     return () => document.removeEventListener('paste', paste);
   }, [receive]);
 
-  useEffect(() => {
-    if (!busy && device && !device.adapter && selection.backend === 'webgpu' && !backendChoices[selection.model]) {
-      removal.select({ ...selection, backend: 'wasm' });
-    }
-  }, [busy, device, backendChoices, removal, selection]);
-
-  const chooseModel = (model: Model) => {
-    const requested = backendChoices[model] ?? preferredBackend(model);
-    const backend = requested === 'webgpu' && device && !device.adapter ? 'wasm' : requested;
-    removal.select({ model, backend });
-  };
-  const chooseBackend = (backend: Backend) => {
-    setBackendChoices(previous => ({ ...previous, [selection.model]: backend }));
-    removal.select({ ...selection, backend });
-  };
+  const chooseModel = (model: Model) => removal.select({ ...selection, model });
+  const chooseBackend = (backend: Backend) => removal.select({ ...selection, backend });
 
   const cancelMaskPreview = () => {
     setColorSeed(undefined);
@@ -624,8 +615,8 @@ export default function BackgroundRemover({ locale }: ToolProps) {
             disabled={!cropSelection?.width || !cropSelection.height || editingDisabled} />
         </div>}
         overlay={busy && <ProcessingNotice t={t} locale={locale} state={state} retained={mode !== 'original'} onCancel={() => removal.cancel()} />} />
-      <RemovalControls t={t} locale={locale} state={state} device={device} busy={busy || !ready}
-        canRun={!!source && !opening && !editPreview && !cropOpen && mode !== 'compare'}
+      <RemovalControls t={t} locale={locale} state={state} device={device} busy={busy || !device}
+        canRun={!!source && !!device?.wasm && !opening && !editPreview && !cropOpen && mode !== 'compare'}
         modified={editor?.modified ?? false} onModel={chooseModel} onBackend={chooseBackend} onRun={() => {
           if (source && !source.editor.drawing) removal.run(source.file);
         }}>

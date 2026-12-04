@@ -26,7 +26,7 @@ The checkerboard, white and black preview backgrounds affect the display. Transp
 
 The byte counter measures the model and, for WebGPU, the Asyncify WASM stream. Read bytes can come from the HTTP cache or the network. On CPU WASM, ORT streams its paired runtime during the indeterminate initialization stage. Separately loaded JavaScript and runtime factories have no byte indicator. First-use estimates include the complete pinned runtime and model. The asset preparer checks those estimates against the manifest inputs.
 
-Quick Removal defaults to single-thread WASM. Its WebGPU option disables CPU EP fallback. Detailed Removal prefers WebGPU and allows CPU EP fallback for partitioning the same graph. Select WASM explicitly to use the compatibility path. The runtime reports a successfully initialized provider configuration and adapter/device details where available. It does not report a per-node placement breakdown or automatically rerun after failure. Device memory is a coarse hint when the browser provides it.
+Both models prefer WebGPU and use single-thread WASM when the browser has no WebGPU adapter. The selected backend is shared by the two models. Quick Removal disables CPU EP fallback in WebGPU. Detailed Removal allows it for partitioning the same graph. A WebGPU failure can be retried with WASM by switching backends and running again. Device memory is the browser's coarse estimate when available.
 
 ## Asset provenance
 
