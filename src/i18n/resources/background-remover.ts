@@ -260,7 +260,7 @@ const zh = {
   'background-remover.cancel': '取消',
   'background-remover.backend': '执行后端',
   'background-remover.switchWasm': '切换到 WASM',
-  'background-remover.memoryWarning': '精细抠图可能占用较多内存。若设备吃力，可切换到快速抠图。',
+  'background-remover.memoryWarning': '精细抠图可能占用较多内存，建议切换到快速抠图以节省内存。',
   'background-remover.memory': '设备总内存估算',
   'background-remover.memoryValue': '{size} GiB',
   'background-remover.unknown': '未知',
