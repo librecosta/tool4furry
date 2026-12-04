@@ -22,34 +22,11 @@
     background: var(--t4f-surface-panel);
   }
 
-  .header {
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--t4f-space-12);
-    padding: var(--t4f-space-12);
-    background: var(--t4f-surface-panel);
-    border-radius: var(--t4f-radius-xl) var(--t4f-radius-xl) 0 0;
-  }
-
-  .filename {
-    display: flex;
-    align-items: baseline;
-    justify-content: end;
-    gap: var(--t4f-space-8);
-    min-width: 0;
-    padding-inline: var(--t4f-space-4);
-    font-weight: 600;
-
-    > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  }
-
-  .headerDimensions, .sourceInfo, .modelCost, .elapsed, .zoomReadout {
+  .sourceInfo, .modelCost, .elapsed, .zoomReadout {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-  .headerDimensions { color: var(--t4f-text-secondary); font-weight: 400; }
   .pageError { margin-block: var(--t4f-space-8); }
 
   .body {
@@ -57,9 +34,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(264px, 304px);
     gap: var(--t4f-space-8);
     padding: var(--t4f-space-12);
-    padding-block-start: 0;
     background: var(--t4f-surface-panel);
-    border-radius: 0 0 var(--t4f-radius-xl) var(--t4f-radius-xl);
+    border-radius: var(--t4f-radius-xl);
   }
 
   .workspace {
@@ -73,14 +49,14 @@
     background: var(--t4f-input-surface);
   }
 
-  .toolbar, .previewControls, .previewChoices, .tools, .canvasFooter, .history, .backdrops, .quickActions, .zoomButtons {
+  .toolbar, .previewControls, .previewChoices, .previewActions, .tools, .canvasFooter, .history, .backdrops, .quickActions, .zoomButtons {
     display: flex;
     gap: var(--t4f-space-4);
     align-items: center;
     min-width: 0;
   }
 
-  .toolbar, .previewControls, .canvasFooter { flex-wrap: wrap; justify-content: space-between; }
+  .toolbar, .previewControls { flex-wrap: wrap; justify-content: space-between; }
 
   .toolbar {
     grid-area: toolbar;
@@ -88,10 +64,12 @@
     padding: var(--t4f-space-8) var(--t4f-space-8) 0;
   }
 
-  .previewControls { margin-inline-start: auto; }
-  .previewChoices { flex-wrap: wrap; }
+  .previewControls, .previewActions { margin-inline-start: auto; }
+  .previewChoices, .tools { flex-wrap: wrap; }
   .compareToggle { white-space: nowrap; }
   .tools button { inline-size: 42px; padding-inline: 0; }
+  .history { margin-inline-end: var(--t4f-space-4); }
+  .previewActions button { min-inline-size: 36px; padding-inline: var(--t4f-space-8); }
 
   .quickActions, .zoomButtons {
     gap: 2px;
@@ -119,6 +97,8 @@
     &[data-swatch='white'] { background: #fff; }
     &[data-swatch='black'] { background: #000; }
   }
+
+  .backdrops { margin-block-start: var(--t4f-space-4); }
 
   .stage {
     grid-area: stage;
@@ -385,13 +365,7 @@
   }
 
   @media (max-width: 560px) {
-    .header { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--t4f-space-8); }
-    .export { grid-column: 2; grid-row: 1; }
-    .history { grid-column: 1; grid-row: 2; }
-    .filename { grid-column: 2; grid-row: 2; font-size: 12px; }
-    .filename:empty { display: none; }
-    .headerDimensions { font-size: 11px; }
-    .body { padding: 0 var(--t4f-space-8) var(--t4f-space-8); }
+    .body { padding: var(--t4f-space-8); }
     .workspace {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto clamp(278px, 48svh, 465px) auto auto;
@@ -402,7 +376,6 @@
     .previewChoices button { padding-inline: 6px; }
     .quickActions { flex-direction: row; margin: 0 var(--t4f-space-4) var(--t4f-space-4); }
     .canvasFooter { padding-inline: var(--t4f-space-4); }
-    .backdrops button { inline-size: 36px; min-inline-size: 0; padding-inline: 0; }
     .processingLayer { padding: var(--t4f-space-12); }
   }
 

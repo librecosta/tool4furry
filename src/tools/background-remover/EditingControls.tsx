@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import {
-  ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowsHorizontalIcon, ArrowsVerticalIcon, ImageSquareIcon,
+  ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowsHorizontalIcon, ArrowsVerticalIcon, CheckerboardIcon, ImageSquareIcon,
 } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
@@ -113,17 +113,23 @@ const backgrounds = [
   ['blur', 'background-remover.blur'], ['image', 'background-remover.customImage'],
 ] as const;
 export type BackgroundKind = OutputBackground['kind'];
+const previewBackdrops = [
+  ['checker', 'background-remover.checker'], ['white', 'background-remover.white'], ['black', 'background-remover.black'],
+] as const;
+export type PreviewBackdrop = typeof previewBackdrops[number][0];
 
 export function OutputControls({ t, background, draft, invalidHex, onInvalidHex, choosingImage, onKind, onDraft, onApply, onCancel, onImage, onFit,
-  options, onOptions, dimensions, disabled }: {
+  backdrop, onBackdrop, backdropDisabled, options, onOptions, dimensions, disabled }: {
   t: Translate; background: OutputBackground; draft?: OutputBackground; choosingImage: boolean;
   invalidHex?: string; onInvalidHex: (value?: string) => void;
   onKind: (kind: BackgroundKind) => void; onDraft: (value: OutputBackground) => void;
   onApply: () => void; onCancel: () => void; onImage: (file: File) => void; onFit: (fit: 'cover' | 'contain') => void;
+  backdrop: PreviewBackdrop; onBackdrop: (value: PreviewBackdrop) => void; backdropDisabled: boolean;
   options: ExportOptions; onOptions: (value: ExportOptions) => void; dimensions: string; disabled: boolean;
 }) {
   const input = useId();
   const picker = useId();
+  const backdropLabel = useId();
   const [backgroundOpen, setBackgroundOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -136,6 +142,17 @@ export function OutputControls({ t, background, draft, invalidHex, onInvalidHex,
     <div className={s.runtime}>
       <Collapsible label={t('background-remover.outputBg')} open={backgroundOpen} onOpenChange={setBackgroundOpen}>
         <div className={s.controlSection}>
+          <div>
+            <div id={backdropLabel}>{t('background-remover.background')}</div>
+            <div className={s.backdrops} role="group" aria-labelledby={backdropLabel}>
+              {previewBackdrops.map(([value, key]) => <Tooltip key={value} content={t(key)}>
+                <IconButton label={t(key)} variant="ghost" aria-pressed={backdrop === value} disabled={backdropDisabled}
+                  onClick={() => onBackdrop(value)}>
+                  {value === 'checker' ? <CheckerboardIcon size={18} aria-hidden /> : <span className={s.swatch} data-swatch={value} aria-hidden />}
+                </IconButton>
+              </Tooltip>)}
+            </div>
+          </div>
           <SelectField label={t('background-remover.outputBgKind')} value={imageMode ? 'image' : background.kind} disabled={disabled}
             options={backgrounds.map(([value, key]) => ({ value, label: t(key) }))}
             onValueChange={value => {

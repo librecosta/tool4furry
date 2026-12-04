@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
-import { ArrowArcLeftIcon, ArrowArcRightIcon, DownloadSimpleIcon, FolderOpenIcon, LockSimpleIcon } from '@phosphor-icons/react';
+import { ArrowArcLeftIcon, ArrowArcRightIcon, DownloadSimpleIcon, LockSimpleIcon } from '@phosphor-icons/react';
 import type { PercentCrop } from 'react-image-crop';
 import { translator, type PlainMessageKey } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
@@ -14,7 +14,7 @@ import type { ToolProps } from '../types';
 import { frameFor, mapRect, rotate, type Composition, type OutputBackground } from './composition';
 import { detectRemovalDevice } from './device';
 import { brushLimits, compareShortcut, editingTools, magicDirection, type EditingTool } from './editing-tools';
-import { CropControls, MaskControls, OutputControls, type BackgroundKind, type ColorSettings, type TransformAction } from './EditingControls';
+import { CropControls, MaskControls, OutputControls, type BackgroundKind, type ColorSettings, type PreviewBackdrop, type TransformAction } from './EditingControls';
 import { BackgroundRemoval, type InferenceState } from './inference-client';
 import { KeyboardShortcuts } from './KeyboardShortcuts';
 import { adjustMask } from './mask-edits';
@@ -55,6 +55,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const refresh = () => setRevision(value => value + 1);
   const [state, setState] = useState<InferenceState>({ phase: 'idle', selection: defaultSelection });
   const [mode, setMode] = useState<PreviewMode>('original');
+  const [backdrop, setBackdrop] = useState<PreviewBackdrop>('checker');
   const beforeCompare = useRef<ImagePreview>('original');
   const [removal] = useState(() => new BackgroundRemoval(setState, (result, file, selection) => {
     const image = liveSource.current;
@@ -227,6 +228,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       setTool('view');
       setTemporaryPan(false);
       setMode('original');
+      setBackdrop('checker');
       beforeCompare.current = 'original';
       setColorSeed(undefined);
       setAdjustment(0);
@@ -551,24 +553,6 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     onKeyDown={shortcut} onBlur={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) setTemporaryPan(false);
     }}>
-    <header className={s.header}>
-      <Button variant="secondary" disabled={!ready} onClick={openImage}>
-        <FolderOpenIcon size={19} aria-hidden /> {t(source ? 'background-remover.replace' : 'background-remover.open')}
-      </Button>
-      <div className={s.history} role="group" aria-label={t('background-remover.history')}>
-        <Tooltip content={t('background-remover.undo')}><IconButton label={t('background-remover.undo')} variant="ghost"
-          disabled={editingDisabled || mode === 'compare' || !editor?.canUndo} onClick={() => history(false)}><ArrowArcLeftIcon size={19} aria-hidden /></IconButton></Tooltip>
-        <Tooltip content={t('background-remover.redo')}><IconButton label={t('background-remover.redo')} variant="ghost"
-          disabled={editingDisabled || mode === 'compare' || !editor?.canRedo} onClick={() => history(true)}><ArrowArcRightIcon size={19} aria-hidden /></IconButton></Tooltip>
-      </div>
-      <div className={s.filename} title={source?.file.name}>
-        {source && <><span>{source.file.name}</span><span className={s.headerDimensions}>{dimensions}</span></>}
-      </div>
-      <Button className={s.export} variant="primary" disabled={!canExport}
-        loading={saving} onClick={() => void exportImage()}>
-        <DownloadSimpleIcon size={19} aria-hidden /> {exportLabel}
-      </Button>
-    </header>
     {error && <InlineAlert tone="danger" announce="assertive" className={s.pageError}>{t(error)}</InlineAlert>}
     <div className={s.body} data-dragging={dragging || undefined}
       onDragEnter={event => { if (isFileDrag(event)) { event.preventDefault(); dragDepth.current += 1; setDragging(true); } }}
@@ -583,7 +567,13 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       }}>
       <RemovalCanvas key={sourceKey} t={t} locale={locale} image={source} composition={composition} backgroundImage={backgroundImage}
         previewMask={previewMask} mode={mode} tool={tool} brush={brush} temporaryPan={temporaryPan} disabled={editingDisabled} onTool={chooseTool}
-        onEdit={refresh} onPick={pickColor}
+        onEdit={refresh} onPick={pickColor} backdrop={backdrop}
+        historyControls={<div className={s.history} role="group" aria-label={t('background-remover.history')}>
+          <Tooltip content={t('background-remover.undo')}><IconButton label={t('background-remover.undo')} variant="ghost"
+            disabled={editingDisabled || mode === 'compare' || !editor?.canUndo} onClick={() => history(false)}><ArrowArcLeftIcon size={19} aria-hidden /></IconButton></Tooltip>
+          <Tooltip content={t('background-remover.redo')}><IconButton label={t('background-remover.redo')} variant="ghost"
+            disabled={editingDisabled || mode === 'compare' || !editor?.canRedo} onClick={() => history(true)}><ArrowArcRightIcon size={19} aria-hidden /></IconButton></Tooltip>
+        </div>}
         workspaceActions={<WorkspaceActions t={t} ready={ready} hasImage={!!source} canReset={canReset} canExport={canExport}
           fullscreen={fullscreen} onOpen={openImage} onReset={resetEdits} onFullscreen={toggleFullscreen} onExport={format => void exportImage(format)} />}
         previewControls={<div className={s.previewControls}>
@@ -598,7 +588,13 @@ export default function BackgroundRemover({ locale }: ToolProps) {
               </Button>
             </Tooltip>
           </div>
-          <KeyboardShortcuts t={t} />
+          <div className={s.previewActions}>
+            <KeyboardShortcuts t={t} />
+            <Tooltip content={exportLabel}><IconButton label={exportLabel} size="sm" variant="primary"
+              disabled={!canExport} loading={saving} onClick={() => void exportImage()}>
+              <DownloadSimpleIcon size={19} aria-hidden />
+            </IconButton></Tooltip>
+          </div>
         </div>}
         intake={<FileDropzone id={input} label={t('background-remover.drop')} hint={t('background-remover.paste')} accent="lavender" accept={accept} disabled={!ready}
           issueMessages={{ type: t('general.unsupportedFileType'), size: t('general.fileIsTooLarge'), count: t('general.tooManyFiles') }}
@@ -620,6 +616,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
             const background = committed.background;
             if (background.kind === 'image' && background.fit !== fit) applyBackground({ ...background, fit });
           }}
+          backdrop={backdrop} onBackdrop={setBackdrop} backdropDisabled={mode === 'mask'}
           options={options} onOptions={setOptions} dimensions={dimensions} disabled={editingDisabled || mode === 'compare'} />}>
         {source && committed && <>
           <MaskControls key={sourceKey} t={t} tool={tool} brush={brush} onBrush={setBrush} color={colorResult?.color}

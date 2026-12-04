@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { CheckerboardIcon, CornersOutIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
+import { CornersOutIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
@@ -7,15 +7,12 @@ import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewPoint, type 
 import { fullCrop } from '../image-resize-crop/geometry';
 import { ComparisonDivider } from './ComparisonDivider';
 import { frameFor, type Composition } from './composition';
+import type { PreviewBackdrop } from './EditingControls';
 import { editingTools, magicDirection, type EditingTool } from './editing-tools';
 import type { Brush, Mask } from './mask-edits';
 import type { PreviewMode, RemovalImage } from './removal-image';
 import s from './BackgroundRemover.module.scss';
 
-type Backdrop = 'checker' | 'white' | 'black';
-const backdrops = [
-  ['checker', 'background-remover.checker'], ['white', 'background-remover.white'], ['black', 'background-remover.black'],
-] as const;
 const arrowOffsets: Record<string, PreviewPoint> = {
   ArrowLeft: { x: -32, y: 0 }, ArrowRight: { x: 32, y: 0 },
   ArrowUp: { x: 0, y: -32 }, ArrowDown: { x: 0, y: 32 },
@@ -37,7 +34,7 @@ function gesture(points: ReadonlyMap<number, PreviewPoint>) {
 }
 
 export function RemovalCanvas({ t, locale, image, composition, backgroundImage, previewMask, mode, tool, disabled, temporaryPan, brush,
-  onTool, onEdit, onPick, previewControls, workspaceActions, intake, crop, overlay }: {
+  onTool, onEdit, onPick, backdrop, historyControls, previewControls, workspaceActions, intake, crop, overlay }: {
   t: Translate;
   locale: string;
   image?: RemovalImage;
@@ -52,6 +49,8 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   onTool: (tool: EditingTool) => void;
   onEdit: () => void;
   onPick: (point: PreviewPoint) => void;
+  backdrop: PreviewBackdrop;
+  historyControls: ReactNode;
   previewControls: ReactNode;
   workspaceActions: ReactNode;
   intake: ReactNode;
@@ -72,7 +71,6 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   const [view, setView] = useState<PreviewView>();
   const [cropView, setCropView] = useState<PreviewView>();
   const [split, setSplit] = useState(50);
-  const [backdrop, setBackdrop] = useState<Backdrop>('checker');
   const cropping = !!crop;
   const comparing = mode === 'compare';
   const camera = cropping ? cropView : view;
@@ -240,6 +238,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   return <div className={s.workspace}>
     <div className={s.toolbar}>
       <div className={s.tools} role="group" aria-label={t('background-remover.editTools')}>
+        {historyControls}
         {editingTools.map(({ id, label, icon: Icon, shortcut }) => <Tooltip key={id}
           content={shortcut ? <>{t(label)} <kbd>{shortcut}</kbd></> : t(label)}>
           <IconButton label={t(label)} variant="ghost" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
@@ -328,14 +327,6 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
       {overlay}
     </div>
     <div className={s.canvasFooter}>
-      <div className={s.backdrops} role="group" aria-label={t('background-remover.background')}>
-        {backdrops.map(([value, key]) => <Tooltip key={value} content={t(key)}>
-          <IconButton label={t(key)} variant="ghost" aria-pressed={backdrop === value} disabled={!image || mode === 'mask'}
-            onClick={() => setBackdrop(value)}>
-            {value === 'checker' ? <CheckerboardIcon size={18} aria-hidden /> : <span className={s.swatch} data-swatch={value} aria-hidden />}
-          </IconButton>
-        </Tooltip>)}
-      </div>
       <div className={s.zoomButtons} role="group" aria-label={t('background-remover.zoom')}>
         <Tooltip content={t('background-remover.zoomOut')}><IconButton label={t('background-remover.zoomOut')} variant="ghost" disabled={!image || current.scale <= range.min} onClick={() => zoom(0.8)}><MinusIcon size={18} aria-hidden /></IconButton></Tooltip>
         <Tooltip content={t('background-remover.actual')}><Button aria-label={t('background-remover.actual')} variant="ghost" className={s.zoomReadout} disabled={!image} onClick={actualSize}>{image ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(current.scale) : '—'}</Button></Tooltip>
