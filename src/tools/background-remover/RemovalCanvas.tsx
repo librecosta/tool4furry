@@ -1,23 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import {
-  ArrowsOutIcon, CheckerboardIcon, CropIcon, EraserIcon, EyedropperIcon, HandIcon,
-  MinusIcon, PaintBrushIcon, PlusIcon, SlidersHorizontalIcon,
-} from '@phosphor-icons/react';
+import { ArrowsOutIcon, CheckerboardIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
-import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewPoint, type PreviewView } from '../image/preview-geometry';
+import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewPoint, type PreviewSize, type PreviewView } from '../image/preview-geometry';
+import { fullCrop } from '../image-resize-crop/geometry';
+import { ComparisonDivider } from './ComparisonDivider';
 import { frameFor, type Composition } from './composition';
+import { editingTools, magicDirection, type EditingTool } from './editing-tools';
 import type { Brush, Mask } from './mask-edits';
 import type { PreviewMode, RemovalImage } from './removal-image';
 import s from './BackgroundRemover.module.scss';
 
-export type EditingTool = 'view' | 'erase' | 'restore' | 'color' | 'adjust' | 'crop';
-const tools = [
-  ['view', 'background-remover.view', HandIcon], ['erase', 'background-remover.erase', EraserIcon],
-  ['restore', 'background-remover.restore', PaintBrushIcon], ['color', 'background-remover.color', EyedropperIcon],
-  ['adjust', 'background-remover.adjust', SlidersHorizontalIcon], ['crop', 'background-remover.crop', CropIcon],
-] as const;
 type Backdrop = 'checker' | 'white' | 'black';
 const backdrops = [
   ['checker', 'background-remover.checker'], ['white', 'background-remover.white'], ['black', 'background-remover.black'],
@@ -42,7 +36,7 @@ function gesture(points: ReadonlyMap<number, PreviewPoint>) {
   };
 }
 
-export function RemovalCanvas({ t, locale, image, composition, backgroundImage, previewMask, mode, tool, disabled, brush,
+export function RemovalCanvas({ t, locale, image, composition, backgroundImage, previewMask, mode, tool, disabled, temporaryPan, brush,
   onTool, onEdit, onPick, intake, crop, overlay }: {
   t: Translate;
   locale: string;
@@ -53,34 +47,47 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   mode: PreviewMode;
   tool: EditingTool;
   disabled: boolean;
+  temporaryPan: boolean;
   brush: Omit<Brush, 'restore'>;
   onTool: (tool: EditingTool) => void;
   onEdit: () => void;
   onPick: (point: PreviewPoint) => void;
   intake: ReactNode;
-  crop?: (viewport: { width: number; height: number }) => ReactNode;
+  crop?: (viewport: PreviewSize, view: PreviewView, panning: boolean) => ReactNode;
   overlay?: ReactNode;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
+  const cursorPoint = useRef<{ point: PreviewPoint; type: string }>(undefined);
   const points = useRef(new Map<number, PreviewPoint>());
   const drawing = useRef<{ id: number; point: PreviewPoint; brush: Brush }>(undefined);
   const picking = useRef<PreviewPoint>(undefined);
+  const panning = useRef(false);
   const pinch = useRef(false);
   const animation = useRef<number>(undefined);
   const [size, setSize] = useState({ width: 1, height: 1 });
   const [view, setView] = useState<PreviewView>();
+  const [cropView, setCropView] = useState<PreviewView>();
+  const [split, setSplit] = useState(50);
   const [backdrop, setBackdrop] = useState<Backdrop>('checker');
-  const frame = composition ? frameFor(composition) : undefined;
+  const cropping = !!crop;
+  const comparing = mode === 'compare';
+  const camera = cropping ? cropView : view;
+  const setCamera = cropping ? setCropView : setView;
+  const frame = composition ? frameFor(cropping && image ? { ...composition, crop: fullCrop(image.size) } : composition) : undefined;
   const width = frame?.width ?? 1, height = frame?.height ?? 1;
   const media = { width, height };
-  const fit = fitScale(media, { width: Math.max(1, size.width - 32), height: Math.max(1, size.height - 32) });
+  const inset = cropping ? 44 : 32;
+  const fit = fitScale(media, { width: Math.max(1, size.width - inset), height: Math.max(1, size.height - inset) });
   const range = zoomRange(fit);
-  const current = constrain(view ?? { scale: fit, x: 0, y: 0 }, media, size);
+  const current = constrain(camera ?? { scale: fit, x: 0, y: 0 }, media, size);
   const left = size.width / 2 + current.x - width * current.scale / 2;
   const top = size.height / 2 + current.y - height * current.scale / 2;
-  const activeTool = disabled || mode === 'original' || mode === 'mask' && tool === 'color' ? 'view' : tool;
+  const magic = magicDirection(tool);
+  const canSample = !disabled && !temporaryPan && !!magic && (mode === 'original' || mode === 'result');
+  const activeTool = disabled || temporaryPan || comparing || mode === 'original' && !canSample || mode === 'mask' && magic
+    ? 'view' : tool;
   const painting = activeTool === 'erase' || activeTool === 'restore';
 
   const repaint = () => {
@@ -91,8 +98,27 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     if (target.width !== w || target.height !== h) { target.width = w; target.height = h; }
     const ctx = target.getContext('2d')!;
     ctx.clearRect(0, 0, w, h);
-    image.paint(ctx, mode, composition, backgroundImage, previewMask ?? image.editor.mask,
-      { x: left * density, y: top * density, scale: current.scale * density });
+    const targetView = { x: left * density, y: top * density, scale: current.scale * density };
+    const mask = previewMask ?? image.editor.mask;
+    if (mode !== 'compare') {
+      image.paint(ctx, mode, composition, backgroundImage, mask, targetView);
+      return;
+    }
+
+    // Give each side its own disjoint clip in the same viewport canvas. Transparent
+    // result pixels reveal the preview backdrop because Before never paints that side.
+    const divider = clamp(Math.round((left + width * current.scale * split / 100) * density), 0, w);
+    const paintSide = (side: 'original' | 'result', x: number, span: number) => {
+      if (!span) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, 0, span, h);
+      ctx.clip();
+      image.paint(ctx, side, composition, backgroundImage, mask, targetView);
+      ctx.restore();
+    };
+    paintSide('original', 0, divider);
+    paintSide('result', divider, w - divider);
   };
   const pendingPaint = useRef(repaint);
   useLayoutEffect(() => {
@@ -106,6 +132,10 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
       pendingPaint.current();
     });
   };
+
+  useEffect(() => {
+    if (!cropping) setCropView(undefined);
+  }, [cropping]);
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
@@ -122,12 +152,12 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   const transform = useCallback((factor: number, start: PreviewPoint, end = start) => {
     if (!image) return;
     const media = { width, height };
-    setView(previous => {
+    setCamera(previous => {
       const before = constrain(previous ?? { scale: fit, x: 0, y: 0 }, media, size);
       const next = zoomAt(before, clamp(before.scale * factor, range.min, range.max), start);
       return constrain({ ...next, x: next.x + end.x - start.x, y: next.y + end.y - start.y }, media, size);
     });
-  }, [fit, image, width, height, range.max, range.min, size]);
+  }, [fit, image, width, height, range.max, range.min, setCamera, size]);
   const zoom = (factor: number) => transform(factor, origin);
   const actualSize = () => zoom(1 / current.scale);
 
@@ -137,12 +167,12 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     const wheel = (event: WheelEvent) => {
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
-      if (drawing.current || crop) return;
+      if (points.current.size) return;
       transform(Math.exp(-event.deltaY * 0.008), pointInStage(element, event.clientX, event.clientY));
     };
     element.addEventListener('wheel', wheel, { passive: false });
     return () => element.removeEventListener('wheel', wheel);
-  }, [image, transform, !!crop]);
+  }, [image, transform]);
 
   const pointerPoint = (event: PointerEvent<HTMLDivElement>) => pointInStage(event.currentTarget, event.clientX, event.clientY);
   const toOutput = (point: PreviewPoint) => ({
@@ -163,6 +193,17 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     ring.style.translate = `${point.x + size.width / 2}px ${point.y + size.height / 2}px`;
     ring.hidden = false;
   };
+  useLayoutEffect(() => {
+    if (temporaryPan) {
+      picking.current = undefined;
+      if (points.current.size) panning.current = true;
+      if (drawing.current) {
+        drawing.current = undefined;
+        if (image?.editor.endStroke(false)) schedulePaint();
+      }
+    }
+    if (cursorPoint.current) showCursor(cursorPoint.current.point, cursorPoint.current.type);
+  });
   const paintTo = (event: PointerEvent<HTMLDivElement>, point: PreviewPoint) => {
     const stroke = drawing.current;
     if (!stroke || event.pointerId !== stroke.id || !frame || !image) return;
@@ -180,34 +221,43 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
       drawing.current = undefined;
       if (image?.editor.endStroke(commit)) { onEdit(); schedulePaint(); }
     }
-    if (picking.current && commit && !pinch.current && frame) {
+    if (picking.current && commit && !pinch.current && canSample && frame) {
       const out = toOutput(point);
       if (inside(out) && Math.hypot(point.x - picking.current.x, point.y - picking.current.y) < 8)
         onPick(frame.sourcePoint(out));
     }
     picking.current = undefined;
     points.current.delete(event.pointerId);
-    if (!points.current.size) pinch.current = false;
+    if (!points.current.size) {
+      pinch.current = false;
+      panning.current = false;
+    }
     showCursor(point, event.pointerType);
   };
 
   return <>
     <div className={s.tools} role="group" aria-label={t('background-remover.editTools')}>
-      {tools.map(([value, key, Icon]) => <Tooltip key={value} content={t(key)}>
-        <IconButton label={t(key)} variant="ghost" aria-pressed={tool === value} disabled={!image || disabled && value !== 'view'}
-          onClick={() => onTool(value)}><Icon size={21} aria-hidden /></IconButton>
+      {editingTools.map(({ id, label, icon: Icon, shortcut }) => <Tooltip key={id}
+        content={shortcut ? <>{t(label)} <kbd>{shortcut}</kbd></> : t(label)}>
+        <IconButton label={t(label)} variant="ghost" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
+          disabled={!image || disabled && id !== 'view'}
+          onClick={() => onTool(id)}><Icon size={21} aria-hidden /></IconButton>
       </Tooltip>)}
     </div>
     <div className={s.stage} data-removal-stage>
-      <div ref={stage} className={s.viewport} role={image ? 'region' : undefined} tabIndex={image && !crop ? 0 : undefined}
+      <div ref={stage} className={s.viewport} role={image ? 'region' : undefined} tabIndex={image ? 0 : undefined}
         aria-label={image ? t('background-remover.canvas') : undefined}
-        aria-description={image && !crop ? t(painting ? 'background-remover.paintHint' : activeTool === 'color'
+        aria-description={image && !crop ? t(painting ? 'background-remover.paintHint' : canSample
           ? 'background-remover.pickHint' : 'background-remover.panHint') : undefined}
         data-picture={image ? '' : undefined}
         data-tool={activeTool}
+        onPointerDownCapture={event => {
+          if (cropping && event.target instanceof HTMLCanvasElement) event.currentTarget.focus({ preventScroll: true });
+        }}
         onPointerDown={event => {
-          if (!image || !frame || crop || event.button !== 0 || points.current.size >= 2) return;
+          if (!image || !frame || cropping && !temporaryPan || event.button !== 0 || points.current.size >= 2) return;
           const point = pointerPoint(event);
+          event.currentTarget.focus({ preventScroll: true });
           points.current.set(event.pointerId, point);
           event.currentTarget.setPointerCapture(event.pointerId);
           if (points.current.size === 2) {
@@ -220,18 +270,19 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
             hideCursor();
             return;
           }
+          panning.current = activeTool === 'view' || activeTool === 'adjust';
           const out = toOutput(point);
           if (inside(out) && painting) {
             const start = frame.sourcePoint(out);
             drawing.current = { id: event.pointerId, point: start, brush: { ...brush, restore: activeTool === 'restore' } };
             image.editor.beginStroke();
             paintTo(event, point);
-          } else if (inside(out) && activeTool === 'color') picking.current = point;
+          } else if (inside(out) && canSample) picking.current = point;
           showCursor(point, event.pointerType);
         }}
         onPointerMove={event => {
-          if (crop) return;
           const point = pointerPoint(event);
+          cursorPoint.current = { point, type: event.pointerType };
           showCursor(point, event.pointerType);
           const active = points.current;
           if (!active.has(event.pointerId)) return;
@@ -239,16 +290,17 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
           active.set(event.pointerId, point);
           if (drawing.current) {
             paintTo(event, point);
-          } else if (pinch.current || activeTool === 'view' || activeTool === 'adjust') {
+          } else if (pinch.current || panning.current) {
             const after = gesture(active);
             transform(before.span && after.span ? after.span / before.span : 1, before.center, after.center);
           }
         }}
         onPointerUp={endPointer} onPointerCancel={endPointer} onLostPointerCapture={endPointer}
-        onPointerLeave={hideCursor}
+        onPointerLeave={() => { cursorPoint.current = undefined; hideCursor(); }}
         onKeyDown={event => {
-          if (!image || crop || event.target !== event.currentTarget || event.ctrlKey || event.metaKey || drawing.current) return;
-          if (event.key === '0') setView(undefined);
+          if (!image || event.target !== event.currentTarget || event.ctrlKey || event.metaKey || event.altKey ||
+              event.nativeEvent.isComposing || drawing.current) return;
+          if (event.key === '0') setCamera(undefined);
           else if (event.key === '1') actualSize();
           else if (event.key === '+' || event.key === '=') zoom(1.25);
           else if (event.key === '-') zoom(0.8);
@@ -260,9 +312,11 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
           <div className={s.picture} data-background={mode === 'mask' ? 'black' : backdrop}
             style={{ width: width * current.scale, height: height * current.scale, translate: `${current.x}px ${current.y}px` }} />
           <canvas ref={canvas} className={s.composite} data-preview-mode={mode} aria-hidden />
+          {comparing && <ComparisonDivider t={t} viewport={size} value={split} onChange={setSplit}
+            frame={{ left, top, width: width * current.scale, height: height * current.scale }} />}
           <div ref={cursor} hidden className={s.brushCursor} aria-hidden />
         </>}
-        {crop?.(size)}
+        {crop?.(size, current, temporaryPan)}
         <div hidden={!!image} className={s.intake}>{intake}</div>
       </div>
       {overlay}
@@ -277,11 +331,11 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
         </Tooltip>)}
       </div>
       <div className={s.zoomButtons}>
-        <Tooltip content={t('background-remover.zoomOut')}><IconButton label={t('background-remover.zoomOut')} variant="ghost" disabled={!image || !!crop || current.scale <= range.min} onClick={() => zoom(0.8)}><MinusIcon size={18} aria-hidden /></IconButton></Tooltip>
-        <Tooltip content={t('background-remover.actual')}><Button aria-label={t('background-remover.actual')} variant="ghost" className={s.zoomReadout} disabled={!image || !!crop} onClick={actualSize}>{image ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(current.scale) : '—'}</Button></Tooltip>
-        <Tooltip content={t('background-remover.zoomIn')}><IconButton label={t('background-remover.zoomIn')} variant="ghost" disabled={!image || !!crop || current.scale >= range.max} onClick={() => zoom(1.25)}><PlusIcon size={18} aria-hidden /></IconButton></Tooltip>
+        <Tooltip content={t('background-remover.zoomOut')}><IconButton label={t('background-remover.zoomOut')} variant="ghost" disabled={!image || current.scale <= range.min} onClick={() => zoom(0.8)}><MinusIcon size={18} aria-hidden /></IconButton></Tooltip>
+        <Tooltip content={t('background-remover.actual')}><Button aria-label={t('background-remover.actual')} variant="ghost" className={s.zoomReadout} disabled={!image} onClick={actualSize}>{image ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(current.scale) : '—'}</Button></Tooltip>
+        <Tooltip content={t('background-remover.zoomIn')}><IconButton label={t('background-remover.zoomIn')} variant="ghost" disabled={!image || current.scale >= range.max} onClick={() => zoom(1.25)}><PlusIcon size={18} aria-hidden /></IconButton></Tooltip>
         <Tooltip content={t('background-remover.fit')}>
-          <Button variant="secondary" aria-label={t('background-remover.fit')} disabled={!image || !!crop} onClick={() => setView(undefined)}>
+          <Button variant="secondary" aria-label={t('background-remover.fit')} disabled={!image} onClick={() => setCamera(undefined)}>
             <span className={s.fitLabel}>{t('background-remover.fit')}</span>
             <ArrowsOutIcon size={18} className={s.fitIcon} aria-hidden />
           </Button>

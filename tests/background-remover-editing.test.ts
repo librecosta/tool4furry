@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { backgroundRect, frameFor, initialComposition, mapRect, rotate } from '../src/tools/background-remover/composition';
 import { RemovalEditor } from '../src/tools/background-remover/editor';
-import { adjustMask, alphaBounds, effectiveAlpha, eraseColor } from '../src/tools/background-remover/mask-edits';
+import { adjustMask, alphaBounds, editMaskByColor, effectiveAlpha } from '../src/tools/background-remover/mask-edits';
 
 describe('background removal mask edits', () => {
   it('paints a continuous soft stroke and restores all the way to the original', () => {
@@ -50,11 +50,33 @@ describe('background removal mask edits', () => {
       70, 10, 10, 255, 72, 10, 10, 255, 70, 10, 10, 0, 70, 10, 10, 255, 100, 10, 10, 255,
     ]);
     const mask = new Uint8ClampedArray([255, 160, 255, 255, 255]);
-    expect([...eraseColor(mask, rgba, 5, 0, 3, true)]).toEqual([0, 0, 255, 255, 255]);
-    expect([...eraseColor(mask, rgba, 5, 0, 3, false)]).toEqual([0, 0, 255, 0, 255]);
-    expect([...eraseColor(mask, rgba, 5, 0, 0, false)]).toEqual([0, 160, 255, 0, 255]);
-    expect(eraseColor(mask, rgba, 5, 0, 8, false)[4]).toBeGreaterThan(0);
-    expect(eraseColor(mask, rgba, 5, 0, 8, false)[4]).toBeLessThan(255);
+    const erase = (tolerance: number, connected: boolean) =>
+      editMaskByColor(mask, rgba, 5, { seed: 0, tolerance, connected, direction: 'erase' });
+    expect([...erase(3, true)]).toEqual([0, 0, 255, 255, 255]);
+    expect([...erase(3, false)]).toEqual([0, 0, 255, 0, 255]);
+    expect([...erase(0, false)]).toEqual([0, 160, 255, 0, 255]);
+    expect(erase(8, false)[4]).toBeGreaterThan(0);
+    expect(erase(8, false)[4]).toBeLessThan(255);
+  });
+
+  it('restores the original even from a zero mask and uses the same soft selection weight in both directions', () => {
+    const rgba = new Uint8ClampedArray([70, 10, 10, 105, 98, 10, 10, 220, 70, 10, 10, 0, 70, 10, 10, 255]);
+    const mask = new Uint8ClampedArray([0, 95, 0, 0]);
+    const query = { seed: 0, tolerance: 8, connected: true };
+    const restored = editMaskByColor(mask, rgba, 4, { ...query, direction: 'restore' });
+    const erased = editMaskByColor(mask, rgba, 4, { ...query, direction: 'erase' });
+    expect(restored[0]).toBe(255);
+    expect(effectiveAlpha(rgba[3], restored[0])).toBe(105);
+    expect(restored[1]).toBeGreaterThan(mask[1]);
+    expect(restored[1]).toBeLessThan(255);
+    // Both directions can independently round an 8-bit alpha by half a byte.
+    const restoreWeight = (restored[1] - mask[1]) / (255 - mask[1]);
+    const eraseWeight = (mask[1] - erased[1]) / mask[1];
+    expect(Math.abs(restoreWeight - eraseWeight)).toBeLessThan(0.5 / 160 + 0.5 / 95);
+    expect(restored[2]).toBe(0);
+    expect(restored[3]).toBe(0);
+    expect(editMaskByColor(mask, rgba, 4, { ...query, connected: false, direction: 'restore' })[3]).toBe(255);
+    expect([...mask]).toEqual([0, 95, 0, 0]);
   });
 
   it('remaps intermediate alpha and trims only pixels whose source and mask product is visible', () => {

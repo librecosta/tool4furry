@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import { ArrowArcLeftIcon, ArrowArcRightIcon, DownloadSimpleIcon, FolderOpenIcon, LockSimpleIcon } from '@phosphor-icons/react';
 import type { PercentCrop } from 'react-image-crop';
 import { translator, type PlainMessageKey } from '../../i18n/runtime';
@@ -9,17 +9,19 @@ import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Tooltip } from '../../ui/Tooltip';
 import { saveBlob } from '../general/ui';
 import { constrainCrop, fromPercent, fullCrop, toPercent, type CropRect } from '../image-resize-crop/geometry';
-import type { PreviewPoint } from '../image/preview-geometry';
+import { clamp, type PreviewPoint } from '../image/preview-geometry';
 import type { ToolProps } from '../types';
 import { frameFor, mapRect, rotate, type Composition, type OutputBackground } from './composition';
 import { detectRemovalDevice } from './device';
+import { brushLimits, compareShortcut, editingTools, magicDirection, type EditingTool } from './editing-tools';
 import { CropControls, MaskControls, OutputControls, type BackgroundKind, type ColorSettings, type TransformAction } from './EditingControls';
 import { BackgroundRemoval, type InferenceState } from './inference-client';
+import { KeyboardShortcuts } from './KeyboardShortcuts';
 import { adjustMask } from './mask-edits';
 import { defaultSelection, preferredBackend, type Backend, type DeviceCapabilities, type Model } from './protocol';
-import { RemovalCanvas, type EditingTool } from './RemovalCanvas';
+import { RemovalCanvas } from './RemovalCanvas';
 import { RemovalCrop } from './RemovalCrop';
-import { RemovalImage, TransparentJpegError, type ExportOptions, type PreviewMode } from './removal-image';
+import { RemovalImage, TransparentJpegError, type ExportOptions, type ImagePreview, type PreviewMode } from './removal-image';
 import { phaseLabels, ProcessingNotice, RemovalControls } from './RemovalControls';
 import { useColorPreview } from './use-color-preview';
 import s from './BackgroundRemover.module.scss';
@@ -29,6 +31,8 @@ const isFileDrag = (event: DragEvent) => event.dataTransfer.types.includes('File
 const initialExport: ExportOptions = { format: 'png', quality: 92, trim: false };
 const isTextInput = (target: EventTarget | null) => target instanceof Element &&
   !!target.closest('textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"],input:not([type="file"],[type="button"],[type="checkbox"],[type="range"])');
+const keyboardControl = 'input,select,textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="slider"],[role="spinbutton"],[role="combobox"],[role="menu"],[role="listbox"],[role="dialog"],[role="alertdialog"],[aria-expanded="true"][aria-haspopup]';
+const activationControl = 'button,a[href],summary,[role="button"],[role="checkbox"],[role="radio"],[role="switch"]';
 const sameRect = (a: CropRect, b: CropRect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 
 function decode(file: File) {
@@ -41,6 +45,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const intake = useRef(0);
   const backgroundRequest = useRef(0);
   const dragDepth = useRef(0);
+  const workbench = useRef<HTMLElement>(null);
   const liveSource = useRef<RemovalImage>(undefined);
   const [source, setSource] = useState<RemovalImage>();
   const [sourceKey, setSourceKey] = useState(0);
@@ -48,11 +53,12 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const refresh = () => setRevision(value => value + 1);
   const [state, setState] = useState<InferenceState>({ phase: 'idle', selection: defaultSelection });
   const [mode, setMode] = useState<PreviewMode>('original');
+  const beforeCompare = useRef<ImagePreview>('original');
   const [removal] = useState(() => new BackgroundRemoval(setState, (result, file, selection) => {
     const image = liveSource.current;
     if (!image || image.file !== file) return;
     image.editor.useModel({ initialMask: result.initialMask, probability: result.probability, selection });
-    setMode('result');
+    setMode(previous => previous === 'compare' ? previous : 'result');
     refresh();
   }));
   const [ready, setReady] = useState(false);
@@ -62,6 +68,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<PlainMessageKey>();
   const [tool, setTool] = useState<EditingTool>('view');
+  const [temporaryPan, setTemporaryPan] = useState(false);
   const [brush, setBrush] = useState({ size: 38, hardness: 75 });
   const [colorSettings, setColorSettings] = useState<ColorSettings>({ scope: 'connected', tolerance: 12 });
   const [colorSeed, setColorSeed] = useState<number>();
@@ -70,6 +77,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const [cropSelection, setCropSelection] = useState<PercentCrop>();
   const [backendChoices, setBackendChoices] = useState<Partial<Record<Model, Backend>>>({});
   const [backgroundDraft, setBackgroundDraft] = useState<OutputBackground>();
+  const [invalidHex, setInvalidHex] = useState<string>();
   const [backgroundAsset, setBackgroundAsset] = useState<{ file: File; bitmap: ImageBitmap }>();
   const [choosingBackground, setChoosingBackground] = useState(false);
   const [options, setOptions] = useState<ExportOptions>(initialExport);
@@ -80,13 +88,15 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const backgroundFile = composition?.background.kind === 'image' ? composition.background.file : undefined;
   const backgroundImage = backgroundFile && backgroundAsset?.file === backgroundFile ? backgroundAsset.bitmap : undefined;
   const busy = state.startedAt !== undefined && state.finishedAt === undefined;
+  const editingDisabled = busy || opening || choosingBackground;
   const selection = state.selection;
   const mask = editor?.mask;
   const editPreview = colorSeed !== undefined || adjustment !== 0;
-  const pendingPreview = editPreview || !!backgroundDraft || cropOpen;
-  const colorQuery = useMemo(() => colorSeed === undefined ? undefined : ({
-    seed: colorSeed, tolerance: colorSettings.tolerance, connected: colorSettings.scope === 'connected',
-  }), [colorSeed, colorSettings]);
+  const pendingPreview = editPreview || !!backgroundDraft || invalidHex !== undefined || cropOpen;
+  const direction = magicDirection(tool);
+  const colorQuery = useMemo(() => colorSeed === undefined || !direction ? undefined : ({
+    seed: colorSeed, tolerance: colorSettings.tolerance, connected: colorSettings.scope === 'connected', direction,
+  }), [colorSeed, colorSettings, direction]);
   const color = useColorPreview(source?.file, mask, colorQuery);
   const colorResult = color.response && 'mask' in color.response ? color.response : undefined;
 
@@ -122,6 +132,26 @@ export default function BackgroundRemover({ locale }: ToolProps) {
 
   useEffect(() => () => source?.dispose(), [source]);
   useEffect(() => () => backgroundAsset?.bitmap.close(), [backgroundAsset]);
+
+  useEffect(() => {
+    const release = (event: globalThis.KeyboardEvent) => {
+      if (event.code === 'Space' || event.key === ' ') setTemporaryPan(false);
+    };
+    const blur = () => setTemporaryPan(false);
+    window.addEventListener('keyup', release);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('keyup', release);
+      window.removeEventListener('blur', blur);
+    };
+  }, []);
+
+  useEffect(() => {
+    const section = workbench.current;
+    if (source && section && (document.activeElement === document.body || section.contains(document.activeElement))) {
+      section.querySelector<HTMLElement>('[data-removal-stage] [data-picture]')?.focus({ preventScroll: true });
+    }
+  }, [source]);
 
   useEffect(() => {
     if (!backgroundFile) {
@@ -165,12 +195,15 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       setSource(next);
       setSourceKey(request);
       setTool('view');
+      setTemporaryPan(false);
       setMode('original');
+      beforeCompare.current = 'original';
       setColorSeed(undefined);
       setAdjustment(0);
       setCropOpen(false);
       setCropSelection(undefined);
       setBackgroundDraft(undefined);
+      setInvalidHex(undefined);
       setChoosingBackground(false);
       setError(undefined);
       setOptions(initialExport);
@@ -214,7 +247,8 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     setAdjustment(0);
   };
   const applyMaskPreview = () => {
-    if (!color.pending && previewMask && editor?.replaceMask(previewMask)) refresh();
+    if (editingDisabled || mode === 'compare' || color.pending || !previewMask) return;
+    if (editor?.replaceMask(previewMask)) refresh();
     cancelMaskPreview();
     if (mode === 'original') setMode('result');
   };
@@ -223,30 +257,20 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     setCropSelection(undefined);
   };
   const history = useCallback((redo: boolean) => {
-    if (!editor || busy || opening || choosingBackground || editor.drawing || !(redo ? editor.canRedo : editor.canUndo)) return false;
+    if (!editor || editingDisabled || mode === 'compare' || editor.drawing || !(redo ? editor.canRedo : editor.canUndo)) return false;
     setColorSeed(undefined);
     setAdjustment(0);
     setCropOpen(false);
     setCropSelection(undefined);
     setBackgroundDraft(undefined);
+    setInvalidHex(undefined);
     setError(undefined);
     if (redo) editor.redo();
     else editor.undo();
     setMode(previous => previous === 'original' ? 'result' : previous);
     refresh();
     return true;
-  }, [editor, busy, opening, choosingBackground]);
-
-  useEffect(() => {
-    const shortcut = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || isTextInput(event.target)) return;
-      const key = event.key.toLowerCase();
-      if (key !== 'z' && key !== 'y') return;
-      if (history(key === 'y' || event.shiftKey)) event.preventDefault();
-    };
-    document.addEventListener('keydown', shortcut);
-    return () => document.removeEventListener('keydown', shortcut);
-  }, [history]);
+  }, [editor, editingDisabled, mode]);
 
   const fullFrame = source && committed ? frameFor({ ...committed, crop: fullCrop(source.size) }) : undefined;
   const beginCrop = () => {
@@ -257,27 +281,35 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     setCropOpen(true);
   };
   const chooseTool = (next: EditingTool) => {
-    if (editor?.drawing) return;
+    if (!editor || editor.drawing || editingDisabled && next !== 'view') return;
     if (next !== tool) {
       cancelCrop();
       cancelMaskPreview();
     }
     setTool(next);
     if (next === 'crop' && !cropOpen) beginCrop();
-    else if (next === 'color' || next !== 'view' && mode === 'original') setMode('result');
+    else if (next === 'magic-restore') setMode('original');
+    else if (next === 'view' && mode === 'compare') setMode(beforeCompare.current);
+    else if (next === 'magic-erase' || next !== 'view' && (mode === 'original' || mode === 'compare')) setMode('result');
+  };
+  const choosePreview = (next: PreviewMode) => {
+    if (!editor || editor.drawing || cropOpen || mode === next) return;
+    if (next === 'compare' && mode !== 'compare') beforeCompare.current = mode;
+    setMode(next);
   };
   const pickColor = (point: PreviewPoint) => {
-    if (!source) return;
+    if (!source || !direction) return;
     const { width, height } = source.size;
     const x = Math.min(width - 1, Math.max(0, Math.floor(point.x)));
     const y = Math.min(height - 1, Math.max(0, Math.floor(point.y)));
     setError(undefined);
     setColorSeed(y * width + x);
+    setMode('result');
   };
 
   const commitComposition = (next: Composition) => {
     editor?.setComposition(next);
-    setMode('result');
+    setMode(previous => previous === 'compare' ? previous : 'result');
     setError(undefined);
     refresh();
   };
@@ -312,10 +344,15 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const applyBackground = (background: OutputBackground) => {
     if (!committed) return;
     setBackgroundDraft(undefined);
+    setInvalidHex(undefined);
     const current = committed.background;
     if (background.kind === 'solid' && current.kind === 'solid' && background.color.toLowerCase() === current.color.toLowerCase()) return;
     if (background.kind === 'blur' && current.kind === 'blur' && background.radius === current.radius) return;
     commitComposition({ ...committed, background });
+  };
+  const cancelBackground = () => {
+    setBackgroundDraft(undefined);
+    setInvalidHex(undefined);
   };
   const chooseBackground = (kind: BackgroundKind) => {
     if (!committed || kind === committed.background.kind) return;
@@ -335,7 +372,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       }
       const current = source.editor.composition;
       setBackgroundAsset({ file, bitmap });
-      setBackgroundDraft(undefined);
+      cancelBackground();
       commitComposition({ ...current, background: { kind: 'image', file, fit: current.background.kind === 'image' ? current.background.fit : 'cover' } });
     } catch {
       if (request === backgroundRequest.current) setError('background-remover.error.background');
@@ -360,7 +397,69 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     }
   };
 
-  const editingDisabled = busy || opening || choosingBackground;
+  const shortcut = (event: KeyboardEvent<HTMLElement>) => {
+    const target = event.target;
+    if (!editor || event.defaultPrevented || event.altKey || event.nativeEvent.isComposing || event.key === 'Process' ||
+        !(target instanceof Element) || !event.currentTarget.contains(target)) return;
+    const key = event.key.toUpperCase();
+    if (target.closest(keyboardControl) && !(key === compareShortcut && target.closest('[data-compare-divider]'))) return;
+    if (event.ctrlKey || event.metaKey) {
+      const redo = key === 'Y' && event.ctrlKey && !event.shiftKey || key === 'Z' && event.shiftKey;
+      if ((key === 'Z' || redo) && history(redo)) event.preventDefault();
+      return;
+    }
+    if (event.code === 'Space' || event.key === ' ') {
+      if (target.closest(activationControl)) return;
+      event.preventDefault();
+      setTemporaryPan(true);
+      return;
+    }
+    if (editor.drawing || temporaryPan) return;
+    if (key === compareShortcut && !event.shiftKey && !cropOpen) {
+      event.preventDefault();
+      if (!event.repeat) {
+        if (target.matches('[data-compare-divider]')) target.parentElement?.focus({ preventScroll: true });
+        choosePreview(mode === 'compare' ? beforeCompare.current : 'compare');
+      }
+      return;
+    }
+    const command = editingTools.find(item => item.shortcut === (event.shiftKey ? `Shift+${key}` : key));
+    if (command && (!editingDisabled || command.id === 'view')) {
+      event.preventDefault();
+      if (!event.repeat) chooseTool(command.id);
+      return;
+    }
+    if (editingDisabled || mode === 'compare') return;
+    if (tool === 'erase' || tool === 'restore') {
+      const step = event.code === 'BracketLeft' || key === '[' || key === '{' ? -1
+        : event.code === 'BracketRight' || key === ']' || key === '}' ? 1 : 0;
+      if (step) {
+        event.preventDefault();
+        const setting = event.shiftKey ? 'hardness' : 'size';
+        const { min, max } = brushLimits[setting];
+        setBrush(previous => ({ ...previous, [setting]: clamp(previous[setting] + step * (event.shiftKey ? 5 : 10), min, max) }));
+        return;
+      }
+    }
+    if ((key !== 'ENTER' && key !== 'ESCAPE') || event.shiftKey || event.repeat ||
+        key === 'ENTER' && target.closest(activationControl)) return;
+    const apply = key === 'ENTER';
+    if (cropOpen) {
+      if (apply && (!cropSelection?.width || !cropSelection.height)) return;
+      event.preventDefault();
+      (apply ? applyCrop : cancelCrop)();
+    } else if (editPreview) {
+      if (apply && (color.pending || !previewMask)) return;
+      event.preventDefault();
+      (apply ? applyMaskPreview : cancelMaskPreview)();
+    } else if (backgroundDraft || invalidHex !== undefined) {
+      if (apply && (!backgroundDraft || invalidHex !== undefined)) return;
+      event.preventDefault();
+      if (apply && backgroundDraft) applyBackground(backgroundDraft);
+      else cancelBackground();
+    }
+  };
+
   const unavailableBackground = !!backgroundFile && !backgroundImage;
   const previewModes = [
     { value: 'original', label: t('background-remover.original'), disabled: !source || cropOpen },
@@ -369,16 +468,19 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   ] as const;
   const exportLabel = t('background-remover.exportFormat', { format: options.format === 'webp' ? 'WebP' : options.format.toUpperCase() });
 
-  return <section className={s.shell} aria-labelledby="tool-heading" data-background-workbench data-ready={ready || undefined}>
+  return <section ref={workbench} className={s.shell} aria-labelledby="tool-heading" data-background-workbench data-ready={ready || undefined}
+    onKeyDown={shortcut} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setTemporaryPan(false);
+    }}>
     <header className={s.header}>
       <Button variant="secondary" disabled={!ready} onClick={() => document.getElementById(input)?.click()}>
         <FolderOpenIcon size={19} aria-hidden /> {t(source ? 'background-remover.replace' : 'background-remover.open')}
       </Button>
       <div className={s.history} role="group" aria-label={t('background-remover.history')}>
         <Tooltip content={t('background-remover.undo')}><IconButton label={t('background-remover.undo')} variant="ghost"
-          disabled={editingDisabled || !editor?.canUndo} onClick={() => history(false)}><ArrowArcLeftIcon size={19} aria-hidden /></IconButton></Tooltip>
+          disabled={editingDisabled || mode === 'compare' || !editor?.canUndo} onClick={() => history(false)}><ArrowArcLeftIcon size={19} aria-hidden /></IconButton></Tooltip>
         <Tooltip content={t('background-remover.redo')}><IconButton label={t('background-remover.redo')} variant="ghost"
-          disabled={editingDisabled || !editor?.canRedo} onClick={() => history(true)}><ArrowArcRightIcon size={19} aria-hidden /></IconButton></Tooltip>
+          disabled={editingDisabled || mode === 'compare' || !editor?.canRedo} onClick={() => history(true)}><ArrowArcRightIcon size={19} aria-hidden /></IconButton></Tooltip>
       </div>
       <div className={s.filename} title={source?.file.name}>
         {source && <><span>{source.file.name}</span><span className={s.headerDimensions}>{dimensions}</span></>}
@@ -401,40 +503,54 @@ export default function BackgroundRemover({ locale }: ToolProps) {
         void receive(Array.from(event.dataTransfer.files));
       }}>
       <div className={s.previewBar}>
-        <SegmentedControl label={t('background-remover.preview')} value={mode} items={previewModes} onValueChange={setMode} />
+        <div className={s.previewChoices}>
+          <SegmentedControl<PreviewMode> label={t('background-remover.preview')} value={mode} items={previewModes}
+            onValueChange={choosePreview} density="compact" />
+          <Tooltip content={<>{t('background-remover.compare')} <kbd>{compareShortcut}</kbd></>}>
+            <Button size="sm" variant="ghost" className={s.compareToggle} aria-pressed={mode === 'compare'}
+              aria-keyshortcuts={compareShortcut} disabled={!source || cropOpen}
+              onClick={() => choosePreview(mode === 'compare' ? beforeCompare.current : 'compare')}>
+              {t('background-remover.compare')}
+            </Button>
+          </Tooltip>
+        </div>
+        <KeyboardShortcuts t={t} />
       </div>
       <RemovalCanvas key={sourceKey} t={t} locale={locale} image={source} composition={composition} backgroundImage={backgroundImage}
-        previewMask={previewMask} mode={mode} tool={tool} brush={brush} disabled={editingDisabled} onTool={chooseTool}
+        previewMask={previewMask} mode={mode} tool={tool} brush={brush} temporaryPan={temporaryPan} disabled={editingDisabled} onTool={chooseTool}
         onEdit={refresh} onPick={pickColor}
         intake={<FileDropzone id={input} label={t('background-remover.drop')} hint={t('background-remover.paste')} accent="lavender" accept={accept} disabled={!ready}
           issueMessages={{ type: t('general.unsupportedFileType'), size: t('general.fileIsTooLarge'), count: t('general.tooManyFiles') }}
           onFilesReceived={receive} />}
-        crop={source && composition && cropOpen ? viewport => <RemovalCrop image={source} composition={composition} background={backgroundImage}
-          viewport={viewport} t={t} selection={cropSelection} onChange={setCropSelection} /> : undefined}
+        crop={source && composition && cropOpen ? (viewport, view, panning) => <RemovalCrop image={source} composition={composition} background={backgroundImage}
+          viewport={viewport} view={view} panning={panning} t={t} selection={cropSelection} onChange={setCropSelection} /> : undefined}
         overlay={busy && <ProcessingNotice t={t} locale={locale} state={state} retained={mode !== 'original'} onCancel={() => removal.cancel()} />} />
-      <RemovalControls t={t} locale={locale} state={state} device={device} busy={busy || !ready} canRun={!!source && !opening && !editPreview && !cropOpen}
+      <RemovalControls t={t} locale={locale} state={state} device={device} busy={busy || !ready}
+        canRun={!!source && !opening && !editPreview && !cropOpen && mode !== 'compare'}
         modified={editor?.modified ?? false} onModel={chooseModel} onBackend={chooseBackend} onRun={() => {
           if (source && !source.editor.drawing) removal.run(source.file);
         }} output={source && committed && <OutputControls key={sourceKey} t={t} background={committed.background} draft={backgroundDraft}
+          invalidHex={invalidHex} onInvalidHex={setInvalidHex}
           choosingImage={choosingBackground} onKind={chooseBackground}
           onDraft={background => { setBackgroundDraft(background); setMode('result'); }}
           onApply={() => { if (backgroundDraft) applyBackground(backgroundDraft); }}
-          onCancel={() => setBackgroundDraft(undefined)} onImage={openBackground}
+          onCancel={cancelBackground} onImage={openBackground}
           onFit={fit => {
             const background = committed.background;
             if (background.kind === 'image' && background.fit !== fit) applyBackground({ ...background, fit });
           }}
-          options={options} onOptions={setOptions} dimensions={dimensions} disabled={editingDisabled} />}>
+          options={options} onOptions={setOptions} dimensions={dimensions} disabled={editingDisabled || mode === 'compare'} />}>
         {source && committed && <>
           <MaskControls key={sourceKey} t={t} tool={tool} brush={brush} onBrush={setBrush} color={colorResult?.color}
-            colorPending={color.pending} colorSettings={colorSettings}
+            colorPending={color.pending} colorSettings={colorSettings} samplingOriginal={mode === 'original'}
+            onSampleOriginal={() => choosePreview('original')}
             onColorSettings={settings => { setColorSettings(settings); if (colorSeed !== undefined) setMode('result'); }}
             adjustment={adjustment} onAdjustment={value => { setAdjustment(value); if (mode === 'original') setMode('result'); }}
             onApply={applyMaskPreview} onCancel={cancelMaskPreview}
             onReset={() => { cancelMaskPreview(); editor?.resetMask(); setMode('result'); refresh(); }}
-            modified={editor?.modified ?? false} disabled={editingDisabled} />
+            modified={editor?.modified ?? false} disabled={editingDisabled || mode === 'compare'} />
           {tool === 'crop' && <CropControls t={t} selecting={cropOpen} valid={!!cropSelection?.width && !!cropSelection?.height}
-            cropped={!sameRect(committed.crop, fullCrop(source.size))} disabled={editingDisabled} onTransform={transform}
+            cropped={!sameRect(committed.crop, fullCrop(source.size))} disabled={editingDisabled || mode === 'compare'} onTransform={transform}
             onApply={applyCrop} onCancel={cancelCrop} onNew={() => { setCropOpen(true); setMode('result'); setCropSelection(undefined); }}
             onReset={() => commitCrop(fullCrop(source.size))} onTrim={trim} />}
         </>}

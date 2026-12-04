@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import {
   ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowsHorizontalIcon, ArrowsVerticalIcon, ImageSquareIcon,
 } from '@phosphor-icons/react';
@@ -15,7 +15,7 @@ import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
 import type { OutputBackground } from './composition';
 import type { Brush } from './mask-edits';
 import type { ExportOptions } from './removal-image';
-import type { EditingTool } from './RemovalCanvas';
+import { brushLimits, magicDirection, type EditingTool } from './editing-tools';
 import s from './BackgroundRemover.module.scss';
 
 export type ColorScope = 'connected' | 'all';
@@ -30,34 +30,38 @@ function ApplyActions({ t, action, apply, cancel, disabled }: {
   </div>;
 }
 
-export function MaskControls({ t, tool, brush, onBrush, color, colorPending, colorSettings, onColorSettings, adjustment, onAdjustment,
+export function MaskControls({ t, tool, brush, onBrush, color, colorPending, colorSettings, onColorSettings, samplingOriginal, onSampleOriginal, adjustment, onAdjustment,
   onApply, onCancel, onReset, modified, disabled }: {
   t: Translate; tool: EditingTool; brush: Omit<Brush, 'restore'>; onBrush: (value: Omit<Brush, 'restore'>) => void;
   color?: string; colorPending: boolean; colorSettings: ColorSettings; onColorSettings: (settings: ColorSettings) => void;
+  samplingOriginal: boolean; onSampleOriginal: () => void;
   adjustment: number; onAdjustment: (value: number) => void;
   onApply: () => void; onCancel: () => void; onReset: () => void; modified: boolean; disabled: boolean;
 }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const painting = tool === 'erase' || tool === 'restore';
-  if (!painting && tool !== 'color' && tool !== 'adjust') return null;
+  const magic = magicDirection(tool);
+  if (!painting && !magic && tool !== 'adjust') return null;
   return <section className={s.controlSection}>
     <h2>{t(painting ? tool === 'erase' ? 'background-remover.erase' : 'background-remover.restore'
-      : tool === 'color' ? 'background-remover.color' : 'background-remover.adjust')}</h2>
+      : magic === 'erase' ? 'background-remover.magicErase' : magic === 'restore' ? 'background-remover.magicRestore' : 'background-remover.adjust')}</h2>
     {painting && <>
-      <SliderField label={t('background-remover.brushSize')} value={brush.size} min={1} max={500} unit=" px" disabled={disabled}
+      <SliderField label={t('background-remover.brushSize')} value={brush.size} {...brushLimits.size} unit=" px" disabled={disabled}
         onValueChange={size => onBrush({ ...brush, size })} accent="lavender" />
-      <SliderField label={t('background-remover.hardness')} value={brush.hardness} unit="%" disabled={disabled}
+      <SliderField label={t('background-remover.hardness')} value={brush.hardness} {...brushLimits.hardness} unit="%" disabled={disabled}
         onValueChange={hardness => onBrush({ ...brush, hardness })} accent="lavender" />
     </>}
-    {tool === 'color' && <>
+    {magic && <>
       <p className={s.note}>{t('background-remover.pickHint')}</p>
+      {!samplingOriginal && <Button size="sm" variant="secondary" disabled={disabled}
+        onClick={onSampleOriginal}>{t('background-remover.sampleOriginal')}</Button>}
       {color && <div className={s.colorReadout}><span className={s.swatch} style={{ backgroundColor: color }} aria-hidden />{color}</div>}
       <SelectField label={t('background-remover.colorScope')} value={colorSettings.scope} disabled={disabled}
         options={[{ value: 'connected', label: t('background-remover.connected') }, { value: 'all', label: t('background-remover.allColors') }]}
         onValueChange={value => { if (value === 'connected' || value === 'all') onColorSettings({ ...colorSettings, scope: value }); }} />
       <SliderField label={t('background-remover.tolerance')} value={colorSettings.tolerance} unit="%" disabled={disabled}
         onValueChange={tolerance => onColorSettings({ ...colorSettings, tolerance })} accent="lavender" />
-      {(color || colorPending) && <ApplyActions t={t} action={t('background-remover.applyColor')} apply={onApply}
+      {(color || colorPending) && <ApplyActions t={t} action={t(magic === 'erase' ? 'background-remover.applyMagicErase' : 'background-remover.applyMagicRestore')} apply={onApply}
         cancel={onCancel} disabled={disabled || colorPending} />}
     </>}
     {tool === 'adjust' && <>
@@ -110,9 +114,10 @@ const backgrounds = [
 ] as const;
 export type BackgroundKind = OutputBackground['kind'];
 
-export function OutputControls({ t, background, draft, choosingImage, onKind, onDraft, onApply, onCancel, onImage, onFit,
+export function OutputControls({ t, background, draft, invalidHex, onInvalidHex, choosingImage, onKind, onDraft, onApply, onCancel, onImage, onFit,
   options, onOptions, dimensions, disabled }: {
   t: Translate; background: OutputBackground; draft?: OutputBackground; choosingImage: boolean;
+  invalidHex?: string; onInvalidHex: (value?: string) => void;
   onKind: (kind: BackgroundKind) => void; onDraft: (value: OutputBackground) => void;
   onApply: () => void; onCancel: () => void; onImage: (file: File) => void; onFit: (fit: 'cover' | 'contain') => void;
   options: ExportOptions; onOptions: (value: ExportOptions) => void; dimensions: string; disabled: boolean;
@@ -122,13 +127,10 @@ export function OutputControls({ t, background, draft, choosingImage, onKind, on
   const [backgroundOpen, setBackgroundOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [hexDraft, setHexDraft] = useState<string>();
   const preview = draft ?? background;
-  const invalidHex = hexDraft !== undefined && !hex.test(hexDraft);
-  const pending = !!draft || invalidHex;
-  const resetText = () => setHexDraft(undefined);
+  const pending = !!draft || invalidHex !== undefined;
+  const resetText = () => onInvalidHex(undefined);
   const imageMode = background.kind === 'image' || choosingImage;
-  useEffect(() => { setHexDraft(undefined); }, [background]);
 
   return <>
     <div className={s.runtime}>
@@ -159,12 +161,12 @@ export function OutputControls({ t, background, draft, choosingImage, onKind, on
               {pickerOpen && <HexColorPicker color={preview.color} label={t('background-remover.chooseColor')}
                 onChange={color => { resetText(); onDraft({ kind: 'solid', color }); }} />}
             </div>
-            <TextField label="HEX" value={hexDraft ?? preview.color.toUpperCase()} disabled={disabled}
+            <TextField label="HEX" value={invalidHex ?? preview.color.toUpperCase()} disabled={disabled}
               maxLength={7} spellCheck={false} autoComplete="off" autoCapitalize="off" placeholder="#RRGGBB"
-              error={invalidHex ? t('background-remover.colorHex') : undefined}
+              error={invalidHex !== undefined ? t('background-remover.colorHex') : undefined}
               onChange={color => {
                 if (hex.test(color)) { resetText(); onDraft({ kind: 'solid', color }); }
-                else setHexDraft(color);
+                else onInvalidHex(color);
               }} />
           </>}
           {preview.kind === 'blur' && <SliderField label={t('background-remover.blurAmount')} value={preview.radius}
@@ -181,7 +183,7 @@ export function OutputControls({ t, background, draft, choosingImage, onKind, on
                 onValueChange={value => { if (value === 'cover' || value === 'contain') onFit(value); }} />
             </>}
           </>}
-          {pending && <ApplyActions t={t} action={t('background-remover.applyBackground')} disabled={disabled || invalidHex || !draft}
+          {pending && <ApplyActions t={t} action={t('background-remover.applyBackground')} disabled={disabled || invalidHex !== undefined || !draft}
             apply={() => { resetText(); onApply(); }} cancel={() => { resetText(); onCancel(); }} />}
         </div>
       </Collapsible>

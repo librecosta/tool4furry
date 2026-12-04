@@ -3,6 +3,7 @@ import type { CropRect } from '../image-resize-crop/geometry';
 
 export type Mask = Uint8ClampedArray<ArrayBuffer>;
 export type Brush = { size: number; hardness: number; restore: boolean };
+export type MaskDirection = 'erase' | 'restore';
 export const tileSize = 64;
 export const effectiveAlpha = (source: number, mask: number) => Math.round(source * mask / 255);
 
@@ -49,7 +50,8 @@ export function adjustMask(mask: Mask, amount: number): Mask {
   return result;
 }
 
-export function eraseColor(mask: Mask, pixels: Uint8ClampedArray, width: number, seed: number, tolerance: number, connected: boolean): Mask {
+export function editMaskByColor(mask: Mask, pixels: Uint8ClampedArray, width: number,
+  { seed, tolerance, connected, direction }: { seed: number; tolerance: number; connected: boolean; direction: MaskDirection }): Mask {
   const result = mask.slice();
   const offset = seed * 4;
   if (!pixels[offset + 3]) return result;
@@ -63,7 +65,9 @@ export function eraseColor(mask: Mask, pixels: Uint8ClampedArray, width: number,
     if (!pixels[at + 3]) return false;
     const distance = (pixels[at] - r) ** 2 + (pixels[at + 1] - g) ** 2 + (pixels[at + 2] - b) ** 2;
     if (distance > cutoff) return false;
-    result[index] = distance <= core ? 0 : mask[index] * (1 - (limit - Math.sqrt(distance)) / feather);
+    const weight = distance <= core ? 1 : (limit - Math.sqrt(distance)) / feather;
+    const value = mask[index];
+    result[index] = direction === 'restore' ? value + (255 - value) * weight : value * (1 - weight);
     return true;
   };
   if (!connected) {

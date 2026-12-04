@@ -5,7 +5,8 @@ import { backgroundRect, frameFor, mapRect, type Composition } from './compositi
 import { RemovalEditor } from './editor';
 import { alphaBounds, type Mask } from './mask-edits';
 
-export type PreviewMode = 'original' | 'result' | 'mask';
+export type ImagePreview = 'original' | 'result' | 'mask';
+export type PreviewMode = ImagePreview | 'compare';
 export type ExportOptions = { format: NativeImageFormat; quality: number; trim: boolean };
 const stripeHeight = 128;
 
@@ -119,7 +120,7 @@ export class RemovalImage {
     return canvas;
   }
 
-  paint(ctx: CanvasRenderingContext2D, mode: PreviewMode, composition: Composition,
+  paint(ctx: CanvasRenderingContext2D, mode: ImagePreview, composition: Composition,
     backgroundImage: ImageBitmap | undefined, mask: Mask, target: { x: number; y: number; scale: number }) {
     const frame = frameFor(composition);
     const { width, height } = frame;

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ColorQuery, ColorRequest, ColorResponse } from './color.worker';
 import type { Mask } from './mask-edits';
 
-type Preview = { query: ColorQuery; response: ColorResponse };
+type Preview = { file: File; mask: Mask; query: ColorQuery; response: ColorResponse };
 type Session = {
   worker: Worker;
   inFlight?: { id: number; query: ColorQuery };
@@ -39,13 +39,13 @@ export function useColorPreview(file: File | undefined, mask: Mask | undefined, 
       const job = session.inFlight;
       if (!job || data.id !== job.id || active.current !== session) return;
       session.inFlight = undefined;
-      if (job.query === session.latest) setPreview({ query: job.query, response: data });
+      if (job.query === session.latest) setPreview({ file, mask, query: job.query, response: data });
       else sendNext(session);
     };
     worker.onerror = event => {
       event.preventDefault();
       if (session.latest && active.current === session) {
-        setPreview({ query: session.latest, response: { id: session.serial, error: 'pixels' } });
+        setPreview({ file, mask, query: session.latest, response: { id: session.serial, error: 'pixels' } });
       }
     };
     worker.postMessage({ file, mask } satisfies ColorRequest);
@@ -56,18 +56,20 @@ export function useColorPreview(file: File | undefined, mask: Mask | undefined, 
   }, [enabled, file, mask]);
 
   useEffect(() => {
-    if (!query) return;
+    if (!query || !file || !mask) return;
     const session = active.current;
     if (session) {
       session.latest = query;
       sendNext(session);
     } else {
-      setPreview({ query, response: { id: 0, error: 'pixels' } });
+      setPreview({ file, mask, query, response: { id: 0, error: 'pixels' } });
     }
   }, [query, file, mask]);
 
+  const current = preview && preview.file === file && preview.mask === mask ? preview : undefined;
   return {
-    pending: !!query && preview?.query !== query,
-    response: query && preview?.query.seed === query.seed ? preview.response : undefined,
+    pending: !!query && current?.query !== query,
+    response: query && current?.query.seed === query.seed && current.query.direction === query.direction
+      ? current.response : undefined,
   };
 }

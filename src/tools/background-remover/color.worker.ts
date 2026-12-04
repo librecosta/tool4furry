@@ -1,6 +1,6 @@
-import { eraseColor, type Mask } from './mask-edits';
+import { editMaskByColor, type Mask } from './mask-edits';
 
-export type ColorQuery = { seed: number; tolerance: number; connected: boolean };
+export type ColorQuery = Parameters<typeof editMaskByColor>[3];
 export type ColorRequest = { file: File; mask: Mask } | { id: number; query: ColorQuery };
 export type ColorResponse = {
   id: number;
@@ -28,13 +28,13 @@ async function preview({ id, query }: Extract<ColorRequest, { id: number }>) {
     const original = await source;
     if (!original) { send({ id, error: 'pixels' }); return; }
     const { pixels, width } = original;
-    const { seed, tolerance, connected } = query;
+    const { seed } = query;
     if (!pixels[seed * 4 + 3]) {
       send({ id, error: 'transparent' });
       return;
     }
     const color = '#' + Array.from(pixels.subarray(seed * 4, seed * 4 + 3), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
-    const mask = eraseColor(originalMask, pixels, width, seed, tolerance, connected);
+    const mask = editMaskByColor(originalMask, pixels, width, query);
     send({ id, mask, color }, [mask.buffer]);
   } catch {
     send({ id, error: 'pixels' });
