@@ -34,7 +34,7 @@ function gesture(points: ReadonlyMap<number, PreviewPoint>) {
 }
 
 export function RemovalCanvas({ t, locale, image, composition, backgroundImage, previewMask, mode, tool, disabled, temporaryPan, brush,
-  onTool, onEdit, onPick, backdrop, historyControls, previewControls, workspaceActions, intake, crop, overlay }: {
+  onTool, onEdit, onPick, backdrop, historyControls, fileActions, previewControls, workspaceActions, intake, crop, overlay }: {
   t: Translate;
   locale: string;
   image?: RemovalImage;
@@ -51,6 +51,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   onPick: (point: PreviewPoint) => void;
   backdrop: PreviewBackdrop;
   historyControls: ReactNode;
+  fileActions: ReactNode;
   previewControls: ReactNode;
   workspaceActions: ReactNode;
   intake: ReactNode;
@@ -248,7 +249,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
           </Tooltip>)}
         </div>
       </div>
-      {previewControls}
+      {fileActions}
     </div>
     {workspaceActions}
     <div className={s.stage} data-removal-stage>
@@ -328,6 +329,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
       </div>
       {overlay}
     </div>
+    {previewControls}
     <div className={s.canvasFooter}>
       <div className={s.zoomButtons} role="group" aria-label={t('background-remover.zoom')}>
         <Tooltip content={t('background-remover.zoomOut')}><IconButton label={t('background-remover.zoomOut')} variant="ghost" disabled={!image || current.scale <= range.min} onClick={() => zoom(0.8)}><MinusIcon size={18} aria-hidden /></IconButton></Tooltip>

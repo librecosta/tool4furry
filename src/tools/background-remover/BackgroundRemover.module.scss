@@ -41,17 +41,17 @@
   .workspace {
     container-type: inline-size;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: 'toolbar toolbar' 'actions stage' 'actions footer';
+    grid-template-areas: 'toolbar toolbar toolbar' 'actions stage preview' 'actions footer footer';
     min-width: 0;
     block-size: calc(clamp(340px, 53svh, 650px) + 112px);
     border-radius: var(--t4f-radius-lg);
     background: var(--t4f-input-surface);
   }
 
-  .toolbar, .toolbarStart, .previewControls, .previewChoices, .previewActions,
-  .tools, .canvasFooter, .history, .backdrops, .quickActions, .zoomButtons {
+  .toolbar, .toolbarStart, .fileActions, .tools, .canvasFooter,
+  .history, .backdrops, .leftControls, .quickActions, .previewModes, .zoomButtons {
     display: flex;
     gap: var(--t4f-space-4);
     align-items: center;
@@ -62,6 +62,7 @@
     --toolbar-icon-width: 36px;
     --toolbar-divider: color-mix(in srgb, var(--t4f-text-secondary) 30%, transparent);
     grid-area: toolbar;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--t4f-space-4);
     padding: var(--t4f-space-4) var(--t4f-space-8);
@@ -69,10 +70,10 @@
     background: color-mix(in srgb, var(--t4f-workspace) 92%, var(--t4f-text-secondary));
   }
 
-  .previewActions { margin-inline-start: auto; }
+  .fileActions { margin-inline-start: auto; }
 
-  .toolbar :is(.tools, .history, .previewActions) { gap: 2px; }
-  .toolbar :is(.tools, .history, .previewActions) button {
+  .toolbar :is(.tools, .history, .fileActions) { gap: 2px; }
+  .toolbar button {
     inline-size: var(--toolbar-icon-width);
     block-size: 38px;
     min-inline-size: 0;
@@ -80,7 +81,7 @@
     padding: 0;
   }
 
-  .tools, .previewActions, .previewControls {
+  .tools, .fileActions {
     position: relative;
     padding-inline-start: var(--t4f-space-8);
 
@@ -95,35 +96,16 @@
     }
   }
 
-  .compareToggle { white-space: nowrap; }
-  .compareIcon { display: none; }
-
-  @container (max-width: 760px) {
-    .toolbar { flex-direction: column; align-items: stretch; }
-    .previewControls {
-      padding-inline-start: 0;
-      padding-block-start: var(--t4f-space-4);
-      border-block-start: 1px solid var(--toolbar-divider);
-
-      &::before { display: none; }
-    }
-  }
-
   @container (max-width: 440px) {
     .toolbar { --toolbar-icon-width: 34px; padding-inline: var(--t4f-space-4); }
-    .previewChoices button { padding-inline: 6px; }
-    .compareText { display: none; }
-    .compareIcon { display: block; }
-    .compareToggle { min-inline-size: var(--toolbar-icon-width); }
   }
 
   @container (max-width: 350px) {
     .toolbar { --toolbar-icon-width: 28px; }
-    .toolbar :is(.tools, .history, .previewActions) { gap: 1px; }
-    .previewChoices button { font-size: 12px; }
+    .toolbar :is(.tools, .history, .fileActions) { gap: 1px; }
   }
 
-  .quickActions, .zoomButtons {
+  .quickActions, .previewModes, .zoomButtons {
     gap: 2px;
     padding: 3px;
     border-radius: var(--t4f-radius-md);
@@ -132,12 +114,21 @@
     button { inline-size: 34px; block-size: 34px; min-inline-size: 0; min-block-size: 0; padding: 0; }
   }
 
-  .quickActions {
+  .leftControls {
     grid-area: actions;
     align-self: end;
     justify-self: start;
     flex-direction: column;
     margin: 0 var(--t4f-space-4) var(--t4f-space-4) var(--t4f-space-8);
+  }
+
+  .quickActions, .previewModes { flex-direction: column; }
+
+  .previewModes {
+    grid-area: preview;
+    align-self: end;
+    justify-self: end;
+    margin: 0 var(--t4f-space-8) var(--t4f-space-4) var(--t4f-space-4);
   }
 
   .quickDivider {
@@ -271,21 +262,14 @@
     canvas { display: block; touch-action: none; }
   }
 
-  .shortcutsPositioner { z-index: var(--t4f-layer-tooltip); }
+  .shortcutsTrigger { inline-size: 40px; min-inline-size: 0; padding-inline: 0; }
   .shortcuts {
-    display: grid;
-    gap: var(--t4f-space-8);
     width: min(330px, calc(100vw - 24px));
-    max-height: min(70vh, 480px);
+    max-width: none;
+    max-height: min(70dvh, 480px);
     overflow-y: auto;
-    padding: var(--t4f-space-16);
-    border-radius: var(--t4f-radius-lg);
-    background: var(--t4f-surface-floating);
-    color: var(--t4f-text-primary);
-    box-shadow: var(--t4f-shadow-floating);
-    font-size: 13px;
 
-    dl { display: grid; gap: var(--t4f-space-8); margin: 0; }
+    dl { display: grid; gap: var(--t4f-space-8); margin: var(--t4f-space-8) 0 0; }
     dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--t4f-space-8); }
     dd { margin: 0; text-align: end; }
   }
@@ -425,15 +409,21 @@
   @media (max-width: 560px) {
     .body { padding: var(--t4f-space-8); }
     .workspace {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) auto;
       grid-template-rows: auto clamp(278px, 48svh, 465px) auto auto;
-      grid-template-areas: 'toolbar' 'stage' 'actions' 'footer';
+      grid-template-areas: 'toolbar toolbar' 'stage stage' 'actions actions' 'preview footer';
     }
-    .quickActions { flex-direction: row; margin: 0 var(--t4f-space-4) var(--t4f-space-4); }
+    .leftControls, .quickActions, .previewModes { flex-direction: row; }
+    .leftControls, .previewModes { margin: 0 var(--t4f-space-4) var(--t4f-space-4); }
+    .previewModes { justify-self: start; }
     .quickDivider { inline-size: 0; block-size: 20px; border-block-start: 0; border-inline-start: 1px solid var(--t4f-border); margin: 0 2px; }
     .canvasFooter { padding-inline: var(--t4f-space-4); }
     .processingLayer { padding: var(--t4f-space-12); }
   }
 
-  @media (max-width: 380px) { .status { align-items: start; } }
+  @media (max-width: 380px) {
+    .previewModes button, .zoomButtons button { inline-size: 28px; }
+    .zoomButtons .zoomReadout { inline-size: 44px; }
+    .status { align-items: start; }
+  }
 }

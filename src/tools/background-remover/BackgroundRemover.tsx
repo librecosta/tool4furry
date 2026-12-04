@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
-import { ArrowArcLeftIcon, ArrowArcRightIcon, ColumnsIcon, DownloadSimpleIcon, FolderOpenIcon, LockSimpleIcon } from '@phosphor-icons/react';
+import { ArrowArcLeftIcon, ArrowArcRightIcon, CircleHalfIcon, ColumnsIcon, DownloadSimpleIcon, FolderOpenIcon, ImageIcon, LockSimpleIcon, SelectionForegroundIcon } from '@phosphor-icons/react';
 import type { PercentCrop } from 'react-image-crop';
 import { translator, type PlainMessageKey } from '../../i18n/runtime';
-import { Button, IconButton } from '../../ui/Button';
+import { IconButton } from '../../ui/Button';
 import { FileDropzone } from '../../ui/FileDropzone';
 import { InlineAlert } from '../../ui/InlineAlert';
-import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Tooltip } from '../../ui/Tooltip';
 import { saveBlob } from '../general/ui';
 import { constrainCrop, fromPercent, fullCrop, toPercent, type CropRect } from '../image-resize-crop/geometry';
@@ -30,6 +29,12 @@ import s from './BackgroundRemover.module.scss';
 const accept = 'image/*';
 const isFileDrag = (event: DragEvent) => event.dataTransfer.types.includes('Files') || event.dataTransfer.files.length > 0;
 const initialExport: ExportOptions = { format: 'png', quality: 92, trim: false };
+const previewModes = [
+  ['original', 'background-remover.original', ImageIcon],
+  ['result', 'background-remover.result', SelectionForegroundIcon],
+  ['mask', 'background-remover.mask', CircleHalfIcon],
+  ['compare', 'background-remover.compare', ColumnsIcon],
+] as const;
 const isTextInput = (target: EventTarget | null) => target instanceof Element &&
   !!target.closest('textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"],input:not([type="file"],[type="button"],[type="checkbox"],[type="range"])');
 const keyboardControl = 'input,select,textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="slider"],[role="spinbutton"],[role="combobox"],[role="menu"],[role="listbox"],[role="dialog"],[role="alertdialog"],[aria-expanded="true"][aria-haspopup]';
@@ -536,13 +541,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     }
   };
 
-  const previewModes = [
-    { value: 'original', label: t('background-remover.original'), disabled: !source || cropOpen },
-    { value: 'result', label: t('background-remover.result'), disabled: !source || cropOpen },
-    { value: 'mask', label: t('background-remover.mask'), disabled: !source || cropOpen },
-  ] as const;
   const openLabel = t(source ? 'background-remover.replace' : 'background-remover.open');
-  const compareLabel = t('background-remover.compare');
   const exportLabel = t('background-remover.exportFormat', { format: options.format === 'webp' ? 'WebP' : options.format.toUpperCase() });
   const statusMessage = opening ? t('background-remover.decoding')
     : saving ? t('background-remover.exporting')
@@ -576,30 +575,31 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           <Tooltip content={t('background-remover.redo')}><IconButton label={t('background-remover.redo')} variant="ghost"
             disabled={editingDisabled || mode === 'compare' || !editor?.canRedo} onClick={() => history(true)}><ArrowArcRightIcon size={19} aria-hidden /></IconButton></Tooltip>
         </div>}
-        workspaceActions={<WorkspaceActions t={t} canReset={canReset} canExport={canExport}
-          fullscreen={fullscreen} onReset={resetEdits} onFullscreen={toggleFullscreen} onExport={format => void exportImage(format)} />}
-        previewControls={<div className={s.previewControls}>
-          <div className={s.previewChoices}>
-            <SegmentedControl<PreviewMode> label={t('background-remover.preview')} value={mode} items={previewModes}
-              onValueChange={choosePreview} density="compact" />
-            <Tooltip content={<>{compareLabel} <kbd>{compareShortcut}</kbd></>}>
-              <Button size="sm" variant="ghost" className={s.compareToggle} aria-pressed={mode === 'compare'}
-                aria-label={compareLabel} aria-keyshortcuts={compareShortcut} disabled={!source || cropOpen}
-                onClick={() => choosePreview(mode === 'compare' ? beforeCompare.current : 'compare')}>
-                <span className={s.compareText}>{compareLabel}</span>
-                <ColumnsIcon className={s.compareIcon} size={18} aria-hidden />
-              </Button>
-            </Tooltip>
-          </div>
-          <div className={s.previewActions}>
-            <KeyboardShortcuts t={t} />
-            <Tooltip content={openLabel}><IconButton label={openLabel} size="sm" variant="ghost"
-              disabled={!ready} onClick={openImage}><FolderOpenIcon size={19} aria-hidden /></IconButton></Tooltip>
-            <Tooltip content={exportLabel}><IconButton label={exportLabel} size="sm" variant="primary"
-              disabled={!canExport} loading={saving} onClick={() => void exportImage()}>
-              <DownloadSimpleIcon size={19} aria-hidden />
-            </IconButton></Tooltip>
-          </div>
+        workspaceActions={<div className={s.leftControls}>
+          <KeyboardShortcuts t={t} />
+          <WorkspaceActions t={t} canReset={canReset} canExport={canExport}
+            fullscreen={fullscreen} onReset={resetEdits} onFullscreen={toggleFullscreen} onExport={format => void exportImage(format)} />
+        </div>}
+        fileActions={<div className={s.fileActions}>
+          <Tooltip content={openLabel}><IconButton label={openLabel} size="sm" variant="ghost"
+            disabled={!ready} onClick={openImage}><FolderOpenIcon size={19} aria-hidden /></IconButton></Tooltip>
+          <Tooltip content={exportLabel}><IconButton label={exportLabel} size="sm" variant="primary"
+            disabled={!canExport} loading={saving} onClick={() => void exportImage()}>
+            <DownloadSimpleIcon size={19} aria-hidden />
+          </IconButton></Tooltip>
+        </div>}
+        previewControls={<div className={s.previewModes} role="group" aria-label={t('background-remover.preview')}>
+          {previewModes.map(([value, key, Icon]) => {
+            const label = t(key);
+            const compare = value === 'compare';
+            return <Tooltip key={value} content={compare ? <>{label} <kbd>{compareShortcut}</kbd></> : label}>
+              <IconButton label={label} variant="ghost" aria-pressed={mode === value} disabled={!source || cropOpen}
+                aria-keyshortcuts={compare ? compareShortcut : undefined}
+                onClick={() => choosePreview(compare && mode === 'compare' ? beforeCompare.current : value)}>
+                <Icon size={18} aria-hidden />
+              </IconButton>
+            </Tooltip>;
+          })}
         </div>}
         intake={<FileDropzone id={input} label={t('background-remover.drop')} hint={t('background-remover.paste')} accent="lavender" accept={accept} disabled={!ready}
           issueMessages={{ type: t('general.unsupportedFileType'), size: t('general.fileIsTooLarge'), count: t('general.tooManyFiles') }}

@@ -1,7 +1,6 @@
-import { KeyboardIcon } from '@phosphor-icons/react';
-import { Popover } from '@base-ui/react/popover';
+import { InfoIcon } from '@phosphor-icons/react';
+import { useId, useState } from 'react';
 import type { PlainMessageKey, Translate } from '../../i18n/runtime';
-import motion from '../../styles/motion.module.scss';
 import { IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
 import { compareShortcut, editingTools } from './editing-tools';
@@ -22,23 +21,22 @@ const commands: readonly (readonly [PlainMessageKey, string])[] = [
 
 export function KeyboardShortcuts({ t }: { t: Translate }) {
   const label = t('background-remover.shortcuts');
-  return <Popover.Root>
-    <Tooltip content={label}>
-      <Popover.Trigger render={<IconButton label={label} size="sm" variant="ghost">
-        <KeyboardIcon size={20} aria-hidden />
-      </IconButton>} />
-    </Tooltip>
-    <Popover.Portal>
-      <Popover.Positioner align="end" sideOffset={8} collisionPadding={12} className={s.shortcutsPositioner}>
-        <Popover.Popup className={`${s.shortcuts} ${motion.dialog}`}>
-          <Popover.Title>{label}</Popover.Title>
-          <dl>
-            {commands.map(([key, combination]) => <div key={key}>
-              <dt>{t(key)}</dt><dd><kbd>{combination}</kbd></dd>
-            </div>)}
-          </dl>
-        </Popover.Popup>
-      </Popover.Positioner>
-    </Popover.Portal>
-  </Popover.Root>;
+  const description = useId();
+  const [open, setOpen] = useState(false);
+  return <Tooltip open={open} onOpenChange={setOpen} popupClassName={s.shortcuts} content={<div id={description} role="tooltip">
+    <strong>{label}</strong>
+    <dl>
+      {commands.map(([key, combination]) => <div key={key}>
+        <dt>{t(key)}</dt><dd><kbd>{combination}</kbd></dd>
+      </div>)}
+    </dl>
+  </div>}>
+    <IconButton label={label} size="sm" variant="ghost" className={s.shortcutsTrigger}
+      aria-describedby={open ? description : undefined}
+      onClick={event => {
+        if ('pointerType' in event.nativeEvent && event.nativeEvent.pointerType === 'touch') setOpen(true);
+      }}>
+      <InfoIcon size={20} aria-hidden />
+    </IconButton>
+  </Tooltip>;
 }
