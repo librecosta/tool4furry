@@ -295,8 +295,11 @@ describe('product navigation', () => {
     expect([...document.querySelectorAll('[data-tool-group="featured"] > a')].map(link => link.getAttribute('href')))
       .toEqual(dev ? ['/tools/qr-code-generator-slug/', '/tools/code-image-generator-slug/'] : ['/tools/code-image-generator-slug/']);
     expect(registry.tools).toEqual(actualTools); // Fixtures never populate the real registry.
-    expect(original('cn', false)).toEqual(actualTools);
-    expect(original('global', false)).toEqual(actualTools);
+    for (const region of ['cn', 'global'] as const) {
+      const regionalTools = actualTools.filter(tool => tool.regions.includes(region));
+      expect(original(region, false)).toEqual(regionalTools.filter(tool => tool.status === 'published'));
+      expect(original(region, true)).toEqual(regionalTools);
+    }
   });
 
   it.each([{ region: 'cn', dev: false }, { region: 'global', dev: false }, { region: 'cn', dev: true }, { region: 'global', dev: true }] as const)('links the real published QR Code Generator in the $region toolbox (DEV=$dev)', async ({ region, dev }) => {
@@ -344,7 +347,6 @@ describe('product navigation', () => {
       '/lab/files',
       '/lab/hero-effects',
       '/lab/image-fusion',
-      '/lab/background-remover',
     ]);
     expect(
       screen

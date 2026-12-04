@@ -1,7 +1,7 @@
 import type { Backend, Model, ResourceProgress } from './protocol';
 
-type Part = { path: string; bytes: number; sha256: string };
-type Asset = { bytes: number; sha256: string; parts: Part[] };
+type Part = { path: string; bytes: number };
+type Asset = { bytes: number; parts: Part[] };
 type Manifest = {
   runtimeVersion: string;
   models: Record<Model, Asset>;
@@ -9,21 +9,15 @@ type Manifest = {
 };
 
 const prefix = '/__background-remover/';
-export const runtimeVersion = '1.31.1';
 
 export function assetUrl(part: Part) {
-  if (!/^immutable\/[a-f0-9]{64}\/[a-zA-Z0-9_.-]+\.(?:mjs|onnx|wasm)(?:\.part-\d+)?$/.test(part.path)) {
-    throw new Error('Invalid background removal asset path.');
-  }
-  return new URL(prefix + part.path, self.location.origin).href;
+  return self.location.origin + prefix + part.path;
 }
 
 export async function readManifest() {
   const response = await fetch(prefix + 'manifest.json', { redirect: 'error' });
   if (!response.ok) throw new Error('Background removal manifest HTTP ' + response.status);
-  const manifest: Manifest = await response.json();
-  if (manifest.runtimeVersion !== runtimeVersion) throw new Error('Unexpected ONNX Runtime asset version.');
-  return manifest;
+  return response.json() as Promise<Manifest>;
 }
 
 export async function readResources(
@@ -58,7 +52,7 @@ export async function readResources(
           bytes.set(value, cursor);
           cursor += value.byteLength;
           totalBytesRead += value.byteLength;
-          if (performance.now() - lastReport >= 80 || cursor === asset.bytes) report();
+          if (performance.now() - lastReport >= 80 || cursor === end) report();
         }
       } catch (error) {
         await reader.cancel().catch(() => {});

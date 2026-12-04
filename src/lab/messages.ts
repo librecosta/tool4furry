@@ -2,7 +2,6 @@ import { getLocalized, type Localized } from '../i18n/localized';
 import type { Locale } from '../i18n/locale';
 
 const zh = {
-  'background-remover': '背景移除推理验证',
   'image-fusion': '二维码图像融合实验',
   'hero-effects': 'Hero 视觉实验',
   files: '文件与滚动',
@@ -282,7 +281,6 @@ const zh = {
 };
 export type LabMessages = { [K in keyof typeof zh]: string };
 const en: LabMessages = {
-  'background-remover': 'Background Remover',
   'image-fusion': 'QR Image Fusion Lab',
   'hero-effects': 'Hero effects',
   files: 'Files and scroll',

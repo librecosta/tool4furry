@@ -47,7 +47,7 @@ describe('publication metadata gate', () => {
       'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter',
       'regex-tester', 'uuid-generator',
     ];
-    expect(tools.map(tool => [tool.id, tool.status])).toEqual(publishedIds.map(id => [id, 'published']));
+    expect(tools.find(tool => tool.id === 'background-remover')).toMatchObject({ status: 'draft', regions: ['cn', 'global'] });
     for (const region of ['cn', 'global'] as const) {
       expect(getPublishedTools(region).map(tool => tool.id)).toEqual(publishedIds);
     }

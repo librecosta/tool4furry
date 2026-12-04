@@ -356,6 +356,10 @@ describe('Astro-only content boundary', () => {
       getToolPageContent({ ...one, status: 'draft' }, 'cn', map),
     ).toThrow('Unpublished');
     expect(getToolPageContent({ ...one, status: 'draft' }, 'cn', map, true)).toEqual(content);
+    const draft = { ...one, status: 'draft' as const, copy: { en: one.copy.en } };
+    expect(getToolPageContent(draft, 'global', {}, true, 'ja')).toMatchObject({
+      h1: one.copy.en.title, intro: one.copy.en.description,
+    });
     expect(() => getToolPageContent({ ...one, regions: ['cn'] }, 'global', map, true)).toThrow('Unpublished');
     expect(() =>
       assertPublishedContent([{ ...one, regions: ['cn'] }], {

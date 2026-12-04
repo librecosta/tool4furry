@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { getToolIcon, toolIcons } from '../src/site/tool-icons';
 import { tools } from '../src/tools/registry';
 
+const published = tools.filter(tool => tool.status === 'published');
+
 // Decode the delivered non-interlaced RGBA PNGs to verify actual pixel blocks.
 function pixels(id: string, size: number) {
   const bytes = readFileSync(`src/assets/tool-icons/${id}-${size}.png`);
@@ -46,16 +48,16 @@ function pixels(id: string, size: number) {
 }
 
 describe('delivered pixel tool icons', () => {
-  it('maps all 29 Registry IDs to exactly 58 imported PNGs and retains a safe unknown/fixture fallback', () => {
-    expect(Object.keys(toolIcons).sort()).toEqual(tools.map(tool => tool.id).sort());
+  it('maps published Registry IDs to their imported PNGs and handles unknown IDs', () => {
+    expect(Object.keys(toolIcons).sort()).toEqual(published.map(tool => tool.id).sort());
     expect(readdirSync('src/assets/tool-icons').filter(file => file.endsWith('.png')).sort())
-      .toEqual(tools.flatMap(tool => [`${tool.id}-32.png`, `${tool.id}-128.png`]).sort());
-    for (const tool of tools) for (const size of [32, 128] as const)
+      .toEqual(published.flatMap(tool => [`${tool.id}-32.png`, `${tool.id}-128.png`]).sort());
+    for (const tool of published) for (const size of [32, 128] as const)
       expect(getToolIcon(tool.id)![size]).toContain(`${tool.id}-${size}.png`);
     for (const id of ['unknown', 'fixture-1', '__proto__', 'constructor']) expect(getToolIcon(id)).toBeUndefined();
   });
 
-  it.each(tools.map(tool => tool.id))('%s preserves transparent RGBA and exact 4× nearest-neighbor pixels', id => {
+  it.each(published.map(tool => tool.id))('%s preserves transparent RGBA and exact 4× nearest-neighbor pixels', id => {
     const small = pixels(id, 32);
     const large = pixels(id, 128);
     const expanded = Buffer.alloc(128 * 128 * 4);

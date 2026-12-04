@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import type { Locale } from '../i18n/locale';
-import { detectRemovalDevice } from '../tools/background-remover/device';
-import { BackgroundRemoval, removalElapsed, type InferenceState } from '../tools/background-remover/inference-client';
+import type { ToolProps } from '../types';
+import { detectRemovalDevice } from './device';
+import { BackgroundRemoval, removalElapsed, type InferenceState } from './inference-client';
 import {
   defaultSelection, preferredBackend, type Backend, type DeviceCapabilities, type Model,
-} from '../tools/background-remover/protocol';
+} from './protocol';
 
 const labels = {
   en: {
@@ -49,7 +49,7 @@ function useObjectUrl(blob?: Blob) {
   return url;
 }
 
-export default function BackgroundRemovalLab({ locale }: { locale: Locale }) {
+export default function BackgroundRemover({ locale }: ToolProps) {
   const t = locale === 'zh' || locale === 'zh-Hant' ? labels.zh : labels.en;
   const [state, setState] = useState<InferenceState>({ phase: 'idle', selection: defaultSelection });
   const [inference] = useState(() => new BackgroundRemoval(setState));

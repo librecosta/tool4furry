@@ -74,7 +74,6 @@ describe('published route boundary', () => {
       'files',
       'hero-effects',
       'image-fusion',
-      'background-remover',
     ]);
     expect(getLabPaths(false)).toEqual([]);
   });

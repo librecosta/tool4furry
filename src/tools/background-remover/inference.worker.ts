@@ -2,7 +2,7 @@ import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import { adapterInfo, getAdapter } from './device';
 import { applyInitialMask, modelProbability, normalizeInput } from './mask';
 import { models, type Failure, type RunRequest, type Runtime, type WorkerMessage, type WorkPhase } from './protocol';
-import { assetUrl, readManifest, readResources, runtimeVersion } from './static-assets';
+import { assetUrl, readManifest, readResources } from './static-assets';
 
 type Ort = typeof import('onnxruntime-web');
 let active: { ort: Ort; session: InferenceSession; runtime: Runtime } | undefined;
@@ -62,7 +62,7 @@ async function run({ id, image, model, backend }: RunRequest) {
       step('initializing-model', 'initialization');
       const url = assetUrl(runtime.module);
       const ort: Ort = await import(/* @vite-ignore */ url);
-      if (ort.env.versions.web !== runtimeVersion) throw new Error('Unexpected ONNX Runtime JS version.');
+      if (ort.env.versions.web !== manifest.runtimeVersion) throw new Error('Unexpected ONNX Runtime JS version.');
       ort.env.wasm.numThreads = 1;
       ort.env.wasm.proxy = false;
       // Keep CPU WASM on ORT's own streaming initialization path.

@@ -1,6 +1,6 @@
 # Background Remover
 
-Background Remover runs a dedicated worker on demand. P1 is available in the DEV Lab at `/lab/background-remover/`. The tool and its prepared weights are outside both regional production outputs.
+Background Remover runs a dedicated worker on demand. The tool is registered as a draft and opens at `/tools/background-remover/` in DEV. The tool and its prepared weights are outside both regional production outputs.
 
 ## Local setup
 
@@ -12,9 +12,7 @@ node scripts/prepare-background-remover.mjs "F:/工作/远岸开物/实验/f3-r0
 pnpm dev
 ```
 
-Open the DEV Lab on CN at `http://127.0.0.1:4321/lab/background-remover/` or on Global at `http://127.0.0.1:4322/lab/background-remover/`. The preparation script does not download any weights. It writes the verified manifest and immutable resources under ignored `.local/background-remover/`, outside `public/` and `dist/`. The DEV server exposes the same-origin `/__background-remover/` path. The 16 MiB parts fit the [Cloudflare Static Assets](https://developers.cloudflare.com/workers/platform/limits/#static-assets) and [EdgeOne Pages](https://edgeone.cloud.tencent.com/pages/document/176994654809202688) file limits.
-
-For an isolated local smoke check, stop the Astro DEV servers with `pnpm dev stop`, then run `node scripts/preview-background-remover.mjs` and open `http://127.0.0.1:4322/`. This uses the same Lab component, worker and asset middleware on the fixed Global port.
+Open the draft tool on CN at `http://127.0.0.1:4321/tools/background-remover/` or on Global at `http://127.0.0.1:4322/tools/background-remover/`. The preparation script does not download any weights. It writes the verified manifest and immutable resources under ignored `.local/background-remover/`, outside `public/` and `dist/`. The DEV server exposes the same-origin `/__background-remover/` path. The 16 MiB parts fit the [Cloudflare Static Assets](https://developers.cloudflare.com/workers/platform/limits/#static-assets) and [EdgeOne Pages](https://edgeone.cloud.tencent.com/pages/document/176994654809202688) file limits.
 
 ## Workbench interface
 

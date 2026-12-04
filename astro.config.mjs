@@ -103,7 +103,13 @@ export default defineConfig({
     // This is a projection of Registry metadata, never a second release setting.
     define: { ...toolDefines, 'import.meta.env.T4F_LOCALE_PREVIEW': JSON.stringify(selectedLocale ?? '') },
     cacheDir: `./node_modules/.vite/${cacheKey}`,
-    server: { strictPort: true },
+    server: {
+      strictPort: true,
+      // Both DEV processes watch sources. Generated builds and local evidence are not HMR inputs.
+      watch: { ignored: ['**/.local/**', '**/dist/**'] },
+      // Keep Vite's default restrictions and serve local model assets only through their DEV route.
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**', '**/.local/**'] },
+    },
     plugins: [
       localeFonts.vite,
       backgroundRemoverDevAssets,

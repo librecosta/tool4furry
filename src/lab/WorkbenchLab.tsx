@@ -15,7 +15,6 @@ import type { LanguageMenuData } from '../site/language';
 import type { ToolboxDisclosureData } from '../site/toolbox-navigation';
 
 const UILab = lazy(() => import('./UILab'));
-const BackgroundRemovalLab = lazy(() => import('./BackgroundRemovalLab'));
 const ImageFusionLab = lazy(() => import('./image-fusion/ImageFusionLab'));
 
 export default function WorkbenchLab({
@@ -56,10 +55,6 @@ export default function WorkbenchLab({
         </Suspense>
       ) : mode === 'files' ? (
         <FilesLab t={t} header={null} />
-      ) : mode === 'background-remover' ? (
-        <Suspense fallback={<p role="status">{labels.loading}</p>}>
-          <BackgroundRemovalLab locale={locale} />
-        </Suspense>
       ) : mode === 'image-fusion' ? (
         <Suspense fallback={<p role="status">{labels.loading}</p>}>
           <ImageFusionLab locale={locale} />

@@ -167,8 +167,7 @@ describe('homepage editorial role projection', () => {
         expect(role.entries.filter(entry => entry.status === 'draft').map(entry=>entry.id)).toEqual(role.toolIds.filter(id=>tools.some(tool=>tool.id===id&&tool.status==='draft')).slice(0,12-productionRole.entries.length));
       }
     }
-    expect(publishedTools).toHaveLength(tools.length);
-    expect(publishedTools.map(tool => tool.status)).toEqual(Array(tools.length).fill('published'));
+    expect(publishedTools.map(tool => tool.id).sort()).toEqual(tools.filter(tool => tool.status === 'published').map(tool => tool.id).sort());
   });
 
   it.each(['cn', 'global'] as const)('keeps %s editorial IDs behind Registry Draft and region filtering in both locales', region => {
@@ -192,7 +191,7 @@ describe('homepage editorial role projection', () => {
       expect(getRoleShowcases(region, locale, false, list).flatMap(role => role.entries)).toEqual([]);
       expect(getRoleShowcases(region, locale, true, list).flatMap(role => role.entries)).toEqual([]);
     }
-    expect(publishedTools.map(tool => tool.status)).toEqual(Array(tools.length).fill('published'));
+    expect(publishedTools.every(tool => tool.status === 'published')).toBe(true);
   });
 
   it('deduplicates editorial IDs, ignores unknown/unavailable IDs, and caps each role at twelve', () => {

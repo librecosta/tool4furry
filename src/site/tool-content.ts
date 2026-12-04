@@ -1,6 +1,7 @@
 import { generalToolboxContent } from './general-toolbox-content';
 import { getCatalogEntries } from './catalog';
 import { defaultLocale, publishedLocales, type Locale } from '../i18n/locale';
+import { getLocalized } from '../i18n/localized';
 import { regionIds, type Region } from '../config/region';
 import type { ToolDefinition } from '../tools/types';
 import { getAvailableTools, getPublishedTools, tools } from '../tools/registry';
@@ -52,6 +53,10 @@ export function getToolPageContent(
   const content = Object.hasOwn(contents, tool.id)
     ? contents[tool.id]?.[locale]
     : undefined;
+  if (!content && tool.status === 'draft') {
+    const { title, description } = getLocalized(tool.copy, locale);
+    return { title: title + ' | Tool4Furry', h1: title, intro: description, description };
+  }
   if (
     !content ||
     ['title', 'description', 'h1', 'intro'].some(
