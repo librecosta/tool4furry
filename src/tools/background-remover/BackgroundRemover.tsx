@@ -24,6 +24,7 @@ import { RemovalCrop } from './RemovalCrop';
 import { RemovalImage, TransparentJpegError, type ExportOptions, type ImagePreview, type PreviewMode } from './removal-image';
 import { phaseLabels, ProcessingNotice, RemovalControls } from './RemovalControls';
 import { useColorPreview } from './use-color-preview';
+import { WorkspaceActions } from './WorkspaceActions';
 import s from './BackgroundRemover.module.scss';
 
 const accept = 'image/*';
@@ -46,6 +47,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const backgroundRequest = useRef(0);
   const dragDepth = useRef(0);
   const workbench = useRef<HTMLElement>(null);
+  const ownsFullscreen = useRef(false);
   const liveSource = useRef<RemovalImage>(undefined);
   const [source, setSource] = useState<RemovalImage>();
   const [sourceKey, setSourceKey] = useState(0);
@@ -65,6 +67,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const [device, setDevice] = useState<DeviceCapabilities>();
   const [opening, setOpening] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<PlainMessageKey>();
   const [tool, setTool] = useState<EditingTool>('view');
@@ -93,6 +96,9 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const mask = editor?.mask;
   const editPreview = colorSeed !== undefined || adjustment !== 0;
   const pendingPreview = editPreview || !!backgroundDraft || invalidHex !== undefined || cropOpen;
+  const canReset = !!source && !!committed && !editingDisabled && mode !== 'compare' &&
+    (pendingPreview || !!editor?.modified || !!editor?.model || committed.turns !== 0 || committed.flipX || committed.flipY ||
+      committed.background.kind !== 'transparent' || !sameRect(committed.crop, fullCrop(source.size)));
   const direction = magicDirection(tool);
   const colorQuery = useMemo(() => colorSeed === undefined || !direction ? undefined : ({
     seed: colorSeed, tolerance: colorSettings.tolerance, connected: colorSettings.scope === 'connected', direction,
@@ -132,6 +138,30 @@ export default function BackgroundRemover({ locale }: ToolProps) {
 
   useEffect(() => () => source?.dispose(), [source]);
   useEffect(() => () => backgroundAsset?.bitmap.close(), [backgroundAsset]);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (ownsFullscreen.current && document.fullscreenElement !== document.documentElement) {
+        ownsFullscreen.current = false;
+        setFullscreen(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      if (ownsFullscreen.current && document.fullscreenElement === document.documentElement) {
+        void document.exitFullscreen().catch(() => {});
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => { root.style.overflow = overflow; };
+  }, [fullscreen]);
 
   useEffect(() => {
     const release = (event: globalThis.KeyboardEvent) => {
@@ -381,14 +411,15 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     }
   };
 
-  const exportImage = async () => {
-    if (!source || !committed || saving || pendingPreview || source.editor.drawing) return;
+  const canExport = !!source && !saving && !opening && !pendingPreview && !choosingBackground && (!backgroundFile || !!backgroundImage);
+  const exportImage = async (format = options.format) => {
+    if (!source || !committed || !canExport || source.editor.drawing) return;
     setSaving(true);
     setError(undefined);
     try {
       const base = source.file.name.replace(/\.[^.]+$/, '') || 'image';
-      const blob = await source.export(committed, backgroundImage, options);
-      if (liveSource.current === source) saveBlob(blob, `${base}-background-removed.${options.format === 'jpeg' ? 'jpg' : options.format}`);
+      const blob = await source.export(committed, backgroundImage, { ...options, format });
+      if (liveSource.current === source) saveBlob(blob, `${base}-background-removed.${format === 'jpeg' ? 'jpg' : format}`);
     } catch (error) {
       if (liveSource.current === source) setError(error instanceof TransparentJpegError
         ? 'background-remover.error.jpeg' : 'background-remover.error.export');
@@ -397,12 +428,55 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     }
   };
 
+  const openImage = () => document.getElementById(input)?.click();
+
+  const resetEdits = () => {
+    if (!editor || editor.drawing || !canReset) return;
+    editor.resetEdits();
+    cancelMaskPreview();
+    cancelCrop();
+    cancelBackground();
+    setTool('view');
+    setMode('original');
+    setError(undefined);
+    refresh();
+  };
+
+  const exitFullscreen = () => {
+    setFullscreen(false);
+    if (ownsFullscreen.current && document.fullscreenElement === document.documentElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+  };
+
+  const toggleFullscreen = () => {
+    if (fullscreen) {
+      exitFullscreen();
+      return;
+    }
+    setFullscreen(true);
+    // Use the document so shared overlay portals remain visible.
+    if (document.fullscreenEnabled && !document.fullscreenElement) {
+      void document.documentElement.requestFullscreen().then(() => {
+        if (workbench.current) ownsFullscreen.current = true;
+        else if (document.fullscreenElement === document.documentElement) void document.exitFullscreen().catch(() => {});
+      }).catch(() => { /* The workbench still fills the viewport. */ });
+    }
+  };
+
   const shortcut = (event: KeyboardEvent<HTMLElement>) => {
     const target = event.target;
-    if (!editor || event.defaultPrevented || event.altKey || event.nativeEvent.isComposing || event.key === 'Process' ||
+    if (event.defaultPrevented || event.altKey || event.nativeEvent.isComposing || event.key === 'Process' ||
         !(target instanceof Element) || !event.currentTarget.contains(target)) return;
     const key = event.key.toUpperCase();
     if (target.closest(keyboardControl) && !(key === compareShortcut && target.closest('[data-compare-divider]'))) return;
+    if (key === 'ESCAPE' && !event.shiftKey && !event.ctrlKey && !event.metaKey && fullscreen && !ownsFullscreen.current &&
+        (!pendingPreview || editingDisabled || mode === 'compare')) {
+      event.preventDefault();
+      exitFullscreen();
+      return;
+    }
+    if (!editor) return;
     if (event.ctrlKey || event.metaKey) {
       const redo = key === 'Y' && event.ctrlKey && !event.shiftKey || key === 'Z' && event.shiftKey;
       if ((key === 'Z' || redo) && history(redo)) event.preventDefault();
@@ -460,20 +534,25 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     }
   };
 
-  const unavailableBackground = !!backgroundFile && !backgroundImage;
   const previewModes = [
     { value: 'original', label: t('background-remover.original'), disabled: !source || cropOpen },
     { value: 'result', label: t('background-remover.result'), disabled: !source || cropOpen },
     { value: 'mask', label: t('background-remover.mask'), disabled: !source || cropOpen },
   ] as const;
   const exportLabel = t('background-remover.exportFormat', { format: options.format === 'webp' ? 'WebP' : options.format.toUpperCase() });
+  const statusMessage = opening ? t('background-remover.decoding')
+    : saving ? t('background-remover.exporting')
+      : color.pending ? t('background-remover.colorPreview')
+        : pendingPreview ? t('background-remover.pendingPreview')
+          : state.phase === 'idle' ? undefined : t(phaseLabels[state.phase]);
 
   return <section ref={workbench} className={s.shell} aria-labelledby="tool-heading" data-background-workbench data-ready={ready || undefined}
+    data-fullscreen={fullscreen || undefined}
     onKeyDown={shortcut} onBlur={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) setTemporaryPan(false);
     }}>
     <header className={s.header}>
-      <Button variant="secondary" disabled={!ready} onClick={() => document.getElementById(input)?.click()}>
+      <Button variant="secondary" disabled={!ready} onClick={openImage}>
         <FolderOpenIcon size={19} aria-hidden /> {t(source ? 'background-remover.replace' : 'background-remover.open')}
       </Button>
       <div className={s.history} role="group" aria-label={t('background-remover.history')}>
@@ -485,8 +564,8 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       <div className={s.filename} title={source?.file.name}>
         {source && <><span>{source.file.name}</span><span className={s.headerDimensions}>{dimensions}</span></>}
       </div>
-      <Button className={s.export} variant="primary" disabled={!source || pendingPreview || choosingBackground || unavailableBackground}
-        loading={saving} onClick={exportImage}>
+      <Button className={s.export} variant="primary" disabled={!canExport}
+        loading={saving} onClick={() => void exportImage()}>
         <DownloadSimpleIcon size={19} aria-hidden /> {exportLabel}
       </Button>
     </header>
@@ -505,6 +584,8 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       <RemovalCanvas key={sourceKey} t={t} locale={locale} image={source} composition={composition} backgroundImage={backgroundImage}
         previewMask={previewMask} mode={mode} tool={tool} brush={brush} temporaryPan={temporaryPan} disabled={editingDisabled} onTool={chooseTool}
         onEdit={refresh} onPick={pickColor}
+        workspaceActions={<WorkspaceActions t={t} ready={ready} hasImage={!!source} canReset={canReset} canExport={canExport}
+          fullscreen={fullscreen} onOpen={openImage} onReset={resetEdits} onFullscreen={toggleFullscreen} onExport={format => void exportImage(format)} />}
         previewControls={<div className={s.previewControls}>
           <div className={s.previewChoices}>
             <SegmentedControl<PreviewMode> label={t('background-remover.preview')} value={mode} items={previewModes}
@@ -557,12 +638,13 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       </RemovalControls>
       <footer className={s.status}>
         <span className={s.privacy}><LockSimpleIcon size={15} aria-hidden /> {t('background-remover.private')}</span>
-        <span className={s.statusDimensions}>{dimensions}</span>
-        <span role="status" data-removal-phase={state.phase}>{opening ? t('background-remover.decoding')
-          : saving ? t('background-remover.exporting')
-            : color.pending ? t('background-remover.colorPreview')
-              : pendingPreview ? t('background-remover.pendingPreview')
-              : t(phaseLabels[state.phase])}</span>
+        <div className={s.statusRight}>
+          {source && <div className={s.sourceInfo} title={source.file.name}>
+            <span>{source.file.name}</span>
+            <span>{source.size.width} × {source.size.height} px</span>
+          </div>}
+          <span role="status" data-removal-phase={state.phase}>{statusMessage}</span>
+        </div>
       </footer>
     </div>
   </section>;

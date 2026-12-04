@@ -10,6 +10,18 @@
     button { touch-action: manipulation; }
   }
 
+  .shell[data-fullscreen] {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--t4f-layer-dialog) - 1);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0;
+    overflow: auto;
+    background: var(--t4f-surface-panel);
+  }
+
   .header {
     display: grid;
     grid-template-columns: auto auto minmax(0, 1fr) auto;
@@ -32,7 +44,7 @@
     > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   }
 
-  .headerDimensions, .statusDimensions, .modelCost, .elapsed, .zoomReadout {
+  .headerDimensions, .sourceInfo, .modelCost, .elapsed, .zoomReadout {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -52,23 +64,26 @@
 
   .workspace {
     display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'toolbar toolbar' 'actions stage' 'footer footer';
     min-width: 0;
     block-size: calc(clamp(340px, 53svh, 650px) + 112px);
     border-radius: var(--t4f-radius-lg);
     background: var(--t4f-input-surface);
   }
 
-  .toolbar, .previewControls, .previewChoices, .tools, .zoom, .history, .backdrops, .zoomButtons {
+  .toolbar, .previewControls, .previewChoices, .tools, .canvasFooter, .history, .backdrops, .quickActions, .zoomButtons {
     display: flex;
     gap: var(--t4f-space-4);
     align-items: center;
     min-width: 0;
   }
 
-  .toolbar, .previewControls, .zoom { flex-wrap: wrap; justify-content: space-between; }
+  .toolbar, .previewControls, .canvasFooter { flex-wrap: wrap; justify-content: space-between; }
 
   .toolbar {
+    grid-area: toolbar;
     gap: var(--t4f-space-4) var(--t4f-space-12);
     padding: var(--t4f-space-8) var(--t4f-space-8) 0;
   }
@@ -77,6 +92,23 @@
   .previewChoices { flex-wrap: wrap; }
   .compareToggle { white-space: nowrap; }
   .tools button { inline-size: 42px; padding-inline: 0; }
+
+  .quickActions, .zoomButtons {
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--t4f-radius-md);
+    background: var(--t4f-surface-panel);
+
+    button { inline-size: 34px; block-size: 34px; min-inline-size: 0; min-block-size: 0; padding: 0; }
+  }
+
+  .quickActions {
+    grid-area: actions;
+    align-self: end;
+    justify-self: start;
+    flex-direction: column;
+    margin: 0 var(--t4f-space-4) 0 var(--t4f-space-8);
+  }
 
   .swatch {
     inline-size: 16px;
@@ -89,6 +121,7 @@
   }
 
   .stage {
+    grid-area: stage;
     position: relative;
     min-width: 0;
     min-height: 0;
@@ -220,9 +253,9 @@
   }
 
   .intake { width: min(80%, 410px); }
-  .zoom { min-height: 44px; padding: 0 var(--t4f-space-8) var(--t4f-space-4); }
-  .zoomReadout { min-inline-size: 62px; }
-  .fitIcon { display: none; }
+  .canvasFooter { grid-area: footer; min-height: 44px; padding: 0 var(--t4f-space-8) var(--t4f-space-4); }
+  .zoomButtons { margin-inline-start: auto; }
+  .zoomButtons .zoomReadout { inline-size: 52px; }
 
   .inspector {
     align-self: stretch;
@@ -297,6 +330,10 @@
 
   .privacy { display: inline-flex; align-items: center; gap: var(--t4f-space-4); }
   .privacy svg { flex-shrink: 0; }
+  .statusRight, .sourceInfo { display: flex; min-width: 0; gap: var(--t4f-space-8); }
+  .statusRight { justify-content: end; flex-wrap: wrap; text-align: end; }
+  .statusRight > :empty { display: none; }
+  .sourceInfo > :first-child { overflow: hidden; text-overflow: ellipsis; }
 
   .processingLayer {
     position: absolute;
@@ -333,6 +370,11 @@
   .processingModel { margin-block-end: var(--t4f-space-4); }
   .elapsed, .processingActions > span { color: var(--t4f-text-secondary); font-size: 12px; }
 
+  @media (min-width: 841px) {
+    .shell[data-fullscreen] .body { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
+    .shell[data-fullscreen] .workspace { block-size: auto; }
+  }
+
   @media (max-width: 840px) {
     .body { grid-template-columns: minmax(0, 1fr); }
     .workspace {
@@ -350,20 +392,21 @@
     .filename:empty { display: none; }
     .headerDimensions { font-size: 11px; }
     .body { padding: 0 var(--t4f-space-8) var(--t4f-space-8); }
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto clamp(278px, 48svh, 465px) auto auto;
+      grid-template-areas: 'toolbar' 'stage' 'actions' 'footer';
+    }
     .toolbar { padding-inline: var(--t4f-space-4); }
     .previewControls { width: 100%; }
     .previewChoices button { padding-inline: 6px; }
-    .zoom { padding-inline: var(--t4f-space-4); }
-    .zoom button { padding-inline: var(--t4f-space-8); }
-    .zoomReadout { min-inline-size: 48px; }
-    .fitLabel { display: none; }
-    .fitIcon { display: block; }
-    .statusDimensions { display: none; }
+    .quickActions { flex-direction: row; margin: 0 var(--t4f-space-4) var(--t4f-space-4); }
+    .canvasFooter { padding-inline: var(--t4f-space-4); }
+    .backdrops button { inline-size: 36px; min-inline-size: 0; padding-inline: 0; }
     .processingLayer { padding: var(--t4f-space-12); }
   }
 
   @media (max-width: 380px) {
-    .zoom { justify-content: center; }
     .tools { gap: 0; }
     .tools button { inline-size: 38px; min-inline-size: 0; }
     .previewChoices button { font-size: 12px; }

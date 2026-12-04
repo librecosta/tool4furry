@@ -116,6 +116,28 @@ describe('background removal mask edits', () => {
     editor.undo();
     expect([...editor.mask]).toEqual([255, 0, 0]);
   });
+
+  it('resets the mask and framing together in one reversible edit', () => {
+    const editor = new RemovalEditor({ width: 2, height: 1 });
+    const original = editor.composition;
+    editor.replaceMask(new Uint8ClampedArray([0, 120]));
+    const edited = { ...rotate(original, 1), background: { kind: 'solid', color: '#fd0' } as const };
+    editor.setComposition(edited);
+
+    editor.resetEdits();
+    expect([...editor.mask]).toEqual([255, 255]);
+    expect(editor.composition).toEqual(original);
+    expect(editor.modified).toBe(false);
+
+    editor.undo();
+    expect([...editor.mask]).toEqual([0, 120]);
+    expect(editor.composition).toBe(edited);
+    expect(editor.modified).toBe(true);
+
+    editor.redo();
+    expect([...editor.mask]).toEqual([255, 255]);
+    expect(editor.composition).toEqual(original);
+  });
 });
 
 describe('background removal composition', () => {

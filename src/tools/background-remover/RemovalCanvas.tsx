@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { ArrowsOutIcon, CheckerboardIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
+import { CheckerboardIcon, CornersOutIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
@@ -37,7 +37,7 @@ function gesture(points: ReadonlyMap<number, PreviewPoint>) {
 }
 
 export function RemovalCanvas({ t, locale, image, composition, backgroundImage, previewMask, mode, tool, disabled, temporaryPan, brush,
-  onTool, onEdit, onPick, previewControls, intake, crop, overlay }: {
+  onTool, onEdit, onPick, previewControls, workspaceActions, intake, crop, overlay }: {
   t: Translate;
   locale: string;
   image?: RemovalImage;
@@ -53,6 +53,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   onEdit: () => void;
   onPick: (point: PreviewPoint) => void;
   previewControls: ReactNode;
+  workspaceActions: ReactNode;
   intake: ReactNode;
   crop?: (viewport: PreviewSize, view: PreviewView, panning: boolean) => ReactNode;
   overlay?: ReactNode;
@@ -248,6 +249,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
       </div>
       {previewControls}
     </div>
+    {workspaceActions}
     <div className={s.stage} data-removal-stage>
       <div ref={stage} className={s.viewport} role={image ? 'region' : undefined} tabIndex={image ? 0 : undefined}
         aria-label={image ? t('background-remover.canvas') : undefined}
@@ -325,7 +327,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
       </div>
       {overlay}
     </div>
-    <div className={s.zoom}>
+    <div className={s.canvasFooter}>
       <div className={s.backdrops} role="group" aria-label={t('background-remover.background')}>
         {backdrops.map(([value, key]) => <Tooltip key={value} content={t(key)}>
           <IconButton label={t(key)} variant="ghost" aria-pressed={backdrop === value} disabled={!image || mode === 'mask'}
@@ -334,16 +336,12 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
           </IconButton>
         </Tooltip>)}
       </div>
-      <div className={s.zoomButtons}>
+      <div className={s.zoomButtons} role="group" aria-label={t('background-remover.zoom')}>
         <Tooltip content={t('background-remover.zoomOut')}><IconButton label={t('background-remover.zoomOut')} variant="ghost" disabled={!image || current.scale <= range.min} onClick={() => zoom(0.8)}><MinusIcon size={18} aria-hidden /></IconButton></Tooltip>
         <Tooltip content={t('background-remover.actual')}><Button aria-label={t('background-remover.actual')} variant="ghost" className={s.zoomReadout} disabled={!image} onClick={actualSize}>{image ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(current.scale) : '—'}</Button></Tooltip>
         <Tooltip content={t('background-remover.zoomIn')}><IconButton label={t('background-remover.zoomIn')} variant="ghost" disabled={!image || current.scale >= range.max} onClick={() => zoom(1.25)}><PlusIcon size={18} aria-hidden /></IconButton></Tooltip>
-        <Tooltip content={t('background-remover.fit')}>
-          <Button variant="secondary" aria-label={t('background-remover.fit')} disabled={!image} onClick={() => setCamera(undefined)}>
-            <span className={s.fitLabel}>{t('background-remover.fit')}</span>
-            <ArrowsOutIcon size={18} className={s.fitIcon} aria-hidden />
-          </Button>
-        </Tooltip>
+        <Tooltip content={t('background-remover.fit')}><IconButton label={t('background-remover.fit')} variant="ghost"
+          disabled={!image} onClick={() => setCamera(undefined)}><CornersOutIcon size={18} aria-hidden /></IconButton></Tooltip>
       </div>
     </div>
   </div>;

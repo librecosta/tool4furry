@@ -10,7 +10,8 @@ type MaskState = { mask: Mask; model?: ModelMask; modified: boolean };
 type HistoryEntry =
   | { kind: 'brush'; tiles: Tile[]; modified: boolean; bytes: number }
   | { kind: 'mask'; previous: MaskState; bytes: number }
-  | { kind: 'composition'; previous: Composition; bytes: number };
+  | { kind: 'composition'; previous: Composition; bytes: number }
+  | { kind: 'reset'; previous: MaskState; composition: Composition; bytes: number };
 
 const historyBudget = 64 * 1024 * 1024;
 const historyLimit = 32;
@@ -55,6 +56,13 @@ export class RemovalEditor {
     if (!this.modified) return;
     this.setMask({ mask: this.model?.initialMask.slice() ?? new Uint8ClampedArray(this.mask.length).fill(255),
       model: this.model, modified: false });
+  }
+
+  resetEdits() {
+    this.record(this.restoreEdits(
+      { mask: new Uint8ClampedArray(this.mask.length).fill(255), modified: false },
+      initialComposition(this.size),
+    ));
   }
 
   private setMask(next: MaskState) {
@@ -148,6 +156,17 @@ export class RemovalEditor {
     return { kind: 'composition', previous, bytes };
   }
 
+  private restoreEdits(next: MaskState, composition: Composition): HistoryEntry {
+    const previous: HistoryEntry = {
+      kind: 'reset', previous: this.current, composition: this.composition,
+      bytes: this.maskEntry(this.current, next).bytes + this.compositionEntry(this.composition, composition).bytes,
+    };
+    this.current = next;
+    this.composition = composition;
+    this.damage = fullCrop(this.size);
+    return previous;
+  }
+
   private record(entry: HistoryEntry) {
     this.redoEntries = [];
     this.undoEntries.push(entry);
@@ -163,7 +182,9 @@ export class RemovalEditor {
   private travel(from: HistoryEntry[], to: HistoryEntry[]) {
     const entry = from.pop();
     if (!entry) return;
-    if (entry.kind === 'composition') {
+    if (entry.kind === 'reset') {
+      to.push(this.restoreEdits(entry.previous, entry.composition));
+    } else if (entry.kind === 'composition') {
       to.push(this.compositionEntry(this.composition, entry.previous));
       this.composition = entry.previous;
     } else if (entry.kind === 'mask') {
