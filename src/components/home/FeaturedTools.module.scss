@@ -45,6 +45,7 @@
 }
 
 .featuredContent {
+  container-type: inline-size;
   min-width: 0;
 }
 
@@ -90,14 +91,22 @@
 
 .featuredGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   list-style: none;
   margin: 0;
   padding: 0;
 
-  @media (max-width: 1199px) {
+  @container (min-width: 600px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (min-width: 860px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @container (min-width: 1200px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   @media (max-width: 639px) {

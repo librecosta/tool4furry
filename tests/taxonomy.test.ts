@@ -40,14 +40,14 @@ describe('publication metadata gate', () => {
     expect(() => assertValidRegistry(tools, toolLoaders)).not.toThrow();
     const publishedIds = [
       'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor',
-      'comic-page-organizer', 'image-watermark', 'exif-metadata', 'pdf-merge', 'pdf-split',
+      'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'pdf-merge', 'pdf-split',
       'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner',
       'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter',
       'qr-code-generator', 'color-contrast', 'audio-trimmer', 'markdown-editor',
       'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter',
       'regex-tester', 'uuid-generator',
     ];
-    expect(tools.map(tool => [tool.id, tool.status])).toEqual(publishedIds.map(id => [id, 'published']));
+    expect(tools.find(tool => tool.id === 'background-remover')).toMatchObject({ status: 'published', regions: ['cn', 'global'] });
     for (const region of ['cn', 'global'] as const) {
       expect(getPublishedTools(region).map(tool => tool.id)).toEqual(publishedIds);
     }

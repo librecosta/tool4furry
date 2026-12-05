@@ -46,6 +46,11 @@
     color: var(--t4f-accent);
   }
 
+  .condensed {
+    min-height: 96px;
+    padding: var(--t4f-space-12);
+  }
+
   .compact {
     min-height: 44px;
     padding: var(--t4f-space-8);

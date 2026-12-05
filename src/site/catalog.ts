@@ -10,11 +10,13 @@ export const featuredToolIds = [
   'image-resize-crop',
   'qr-code-generator',
   'image-compressor',
+  'background-remover',
 ] as const;
 
 export const navigationToolIds = [
   'qr-code-generator',
   'code-image-generator',
+  'background-remover',
 ] as const;
 
 export function getNavigationEntries(

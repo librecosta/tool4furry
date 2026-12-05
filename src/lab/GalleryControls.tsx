@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Tabs } from '@base-ui/react/tabs';
-import { CheckIcon, EyeIcon, InfoIcon, QuestionIcon } from '@phosphor-icons/react';
+import { CheckIcon, EyeIcon, InfoIcon, LightningIcon, QuestionIcon, SparkleIcon } from '@phosphor-icons/react';
 import { useReducedMotion } from 'motion/react';
 import { HexColorInput } from 'react-colorful';
 import { Button, IconButton } from '../ui/Button';
@@ -25,8 +25,11 @@ import { RadioDemo, SwitchDemo } from './GalleryChoices';
 import s from './UILab.module.scss';
 
 export function Selection(props: GalleryContext) {
-  const { t } = props;
+  const { t, locale } = props;
+  const filledLabel = locale === 'zh' ? '等宽填充' : 'Equal-width segments';
+  const iconLabel = locale === 'zh' ? '图标与文字' : 'Icons and text';
   const [mode, setMode] = useState('quick');
+  const [model, setModel] = useState('quick');
   const [quantity, setQuantity] = useState('single');
   const [checked, setChecked] = useState(true);
   const modes = [
@@ -35,6 +38,11 @@ export function Selection(props: GalleryContext) {
     { value: 'unavailable', label: t.optionDisabled, disabled: true },
   ];
   const quantities = [{ value: 'single', label: t.gallerySingle }, { value: 'batch', label: t.batch }];
+  const models = [
+    { value: 'quick', label: <><LightningIcon size={16} aria-hidden />{t.galleryQuick}</> },
+    { value: 'advanced', label: <><SparkleIcon size={16} aria-hidden />{t.galleryAdvanced}</> },
+    { value: 'unavailable', label: t.optionDisabled, disabled: true },
+  ];
   return (
     <>
       <GalleryExample {...props} wide title="Segmented Control"
@@ -51,6 +59,13 @@ export function Selection(props: GalleryContext) {
             <SegmentedControl label={t.galleryCompact} items={quantities} value={quantity} onValueChange={setQuantity} density="compact" buttonFeedback />
           </div>
         </div>
+      </GalleryExample>
+      <GalleryExample {...props} wide title={filledLabel}
+        source={['src/ui/SegmentedControl.tsx', 'src/ui/selection.module.scss']}
+        consumers={[[t.galleryBackgroundRemover, 'background-remover']]}
+        snippet={'<SegmentedControl label="Mode" layout="fill" density="compact"\n  items={items} value={mode} onValueChange={setMode} />'}>
+        <SegmentedControl label={filledLabel} layout="fill" items={modes} value={mode} onValueChange={setMode} />
+        <SegmentedControl label={iconLabel} layout="fill" density="compact" items={models} value={model} onValueChange={setModel} />
       </GalleryExample>
       <GalleryExample {...props} title="Tabs"
         source={['src/ui/selection.module.scss', 'src/tools/qr-code-generator/QrStudio.tsx']}
@@ -119,8 +134,8 @@ export function Buttons(props: GalleryContext) {
   return (
     <>
       <GalleryExample {...props} wide title="Button" source={['src/ui/Button.tsx', 'src/ui/controls.module.scss']}
-        consumers={[[t.gallerySvgConverter, 'svg-converter'], [t.galleryImageConverter, 'image-converter']]}
-        snippet={'<Button variant="primary" onClick={submit}>Apply</Button>\n<Button variant="field" size="sm">Reset</Button>'}>
+        consumers={[[t.gallerySvgConverter, 'svg-converter'], [t.galleryImageConverter, 'image-converter'], [t.galleryBackgroundRemover, 'background-remover']]}
+        snippet={'<Button variant="primary" onClick={submit}>Apply</Button>\n<Button size="compact"><EyeIcon aria-hidden />Preview</Button>'}>
         <div className={s.row}>
           {variants.map(([variant, label]) => (
             <Button
@@ -137,15 +152,17 @@ export function Buttons(props: GalleryContext) {
           ))}
         </div>
         <div className={s.row}>
-          <Button size="sm" onClick={() => onClick(t.galleryCompact)}>{t.galleryCompact}</Button>
-          <Button disabled>{t.disabled}</Button>
+          <Button size="compact" variant="secondary" onClick={() => onClick(t.galleryPreview)}>
+            <EyeIcon size={18} aria-hidden />{t.galleryPreview}
+          </Button>
+          <Button size="compact" disabled>{t.disabled}</Button>
           <Button loading={demo.loading} onClick={() => demo.start(() => onClick(t.successToast))}>{t.loadingDemo}</Button>
         </div>
         <p role="status" className={s.sampleLabel}>{t.clicks}: {clicks}</p>
       </GalleryExample>
       <GalleryExample {...props} wide title="IconButton" source={['src/ui/Button.tsx', 'src/ui/Tooltip.tsx']}
-        consumers={[[t.galleryCodeImage, 'code-image-generator'], [t.galleryQrGenerator, 'qr-code-generator']]}
-        snippet={'<Tooltip content="Preview">\n  <IconButton label="Preview" variant="field">\n    <EyeIcon aria-hidden="true" />\n  </IconButton>\n</Tooltip>'}>
+        consumers={[[t.galleryCodeImage, 'code-image-generator'], [t.galleryQrGenerator, 'qr-code-generator'], [t.galleryBackgroundRemover, 'background-remover']]}
+        snippet={'<Tooltip content="Preview">\n  <IconButton label="Preview" size="compact" variant="field">\n    <EyeIcon aria-hidden="true" />\n  </IconButton>\n</Tooltip>'}>
         <div className={s.row}>
           <Tooltip content={t.galleryPreview}>
             <IconButton label={t.galleryPreview} onClick={() => onClick(t.galleryPreview)}>
@@ -153,11 +170,11 @@ export function Buttons(props: GalleryContext) {
             </IconButton>
           </Tooltip>
           <Tooltip content={t.helpDetail}>
-            <IconButton label={t.help} size="sm" variant="field" onClick={() => onClick(t.helpOpened)}>
+            <IconButton label={t.help} size="compact" variant="field" onClick={() => onClick(t.helpOpened)}>
               <QuestionIcon size={18} aria-hidden="true" />
             </IconButton>
           </Tooltip>
-          <IconButton label={t.disabled} size="sm" variant="ghost" disabled>
+          <IconButton label={t.disabled} size="compact" variant="ghost" disabled>
             <InfoIcon size={18} aria-hidden="true" />
           </IconButton>
         </div>
@@ -177,6 +194,9 @@ export function Inputs(props: GalleryContext) {
   const [choice, setChoice] = useState('');
   const [checked, setChecked] = useState(false);
   const [intensity, setIntensity] = useState(40);
+  const [balance, setBalance] = useState(25);
+  const [balanceDisabled, setBalanceDisabled] = useState(false);
+  const balanceLabel = locale === 'zh' ? '双向滑块' : 'Bipolar Slider';
   const [amount, setAmount] = useState(3);
   const [error, setError] = useState(false);
   const [disabled, setDisabled] = useState(false);
@@ -215,6 +235,14 @@ export function Inputs(props: GalleryContext) {
           </div>
           <div><Button type="submit" variant="primary" disabled={disabled}>{t.validate}</Button></div>
         </form>
+      </GalleryExample>
+      <GalleryExample {...props} title={balanceLabel}
+        source={['src/ui/SliderField.tsx', 'src/ui/SliderField.module.scss']}
+        consumers={[[t.galleryBackgroundRemover, 'background-remover']]}
+        snippet={'<SliderField label="Balance" min={-100} max={100} unit="%" zeroOrigin\n  value={balance} onValueChange={setBalance} disabled={disabled} />'}>
+        <SliderField label={balanceLabel} min={-100} max={100} step={5} unit="%" zeroOrigin accent="lavender"
+          value={balance} onValueChange={setBalance} disabled={balanceDisabled} />
+        <CheckboxField label={t.disabled} checked={balanceDisabled} onCheckedChange={setBalanceDisabled} />
       </GalleryExample>
       <GalleryExample {...props} wide title={t.galleryDateTime}
         source={['src/ui/date-time/DatePickerField.tsx', 'src/ui/date-time/TimePickerField.tsx']}

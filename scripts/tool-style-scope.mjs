@@ -1,3 +1,5 @@
+import { readFile, readdir } from 'node:fs/promises';
+
 // Astro collects CSS for all implementations of the dynamic tool route.
 // Only list extracted styles whose consumers are known. Unlisted styles keep
 // their original Astro links and every stylesheet stays in Vite's lazy graph.
@@ -30,11 +32,12 @@ export const toolStyleOwners = {
   CsvJsonConverter: ['csv-json-converter'],
   CodeImageGenerator: ['code-image-generator'],
   SvgConverter: ['svg-converter'],
+  BackgroundRemover: ['background-remover'],
   RegexTester: ['regex-tester'],
   UuidGenerator: ['uuid-generator'],
   QrStudio: ['qr-code-generator'],
   SegmentedControl: [
-    'audio-trimmer', 'batch-file-renamer', 'code-image-generator', 'comic-page-organizer',
+    'audio-trimmer', 'background-remover', 'batch-file-renamer', 'code-image-generator', 'comic-page-organizer',
     'csv-json-converter', 'image-compressor', 'image-converter', 'image-resize-crop',
     'image-watermark', 'json-formatter', 'qr-code-generator', 'regex-tester', 'subtitle-tools',
     'svg-converter', 'text-cleaner', 'text-diff', 'timestamp-converter', 'url-base64',
@@ -43,12 +46,34 @@ export const toolStyleOwners = {
   TimePickerField: ['timestamp-converter', 'qr-code-generator'],
   CreativeAssetPicker: [], // Vite loads this stylesheet when a consumer opens the picker.
   // Shared color-picker CSS follows the consumers of src/ui/color-picker/.
-  'react-colorful': ['color-contrast', 'image-watermark', 'palette-extractor', 'qr-code-generator'],
+  'react-colorful': ['background-remover', 'color-contrast', 'image-watermark', 'palette-extractor', 'qr-code-generator'],
+  CropEditor: ['background-remover', 'image-resize-crop'],
   TextEditor: ['json-formatter', 'subtitle-tools', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester'],
   TextWorkbench: ['json-formatter', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter'],
 };
 
-export function scopedToolStyleStem(path) {
-  const stem = /^\/?_astro\/([\w.-]+)\.[\w-]+\.css$/.exec(path)?.[1];
-  return Object.hasOwn(toolStyleOwners, stem) ? stem : undefined;
+// Vite names extracted CSS after the owning chunk. Adding a consumer can
+// split a stylesheet or rename it after its shared import instead.
+const alternateStyleNames = {
+  controls: ['UuidGenerator', '--uuid-accent-soft:'],
+  Preview: ['SvgConverter', 'compareHandle'],
+  HexColorPicker: ['react-colorful', '[data-palette-color-picker]'],
+  crop: ['CropEditor', '@keyframes t4f-crop-marching-ants'],
+};
+
+export async function scopedToolStyles(dir) {
+  const assets = new URL('_astro/', dir);
+  const names = (await readdir(assets)).flatMap(file => {
+    const match = /^([\w.-]+)\.[\w-]+\.css$/.exec(file);
+    return match ? [[file, match[1]]] : [];
+  });
+  const entries = await Promise.all(names.map(async ([file, stem]) => {
+    const href = '/_astro/' + file;
+    if (Object.hasOwn(toolStyleOwners, stem)) return [href, stem];
+    const alias = alternateStyleNames[stem];
+    if (alias && (await readFile(new URL(file, assets), 'utf8')).includes(alias[1])) {
+      return [href, alias[0]];
+    }
+  }));
+  return new Map(entries.filter(Boolean));
 }

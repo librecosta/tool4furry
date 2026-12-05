@@ -42,6 +42,10 @@ describe('V0.9 native styling foundation', () => {
       };
       const variables = new Set([...themeCSS.matchAll(/(--t4f-[\w-]+):/g)].map(([, key]) => key));
       variables.add('--t4f-font-sans'); variables.add('--t4f-font-mono');
+      // Documented toolbar overrides have CSS fallbacks instead of global theme values.
+      for (const name of ['--t4f-compact-button-height', '--t4f-compact-icon-width', '--t4f-compact-icon-padding']) {
+        variables.add(name);
+      }
       for (const file of nativeFiles.filter(file => /\.(astro|tsx)$/.test(file))) {
         const text = source(file);
         for (const [, alias, module] of text.matchAll(/import (\w+) from '([^']+\.module\.scss)'/g)) {

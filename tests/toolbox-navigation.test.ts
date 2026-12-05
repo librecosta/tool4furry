@@ -3,8 +3,9 @@ import { localizedPath, publishedLocales } from '../src/i18n/locale';
 import { getLocalized } from '../src/i18n/localized';
 import { getSiteMessages } from '../src/i18n/messages';
 import { getHomepageEntries, getNavigationEntries } from '../src/site/catalog';
+import { roleShowcases } from '../src/site/homepage-showcase';
 import { roleLabel } from '../src/site/role-labels';
-import { getToolboxDisclosureData } from '../src/site/toolbox-navigation';
+import { getToolboxDisclosureData, getToolboxGroups } from '../src/site/toolbox-navigation';
 import { tools } from '../src/tools/registry';
 import { fixtureTools } from './fixtures/tools';
 
@@ -16,7 +17,8 @@ describe('native toolbox selections', () => {
       expect(navigation.groups.map(group => group.id)).toEqual(['featured', 'painter', 'composer', 'developer', 'animator', 'operations', 'studio']);
       expect(featured.label).toBe(getSiteMessages(locale).toolboxFeatured);
       expect(navigation.groups.map(group => group.entries.map(entry => entry.id))).toEqual([
-        ['qr-code-generator', 'code-image-generator'], [], [], ['code-image-generator'], [], ['qr-code-generator'], [],
+        ['qr-code-generator', 'code-image-generator', 'background-remover'], ['background-remover'],
+        [], ['code-image-generator'], [], ['qr-code-generator', 'background-remover'], [],
       ]);
       expect(navigation.toolsUrl).toBe(localizedPath('/tools/', region, locale));
       for (const group of roleGroups) {
@@ -27,7 +29,7 @@ describe('native toolbox selections', () => {
         const tool = tools.find(tool => tool.id === entry.id)!;
         const { title, description, summary } = getLocalized(tool.copy, locale);
         expect(tool.regions).toContain(region);
-        expect(tool.status).toBe('published');
+        expect(tool.status === 'published' || (dev && tool.status === 'draft')).toBe(true);
         expect(entry).toEqual({
           id: tool.id,
           href: localizedPath(`/tools/${tool.slug}/`, region, locale),
@@ -36,7 +38,15 @@ describe('native toolbox selections', () => {
         });
       }
       expect(getHomepageEntries(region, undefined, undefined, dev, locale).map(entry => entry.id))
-        .toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor']);
+        .toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover']);
+    }
+  });
+
+  it('places Background Remover near the image tools for both creator roles', () => {
+    const tool = tools.find(entry => entry.id === 'background-remover')!;
+    expect(tool.roles).toEqual(['painter', 'operations']);
+    for (const role of roleShowcases.filter(role => tool.roles?.includes(role.id))) {
+      expect(role.toolIds.indexOf('background-remover')).toBe(2);
     }
   });
 

@@ -1,0 +1,58 @@
+@layer t4f-ui {
+  .compareLine, .compareDrag {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+
+  .compareLine {
+    inline-size: 2px;
+    border-radius: 999px;
+    background: linear-gradient(to bottom, transparent, #fffd 10% 90%, transparent);
+    filter: drop-shadow(0 0 2px #17172088);
+    pointer-events: none;
+  }
+
+  .compareDrag {
+    display: grid;
+    inline-size: 44px;
+    place-items: center;
+    touch-action: none;
+    cursor: ew-resize;
+    outline: none;
+
+    &:active { cursor: grabbing; }
+  }
+
+  .compareHandle {
+    display: flex;
+    inline-size: 42px;
+    block-size: 28px;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--t4f-surface-floating) 82%, transparent);
+    backdrop-filter: blur(8px);
+    color: var(--t4f-text-primary);
+    box-shadow: var(--t4f-shadow-soft);
+    pointer-events: none;
+  }
+
+  .compareDrag:is(:hover, :active) .compareHandle { background: var(--t4f-surface-floating); }
+  .compareDrag:focus-visible .compareHandle { outline: 2px solid var(--t4f-focus); outline-offset: 2px; }
+
+  @media (forced-colors: active) {
+    .compareLine { background: CanvasText; filter: none; }
+    .compareHandle { background: ButtonFace; color: ButtonText; }
+  }
+
+  .compareLabel {
+    position: absolute;
+    border-radius: var(--t4f-radius-sm);
+    background: #18181bcb;
+    color: white;
+    padding: 3px 7px;
+    font-size: 12px;
+    pointer-events: none;
+  }
+}

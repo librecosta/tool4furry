@@ -10,7 +10,7 @@ const scopeResources: Readonly<Record<Scope, ScopeResource>> = resources;
 const sharedScopes = {
   general: undefined,
   image: ['image-converter', 'image-resize-crop', 'image-watermark'],
-  'ui-creative-assets': ['code-image-generator', 'qr-code-generator'],
+  'ui-creative-assets': ['background-remover', 'code-image-generator', 'qr-code-generator', 'lab'],
   'ui-date-time': ['timestamp-converter', 'qr-code-generator', 'lab'],
 } satisfies Partial<Record<Scope, readonly string[] | undefined>>;
 
