@@ -6,6 +6,7 @@ import {
 export type InferenceState = {
   phase: Phase;
   selection: Selection;
+  sessionReady: boolean;
   source?: Dimensions;
   progress?: ResourceProgress;
   error?: Failure;
@@ -24,7 +25,7 @@ export function removalElapsed(state: InferenceState, now = performance.now()) {
 
 // One controller per workspace. Its worker owns the only resident ORT session.
 export class BackgroundRemoval {
-  private state: InferenceState = { phase: 'idle', selection: defaultSelection };
+  private state: InferenceState = { phase: 'idle', selection: defaultSelection, sessionReady: false };
   private worker?: Worker;
   private pending?: RunRequest;
   private serial = 0;
@@ -39,26 +40,32 @@ export class BackgroundRemoval {
     this.onChange(this.state);
   }
 
-  dispose() {
+  private releaseWorker() {
     // Terminating the worker interrupts its requests and native inference.
     this.pending = undefined;
     this.worker?.terminate();
     this.worker = undefined;
   }
 
+  dispose() {
+    this.releaseWorker();
+    if (this.state.sessionReady) this.update({ sessionReady: false });
+  }
+
   select(selection: Selection) {
     if (selection.model === this.state.selection.model && selection.backend === this.state.selection.backend) return;
-    this.dispose();
+    this.releaseWorker();
     this.update({
-      selection, phase: 'idle', progress: undefined, error: undefined,
+      selection, sessionReady: false, phase: 'idle', progress: undefined, error: undefined,
       startedAt: undefined, phaseStartedAt: undefined, finishedAt: undefined,
     });
   }
 
   replaceSource() {
-    if (this.pending) this.dispose();
+    const sessionReady = !this.pending && this.state.sessionReady;
+    if (this.pending) this.releaseWorker();
     this.update({
-      phase: 'idle', source: undefined, progress: undefined, error: undefined,
+      phase: 'idle', sessionReady, source: undefined, progress: undefined, error: undefined,
       startedAt: undefined, phaseStartedAt: undefined, finishedAt: undefined,
     });
   }
@@ -67,7 +74,7 @@ export class BackgroundRemoval {
     if (this.pending) return;
     const request = { ...this.state.selection, image, id: ++this.serial };
     const now = performance.now();
-    const phase = this.worker ? 'removing-background' : 'preparing-resources';
+    const phase = this.state.sessionReady ? 'removing-background' : 'preparing-resources';
     this.pending = request;
     this.update({
       phase, source: undefined, progress: undefined, error: undefined,
@@ -84,13 +91,13 @@ export class BackgroundRemoval {
 
   cancel() {
     if (!this.pending) return;
-    this.dispose();
-    this.update({ phase: 'cancelled', progress: undefined, finishedAt: performance.now() });
+    this.releaseWorker();
+    this.update({ phase: 'cancelled', sessionReady: false, progress: undefined, finishedAt: performance.now() });
   }
 
   private fail(error: Failure) {
-    this.dispose();
-    this.update({ error, phase: 'failed', progress: undefined,
+    this.releaseWorker();
+    this.update({ error, phase: 'failed', sessionReady: false, progress: undefined,
       finishedAt: this.state.finishedAt ?? performance.now() });
   }
 
@@ -109,7 +116,11 @@ export class BackgroundRemoval {
       switch (data.type) {
         case 'phase':
           if (data.phase !== this.state.phase) {
-            this.update({ phase: data.phase, phaseStartedAt: performance.now(), progress: undefined });
+            // The worker enters inference only after its session is initialized.
+            this.update({
+              phase: data.phase, phaseStartedAt: performance.now(), progress: undefined,
+              sessionReady: data.phase === 'removing-background' || this.state.sessionReady,
+            });
           }
           break;
         case 'source':

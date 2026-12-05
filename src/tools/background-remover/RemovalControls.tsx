@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { LightningIcon, SparkleIcon } from '@phosphor-icons/react';
+import { CheckCircleIcon, LightningIcon, SparkleIcon } from '@phosphor-icons/react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
@@ -82,11 +82,11 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, modifi
   children?: ReactNode;
 }) {
   const [confirmRun, setConfirmRun] = useState(false);
-  const { selection, error } = state;
+  const { selection, sessionReady, error } = state;
   const wasmAvailable = !!device?.wasm;
   const memory = device?.deviceMemoryGiB;
   const mb = new Intl.NumberFormat(locale, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 });
-  const cost = mb.format((removalAssetBytes.models[selection.model] + removalAssetBytes.runtime[selection.backend]) / 1_000_000);
+  const resourceSize = mb.format((removalAssetBytes.models[selection.model] + removalAssetBytes.runtime[selection.backend]) / 1_000_000);
   const offerWasm = selection.backend === 'webgpu' && wasmAvailable &&
     (error?.code === 'device-lost' || error?.code === 'unsupported' || error?.code === 'initialization' || error?.code === 'inference');
   const retry = state.phase === 'failed' || state.phase === 'cancelled';
@@ -96,7 +96,6 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, modifi
   </Button>;
 
   return <aside className={s.inspector} aria-label={t('background-remover.removal')}>
-    {children}
     <section className={s.controlSection}>
       <h2>{t('background-remover.removal')}</h2>
       <SegmentedControl<Model> label={t('background-remover.model')} value={selection.model}
@@ -116,10 +115,13 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, modifi
           <dt>{t('background-remover.memory')}</dt>
           <dd>{memory === undefined ? t('background-remover.unknown') : t('background-remover.memoryValue', { size: memory })}</dd>
         </div>
-        <div><dt>{t('background-remover.firstUse')}</dt><dd>{cost}</dd></div>
+        <div>
+          <dt>{t(sessionReady ? 'background-remover.modelResources' : 'background-remover.resourceSize')}</dt>
+          <dd>{sessionReady ? <span className={s.resourceReady}><CheckCircleIcon size={14} aria-hidden />
+            {t('background-remover.resourceReady')}</span> : resourceSize}</dd>
+        </div>
       </dl>
       <p className={s.note}>{t(modelOptions[selection.model].hint)}</p>
-      <p className={s.note}>{t('background-remover.cacheHint')}</p>
       {selection.model === 'birefnet' && device?.detailedMemoryWarning && <InlineAlert tone="warning">{t('background-remover.memoryWarning')}</InlineAlert>}
       {modified ? <ConfirmDialog open={confirmRun} onOpenChange={setConfirmRun} title={t('background-remover.replaceMask')}
         description={t('background-remover.replaceMaskHint')} confirmLabel={runLabel}
@@ -133,5 +135,6 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, modifi
         </div>
       </InlineAlert>}
     </section>
+    {children}
   </aside>;
 }

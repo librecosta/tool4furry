@@ -31,7 +31,7 @@ import s from './BackgroundRemover.module.scss';
 const accept = 'image/*';
 const isFileDrag = (event: DragEvent) => event.dataTransfer.types.includes('Files') || event.dataTransfer.files.length > 0;
 const initialExport: ExportSettings = { quality: 92, trim: false };
-type SettingsPanel = 'adjust' | 'crop' | 'background' | 'export';
+type SettingsPanel = 'background' | 'export';
 const previewModes = [
   ['original', 'background-remover.original', ImageIcon],
   ['result', 'background-remover.result', SelectionForegroundIcon],
@@ -60,7 +60,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const [sourceKey, setSourceKey] = useState(0);
   const [revision, setRevision] = useState(0);
   const refresh = () => setRevision(value => value + 1);
-  const [state, setState] = useState<InferenceState>({ phase: 'idle', selection: defaultSelection });
+  const [state, setState] = useState<InferenceState>({ phase: 'idle', selection: defaultSelection, sessionReady: false });
   const [mode, setMode] = useState<PreviewMode>('original');
   const [backdrop, setBackdrop] = useState<PreviewBackdrop>('checker');
   const beforeCompare = useRef<ImagePreview>('original');
@@ -272,14 +272,12 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const cancelCrop = () => {
     setCropOpen(false);
     setCropSelection(undefined);
-    setTool(current => current === 'crop' ? 'view' : current);
   };
   const cancelBackground = () => {
     setBackgroundDraft(undefined);
     setInvalidHex(undefined);
   };
   const closeSettings = (panel = settings) => {
-    if (panel === 'adjust') setAdjustment(0);
     if (panel === 'background') cancelBackground();
     setSettings(current => current === panel ? undefined : current);
   };
@@ -289,7 +287,6 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     setAdjustment(0);
     setCropOpen(false);
     setCropSelection(undefined);
-    setTool(current => current === 'crop' ? 'view' : current);
     setBackgroundDraft(undefined);
     setInvalidHex(undefined);
     setError(undefined);
@@ -316,9 +313,11 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       cancelMaskPreview();
     }
     setTool(next);
-    if (next === 'magic-restore') setMode('original');
-    else if (next === 'view' && mode === 'compare') setMode(beforeCompare.current);
-    else if (next === 'magic-erase' || next !== 'view' && (mode === 'original' || mode === 'compare')) setMode('result');
+    if (next === 'view') {
+      if (mode === 'compare') setMode(beforeCompare.current);
+    } else if (mode === 'compare' || (magicDirection(next) ? mode === 'mask' : mode === 'original')) {
+      setMode('result');
+    }
   };
   const startCrop = () => {
     chooseTool('crop');
@@ -330,14 +329,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       closeSettings(panel);
       return;
     }
-    if (panel === 'adjust') chooseTool('adjust');
-    else {
-      closeSettings();
-      if (panel === 'crop') {
-        cancelMaskPreview();
-        if (mode === 'compare') setMode('result');
-      }
-    }
+    closeSettings();
     setSettings(panel);
   };
   const choosePreview = (next: PreviewMode) => {
@@ -540,16 +532,15 @@ export default function BackgroundRemover({ locale }: ToolProps) {
         previewMask={previewMask} mode={mode} tool={tool} brush={brush} disabled={editingDisabled} onTool={chooseTool}
         onEdit={refresh} onPick={pickColor} backdrop={backdrop}
         adjustmentControls={<div className={s.adjustments} role="group" aria-label={t('background-remover.adjustmentTools')}>
-          {adjustmentTools.map(({ id, label, icon: Icon, shortcut }) => <ToolbarPanel key={id} label={t(label)} shortcut={shortcut}
-            icon={<Icon size={18} aria-hidden />} disabled={!source || editingDisabled} open={settings === id} active={id === 'crop' && cropOpen}
-            onOpenChange={open => changeSettings(id, open)}>
-            {id === 'adjust' ? <MaskAdjustment t={t} adjustment={adjustment} onAdjustment={setAdjustment}
-              onApply={applyMaskPreview} onCancel={cancelMaskPreview} modified={editor?.modified ?? false} disabled={editingDisabled || mode === 'compare'}
-              onReset={() => { cancelMaskPreview(); editor?.resetMask(); setMode('result'); refresh(); }} />
-              : source && committed && <CropControls t={t} cropped={!sameRect(committed.crop, fullCrop(source.size))}
-                disabled={editingDisabled || mode === 'compare'} onTransform={transform} onNew={startCrop} onTrim={trim}
-                onReset={() => commitCrop(fullCrop(source.size))} />}
-          </ToolbarPanel>)}
+          {adjustmentTools.map(({ id, label, icon: Icon, shortcut }) => {
+            const title = t(label);
+            return <Tooltip key={id} content={shortcut ? <>{title} · <kbd>{shortcut}</kbd></> : title}>
+              <IconButton label={title} variant="ghost" aria-keyshortcuts={shortcut} aria-pressed={tool === id}
+                disabled={!source || editingDisabled} onClick={() => chooseTool(id)}>
+                <span className={s.toolbarCaption}><Icon size={18} aria-hidden /><span aria-hidden>{title}</span></span>
+              </IconButton>
+            </Tooltip>;
+          })}
         </div>}
         historyControls={<div className={s.history} role="group" aria-label={t('background-remover.history')}>
           <Tooltip content={<>{t('background-remover.undo')} · <kbd>{historyShortcutLabels.undo}</kbd></>}><IconButton
@@ -610,21 +601,26 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           onFilesReceived={receive} />}
         crop={source && composition && cropOpen ? (viewport, view) => <RemovalCrop image={source} composition={composition} background={backgroundImage}
           viewport={viewport} view={view} t={t} selection={cropSelection} onChange={setCropSelection} /> : undefined}
-        cropActions={cropOpen && <div className={s.cropActions}>
-          <ApplyActions t={t} action={t('background-remover.applyCrop')} apply={applyCrop} cancel={cancelCrop}
-            disabled={!cropSelection?.width || !cropSelection.height || editingDisabled} />
-        </div>}
         overlay={busy && <ProcessingNotice t={t} locale={locale} state={state} retained={mode !== 'original'} onCancel={() => removal.cancel()} />} />
       <RemovalControls t={t} locale={locale} state={state} device={device} busy={busy || !device}
         canRun={!!source && !!device?.wasm && !opening && !editPreview && !cropOpen && mode !== 'compare'}
         modified={editor?.modified ?? false} onModel={chooseModel} onBackend={chooseBackend} onRun={() => {
           if (source && !source.editor.drawing) removal.run(source.file);
         }}>
-        {source && <MaskControls key={sourceKey} t={t} tool={tool} brush={brush} onBrush={setBrush} color={colorResult?.color}
-          colorPending={color.pending} colorSettings={colorSettings} samplingOriginal={mode === 'original'}
-          onSampleOriginal={() => choosePreview('original')}
-          onColorSettings={settings => { setColorSettings(settings); if (colorSeed !== undefined) setMode('result'); }}
-          onApply={applyMaskPreview} onCancel={cancelMaskPreview} disabled={editingDisabled || mode === 'compare'} />}
+        {source && committed && (tool === 'adjust' ? <MaskAdjustment t={t} adjustment={adjustment}
+          onAdjustment={value => { setAdjustment(value); if (value && mode === 'original') setMode('result'); }}
+          onApply={applyMaskPreview} onCancel={cancelMaskPreview} modified={editor?.modified ?? false} disabled={editingDisabled || mode === 'compare'}
+          onReset={() => { cancelMaskPreview(); editor?.resetMask(); setMode('result'); refresh(); }} />
+          : tool === 'crop' ? <CropControls t={t} cropped={!sameRect(committed.crop, fullCrop(source.size))}
+            disabled={editingDisabled || mode === 'compare'} onTransform={transform} onNew={startCrop} onTrim={trim}
+            onReset={() => commitCrop(fullCrop(source.size))}>
+            {cropOpen && <ApplyActions t={t} action={t('background-remover.applyCrop')} apply={applyCrop} cancel={cancelCrop}
+              disabled={!cropSelection?.width || !cropSelection.height || editingDisabled} />}
+          </CropControls>
+          : <MaskControls key={sourceKey} t={t} tool={tool} brush={brush} onBrush={setBrush} color={colorResult?.color}
+            pending={colorSeed !== undefined} colorPending={color.pending} colorSettings={colorSettings}
+            onColorSettings={settings => { setColorSettings(settings); if (colorSeed !== undefined) setMode('result'); }}
+            onApply={applyMaskPreview} onCancel={cancelMaskPreview} disabled={editingDisabled || mode === 'compare'} />)}
       </RemovalControls>
       <footer className={s.status}>
         <span className={s.privacy}><LockSimpleIcon size={15} aria-hidden /> {t('background-remover.private')}</span>

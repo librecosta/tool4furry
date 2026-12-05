@@ -47,18 +47,25 @@ it('reuses an idle worker and never delivers the result of a replaced pending ta
     const controller = new BackgroundRemoval(value => { state = value; }, onResult);
     controller.run(initial);
     const [worker] = workers;
+    expect(state?.sessionReady).toBe(false);
     const result = {
       source: { width: 1, height: 1 }, probability: { width: 1, height: 1, values: new Float32Array([1]) },
       initialMask: new Uint8ClampedArray([255]), reusedSession: false,
       runtime: { status: 'ready', backend: 'wasm', cpuFallbackAllowed: false } as const,
     };
     const completed = (id: number) => worker.onmessage?.({ data: { type: 'completed', id, result } });
-    completed(worker.postMessage.mock.calls[0][0].id);
+    const firstId = worker.postMessage.mock.calls[0][0].id;
+    worker.onmessage?.({ data: { type: 'phase', id: firstId, phase: 'initializing-model' } });
+    expect(state?.sessionReady).toBe(false);
+    worker.onmessage?.({ data: { type: 'phase', id: firstId, phase: 'removing-background' } });
+    expect(state?.sessionReady).toBe(true);
+    completed(firstId);
     expect(onResult).toHaveBeenCalledWith(result, initial, { model: 'u2netp', backend: 'wasm' });
     expect(state?.phase).toBe('completed');
 
     controller.replaceSource();
     expect(state?.phase).toBe('idle');
+    expect(state?.sessionReady).toBe(true);
     controller.run(next);
     expect(workers).toHaveLength(1);
     expect(worker.postMessage.mock.calls[1][0].image).toBe(next);
@@ -68,6 +75,39 @@ it('reuses an idle worker and never delivers the result of a replaced pending ta
     completed(worker.postMessage.mock.calls[1][0].id);
     expect(state?.phase).toBe('idle');
     expect(onResult).toHaveBeenCalledOnce();
+    expect(state?.sessionReady).toBe(false);
+
+    const readyWorker = () => {
+      controller.run(next);
+      const latest = workers.at(-1)!;
+      const id = latest.postMessage.mock.calls[0][0].id;
+      latest.onmessage?.({ data: { type: 'phase', id, phase: 'removing-background' } });
+      expect(state?.sessionReady).toBe(true);
+      return latest;
+    };
+    const wasCancelled = readyWorker();
+    controller.cancel();
+    expect(wasCancelled.terminate).toHaveBeenCalledOnce();
+    expect(state?.sessionReady).toBe(false);
+
+    const oldModel = readyWorker();
+    controller.select({ model: 'birefnet', backend: 'wasm' });
+    expect(oldModel.terminate).toHaveBeenCalledOnce();
+    expect(state?.sessionReady).toBe(false);
+
+    const oldBackend = readyWorker();
+    controller.select({ model: 'birefnet', backend: 'webgpu' });
+    expect(oldBackend.terminate).toHaveBeenCalledOnce();
+    expect(state?.sessionReady).toBe(false);
+
+    const faulted = readyWorker();
+    faulted.onmessage?.({ data: { type: 'device-lost', message: 'test device loss' } });
+    expect(state?.sessionReady).toBe(false);
+    expect(state?.phase).toBe('failed');
+
+    readyWorker();
+    controller.dispose();
+    expect(state?.sessionReady).toBe(false);
   } finally {
     vi.unstubAllGlobals();
   }

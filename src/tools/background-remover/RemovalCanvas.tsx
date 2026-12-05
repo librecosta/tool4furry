@@ -30,7 +30,7 @@ function gesture(points: ReadonlyMap<number, PreviewPoint>) {
 }
 
 export function RemovalCanvas({ t, locale, image, composition, backgroundImage, previewMask, mode, tool, disabled, brush,
-  onTool, onEdit, onPick, backdrop, adjustmentControls, historyControls, fileActions, previewControls, workspaceActions, intake, crop, cropActions, overlay }: {
+  onTool, onEdit, onPick, backdrop, adjustmentControls, historyControls, fileActions, previewControls, workspaceActions, intake, crop, overlay }: {
   t: Translate;
   locale: string;
   image?: RemovalImage;
@@ -52,7 +52,6 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   workspaceActions: ReactNode;
   intake: ReactNode;
   crop?: (viewport: PreviewSize, view: PreviewView) => ReactNode;
-  cropActions?: ReactNode;
   overlay?: ReactNode;
 }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -84,7 +83,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   const top = size.height / 2 + current.y - height * current.scale / 2;
   const magic = magicDirection(tool);
   const canSample = !disabled && !!magic && (mode === 'original' || mode === 'result');
-  const activeTool = disabled || comparing || mode === 'original' && !canSample || mode === 'mask' && magic
+  const activeTool = disabled || comparing || tool === 'crop' || mode === 'original' && !canSample || mode === 'mask' && magic
     ? 'view' : tool;
   const painting = activeTool === 'erase' || activeTool === 'restore';
 
@@ -245,8 +244,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     <div className={s.stage} data-removal-stage>
       <div ref={stage} className={s.viewport} role={image ? 'region' : undefined} tabIndex={image ? 0 : undefined}
         aria-label={image ? t('background-remover.canvas') : undefined}
-        aria-description={image && !crop ? t(painting ? 'background-remover.paintHint' : canSample
-          ? 'background-remover.pickHint' : 'background-remover.panHint') : undefined}
+        aria-description={image && !crop && !canSample ? t(painting ? 'background-remover.paintHint' : 'background-remover.panHint') : undefined}
         data-picture={image ? '' : undefined}
         data-tool={activeTool}
         onPointerDownCapture={event => {
@@ -306,7 +304,6 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
         {crop?.(size, current)}
         <div hidden={!!image} className={s.intake}>{intake}</div>
       </div>
-      {cropActions}
       {overlay}
     </div>
     {previewControls}

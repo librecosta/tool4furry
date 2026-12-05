@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import {
   ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowsHorizontalIcon, ArrowsVerticalIcon, CheckerboardIcon,
   FileImageIcon, FileJpgIcon, FilePngIcon, ImageSquareIcon,
@@ -8,6 +8,7 @@ import { Button, IconButton } from '../../ui/Button';
 import { CheckboxField } from '../../ui/CheckboxField';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { InlineAlert } from '../../ui/InlineAlert';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
 import { TextField } from '../../ui/TextField';
@@ -31,11 +32,10 @@ export function ApplyActions({ t, action, apply, cancel, disabled }: {
   </div>;
 }
 
-export function MaskControls({ t, tool, brush, onBrush, color, colorPending, colorSettings, onColorSettings, samplingOriginal, onSampleOriginal,
+export function MaskControls({ t, tool, brush, onBrush, color, pending, colorPending, colorSettings, onColorSettings,
   onApply, onCancel, disabled }: {
   t: Translate; tool: EditingTool; brush: Omit<Brush, 'restore'>; onBrush: (value: Omit<Brush, 'restore'>) => void;
-  color?: string; colorPending: boolean; colorSettings: ColorSettings; onColorSettings: (settings: ColorSettings) => void;
-  samplingOriginal: boolean; onSampleOriginal: () => void;
+  color?: string; pending: boolean; colorPending: boolean; colorSettings: ColorSettings; onColorSettings: (settings: ColorSettings) => void;
   onApply: () => void; onCancel: () => void; disabled: boolean;
 }) {
   const painting = tool === 'erase' || tool === 'restore';
@@ -51,17 +51,15 @@ export function MaskControls({ t, tool, brush, onBrush, color, colorPending, col
         onValueChange={hardness => onBrush({ ...brush, hardness })} accent="lavender" />
     </>}
     {magic && <>
-      <p className={s.note}>{t('background-remover.pickHint')}</p>
-      {!samplingOriginal && <Button size="sm" variant="secondary" disabled={disabled}
-        onClick={onSampleOriginal}>{t('background-remover.sampleOriginal')}</Button>}
       {color && <div className={s.colorReadout}><span className={s.swatch} style={{ backgroundColor: color }} aria-hidden />{color}</div>}
-      <SelectField label={t('background-remover.colorScope')} value={colorSettings.scope} disabled={disabled}
-        options={[{ value: 'connected', label: t('background-remover.connected') }, { value: 'all', label: t('background-remover.allColors') }]}
-        onValueChange={value => { if (value === 'connected' || value === 'all') onColorSettings({ ...colorSettings, scope: value }); }} />
+      <SegmentedControl<ColorScope> label={t('background-remover.colorScope')} value={colorSettings.scope} disabled={disabled}
+        density="compact" className={s.removalTrack} itemClassName={s.removalSegment}
+        items={[{ value: 'connected', label: t('background-remover.connected') }, { value: 'all', label: t('background-remover.allColors') }]}
+        onValueChange={scope => onColorSettings({ ...colorSettings, scope })} />
       <SliderField label={t('background-remover.tolerance')} value={colorSettings.tolerance} unit="%" disabled={disabled}
         onValueChange={tolerance => onColorSettings({ ...colorSettings, tolerance })} accent="lavender" />
-      {(color || colorPending) && <ApplyActions t={t} action={t(magic === 'erase' ? 'background-remover.applyMagicErase' : 'background-remover.applyMagicRestore')} apply={onApply}
-        cancel={onCancel} disabled={disabled || colorPending} />}
+      {pending && <ApplyActions t={t} action={t('background-remover.applyMagic')} apply={onApply}
+        cancel={onCancel} disabled={disabled || colorPending || !color} />}
     </>}
   </section>;
 }
@@ -71,7 +69,8 @@ export function MaskAdjustment({ t, adjustment, onAdjustment, onApply, onCancel,
   onApply: () => void; onCancel: () => void; onReset: () => void; modified: boolean; disabled: boolean;
 }) {
   const [confirmReset, setConfirmReset] = useState(false);
-  return <div className={s.controlSection}>
+  return <section className={s.controlSection}>
+    <h2>{t('background-remover.mask')}</h2>
     <SliderField label={t('background-remover.retention')} value={adjustment} min={-100} max={100} unit="%" disabled={disabled}
       onValueChange={onAdjustment} accent="lavender" />
     <p className={s.note}>{t('background-remover.retentionHint')}</p>
@@ -80,7 +79,7 @@ export function MaskAdjustment({ t, adjustment, onAdjustment, onApply, onCancel,
       description={t('background-remover.resetHint')} confirmLabel={t('background-remover.resetMask')}
       cancelLabel={t('background-remover.cancel')} onConfirm={onReset}
       trigger={<Button size="sm" variant="secondary" disabled={disabled || !modified}>{t('background-remover.resetMask')}</Button>} />
-  </div>;
+  </section>;
 }
 
 export type TransformAction = 'left' | 'right' | 'horizontal' | 'vertical';
@@ -91,12 +90,13 @@ const transforms = [
   ['vertical', 'background-remover.flipVertical', ArrowsVerticalIcon],
 ] as const;
 
-export function CropControls({ t, onTransform, onNew, onReset, onTrim, cropped, disabled }: {
+export function CropControls({ t, onTransform, onNew, onReset, onTrim, cropped, disabled, children }: {
   t: Translate; cropped: boolean; disabled: boolean;
   onTransform: (action: TransformAction) => void;
-  onNew: () => void; onReset: () => void; onTrim: () => void;
+  onNew: () => void; onReset: () => void; onTrim: () => void; children?: ReactNode;
 }) {
-  return <div className={s.controlSection}>
+  return <section className={s.controlSection}>
+    <h2>{t('background-remover.crop')}</h2>
     <div className={s.transformButtons}>
       {transforms.map(([action, key, Icon]) => <Tooltip key={action} content={t(key)}>
         <IconButton variant="secondary" label={t(key)} disabled={disabled} onClick={() => onTransform(action)}><Icon size={19} aria-hidden /></IconButton>
@@ -106,7 +106,8 @@ export function CropControls({ t, onTransform, onNew, onReset, onTrim, cropped, 
     <Button size="sm" variant="secondary" disabled={disabled} onClick={onNew}>{t('background-remover.newCrop')}</Button>
     {cropped && <Button size="sm" variant="secondary" disabled={disabled} onClick={onReset}>{t('background-remover.resetCrop')}</Button>}
     <Button size="sm" variant="secondary" disabled={disabled} onClick={onTrim}>{t('background-remover.trim')}</Button>
-  </div>;
+    {children}
+  </section>;
 }
 
 const hex = /^#[0-9a-f]{6}$/i;

@@ -4,14 +4,14 @@ import { IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
 import s from './BackgroundRemover.module.scss';
 
-export function ToolbarPanel({ label, icon, shortcut, primary, disabled, active, open, onOpenChange, children }: {
-  label: string; icon: ReactNode; shortcut?: string; primary?: boolean; disabled?: boolean; active?: boolean;
+export function ToolbarPanel({ label, icon, primary, disabled, open, onOpenChange, children }: {
+  label: string; icon: ReactNode; primary?: boolean; disabled?: boolean;
   open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode;
 }) {
   return <Popover.Root open={open} onOpenChange={onOpenChange}>
-    <Tooltip content={shortcut ? <>{label} · <kbd>{shortcut}</kbd></> : label}>
+    <Tooltip content={label}>
       <Popover.Trigger render={<IconButton label={label} variant={primary ? 'primary' : 'ghost'}
-        aria-pressed={open || active || undefined} aria-keyshortcuts={shortcut} disabled={disabled}>
+        aria-pressed={open || undefined} disabled={disabled}>
         <span className={s.toolbarCaption}>{icon}<span aria-hidden>{label}</span></span>
       </IconButton>} />
     </Tooltip>
