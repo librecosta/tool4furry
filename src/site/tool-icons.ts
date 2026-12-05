@@ -12,6 +12,8 @@ import watermark32 from '../assets/tool-icons/image-watermark-32.png?url&no-inli
 import watermark128 from '../assets/tool-icons/image-watermark-128.png?url&no-inline';
 import metadata32 from '../assets/tool-icons/exif-metadata-32.png?url&no-inline';
 import metadata128 from '../assets/tool-icons/exif-metadata-128.png?url&no-inline';
+import removal32 from '../assets/tool-icons/background-remover-32.png?url&no-inline';
+import removal128 from '../assets/tool-icons/background-remover-128.png?url&no-inline';
 
 import audio_trimmer32 from '../assets/tool-icons/audio-trimmer-32.png?url&no-inline';
 import audio_trimmer128 from '../assets/tool-icons/audio-trimmer-128.png?url&no-inline';
@@ -58,12 +60,6 @@ import video_frame_extractor128 from '../assets/tool-icons/video-frame-extractor
 import zip_manager32 from '../assets/tool-icons/zip-manager-32.png?url&no-inline';
 import zip_manager128 from '../assets/tool-icons/zip-manager-128.png?url&no-inline';
 
-// Keep draft artwork out of the production asset graph before Vite loads the PNGs.
-const backgroundRemover = typeof import.meta.env !== 'undefined'
-  && (import.meta.env.DEV || import.meta.env.T4F_TOOL_BACKGROUND_REMOVER_AVAILABLE)
-  ? (await import('./background-remover-icons')).backgroundRemoverIcons
-  : undefined;
-
 // Display resources only; Registry continues to control tool availability.
 export const toolIcons = {
   'image-converter': { 32: converter32, 128: converter128 },
@@ -73,7 +69,7 @@ export const toolIcons = {
   'comic-page-organizer': { 32: comic32, 128: comic128 },
   'image-watermark': { 32: watermark32, 128: watermark128 },
   'exif-metadata': { 32: metadata32, 128: metadata128 },
-  ...(backgroundRemover && { 'background-remover': backgroundRemover }),
+  'background-remover': { 32: removal32, 128: removal128 },
   'audio-trimmer': { 32: audio_trimmer32, 128: audio_trimmer128 },
   'batch-file-renamer': { 32: batch_file_renamer32, 128: batch_file_renamer128 },
   'code-image-generator': { 32: code_image_generator32, 128: code_image_generator128 },

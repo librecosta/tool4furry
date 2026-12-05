@@ -11,7 +11,7 @@ import { locales } from './src/i18n/locale-registry.ts';
 import { localeFontDelivery } from './scripts/locale-fonts.mjs';
 import { scopedToolStyles, toolStyleOwners } from './scripts/tool-style-scope.mjs';
 import { backgroundRemoverDevAssets } from './scripts/background-remover-dev.mjs';
-import { acquireReleaseModels, packageRemovalAssets, removalAssetPrefix } from './scripts/background-remover-package.mjs';
+import { acquireBirefnet, packageRemovalAssets, removalAssetPrefix } from './scripts/background-remover-package.mjs';
 
 assertLocaleConfiguration();
 const region = parseRegion(process.env.SITE_REGION);
@@ -85,12 +85,12 @@ const cloudflareStaticHeaders = {
 const backgroundRemoverDelivery = {
   name: 'background-remover-delivery',
   hooks: {
-    'astro:build:start': async () => { releaseModels = await acquireReleaseModels(); },
+    'astro:build:start': async () => { birefnetPath = await acquireBirefnet(); },
     'astro:build:done': ({ dir }) =>
-      packageRemovalAssets(fileURLToPath(new URL(removalAssetPrefix, dir)), { releaseModels }),
+      packageRemovalAssets(fileURLToPath(new URL(removalAssetPrefix, dir)), birefnetPath),
   },
 };
-let releaseModels;
+let birefnetPath;
 
 export default defineConfig({
   output: 'static',
@@ -131,19 +131,6 @@ export default defineConfig({
     plugins: [
       localeFonts.vite,
       backgroundRemoverDevAssets,
-      {
-        name: 'scope-background-remover-icons',
-        apply: 'build',
-        enforce: 'pre',
-        // Vite can emit URL assets from a discovered module before its import is pruned.
-        resolveId(source) {
-          if (!backgroundRemoverAvailable && source === './background-remover-icons')
-            return '\0draft-background-remover-icons';
-        },
-        load(id) {
-          if (id === '\0draft-background-remover-icons') return 'export const backgroundRemoverIcons = undefined;';
-        },
-      },
       guardTranslationProjection(),
       {
         // Assert module ownership even when the bundler merges an experiment into a shared chunk.

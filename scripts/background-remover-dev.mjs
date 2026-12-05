@@ -5,6 +5,7 @@ import { stat } from 'node:fs/promises';
 const root = new URL('../.local/background-remover/', import.meta.url);
 const prefix = '/__background-remover/';
 const immutable = /^immutable\/[a-f0-9]{64}\/[a-zA-Z0-9_.-]+\.(?:mjs|onnx|wasm|bin)$/;
+const license = /^licenses\/[a-zA-Z0-9.-]+\.txt$/;
 
 export const backgroundRemoverDevAssets = {
   name: 'background-remover-dev-assets',
@@ -15,7 +16,8 @@ export const backgroundRemoverDevAssets = {
       if (!pathname?.startsWith(prefix)) return next();
 
       const path = pathname.slice(prefix.length);
-      if (!['GET', 'HEAD'].includes(request.method) || (path !== 'manifest.json' && !immutable.test(path))) {
+      const fingerprinted = immutable.test(path);
+      if (!['GET', 'HEAD'].includes(request.method) || (path !== 'manifest.json' && !fingerprinted && !license.test(path))) {
         response.writeHead(404).end();
         return;
       }
@@ -24,12 +26,13 @@ export const backgroundRemoverDevAssets = {
         if (!info.isFile()) return response.writeHead(404).end();
         if (response.destroyed) return;
         const contentType = path.endsWith('.json') ? 'application/json'
+          : path.endsWith('.txt') ? 'text/plain; charset=utf-8'
           : path.endsWith('.mjs') ? 'text/javascript'
           : path.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
         response.writeHead(200, {
           'Content-Type': contentType,
           'Content-Length': info.size,
-          'Cache-Control': path === 'manifest.json' ? 'no-store' : 'public, max-age=31536000, immutable',
+          'Cache-Control': fingerprinted ? 'public, max-age=31536000, immutable' : 'no-store',
         });
         if (request.method === 'HEAD') return response.end();
         const stream = createReadStream(file);

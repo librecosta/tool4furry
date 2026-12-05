@@ -20,9 +20,7 @@ const hex = bytes => hash().update(bytes).digest('hex');
 const modelSources = {
   u2netp: {
     name: 'u2netp.onnx',
-    sha256: '309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8',
-    // Local research identity. Add a versioned URL after provenance and distribution review.
-    url: null,
+    sha256: '7f0a4b283b4ff11c256fa9eb98b82a69af3e5e6dd5f187f941ea5379d5a87ed8',
   },
   birefnet: {
     name: 'model_fp16.onnx',
@@ -115,39 +113,28 @@ function partName(name, index) {
   return index === undefined ? name : name + '.part-' + String(index).padStart(2, '0') + '.bin';
 }
 
-export async function acquireReleaseModels() {
-  for (const [id, source] of Object.entries(modelSources)) {
-    if (!source.url) throw new Error('Missing approved production model URL for Background Remover: ' + id);
-  }
-  await mkdir(cache, { recursive: true });
-  const paths = {};
-  for (const [id, { name, sha256, url }] of Object.entries(modelSources)) {
-    const path = join(cache, sha256 + '-' + name);
-    const cached = await stat(path).catch(error => {
-      if (error.code !== 'ENOENT') throw error;
-    });
-    if (!cached) {
-      const temporary = path + '.' + process.pid + '.tmp';
-      try {
-        const response = await fetch(url, { signal: AbortSignal.timeout(180_000) });
-        if (!response.ok || !response.body) throw new Error(`HTTP ${response.status} fetching ${url}`);
-        await pipeline(response.body, createWriteStream(temporary, { flags: 'wx' }));
-        await verifyModel(id, temporary);
-        await rename(temporary, path);
-      } finally {
-        await rm(temporary, { force: true });
-      }
-    }
-    await verifyModel(id, path);
-    paths[id] = path;
-  }
-  return paths;
-}
+export async function acquireBirefnet() {
+  const { name, sha256, url } = modelSources.birefnet;
+  const path = join(cache, sha256 + '-' + name);
+  const cached = await stat(path).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+  });
+  if (cached) return path;
 
-async function verifyModel(id, path) {
-  assert.deepEqual(await digest(path), {
-    bytes: removalAssetBytes.models[id], sha256: modelSources[id].sha256,
-  }, 'Model size or SHA-256 differs from its pinned identity: ' + id);
+  await mkdir(cache, { recursive: true });
+  const temporary = path + '.' + process.pid + '.tmp';
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(180_000) });
+    if (!response.ok || !response.body) throw new Error(`HTTP ${response.status} fetching ${url}`);
+    await pipeline(response.body, createWriteStream(temporary, { flags: 'wx' }));
+    assert.deepEqual(await digest(temporary), {
+      bytes: removalAssetBytes.models.birefnet, sha256,
+    }, 'BiRefNet download differs from its pinned identity');
+    await rename(temporary, path);
+  } finally {
+    await rm(temporary, { force: true });
+  }
+  return path;
 }
 
 function runtimeFiles(backend) {
@@ -155,12 +142,16 @@ function runtimeFiles(backend) {
   return ['ort.' + backend + '.min.mjs', stem + '.mjs', stem + '.wasm'];
 }
 
-export async function packageRemovalAssets(output, { modelDirectory, releaseModels }) {
+export async function packageRemovalAssets(output, birefnetPath) {
   const { version } = JSON.parse(await readFile(new URL('package.json', ort), 'utf8'));
   assert.equal(version, runtimeVersion, 'Unexpected ONNX Runtime Web version');
+  const sources = {
+    u2netp: fileURLToPath(new URL('../src/tools/background-remover/models/u2netp.onnx', import.meta.url)),
+    birefnet: birefnetPath,
+  };
   const models = {};
   for (const [id, { name, sha256 }] of Object.entries(modelSources)) {
-    models[id] = await packageAsset(output, releaseModels?.[id] ?? join(modelDirectory, name), name, sha256);
+    models[id] = await packageAsset(output, sources[id], name, sha256);
     assert.equal(models[id].bytes, removalAssetBytes.models[id], 'Update the model resource size: ' + id);
   }
 
@@ -172,10 +163,8 @@ export async function packageRemovalAssets(output, { modelDirectory, releaseMode
     runtime[backend] = { module: module.parts[0], factory: factory.parts[0], wasm };
   }
 
-  if (releaseModels) {
-    await mkdir(join(output, 'licenses'));
-    await Promise.all(noticeFiles.map(file => copyFile(new URL(file, licenses), join(output, 'licenses', file))));
-  }
+  await mkdir(join(output, 'licenses'), { recursive: true });
+  await Promise.all(noticeFiles.map(file => copyFile(new URL(file, licenses), join(output, 'licenses', file))));
   // Publish the manifest only after its content-addressed files pass verification.
   const temporary = join(output, 'manifest.' + process.pid + '.tmp');
   await writeFile(temporary, JSON.stringify({ runtimeVersion, models, runtime }, null, 2) + '\n');

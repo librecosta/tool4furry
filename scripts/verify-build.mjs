@@ -18,7 +18,6 @@ const { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent
 const { generalToolboxContent } = await staticData('src/site/general-toolbox-content.ts');
 const { tools } = await staticData('src/tools/registry.ts');
 const { getToolIcon } = await staticData('src/site/tool-icons.ts');
-const { backgroundRemoverIcons } = await staticData('src/site/background-remover-icons.ts');
 const { getCatalogEntries, getHomepageEntries } = await staticData('src/site/catalog.ts');
 const { getRelatedCatalogEntries, toolPageContents } = await staticData('src/site/tool-content.ts');
 const { getInformationContent, sourceRepositoryUrl } = await staticData('src/site/information-content.ts');
@@ -50,7 +49,7 @@ async function assertImportedAsset(url, source) {
   return verifiedAssets.get(key);
 }
 async function assertToolIcon(container, id, size) {
-  const paths = expectedToolIcon(id);
+  const paths = getToolIcon(id);
   const icon = container.querySelector(paths ? 'img[data-tool-icon]' : 'svg[data-tool-icon-fallback]');
   assert(icon, `Tool icon is present for ${id}`);
   assert.equal(icon.getAttribute('width'), String(size), 'Tool icon reserves its display width');
@@ -68,9 +67,6 @@ async function assertToolIcon(container, id, size) {
   }
 }
 
-function expectedToolIcon(id) {
-  return id === 'background-remover' ? backgroundRemoverIcons : getToolIcon(id);
-}
 const plain = text => text.replaceAll('**', '').replace(/\s+/g, ' ').trim();
 const toolLongCopy = Object.values(toolPageContents).flatMap(contents => Object.values(contents)).flatMap(content => [
   ...(content.steps ?? []), ...(content.limitations ?? []),
@@ -250,8 +246,8 @@ if (published.some(tool => tool.id === 'background-remover')) {
   await verifyRemovalAssets(resolve(root, removalAssetPrefix));
 } else {
   assert.deepEqual(removalAssets, [], 'Draft Background Remover static resources must stay outside the build');
-  assert(!files.some(file => /background-remover|BackgroundRemover|(?:color|inference)\.worker/i.test(file)),
-    'Draft Background Remover routes, icons and private code must stay outside the build');
+  assert(!files.some(file => /(?:^|\/)tools\/background-remover\/|BackgroundRemover[.-].+\.(?:js|css)$|(?:color|inference)\.worker/.test(file)),
+    'Draft Background Remover routes and private code must stay outside the build');
 }
 console.log(`${region}: ${fileCount} static files, ${totalBytes} bytes`);
 assert(!files.includes('edgeone.json'), 'EdgeOne project configuration stays outside both public outputs');
@@ -714,7 +710,7 @@ for (const image of document.querySelectorAll('img')) {
   const navigationId = tools.find(tool => tool.status === 'published' && tool.regions.includes(region)
     && navigationTool?.getAttribute('href') === localPath(`/tools/${tool.slug}/`))?.id;
   const id = owner?.dataset.homeTool ?? owner?.dataset.homeRoleTool ?? navigationId;
-  const toolIcon = id && image.dataset.toolIcon === id && expectedToolIcon(id);
+  const toolIcon = id && image.dataset.toolIcon === id && getToolIcon(id);
   if (toolIcon) await assertImportedAsset(src, toolIcon[Number(image.getAttribute('width')) <= 32 ? 32 : 128]);
   assert(
     image.closest('[data-site-compliance]')

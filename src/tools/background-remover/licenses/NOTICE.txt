@@ -7,6 +7,10 @@ for Salient Object Detection”, Pattern Recognition (2020).
 Official code and released checkpoints: https://github.com/xuebinqin/U-2-Net
 License clarification: https://github.com/xuebinqin/U-2-Net/issues/208
 License: u2net-upstream-apache-2.0.txt
+Modification by Tool4Furry: converted the official U²-NetP checkpoint to
+ONNX opset 17 with a 320 x 320 float32 input and the main sigmoid output.
+Upstream source revision: ac7e1c817ecab7c7dff5ce6b1abba61cd213ff29
+Checkpoint SHA-256: e7567cde013fb64813973ce6e1ecc25a80c05c3ca7adbc5a54f3c3d90991b854
 Training dataset: https://saliencydetection.net/duts/
 
 Studio Ludens BiRefNet Lite 512 FP16
@@ -15,6 +19,9 @@ Copyright (c) 2026 Studio Ludens V.O.F.
 Published ONNX re-export and license:
 https://huggingface.co/studioludens/birefnet-lite-512/tree/962e67969ec6acec9c19fab76acee4f5e22e990c
 Base model: https://huggingface.co/ZhengPeng7/BiRefNet_lite
+Weight licensing clarifications:
+https://github.com/ZhengPeng7/BiRefNet/issues/331
+https://huggingface.co/ZhengPeng7/BiRefNet/discussions/23
 License: birefnet-studio-mit.txt
 
 ONNX Runtime Web 1.31.1

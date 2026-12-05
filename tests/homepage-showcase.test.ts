@@ -27,6 +27,7 @@ import { imageCompressorDefinition } from '../src/tools/image-compressor/definit
 import { comicPageOrganizerDefinition } from '../src/tools/comic-page-organizer/definition';
 import { imageWatermarkDefinition } from '../src/tools/image-watermark/definition';
 import { exifMetadataDefinition } from '../src/tools/exif-metadata/definition';
+import { backgroundRemoverDefinition } from '../src/tools/background-remover/definition';
 import { fixtureTools } from './fixtures/tools';
 import type { ToolDefinition } from '../src/tools/types';
 
@@ -60,7 +61,7 @@ describe('featured presentation', () => {
     expect(cards.map(card => card.id)).toEqual(selected);
   });
 
-  it.each(['cn', 'global'] as const)('adds the fifth pick only where available in %s', region => {
+  it.each(['cn', 'global'] as const)('shows the five published picks in %s', region => {
     for (const locale of ['zh', 'en'] as const) {
       const entries = getHomepageEntries(region, undefined, undefined, true, locale);
       const cards = getFeaturedShowcase(entries);
@@ -68,8 +69,8 @@ describe('featured presentation', () => {
       expect(cards[0].description).toBe(imageConverterDefinition.copy[locale]!.summary);
       expect(entries[0].description).toBe(imageConverterDefinition.copy[locale]!.description);
       expect(cards[0].href).toBe(entries[0].href);
-      expect(cards.map(card => card.status)).toEqual(['published', 'published', 'published', 'published', 'draft']);
-      expect(getFeaturedShowcase(getHomepageEntries(region, undefined, undefined, false, locale))).toEqual(cards.slice(0, 4));
+      expect(cards.every(card => card.status === 'published')).toBe(true);
+      expect(getFeaturedShowcase(getHomepageEntries(region, undefined, undefined, false, locale))).toEqual(cards);
     }
     expect(imageConverterDefinition.status).toBe('published');
   });
@@ -118,7 +119,7 @@ describe('homepage editorial role projection', () => {
   const regex = tools.find(tool => tool.id === 'regex-tester')!;
   const uuid = tools.find(tool => tool.id === 'uuid-generator')!;
   const associatedRoles = ['painter', 'composer', 'developer', 'animator', 'operations', 'studio'];
-  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, qrCodeDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
+  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, backgroundRemoverDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, qrCodeDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
   const roleTools = (id: string, list = publishedTools) => {
     const ordered = id === 'operations'
       ? [...list.filter(tool => !['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id)), ...list.filter(tool => ['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id))]
@@ -129,6 +130,7 @@ describe('homepage editorial role projection', () => {
     ];
     if (id === 'composer') return list.filter(tool => tool.id === 'audio-trimmer');
     return ordered.filter(tool => !['pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'color-contrast'].includes(tool.id) && (tool.id !== 'palette-extractor' || ['painter', 'animator'].includes(id)) &&
+      (tool.id !== 'background-remover' || ['painter', 'operations'].includes(id)) &&
       (tool.id !== 'comic-page-organizer' || ['painter', 'animator'].includes(id)) &&
       (tool.id !== 'file-hash' || id === 'developer') &&
       (tool.id !== 'text-cleaner' || id === 'operations') &&

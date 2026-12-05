@@ -16,10 +16,9 @@ describe('native toolbox selections', () => {
       const [featured, ...roleGroups] = navigation.groups;
       expect(navigation.groups.map(group => group.id)).toEqual(['featured', 'painter', 'composer', 'developer', 'animator', 'operations', 'studio']);
       expect(featured.label).toBe(getSiteMessages(locale).toolboxFeatured);
-      const backgroundRemover = dev ? ['background-remover'] : [];
       expect(navigation.groups.map(group => group.entries.map(entry => entry.id))).toEqual([
-        ['qr-code-generator', 'code-image-generator', ...backgroundRemover], backgroundRemover,
-        [], ['code-image-generator'], [], ['qr-code-generator', ...backgroundRemover], [],
+        ['qr-code-generator', 'code-image-generator', 'background-remover'], ['background-remover'],
+        [], ['code-image-generator'], [], ['qr-code-generator', 'background-remover'], [],
       ]);
       expect(navigation.toolsUrl).toBe(localizedPath('/tools/', region, locale));
       for (const group of roleGroups) {
@@ -39,18 +38,12 @@ describe('native toolbox selections', () => {
         });
       }
       expect(getHomepageEntries(region, undefined, undefined, dev, locale).map(entry => entry.id))
-        .toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', ...backgroundRemover]);
+        .toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover']);
     }
   });
 
-  it.each(['cn', 'global'] as const)('includes a released Background Remover in the five picks and creator groups in %s', region => {
-    const registry = tools.map(tool => tool.id === 'background-remover' ? { ...tool, status: 'published' as const } : tool);
-    expect(getHomepageEntries(region, registry).map(entry => entry.id))
-      .toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover']);
-    const groups = getToolboxGroups(region, 'en', false, registry);
-    expect(groups.filter(group => group.entries.some(entry => entry.id === 'background-remover')).map(group => group.id))
-      .toEqual(['featured', 'painter', 'operations']);
-    const tool = registry.find(entry => entry.id === 'background-remover')!;
+  it('places Background Remover near the image tools for both creator roles', () => {
+    const tool = tools.find(entry => entry.id === 'background-remover')!;
     expect(tool.roles).toEqual(['painter', 'operations']);
     for (const role of roleShowcases.filter(role => tool.roles?.includes(role.id))) {
       expect(role.toolIds.indexOf('background-remover')).toBe(2);

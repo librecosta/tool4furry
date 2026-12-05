@@ -29,13 +29,13 @@ describe('Background Remover content and publication', () => {
   const tool = backgroundRemoverDefinition;
   const path = `/tools/${tool.slug}/`;
 
-  it.each(publishedLocales('global'))('provides complete %s guide, catalog copy and UI messages in DEV', locale => {
+  it.each(publishedLocales('global'))('provides complete published %s guide, catalog copy and UI messages', locale => {
     const [page, copy] = [
-      getToolPageContent(tool, 'global', undefined, true, locale),
+      getToolPageContent(tool, 'global', undefined, false, locale),
       tool.copy[locale],
     ];
-    const entry = getCatalogEntries('global', [tool], true, locale)[0];
-    expect(entry).toMatchObject({ ...copy, href: localizedPath(path, 'global', locale), status: 'draft', roles: ['painter', 'operations'] });
+    const entry = getCatalogEntries('global', [tool], false, locale)[0];
+    expect(entry).toMatchObject({ ...copy, href: localizedPath(path, 'global', locale), status: 'published', roles: ['painter', 'operations'] });
     expect(copy.summary.trim()).not.toBe('');
     expect(page.h1).toBe(copy.title);
     expect(page.title).toMatch(/ \| Tool4Furry$/);
@@ -47,17 +47,18 @@ describe('Background Remover content and publication', () => {
     expect(audit.diagnostics).toEqual([]);
     expect(audit.fallbackKeys).toEqual([]);
     if (locale !== 'en') {
-      const english = getToolPageContent(tool, 'global', undefined, true, 'en');
+      const english = getToolPageContent(tool, 'global', undefined, false, 'en');
       expect(page.description).not.toBe(english.description);
       expect(page.intro).not.toBe(english.intro);
       expect(page.faq?.some((item, index) => item.answer === english.faq?.[index]?.answer)).toBe(false);
     }
   });
 
-  it.each(tool.regions)('keeps localized drafts out of the %s directory and public page graph', region => {
+  it.each(tool.regions)('includes the tool in the %s directory and public page graph', region => {
     for (const locale of publishedLocales(region)) {
-      expect(getCatalogEntries(region, [tool], false, locale)).toEqual([]);
-      expect(publicPageGraph.find(localizedPath(path, region, locale), region)).toBeUndefined();
+      const href = localizedPath(path, region, locale);
+      expect(getCatalogEntries(region, [tool], false, locale)[0]?.href).toBe(href);
+      expect(publicPageGraph.find(href, region)).toBeDefined();
     }
   });
 });

@@ -1,4 +1,5 @@
 export const models = {
+  // The bundled opset-17 export keeps one float32 sigmoid output (1×1×320×320).
   u2netp: { size: 320, input: 'input.1', output: '1959' },
   birefnet: { size: 512, input: 'input_image', output: 'output_image' },
 } as const;

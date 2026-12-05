@@ -62,17 +62,14 @@ describe('static tool discovery', () => {
         'csv-json-converter', 'regex-tester', 'uuid-generator',
         'zip-manager', 'batch-file-renamer', 'file-hash',
       ];
-      const published = entries.filter(entry => entry.status === 'published');
-      expect(getCatalogEntries(region)).toEqual(published);
-      expect(entries.filter(entry => entry.status !== 'published').map(entry => [entry.id, entry.status]))
-        .toEqual([['background-remover', 'draft']]);
+      expect(getCatalogEntries(region)).toEqual(entries);
       expect(getHomepageEntries(region).map(entry => entry.id)).toEqual([
-        'image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor',
+        'image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover',
       ]);
       for (const dev of [false, true]) {
         expect(getCatalogSections(region, undefined, dev).flatMap(section =>
           section.groups.flatMap(group => group.entries.map(entry => entry.id)),
-        )).toEqual(dev ? categoryOrder : categoryOrder.filter(id => id !== 'background-remover'));
+        )).toEqual(categoryOrder);
       }
       expect(imageConverterDefinition.status).toBe('published');
       expect(imageResizeCropDefinition.status).toBe('published');
