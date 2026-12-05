@@ -1,4 +1,4 @@
-import { ArrowsHorizontalIcon } from '@phosphor-icons/react';
+import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import type { PointerEvent } from 'react';
 import type { Translate } from '../../i18n/runtime';
 import { clamp, type PreviewSize } from '../image/preview-geometry';
@@ -16,7 +16,7 @@ export function ComparisonDivider({ t, frame, viewport, value, onChange }: {
     right: Math.min(left + width, viewport.width), bottom: Math.min(top + height, viewport.height),
   };
   const lineX = clamp(split, visible.left, visible.right);
-  const handleX = clamp(lineX, 18, Math.max(18, viewport.width - 18));
+  const handleX = clamp(lineX, 22, Math.max(22, viewport.width - 22));
   const move = (event: PointerEvent<HTMLDivElement>) => {
     const stage = event.currentTarget.parentElement!.getBoundingClientRect();
     const fraction = (event.clientX - stage.left - left) / width;
@@ -52,7 +52,10 @@ export function ComparisonDivider({ t, frame, viewport, value, onChange }: {
         event.preventDefault();
         onChange(clamp(next, 0, 100));
       }}>
-      <span className={s.compareHandle}><ArrowsHorizontalIcon size={18} aria-hidden /></span>
+      <span className={s.compareHandle} aria-hidden>
+        <CaretLeftIcon size={13} weight="bold" />
+        <CaretRightIcon size={13} weight="bold" />
+      </span>
     </div>
     {lineX - visible.left > 70 && <span className={s.compareLabel} aria-hidden
       style={{ left: visible.left + 8, top: visible.top + 8 }}>{t('background-remover.before')}</span>}
