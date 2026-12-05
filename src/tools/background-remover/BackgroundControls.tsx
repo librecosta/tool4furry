@@ -123,7 +123,7 @@ export function BackgroundControls({ t, locale, background, draft, invalidHex, o
           onSelect={asset => onImage(asset, fit)} onImport={file => onImage(file, fit)} />
       </Suspense>}
     </>}
-    {(draft || invalidHex !== undefined) && <ApplyActions t={t} equalWidth disabled={disabled || invalidHex !== undefined || !draft}
+    {(draft || invalidHex !== undefined) && <ApplyActions t={t} disabled={disabled || invalidHex !== undefined || !draft}
       apply={onApply} cancel={onCancel} />}
   </div>;
 }

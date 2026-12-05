@@ -1,10 +1,10 @@
 import { editMaskByColor, type Mask } from './mask-edits';
 
 export type ColorQuery = Parameters<typeof editMaskByColor>[3];
-export type ColorRequest = { file: File; mask: Mask } | { id: number; query: ColorQuery };
+export type ColorRequest = { file: File } | { id: number; mask: Mask; query: ColorQuery };
 export type ColorResponse = {
   id: number;
-} & ({ mask: Mask; color: string } | { error: 'transparent' | 'pixels' });
+} & ({ mask: Mask } | { error: 'transparent' | 'pixels' });
 
 async function readOriginal(file: File) {
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -20,9 +20,7 @@ async function readOriginal(file: File) {
 }
 
 let source: Promise<Awaited<ReturnType<typeof readOriginal>> | undefined> | undefined;
-let originalMask: Mask;
-
-async function preview({ id, query }: Extract<ColorRequest, { id: number }>) {
+async function edit({ id, mask, query }: Extract<ColorRequest, { id: number }>) {
   const send = (response: ColorResponse, transfer: Transferable[] = []) => self.postMessage(response, { transfer });
   try {
     const original = await source;
@@ -33,9 +31,8 @@ async function preview({ id, query }: Extract<ColorRequest, { id: number }>) {
       send({ id, error: 'transparent' });
       return;
     }
-    const color = '#' + Array.from(pixels.subarray(seed * 4, seed * 4 + 3), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
-    const mask = editMaskByColor(originalMask, pixels, width, query);
-    send({ id, mask, color }, [mask.buffer]);
+    const result = editMaskByColor(mask, pixels, width, query);
+    send({ id, mask: result }, [result.buffer]);
   } catch {
     send({ id, error: 'pixels' });
   }
@@ -43,9 +40,8 @@ async function preview({ id, query }: Extract<ColorRequest, { id: number }>) {
 
 self.onmessage = ({ data }: MessageEvent<ColorRequest>) => {
   if ('file' in data) {
-    originalMask = data.mask;
     source = readOriginal(data.file).catch(() => undefined);
   } else {
-    void preview(data);
+    void edit(data);
   }
 };

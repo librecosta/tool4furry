@@ -1,13 +1,22 @@
 import { toBlob } from '../image/browser-codec';
 import { mime, type NativeImageFormat } from '../image/types';
-import { fullCrop, type CropRect } from '../image-resize-crop/geometry';
+import { fullCrop, type CropRect, type Size } from '../image-resize-crop/geometry';
 import { backgroundRect, frameFor, mapRect, type Composition } from './composition';
 import { RemovalEditor } from './editor';
 import { alphaBounds, type Mask } from './mask-edits';
 
 export type ImagePreview = 'original' | 'result' | 'mask';
 export type PreviewMode = ImagePreview | 'compare';
-export type ExportOptions = { format: NativeImageFormat; quality: number; trim: boolean };
+export type ExportSettings = { format: NativeImageFormat; quality: number; scale: number; trim: boolean };
+
+export function canTrimExport(composition: Composition, format: NativeImageFormat) {
+  return composition.background.kind === 'transparent' && format !== 'jpeg';
+}
+
+export function scaledExportSize({ width, height }: Size, percent: number): Size {
+  return { width: Math.max(1, Math.round(width * percent / 100)), height: Math.max(1, Math.round(height * percent / 100)) };
+}
+
 const stripeHeight = 128;
 
 function context(canvas: HTMLCanvasElement, read = false) {
@@ -162,27 +171,37 @@ export class RemovalImage {
     }
   }
 
-  outputRect(composition: Composition, trim: boolean) {
+  outputRect(composition: Composition, { format, trim }: Pick<ExportSettings, 'format' | 'trim'>) {
     const frame = frameFor(composition);
-    const bounds = trim && composition.background.kind === 'transparent' && this.foregroundBounds(composition.crop);
+    const bounds = trim && canTrimExport(composition, format) && this.foregroundBounds(composition.crop);
     return bounds ? mapRect(bounds, frame.outputPoint) : fullCrop(frame);
   }
 
-  async export(composition: Composition, background: ImageBitmap | undefined, options: ExportOptions) {
-    const output = this.outputRect(composition, options.trim && options.format !== 'jpeg');
-    const canvas = surface(output.width, output.height);
+  async export(composition: Composition, background: ImageBitmap | undefined, options: ExportSettings) {
+    const frame = this.outputRect(composition, options);
+    const size = scaledExportSize(frame, options.scale);
+    const composite = surface(frame.width, frame.height);
+    let output = composite;
     try {
-      const ctx = context(canvas, options.format === 'jpeg');
+      const ctx = context(composite, options.format === 'jpeg');
       this.paint(ctx, 'result', composition, background, this.editor.mask,
-        { x: -output.x, y: -output.y, scale: 1 });
-      if (options.format === 'jpeg' && !allOpaque(ctx, output.width, output.height)) {
+        { x: -frame.x, y: -frame.y, scale: 1 });
+      if (options.format === 'jpeg' && !allOpaque(ctx, frame.width, frame.height)) {
         throw new TransparentJpegError();
       }
-      const blob = await toBlob(canvas, mime[options.format], options.format === 'png' ? undefined : options.quality / 100);
+      if (size.width !== frame.width || size.height !== frame.height) {
+        output = surface(size.width, size.height);
+        const scaled = context(output);
+        scaled.imageSmoothingQuality = 'high';
+        scaled.drawImage(composite, 0, 0, size.width, size.height);
+        composite.width = composite.height = 0;
+      }
+      const blob = await toBlob(output, mime[options.format], options.format === 'png' ? undefined : options.quality / 100);
       if (blob.type !== mime[options.format]) throw new Error('The requested image encoding is unavailable.');
       return blob;
     } finally {
-      canvas.width = canvas.height = 0;
+      output.width = output.height = 0;
+      if (output !== composite && composite.width) composite.width = composite.height = 0;
     }
   }
 }

@@ -170,13 +170,6 @@
     margin-block: 2px;
   }
 
-  .swatch {
-    inline-size: 16px;
-    block-size: 16px;
-    border-radius: 4px;
-    border: 1px solid var(--t4f-control-border);
-  }
-
   .stage {
     grid-area: stage;
     margin-block-end: var(--t4f-space-8);
@@ -319,12 +312,12 @@
   }
 
   .settingsTitle { margin: 0; font-size: 15px; font-weight: 700; }
-  .exportDownloads {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--t4f-space-4);
-
-    button { min-inline-size: 0; padding-inline: var(--t4f-space-4); }
+  .exportSize {
+    margin: 0;
+    color: var(--t4f-text-secondary);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
   }
 
   .shortcutsTrigger { inline-size: 40px; min-inline-size: 0; padding-inline: 0; }
@@ -364,8 +357,7 @@
   .run { width: 100%; }
   .note { font-size: 12px; line-height: 1.5; margin: 0; color: var(--t4f-text-secondary); }
   .controlSection { display: grid; gap: var(--t4f-space-8); min-width: 0; }
-  .colorReadout, .controlHeading, .actions { display: flex; gap: var(--t4f-space-8); align-items: center; }
-  .actions { justify-content: end; flex-wrap: wrap; }
+  .controlHeading { display: flex; gap: var(--t4f-space-8); align-items: center; }
   .controlHeading { justify-content: space-between; }
   .resetMask { min-block-size: 32px; min-inline-size: 32px; padding: 0; }
   .pairedActions, .transformButtons {
@@ -415,7 +407,6 @@
     svg:last-child { margin-inline-start: auto; }
   }
   .backgroundIntake button { min-block-size: 96px; padding: var(--t4f-space-12); }
-  .colorReadout { font-variant-numeric: tabular-nums; }
   .backgroundFile { min-width: 0; overflow-wrap: anywhere; color: var(--t4f-text-secondary); }
 
   .removalTrack { gap: var(--t4f-space-4); background: var(--t4f-surface-panel); }

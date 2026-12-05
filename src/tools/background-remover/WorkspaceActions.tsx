@@ -4,7 +4,7 @@ import type { Translate } from '../../i18n/runtime';
 import { IconButton } from '../../ui/Button';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { Tooltip } from '../../ui/Tooltip';
-import type { ExportOptions } from './removal-image';
+import type { ExportSettings } from './removal-image';
 import s from './BackgroundRemover.module.scss';
 
 const formats = [
@@ -15,7 +15,7 @@ const formats = [
 
 export function WorkspaceActions({ t, canReset, canExport, fullscreen, onReset, onFullscreen, onExport }: {
   t: Translate; canReset: boolean; canExport: boolean; fullscreen: boolean;
-  onReset: () => void; onFullscreen: () => void; onExport: (format: ExportOptions['format']) => void;
+  onReset: () => void; onFullscreen: () => void; onExport: (format: ExportSettings['format']) => void;
 }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const reset = t('background-remover.resetEdits');

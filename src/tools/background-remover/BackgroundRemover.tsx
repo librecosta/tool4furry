@@ -17,23 +17,24 @@ import { detectRemovalDevice } from './device';
 import { adjustmentTools, compareShortcut, editingTools, historyShortcutLabels, magicDirection, type EditingTool } from './editing-tools';
 import { BackgroundControls, type BackgroundFit, type BackgroundKind, type PreviewBackdrop } from './BackgroundControls';
 import { CropControls, ExportControls, MaskAdjustment, MaskControls,
-  type ColorSettings, type ExportSettings, type TransformAction } from './EditingControls';
+  type ColorSettings, type TransformAction } from './EditingControls';
 import { BackgroundRemoval, type InferenceState } from './inference-client';
 import { KeyboardShortcuts } from './KeyboardShortcuts';
 import { adjustMask } from './mask-edits';
 import { defaultSelection, type Backend, type DeviceCapabilities, type Model } from './protocol';
 import { RemovalCanvas } from './RemovalCanvas';
 import { RemovalCrop } from './RemovalCrop';
-import { RemovalImage, TransparentJpegError, type ExportOptions, type ImagePreview, type PreviewMode } from './removal-image';
+import { canTrimExport, RemovalImage, scaledExportSize, TransparentJpegError,
+  type ExportSettings, type ImagePreview, type PreviewMode } from './removal-image';
 import { phaseLabels, ProcessingNotice, RemovalControls } from './RemovalControls';
 import { ToolbarPanel } from './ToolbarPanel';
-import { useColorPreview } from './use-color-preview';
+import { useColorEditing } from './use-color-editing';
 import { WorkspaceActions } from './WorkspaceActions';
 import s from './BackgroundRemover.module.scss';
 
 const accept = 'image/*';
 const isFileDrag = (event: DragEvent) => event.dataTransfer.types.includes('Files') || event.dataTransfer.files.length > 0;
-const initialExport: ExportSettings = { quality: 92, trim: false };
+const initialExport: ExportSettings = { format: 'png', quality: 92, scale: 100, trim: false };
 const fullSelection: PercentCrop = { unit: '%', x: 0, y: 0, width: 100, height: 100 };
 type SettingsPanel = 'background' | 'export';
 const previewModes = [
@@ -68,9 +69,11 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const [mode, setMode] = useState<PreviewMode>('original');
   const [backdrop, setBackdrop] = useState<PreviewBackdrop>('checker');
   const beforeCompare = useRef<ImagePreview>('original');
+  const { pending: magicPending, run: editColor, cancel: cancelMagic, release: releaseMagic } = useColorEditing();
   const [removal] = useState(() => new BackgroundRemoval(setState, (result, file, selection) => {
     const image = liveSource.current;
     if (!image || image.file !== file) return;
+    cancelMagic();
     image.editor.useModel({ initialMask: result.initialMask, probability: result.probability, selection });
     setMode(previous => previous === 'compare' ? previous : 'result');
     refresh();
@@ -86,7 +89,6 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const [settings, setSettings] = useState<SettingsPanel>();
   const [brush, setBrush] = useState({ size: 38, hardness: 75 });
   const [colorSettings, setColorSettings] = useState<ColorSettings>({ scope: 'connected', tolerance: 12 });
-  const [colorSeed, setColorSeed] = useState<number>();
   const [adjustment, setAdjustment] = useState(0);
   const [cropSelection, setCropSelection] = useState<PercentCrop>();
   const [backgroundDraft, setBackgroundDraft] = useState<OutputBackground>();
@@ -106,39 +108,18 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const editingDisabled = busy || opening || loadingBackground;
   const selection = state.selection;
   const mask = editor?.mask;
-  const editPreview = colorSeed !== undefined || adjustment !== 0;
-  const pendingPreview = editPreview || !!backgroundDraft || invalidHex !== undefined || cropOpen;
+  const pendingPreview = adjustment !== 0 || !!backgroundDraft || invalidHex !== undefined || cropOpen;
   const canReset = !!source && !!committed && !editingDisabled && mode !== 'compare' &&
     (pendingPreview || !!editor?.modified || !!editor?.model || committed.turns !== 0 || committed.flipX || committed.flipY ||
       committed.background.kind !== 'transparent' || !sameRect(committed.crop, fullCrop(source.size)));
   const direction = magicDirection(tool);
-  const colorQuery = useMemo(() => colorSeed === undefined || !direction ? undefined : ({
-    seed: colorSeed, tolerance: colorSettings.tolerance, connected: colorSettings.scope === 'connected', direction,
-  }), [colorSeed, colorSettings, direction]);
-  const color = useColorPreview(source?.file, mask, colorQuery);
-  const colorResult = color.response && 'mask' in color.response ? color.response : undefined;
-
-  const previewMask = useMemo(() => {
-    if (colorResult) return colorResult.mask;
-    if (mask && adjustment) return adjustMask(mask, adjustment);
-  }, [mask, colorResult, adjustment]);
-
-  useEffect(() => {
-    if (color.pending || !color.response || !('error' in color.response)) return;
-    setError(color.response.error === 'transparent' ? 'background-remover.error.transparentSample' : 'background-remover.error.pixels');
-    setColorSeed(undefined);
-  }, [color.pending, color.response]);
-
-  const canTrim = committed?.background.kind === 'transparent';
-  const outputDimensions = useMemo(() => {
-    if (!source || !committed) return { dimensions: '' };
-    const size = frameFor(committed);
-    const dimensions = size.width + ' × ' + size.height + ' px';
-    if (!options.trim || !canTrim) return { dimensions };
-    const trimmed = source.outputRect(committed, true);
-    const trimmedDimensions = trimmed.width + ' × ' + trimmed.height + ' px';
-    return { dimensions, trimmedDimensions: trimmedDimensions === dimensions ? undefined : trimmedDimensions };
-  }, [source, committed, options.trim, canTrim, revision]);
+  const previewMask = useMemo(() => mask && adjustment ? adjustMask(mask, adjustment) : undefined, [mask, adjustment]);
+  const canTrim = !!committed && canTrimExport(committed, options.format);
+  const { format, trim, scale } = options;
+  const exportFrame = useMemo(() => {
+    if (source && committed && settings === 'export') return source.outputRect(committed, { format, trim });
+  }, [source, committed, settings, format, trim, revision]);
+  const outputSize = exportFrame && scaledExportSize(exportFrame, scale);
 
   useEffect(() => {
     let mounted = true;
@@ -210,6 +191,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
 
   const receive = useCallback(async (files: readonly File[]) => {
     if (!files.length) return;
+    cancelMagic();
     const request = ++intake.current;
     dragDepth.current = 0;
     setDragging(false);
@@ -230,6 +212,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       }
       backgroundRequest.current += 1;
       removal.replaceSource();
+      releaseMagic();
       liveSource.current = next;
       setSource(next);
       setSourceKey(request);
@@ -238,7 +221,6 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       setMode('original');
       setBackdrop('checker');
       beforeCompare.current = 'original';
-      setColorSeed(undefined);
       setAdjustment(0);
       setCropSelection(undefined);
       setBackgroundDraft(undefined);
@@ -252,7 +234,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     } finally {
       if (request === intake.current) setOpening(false);
     }
-  }, [removal]);
+  }, [removal, cancelMagic, releaseMagic]);
 
   useEffect(() => {
     const paste = (event: ClipboardEvent) => {
@@ -269,12 +251,9 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const chooseModel = (model: Model) => removal.select({ ...selection, model });
   const chooseBackend = (backend: Backend) => removal.select({ ...selection, backend });
 
-  const cancelMaskPreview = () => {
-    setColorSeed(undefined);
-    setAdjustment(0);
-  };
+  const cancelMaskPreview = () => setAdjustment(0);
   const applyMaskPreview = () => {
-    if (editingDisabled || mode === 'compare' || color.pending || !previewMask) return;
+    if (editingDisabled || mode === 'compare' || !previewMask) return;
     if (editor?.replaceMask(previewMask)) refresh();
     cancelMaskPreview();
     if (mode === 'original') setMode('result');
@@ -294,8 +273,8 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   };
   const history = useCallback((redo: boolean) => {
     if (!editor || editingDisabled || mode === 'compare' || editor.drawing || !(redo ? editor.canRedo : editor.canUndo)) return false;
-    setColorSeed(undefined);
-    setAdjustment(0);
+    cancelMagic();
+    cancelMaskPreview();
     cancelCrop();
     cancelBackground();
     setError(undefined);
@@ -304,7 +283,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     setMode(previous => previous === 'original' ? 'result' : previous);
     refresh();
     return true;
-  }, [editor, editingDisabled, mode]);
+  }, [editor, editingDisabled, mode, cancelMagic]);
 
   const fullFrame = source && committed ? frameFor({ ...committed, crop: fullCrop(source.size) }) : undefined;
   const beginCrop = () => {
@@ -316,6 +295,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     if (!editor || editor.drawing || editingDisabled && next !== 'view') return;
     closeSettings();
     if (next !== tool) {
+      cancelMagic();
       cancelCrop();
       cancelMaskPreview();
     }
@@ -341,13 +321,23 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     setMode(next);
   };
   const pickColor = (point: PreviewPoint) => {
-    if (!source || !direction) return;
+    if (!source || !direction || magicPending || editingDisabled) return;
     const { width, height } = source.size;
     const x = Math.min(width - 1, Math.max(0, Math.floor(point.x)));
     const y = Math.min(height - 1, Math.max(0, Math.floor(point.y)));
     setError(undefined);
-    setColorSeed(y * width + x);
-    setMode('result');
+    const currentMask = source.editor.mask;
+    editColor(source.file, currentMask, {
+      seed: y * width + x, direction, tolerance: colorSettings.tolerance, connected: colorSettings.scope === 'connected',
+    }, response => {
+      if (liveSource.current !== source || source.editor.mask !== currentMask) return;
+      if ('error' in response) {
+        setError(response.error === 'transparent' ? 'background-remover.error.transparentSample' : 'background-remover.error.pixels');
+      } else if (source.editor.replaceMask(response.mask)) {
+        setMode(previous => previous === 'original' ? 'result' : previous);
+        refresh();
+      }
+    });
   };
 
   const commitComposition = (next: Composition) => {
@@ -425,7 +415,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   };
 
   const canExport = !!source && !saving && !opening && !pendingPreview && !loadingBackground && (!backgroundFile || !!backgroundImage);
-  const exportImage = async (format: ExportOptions['format']) => {
+  const exportImage = async (format: ExportSettings['format']) => {
     if (!source || !committed || !canExport || source.editor.drawing) return;
     setSaving(true);
     setError(undefined);
@@ -445,6 +435,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
 
   const resetEdits = () => {
     if (!editor || editor.drawing || !canReset) return;
+    cancelMagic();
     editor.resetEdits();
     cancelMaskPreview();
     cancelCrop();
@@ -511,7 +502,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     ? t(error) : undefined;
   const statusMessage = opening || loadingBackground ? t('background-remover.decoding')
     : saving ? t('background-remover.exporting')
-      : color.pending ? t('background-remover.colorPreview')
+      : magicPending ? t('background-remover.magicProcessing')
         : !source ? t('background-remover.selectImage')
           : busy || state.phase === 'cancelled' ? t(phaseLabels[state.phase]) : undefined;
 
@@ -579,10 +570,11 @@ export default function BackgroundRemover({ locale }: ToolProps) {
               backdrop={backdrop} onBackdrop={setBackdrop} backdropDisabled={mode === 'mask'}
               disabled={editingDisabled || mode === 'compare'} />}
           </ToolbarPanel>
-          <ToolbarPanel label={t('background-remover.export')} icon={<ExportIcon size={18} aria-hidden />} primary
+          <ToolbarPanel label={t('background-remover.export')} icon={<ExportIcon size={18} aria-hidden />} primary showTitle={false}
             disabled={!source || opening || cropOpen} open={settings === 'export'} onOpenChange={open => changeSettings('export', open)}>
-            <ExportControls t={t} options={options} onOptions={setOptions} {...outputDimensions} canTrim={canTrim}
-              error={exportError} disabled={!canExport} onExport={format => void exportImage(format)} />
+            <ExportControls t={t} options={options} onOptions={next => { setOptions(next); setError(undefined); }}
+              dimensions={outputSize ? outputSize.width + ' × ' + outputSize.height + ' px' : ''}
+              canTrim={canTrim} saving={saving} error={exportError} disabled={!canExport} onExport={() => void exportImage(options.format)} />
           </ToolbarPanel>
         </div>}
         previewControls={<div className={s.previewModes} role="group" aria-label={t('background-remover.preview')}>
@@ -606,9 +598,12 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           onChange={selection => { if (selection.width && selection.height) setCropSelection(selection); }} /> : undefined}
         overlay={busy && <ProcessingNotice t={t} locale={locale} state={state} retained={mode !== 'original'} onCancel={() => removal.cancel()} />} />
       <RemovalControls t={t} locale={locale} state={state} device={device} busy={busy || !device}
-        canRun={!!source && !!device?.wasm && !editingDisabled && !editPreview && !cropOpen && mode !== 'compare'}
+        canRun={!!source && !!device?.wasm && !editingDisabled && adjustment === 0 && !cropOpen && mode !== 'compare'}
         modified={editor?.modified ?? false} onModel={chooseModel} onBackend={chooseBackend} onRun={() => {
-          if (source && !source.editor.drawing) removal.run(source.file);
+          if (source && !source.editor.drawing) {
+            cancelMagic();
+            removal.run(source.file);
+          }
         }}>
         {source && committed && (tool === 'adjust' ? <MaskAdjustment t={t} adjustment={adjustment}
           onAdjustment={value => { setAdjustment(value); if (value && mode === 'original') setMode('result'); }}
@@ -616,10 +611,9 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           onReset={() => { cancelMaskPreview(); editor?.resetMask(); setMode('result'); refresh(); }} />
           : cropOpen ? <CropControls t={t} disabled={editingDisabled} onTransform={transform}
             onSelectAll={() => setCropSelection(fullSelection)} onApply={applyCrop} onCancel={cancelCrop} />
-          : <MaskControls key={sourceKey} t={t} tool={tool} brush={brush} onBrush={setBrush} color={colorResult?.color}
-            pending={colorSeed !== undefined} colorPending={color.pending} colorSettings={colorSettings}
-            onColorSettings={settings => { setColorSettings(settings); if (colorSeed !== undefined) setMode('result'); }}
-            onApply={applyMaskPreview} onCancel={cancelMaskPreview} disabled={editingDisabled || mode === 'compare'} />)}
+          : <MaskControls key={sourceKey} t={t} tool={tool} brush={brush} onBrush={setBrush}
+            pending={magicPending} colorSettings={colorSettings} onColorSettings={setColorSettings}
+            disabled={editingDisabled || mode === 'compare'} />)}
       </RemovalControls>
       <footer className={s.status}>
         <span className={s.privacy}><LockSimpleIcon size={15} aria-hidden /> {t('background-remover.private')}</span>
