@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { createHash } from 'node:crypto';
 import ts from 'typescript';
 import { staticData, unpackAstroObject } from './static-data.mjs';
 import { localeFontFamilies, localeFontStylesheet } from './locale-fonts.mjs';
-import { scopedToolStyleStem, toolStyleOwners } from './tool-style-scope.mjs';
+import { scopedToolStyles, toolStyleOwners } from './tool-style-scope.mjs';
+import { maxFileBytes, removalAssetPrefix, verifyRemovalAssets } from './background-remover-package.mjs';
 
 const { imageConverterContent } = await staticData('src/site/image-converter-content.ts');
 const { defaultTheme } = await staticData('src/styles/theme.ts');
@@ -16,6 +18,7 @@ const { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent
 const { generalToolboxContent } = await staticData('src/site/general-toolbox-content.ts');
 const { tools } = await staticData('src/tools/registry.ts');
 const { getToolIcon } = await staticData('src/site/tool-icons.ts');
+const { backgroundRemoverIcons } = await staticData('src/site/background-remover-icons.ts');
 const { getCatalogEntries, getHomepageEntries } = await staticData('src/site/catalog.ts');
 const { getRelatedCatalogEntries, toolPageContents } = await staticData('src/site/tool-content.ts');
 const { getInformationContent, sourceRepositoryUrl } = await staticData('src/site/information-content.ts');
@@ -47,7 +50,7 @@ async function assertImportedAsset(url, source) {
   return verifiedAssets.get(key);
 }
 async function assertToolIcon(container, id, size) {
-  const paths = getToolIcon(id);
+  const paths = expectedToolIcon(id);
   const icon = container.querySelector(paths ? 'img[data-tool-icon]' : 'svg[data-tool-icon-fallback]');
   assert(icon, `Tool icon is present for ${id}`);
   assert.equal(icon.getAttribute('width'), String(size), 'Tool icon reserves its display width');
@@ -63,6 +66,10 @@ async function assertToolIcon(container, id, size) {
   } else {
     assert.equal(icon.getAttribute('aria-hidden'), 'true', 'Unknown tool retains a decorative fallback');
   }
+}
+
+function expectedToolIcon(id) {
+  return id === 'background-remover' ? backgroundRemoverIcons : getToolIcon(id);
 }
 const plain = text => text.replaceAll('**', '').replace(/\s+/g, ' ').trim();
 const toolLongCopy = Object.values(toolPageContents).flatMap(contents => Object.values(contents)).flatMap(content => [
@@ -222,11 +229,31 @@ if (fixtureMode)
     resolve('../.validation/platform-v04a', region),
     'Fixture guards require the isolated output directory',
   );
-const files = (await readdir(root, { recursive: true })).map((file) =>
-  file.replaceAll('\\', '/'),
-);
-assert(!files.some(file => /(?:background-remover|BackgroundRemover|ort-wasm-simd|ort\.(?:wasm|webgpu)\.min|\.onnx(?:$|\.part-))/.test(file)),
-  'Draft Background Remover and its local assets must stay outside regional builds');
+const paths = await readdir(root, { recursive: true, withFileTypes: true });
+const files = paths.map(entry => resolve(entry.parentPath, entry.name).slice(root.length + 1).replaceAll('\\', '/'));
+const published = tools.filter(tool => tool.status === 'published' && tool.regions.includes(region));
+let totalBytes = 0;
+let fileCount = 0;
+for (const entry of paths) {
+  if (!entry.isFile()) continue;
+  const path = resolve(entry.parentPath, entry.name);
+  const { size } = await stat(path);
+  assert(size < maxFileBytes, 'Static file reaches the host limit: ' + path);
+  totalBytes += size;
+  fileCount += 1;
+}
+const removalAssets = files.filter(file => file === removalAssetPrefix || file.startsWith(removalAssetPrefix + '/'));
+const removalBinary = /(?:^|\/)(?:ort-wasm-simd|ort\.(?:wasm|webgpu)\.min)|\.onnx(?:$|\.part-)/;
+assert(!files.some(file => removalBinary.test(file) && !file.startsWith(removalAssetPrefix + '/')),
+  'Inference binaries belong to the Background Remover static asset root');
+if (published.some(tool => tool.id === 'background-remover')) {
+  await verifyRemovalAssets(resolve(root, removalAssetPrefix));
+} else {
+  assert.deepEqual(removalAssets, [], 'Draft Background Remover static resources must stay outside the build');
+  assert(!files.some(file => /background-remover|BackgroundRemover|(?:color|inference)\.worker/i.test(file)),
+    'Draft Background Remover routes, icons and private code must stay outside the build');
+}
+console.log(`${region}: ${fileCount} static files, ${totalBytes} bytes`);
 assert(!files.includes('edgeone.json'), 'EdgeOne project configuration stays outside both public outputs');
 assert.equal(files.includes('_headers'), region === 'global', 'Cloudflare Static Assets headers must be exclusive to the Global build');
 if (region === 'global') {
@@ -238,7 +265,6 @@ if (region === 'global') {
     if (asset.isFile()) assert.match(asset.name, /[.-][A-Za-z0-9_-]{8}\.[^.]+$/, 'Immutable assets need a fingerprinted URL');
 }
 assert(!files.some(file => /^(?:assets\/tool-icons\/|community\/|visuals\/home\/|visuals\/wavefield\/wavefield\.avif$|brand\/creative-fragments\.svg$)/.test(file)), 'Migrated/unused component assets are not duplicated at old public URLs');
-const published = tools.filter(tool => tool.status === 'published' && tool.regions.includes(region));
 const qrThumbnailFiles = files.filter(path => path.startsWith('qr-style/')).sort();
 if (published.some(tool => tool.id === 'qr-code-generator')) {
   assert(qrThumbnailFiles.length, 'Published QR has static preset thumbnails');
@@ -688,7 +714,7 @@ for (const image of document.querySelectorAll('img')) {
   const navigationId = tools.find(tool => tool.status === 'published' && tool.regions.includes(region)
     && navigationTool?.getAttribute('href') === localPath(`/tools/${tool.slug}/`))?.id;
   const id = owner?.dataset.homeTool ?? owner?.dataset.homeRoleTool ?? navigationId;
-  const toolIcon = id && image.dataset.toolIcon === id && getToolIcon(id);
+  const toolIcon = id && image.dataset.toolIcon === id && expectedToolIcon(id);
   if (toolIcon) await assertImportedAsset(src, toolIcon[Number(image.getAttribute('width')) <= 32 ? 32 : 128]);
   assert(
     image.closest('[data-site-compliance]')
@@ -806,9 +832,10 @@ for (const link of document.querySelectorAll(`main a[href^="${localPath('/tools/
 const toolPages = htmlFiles.filter((file) =>
   /^tools\/[^/]+\/index\.html$/.test(file),
 );
-const emittedToolStyles = new Set(files.map(scopedToolStyleStem).filter(Boolean));
+const stylesByPath = await scopedToolStyles(new URL('./', pathToFileURL(resolve(root, 'index.html'))));
+const emittedToolStyles = new Set(stylesByPath.values());
 // Vite can merge a shared module into its lone available consumer's stylesheet.
-const sharedToolStyles = new Set(['image-workbench', 'SegmentedControl', 'TimePickerField', 'react-colorful', 'TextEditor', 'TextWorkbench']);
+const sharedToolStyles = new Set(['image-workbench', 'SegmentedControl', 'TimePickerField', 'react-colorful', 'TextEditor', 'TextWorkbench', 'CropEditor']);
 const featuredEntries = getHomepageEntries(region, tools, undefined, false, locale);
 assert.deepEqual(cards.map(card => [card.dataset.toolCard, card.getAttribute('href')]),
   featuredEntries.map(entry => [entry.id, entry.href]), 'Homepage shows the exact regional editorial picks in order');
@@ -932,7 +959,7 @@ for (const page of htmlFiles) {
   const pathForMenu = page === '404.html' ? '/404.html' : localPath('/' + page.replace(/index\.html$/, ''));
   const expectedMenu = getLanguageMenu(pathForMenu, region);
   const scopedToolStyles = [...dom.head.querySelectorAll('link[rel="stylesheet"]')]
-    .map(link => scopedToolStyleStem(link.getAttribute('href')))
+    .map(link => stylesByPath.get(link.getAttribute('href')))
     .filter(Boolean);
   const toolId = dom.querySelector('main[data-tool-id]')?.dataset.toolId;
   if (toolId === 'qr-code-generator') {
@@ -1803,6 +1830,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const scripts = new Map(await Promise.all(files.filter(file => file.endsWith('.js'))
     .map(async file => [file, await readFile(resolve(root, file), 'utf8')])));
   const findAsset = (stem, extension) => files.filter(file => {
+    if (extension === '.css' && stylesByPath.get('/' + file) === stem) return true;
     const name = file.split('/').at(-1);
     return name.startsWith(stem + '.') && name.endsWith(extension);
   });
@@ -1824,6 +1852,23 @@ if (!published.some(tool => tool.id === 'file-hash')) {
       visit(ast);
       return found;
     }).map(([owner]) => owner);
+  }
+
+  // Rolldown can retain a re-export chunk when a dependency has both static
+  // and dynamic importers. Verify the chunk still points to one implementation.
+  function lazyDependency(stem, implementationMarker) {
+    const chunks = findAsset(stem, '.js');
+    const [implementation, ...duplicates] = chunks.filter(file => scripts.get(file).includes(implementationMarker));
+    assert(implementation && !duplicates.length && chunks.length <= 2, 'One implementation for ' + stem);
+    const reexport = chunks.find(file => file !== implementation);
+    if (reexport) {
+      const { statements } = ts.createSourceFile(reexport, scripts.get(reexport), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+      assert(statements.length === 1 && ts.isExportDeclaration(statements[0]) &&
+        statements[0].moduleSpecifier?.text === './' + basenameOf(implementation), 'Pure re-export for ' + stem);
+      assert.deepEqual(importsOf(implementation, true), []);
+      assert.deepEqual(importsOf(reexport, false), []);
+    }
+    return { implementation, reexport, lazy: reexport ?? implementation };
   }
 
   const markdownEntry = findAsset('MarkdownEditor', '.js')[0];
@@ -1848,10 +1893,11 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     const lazyChild = { 'code-image-generator': findAsset('CreativeAssetPicker', '.js')[0], 'svg-converter': bitmapStudio }[id];
     const staticImporters = importsOf(entry, false).filter(file => file !== lazyChild);
     assert.deepEqual(staticImporters, [], 'No eager static import of ' + id);
-    const [style, ...extraStyles] = findAsset(stem, '.css');
-    assert(style && !extraStyles.length, 'One stylesheet owned by ' + id);
-    assert(scripts.get(loader).includes(style), 'ToolRuntime references the tool stylesheet: ' + id);
-    assert((await readFile(resolve(root, style), 'utf8')).includes('@layer t4f-tools'), 'Tool SCSS keeps its layer: ' + id);
+    const styles = findAsset(stem, '.css');
+    const payloads = new Set(styles.map(file => outputCSS[cssFiles.indexOf(file)]));
+    assert.equal(payloads.size, 1, 'One stylesheet payload owned by ' + id);
+    assert(styles.some(file => scripts.get(loader).includes(file)), 'ToolRuntime references the tool stylesheet: ' + id);
+    assert([...payloads][0].includes('@layer t4f-tools'), 'Tool SCSS keeps its layer: ' + id);
   }
   const subtitleEntry = entries.get('subtitle-tools');
   const subtitleMarkers = /data-subtitle-tools|data-subtitle-cue|The adjusted start time is negative/;
@@ -1866,7 +1912,18 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const jsonEntry = entries.get('json-formatter');
   const jsonWorkers = files.filter(file => /(?:^|\/)json\.worker[.-][\w-]+\.js$/.test(file));
   const jsOwners = matches => [...scripts].filter(([, source]) => matches(source)).map(([file]) => file);
+  const removalEntry = findAsset('BackgroundRemover', '.js')[0];
+  if (published.some(tool => tool.id === 'background-remover')) {
+    assert(removalEntry, 'Published Background Remover has a lazy implementation');
+    for (const name of ['inference', 'color']) {
+      const workers = files.filter(file => new RegExp('/' + name + '\\.worker-[\\w-]+\\.js$').test(file));
+      assert.equal(workers.length, 1, 'One private Background Remover Worker: ' + name);
+      assert.deepEqual(jsOwners(source => source.includes(basenameOf(workers[0]))), [removalEntry],
+        'Only Background Remover starts its Worker: ' + name);
+    }
+  }
   const pickerEntries = [
+    ['background-remover', 'BackgroundRemover'],
     ['color-contrast', 'ColorContrast'],
     ['image-watermark', 'ImageWatermark'],
     ['palette-extractor', 'PaletteExtractor'],
@@ -1926,7 +1983,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
       }
     }
   }
-  let uuidAdvanced;
+  let uuidDelivery;
   if (published.some(tool => tool.id === 'uuid-generator')) {
     const [entry, ...extraEntries] = findAsset('UuidGenerator', '.js');
     assert(entry && !extraEntries.length, 'One UUID Generator entry');
@@ -1935,16 +1992,23 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     assert(loader && loader.includes('ToolRuntime') && !extraLoaders.length, 'Only ToolRuntime dynamically imports UUID Generator');
     const [advanced, ...extraAdvanced] = jsOwners(source => source.includes('data-uuid-license-url'));
     const [inspect, ...extraInspect] = jsOwners(source => source.includes('data-uuid-structure'));
-    const [v7, ...extraV7] = findAsset('time-v7', '.js');
-    assert(advanced && inspect && v7 && !extraAdvanced.length && !extraInspect.length && !extraV7.length,
+    const { implementation: v7, reexport: v7Reexport, lazy: lazyV7 } = lazyDependency('time-v7', 'Random bytes length must be >= 16');
+    assert(advanced && inspect && !extraAdvanced.length && !extraInspect.length,
       'UUID advanced generation, inspection and v7 are distinct lazy chunks');
-    uuidAdvanced = advanced;
+    const [sharedDelivery] = findAsset('delivery', '.js').filter(file => scripts.get(file).includes('MissingQuotes'));
+    uuidDelivery = sharedDelivery ?? advanced;
+    if (sharedDelivery) {
+      assert.deepEqual(importsOf(sharedDelivery, false).sort(), [advanced, inspect].sort(),
+        'Only Advanced and Inspect statically import shared UUID delivery');
+      assert.deepEqual(importsOf(sharedDelivery, true), [], 'UUID delivery has no separate dynamic entry');
+    }
     assert.deepEqual(importsOf(advanced, true), [entry]);
     assert.deepEqual(importsOf(inspect, true), [advanced]);
-    assert.deepEqual(importsOf(v7, true), [entry]);
+    assert.deepEqual(importsOf(lazyV7, true), [entry]);
     assert(importsOf(v7, false).includes(advanced), 'Quick and Advanced share the same v7 state');
-    for (const file of [entry, advanced, inspect, v7]) {
-      assert(importsOf(file, false).every(owner => [advanced, inspect].includes(owner)),
+    for (const file of v7Reexport ? [entry, advanced, inspect, v7, v7Reexport] : [entry, advanced, inspect, v7]) {
+      const allowed = file === v7 && v7Reexport ? [advanced, inspect, v7Reexport] : [advanced, inspect];
+      assert(importsOf(file, false).every(owner => allowed.includes(owner)),
         'UUID implementation is absent from public static imports: ' + file);
     }
     assert.deepEqual(jsOwners(source => source.includes('Random bytes length must be >= 16')).sort(), [advanced, v7].sort(),
@@ -2026,8 +2090,8 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   }
   if (pickerEntry) {
     assert(!otherPickers.length && pickerStyle && !otherPickerStyles.length, 'One shared picker and stylesheet');
-    assert.deepEqual(importsOf(pickerEntry, true).sort(), [codeImageEntry, qrEntry].filter(Boolean).sort(),
-      'Only Code Image and QR Studio load the shared picker on demand');
+    assert.deepEqual(importsOf(pickerEntry, true).sort(), [codeImageEntry, qrEntry, removalEntry].filter(Boolean).sort(),
+      'Only the published creative-asset consumers load the shared picker on demand');
     assert.deepEqual(importsOf(pickerEntry, false), [], 'The picker has only lazy consumers');
     assert.deepEqual(jsOwners(source => source.includes('data-creative-asset-picker')), [pickerEntry]);
   }
@@ -2072,24 +2136,25 @@ if (!published.some(tool => tool.id === 'file-hash')) {
       'Papa Parse notice preserves the full installed MIT license');
   }
   assert.deepEqual(jsOwners(source => source.includes('MissingQuotes')).sort(),
-    [...regexWorkers, ...csvWorkers, ...(uuidAdvanced ? [uuidAdvanced] : [])].sort(),
-    'Papa Parse stays in its CSV and regex Workers and the lazy UUID Advanced chunk');
+    [...regexWorkers, ...csvWorkers, ...(uuidDelivery ? [uuidDelivery] : [])].sort(),
+    'Papa Parse stays in its CSV and regex Workers and the lazy UUID delivery graph');
   if (published.some(tool => tool.id === 'markdown-editor')) {
     const [entry, ...extraEntries] = findAsset('MarkdownEditor', '.js');
     const [style, ...extraStyles] = findAsset('MarkdownEditor', '.css');
     const [preview, ...extraPreviews] = findAsset('math-preview', '.js');
-    const [katex, ...extraKatex] = findAsset('katex', '.js');
+    const { implementation: katex, reexport: katexReexport, lazy: lazyKatex } = lazyDependency('katex', 'KaTeX parse error');
     const [highlight, ...extraHighlights] = files.filter(file => /\/highlight\.(?!worker-)[\w-]+\.js$/.test(file));
     assert(entry && !extraEntries.length && style && !extraStyles.length &&
-      preview && !extraPreviews.length && katex && !extraKatex.length &&
+      preview && !extraPreviews.length &&
       highlight && !extraHighlights.length, 'Markdown owns one editor entry, style, math preview and highlighter adapter');
     const [loader, ...otherLoaders] = importsOf(entry, true);
     assert(loader?.includes('ToolRuntime') && !otherLoaders.length, 'Only ToolRuntime loads the Markdown workspace');
     assert.deepEqual(importsOf(entry, false), [], 'No static imports of the Markdown workspace');
     assert.deepEqual(importsOf(preview, true), [entry], 'Only Markdown opens the math preview');
     assert.deepEqual(importsOf(preview, false), [], 'Math preview remains lazy');
-    assert.deepEqual(importsOf(katex, false), [preview], 'Only the math preview statically imports KaTeX');
-    assert.deepEqual(importsOf(katex, true), [entry], 'HTML delivery uses bare KaTeX only as needed');
+    assert.deepEqual(importsOf(katex, false).sort(), (katexReexport ? [preview, katexReexport] : [preview]).sort(),
+      'Only the math preview and the lazy re-export statically import KaTeX');
+    assert.deepEqual(importsOf(lazyKatex, true), [entry], 'HTML delivery uses bare KaTeX only as needed');
     assert.deepEqual(importsOf(highlight, false), [], 'Markdown highlighting remains lazy');
     assert.deepEqual(importsOf(highlight, true), [entry], 'Only Markdown loads its highlighter adapter');
     assert.deepEqual(jsOwners(source => /data-markdown-workspace|md-image-placeholder/.test(source)), [entry],
@@ -2296,8 +2361,10 @@ if (!published.some(tool => tool.id === 'file-hash')) {
 
   if (editorTools.length === 0) {
     assert(!files.some(file => /SubtitleTools|TextCleaner|TextDiff|TextEditor|TextWorkbench|codemirror\.NOTICE/.test(file)), 'Unavailable editor entries and notices stay private');
+    // The public selection reset deliberately excludes CodeMirror's selection.
+    const cssWithoutSelectionReset = combinedCSS.replaceAll(/:not\(\.cm-editor,\s*\.cm-editor\s+\*\)(?=\)::selection)/g, '');
     assert(!runtimeOwners.length && !workbenchOwners.length && !jsOwners(source => editorSelectors.test(source)).length &&
-      !editorSelectors.test(combinedCSS), 'Unavailable CodeMirror runtime/styles stay private');
+      !editorSelectors.test(cssWithoutSelectionReset), 'Unavailable CodeMirror runtime/styles stay private');
     assert(![...scripts.values()].some(text => text.includes(notice.toString('base64'))), 'Unavailable CodeMirror notice stays private');
   } else {
     assert.equal(runtimeOwners.length, 1, 'One CodeMirror runtime for the available editor tools');

@@ -35,7 +35,7 @@ describe('Background Remover content and publication', () => {
       tool.copy[locale],
     ];
     const entry = getCatalogEntries('global', [tool], true, locale)[0];
-    expect(entry).toMatchObject({ ...copy, href: localizedPath(path, 'global', locale), status: 'draft' });
+    expect(entry).toMatchObject({ ...copy, href: localizedPath(path, 'global', locale), status: 'draft', roles: ['painter', 'operations'] });
     expect(copy.summary.trim()).not.toBe('');
     expect(page.h1).toBe(copy.title);
     expect(page.title).toMatch(/ \| Tool4Furry$/);

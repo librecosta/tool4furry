@@ -1,0 +1,24 @@
+Background Remover model and runtime notices
+
+U²-NetP
+Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar R. Zaïane
+and Martin Jägersand, “U²-Net: Going Deeper with Nested U-Structure
+for Salient Object Detection”, Pattern Recognition (2020).
+Official code and released checkpoints: https://github.com/xuebinqin/U-2-Net
+License clarification: https://github.com/xuebinqin/U-2-Net/issues/208
+License: u2net-upstream-apache-2.0.txt
+Training dataset: https://saliencydetection.net/duts/
+
+Studio Ludens BiRefNet Lite 512 FP16
+Copyright (c) 2024 ZhengPeng
+Copyright (c) 2026 Studio Ludens V.O.F.
+Published ONNX re-export and license:
+https://huggingface.co/studioludens/birefnet-lite-512/tree/962e67969ec6acec9c19fab76acee4f5e22e990c
+Base model: https://huggingface.co/ZhengPeng7/BiRefNet_lite
+License: birefnet-studio-mit.txt
+
+ONNX Runtime Web 1.31.1
+Copyright (c) Microsoft Corporation.
+Source release: https://github.com/microsoft/onnxruntime/releases/tag/v1.31.1
+License: onnxruntime-web-1.31.1-MIT.txt
+Notices: onnxruntime-web-1.31.1-ThirdPartyNotices.txt

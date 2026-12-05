@@ -131,3 +131,20 @@ export const backgroundRemoverContent = {
     ],
   },
 } satisfies Record<'en' | 'zh', ToolPageContent>;
+export const backgroundRemoverNoticesLabel = {
+  en: 'Model sources and licenses',
+  zh: '模型来源与许可',
+  'zh-Hant': '模型來源與授權',
+  ja: 'モデルの出典とライセンス',
+  ko: '모델 출처 및 라이선스',
+  es: 'Fuentes y licencias de los modelos',
+  'pt-BR': 'Fontes e licenças dos modelos',
+  de: 'Modellquellen und Lizenzen',
+  fr: 'Sources et licences des modèles',
+  ru: 'Источники и лицензии моделей',
+  it: 'Fonti e licenze dei modelli',
+  nl: 'Modelbronnen en licenties',
+  pl: 'Źródła i licencje modeli',
+  tr: 'Model kaynakları ve lisansları',
+  id: 'Sumber dan lisensi model',
+} as const;

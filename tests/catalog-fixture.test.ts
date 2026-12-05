@@ -9,7 +9,7 @@ describe('catalog-only DEV samples', () => {
   it.each(['cn', 'global'] as const)('defaults to real tools under the %s publication gate in both locales', region => {
     for (const locale of ['zh', 'en'] as const) for (const dev of [false, true]) {
       const real = getCatalogEntries(region, tools, dev, locale), sections = getCatalogSections(region, tools, dev, locale);
-      expect(real.map(entry => entry.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner', 'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter',
+      expect(real.map(entry => entry.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', ...(dev ? ['background-remover'] : []), 'pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner', 'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter',
         'qr-code-generator', 'color-contrast', 'audio-trimmer', 'markdown-editor', 'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester', 'uuid-generator']);
       expect(addCatalogFixture(real, sections, locale)).toEqual({ entries: real, sections, fixtureCount: 0 });
       expect(addCatalogFixture(real, sections, locale, 'off')).toEqual({ entries: real, sections, fixtureCount: 0 });
@@ -30,7 +30,7 @@ describe('catalog-only DEV samples', () => {
     expect(result.sections.flatMap(section => section.groups.flatMap(group => group.entries))).toHaveLength(real.length + 48);
     expect({ real, sections, tools }).toEqual(snapshot);
     expect(getHomepageEntries('cn', tools, undefined, true, locale).map(entry => entry.id)).toEqual([
-      'image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor',
+      'image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover',
     ]);
     expect(getCatalogEntries('cn', tools, false, locale)).toEqual(real.filter(entry => entry.status === 'published'));
   });
@@ -41,7 +41,7 @@ describe('catalog-only DEV samples', () => {
     expect(extended.fixtureCount).toBe(180);
     const entries = extended.entries.map(entry => ({ ...entry, search: entry.title }));
     for (const [scope, total, totalPages] of [
-      [{}, real.length + 180, 18], [{ category: 'images' }, 7 + 132, 12], [{ group: 'image-processing' }, 7 + 108, 10],
+      [{}, real.length + 180, 18], [{ category: 'images' }, 8 + 132, 12], [{ group: 'image-processing' }, 8 + 108, 10],
     ] as const) {
       const page = catalogPage(entries, { ...emptyCatalogState(), ...scope });
       expect(page.total).toBe(total); expect(page.totalPages).toBe(totalPages);

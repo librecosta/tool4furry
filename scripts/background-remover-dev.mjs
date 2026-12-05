@@ -4,7 +4,7 @@ import { stat } from 'node:fs/promises';
 // This root is outside public/ and is never copied into a regional build.
 const root = new URL('../.local/background-remover/', import.meta.url);
 const prefix = '/__background-remover/';
-const immutable = /^immutable\/[a-f0-9]{64}\/[a-zA-Z0-9_.-]+\.(?:mjs|onnx|wasm)(?:\.part-\d+)?$/;
+const immutable = /^immutable\/[a-f0-9]{64}\/[a-zA-Z0-9_.-]+\.(?:mjs|onnx|wasm|bin)$/;
 
 export const backgroundRemoverDevAssets = {
   name: 'background-remover-dev-assets',

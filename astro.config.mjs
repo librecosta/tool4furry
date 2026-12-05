@@ -1,15 +1,17 @@
 import { defineConfig } from 'astro/config';
 import { readFileSync } from 'node:fs';
 import { copyFile, readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import react from '@astrojs/react';
 import { assertLocaleConfiguration, parseRegion, regions } from './src/config/region.ts';
 import { tools } from './src/tools/registry.ts';
-import { assertToolLoaderContract, toolBuildDefines } from './src/tools/build-availability.ts';
+import { assertToolLoaderContract, toolAvailabilityConstant, toolBuildDefines } from './src/tools/build-availability.ts';
 import { getPageLocalePreview } from './src/config/locale-preview.ts';
 import { locales } from './src/i18n/locale-registry.ts';
 import { localeFontDelivery } from './scripts/locale-fonts.mjs';
-import { scopedToolStyleStem, toolStyleOwners } from './scripts/tool-style-scope.mjs';
+import { scopedToolStyles, toolStyleOwners } from './scripts/tool-style-scope.mjs';
 import { backgroundRemoverDevAssets } from './scripts/background-remover-dev.mjs';
+import { acquireReleaseModels, packageRemovalAssets, removalAssetPrefix } from './scripts/background-remover-package.mjs';
 
 assertLocaleConfiguration();
 const region = parseRegion(process.env.SITE_REGION);
@@ -20,6 +22,7 @@ const fontProfiles = preview =>
   [...regions[region].publishedLocales, ...(preview?.locales ?? [])].map(locale => locales[locale].fontProfile);
 const localeFonts = localeFontDelivery(fontProfiles(isolatedPreview), fontProfiles(getPageLocalePreview(region, true)));
 const toolDefines = toolBuildDefines(tools, region);
+const backgroundRemoverAvailable = toolDefines[toolAvailabilityConstant('background-remover')] === 'true';
 assertToolLoaderContract(tools, readFileSync(new URL('./src/tools/loaders.ts', import.meta.url), 'utf8'));
 
 function guardTranslationProjection(worker = false) {
@@ -32,6 +35,9 @@ function guardTranslationProjection(worker = false) {
         if (chunk.type !== 'chunk') continue;
         for (const id of Object.keys(chunk.modules)) {
           const source = id.replaceAll('\\', '/').split('?')[0];
+          if (!backgroundRemoverAvailable &&
+              /\/src\/tools\/background-remover\/(?!definition\.ts$)|\/node_modules\/onnxruntime-web\//.test(source))
+            this.error('Draft Background Remover module in ' + chunk.fileName + ': ' + source);
           if (/\/src\/(?:i18n\/(?:resources(?:\.ts|\/)|messages\.ts$|tool-messages\.ts$)|site\/(?:localized\/|(?:catalog-copy|information-content|tool-content|role-labels)\.ts$))/.test(source))
             this.error('Build-only language data in ' + chunk.fileName + ': ' + source);
         }
@@ -46,6 +52,7 @@ const scopeToolStyles = {
     // Astro collects styles for the entire dynamic [slug] route. Keep the
     // emitted stylesheets and Vite preload graph, but scope their first-paint links.
     'astro:build:done': async ({ dir, pages }) => {
+      const styles = await scopedToolStyles(dir);
       await Promise.all(pages.map(async ({ pathname }) => {
         const slug = pathname.match(/(?:^|\/)tools\/([^/]+)\/?$/)?.[1];
         const tool = tools.find(tool => tool.slug === slug);
@@ -57,7 +64,7 @@ const scopeToolStyles = {
         const scoped = head.replace(
           /<link rel="stylesheet" href="(\/_astro\/[^"]+\.css)">/g,
           (link, path) => {
-            const stem = scopedToolStyleStem(path);
+            const stem = styles.get(path);
             return !stem || toolStyleOwners[stem].includes(tool.id) ? link : '';
           },
         );
@@ -75,6 +82,16 @@ const cloudflareStaticHeaders = {
   },
 };
 
+const backgroundRemoverDelivery = {
+  name: 'background-remover-delivery',
+  hooks: {
+    'astro:build:start': async () => { releaseModels = await acquireReleaseModels(); },
+    'astro:build:done': ({ dir }) =>
+      packageRemovalAssets(fileURLToPath(new URL(removalAssetPrefix, dir)), { releaseModels }),
+  },
+};
+let releaseModels;
+
 export default defineConfig({
   output: 'static',
   site: regions[region].origin,
@@ -85,6 +102,7 @@ export default defineConfig({
     react(),
     scopeToolStyles,
     localeFonts.integration,
+    ...(backgroundRemoverAvailable ? [backgroundRemoverDelivery] : []),
     ...(region === 'global' && !selectedLocale ? [cloudflareStaticHeaders] : []),
   ],
   vite: {
@@ -113,6 +131,19 @@ export default defineConfig({
     plugins: [
       localeFonts.vite,
       backgroundRemoverDevAssets,
+      {
+        name: 'scope-background-remover-icons',
+        apply: 'build',
+        enforce: 'pre',
+        // Vite can emit URL assets from a discovered module before its import is pruned.
+        resolveId(source) {
+          if (!backgroundRemoverAvailable && source === './background-remover-icons')
+            return '\0draft-background-remover-icons';
+        },
+        load(id) {
+          if (id === '\0draft-background-remover-icons') return 'export const backgroundRemoverIcons = undefined;';
+        },
+      },
       guardTranslationProjection(),
       {
         // Assert module ownership even when the bundler merges an experiment into a shared chunk.

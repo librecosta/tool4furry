@@ -30,7 +30,7 @@ import { exifMetadataDefinition } from '../src/tools/exif-metadata/definition';
 import { fixtureTools } from './fixtures/tools';
 import type { ToolDefinition } from '../src/tools/types';
 
-describe('four-slot featured presentation', () => {
+describe('featured presentation', () => {
   it('keeps delivered imported artwork and leaves optional media absent', () => {
     expect(hasHomeMedia(homepageMedia.feedback), homepageMedia.feedback.src).toBe(true);
     expect(hasHomeMedia(homepageMedia.collaboration)).toBe(true);
@@ -53,23 +53,23 @@ describe('four-slot featured presentation', () => {
     }
   });
 
-  it.each([0, 1, 3, 4])('shows exactly %i selected entries without filling slots', count => {
+  it.each([0, 1, 3, 4, 5])('shows exactly %i selected entries without filling slots', count => {
     const registry = fixtureTools(8);
     const selected = registry.slice(0, count).map(tool => tool.id);
     const cards = getFeaturedShowcase(getHomepageEntries('cn', registry, selected));
     expect(cards.map(card => card.id)).toEqual(selected);
   });
 
-  it.each(['cn', 'global'] as const)('shows four Published cards in %s production and DEV', region => {
+  it.each(['cn', 'global'] as const)('adds the fifth pick only where available in %s', region => {
     for (const locale of ['zh', 'en'] as const) {
       const entries = getHomepageEntries(region, undefined, undefined, true, locale);
       const cards = getFeaturedShowcase(entries);
-      expect(cards.map(card => card.id)).toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor']);
+      expect(cards.map(card => card.id)).toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover']);
       expect(cards[0].description).toBe(imageConverterDefinition.copy[locale]!.summary);
       expect(entries[0].description).toBe(imageConverterDefinition.copy[locale]!.description);
       expect(cards[0].href).toBe(entries[0].href);
-      expect(cards.map(card => card.status)).toEqual(['published', 'published', 'published', 'published']);
-      expect(getFeaturedShowcase(getHomepageEntries(region, undefined, undefined, false, locale))).toEqual(cards);
+      expect(cards.map(card => card.status)).toEqual(['published', 'published', 'published', 'published', 'draft']);
+      expect(getFeaturedShowcase(getHomepageEntries(region, undefined, undefined, false, locale))).toEqual(cards.slice(0, 4));
     }
     expect(imageConverterDefinition.status).toBe('published');
   });

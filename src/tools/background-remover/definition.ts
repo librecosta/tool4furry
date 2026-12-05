@@ -4,6 +4,7 @@ import type { ToolDefinition } from '../types';
 export const backgroundRemoverDefinition = {
   id: 'background-remover', slug: 'background-remover', category: 'images', group: 'image-processing',
   mode: 'custom', status: 'draft', regions: ['cn', 'global'],
+  roles: ['painter', 'operations'],
   copy: {
     ...localizedToolCopy['background-remover'],
     en: {
