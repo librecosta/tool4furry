@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { CheckIcon, LightningIcon, SparkleIcon } from '@phosphor-icons/react';
+import { LightningIcon, SparkleIcon } from '@phosphor-icons/react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
@@ -12,10 +12,11 @@ import { removalElapsed, type InferenceState } from './inference-client';
 import type { Backend, DeviceCapabilities, Failure, Model } from './protocol';
 import s from './BackgroundRemover.module.scss';
 
-const models = [
-  { id: 'u2netp', icon: LightningIcon, name: 'background-remover.quick', hint: 'background-remover.quickHint' },
-  { id: 'birefnet', icon: SparkleIcon, name: 'background-remover.detailed', hint: 'background-remover.detailedHint' },
-] as const;
+const modelOptions = {
+  u2netp: { icon: LightningIcon, name: 'background-remover.quick', hint: 'background-remover.quickHint' },
+  birefnet: { icon: SparkleIcon, name: 'background-remover.detailed', hint: 'background-remover.detailedHint' },
+} as const;
+const modelIds = Object.keys(modelOptions) as Model[];
 
 export const phaseLabels = {
   idle: 'background-remover.idle', 'preparing-resources': 'background-remover.resources',
@@ -31,10 +32,6 @@ const failures = {
   'device-lost': 'background-remover.error.device', memory: 'background-remover.error.memory',
   worker: 'background-remover.error.inference',
 } as const satisfies Record<Failure['code'], string>;
-
-function modelLabel(t: Translate, model: Model) {
-  return t(model === 'u2netp' ? 'background-remover.quick' : 'background-remover.detailed');
-}
 
 export function ProcessingNotice({ t, locale, state, retained, onCancel }: {
   t: Translate; locale: string; state: InferenceState; retained: boolean; onCancel: () => void;
@@ -57,7 +54,7 @@ export function ProcessingNotice({ t, locale, state, retained, onCancel }: {
     <motion.section className={s.processing} initial={reducedMotion ? false : { opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.18 }} aria-label={phase}>
       <div className={s.processingHeading}>
-        <div><p className={s.processingModel}>{modelLabel(t, state.selection.model)}</p><strong>{phase}</strong></div>
+        <div><p className={s.processingModel}>{t(modelOptions[state.selection.model].name)}</p><strong>{phase}</strong></div>
         <span className={s.elapsed}>{t('background-remover.elapsed', { time: elapsed })}</span>
       </div>
       <Progress label={phase} value={progress?.totalBytesRead} max={progress?.totalBytes} showLabel={false} showValue={false} />
@@ -89,7 +86,7 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, modifi
   const wasmAvailable = !!device?.wasm;
   const memory = device?.deviceMemoryGiB;
   const mb = new Intl.NumberFormat(locale, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 });
-  const runtimeBytes = removalAssetBytes.runtime[selection.backend];
+  const cost = mb.format((removalAssetBytes.models[selection.model] + removalAssetBytes.runtime[selection.backend]) / 1_000_000);
   const offerWasm = selection.backend === 'webgpu' && wasmAvailable &&
     (error?.code === 'device-lost' || error?.code === 'unsupported' || error?.code === 'initialization' || error?.code === 'inference');
   const retry = state.phase === 'failed' || state.phase === 'cancelled';
@@ -102,23 +99,27 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, modifi
     {children}
     <section className={s.controlSection}>
       <h2>{t('background-remover.removal')}</h2>
-      <div className={s.models} role="group" aria-label={t('background-remover.removal')}>
-        {models.map(({ id, icon: Icon, name, hint }) => {
-          const selected = selection.model === id;
-          const cost = mb.format((removalAssetBytes.models[id] + runtimeBytes) / 1_000_000);
-          return <Button key={id} variant="secondary" className={s.modelOption} aria-pressed={selected}
-            disabled={busy} onClick={() => onModel(id)}>
-            <Icon size={19} className={s.modelIcon} aria-hidden />
-            <span className={s.modelText}>
-              <strong>{t(name)}</strong>
-              <span className={s.modelCost}>{cost}</span>
-              <span className={s.modelHint}>{t(hint)}</span>
-            </span>
-            {selected && <CheckIcon size={18} aria-hidden className={s.modelCheck} />}
-          </Button>;
-        })}
-      </div>
-      <p className={s.note}>{t('background-remover.firstUse')}</p>
+      <SegmentedControl<Model> label={t('background-remover.model')} value={selection.model}
+        density="compact" className={s.removalTrack} itemClassName={s.removalSegment} disabled={busy} onValueChange={onModel}
+        items={modelIds.map(value => {
+          const { icon: Icon, name } = modelOptions[value];
+          return { value, label: <><Icon size={16} aria-hidden />{t(name)}</> };
+        })} />
+      <SegmentedControl<Backend> label={t('background-remover.backend')} value={selection.backend}
+        density="compact" className={s.removalTrack} itemClassName={s.removalSegment} disabled={busy} onValueChange={onBackend}
+        items={[
+          { value: 'wasm', label: 'WASM', disabled: !wasmAvailable },
+          { value: 'webgpu', label: 'WebGPU', disabled: !wasmAvailable || !device?.adapter },
+        ]} />
+      <dl className={s.removalDetails}>
+        <div>
+          <dt>{t('background-remover.memory')}</dt>
+          <dd>{memory === undefined ? t('background-remover.unknown') : t('background-remover.memoryValue', { size: memory })}</dd>
+        </div>
+        <div><dt>{t('background-remover.firstUse')}</dt><dd>{cost}</dd></div>
+      </dl>
+      <p className={s.note}>{t(modelOptions[selection.model].hint)}</p>
+      <p className={s.note}>{t('background-remover.cacheHint')}</p>
       {selection.model === 'birefnet' && device?.detailedMemoryWarning && <InlineAlert tone="warning">{t('background-remover.memoryWarning')}</InlineAlert>}
       {modified ? <ConfirmDialog open={confirmRun} onOpenChange={setConfirmRun} title={t('background-remover.replaceMask')}
         description={t('background-remover.replaceMaskHint')} confirmLabel={runLabel}
@@ -132,17 +133,5 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, modifi
         </div>
       </InlineAlert>}
     </section>
-    <div className={s.runtime}>
-      <SegmentedControl<Backend> label={t('background-remover.backend')} value={selection.backend}
-        density="compact" className={s.backends} itemClassName={s.backendOption} disabled={busy} onValueChange={onBackend}
-        items={[
-          { value: 'wasm', label: 'WASM', disabled: !wasmAvailable },
-          { value: 'webgpu', label: 'WebGPU', disabled: !wasmAvailable || !device?.adapter },
-        ]} />
-      <dl className={s.deviceMemory}>
-        <dt>{t('background-remover.memory')}</dt>
-        <dd>{memory === undefined ? t('background-remover.unknown') : t('background-remover.memoryValue', { size: memory })}</dd>
-      </dl>
-    </div>
   </aside>;
 }
