@@ -58,6 +58,12 @@ import video_frame_extractor128 from '../assets/tool-icons/video-frame-extractor
 import zip_manager32 from '../assets/tool-icons/zip-manager-32.png?url&no-inline';
 import zip_manager128 from '../assets/tool-icons/zip-manager-128.png?url&no-inline';
 
+// Keep draft artwork out of the production asset graph before Vite loads the PNGs.
+const backgroundRemover = typeof import.meta.env !== 'undefined'
+  && (import.meta.env.DEV || import.meta.env.T4F_TOOL_BACKGROUND_REMOVER_AVAILABLE)
+  ? (await import('./background-remover-icons')).backgroundRemoverIcons
+  : undefined;
+
 // Display resources only; Registry continues to control tool availability.
 export const toolIcons = {
   'image-converter': { 32: converter32, 128: converter128 },
@@ -67,6 +73,7 @@ export const toolIcons = {
   'comic-page-organizer': { 32: comic32, 128: comic128 },
   'image-watermark': { 32: watermark32, 128: watermark128 },
   'exif-metadata': { 32: metadata32, 128: metadata128 },
+  ...(backgroundRemover && { 'background-remover': backgroundRemover }),
   'audio-trimmer': { 32: audio_trimmer32, 128: audio_trimmer128 },
   'batch-file-renamer': { 32: batch_file_renamer32, 128: batch_file_renamer128 },
   'code-image-generator': { 32: code_image_generator32, 128: code_image_generator128 },

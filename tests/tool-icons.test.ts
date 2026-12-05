@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { getToolIcon, toolIcons } from '../src/site/tool-icons';
 import { tools } from '../src/tools/registry';
 
-const published = tools.filter(tool => tool.status === 'published');
+const iconIds = tools.filter(tool => tool.status === 'published' || tool.id === 'background-remover').map(tool => tool.id);
 
 // Decode the delivered non-interlaced RGBA PNGs to verify actual pixel blocks.
 function pixels(id: string, size: number) {
@@ -48,16 +48,16 @@ function pixels(id: string, size: number) {
 }
 
 describe('delivered pixel tool icons', () => {
-  it('maps published Registry IDs to their imported PNGs and handles unknown IDs', () => {
-    expect(Object.keys(toolIcons).sort()).toEqual(published.map(tool => tool.id).sort());
+  it('maps the approved Registry IDs to their imported PNGs and handles unknown IDs', () => {
+    expect(Object.keys(toolIcons).sort()).toEqual([...iconIds].sort());
     expect(readdirSync('src/assets/tool-icons').filter(file => file.endsWith('.png')).sort())
-      .toEqual(published.flatMap(tool => [`${tool.id}-32.png`, `${tool.id}-128.png`]).sort());
-    for (const tool of published) for (const size of [32, 128] as const)
-      expect(getToolIcon(tool.id)![size]).toContain(`${tool.id}-${size}.png`);
+      .toEqual(iconIds.flatMap(id => [`${id}-32.png`, `${id}-128.png`]).sort());
+    for (const id of iconIds) for (const size of [32, 128] as const)
+      expect(getToolIcon(id)![size]).toContain(`${id}-${size}.png`);
     for (const id of ['unknown', 'fixture-1', '__proto__', 'constructor']) expect(getToolIcon(id)).toBeUndefined();
   });
 
-  it.each(published.map(tool => tool.id))('%s preserves transparent RGBA and exact 4× nearest-neighbor pixels', id => {
+  it.each(iconIds)('%s preserves transparent RGBA and exact 4× nearest-neighbor pixels', id => {
     const small = pixels(id, 32);
     const large = pixels(id, 128);
     const expanded = Buffer.alloc(128 * 128 * 4);
