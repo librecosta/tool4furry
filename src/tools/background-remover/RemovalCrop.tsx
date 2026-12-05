@@ -4,19 +4,21 @@ import type { Translate } from '../../i18n/runtime';
 import { fitScale, type PreviewView } from '../image/preview-geometry';
 import { fullCrop } from '../image-resize-crop/geometry';
 import '../image-resize-crop/crop.css';
+import type { PreviewBackdrop } from './BackgroundControls';
 import { frameFor, type Composition } from './composition';
 import type { Dimensions } from './protocol';
 import type { RemovalImage } from './removal-image';
 import s from './BackgroundRemover.module.scss';
 
-export function RemovalCrop({ image, composition, background, viewport, view, t, selection, onChange }: {
+export function RemovalCrop({ image, composition, background, viewport, view, t, backdrop, selection, onChange }: {
   image: RemovalImage;
   composition: Composition;
   background?: ImageBitmap;
   viewport: Dimensions;
   view: PreviewView;
   t: Translate;
-  selection?: PercentCrop;
+  backdrop: PreviewBackdrop;
+  selection: PercentCrop;
   onChange: (crop: PercentCrop) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -45,7 +47,7 @@ export function RemovalCrop({ image, composition, background, viewport, view, t,
         seDragHandle: t('background-remover.cropHandle.se'), sDragHandle: t('background-remover.cropHandle.s'),
         swDragHandle: t('background-remover.cropHandle.sw'), wDragHandle: t('background-remover.cropHandle.w'),
       }}>
-      <canvas ref={canvas} width={width} height={height} style={display} data-background="checker" />
+      <canvas ref={canvas} width={width} height={height} style={display} data-background={backdrop} />
     </ReactCrop>
   </div>;
 }

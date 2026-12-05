@@ -1,6 +1,6 @@
 import { toBlob } from '../image/browser-codec';
 import { mime, type NativeImageFormat } from '../image/types';
-import { fullCrop } from '../image-resize-crop/geometry';
+import { fullCrop, type CropRect } from '../image-resize-crop/geometry';
 import { backgroundRect, frameFor, mapRect, type Composition } from './composition';
 import { RemovalEditor } from './editor';
 import { alphaBounds, type Mask } from './mask-edits';
@@ -51,7 +51,7 @@ export class RemovalImage {
     this.sourceAlpha = undefined;
   }
 
-  foregroundBounds(mask = this.editor.mask, crop = this.editor.composition.crop) {
+  private foregroundBounds(crop: CropRect) {
     if (!this.measuredAlpha) {
       const { width, height } = this.size;
       const canvas = surface(width, Math.min(stripeHeight, height));
@@ -74,7 +74,7 @@ export class RemovalImage {
         canvas.width = canvas.height = 0;
       }
     }
-    return alphaBounds(mask, this.sourceAlpha, this.size.width, crop);
+    return alphaBounds(this.editor.mask, this.sourceAlpha, this.size.width, crop);
   }
 
   private updateForeground(mask: Mask) {
@@ -164,13 +164,12 @@ export class RemovalImage {
 
   outputRect(composition: Composition, trim: boolean) {
     const frame = frameFor(composition);
-    const bounds = trim && this.foregroundBounds(this.editor.mask, composition.crop);
-    // Trim the rendered artboard without refitting its background.
+    const bounds = trim && composition.background.kind === 'transparent' && this.foregroundBounds(composition.crop);
     return bounds ? mapRect(bounds, frame.outputPoint) : fullCrop(frame);
   }
 
   async export(composition: Composition, background: ImageBitmap | undefined, options: ExportOptions) {
-    const output = this.outputRect(composition, options.trim);
+    const output = this.outputRect(composition, options.trim && options.format !== 'jpeg');
     const canvas = surface(output.width, output.height);
     try {
       const ctx = context(canvas, options.format === 'jpeg');

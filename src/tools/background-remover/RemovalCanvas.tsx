@@ -7,7 +7,7 @@ import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewPoint, type 
 import { fullCrop } from '../image-resize-crop/geometry';
 import { ComparisonDivider } from './ComparisonDivider';
 import { frameFor, type Composition } from './composition';
-import type { PreviewBackdrop } from './EditingControls';
+import type { PreviewBackdrop } from './BackgroundControls';
 import { canvasTools, magicDirection, type EditingTool } from './editing-tools';
 import type { Brush, Mask } from './mask-edits';
 import type { PreviewMode, RemovalImage } from './removal-image';
@@ -294,7 +294,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
         onPointerUp={endPointer} onPointerCancel={endPointer} onLostPointerCapture={endPointer}
         onPointerLeave={() => { cursorPoint.current = undefined; hideCursor(); }}>
         {image && !crop && <>
-          <div className={s.picture} data-background={mode === 'mask' ? 'black' : backdrop}
+          <div className={s.picture} data-background={mode === 'mask' ? 'mask' : backdrop}
             style={{ width: width * current.scale, height: height * current.scale, translate: `${current.x}px ${current.y}px` }} />
           <canvas ref={canvas} className={s.composite} data-preview-mode={mode} aria-hidden />
           {comparing && <ComparisonDivider t={t} viewport={size} value={split} onChange={setSplit}
