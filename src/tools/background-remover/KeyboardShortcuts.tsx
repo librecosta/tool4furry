@@ -25,7 +25,7 @@ export function KeyboardShortcuts({ t }: { t: Translate }) {
       </div>)}
     </dl>
   </div>}>
-    <IconButton label={label} size="sm" variant="ghost" className={s.shortcutsTrigger}
+    <IconButton label={label} size="compact" variant="ghost" className={s.shortcutsTrigger}
       aria-describedby={open ? description : undefined}
       onClick={event => {
         if ('pointerType' in event.nativeEvent && event.nativeEvent.pointerType === 'touch') setOpen(true);

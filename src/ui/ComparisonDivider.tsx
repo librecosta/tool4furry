@@ -1,13 +1,21 @@
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import type { PointerEvent } from 'react';
-import type { Translate } from '../../i18n/runtime';
-import { clamp, type PreviewSize } from '../image/preview-geometry';
-import s from './BackgroundRemover.module.scss';
+import s from './ComparisonDivider.module.scss';
 
-type CompareFrame = PreviewSize & { left: number; top: number };
+type Size = { width: number; height: number };
+type Frame = Size & { left: number; top: number };
 
-export function ComparisonDivider({ t, frame, viewport, value, onChange }: {
-  t: Translate; frame: CompareFrame; viewport: PreviewSize; value: number; onChange: (percent: number) => void;
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+
+/** Render directly inside the positioned viewport whose CSS-pixel geometry is supplied. */
+export function ComparisonDivider({ label, beforeLabel, afterLabel, frame, viewport, value, onChange }: {
+  label: string;
+  beforeLabel: string;
+  afterLabel: string;
+  frame: Frame;
+  viewport: Size;
+  value: number;
+  onChange: (percent: number) => void;
 }) {
   const { left, top, width, height } = frame;
   const split = left + width * value / 100;
@@ -26,7 +34,7 @@ export function ComparisonDivider({ t, frame, viewport, value, onChange }: {
   return <>
     <div aria-hidden className={s.compareLine}
       style={{ left: lineX, top: visible.top, height: Math.max(0, visible.bottom - visible.top) }} />
-    <div role="slider" tabIndex={0} data-compare-divider aria-label={t('background-remover.compareDivider')}
+    <div role="slider" tabIndex={0} data-compare-divider aria-label={label}
       aria-orientation="horizontal" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}
       className={s.compareDrag} style={{ left: handleX, top: visible.top, height: Math.max(0, visible.bottom - visible.top) }}
       onPointerDown={event => {
@@ -58,8 +66,8 @@ export function ComparisonDivider({ t, frame, viewport, value, onChange }: {
       </span>
     </div>
     {lineX - visible.left > 70 && <span className={s.compareLabel} aria-hidden
-      style={{ left: visible.left + 8, top: visible.top + 8 }}>{t('background-remover.before')}</span>}
+      style={{ left: visible.left + 8, top: visible.top + 8 }}>{beforeLabel}</span>}
     {visible.right - lineX > 70 && <span className={s.compareLabel} aria-hidden
-      style={{ right: viewport.width - visible.right + 8, top: visible.top + 8 }}>{t('background-remover.after')}</span>}
+      style={{ right: viewport.width - visible.right + 8, top: visible.top + 8 }}>{afterLabel}</span>}
   </>;
 }

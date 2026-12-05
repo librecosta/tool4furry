@@ -99,13 +99,13 @@ export function RemovalControls({ t, locale, state, device, busy, canRun, modifi
     <section className={s.controlSection}>
       <h2>{t('background-remover.removal')}</h2>
       <SegmentedControl<Model> label={t('background-remover.model')} value={selection.model}
-        density="compact" className={s.removalTrack} itemClassName={s.removalSegment} disabled={busy} onValueChange={onModel}
+        density="compact" layout="fill" disabled={busy} onValueChange={onModel}
         items={modelIds.map(value => {
           const { icon: Icon, name } = modelOptions[value];
           return { value, label: <><Icon size={16} aria-hidden />{t(name)}</> };
         })} />
       <SegmentedControl<Backend> label={t('background-remover.backend')} value={selection.backend}
-        density="compact" className={s.removalTrack} itemClassName={s.removalSegment} disabled={busy} onValueChange={onBackend}
+        density="compact" layout="fill" disabled={busy} onValueChange={onBackend}
         items={[
           { value: 'wasm', label: 'WASM', disabled: !wasmAvailable },
           { value: 'webgpu', label: 'WebGPU', disabled: !wasmAvailable || !device?.adapter },

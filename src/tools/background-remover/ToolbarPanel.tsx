@@ -10,7 +10,7 @@ export function ToolbarPanel({ label, icon, primary, disabled, showTitle = true,
 }) {
   return <Popover.Root open={open} onOpenChange={onOpenChange}>
     <Tooltip content={label}>
-      <Popover.Trigger render={<IconButton label={label} variant={primary ? 'primary' : 'ghost'}
+      <Popover.Trigger render={<IconButton size="compact" label={label} className={s.captionButton} variant={primary ? 'primary' : 'ghost'}
         aria-pressed={open || undefined} disabled={disabled}>
         <span className={s.toolbarCaption}>{icon}<span aria-hidden>{label}</span></span>
       </IconButton>} />

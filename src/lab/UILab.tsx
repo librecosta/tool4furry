@@ -3,6 +3,7 @@ import type { Region } from '../config/region';
 import { localizedPath, type Locale } from '../i18n/locale';
 import { defaultTheme } from '../styles/theme';
 import { Button } from '../ui/Button';
+import { ComparisonDivider } from '../ui/ComparisonDivider';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import WorkbenchShell from '../workbench/WorkbenchShell';
 import form from '../workbench/form-tool-layout.module.scss';
@@ -80,6 +81,33 @@ function Typography(props: GalleryContext) {
 
 const workbenchHints = { form: 'galleryFormHint', batch: 'galleryBatchHint', canvas: 'galleryCanvasHint' } as const;
 
+function ComparisonExample(props: GalleryContext) {
+  const { locale, t } = props;
+  const zh = locale === 'zh';
+  const host = useRef<HTMLDivElement>(null);
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  const [value, setValue] = useState(50);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setViewport({ width, height });
+    });
+    if (host.current) observer.observe(host.current);
+    return () => observer.disconnect();
+  }, []);
+  return <GalleryExample {...props} title={zh ? '前后对比分隔线' : 'Before / After Divider'}
+    source={['src/ui/ComparisonDivider.tsx', 'src/ui/ComparisonDivider.module.scss']}
+    consumers={[[t.galleryBackgroundRemover, 'background-remover']]}
+    snippet={'<ComparisonDivider label="Comparison position" beforeLabel="Before" afterLabel="After"\n  frame={frame} viewport={viewport} value={value} onChange={setValue} />'}>
+    <div ref={host} className={s.comparisonStage}>
+      <div className={s.comparisonAfter} style={{ clipPath: `inset(0 0 0 ${value}%)` }} aria-hidden />
+      {viewport.width > 0 && <ComparisonDivider label={zh ? '对比分隔线位置' : 'Comparison position'}
+        beforeLabel={zh ? '之前' : 'Before'} afterLabel={zh ? '之后' : 'After'}
+        viewport={viewport} frame={{ ...viewport, left: 0, top: 0 }} value={value} onChange={setValue} />}
+    </div>
+  </GalleryExample>;
+}
+
 function Workbench(props: GalleryContext) {
   const { t } = props;
   const [advanced, setAdvanced] = useState(false);
@@ -124,6 +152,7 @@ function Workbench(props: GalleryContext) {
           </p>}
         </section>
       </GalleryExample>
+      <ComparisonExample {...props} />
     </>
   );
 }

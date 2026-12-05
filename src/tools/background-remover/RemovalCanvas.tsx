@@ -5,7 +5,7 @@ import { Button, IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
 import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewPoint, type PreviewSize, type PreviewView } from '../image/preview-geometry';
 import { fullCrop } from '../image-resize-crop/geometry';
-import { ComparisonDivider } from './ComparisonDivider';
+import { ComparisonDivider } from '../../ui/ComparisonDivider';
 import { frameFor, type Composition } from './composition';
 import type { PreviewBackdrop } from './BackgroundControls';
 import { canvasTools, magicDirection, type EditingTool } from './editing-tools';
@@ -230,7 +230,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
         <div className={s.tools} role="group" aria-label={t('background-remover.editTools')}>
           {canvasTools.map(({ id, label, icon: Icon, shortcut }) => <Tooltip key={id}
             content={shortcut ? <>{t(label)} · <kbd>{shortcut}</kbd></> : t(label)}>
-            <IconButton label={t(label)} variant="ghost" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
+            <IconButton size="compact" label={t(label)} variant="ghost" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
               disabled={!image || disabled && id !== 'view'}
               onClick={() => onTool(id)}><Icon size={18} aria-hidden /></IconButton>
           </Tooltip>)}
@@ -297,7 +297,8 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
           <div className={s.picture} data-background={mode === 'mask' ? 'mask' : backdrop}
             style={{ width: width * current.scale, height: height * current.scale, translate: `${current.x}px ${current.y}px` }} />
           <canvas ref={canvas} className={s.composite} data-preview-mode={mode} aria-hidden />
-          {comparing && <ComparisonDivider t={t} viewport={size} value={split} onChange={setSplit}
+          {comparing && <ComparisonDivider label={t('background-remover.compareDivider')} beforeLabel={t('background-remover.before')}
+            afterLabel={t('background-remover.after')} viewport={size} value={split} onChange={setSplit}
             frame={{ left, top, width: width * current.scale, height: height * current.scale }} />}
           <div ref={cursor} hidden className={s.brushCursor} aria-hidden />
         </>}
@@ -309,10 +310,10 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     {previewControls}
     <div className={s.canvasFooter}>
       <div className={s.zoomButtons} role="group" aria-label={t('background-remover.zoom')}>
-        <Tooltip content={t('background-remover.zoomOut')}><IconButton label={t('background-remover.zoomOut')} variant="ghost" disabled={!image || current.scale <= range.min} onClick={() => zoom(0.8)}><MinusIcon size={18} aria-hidden /></IconButton></Tooltip>
-        <Tooltip content={t('background-remover.actual')}><Button aria-label={t('background-remover.actual')} variant="ghost" className={s.zoomReadout} disabled={!image} onClick={actualSize}>{image ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(current.scale) : '—'}</Button></Tooltip>
-        <Tooltip content={t('background-remover.zoomIn')}><IconButton label={t('background-remover.zoomIn')} variant="ghost" disabled={!image || current.scale >= range.max} onClick={() => zoom(1.25)}><PlusIcon size={18} aria-hidden /></IconButton></Tooltip>
-        <Tooltip content={t('background-remover.fit')}><IconButton label={t('background-remover.fit')} variant="ghost"
+        <Tooltip content={t('background-remover.zoomOut')}><IconButton size="compact" label={t('background-remover.zoomOut')} variant="ghost" disabled={!image || current.scale <= range.min} onClick={() => zoom(0.8)}><MinusIcon size={18} aria-hidden /></IconButton></Tooltip>
+        <Tooltip content={t('background-remover.actual')}><Button size="compact" aria-label={t('background-remover.actual')} variant="ghost" className={s.zoomReadout} disabled={!image} onClick={actualSize}>{image ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(current.scale) : '—'}</Button></Tooltip>
+        <Tooltip content={t('background-remover.zoomIn')}><IconButton size="compact" label={t('background-remover.zoomIn')} variant="ghost" disabled={!image || current.scale >= range.max} onClick={() => zoom(1.25)}><PlusIcon size={18} aria-hidden /></IconButton></Tooltip>
+        <Tooltip content={t('background-remover.fit')}><IconButton size="compact" label={t('background-remover.fit')} variant="ghost"
           disabled={!image} onClick={() => setCamera(undefined)}><CornersOutIcon size={18} aria-hidden /></IconButton></Tooltip>
       </div>
     </div>

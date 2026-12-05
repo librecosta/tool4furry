@@ -62,7 +62,7 @@ export function BackgroundControls({ t, locale, background, draft, invalidHex, o
       <div id={backdropLabel}>{t('background-remover.previewBackground')}</div>
       <div className={s.palette} role="group" aria-labelledby={backdropLabel}>
         {previewBackdrops.map(([value, key]) => <Tooltip key={value} content={t(key)}>
-          <IconButton label={t(key)} className={s.paletteButton} data-background={value} variant="ghost"
+          <IconButton size="compact" label={t(key)} className={s.paletteButton} data-background={value} variant="ghost"
             aria-pressed={backdrop === value} disabled={backdropDisabled} onClick={() => onBackdrop(value)}>
             {value.endsWith('checker') ? <CheckerboardIcon size={14} aria-hidden /> : null}
           </IconButton>
@@ -70,7 +70,7 @@ export function BackgroundControls({ t, locale, background, draft, invalidHex, o
       </div>
     </div>
     <SegmentedControl<BackgroundKind> label={t('background-remover.background')} value={kind} disabled={disabled}
-      density="compact" className={s.removalTrack} itemClassName={s.removalSegment}
+      density="compact" layout="fill"
       items={backgrounds.map(([value, key]) => ({ value, label: t(key) }))}
       onValueChange={value => {
         setPickerOpen(false);
@@ -79,7 +79,7 @@ export function BackgroundControls({ t, locale, background, draft, invalidHex, o
     {kind === 'solid' && preview.kind === 'solid' && <>
       <div className={s.palette} role="group" aria-label={t('background-remover.solid')}>
         {presets.map(color => <Tooltip key={color} content={color}>
-          <IconButton label={color} size="sm" variant="ghost" className={s.paletteButton} style={{ backgroundColor: color }}
+          <IconButton label={color} size="compact" variant="ghost" className={s.paletteButton} style={{ backgroundColor: color }}
             disabled={disabled} aria-pressed={preview.color.toUpperCase() === color} onClick={() => setColor(color)} children={null} />
         </Tooltip>)}
       </div>
@@ -89,7 +89,7 @@ export function BackgroundControls({ t, locale, background, draft, invalidHex, o
           error={invalidHex !== undefined ? t('background-remover.colorHex') : undefined}
           onChange={color => { if (hex.test(color)) setColor(color); else onInvalidHex(color); }} />
         <Tooltip content={t('background-remover.chooseColor')}>
-          <IconButton label={t('background-remover.chooseColor')} variant="ghost" size="sm" disabled={disabled}
+          <IconButton label={t('background-remover.chooseColor')} className={s.colorPickerToggle} variant="ghost" size="sm" disabled={disabled}
             aria-expanded={pickerOpen} aria-controls={picker} onClick={() => setPickerOpen(open => !open)}>
             <EyedropperIcon size={17} aria-hidden />
           </IconButton>
@@ -102,19 +102,17 @@ export function BackgroundControls({ t, locale, background, draft, invalidHex, o
     {kind === 'blur' && preview.kind === 'blur' && <SliderField label={t('background-remover.blurAmount')} value={preview.radius}
       min={1} max={80} unit=" px" disabled={disabled} accent="lavender" onValueChange={radius => onDraft({ kind: 'blur', radius })} />}
     {kind === 'image' && <>
-      <div className={s.backgroundIntake}>
-        <FileDropzone label={t(photo ? 'background-remover.replace' : 'background-remover.openBackground')}
-          accent="lavender" accept="image/*" disabled={disabled}
-          issueMessages={{ type: t('general.unsupportedFileType'), size: t('general.fileIsTooLarge'), count: t('general.tooManyFiles') }}
-          onFilesSelected={([file]) => onImage(file, fit)} />
-      </div>
+      <FileDropzone label={t(photo ? 'background-remover.replace' : 'background-remover.openBackground')}
+        appearance="condensed" accent="lavender" accept="image/*" disabled={disabled}
+        issueMessages={{ type: t('general.unsupportedFileType'), size: t('general.fileIsTooLarge'), count: t('general.tooManyFiles') }}
+        onFilesSelected={([file]) => onImage(file, fit)} />
       {photo && <span className={s.backgroundFile} title={photo.file.name}>{photo.file.name}</span>}
       <Button ref={assetButton} variant="ghost" size="sm" className={s.assetButton} aria-haspopup="dialog"
         disabled={disabled} onClick={() => setAssetsOpen(true)}>
-        <ImagesIcon size={17} aria-hidden />{t('background-remover.featuredAssets')}<CaretRightIcon size={14} aria-hidden />
+        <ImagesIcon size={17} aria-hidden />{t('background-remover.featuredAssets')}<CaretRightIcon size={14} className={s.assetChevron} aria-hidden />
       </Button>
       <SegmentedControl<BackgroundFit> label={t('background-remover.imageFit')} value={fit} disabled={disabled}
-        density="compact" className={s.removalTrack} itemClassName={s.removalSegment}
+        density="compact" layout="fill"
         items={[{ value: 'cover', label: t('background-remover.cover') }, { value: 'contain', label: t('background-remover.contain') }]}
         onValueChange={value => { if (photo) onFit(value); else setNewImageFit(value); }} />
       {assetsOpen !== undefined && <Suspense fallback={null}>

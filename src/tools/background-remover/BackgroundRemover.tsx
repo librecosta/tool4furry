@@ -528,7 +528,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           {adjustmentTools.map(({ id, label, icon: Icon, shortcut }) => {
             const title = t(label);
             return <Tooltip key={id} content={shortcut ? <>{title} · <kbd>{shortcut}</kbd></> : title}>
-              <IconButton label={title} variant="ghost" aria-keyshortcuts={shortcut} aria-pressed={tool === id}
+              <IconButton size="compact" label={title} className={s.captionButton} variant="ghost" aria-keyshortcuts={shortcut} aria-pressed={tool === id}
                 disabled={!source || editingDisabled} onClick={() => chooseTool(id)}>
                 <span className={s.toolbarCaption}><Icon size={18} aria-hidden /><span aria-hidden>{title}</span></span>
               </IconButton>
@@ -536,10 +536,10 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           })}
         </div>}
         historyControls={<div className={s.history} role="group" aria-label={t('background-remover.history')}>
-          <Tooltip content={<>{t('background-remover.undo')} · <kbd>{historyShortcutLabels.undo}</kbd></>}><IconButton
+          <Tooltip content={<>{t('background-remover.undo')} · <kbd>{historyShortcutLabels.undo}</kbd></>}><IconButton size="compact"
             label={t('background-remover.undo')} aria-keyshortcuts="Control+Z Meta+Z" variant="ghost"
             disabled={editingDisabled || mode === 'compare' || !editor?.canUndo} onClick={() => history(false)}><ArrowArcLeftIcon size={18} aria-hidden /></IconButton></Tooltip>
-          <Tooltip content={<>{t('background-remover.redo')} · <kbd>{historyShortcutLabels.redo}</kbd></>}><IconButton
+          <Tooltip content={<>{t('background-remover.redo')} · <kbd>{historyShortcutLabels.redo}</kbd></>}><IconButton size="compact"
             label={t('background-remover.redo')} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" variant="ghost"
             disabled={editingDisabled || mode === 'compare' || !editor?.canRedo} onClick={() => history(true)}><ArrowArcRightIcon size={18} aria-hidden /></IconButton></Tooltip>
         </div>}
@@ -549,7 +549,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
             fullscreen={fullscreen} onReset={resetEdits} onFullscreen={toggleFullscreen} onExport={format => void exportImage(format)} />
         </div>}
         fileActions={<div className={s.fileActions}>
-          <Tooltip content={openLabel}><IconButton label={openLabel} size="sm" variant="ghost"
+          <Tooltip content={openLabel}><IconButton size="compact" label={openLabel} className={`${s.captionButton} ${s.replaceButton}`} variant="ghost"
             disabled={!ready} onClick={openImage}>
             <span className={s.toolbarCaption}>
               <FolderOpenIcon size={18} aria-hidden /><span aria-hidden>{openLabel}</span>
@@ -582,7 +582,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
             const label = t(key);
             const compare = value === 'compare';
             return <Tooltip key={value} content={compare ? <>{label} · <kbd>{compareShortcut}</kbd></> : label}>
-              <IconButton label={label} variant="ghost" aria-pressed={mode === value} disabled={!source || cropOpen}
+              <IconButton size="compact" label={label} variant="ghost" aria-pressed={mode === value} disabled={!source || cropOpen}
                 aria-keyshortcuts={compare ? compareShortcut : undefined}
                 onClick={() => choosePreview(compare && mode === 'compare' ? beforeCompare.current : value)}>
                 <Icon size={18} aria-hidden />

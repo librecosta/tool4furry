@@ -25,17 +25,17 @@ export function WorkspaceActions({ t, canReset, canExport, fullscreen, onReset, 
   return <div className={s.quickActions} role="group" aria-label={t('background-remover.workspaceActions')}>
     <ConfirmDialog open={confirmReset} onOpenChange={setConfirmReset} title={reset}
       description={t('background-remover.resetEditsHint')} confirmLabel={reset} cancelLabel={t('background-remover.cancel')}
-      onConfirm={onReset} trigger={<IconButton label={reset} title={reset} variant="ghost" disabled={!canReset}>
+      onConfirm={onReset} trigger={<IconButton size="compact" label={reset} title={reset} variant="ghost" disabled={!canReset}>
         <ArrowCounterClockwiseIcon size={18} aria-hidden />
       </IconButton>} />
     <Tooltip content={screen}>
-      <IconButton label={screen} variant="ghost" aria-pressed={fullscreen} onClick={onFullscreen}><ScreenIcon size={18} aria-hidden /></IconButton>
+      <IconButton size="compact" label={screen} variant="ghost" aria-pressed={fullscreen} onClick={onFullscreen}><ScreenIcon size={18} aria-hidden /></IconButton>
     </Tooltip>
     <span className={s.quickDivider} aria-hidden />
     {formats.map(([format, name, Icon]) => {
       const label = t('background-remover.quickExport', { format: name });
       return <Tooltip key={format} content={label}>
-        <IconButton label={label} variant="ghost" disabled={!canExport} onClick={() => onExport(format)}><Icon size={18} aria-hidden /></IconButton>
+        <IconButton size="compact" label={label} variant="ghost" disabled={!canExport} onClick={() => onExport(format)}><Icon size={18} aria-hidden /></IconButton>
       </Tooltip>;
     })}
   </div>;

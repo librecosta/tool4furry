@@ -51,11 +51,11 @@ export function QrImageActions({ locale, body, source, onBody, container }: Prop
   }
 
   return <>
-    <IconButton label={mountainsLabel} title={mountainsLabel} variant="ghost"
+    <IconButton size="compact" label={mountainsLabel} title={mountainsLabel} variant="ghost"
       disabled={body.source.kind === 'mountains'} onClick={useMountains}>
       <MountainsIcon size={20} aria-hidden />
     </IconButton>
-    <IconButton ref={pickerButton} label={assetLabel} title={assetLabel} variant="ghost" onClick={() => {
+    <IconButton size="compact" ref={pickerButton} label={assetLabel} title={assetLabel} variant="ghost" onClick={() => {
       setPickerRequested(true);
       setPickerOpen(true);
     }}>

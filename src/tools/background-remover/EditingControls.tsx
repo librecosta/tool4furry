@@ -45,7 +45,7 @@ export function MaskControls({ t, tool, brush, onBrush, colorSettings, onColorSe
     </>}
     {magic && <>
       <SegmentedControl<ColorScope> label={t('background-remover.colorScope')} value={colorSettings.scope} disabled={disabled}
-        density="compact" className={s.removalTrack} itemClassName={s.removalSegment}
+        density="compact" layout="fill"
         items={[{ value: 'connected', label: t('background-remover.connected') }, { value: 'all', label: t('background-remover.allColors') }]}
         onValueChange={scope => onColorSettings({ ...colorSettings, scope })} />
       <SliderField label={t('background-remover.tolerance')} value={colorSettings.tolerance} unit="%" disabled={disabled}
@@ -63,7 +63,7 @@ export function MaskAdjustment({ t, adjustment, onAdjustment, onApply, onCancel,
     <div className={s.controlHeading}>
       <h2>{t('background-remover.mask')}</h2>
       <Tooltip content={reset}>
-        <IconButton label={reset} variant="ghost" size="sm" className={s.resetMask}
+        <IconButton label={reset} variant="ghost" size="compact"
           disabled={disabled || !modified && adjustment === 0} onClick={onReset}>
           <ArrowCounterClockwiseIcon size={16} aria-hidden />
         </IconButton>
@@ -91,7 +91,7 @@ export function CropControls({ t, onTransform, onSelectAll, onApply, onCancel, d
   return <section className={s.controlSection}>
     <h2>{t('background-remover.crop')}</h2>
     <div className={s.transformButtons}>
-      {transforms.map(([action, key, Icon]) => <Button key={action} variant="secondary" size="sm"
+      {transforms.map(([action, key, Icon]) => <Button key={action} className={s.transformButton} variant="secondary" size="sm"
         disabled={disabled} onClick={() => onTransform(action)}>
         <Icon size={17} aria-hidden />{t(key)}
       </Button>)}
@@ -114,7 +114,7 @@ export function ExportControls({ t, options, onOptions, dimensions, canTrim, dis
   const label = exportFormats.find(item => item.value === options.format)!.label;
   return <div className={s.controlSection}>
     <SegmentedControl<ExportSettings['format']> label={t('background-remover.exportFormatChoice')} value={options.format}
-      density="compact" className={s.removalTrack} itemClassName={s.removalSegment}
+      density="compact" layout="fill"
       items={exportFormats} disabled={saving} onValueChange={format => onOptions({ ...options, format })} />
     {options.format !== 'png' && <SliderField label={t('background-remover.quality')} value={options.quality}
       min={1} unit="%" disabled={saving} onValueChange={quality => onOptions({ ...options, quality })} accent="lavender" />}

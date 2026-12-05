@@ -8,8 +8,6 @@
     padding-block-end: var(--t4f-space-24);
     color: var(--t4f-text-primary);
     font-size: 14px;
-
-    button { touch-action: manipulation; }
   }
 
   .shell[data-fullscreen] {
@@ -61,8 +59,6 @@
   }
 
   .toolbar {
-    --toolbar-button-width: 34px;
-    --toolbar-button-height: 34px;
     --toolbar-divider: color-mix(in srgb, var(--t4f-text-secondary) 30%, transparent);
     grid-area: toolbar;
     flex-wrap: wrap;
@@ -75,13 +71,6 @@
   .fileActions { margin-inline-start: auto; }
 
   .toolbar :is(.tools, .adjustments, .history, .fileActions) { gap: 2px; }
-  .toolbar button {
-    inline-size: var(--toolbar-button-width);
-    block-size: var(--toolbar-button-height);
-    min-inline-size: 0;
-    min-block-size: 0;
-    padding: 0;
-  }
 
   .adjustments, .history, .fileActions {
     position: relative;
@@ -107,22 +96,27 @@
     > span { display: none; }
   }
 
+  .replaceButton { font-size: 13px; }
+
   @container (min-width: 740px) {
-    .toolbar button:has(.toolbarCaption) { inline-size: auto; padding-inline: var(--t4f-space-8); }
+    .captionButton {
+      --t4f-compact-icon-width: auto;
+      --t4f-compact-icon-padding: var(--t4f-space-8);
+    }
     .toolbarCaption > span { display: inline; }
   }
 
   @media (pointer: coarse) {
     .toolbar {
-      --toolbar-button-width: 40px;
-      --toolbar-button-height: 44px;
+      --t4f-compact-icon-width: 40px;
+      --t4f-compact-button-height: 44px;
     }
   }
 
   @container (max-width: 440px) {
     .toolbar {
-      --toolbar-button-width: 36px;
-      --toolbar-button-height: 42px;
+      --t4f-compact-icon-width: 36px;
+      --t4f-compact-button-height: 42px;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       padding-inline: var(--t4f-space-4);
@@ -142,8 +136,6 @@
     padding: 3px;
     border-radius: var(--t4f-radius-md);
     background: var(--t4f-surface-panel);
-
-    button { inline-size: 34px; block-size: 34px; min-inline-size: 0; min-block-size: 0; padding: 0; }
   }
 
   .leftControls {
@@ -233,63 +225,6 @@
     pointer-events: none;
   }
 
-  .compareLine, .compareDrag {
-    position: absolute;
-    transform: translateX(-50%);
-  }
-
-  .compareLine {
-    inline-size: 2px;
-    border-radius: 999px;
-    background: linear-gradient(to bottom, transparent, #fffd 10% 90%, transparent);
-    filter: drop-shadow(0 0 2px #17172088);
-    pointer-events: none;
-  }
-
-  .compareDrag {
-    display: grid;
-    inline-size: 44px;
-    place-items: center;
-    touch-action: none;
-    cursor: ew-resize;
-    outline: none;
-
-    &:active { cursor: grabbing; }
-  }
-
-  .compareHandle {
-    display: flex;
-    inline-size: 42px;
-    block-size: 28px;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--t4f-surface-floating) 82%, transparent);
-    backdrop-filter: blur(8px);
-    color: var(--t4f-text-primary);
-    box-shadow: var(--t4f-shadow-soft);
-    pointer-events: none;
-  }
-
-  .compareDrag:is(:hover, :active) .compareHandle { background: var(--t4f-surface-floating); }
-  .compareDrag:focus-visible .compareHandle { outline: 2px solid var(--t4f-focus); outline-offset: 2px; }
-
-  @media (forced-colors: active) {
-    .compareLine { background: CanvasText; filter: none; }
-    .compareHandle { background: ButtonFace; color: ButtonText; }
-  }
-
-  .compareLabel {
-    position: absolute;
-    border-radius: var(--t4f-radius-sm);
-    background: #18181bcb;
-    color: white;
-    padding: 3px 7px;
-    font-size: 12px;
-    pointer-events: none;
-  }
-
   .brushCursor {
     position: absolute;
     inset: 0 auto auto 0;
@@ -332,7 +267,10 @@
     text-align: end;
   }
 
-  .shortcutsTrigger { inline-size: 40px; min-inline-size: 0; padding-inline: 0; }
+  .shortcutsTrigger {
+    --t4f-compact-icon-width: 40px;
+    --t4f-compact-button-height: 44px;
+  }
 
   .shortcuts {
     width: min(330px, calc(100vw - 24px));
@@ -348,7 +286,7 @@
   .intake { width: min(80%, 410px); }
   .canvasFooter { grid-area: footer; min-height: 44px; padding: 0 var(--t4f-space-8) var(--t4f-space-4); }
   .zoomButtons { margin-inline-start: auto; }
-  .zoomButtons .zoomReadout { inline-size: 52px; }
+  .zoomReadout { inline-size: 52px; padding-inline: 0; }
 
   .inspector {
     align-self: stretch;
@@ -369,15 +307,19 @@
   .run { width: 100%; }
   .note { font-size: 12px; line-height: 1.5; margin: 0; color: var(--t4f-text-secondary); }
   .controlSection { display: grid; gap: var(--t4f-space-8); min-width: 0; }
-  .controlHeading { display: flex; gap: var(--t4f-space-8); align-items: center; }
-  .controlHeading { justify-content: space-between; }
-  .resetMask { min-block-size: 32px; min-inline-size: 32px; padding: 0; }
+  .controlHeading {
+    --t4f-compact-button-height: 32px;
+    display: flex;
+    gap: var(--t4f-space-8);
+    align-items: center;
+    justify-content: space-between;
+  }
   .pairedActions, .transformButtons {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--t4f-space-8);
   }
-  .transformButtons button {
+  .transformButton {
     padding-inline: var(--t4f-space-4);
     svg { flex-shrink: 0; }
   }
@@ -395,11 +337,7 @@
   }
   .paletteButton {
     --checker-size: 12px;
-    inline-size: 32px;
-    block-size: 32px;
-    min-inline-size: 0;
-    min-block-size: 0;
-    padding: 0;
+    --t4f-compact-button-height: 32px;
     border: 1px solid var(--t4f-control-border);
     border-radius: var(--t4f-radius-sm);
     &[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--t4f-accent); }
@@ -410,31 +348,11 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
     gap: var(--t4f-space-4);
-    > button { margin-block-start: 23px; }
   }
-  .assetButton {
-    justify-content: flex-start;
-    text-align: start;
-    > span { flex: 1; }
-    svg:last-child { margin-inline-start: auto; }
-  }
-  .backgroundIntake button { min-block-size: 96px; padding: var(--t4f-space-12); }
+  .colorPickerToggle { margin-block-start: 23px; }
+  .assetButton { display: grid; grid-template-columns: minmax(0, 1fr); text-align: start; }
+  .assetChevron { margin-inline-start: auto; }
   .backgroundFile { min-width: 0; overflow-wrap: anywhere; color: var(--t4f-text-secondary); }
-
-  .removalTrack { gap: var(--t4f-space-4); background: var(--t4f-surface-panel); }
-
-  .removalSegment {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--t4f-space-4);
-    flex: 1 1 0;
-    min-inline-size: 0;
-    padding-inline: var(--t4f-space-4);
-
-    svg { flex-shrink: 0; }
-    &:disabled { opacity: 0.48; }
-  }
 
   .removalDetails {
     display: grid;
@@ -537,8 +455,8 @@
   }
 
   @media (max-width: 380px) {
-    .previewModes button, .zoomButtons button { inline-size: 28px; }
-    .zoomButtons .zoomReadout { inline-size: 44px; }
+    .previewModes, .zoomButtons { --t4f-compact-icon-width: 28px; }
+    .zoomReadout { inline-size: 44px; }
     .status { align-items: start; }
   }
 }
