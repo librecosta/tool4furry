@@ -52,7 +52,7 @@ describe('static tool discovery', () => {
       ]);
       expect(getHomepageEntries(region, undefined, [], true)).toEqual([]);
       const categoryOrder = [
-        'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata',
+        'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover',
         'qr-code-generator', 'color-contrast',
         'video-frame-extractor', 'code-image-generator', 'svg-converter',
         'audio-trimmer',
@@ -64,14 +64,15 @@ describe('static tool discovery', () => {
       ];
       const published = entries.filter(entry => entry.status === 'published');
       expect(getCatalogEntries(region)).toEqual(published);
-      expect(published).toEqual(entries);
+      expect(entries.filter(entry => entry.status !== 'published').map(entry => [entry.id, entry.status]))
+        .toEqual([['background-remover', 'draft']]);
       expect(getHomepageEntries(region).map(entry => entry.id)).toEqual([
         'image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor',
       ]);
       for (const dev of [false, true]) {
         expect(getCatalogSections(region, undefined, dev).flatMap(section =>
           section.groups.flatMap(group => group.entries.map(entry => entry.id)),
-        )).toEqual(categoryOrder);
+        )).toEqual(dev ? categoryOrder : categoryOrder.filter(id => id !== 'background-remover'));
       }
       expect(imageConverterDefinition.status).toBe('published');
       expect(imageResizeCropDefinition.status).toBe('published');

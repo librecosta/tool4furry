@@ -2,6 +2,8 @@
 
 Background Remover runs a dedicated worker on demand. The tool is registered as a draft and opens at `/tools/background-remover/` in DEV. The tool and its prepared weights are outside both regional production outputs.
 
+The DEV tool uses the normal [regional language routes](localization.md). Its interface, directory copy and static guide are available in every published Global locale and both CN locales.
+
 ## Local setup
 
 Install with the repository's pinned pnpm, then point the preparer at a local directory containing the two R0-E weights.

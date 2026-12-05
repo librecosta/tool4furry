@@ -1,20 +1,20 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 
 export const backgroundRemoverDefinition = {
   id: 'background-remover', slug: 'background-remover', category: 'images', group: 'image-processing',
   mode: 'custom', status: 'draft', regions: ['cn', 'global'],
   copy: {
+    ...localizedToolCopy['background-remover'],
     en: {
-      title: 'Background Remover',
-      description: 'Remove image backgrounds, refine the mask, and compose your result locally.',
+      title: "Background Remover",
+      description: "Remove image backgrounds with local AI, refine cutouts, replace backgrounds, crop and export in multiple formats.",
+      summary: "Remove backgrounds, refine cutouts and export your images.",
     },
     zh: {
-      title: '背景移除',
-      description: '在浏览器本地移除图片背景、修整遮罩并合成结果。',
-    },
-    'zh-Hant': {
-      title: '背景移除',
-      description: '在瀏覽器本機移除圖片背景、修整遮罩並合成結果。',
+      title: "背景移除",
+      description: "本地 AI 抠图，支持手动修边、背景替换、裁剪与多格式导出。",
+      summary: "移除图片背景，自由修整和导出抠图结果。",
     },
   },
 } satisfies ToolDefinition;
