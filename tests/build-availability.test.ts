@@ -21,7 +21,7 @@ describe('Registry compile-time availability projection', () => {
       'import.meta.env.T4F_TOOL_COMIC_PAGE_ORGANIZER_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_IMAGE_WATERMARK_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_EXIF_METADATA_AVAILABLE': 'true',
-      'import.meta.env.T4F_TOOL_BACKGROUND_REMOVER_AVAILABLE': 'false',
+      'import.meta.env.T4F_TOOL_BACKGROUND_REMOVER_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_PDF_MERGE_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_PDF_SPLIT_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_IMAGES_TO_PDF_AVAILABLE': 'true',
