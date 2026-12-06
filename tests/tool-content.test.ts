@@ -19,6 +19,49 @@ import { definition as audioTrimmer } from '../src/tools/audio-trimmer/definitio
 import { definition as markdownEditor } from '../src/tools/markdown-editor/definition';
 import { definition as csv } from '../src/tools/csv-json-converter/definition';
 import { definition as codeImage } from '../src/tools/code-image-generator/definition';
+import { backgroundRemoverDefinition } from '../src/tools/background-remover/definition';
+import { getCatalogEntries } from '../src/site/catalog';
+import { localizedPath, publishedLocales } from '../src/i18n/locale';
+import { auditScopeMessages } from '../src/i18n/tool-messages';
+import { publicPageGraph } from '../src/site/page-variants';
+
+describe('Background Remover content and publication', () => {
+  const tool = backgroundRemoverDefinition;
+  const path = `/tools/${tool.slug}/`;
+
+  it.each(publishedLocales('global'))('provides complete published %s guide, catalog copy and UI messages', locale => {
+    const [page, copy] = [
+      getToolPageContent(tool, 'global', undefined, false, locale),
+      tool.copy[locale],
+    ];
+    const entry = getCatalogEntries('global', [tool], false, locale)[0];
+    expect(entry).toMatchObject({ ...copy, href: localizedPath(path, 'global', locale), status: 'published', roles: ['painter', 'operations'] });
+    expect(copy.summary.trim()).not.toBe('');
+    expect(page.h1).toBe(copy.title);
+    expect(page.title).toMatch(/ \| Tool4Furry$/);
+    expect(page.features).toHaveLength(6);
+    expect(page.steps).toHaveLength(4);
+    expect(page.limitations).toHaveLength(7);
+    expect(page.faq).toHaveLength(8);
+    const audit = auditScopeMessages('background-remover', locale);
+    expect(audit.diagnostics).toEqual([]);
+    expect(audit.fallbackKeys).toEqual([]);
+    if (locale !== 'en') {
+      const english = getToolPageContent(tool, 'global', undefined, false, 'en');
+      expect(page.description).not.toBe(english.description);
+      expect(page.intro).not.toBe(english.intro);
+      expect(page.faq?.some((item, index) => item.answer === english.faq?.[index]?.answer)).toBe(false);
+    }
+  });
+
+  it.each(tool.regions)('includes the tool in the %s directory and public page graph', region => {
+    for (const locale of publishedLocales(region)) {
+      const href = localizedPath(path, region, locale);
+      expect(getCatalogEntries(region, [tool], false, locale)[0]?.href).toBe(href);
+      expect(publicPageGraph.find(href, region)).toBeDefined();
+    }
+  });
+});
 
 const content = {
   title: 'Test — Tool4Furry',
@@ -356,6 +399,10 @@ describe('Astro-only content boundary', () => {
       getToolPageContent({ ...one, status: 'draft' }, 'cn', map),
     ).toThrow('Unpublished');
     expect(getToolPageContent({ ...one, status: 'draft' }, 'cn', map, true)).toEqual(content);
+    const draft = { ...one, status: 'draft' as const, copy: { en: one.copy.en } };
+    expect(getToolPageContent(draft, 'global', {}, true, 'ja')).toMatchObject({
+      h1: one.copy.en.title, intro: one.copy.en.description,
+    });
     expect(() => getToolPageContent({ ...one, regions: ['cn'] }, 'global', map, true)).toThrow('Unpublished');
     expect(() =>
       assertPublishedContent([{ ...one, regions: ['cn'] }], {

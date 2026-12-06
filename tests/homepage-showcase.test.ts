@@ -27,10 +27,11 @@ import { imageCompressorDefinition } from '../src/tools/image-compressor/definit
 import { comicPageOrganizerDefinition } from '../src/tools/comic-page-organizer/definition';
 import { imageWatermarkDefinition } from '../src/tools/image-watermark/definition';
 import { exifMetadataDefinition } from '../src/tools/exif-metadata/definition';
+import { backgroundRemoverDefinition } from '../src/tools/background-remover/definition';
 import { fixtureTools } from './fixtures/tools';
 import type { ToolDefinition } from '../src/tools/types';
 
-describe('four-slot featured presentation', () => {
+describe('featured presentation', () => {
   it('keeps delivered imported artwork and leaves optional media absent', () => {
     expect(hasHomeMedia(homepageMedia.feedback), homepageMedia.feedback.src).toBe(true);
     expect(hasHomeMedia(homepageMedia.collaboration)).toBe(true);
@@ -53,22 +54,22 @@ describe('four-slot featured presentation', () => {
     }
   });
 
-  it.each([0, 1, 3, 4])('shows exactly %i selected entries without filling slots', count => {
+  it.each([0, 1, 3, 4, 5])('shows exactly %i selected entries without filling slots', count => {
     const registry = fixtureTools(8);
     const selected = registry.slice(0, count).map(tool => tool.id);
     const cards = getFeaturedShowcase(getHomepageEntries('cn', registry, selected));
     expect(cards.map(card => card.id)).toEqual(selected);
   });
 
-  it.each(['cn', 'global'] as const)('shows four Published cards in %s production and DEV', region => {
+  it.each(['cn', 'global'] as const)('shows the five published picks in %s', region => {
     for (const locale of ['zh', 'en'] as const) {
       const entries = getHomepageEntries(region, undefined, undefined, true, locale);
       const cards = getFeaturedShowcase(entries);
-      expect(cards.map(card => card.id)).toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor']);
+      expect(cards.map(card => card.id)).toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover']);
       expect(cards[0].description).toBe(imageConverterDefinition.copy[locale]!.summary);
       expect(entries[0].description).toBe(imageConverterDefinition.copy[locale]!.description);
       expect(cards[0].href).toBe(entries[0].href);
-      expect(cards.map(card => card.status)).toEqual(['published', 'published', 'published', 'published']);
+      expect(cards.every(card => card.status === 'published')).toBe(true);
       expect(getFeaturedShowcase(getHomepageEntries(region, undefined, undefined, false, locale))).toEqual(cards);
     }
     expect(imageConverterDefinition.status).toBe('published');
@@ -118,7 +119,7 @@ describe('homepage editorial role projection', () => {
   const regex = tools.find(tool => tool.id === 'regex-tester')!;
   const uuid = tools.find(tool => tool.id === 'uuid-generator')!;
   const associatedRoles = ['painter', 'composer', 'developer', 'animator', 'operations', 'studio'];
-  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, qrCodeDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
+  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, backgroundRemoverDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, qrCodeDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
   const roleTools = (id: string, list = publishedTools) => {
     const ordered = id === 'operations'
       ? [...list.filter(tool => !['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id)), ...list.filter(tool => ['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id))]
@@ -129,6 +130,7 @@ describe('homepage editorial role projection', () => {
     ];
     if (id === 'composer') return list.filter(tool => tool.id === 'audio-trimmer');
     return ordered.filter(tool => !['pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'color-contrast'].includes(tool.id) && (tool.id !== 'palette-extractor' || ['painter', 'animator'].includes(id)) &&
+      (tool.id !== 'background-remover' || ['painter', 'operations'].includes(id)) &&
       (tool.id !== 'comic-page-organizer' || ['painter', 'animator'].includes(id)) &&
       (tool.id !== 'file-hash' || id === 'developer') &&
       (tool.id !== 'text-cleaner' || id === 'operations') &&
@@ -167,8 +169,7 @@ describe('homepage editorial role projection', () => {
         expect(role.entries.filter(entry => entry.status === 'draft').map(entry=>entry.id)).toEqual(role.toolIds.filter(id=>tools.some(tool=>tool.id===id&&tool.status==='draft')).slice(0,12-productionRole.entries.length));
       }
     }
-    expect(publishedTools).toHaveLength(tools.length);
-    expect(publishedTools.map(tool => tool.status)).toEqual(Array(tools.length).fill('published'));
+    expect(publishedTools.map(tool => tool.id).sort()).toEqual(tools.filter(tool => tool.status === 'published').map(tool => tool.id).sort());
   });
 
   it.each(['cn', 'global'] as const)('keeps %s editorial IDs behind Registry Draft and region filtering in both locales', region => {
@@ -192,7 +193,7 @@ describe('homepage editorial role projection', () => {
       expect(getRoleShowcases(region, locale, false, list).flatMap(role => role.entries)).toEqual([]);
       expect(getRoleShowcases(region, locale, true, list).flatMap(role => role.entries)).toEqual([]);
     }
-    expect(publishedTools.map(tool => tool.status)).toEqual(Array(tools.length).fill('published'));
+    expect(publishedTools.every(tool => tool.status === 'published')).toBe(true);
   });
 
   it('deduplicates editorial IDs, ignores unknown/unavailable IDs, and caps each role at twelve', () => {

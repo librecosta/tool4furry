@@ -5,7 +5,7 @@ import controls from './controls.module.scss';
 
 export interface ButtonProps extends ComponentProps<'button'> {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'field';
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'compact';
   loading?: boolean;
 }
 
@@ -20,7 +20,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const variantClassName = variant === 'field' ? controls.fieldButton : controls[variant];
-  const classes = [controls.button, variantClassName, size === 'sm' && controls.small,
+  const classes = [controls.button, variantClassName, size === 'sm' && controls.small, size === 'compact' && controls.compactButton,
     (props['aria-pressed'] === true || props['aria-pressed'] === 'true') && controls.active,
     className].filter(Boolean).join(' ');
   return (
@@ -41,6 +41,8 @@ export function Button({
 
 export function IconButton({
   label,
+  size,
+  className,
   children,
   ...props
 }: Omit<ButtonProps, 'children' | 'aria-label'> & {
@@ -48,7 +50,8 @@ export function IconButton({
   children: ReactNode;
 }) {
   return (
-    <Button {...props} aria-label={label}>
+    <Button {...props} aria-label={label} size={size}
+      className={[size === 'compact' && controls.compactIconButton, className].filter(Boolean).join(' ')}>
       {children}
     </Button>
   );

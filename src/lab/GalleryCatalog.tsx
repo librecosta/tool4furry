@@ -1,4 +1,6 @@
+import { localizedPath } from '../i18n/locale';
 import type { GalleryContext } from './GalleryExample';
+import type { LabMessages } from './messages';
 import styles from './GalleryCatalog.module.scss';
 
 const available = [
@@ -12,13 +14,16 @@ const available = [
   ['disclosure', 'Accordion / Collapsible'],
   ['overlays', 'Tooltip / Popover / Dialog / File Preview'],
   ['feedback', 'Toast / Inline Alert / Progress / Meter / Skeleton / Spinner / Empty State'],
-  ['files', 'FileDropzone / FileTaskList'],
-  ['workbench', 'Form / Batch / Text / Canvas Workbench'],
+  ['files', 'FileDropzone / FileTaskList / CreativeAssetPicker'],
+  ['workbench', 'Form / Batch / Text / Canvas Workbench / Comparison Divider'],
 ] as const;
 
-type PlannedEntry = readonly [name: string, zhUse: string, enUse: string, basis?: string];
+type PlannedBasis = string | readonly [label: keyof LabMessages, tool: string];
+type PlannedEntry = readonly [name: string, zhUse: string, enUse: string, basis?: PlannedBasis];
+const backgroundRemover = ['galleryBackgroundRemover', 'background-remover'] as const;
 const planned = [
   { group: 'Inputs', zh: '输入', entries: [
+    ['Color Swatches', '从色块中选择预览或输出颜色。', 'Choose a preview or output color from swatches.', backgroundRemover],
     ['Multi Select', '从一个列表选择多个值。', 'Select several values from one list.', 'SelectField'],
     ['Tag Input / Chip', '输入、编辑并移除多个标签。', 'Enter, edit, and remove tags.'],
     ['Password Field', '为凭据输入提供明确的可见性开关。', 'Enter a credential with an explicit visibility control.', 'TextField'],
@@ -30,7 +35,7 @@ const planned = [
   { group: 'Actions', zh: '操作', entries: [
     ['Command Palette', '从工具集里搜索并执行操作。', 'Find and run a command from a set of tools.', 'ComboboxField'],
     ['Advanced Submenu', '按层级组织大量菜单操作。', 'Group menu actions in nested levels.', 'Dropdown Menu'],
-    ['Shortcut Help', '展示页面可用快捷键和按键组合。', 'Discover keyboard commands available on a page.', 'Menu shortcut text'],
+    ['Shortcut Help', '展示页面可用快捷键和按键组合。', 'Discover keyboard commands available on a page.', backgroundRemover],
   ] },
   { group: 'Data display', zh: '数据展示', entries: [
     ['Table / Data Grid', '按列展示、浏览和操作结构化数据。', 'Browse and work with structured data in columns.', 'CSV/JSON Converter'],
@@ -58,7 +63,7 @@ const planned = [
   ] },
 ] as const satisfies readonly { group: string; zh: string; entries: readonly PlannedEntry[] }[];
 
-export default function GalleryCatalog({ locale }: GalleryContext) {
+export default function GalleryCatalog({ locale, region, t }: GalleryContext) {
   const zh = locale === 'zh';
   return (
     <div className={styles.catalog} data-gallery-catalog>
@@ -78,7 +83,9 @@ export default function GalleryCatalog({ locale }: GalleryContext) {
                 <div key={name}>
                   <dt>{name}</dt>
                   <dd>{zh ? zhUse : enUse}</dd>
-                  {basis && <dd className={styles.basis}>{zh ? '可参考' : 'Existing basis'} · {basis}</dd>}
+                  {basis && <dd className={styles.basis}>{zh ? '可参考' : 'Existing basis'} · {typeof basis === 'string'
+                    ? basis
+                    : <a href={localizedPath(`/tools/${basis[1]}/`, region, locale)}>{t[basis[0]]}</a>}</dd>}
                 </div>
               ))}
             </dl>

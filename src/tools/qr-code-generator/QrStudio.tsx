@@ -102,7 +102,7 @@ function ArtworkSettingsCard({ label, icon, anchor, container, wide, children }:
   children: ReactNode;
 }) {
   return <Popover.Root>
-    <Popover.Trigger render={<IconButton label={label} title={label} variant="ghost">{icon}</IconButton>} />
+    <Popover.Trigger render={<IconButton size="compact" className={s.cameraSetting} label={label} title={label} variant="ghost">{icon}</IconButton>} />
     <Popover.Portal container={container}>
       <Popover.Positioner anchor={anchor} className={parameters.settingsPositioner} side="bottom" align="end"
         sideOffset={8} collisionPadding={12}>
@@ -631,21 +631,21 @@ export default function QrStudio({ locale }: ToolProps) {
               </span>
             </Tooltip>}
             <div className={s.cameraLeft} role="group" aria-label={t("qr-code-generator.viewActions")}>
-              <IconButton label={fullscreenLabel} title={fullscreenLabel} variant="ghost" onClick={() => void toggleFullscreen()}>
+              <IconButton size="compact" label={fullscreenLabel} title={fullscreenLabel} variant="ghost" onClick={() => void toggleFullscreen()}>
                 {fullscreen ? <ArrowsInIcon size={20} aria-hidden /> : <ArrowsOutIcon size={20} aria-hidden />}
               </IconButton>
-              {mode === '2d' && <IconButton label={resetStyleLabel} title={resetStyleLabel} variant="ghost"
+              {mode === '2d' && <IconButton size="compact" label={resetStyleLabel} title={resetStyleLabel} variant="ghost"
                 onClick={() => selectStyle(recipe.style.id, true)}>
                 <ArrowCounterClockwiseIcon size={20} aria-hidden />
               </IconButton>}
               {mode === '2d' && qrFormats.map(format => {
                 const Icon = formatIcons[format];
                 const name = format.toUpperCase();
-                return <IconButton key={format} variant="ghost" label={t("qr-code-generator.download2d", { name })}
+                return <IconButton size="compact" key={format} variant="ghost" label={t("qr-code-generator.download2d", { name })}
                   title={t("qr-code-generator.quickExport", { name })}
                   disabled={fileJob.busy || !fileKey(format)} onClick={() => download(format)}><Icon size={20} aria-hidden /></IconButton>;
               })}
-              {mode === '2d' && fileJob.busy && !cancelled && <IconButton variant="ghost"
+              {mode === '2d' && fileJob.busy && !cancelled && <IconButton size="compact" variant="ghost"
                 label={t("qr-code-generator.cancelDownload")} onClick={cancelDownload}><XIcon size={20} aria-hidden /></IconButton>}
             </div>
           </div>

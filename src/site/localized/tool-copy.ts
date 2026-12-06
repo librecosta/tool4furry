@@ -1,4 +1,71 @@
 export const localizedToolCopy = {
+  "background-remover": {
+    "zh-Hant": {
+      title: "背景移除",
+      description: "在本機使用 AI 去背，支援手動修邊、替換背景、裁切與多種匯出格式。",
+      summary: "移除圖片背景，自由修整並匯出去背結果。",
+    },
+    "ja": {
+      title: "背景削除",
+      description: "端末内の AI で画像の背景を除去。輪郭の手直し、背景の差し替え、切り抜き、複数形式での書き出しに対応。",
+      summary: "背景を削除し、切り抜きを整えて画像を書き出せます。",
+    },
+    "ko": {
+      title: "배경 제거",
+      description: "기기에서 AI로 이미지 배경을 제거하고, 가장자리 보정, 배경 교체, 자르기 및 여러 형식으로 내보내기를 할 수 있습니다.",
+      summary: "이미지 배경을 제거하고 결과를 다듬어 내보내세요.",
+    },
+    "es": {
+      title: "Eliminar fondo",
+      description: "Elimina fondos con IA local, afina los recortes, cambia el fondo, recorta y exporta en varios formatos.",
+      summary: "Elimina fondos, retoca los recortes y exporta tus imágenes.",
+    },
+    "pt-BR": {
+      title: "Remover fundo",
+      description: "Remova fundos com IA local, refine os recortes, troque o fundo e exporte em vários formatos.",
+      summary: "Remova fundos, refine os recortes e exporte suas imagens.",
+    },
+    "de": {
+      title: "Hintergrund entfernen",
+      description: "Entferne Bildhintergründe mit lokaler KI, verfeinere Kanten, ersetze den Hintergrund und exportiere dein Bild in mehreren Formaten.",
+      summary: "Entferne den Hintergrund, verfeinere den Freisteller und exportiere dein Bild.",
+    },
+    "fr": {
+      title: "Suppression d’arrière-plan",
+      description: "Supprimez l’arrière-plan de vos images avec une IA locale, affinez le détourage, changez le fond, recadrez et exportez dans plusieurs formats.",
+      summary: "Détourez, retouchez et exportez vos images.",
+    },
+    "ru": {
+      title: "Удаление фона",
+      description: "Удаляйте фон с помощью локального ИИ, уточняйте края, меняйте фон, кадрируйте и экспортируйте изображения в разных форматах.",
+      summary: "Удаляйте фон, редактируйте контуры и сохраняйте изображения.",
+    },
+    "it": {
+      title: "Rimozione sfondo",
+      description: "Rimuovi lo sfondo con l’IA sul dispositivo, rifinisci i contorni, cambia sfondo, ritaglia ed esporta in più formati.",
+      summary: "Rimuovi lo sfondo, ritocca il risultato ed esporta le immagini.",
+    },
+    "nl": {
+      title: "Achtergrond verwijderen",
+      description: "Verwijder fotoachtergronden met lokale AI, werk randen bij, vervang de achtergrond, snijd bij en exporteer in verschillende indelingen.",
+      summary: "Verwijder achtergronden, werk uitsneden bij en exporteer je afbeeldingen.",
+    },
+    "pl": {
+      title: "Usuwanie tła",
+      description: "Usuwaj tło obrazów lokalnie z pomocą AI. Poprawiaj krawędzie, zmieniaj tło, kadruj i eksportuj do różnych formatów.",
+      summary: "Usuń tło, dopracuj wycięcie i wyeksportuj obraz.",
+    },
+    "tr": {
+      title: "Arka plan kaldırma",
+      description: "Cihazda çalışan yapay zekâyla arka planı kaldırın, kenarları düzeltin, arka planı değiştirin, kırpın ve farklı biçimlerde dışa aktarın.",
+      summary: "Arka planı kaldırın, kesimi düzeltin ve görseli dışa aktarın.",
+    },
+    "id": {
+      title: "Penghapus Latar Belakang",
+      description: "Hapus latar gambar dengan AI lokal, rapikan tepi, ganti latar, pangkas, dan ekspor dalam berbagai format.",
+      summary: "Hapus latar, rapikan hasil potongan, dan ekspor gambar Anda.",
+    },
+  },
   "audio-trimmer": {
     "zh-Hant": {
       "title": "音訊剪輯",

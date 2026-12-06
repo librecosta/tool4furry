@@ -16,7 +16,7 @@ export interface FileDropzoneProps extends FileConstraints {
   label: string;
   hint?: string;
   disabled?: boolean;
-  appearance?: 'expanded' | 'compact';
+  appearance?: 'expanded' | 'condensed' | 'compact';
   /** Opt-in visual accent; file handling and default styling stay unchanged. */
   accent?: 'lavender';
   issueMessages: Record<FileIssueReason, string>;
@@ -114,7 +114,7 @@ export function FileDropzone({
         className={[
           controls.button,
           styles.zone,
-          appearance === 'compact' && styles.compact,
+          appearance !== 'expanded' && styles[appearance],
           accent === 'lavender' && styles.accentTransition,
           isDragging && styles.dragging,
           issues.length > 0 && !isDragging && controls.invalid,

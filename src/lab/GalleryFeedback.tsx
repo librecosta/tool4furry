@@ -52,6 +52,31 @@ const copy = {
   },
 } as const;
 
+function ProcessingExample(props: GalleryContext) {
+  const { locale, t } = props;
+  const zh = locale === 'zh';
+  const [stage, setStage] = useState<'reading' | 'processing' | 'complete' | 'cancelled'>('reading');
+  const measured = stage === 'reading';
+  const active = measured || stage === 'processing';
+  const reading = zh ? '正在读取资源' : 'Reading resources';
+  const cancelled = zh ? '已取消' : 'Cancelled';
+  const [progress, setProgress] = useState(60);
+  return <GalleryExample {...props} title={zh ? '阶段式处理反馈' : 'Staged Processing Feedback'}
+    source={['src/ui/Progress.tsx', 'src/tools/background-remover/RemovalControls.tsx']}
+    consumers={[[t.galleryBackgroundRemover, 'background-remover']]}
+    snippet={'<Progress label={stageLabel} value={measured ? percent : undefined} />\n<Button onClick={cancel}>Cancel</Button>'}>
+    {active ? <Progress label={measured ? reading : t.running} value={measured ? progress : undefined} locale={locale} />
+      : <p role="status">{stage === 'complete' ? t.done : cancelled}</p>}
+    {measured && <SliderField label={zh ? '示例读取进度' : 'Sample read progress'} value={progress} unit="%" onValueChange={setProgress} />}
+    <div className={s.processingActions}>
+      <Button onClick={() => setStage(measured ? 'processing' : active ? 'complete' : 'reading')}>
+        {active ? t.advance : (zh ? '重新开始' : 'Restart')}
+      </Button>
+      {active && <Button variant="ghost" onClick={() => setStage('cancelled')}>{t.cancel}</Button>}
+    </div>
+  </GalleryExample>;
+}
+
 export function GalleryFeedback(props: GalleryContext) {
   const { locale, t } = props;
   const c = copy[locale === 'zh' ? 'zh' : 'en'];
@@ -72,6 +97,7 @@ export function GalleryFeedback(props: GalleryContext) {
         <SliderField label={c.adjust} value={progress} onValueChange={setProgress} />
         <Progress label={c.indeterminate} locale={locale} />
       </GalleryExample>
+      <ProcessingExample {...props} />
       <GalleryExample {...props} title="Meter" source={['src/ui/Meter.tsx']}
         consumers={[]} snippet={'<Meter label="Storage usage" value={usedPercent} tone="warning" />'}>
         <Meter label={c.storage} value={storage} tone={tone} locale={locale} />

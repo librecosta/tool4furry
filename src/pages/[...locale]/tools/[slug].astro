@@ -15,6 +15,7 @@ import { assertPublishedContent, getToolPageContent, getRelatedCatalogEntries } 
 import ToolIntro from '../../../components/site/ToolIntro.astro';
 import ToolGuide from '../../../components/site/ToolGuide.astro';
 import { getToolboxDisclosureData } from '../../../site/toolbox-navigation';
+import { backgroundRemoverNoticesLabel } from '../../../site/background-remover-content';
 export function getStaticPaths() {
   assertValidRegistry(tools, toolLoaders, region);
   assertPublishedContent();
@@ -24,6 +25,7 @@ const { tool, locale } = Astro.props;
 const { title } = getLocalized(tool.copy, locale);
 const content = getToolPageContent(tool, region, undefined, import.meta.env.DEV, locale);
 const related = getRelatedCatalogEntries(tool, region, undefined, import.meta.env.DEV, locale);
+const modelNotices = tool.id === 'background-remover' && tool.status === 'published' && !import.meta.env.DEV;
 ---
 <SiteLayout locale={locale} title={title} fullTitle={content.title} description={content.description} workspace noindex={tool.status === 'draft'} documentScroll={tool.mode !== 'canvas'}>
   <main id="main-content" data-tool-id={tool.id} data-tool-region={region} data-tool-locale={locale}>
@@ -39,6 +41,8 @@ const related = getRelatedCatalogEntries(tool, region, undefined, import.meta.en
       locale={locale}
       client:load
     ><ToolIntro slot="intro" content={content} toolId={tool.id} /></ToolRuntime>
-    <ToolGuide content={content} related={related} locale={locale} />
+    <ToolGuide content={content} related={related} locale={locale}>
+      {modelNotices && <p slot="notices"><a href="/__background-remover/licenses/NOTICE.txt">{backgroundRemoverNoticesLabel[locale]}</a></p>}
+    </ToolGuide>
   </main>
 </SiteLayout>

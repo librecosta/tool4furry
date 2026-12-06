@@ -6,3 +6,12 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+/__background-remover/manifest.json
+  Cache-Control: no-store
+
+/__background-remover/immutable/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/__background-remover/immutable/*.onnx
+  Content-Type: application/octet-stream
