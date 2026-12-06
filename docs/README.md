@@ -7,6 +7,7 @@ Start with [README](../README.md) to run Tool4Furry or [Engineering Playbook](..
 - [Site and discovery](site-and-discovery.md) and [Localization](localization.md) cover navigation, routing, content, languages and SEO.
 - [UI primitives](ui-primitives.md), [Workbenches](workbenches.md) and [Tool icon prompts](visual/tool-icon-prompts.md) cover shared and specialized interfaces. The live DEV UI Gallery is at `/lab/ui/`.
 - [Image processing](image-processing.md), [Browser processing](browser-processing.md) and [Creative QR](creative-qr.md) explain computation, privacy and export boundaries.
+- [Background Remover](background-remover.md) covers the DEV inference interface and local asset preparation.
 - [Deployment](deployment.md) covers regional hosting and verification.
 
 ## Contracts and decisions

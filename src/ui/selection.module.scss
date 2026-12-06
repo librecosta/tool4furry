@@ -33,4 +33,32 @@
       cursor: not-allowed;
     }
   }
+
+  .fill {
+    gap: var(--t4f-space-4);
+    background: var(--t4f-surface-panel);
+
+    > .item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--t4f-space-4);
+      flex: 1 1 0;
+      min-inline-size: 0;
+      padding-inline: var(--t4f-space-4);
+
+      &:where(:disabled) { opacity: 0.48; }
+
+      &:where(:disabled:not([aria-pressed='true'])) {
+        background-color: transparent;
+        color: var(--t4f-text-secondary);
+      }
+
+      @media (forced-colors: active) {
+        &:where(:disabled) { color: GrayText; opacity: 1; }
+      }
+    }
+
+    svg { flex-shrink: 0; }
+  }
 }

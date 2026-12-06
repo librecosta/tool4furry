@@ -1,4 +1,9 @@
 @layer t4f-tools {
+  .processingActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--t4f-space-8);
+  }
   .preview,
   .previewText {
     display: grid;

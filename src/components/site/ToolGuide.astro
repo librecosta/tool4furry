@@ -20,5 +20,6 @@ const emphasis = (text: string) => text.split(/(\*\*[^*]+\*\*)/g);
   </div>}
   {!!content.features?.length && <details class={styles.faqItem}><summary class={styles.faqQuestion}>{t.toolFeatures}</summary><ul>{content.features.map(feature => <li>{emphasis(feature).map((part, index) => index % 2 ? <strong>{part.slice(2, -2)}</strong> : part)}</li>)}</ul></details>}
   {content.faq && content.faq.length > 0 && <section aria-labelledby="tool-faq"><h2 id="tool-faq" class={styles.sectionHeading}>{content.headings?.faq ?? t.toolFaq}</h2>{content.faq.map(item => <details class={styles.faqItem}><summary class={styles.faqQuestion}><span>{item.question}</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class={styles.faqChevron}><path d="m6 9 6 6 6-6" /></svg></summary><p class={styles.faqAnswer}>{item.answer}</p></details>)}</section>}
+  <slot name="notices" />
   {related.length > 0 && <section data-related-tools aria-labelledby="related-tools"><h2 id="related-tools" class={styles.sectionHeading}>{t.relatedTools}</h2><ToolCards entries={related} locale={locale} layout="related" /></section>}
 </div>

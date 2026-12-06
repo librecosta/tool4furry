@@ -1,4 +1,7 @@
+import { backgroundRemoverSeo } from './background-remover-seo';
+
 export const localizedToolSeo = {
+  'background-remover': backgroundRemoverSeo,
   "audio-trimmer": {
     "zh-Hant": {
       "title": "線上音訊剪輯工具 - 裁切 MP3、WAV 和 FLAC | Tool4Furry",
