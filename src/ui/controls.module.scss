@@ -155,6 +155,19 @@
     }
   }
 
+  .compactButton {
+    min-inline-size: 0;
+    min-block-size: 0;
+    block-size: var(--t4f-compact-button-height, 34px);
+    padding: 0 var(--t4f-space-8);
+    touch-action: manipulation;
+  }
+
+  .compactIconButton {
+    inline-size: var(--t4f-compact-icon-width, var(--t4f-compact-button-height, 34px));
+    padding-inline: var(--t4f-compact-icon-padding, 0);
+  }
+
   .small {
     padding-inline: var(--t4f-space-12);
     font-size: 13px;

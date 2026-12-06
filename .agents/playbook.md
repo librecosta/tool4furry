@@ -8,6 +8,8 @@ Use Node.js 24 for local development or another version supported by `package.js
 
 `pnpm dev` starts CN at `127.0.0.1:4321` and Global at `127.0.0.1:4322`. Port definitions live in `src/config/dev-origins.mjs`. Keep the existing `strictPort` behavior. When a port is occupied, identify its owner rather than changing the port or using a fallback. If the current repository's launcher owns it, use `pnpm dev stop` and restart with `pnpm dev`. For an independently started instance, confirm the exact listener PID, command line and repository path before stopping it. Leave unidentified processes untouched and report the conflict.
 
+The DEV watcher skips generated output under `dist/` and local artifacts under `.local/`. The optimizer continues to discover dependencies from application sources.
+
 Stop both confirmed DEV services before check/build to avoid shared generated-cache conflicts. Do not run DEV and check/build concurrently for the same region. `pnpm preview` and `pnpm preview:global` serve the existing static outputs. A normal static HTTP server rooted in `dist/cn` or `dist/global` is also suitable. Do not mask nonexistent routes with an SPA fallback.
 
 ## Verification

@@ -1,4 +1,5 @@
 import * as audioTrimmer from './resources/audio-trimmer';
+import * as backgroundRemover from './resources/background-remover';
 import * as batchFileRenamer from './resources/batch-file-renamer';
 import * as codeImageGenerator from './resources/code-image-generator';
 import * as colorContrast from './resources/color-contrast';
@@ -35,6 +36,7 @@ import * as zipManager from './resources/zip-manager';
 
 export const resources = {
   "audio-trimmer": audioTrimmer,
+  "background-remover": backgroundRemover,
   "batch-file-renamer": batchFileRenamer,
   "code-image-generator": codeImageGenerator,
   "color-contrast": colorContrast,

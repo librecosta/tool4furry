@@ -30,6 +30,13 @@
     border-radius: 3px;
   }
 
+  .zeroMark {
+    position: absolute;
+    inset-block: -3px;
+    border-inline-start: 1px solid var(--t4f-text-secondary);
+    pointer-events: none;
+  }
+
   .lavenderTrack {
     background-color: var(--t4f-border);
   }

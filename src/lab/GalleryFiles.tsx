@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
+import { translate } from '../i18n/runtime';
 import { Button } from '../ui/Button';
 import { FileDropzone } from '../ui/FileDropzone';
 import { FilePreviewDialog } from '../ui/FilePreviewDialog';
@@ -6,6 +7,40 @@ import { FileTaskList, type FileTaskItem } from '../ui/FileTaskList';
 import { GalleryExample, type GalleryContext } from './GalleryExample';
 import type { LabMessages } from './messages';
 import s from './UILab.module.scss';
+
+const CreativeAssetPicker = lazy(() => import('../ui/creative-assets/CreativeAssetPicker'));
+
+function CreativeIntake(props: GalleryContext) {
+  const { t, locale } = props;
+  const [open, setOpen] = useState<boolean>();
+  const [name, setName] = useState('');
+  const [currentId, setCurrentId] = useState<string>();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const importFile = (file: File) => {
+    setCurrentId(undefined);
+    setName(file.name);
+  };
+  return <GalleryExample {...props} title="CreativeAssetPicker"
+    source={['src/ui/creative-assets/CreativeAssetPicker.tsx', 'src/ui/FileDropzone.tsx', 'src/assets/creative/catalog.json']}
+    consumers={[[t.galleryBackgroundRemover, 'background-remover'], [t.galleryQrGenerator, 'qr-code-generator'], [t.galleryCodeImage, 'code-image-generator']]}
+    snippet={'<FileDropzone appearance="condensed" accept="image/*" onFilesSelected={addFiles} />\n<CreativeAssetPicker locale={locale} target="canvas" open={open} onOpenChange={setOpen}\n  onSelect={selectAsset} onImport={importFile} finalFocus={() => trigger.current} />'}>
+    <FileDropzone label={translate(locale, 'ui-creative-assets.importLocalImage')} appearance="condensed" accept="image/*"
+      issueMessages={{ type: t.galleryFileType, size: t.galleryFileSize, count: t.fileCountIssue }}
+      onFilesSelected={([file]) => importFile(file)} />
+    <div><Button ref={trigger} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      {translate(locale, 'ui-creative-assets.builtInAssets')}
+    </Button></div>
+    {name && <p className={s.sampleLabel} role="status">{name}</p>}
+    {open !== undefined && <Suspense fallback={null}>
+      <CreativeAssetPicker open={open} onOpenChange={setOpen} locale={locale} target="canvas" accept="image/*"
+        finalFocus={() => trigger.current} currentId={currentId} onImport={importFile}
+        onSelect={asset => {
+          setCurrentId(asset.id);
+          setName(translate(locale, `ui-creative-assets.title.${asset.id}`));
+        }} />
+    </Suspense>}
+  </GalleryExample>;
+}
 
 type DemoTask = {
   id: string;
@@ -111,6 +146,7 @@ export default function GalleryFiles(props: GalleryContext) {
           multiple maxFiles={3} maxSizeBytes={64 * 1024}
           issueMessages={{ type: t.galleryFileType, size: t.galleryFileSize, count: t.fileCountIssue }} onFilesSelected={add} />
       </GalleryExample>
+      <CreativeIntake {...props} />
       <GalleryExample {...props} wide title="FileTaskList / FilePreviewDialog"
         source={['src/ui/FileTaskList.tsx', 'src/ui/FilePreviewDialog.tsx']}
         consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryResizeCrop, 'image-resize-crop']]}

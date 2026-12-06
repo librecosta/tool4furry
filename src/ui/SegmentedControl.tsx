@@ -10,6 +10,7 @@ export interface SegmentedControlProps<Value extends SegmentValue> {
   items: readonly { value: Value; label: ReactNode; disabled?: boolean }[];
   onValueChange: (value: Value) => void;
   density?: 'regular' | 'compact';
+  layout?: 'fit' | 'fill';
   disabled?: boolean;
   /** Keep shared Button press feedback, including its block padding. */
   buttonFeedback?: boolean;
@@ -25,12 +26,14 @@ export function SegmentedControl<Value extends SegmentValue>({
   items,
   onValueChange,
   density = 'regular',
+  layout = 'fit',
   disabled,
   buttonFeedback = false,
   unstyled = false,
   className,
   itemClassName,
 }: SegmentedControlProps<Value>) {
+  const fill = !unstyled && layout === 'fill';
   const itemClasses = [!unstyled && styles.item, !unstyled && buttonFeedback && styles.buttonFeedback, itemClassName]
     .filter(Boolean).join(' ');
 
@@ -39,7 +42,7 @@ export function SegmentedControl<Value extends SegmentValue>({
       role="group"
       aria-label={label}
       data-density={density}
-      className={[!unstyled && styles.group, className].filter(Boolean).join(' ')}
+      className={[!unstyled && styles.group, fill && styles.fill, className].filter(Boolean).join(' ')}
     >
       {items.map((item) => {
         const key = `${typeof item.value}:${item.value}`;

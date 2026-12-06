@@ -15,6 +15,8 @@ export interface SliderFieldProps extends Omit<FieldProps, 'required'> {
   unit?: string;
   name?: string;
   valueControl?: ReactNode;
+  /** Draw a signed value from the zero point of the track. */
+  zeroOrigin?: boolean;
   /** Opt-in supporting accent; the default Slider and feedback colors are unchanged. */
   accent?: 'lavender';
 }
@@ -27,10 +29,13 @@ export function SliderField({
   unit = '',
   name,
   valueControl,
+  zeroOrigin = false,
   accent,
   ...field
 }: SliderFieldProps) {
   const ids = useField(field);
+  const formatValue = (number: number) => `${zeroOrigin && number > 0 ? '+' : ''}${number}${unit}`;
+  const percent = (number: number) => (number - min) * 100 / (max - min);
   return (
     <Field.Root
       invalid={!!field.error}
@@ -51,8 +56,7 @@ export function SliderField({
           <Slider.Label>{field.label}</Slider.Label>
           {valueControl ?? (
             <span aria-hidden="true">
-              {value}
-              {unit}
+              {formatValue(value)}
             </span>
           )}
         </div>
@@ -61,13 +65,16 @@ export function SliderField({
             styles.track,
             accent === 'lavender' && !field.disabled && styles.lavenderTrack,
           ].filter(Boolean).join(' ')}>
+            {zeroOrigin && <span className={styles.zeroMark} style={{ insetInlineStart: `${percent(0)}%` }} aria-hidden />}
             <Slider.Indicator className={[
               styles.indicator,
               accent === 'lavender' && !field.disabled && styles.lavenderIndicator,
-            ].filter(Boolean).join(' ')} />
+            ].filter(Boolean).join(' ')} style={zeroOrigin ? {
+              marginInlineStart: `${percent(Math.min(value, 0))}%`, width: `${Math.abs(percent(value) - percent(0))}%`,
+            } : undefined} />
             <Slider.Thumb
               aria-describedby={ids.describedBy}
-              getAriaValueText={(value) => `${value}${unit}`}
+              getAriaValueText={(formatted, value) => zeroOrigin ? formatValue(value) : `${formatted}${unit}`}
               className={[
                 styles.thumb,
                 accent === 'lavender' && !field.disabled && styles.lavenderThumb,
