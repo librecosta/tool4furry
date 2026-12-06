@@ -57,17 +57,15 @@ export function ProcessingNotice({ t, locale, state, retained, onCancel }: {
         <div><p className={s.processingModel}>{t(modelOptions[state.selection.model].name)}</p><strong>{phase}</strong></div>
         <span className={s.elapsed}>{t('background-remover.elapsed', { time: elapsed })}</span>
       </div>
-      <Progress label={phase} value={progress?.totalBytesRead} max={progress?.totalBytes} showLabel={false} showValue={false} />
-      {progress && <>
+      <Progress label={phase} value={progress?.totalBytesRead} max={progress?.totalBytes}
+        segments={progress && progress.segments.length > 1 ? progress.segments : undefined} showLabel={false} showValue={false} />
+      {progress && (
         <div className={s.processingReadout}>
           <span>{t('background-remover.bytes', { read: size(progress.totalBytesRead), total: size(progress.totalBytes) })}</span>
-          <strong>{new Intl.NumberFormat(locale, { style: 'percent' }).format(progress.totalBytesRead / progress.totalBytes)}</strong>
+          <strong>{new Intl.NumberFormat(locale, { style: 'percent' })
+            .format(Math.floor(100 * progress.totalBytesRead / progress.totalBytes) / 100)}</strong>
         </div>
-        <p className={s.resourceReadout}>
-          {t(progress.current === 'model' ? 'background-remover.modelResource' : 'background-remover.runtimeResource')} · {' '}
-          {t('background-remover.bytes', { read: size(progress.resourceBytesRead), total: size(progress.resourceBytesTotal) })}
-        </p>
-      </>}
+      )}
       <div className={s.processingActions}>
         <span>{t('background-remover.private')}</span>
         <Button variant="secondary" size="sm" onClick={onCancel}>{t('background-remover.cancel')}</Button>

@@ -34,6 +34,20 @@
 
   .compact { block-size: 3px; }
 
+  .segments {
+    display: flex;
+    gap: var(--t4f-space-4);
+  }
+
+  .segment {
+    flex-basis: 0;
+    min-inline-size: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      .indicator { transition: inline-size var(--t4f-duration-fast) ease-out; }
+    }
+  }
+
   .indicator {
     block-size: 100%;
     border-radius: inherit;

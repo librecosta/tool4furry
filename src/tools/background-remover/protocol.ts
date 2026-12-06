@@ -31,9 +31,7 @@ export type DeviceCapabilities = {
 export type WorkPhase = 'preparing-resources' | 'initializing-model' | 'removing-background' | 'preparing-result';
 export type Phase = 'idle' | WorkPhase | 'completed' | 'cancelled' | 'failed';
 export type ResourceProgress = {
-  current: 'model' | 'webgpu-wasm';
-  resourceBytesRead: number;
-  resourceBytesTotal: number;
+  segments: { value: number; max: number }[];
   totalBytesRead: number;
   totalBytes: number;
 };

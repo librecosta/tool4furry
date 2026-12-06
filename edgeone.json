@@ -28,6 +28,14 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
+      "source": "/__background-remover/immutable/*.mjs",
+      "headers": [{ "key": "Content-Type", "value": "text/javascript" }]
+    },
+    {
+      "source": "/__background-remover/immutable/*.wasm",
+      "headers": [{ "key": "Content-Type", "value": "application/wasm" }]
+    },
+    {
       "source": "/__background-remover/immutable/*.onnx",
       "headers": [{ "key": "Content-Type", "value": "application/octet-stream" }]
     },
