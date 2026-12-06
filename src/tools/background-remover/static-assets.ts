@@ -27,48 +27,57 @@ export async function readResources(
   const runtime = manifest.runtime[backend];
   const asyncify = backend === 'webgpu' ? runtime.wasm : undefined;
   const totalBytes = weights.bytes + (asyncify?.bytes ?? 0);
+  const jobs: { part: Part; target: Uint8Array; progress: ResourceProgress['segments'][number] }[] = [];
   let totalBytesRead = 0;
+  let lastReport = -Infinity;
 
-  async function read(asset: Asset, current: ResourceProgress['current']) {
+  function prepare(asset: Asset) {
     const bytes = new Uint8Array(asset.bytes);
-    let cursor = 0;
-    let lastReport = -Infinity;
-    function report() {
-      onProgress({ current, resourceBytesRead: cursor, resourceBytesTotal: asset.bytes, totalBytesRead, totalBytes });
-      lastReport = performance.now();
-    }
-    report();
+    let offset = 0;
     for (const part of asset.parts) {
-      const end = cursor + part.bytes;
-      if (end > bytes.length) throw new Error('Invalid resource segment sizes.');
-      const response = await fetch(assetUrl(part), { redirect: 'error' });
-      if (!response.ok || !response.body) throw new Error(part.path + ' HTTP ' + response.status);
-      const reader = response.body.getReader();
-      try {
-        for (;;) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          if (cursor + value.byteLength > end) throw new Error('Resource segment exceeds the expected length.');
-          bytes.set(value, cursor);
-          cursor += value.byteLength;
-          totalBytesRead += value.byteLength;
-          if (performance.now() - lastReport >= 80 || cursor === end) report();
-        }
-      } catch (error) {
-        await reader.cancel().catch(() => {});
-        throw error;
-      } finally {
-        reader.releaseLock();
-      }
-      if (cursor !== end) throw new Error('Resource segment ended before the expected length.');
+      const end = offset + part.bytes;
+      jobs.push({ part, target: bytes.subarray(offset, end), progress: { value: 0, max: part.bytes } });
+      offset = end;
     }
-    if (cursor !== bytes.length) throw new Error('Incomplete background removal resource.');
+    if (offset !== bytes.length) throw new Error('Invalid resource segment sizes.');
     return bytes;
   }
 
-  return {
-    modelBytes: await read(weights, 'model'),
-    runtime,
-    wasmBinary: asyncify && await read(asyncify, 'webgpu-wasm'),
-  };
+  function report() {
+    onProgress({ segments: jobs.map(({ progress }) => ({ ...progress })), totalBytesRead, totalBytes });
+    lastReport = performance.now();
+  }
+
+  async function read({ part, target, progress }: (typeof jobs)[number]) {
+    const response = await fetch(assetUrl(part), { redirect: 'error' });
+    if (!response.ok || !response.body) throw new Error(part.path + ' HTTP ' + response.status);
+    const reader = response.body.getReader();
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        const end = progress.value + value.byteLength;
+        if (end > target.length) throw new Error('Resource segment exceeds the expected length.');
+        target.set(value, progress.value);
+        progress.value = end;
+        totalBytesRead += value.byteLength;
+        if (performance.now() - lastReport >= 80 || end === target.length) report();
+      }
+    } catch (error) {
+      await reader.cancel().catch(() => {});
+      throw error;
+    } finally {
+      reader.releaseLock();
+    }
+    if (progress.value !== target.length) throw new Error('Resource segment ended before the expected length.');
+  }
+
+  const modelBytes = prepare(weights);
+  const wasmBinary = asyncify && prepare(asyncify);
+  report();
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(4, jobs.length) }, async () => {
+    while (next < jobs.length) await read(jobs[next++]);
+  }));
+  return { modelBytes, runtime, wasmBinary };
 }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FolderOpenIcon } from '@phosphor-icons/react';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
@@ -16,6 +16,11 @@ const copy = {
     measured: 'Export progress',
     adjust: 'Adjust export progress',
     indeterminate: 'Preparing the file',
+    segmented: 'Segmented Progress',
+    equalSegments: 'Equal segments',
+    weightedSegments: 'Weighted segments',
+    playSegments: 'Play',
+    resetSegments: 'Reset',
     storage: 'Storage usage',
     adjustStorage: 'Adjust storage usage',
     pause: 'Pause animation',
@@ -35,6 +40,11 @@ const copy = {
     measured: '导出进度',
     adjust: '调整导出进度',
     indeterminate: '正在准备文件',
+    segmented: '分段进度',
+    equalSegments: '等宽分段',
+    weightedSegments: '加权分段',
+    playSegments: '播放',
+    resetSegments: '重置',
     storage: '存储用量',
     adjustStorage: '调整存储用量',
     pause: '暂停动画',
@@ -51,6 +61,45 @@ const copy = {
     toggleWarning: '切换警告提示',
   },
 } as const;
+
+const segmentWindows = [[0, 6], [1, 13], [4, 17], [9, 20]];
+const lastStep = 20;
+
+function SegmentedProgressExample(props: GalleryContext) {
+  const { locale, t } = props;
+  const c = copy[locale === 'zh' ? 'zh' : 'en'];
+  const [step, setStep] = useState(8);
+  const [playing, setPlaying] = useState(false);
+  const running = playing && step < lastStep;
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => setStep(value => Math.min(lastStep, value + 1)), 150);
+    return () => window.clearInterval(timer);
+  }, [running]);
+
+  const segments = (sizes: number[]) => segmentWindows.map(([start, end], index) => {
+    const max = sizes[index];
+    const fraction = Math.max(0, Math.min(1, (step - start) / (end - start)));
+    return { value: fraction * max, max };
+  });
+
+  return <GalleryExample {...props} title={c.segmented} source={['src/ui/Progress.tsx']}
+    consumers={[[t.galleryBackgroundRemover, 'background-remover']]}
+    snippet={'<Progress label="Reading files" segments={[{ value: 20, max: 20 }, { value: 15, max: 40 }, { value: 0, max: 10 }]} />'}>
+    <Progress label={c.equalSegments} segments={segments([100, 100, 100, 100])} locale={locale} />
+    <Progress label={c.weightedSegments} segments={segments([100, 175, 70, 35])} locale={locale} />
+    <div className={s.processingActions}>
+      <Button size="sm" disabled={running} onClick={() => {
+        if (step === lastStep) setStep(0);
+        setPlaying(true);
+      }}>{c.playSegments}</Button>
+      <Button size="sm" variant="ghost" onClick={() => {
+        setPlaying(false);
+        setStep(0);
+      }}>{c.resetSegments}</Button>
+    </div>
+  </GalleryExample>;
+}
 
 function ProcessingExample(props: GalleryContext) {
   const { locale, t } = props;
@@ -97,6 +146,7 @@ export function GalleryFeedback(props: GalleryContext) {
         <SliderField label={c.adjust} value={progress} onValueChange={setProgress} />
         <Progress label={c.indeterminate} locale={locale} />
       </GalleryExample>
+      <SegmentedProgressExample {...props} />
       <ProcessingExample {...props} />
       <GalleryExample {...props} title="Meter" source={['src/ui/Meter.tsx']}
         consumers={[]} snippet={'<Meter label="Storage usage" value={usedPercent} tone="warning" />'}>
