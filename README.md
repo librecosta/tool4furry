@@ -27,6 +27,11 @@ Astro renders static pages and metadata. React and TypeScript power tool interac
 
 Start with [the documentation](docs/README.md), [the engineering playbook](.agents/playbook.md), and [the Agent entry](AGENTS.md). The [deployment guide](docs/deployment.md) covers hosting and the [changelog](CHANGELOG.md) summarizes changes for release preparation.
 
+## Technical Articles
+
+- [把 AI 抠图搬进浏览器：WebGPU 与 WASM 的工程实践](https://gopheratlas.com/notes/engineering-practice/browser-ai-background-removal/) (简体中文)
+- [Bringing AI Background Removal to the Browser: WebGPU and WASM in Practice](https://gopheratlas.com/notes/engineering-practice/browser-ai-background-removal-en/) (English)
+
 ## License
 
 Project code uses the [BSD 3-Clause License](LICENSE). Third-party packages, fonts and materials retain their own terms. See [Upstream dependencies](contracts/upstream.md), [public license files](public/licenses/), and the notices shipped with the corresponding tools.
