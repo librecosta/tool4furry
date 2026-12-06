@@ -422,8 +422,7 @@
 
   .processingHeading strong { display: block; font-size: 16px; line-height: 1.35; }
   .processingReadout { font-variant-numeric: tabular-nums; }
-  .processingModel, .resourceReadout { margin: 0; color: var(--t4f-text-secondary); font-size: 12px; }
-  .processingModel { margin-block-end: var(--t4f-space-4); }
+  .processingModel { margin: 0 0 var(--t4f-space-4); color: var(--t4f-text-secondary); font-size: 12px; }
   .elapsed, .processingActions > span { color: var(--t4f-text-secondary); font-size: 12px; }
 
   @media (min-width: 841px) {
