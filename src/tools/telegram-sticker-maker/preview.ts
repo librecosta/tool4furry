@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+export const stickerFormatLabels = { png: 'PNG', webp: 'WebP', webm: 'WebM', zip: 'ZIP' } as const;
+
 export type PreviewBackground = 'checker' | 'light' | 'dark';
 export const backdrops = {
   checker: 'telegram-sticker-maker.checker',

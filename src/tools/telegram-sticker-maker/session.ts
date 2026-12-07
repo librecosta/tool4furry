@@ -10,7 +10,7 @@ import {
 } from './settings';
 
 type Issue = 'animated' | 'staticOnly' | 'mediaDecode' | 'rangeLong' | 'rangeShort' | 'videoEncode' |
-  'unsupported' | 'tooLarge' | 'decodeError' | 'foreground' | 'compositionError' | 'inferenceError' | 'encodeError' | 'cancelled';
+  'tooLarge' | 'decodeError' | 'foreground' | 'compositionError' | 'inferenceError' | 'encodeError' | 'cancelled';
 type State = 'queued' | 'processing' | 'ready' | 'adjustment' | 'failed' | 'cancelled';
 type Workspace = { workflow: StickerWorkflow; target: StickerTarget; global: StickerFields };
 type Local = { fields: Partial<StickerFields>; geometry: StickerGeometry };
@@ -457,7 +457,7 @@ export class StickerSession {
       return;
     }
     if (intake.status === 'non-static') {
-      item.issue = intake.reason === 'unconfirmed' ? 'unsupported' : 'animated';
+      item.issue = intake.reason === 'unconfirmed' ? 'decodeError' : 'animated';
       item.kind = intake.reason === 'unconfirmed' ? undefined : 'animation';
       item.invalid = intake.reason === 'unconfirmed';
       item.state = 'failed';

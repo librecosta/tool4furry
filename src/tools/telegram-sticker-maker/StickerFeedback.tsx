@@ -17,7 +17,6 @@ const issueLabels = {
   rangeLong: 'telegram-sticker-maker.rangeLong',
   rangeShort: 'telegram-sticker-maker.rangeShort',
   videoEncode: 'telegram-sticker-maker.videoEncode',
-  unsupported: 'telegram-sticker-maker.unsupported',
   tooLarge: 'telegram-sticker-maker.tooLarge',
   decodeError: 'telegram-sticker-maker.decodeError',
   foreground: 'telegram-sticker-maker.foreground',

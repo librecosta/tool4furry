@@ -20,7 +20,7 @@ it('packages an immutable ordered selection, deduplicates Unicode names and matc
   ];
   const plan = planPack(items, 'sticker', { ...packDefaults, csv: true });
   items.reverse();
-  expect(plan).toMatchObject({ count: 4, skipped: 2, bytes: blob.size * 4, name: 'telegram-stickers.zip' });
+  expect(plan).toMatchObject({ count: 4, skipped: 2, format: 'zip', bytes: blob.size * 4, name: 'telegram-stickers.zip' });
   const result = await packBlob(plan, new AbortController().signal);
   const archive = unzipSync(new Uint8Array(await result.arrayBuffer()));
   const names = Object.keys(archive);
@@ -34,7 +34,7 @@ it('packages an immutable ordered selection, deduplicates Unicode names and matc
 
 it('downloads one ready file directly and keeps naming and formula protection aligned', async () => {
   const plan = planPack([item('old.png', { name: '=SUM(1)' })], 'emoji', packDefaults);
-  expect(plan).toMatchObject({ name: '_=SUM(1).png', zip: false, count: 1 });
+  expect(plan).toMatchObject({ name: '_=SUM(1).png', zip: false, format: 'png', count: 1 });
   expect(await packBlob(plan, new AbortController().signal)).toBe(blob);
   const csv = planPack([item('a.png', { emoji: '=SUM(1)', name: '图/'.repeat(100) })], 'emoji',
     { ...packDefaults, naming: 'prefix', prefix: '贴纸', zipName: 'CON', csv: true });

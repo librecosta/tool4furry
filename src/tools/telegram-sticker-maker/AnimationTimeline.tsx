@@ -78,6 +78,7 @@ export function AnimationTimeline({ item, t, video, session, advanced, position,
   const duration = item.media!.duration;
   const range = selectedRange(duration, item.local.geometry.range);
   const length = range.end - range.start;
+  const playheadPosition = clamp(position, 0, duration);
   const drag = useRef<{ width: number; x: number; range: TimeRange }>(undefined);
   const moveRange = (delta: number, previous: TimeRange, live: boolean) => {
     const distance = previous.end - previous.start;
@@ -114,7 +115,7 @@ export function AnimationTimeline({ item, t, video, session, advanced, position,
         {advanced && icon('nextFrame', CaretRightIcon, () => stepFrame('next'))}
         {advanced && icon('lastFrame', SkipForwardIcon, () => stepFrame('last'))}
         {icon('loop', RepeatIcon, () => setLoop(!loop), loop)}
-        <span className={s.timeReadout}>{seconds(position)} / {seconds(duration)} s</span>
+        <span className={s.timeReadout}>{seconds(playheadPosition)} / {seconds(duration)} s</span>
       </div>
       {advanced && <div className={s.actionRow}>
         {icon('zoomOut', MagnifyingGlassMinusIcon, () => setZoom(Math.max(1, zoom / 2)))}
@@ -153,7 +154,7 @@ export function AnimationTimeline({ item, t, video, session, advanced, position,
             </Slider.Track>
           </Slider.Control>
         </Slider.Root>}
-        <input className={s.playhead} type="range" min={0} max={duration} step={.001} value={clamp(position, 0, duration)}
+        <input className={s.playhead} type="range" min={0} max={duration} step={.001} value={playheadPosition}
           aria-label={t('telegram-sticker-maker.playhead')} onChange={event => seek(event.currentTarget.valueAsNumber)} />
       </div>
     </div>

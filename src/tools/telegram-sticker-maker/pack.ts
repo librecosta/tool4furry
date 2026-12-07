@@ -66,8 +66,9 @@ export function planPack(items: readonly StickerItem[], target: StickerTarget, o
     }, { escapeFormulae: formula });
     entries.push({ name: 'stickers.csv', blob: new Blob([csv], { type: 'text/csv;charset=utf-8' }) });
   }
+  const format = records.length ? (zip ? 'zip' as const : records[0].format) : undefined;
   return {
-    entries, zip, count: records.length, skipped: items.length - records.length,
+    entries, zip, format, count: records.length, skipped: items.length - records.length,
     bytes: records.reduce((sum, row) => sum + row.bytes, 0),
     name: zip ? options.zipName.trim() ? filename(options.zipName.trim().replace(/\.zip$/i, ''), 'zip') : defaultPackName(target, animation)
       : entries[0]?.name,
