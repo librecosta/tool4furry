@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ScissorsIcon } from '@phosphor-icons/react';
 import type { FrameStep } from './animation-media';
 import { canEncodeRange, frameSchedule, outputDuration, selectedRange, type TimeRange, type VideoSettings } from './animation-spec';
 import { beforeEnd, clampTime, compareSample, encodedSampleTime, toOutputTime, toSourceTime } from './animation-time';
@@ -10,6 +11,8 @@ import { mediaKey, type StickerItem, type StickerSession, type StickerView } fro
 import { useAnimationPosters } from './use-animation-posters';
 import { usePreviewUrl } from './preview';
 import type { Translate } from '../../i18n/runtime';
+import { IconButton } from '../../ui/Button';
+import { Tooltip } from '../../ui/Tooltip';
 import s from './TelegramStickerMaker.module.scss';
 
 export type AnimationView = { position: number; loop: boolean; zoom: number };
@@ -44,10 +47,10 @@ async function preparePicture(frame: AnimationPreview) {
   }
 }
 
-export function AnimationWorkbench({ item, view, session, advanced, editing, draft, suspended,
+export function AnimationWorkbench({ item, view, session, advanced, editing, draft, suspended, chooseClip,
   saved, onPreviewChange, animation, onAnimationChange, t }: {
   item: StickerItem; view: StickerView; session: StickerSession; advanced: boolean; editing?: StickerCanvasEditing;
-  draft?: ClipDraft; suspended?: boolean; saved?: StickerPreviewState; onPreviewChange?: (state: StickerPreviewState) => void;
+  draft?: ClipDraft; suspended?: boolean; chooseClip?: () => void; saved?: StickerPreviewState; onPreviewChange?: (state: StickerPreviewState) => void;
   animation?: AnimationView; onAnimationChange?: (state: AnimationView) => void; t: Translate;
 }) {
   const media = item.media!;
@@ -307,20 +310,28 @@ export function AnimationWorkbench({ item, view, session, advanced, editing, dra
   const positionOutput = toOutputTime(now, range, speed);
   const clipDuration = output?.duration ?? outputDuration(range, speed);
   const playback = { t, playing, loop, toggle, setLoop };
+  const clipLabel = t('telegram-sticker-maker.chooseClip');
 
   return <div ref={boundary} className={s.animationWorkbench} data-animation-preview data-requested-time={picture?.requested}
     data-source-frame={picture?.frame.time} data-result-frame={pair?.frame.pair?.time}>
     {original && <StickerCanvas source={{ blob: media.poster, width: media.width, height: media.height }} original={original}
       animated={{ result, composition: preview, size: previewSize, available: !!encoded || !!composition }}
       editing={editing} updating={updating} saved={saved} selectedPreview={sourceMode ? 'original' : mode}
-      onSelectPreview={selectMode} sourceOnly={!!draft} t={t} onPreviewChange={onPreviewChange ?? (() => {})} />}
+      onSelectPreview={selectMode} sourceOnly={!!draft} t={t} onPreviewChange={onPreviewChange} />}
     {showTrack ? <AnimationTimeline {...playback} range={range} duration={duration} changeRange={changeRange}
       startRange={() => { stop(); setTrimming(true); }} finishRange={() => { setTrimming(false); if (!draft) session.commitGesture(); }}
       position={now} bounds={bounds} output={sourceMode && !draft ? undefined : positionOutput}
       thumbnails={thumbs} thumbnailCount={columns} zoom={zoom} setZoom={advanced ? setZoom : undefined}
       scroll={setWindowStart} seek={seek} stepFrame={advanced ? seekFrame : undefined} />
-      : <AnimationPlayer {...playback} position={sourceMode ? now : Math.min(positionOutput, clipDuration)}
-        duration={sourceMode ? duration : clipDuration}
-        seek={time => seek(sourceMode ? time : toSourceTime(time, range, speed))} source={sourceMode} />}
+      : <div className={s.quickPlayback}>
+        <AnimationPlayer {...playback} position={sourceMode ? now : Math.min(positionOutput, clipDuration)}
+          duration={sourceMode ? duration : clipDuration}
+          seek={time => seek(sourceMode ? time : toSourceTime(time, range, speed))} source={sourceMode} />
+        {chooseClip && <Tooltip content={clipLabel}>
+          <IconButton size="compact" variant="ghost" label={clipLabel} aria-haspopup="dialog" onClick={chooseClip}>
+            <ScissorsIcon size={18} aria-hidden />
+          </IconButton>
+        </Tooltip>}
+      </div>}
   </div>;
 }

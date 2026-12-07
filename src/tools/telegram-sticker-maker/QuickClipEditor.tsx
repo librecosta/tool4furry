@@ -44,15 +44,15 @@ export function QuickClipEditor({ item, view, session, t, close }: {
       <span className={s.hint} data-clip-length={outputDuration(range, speed)}>
         {t('telegram-sticker-maker.outputDuration', { seconds: seconds(outputDuration(range, speed)) })}
       </span>
-      <Button variant="primary" disabled={!!issue} onClick={() => {
-        session.setRange(item.id, range.start === 0 && range.end === duration ? undefined : range, speed);
-        close?.();
-      }}>{t('telegram-sticker-maker.useRange')}</Button>
       <div className={s.actionRow}>
         <Button size="compact" variant="ghost" onClick={() => changeRange({ start: 0, end: duration })}>{t('telegram-sticker-maker.fullLength')}</Button>
         {close ? <Button size="compact" variant="ghost" onClick={close}>{t('telegram-sticker-maker.cancelClip')}</Button>
           : changed && <Button size="compact" variant="ghost" onClick={reset}>{t('telegram-sticker-maker.resetClip')}</Button>}
       </div>
+      <Button className={s.quickResultActions} size="sm" variant="primary" disabled={!!issue} onClick={() => {
+        session.setRange(item.id, range.start === 0 && range.end === duration ? undefined : range, speed);
+        close?.();
+      }}>{t('telegram-sticker-maker.useRange')}</Button>
     </aside>
   </div>;
 }

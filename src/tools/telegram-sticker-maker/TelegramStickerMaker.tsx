@@ -17,9 +17,7 @@ import { needsClip, QuickClipEditor } from './QuickClipEditor';
 import { AnimationWorkbench, type AnimationView } from './AnimationWorkbench';
 import { StickerInspector } from './StickerInspector';
 import { StickerCollection, StickerActionsMenu, StickerRail, StickerRemoveConfirmation } from './StickerCollection';
-import { QuickStickerResult, SingleStickerExport, StickerDelivery, StickerItemDetails, StickerNaming, StickerOutputSummary,
-  useStickerDelivery } from './StickerDelivery';
-import { stickerFilename } from './pack';
+import { QuickStickerResult, StickerDelivery, StickerItemDetails, StickerOutputSummary, useStickerDelivery } from './StickerDelivery';
 import { usePreviewUrl } from './preview';
 import mediaNotice from '../video-frame-extractor/mediabunny.NOTICE.txt?url&no-inline';
 import animationNotice from './animation.NOTICE.txt?url&no-inline';
@@ -60,19 +58,15 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const batch = view.items.length > 1;
   const position = view.items.findIndex(item => item.id === current?.id) + 1;
   const quickCollection = batch && !advanced;
-  const staticQuick = !advanced && !animating;
-  const singleFile = staticQuick && !batch;
   const clipItem = !advanced && animating ? view.items.find(item => item.id === clipId && item.media) : undefined;
   const inlineClip = !advanced && !batch && animating && needsClip(current);
   const cropping = advanced && cropOpen;
   const inspectorScope = batch ? scope : 'current';
   const selection = new Set(view.items.filter(item => selected.has(item.id)).map(item => item.id));
   const downloadIds = quickCollection ? (selection.size ? selection : undefined) : current && new Set([current.id]);
-  const plan = current ? delivery.plan(downloadIds, singleFile) : undefined;
-  const download = plan && (singleFile && downloadIds
-    ? <SingleStickerExport delivery={delivery} ids={downloadIds} count={plan.count} t={t} />
-    : <StickerDelivery delivery={delivery} plan={plan} ids={downloadIds} view={view}
-      t={t} current={advanced} selected={advanced ? selection : undefined} staticQuick={staticQuick} />);
+  const download = current && (advanced || quickCollection) && <StickerDelivery
+    delivery={delivery} plan={delivery.plan(downloadIds)} ids={downloadIds}
+    view={view} t={t} current={advanced} selected={advanced ? selection : undefined} />;
   const add = () => addInput.current?.click();
   const replace = (id: number) => {
     replacing.current = id;
@@ -140,7 +134,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   } : undefined;
   const collection = <StickerCollection view={view} session={session} t={t} locale={locale} add={add} edit={edit}
     replace={replace} remove={remove} selected={selection} onSelect={setSelected} selecting={selecting}
-    setSelecting={setSelecting} delivery={delivery} download={quickCollection ? download : undefined} staticQuick={staticQuick}
+    setSelecting={setSelecting} delivery={delivery} download={quickCollection ? download : undefined} quick={!advanced}
     trim={quickCollection && animating ? item => setClipId(item.id) : undefined} />;
 
   return <section data-telegram-sticker-maker data-mode={mode} aria-labelledby="tool-heading" className={s.shell}
@@ -184,7 +178,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
     </div>}
     {quickCollection && collection}
     {inlineClip && current && <QuickClipEditor key={`${current.id}:${current.revision}`} item={current} view={view} session={session} t={t} />}
-    {current && !quickCollection && !inlineClip && <div className={advanced ? s.workspace : s.quickWorkspace} data-static-quick={singleFile || undefined}>
+    {current && !quickCollection && !inlineClip && <div className={advanced ? s.workspace : s.quickWorkspace}>
       <div className={s.canvasColumn}>
         {advanced && <header className={s.assetHeader}>
           <div className={s.assetIdentity}>
@@ -233,11 +227,12 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
         </header>}
         {animating && current.media ? <AnimationWorkbench key={`${current.id}:${current.revision}`} item={current}
           view={view} session={session} advanced={advanced} editing={editing} suspended={!!clipItem || collectionOpen} t={t}
+          chooseClip={advanced ? undefined : () => setClipId(current.id)}
           saved={previews.current.get(current.id)} onPreviewChange={state => { previews.current.set(current.id, state); }}
           animation={animationPreviews.current.get(current.id)}
           onAnimationChange={state => { animationPreviews.current.set(current.id, state); }} />
           : !animating && current.source && original ? <StickerCanvas key={`${current.id}:${current.revision}`} source={current.source}
-          original={original} encoded={encoded} pixels={current.composition} editing={editing} t={t} staticQuick={singleFile}
+          original={original} encoded={encoded} pixels={current.composition} editing={editing} t={t}
           updating={current.state === 'queued' || current.state === 'processing'}
           saved={previews.current.get(current.id)} onPreviewChange={state => { previews.current.set(current.id, state); }} />
           : <div className={s.canvasEmpty}><span>{current.file.name}</span></div>}
@@ -266,36 +261,27 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
           <StickerInspector key={view.workflow} view={view} scope={inspectorScope} t={t} session={session} />
         </div>
         <StickerOutputSummary item={current} session={session} t={t} locale={locale}>{download}</StickerOutputSummary>
-      </aside> : <QuickStickerResult item={current} session={session} t={t} locale={locale}
-        edit={() => edit(current.id)}
-        name={singleFile ? stickerFilename(current, delivery.options) : plan?.entries[0]?.name}
-        animated={animating} naming={singleFile && <StickerNaming options={delivery.options} setOptions={delivery.setOptions} t={t} />}>
-        {download}
-      </QuickStickerResult>}
+      </aside> : <QuickStickerResult item={current} session={session} t={t} locale={locale} delivery={delivery} />}
     </div>}
-    {!advanced && current && !batch && <div className={singleFile ? s.quickFooter : undefined}>
+    {!advanced && current && !batch && <div className={s.quickFooter}>
       <div className={s.actionRow}>
         <Button size="compact" variant="ghost" onClick={add}>
           <FolderOpenIcon size={16} aria-hidden />{t('telegram-sticker-maker.addAssets')}
         </Button>
-        {singleFile ? <>
-          <Tooltip content={t('telegram-sticker-maker.replaceAsset')}>
-            <IconButton variant="ghost" size="compact" label={t('telegram-sticker-maker.replaceAsset')} onClick={() => replace(current.id)}>
-              <ArrowsLeftRightIcon size={18} aria-hidden />
-            </IconButton>
-          </Tooltip>
-          <Tooltip content={t('telegram-sticker-maker.removeAsset')}>
-            <IconButton ref={removeTrigger} variant="ghost" size="compact" label={t('telegram-sticker-maker.removeAsset')} onClick={() => setRemoveOpen(true)}>
-              <TrashIcon size={18} aria-hidden />
-            </IconButton>
-          </Tooltip>
-          <StickerRemoveConfirmation item={current} t={t} open={removeOpen} onOpenChange={setRemoveOpen}
-            finalFocus={removeTrigger} onConfirm={() => remove(new Set([current.id]))} />
-        </> : <StickerActionsMenu item={current} t={t} replace={() => replace(current.id)} remove={() => remove(new Set([current.id]))}>
-          {current.media && !inlineClip && <MenuItem label={t('telegram-sticker-maker.chooseClip')} onSelect={() => setClipId(current.id)} />}
-        </StickerActionsMenu>}
+        <Tooltip content={t('telegram-sticker-maker.replaceAsset')}>
+          <IconButton variant="ghost" size="compact" label={t('telegram-sticker-maker.replaceAsset')} onClick={() => replace(current.id)}>
+            <ArrowsLeftRightIcon size={18} aria-hidden />
+          </IconButton>
+        </Tooltip>
+        <Tooltip content={t('telegram-sticker-maker.removeAsset')}>
+          <IconButton ref={removeTrigger} variant="ghost" size="compact" label={t('telegram-sticker-maker.removeAsset')} onClick={() => setRemoveOpen(true)}>
+            <TrashIcon size={18} aria-hidden />
+          </IconButton>
+        </Tooltip>
+        <StickerRemoveConfirmation item={current} t={t} open={removeOpen} onOpenChange={setRemoveOpen}
+          finalFocus={removeTrigger} onConfirm={() => remove(new Set([current.id]))} />
       </div>
-      {singleFile && <span className={s.publishPreview}>{t('telegram-sticker-maker.publishPreview')}</span>}
+      <span className={s.publishPreview}>{t('telegram-sticker-maker.publishPreview')}</span>
     </div>}
     <Dialog.Root open={!!clipItem} onOpenChange={open => { if (!open) setClipId(undefined); }}>
       <Dialog.Portal>

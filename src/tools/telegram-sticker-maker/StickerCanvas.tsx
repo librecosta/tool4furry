@@ -61,7 +61,7 @@ function CompositionPixels({ pixels }: { pixels: ImageData }) {
 }
 
 export function StickerCanvas({ source, original, encoded, pixels, animated, editing, updating, saved, selectedPreview,
-  onSelectPreview, sourceOnly, staticQuick = false, onPreviewChange, t }: {
+  onSelectPreview, sourceOnly, onPreviewChange, t }: {
   source: StickerSourcePreview;
   original: string;
   encoded?: string;
@@ -73,10 +73,10 @@ export function StickerCanvas({ source, original, encoded, pixels, animated, edi
   selectedPreview?: Preview;
   onSelectPreview?: (mode: Preview) => void;
   sourceOnly?: boolean;
-  staticQuick?: boolean;
-  onPreviewChange: (state: StickerPreviewState) => void;
+  onPreviewChange?: (state: StickerPreviewState) => void;
   t: Translate;
 }) {
+  const quick = !editing;
   const cropping = editing?.cropping ?? false;
   const geometry = editing?.geometry;
   const canReset = geometry && (geometry.crop || geometry.turns || geometry.flipX || geometry.flipY ||
@@ -99,13 +99,15 @@ export function StickerCanvas({ source, original, encoded, pixels, animated, edi
   const showOriginal = cropping || preview === 'original' || !rendered;
   const size = showOriginal ? sourceSize : rendered;
   const { topInset, bottomInset } = viewport;
-  const reservedHeight = staticQuick ? topInset + bottomInset : editing ? 72 : 108;
+  const reservedHeight = editing ? 72 : topInset + bottomInset;
   const fit = fitScale(size, { width: Math.max(1, viewport.width - 28), height: Math.max(1, viewport.height - reservedHeight) });
   const view = automatic ? { ...initialView, scale: fit, y: (topInset - bottomInset) / 2 } : constrain(manual, size, viewport);
   const frame = { width: size.width * view.scale, height: size.height * view.scale,
     left: (viewport.width - size.width * view.scale) / 2 + view.x,
     top: (viewport.height - size.height * view.scale) / 2 + view.y };
   const comparison = !cropping && preview === 'compare' && !!rendered;
+  const previewStatus = updating && !cropping && mode !== 'original' &&
+    <span className={s.previewStatus} role="status">{t('telegram-sticker-maker.updatingResult')}</span>;
 
   useLayoutEffect(() => {
     const element = stage.current!;
@@ -123,9 +125,9 @@ export function StickerCanvas({ source, original, encoded, pixels, animated, edi
     if (lower) watcher.observe(lower);
     resize();
     return () => watcher.disconnect();
-  }, [staticQuick]);
+  }, [quick, sourceOnly]);
   useEffect(() => {
-    onPreviewChange({ mode, backdrop, split, automatic, manual });
+    onPreviewChange?.({ mode, backdrop, split, automatic, manual });
   }, [mode, backdrop, split, automatic, manual, onPreviewChange]);
   useLayoutEffect(() => {
     if (cropping) setAutomatic(true);
@@ -176,7 +178,7 @@ export function StickerCanvas({ source, original, encoded, pixels, animated, edi
     { label: t('telegram-sticker-maker.zoomOut'), onSelect: () => zoom(view.scale / 1.25), Icon: MagnifyingGlassMinusIcon },
     { label: t('telegram-sticker-maker.zoomIn'), onSelect: () => zoom(view.scale * 1.25), Icon: MagnifyingGlassPlusIcon },
     { label: t('telegram-sticker-maker.actual'), onSelect: () => update(initialView), Icon: NumberSquareOneIcon },
-    { label: t(staticQuick ? 'telegram-sticker-maker.fitCanvas' : 'telegram-sticker-maker.fit'),
+    { label: t(editing ? 'telegram-sticker-maker.fit' : 'telegram-sticker-maker.fitCanvas'),
       onSelect: () => setAutomatic(true), Icon: FrameCornersIcon },
   ];
 
@@ -242,10 +244,12 @@ export function StickerCanvas({ source, original, encoded, pixels, animated, edi
           () => editing.changeGeometry({ ...initialGeometry, crop: undefined }), ArrowCounterClockwiseIcon, undefined, !canReset)}
       </>}
     </div>}
-    {!staticQuick && updating && !cropping && mode !== 'original' &&
-      <span className={s.previewStatus} role="status">{t('telegram-sticker-maker.updatingResult')}</span>}
-    {staticQuick ? <>
-      <div ref={modeToolbar} className={`${s.previewToolbar} ${s.previewModeToolbar}`}>{previewControl}</div>
+    {editing && previewStatus}
+    {quick ? <>
+      {!sourceOnly && <div ref={modeToolbar} className={`${s.previewToolbar} ${s.previewModeToolbar}`}>
+        {previewControl}
+        {animated && previewStatus}
+      </div>}
       <div ref={viewToolbar} className={`${s.previewToolbar} ${s.quickViewToolbar}`}>
         <PreviewBackdropControl value={backdrop} onChange={setBackdrop} t={t} />
         <div className={s.previewZoomControls} role="group" aria-label={t('telegram-sticker-maker.viewZoom')}>
@@ -258,14 +262,12 @@ export function StickerCanvas({ source, original, encoded, pixels, animated, edi
         {editing.geometry.crop && <Button size="compact" variant="ghost" onClick={() => editing.changeGeometry({ crop: undefined })}>
           {t('telegram-sticker-maker.fullCrop')}
         </Button>}
-      </> : !sourceOnly && previewControl}
+      </> : previewControl}
       <PreviewBackdropMenu value={backdrop} onChange={setBackdrop} t={t} />
-      {!cropping && <DropdownMenu trigger={editing
-        ? <Button size="compact" variant="ghost" aria-label={t('telegram-sticker-maker.viewZoom')} title={t('telegram-sticker-maker.viewZoom')}>
+      {!cropping && <DropdownMenu trigger={
+        <Button size="compact" variant="ghost" aria-label={t('telegram-sticker-maker.viewZoom')} title={t('telegram-sticker-maker.viewZoom')}>
           <span data-preview-scale>{Math.max(1, Math.round(view.scale * 100))}%</span>
-        </Button>
-        : <IconButton size="compact" variant="ghost" label={t('telegram-sticker-maker.viewZoom')}
-          title={t('telegram-sticker-maker.viewZoom')}><MagnifyingGlassPlusIcon size={18} aria-hidden /></IconButton>}>
+        </Button>}>
         {zoomItems.map(({ label, onSelect }) => <MenuItem key={label} label={label} onSelect={onSelect} />)}
       </DropdownMenu>}
     </div>}
