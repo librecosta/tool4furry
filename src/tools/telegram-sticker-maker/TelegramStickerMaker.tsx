@@ -16,7 +16,7 @@ import { StickerCanvas, type StickerCanvasEditing, type StickerPreviewState } fr
 import { needsClip, QuickClipEditor } from './QuickClipEditor';
 import { AnimationWorkbench, type AnimationView } from './AnimationWorkbench';
 import { StickerInspector } from './StickerInspector';
-import { StickerCollection, StickerActionsMenu, StickerRail } from './StickerCollection';
+import { StickerCollection, StickerActionsMenu, StickerRail, StickerRemoveConfirmation } from './StickerCollection';
 import { QuickStickerResult, SingleStickerExport, StickerDelivery, StickerItemDetails, StickerNaming, StickerOutputSummary,
   useStickerDelivery } from './StickerDelivery';
 import { stickerFilename } from './pack';
@@ -40,6 +40,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const [mode, setMode] = useState<'quick' | 'advanced'>('quick');
   const [scope, setScope] = useState<StickerScope>('current');
   const [collectionOpen, setCollectionOpen] = useState(false);
+  const [removeOpen, setRemoveOpen] = useState(false);
   const [clipId, setClipId] = useState<number>();
   const [parametersOpen, setParametersOpen] = useState(false);
   const parametersId = useId();
@@ -48,6 +49,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const [cropOpen, setCropOpen] = useState(false);
   const addInput = useRef<HTMLInputElement>(null);
   const replaceInput = useRef<HTMLInputElement>(null);
+  const removeTrigger = useRef<HTMLButtonElement>(null);
   const replacing = useRef<number>(undefined);
   const previews = useRef(new Map<number, StickerPreviewState>());
   const animationPreviews = useRef(new Map<number, AnimationView>());
@@ -283,10 +285,12 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
             </IconButton>
           </Tooltip>
           <Tooltip content={t('telegram-sticker-maker.removeAsset')}>
-            <IconButton variant="ghost" size="compact" label={t('telegram-sticker-maker.removeAsset')} onClick={() => remove(new Set([current.id]))}>
+            <IconButton ref={removeTrigger} variant="ghost" size="compact" label={t('telegram-sticker-maker.removeAsset')} onClick={() => setRemoveOpen(true)}>
               <TrashIcon size={18} aria-hidden />
             </IconButton>
           </Tooltip>
+          <StickerRemoveConfirmation item={current} t={t} open={removeOpen} onOpenChange={setRemoveOpen}
+            finalFocus={removeTrigger} onConfirm={() => remove(new Set([current.id]))} />
         </> : <StickerActionsMenu item={current} t={t} replace={() => replace(current.id)} remove={() => remove(new Set([current.id]))}>
           {current.media && !inlineClip && <MenuItem label={t('telegram-sticker-maker.chooseClip')} onSelect={() => setClipId(current.id)} />}
         </StickerActionsMenu>}

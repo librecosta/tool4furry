@@ -7,7 +7,7 @@ import {
 import type { Translate } from '../../i18n/runtime';
 import { DropdownMenu, MenuItem } from '../../ui/ActionMenu';
 import { Button, IconButton } from '../../ui/Button';
-import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { ConfirmDialog, type ConfirmDialogProps } from '../../ui/ConfirmDialog';
 import { Tooltip } from '../../ui/Tooltip';
 import { stickerFilename } from './pack';
 import { formatBytes, stickerFormatLabels, usePreviewUrl, type PreviewBackground } from './preview';
@@ -124,18 +124,32 @@ const stateLabels = {
 } as const;
 const running = ({ state }: StickerItem) => state === 'queued' || state === 'processing';
 
+export function StickerRemoveConfirmation({ item, t, onConfirm, ...dialog }: Pick<ConfirmDialogProps, 'open' | 'onOpenChange' | 'finalFocus' | 'onConfirm'> & {
+  item: StickerItem; t: Translate;
+}) {
+  const label = t('telegram-sticker-maker.removeAsset');
+  return <ConfirmDialog {...dialog} danger title={label} confirmLabel={label}
+    description={t('telegram-sticker-maker.confirmRemoveAsset', { name: item.file.name })}
+    cancelLabel={t('telegram-sticker-maker.cancelAction')} onConfirm={onConfirm} />;
+}
+
 export function StickerActionsMenu({ item, t, replace, remove, children, collectionActions }: {
   item: StickerItem; t: Translate; replace: () => void; remove: () => void; children?: ReactNode; collectionActions?: ReactNode;
 }) {
+  const [confirm, setConfirm] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const label = t('telegram-sticker-maker.stickerActions', { name: stickerFilename(item) });
-  return <DropdownMenu trigger={<IconButton size="compact" label={label} title={label} variant="ghost">
-    <DotsThreeIcon size={20} weight="bold" aria-hidden />
-  </IconButton>}>
-    {children}
-    <MenuItem label={t('telegram-sticker-maker.replaceAsset')} onSelect={replace} />
-    <MenuItem label={t('telegram-sticker-maker.removeAsset')} onSelect={remove} intent="danger" />
-    {collectionActions}
-  </DropdownMenu>;
+  return <>
+    <DropdownMenu trigger={<IconButton ref={trigger} size="compact" label={label} title={label} variant="ghost">
+      <DotsThreeIcon size={20} weight="bold" aria-hidden />
+    </IconButton>}>
+      {children}
+      <MenuItem label={t('telegram-sticker-maker.replaceAsset')} onSelect={replace} />
+      <MenuItem label={t('telegram-sticker-maker.removeAsset')} onSelect={() => setConfirm(true)} intent="danger" />
+      {collectionActions}
+    </DropdownMenu>
+    <StickerRemoveConfirmation item={item} t={t} open={confirm} onOpenChange={setConfirm} finalFocus={trigger} onConfirm={remove} />
+  </>;
 }
 
 export function StickerCollection({ view, session, t, locale, add, edit, replace, remove, selected, onSelect,
@@ -148,6 +162,7 @@ export function StickerCollection({ view, session, t, locale, add, edit, replace
   const [background, setBackground] = useState<PreviewBackground>('checker');
   const [scene, setScene] = useState(false);
   const [confirm, setConfirm] = useState<'all' | 'selected'>();
+  const collectionTrigger = useRef<HTMLButtonElement>(null);
   const [playing, setPlaying] = useState<number>();
   const itemCount = view.items.length;
   const counts = { queued: 0, processing: 0, ready: 0, adjustment: 0, failed: 0, cancelled: 0 };
@@ -187,28 +202,27 @@ export function StickerCollection({ view, session, t, locale, add, edit, replace
           if (selecting) onSelect(new Set());
           setSelecting(!selecting);
         }}>{selectionLabel}</Button>
-        {staticQuick ? <>
-          <Tooltip content={t('telegram-sticker-maker.scene')}>
-            <IconButton size="compact" variant={scene ? 'secondary' : 'ghost'} label={t('telegram-sticker-maker.scene')}
-              aria-pressed={scene} onClick={() => setScene(!scene)}><ImageIcon size={18} aria-hidden /></IconButton>
-          </Tooltip>
-          <ConfirmDialog open={confirm === 'all'} onOpenChange={open => setConfirm(open ? 'all' : undefined)} danger
-            title={t('telegram-sticker-maker.clearCollection')}
-            description={t('telegram-sticker-maker.confirmClear', { count: all.size })}
-            confirmLabel={t('telegram-sticker-maker.clearCollection')} cancelLabel={t('telegram-sticker-maker.cancelAction')}
-            onConfirm={() => remove(all)} trigger={<IconButton size="compact" variant="ghost"
-              label={t('telegram-sticker-maker.clearCollection')} title={t('telegram-sticker-maker.clearCollection')}>
-              <TrashIcon size={18} aria-hidden />
-            </IconButton>} />
-        </> : <>
+        {staticQuick ? <Tooltip content={t('telegram-sticker-maker.scene')}>
+          <IconButton size="compact" variant={scene ? 'secondary' : 'ghost'} label={t('telegram-sticker-maker.scene')}
+            aria-pressed={scene} onClick={() => setScene(!scene)}><ImageIcon size={18} aria-hidden /></IconButton>
+        </Tooltip> : <>
           <PreviewBackdropMenu value={background} onChange={setBackground} t={t} />
-          <DropdownMenu trigger={<IconButton size="compact" variant="ghost" label={collectionActions} title={collectionActions}>
+          <DropdownMenu trigger={<IconButton ref={collectionTrigger} size="compact" variant="ghost" label={collectionActions} title={collectionActions}>
             <DotsThreeIcon size={20} weight="bold" aria-hidden />
           </IconButton>}>
             <MenuItem label={t('telegram-sticker-maker.scene')} onSelect={() => setScene(!scene)} />
-            <MenuItem label={t('telegram-sticker-maker.clearCollection')} onSelect={() => remove(all)} intent="danger" />
+            <MenuItem label={t('telegram-sticker-maker.clearCollection')} onSelect={() => setConfirm('all')} intent="danger" />
           </DropdownMenu>
         </>}
+        <ConfirmDialog open={confirm === 'all'} onOpenChange={open => setConfirm(open ? 'all' : undefined)} danger
+          title={t('telegram-sticker-maker.clearCollection')}
+          description={t('telegram-sticker-maker.confirmClear', { count: all.size })}
+          confirmLabel={t('telegram-sticker-maker.clearCollection')} cancelLabel={t('telegram-sticker-maker.cancelAction')}
+          onConfirm={() => remove(all)} finalFocus={staticQuick ? undefined : collectionTrigger}
+          trigger={staticQuick ? <IconButton size="compact" variant="ghost"
+            label={t('telegram-sticker-maker.clearCollection')} title={t('telegram-sticker-maker.clearCollection')}>
+            <TrashIcon size={18} aria-hidden />
+          </IconButton> : undefined} />
       </div>
       {download}
     </div>
@@ -221,16 +235,16 @@ export function StickerCollection({ view, session, t, locale, add, edit, replace
       <Button size="compact" variant="ghost" onClick={() => onSelect(selected.size === itemCount ? new Set() : all)}>
         {t(selected.size === itemCount ? 'telegram-sticker-maker.deselectAll' : 'telegram-sticker-maker.selectAll')}
       </Button>
-      {staticQuick ? <ConfirmDialog open={confirm === 'selected'} onOpenChange={open => setConfirm(open ? 'selected' : undefined)} danger
+      <ConfirmDialog open={confirm === 'selected'} onOpenChange={open => setConfirm(open ? 'selected' : undefined)} danger
         title={t('telegram-sticker-maker.removeSelected')}
         description={t('telegram-sticker-maker.confirmRemoveSelected', { count: selected.size })}
         confirmLabel={t('telegram-sticker-maker.removeSelected')} cancelLabel={t('telegram-sticker-maker.cancelAction')}
-        onConfirm={() => remove(selected)} trigger={<IconButton size="compact" variant="ghost" disabled={!selected.size}
+        onConfirm={() => remove(selected)} trigger={staticQuick ? <IconButton size="compact" variant="ghost" disabled={!selected.size}
           label={t('telegram-sticker-maker.removeSelected')} title={t('telegram-sticker-maker.removeSelected')}>
           <TrashIcon size={18} aria-hidden />
-        </IconButton>} /> : <Button size="compact" variant="ghost" disabled={!selected.size} onClick={() => remove(selected)}>
+        </IconButton> : <Button size="compact" variant="ghost" disabled={!selected.size}>
           {t('telegram-sticker-maker.removeSelected')}
-        </Button>}
+        </Button>} />
     </div>}
     {(view.active?.progress || queued.length > 0 || retryable.length > 0) && <div className={s.collectionJobs}>
       {view.active?.progress && <StickerFeedback item={view.active} session={session} t={t} locale={locale} />}

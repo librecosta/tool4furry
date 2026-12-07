@@ -882,7 +882,7 @@
     .toolbarSegment, .backdropSegment { padding-inline: var(--t4f-space-4); }
     .quickWorkspace { grid-template-columns: minmax(0, 1fr); gap: var(--t4f-space-8); }
     .quickCanvas { block-size: clamp(15rem, 36vh, 20rem); }
-    .quickWorkspace[data-static-quick] .quickCanvas { min-block-size: clamp(16rem, 36vh, 20rem); }
+    .quickWorkspace[data-static-quick] .quickCanvas { min-block-size: clamp(20rem, 45dvh, 26rem); }
     .quickResult { padding: var(--t4f-space-4); }
     .quickFooter {
       display: flex;
