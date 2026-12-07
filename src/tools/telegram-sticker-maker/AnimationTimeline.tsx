@@ -97,7 +97,7 @@ export function AnimationTimeline({ item, t, video, session, advanced, position,
     play: 'telegram-sticker-maker.play', pause: 'telegram-sticker-maker.pause', loop: 'telegram-sticker-maker.loop',
     firstFrame: 'telegram-sticker-maker.firstFrame', lastFrame: 'telegram-sticker-maker.lastFrame',
     previousFrame: 'telegram-sticker-maker.previousFrame', nextFrame: 'telegram-sticker-maker.nextFrame',
-    zoomIn: 'telegram-sticker-maker.zoomIn', zoomOut: 'telegram-sticker-maker.zoomOut',
+    zoomIn: 'telegram-sticker-maker.timelineZoomIn', zoomOut: 'telegram-sticker-maker.timelineZoomOut',
   } as const;
   const icon = (key: keyof typeof labels,
     Icon: typeof PlayIcon, onClick: () => void, pressed?: boolean) => {
@@ -106,7 +106,7 @@ export function AnimationTimeline({ item, t, video, session, advanced, position,
       <Icon size={17} aria-hidden />
     </IconButton></Tooltip>;
   };
-  return <section className={s.timeline} aria-label={t('telegram-sticker-maker.timeline')} data-sticker-timeline>
+  return <section className={s.timeline} aria-label={t('telegram-sticker-maker.timeline')} data-sticker-timeline data-advanced={advanced || undefined}>
     <div className={s.collectionBar}>
       <div className={s.actionRow}>
         {advanced && icon('firstFrame', SkipBackIcon, () => stepFrame('first'))}

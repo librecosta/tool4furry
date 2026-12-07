@@ -4,12 +4,11 @@ import type { FrameStep } from './animation-media';
 import { canEncodeRange, selectedRange } from './animation-spec';
 import type { AnimationPreview, AnimationRequest } from './animation.worker';
 import { AnimationTimeline } from './AnimationTimeline';
-import { StickerCanvas, type StickerPreviewState } from './StickerCanvas';
+import { StickerCanvas, type StickerCanvasEditing, type StickerPreviewState } from './StickerCanvas';
 import { stickerSettings, targetEffects } from './settings';
 import { mediaKey, type StickerItem, type StickerSession, type StickerView } from './session';
 import { usePreviewUrl } from './preview';
 import type { Translate } from '../../i18n/runtime';
-import type { CropRect } from '../image-resize-crop/geometry';
 import s from './TelegramStickerMaker.module.scss';
 
 export type AnimationView = { position: number; loop: boolean; zoom: number };
@@ -35,14 +34,14 @@ function VideoPlayback({ url, time, speed, playing }: { url: string; time: numbe
   return <video ref={element} muted playsInline preload="auto" src={url} data-sticker-video />;
 }
 
-export function AnimationWorkbench({ item, view, session, advanced, cropping, onCrop, onToggleCrop,
+export function AnimationWorkbench({ item, view, session, advanced, editing,
   saved, onPreviewChange, animation, onAnimationChange, t }: {
-  item: StickerItem; view: StickerView; session: StickerSession; advanced: boolean; cropping: boolean;
-  onCrop: (crop: CropRect) => void; onToggleCrop: () => void; saved?: StickerPreviewState;
+  item: StickerItem; view: StickerView; session: StickerSession; advanced: boolean; editing?: StickerCanvasEditing; saved?: StickerPreviewState;
   onPreviewChange: (state: StickerPreviewState) => void;
   animation?: AnimationView; onAnimationChange: (state: AnimationView) => void; t: Translate;
 }) {
   const media = item.media!;
+  const cropping = editing?.cropping ?? false;
   const range = useMemo(() => selectedRange(media.duration, item.local.geometry.range), [media.duration, item.local.geometry.range]);
   const fields = useMemo(() => ({ ...view.global, ...item.local.fields }), [view.global, item.local.fields]);
   const { fps, speed, bitrate } = fields;
@@ -72,7 +71,7 @@ export function AnimationWorkbench({ item, view, session, advanced, cropping, on
   }, [client]);
 
   const output = item.output?.format === 'webm' ? item.output : undefined;
-  const useComposition = !cropping && (mode === 'compositionPreview' || !output) &&
+  const useComposition = !cropping && !output &&
     item.issue !== 'foreground' && !canEncodeRange(range, video, media.duration);
   const showOriginalFrame = cropping || mode === 'original' || mode === 'compare' || useComposition || !output;
   const edit = useMemo(() => useComposition ? { range, target: view.target, composition } : undefined,
@@ -173,12 +172,11 @@ export function AnimationWorkbench({ item, view, session, advanced, cropping, on
   const composed = usePreviewUrl(useComposition ? frame?.composed : undefined);
   const encoded = usePreviewUrl(output?.blob);
   const result = encoded && <VideoPlayback url={encoded} time={(position - range.start) / speed} speed={1} playing={playing} />;
-  const preview = composed && <img src={composed} alt={t('telegram-sticker-maker.compositionPreview')} draggable={false} />;
+  const preview = composed && <img src={composed} alt={t('telegram-sticker-maker.result')} draggable={false} />;
   return <div ref={boundary} className={s.animationWorkbench}>
     {original && <StickerCanvas source={{ blob: media.poster, width: media.width, height: media.height }} original={original}
       animated={{ result, composition: preview, size: output ?? (frame?.width && frame.height ? { width: frame.width, height: frame.height } : undefined) }}
-      crop={item.local.geometry.crop} cropping={cropping} onCrop={onCrop} onEndCrop={() => session.commitGesture()}
-      onToggleCrop={onToggleCrop} saved={saved} advanced={advanced} t={t} onPreviewChange={state => {
+      editing={editing} updating={item.state === 'processing' || item.state === 'queued'} saved={saved} t={t} onPreviewChange={state => {
         setMode(state.mode); onPreviewChange(state);
       }} />}
     <AnimationTimeline item={item} t={t} session={session} video={video} advanced={advanced} position={position} playing={playing}

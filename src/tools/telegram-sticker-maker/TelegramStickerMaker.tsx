@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react';
-import { ArrowUDownLeftIcon, ArrowUDownRightIcon, FolderOpenIcon, TrashIcon } from '@phosphor-icons/react';
+import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
+import { Dialog } from '@base-ui/react/dialog';
+import { ArrowCounterClockwiseIcon, ArrowUDownLeftIcon, ArrowUDownRightIcon, CaretDownIcon, FolderOpenIcon, GridFourIcon, XIcon } from '@phosphor-icons/react';
+import { MenuItem, MenuSeparator } from '../../ui/ActionMenu';
+import motion from '../../styles/motion.module.scss';
 import { Button, IconButton } from '../../ui/Button';
 import { FileDropzone } from '../../ui/FileDropzone';
 import { SegmentedControl } from '../../ui/SegmentedControl';
@@ -10,11 +13,11 @@ import { translator } from '../../i18n/runtime';
 import type { StickerTarget, StickerWorkflow } from './spec';
 import type { StickerScope } from './settings';
 import { StickerSession, type StickerView } from './session';
-import { StickerCanvas, type StickerPreviewState } from './StickerCanvas';
+import { StickerCanvas, type StickerCanvasEditing, type StickerPreviewState } from './StickerCanvas';
 import { AnimationWorkbench, type AnimationView } from './AnimationWorkbench';
 import { StickerInspector } from './StickerInspector';
-import { AdvancedStickerGrid, QuickStickerCollection, StickerActionsMenu, StickerRail } from './StickerCollection';
-import { QuickDelivery, QuickStickerResult, StickerDelivery, StickerDownload, StickerItemDetails, useStickerDelivery } from './StickerDelivery';
+import { StickerCollection, StickerActionsMenu, StickerRail } from './StickerCollection';
+import { QuickStickerResult, StickerDelivery, StickerItemDetails, StickerOutputSummary, useStickerDelivery } from './StickerDelivery';
 import { usePreviewUrl } from './preview';
 import mediaNotice from '../video-frame-extractor/mediabunny.NOTICE.txt?url&no-inline';
 import animationNotice from './animation.NOTICE.txt?url&no-inline';
@@ -34,7 +37,9 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const delivery = useStickerDelivery(session, locale);
   const [mode, setMode] = useState<'quick' | 'advanced'>('quick');
   const [scope, setScope] = useState<StickerScope>('current');
-  const [grid, setGrid] = useState(false);
+  const [collectionOpen, setCollectionOpen] = useState(false);
+  const [parametersOpen, setParametersOpen] = useState(false);
+  const parametersId = useId();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(() => new Set());
   const [cropOpen, setCropOpen] = useState(false);
@@ -48,13 +53,15 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const encoded = usePreviewUrl(animating ? undefined : current?.output?.blob ?? (current?.composition ? undefined : current?.preview));
   const advanced = mode === 'advanced';
   const batch = view.items.length > 1;
-  const showGrid = batch && (!advanced || grid);
+  const position = view.items.findIndex(item => item.id === current?.id) + 1;
+  const quickCollection = batch && !advanced;
   const cropping = advanced && cropOpen;
   const inspectorScope = batch ? scope : 'current';
   const selection = new Set(view.items.filter(item => selected.has(item.id)).map(item => item.id));
-  const downloadIds = batch ? (selection.size ? selection : undefined) : current && new Set([current.id]);
-  const quickPlan = !advanced && current ? delivery.plan(downloadIds) : undefined;
-  const quickDownload = quickPlan && <QuickDelivery delivery={delivery} plan={quickPlan} ids={downloadIds} view={view} t={t} />;
+  const downloadIds = quickCollection ? (selection.size ? selection : undefined) : current && new Set([current.id]);
+  const plan = current ? delivery.plan(downloadIds) : undefined;
+  const download = plan && <StickerDelivery delivery={delivery} plan={plan} ids={downloadIds} view={view}
+    t={t} current={advanced} selected={advanced ? selection : undefined} />;
   const add = () => addInput.current?.click();
   const replace = (id: number) => {
     replacing.current = id;
@@ -68,9 +75,11 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const edit = (id: number) => {
     session.commitGesture();
     activate(id);
-    setMode('advanced');
-    setScope('current');
-    setGrid(false);
+    if (!advanced) {
+      setScope('current');
+      setMode('advanced');
+    }
+    setCollectionOpen(false);
   };
   const remove = (ids: ReadonlySet<number>) => {
     if (current && ids.has(current.id)) setCropOpen(false);
@@ -79,7 +88,9 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
       animationPreviews.current.delete(id);
     }
     setSelected(previous => new Set([...previous].filter(id => !ids.has(id))));
-    if (view.items.every(item => ids.has(item.id))) setSelecting(false);
+    const remaining = view.items.filter(item => !ids.has(item.id)).length;
+    if (remaining <= 1) setCollectionOpen(false);
+    if (!remaining) setSelecting(false);
     session.remove(ids);
   };
 
@@ -104,11 +115,20 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
     event.preventDefault();
     receive(Array.from(event.dataTransfer.files));
   };
-  const onCrop = (crop: NonNullable<NonNullable<typeof current>['local']['geometry']['crop']>) => {
+  const onCrop: StickerCanvasEditing['crop'] = crop => {
     const last = session.view.current?.local.geometry.crop;
     if (last && last.x === crop.x && last.y === crop.y && last.width === crop.width && last.height === crop.height) return;
     session.setGeometry({ crop }, true);
   };
+
+  const editing: StickerCanvasEditing | undefined = advanced && current ? {
+    geometry: current.local.geometry, cropping, crop: onCrop, toggleCrop,
+    endCrop: () => session.commitGesture(),
+    changeGeometry: geometry => session.setGeometry(geometry),
+  } : undefined;
+  const collection = <StickerCollection view={view} session={session} t={t} locale={locale} add={add} edit={edit}
+    replace={replace} remove={remove} selected={selection} onSelect={setSelected} selecting={selecting}
+    setSelecting={setSelecting} delivery={delivery} download={quickCollection ? download : undefined} />;
 
   return <section data-telegram-sticker-maker data-mode={mode} aria-labelledby="tool-heading" className={s.shell}
     onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); }} onDrop={drop}>
@@ -128,9 +148,9 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
         if (next === mode) return;
         session.commitGesture();
         setMode(next);
-        setGrid(false);
+        setCollectionOpen(false);
         setCropOpen(false);
-        if (next === 'advanced') setScope(batch ? 'global' : 'current');
+        if (next === 'advanced') setScope('current');
       }} />
     </header>
     {!current && <div className={s.intake}>
@@ -139,53 +159,93 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
         accept={accept} multiple onFilesReceived={receive}
         issueMessages={{ type: t('telegram-sticker-maker.unsupported'), size: t('telegram-sticker-maker.tooLarge'), count: '' }} />
     </div>}
-    {showGrid && (advanced
-      ? <AdvancedStickerGrid view={view} session={session} selected={selection} onSelect={next => {
-        setSelected(next);
-        if (next.size) setSelecting(true);
-      }} edit={edit} remove={remove} t={t} locale={locale} back={() => setGrid(false)} />
-      : <QuickStickerCollection view={view} session={session} t={t} locale={locale} add={add} edit={edit}
-        replace={replace} remove={remove} selected={selection} onSelect={setSelected} selecting={selecting}
-        setSelecting={setSelecting} delivery={delivery} download={quickDownload} />)}
-    {current && !showGrid && <div className={advanced ? s.workspace : s.quickWorkspace} data-collection={batch || undefined} data-animation={animating || undefined}>
+    {quickCollection && collection}
+    {current && !quickCollection && <div className={advanced ? s.workspace : s.quickWorkspace}>
       <div className={s.canvasColumn}>
+        {advanced && <header className={s.assetHeader}>
+          <div className={s.assetIdentity}>
+            <StickerItemDetails key={current.id} item={current} session={session} target={view.target} t={t} />
+            {batch && <span className={s.assetPosition}
+              aria-label={t('telegram-sticker-maker.assetPosition', { index: position, count: view.items.length })}>
+              {position} / {view.items.length}
+            </span>}
+          </div>
+          <div className={s.assetActions}>
+            <Tooltip content={t('telegram-sticker-maker.undo')}><IconButton size="compact" label={t('telegram-sticker-maker.undo')}
+              variant="ghost" disabled={!view.canUndo} onClick={() => session.undo()}><ArrowUDownLeftIcon size={18} aria-hidden /></IconButton></Tooltip>
+            <Tooltip content={t('telegram-sticker-maker.redo')}><IconButton size="compact" label={t('telegram-sticker-maker.redo')}
+              variant="ghost" disabled={!view.canRedo} onClick={() => session.redo()}><ArrowUDownRightIcon size={18} aria-hidden /></IconButton></Tooltip>
+            {batch ? <Dialog.Root open={collectionOpen} onOpenChange={setCollectionOpen}>
+              <Dialog.Trigger render={<Button size="compact" variant="ghost" aria-label={t('telegram-sticker-maker.browseCollection')}
+                title={t('telegram-sticker-maker.browseCollection')}
+                aria-description={selection.size ? t('telegram-sticker-maker.selectedCount', { count: selection.size }) : undefined} />}>
+                <GridFourIcon size={18} aria-hidden />
+                {selection.size > 0 && <span className={s.assetPosition} aria-hidden>
+                  {selection.size}
+                </span>}
+              </Dialog.Trigger>
+              <Dialog.Portal>
+                <Dialog.Backdrop className={[s.collectionBackdrop, motion.backdrop].join(' ')} />
+                <Dialog.Popup className={[s.collectionDialog, motion.dialog].join(' ')}>
+                  <header className={s.collectionBar}>
+                    <Dialog.Title>{t('telegram-sticker-maker.collection')}</Dialog.Title>
+                    <Dialog.Close render={<IconButton variant="ghost" size="compact" label={t('telegram-sticker-maker.closeCollection')}>
+                      <XIcon size={20} aria-hidden />
+                    </IconButton>} />
+                  </header>
+                  <div className={s.collectionScroll}>{collection}</div>
+                </Dialog.Popup>
+              </Dialog.Portal>
+            </Dialog.Root> : <Tooltip content={t('telegram-sticker-maker.addAssets')}>
+              <IconButton size="compact" variant="ghost" label={t('telegram-sticker-maker.addAssets')} onClick={add}>
+                <FolderOpenIcon size={18} aria-hidden />
+              </IconButton>
+            </Tooltip>}
+            <StickerActionsMenu item={current} t={t} replace={() => replace(current.id)} remove={() => remove(new Set([current.id]))}
+              collectionActions={batch && <><MenuSeparator />
+                <MenuItem label={t('telegram-sticker-maker.resetAll')} onSelect={() => { setCropOpen(false); session.reset('all'); }} />
+              </>} />
+          </div>
+        </header>}
         {animating && current.media ? <AnimationWorkbench key={`${current.id}:${current.revision}`} item={current}
-          view={view} session={session} advanced={advanced} cropping={cropping} t={t}
+          view={view} session={session} advanced={advanced} editing={editing} t={t}
           saved={previews.current.get(current.id)} onPreviewChange={state => { previews.current.set(current.id, state); }}
           animation={animationPreviews.current.get(current.id)}
-          onAnimationChange={state => { animationPreviews.current.set(current.id, state); }} onCrop={onCrop} onToggleCrop={toggleCrop} />
+          onAnimationChange={state => { animationPreviews.current.set(current.id, state); }} />
           : !animating && current.source && original ? <StickerCanvas key={`${current.id}:${current.revision}`} source={current.source}
-          original={original} encoded={encoded} pixels={current.composition} crop={current.local.geometry.crop}
-          cropping={cropping} onToggleCrop={toggleCrop} t={t} advanced={advanced}
-          saved={previews.current.get(current.id)} onPreviewChange={state => { previews.current.set(current.id, state); }}
-          onCrop={onCrop} onEndCrop={() => session.commitGesture()} />
+          original={original} encoded={encoded} pixels={current.composition} editing={editing} t={t}
+          updating={current.state === 'queued' || current.state === 'processing'}
+          saved={previews.current.get(current.id)} onPreviewChange={state => { previews.current.set(current.id, state); }} />
           : <div className={s.canvasEmpty}><span>{current.file.name}</span></div>}
-        {batch && advanced && <StickerRail view={view} session={session} t={t} add={add} activate={activate}
-          grid={() => { session.commitGesture(); setCropOpen(false); setGrid(true); }} />}
+        {batch && advanced && <StickerRail view={view} t={t} add={add} activate={activate} />}
       </div>
-      {advanced ? <aside aria-label={t('telegram-sticker-maker.settings')} className={s.inspector}>
-        <div className={s.inspectorScroll} data-sticker-inspector data-scope={inspectorScope}>
+      {advanced ? <aside aria-label={t('telegram-sticker-maker.settings')} className={s.inspector}
+        data-sticker-inspector data-scope={inspectorScope} data-parameters-open={parametersOpen || undefined}>
+        <header className={s.inspectorHeader}>
           {batch && <SegmentedControl<StickerScope> label={t('telegram-sticker-maker.settingsScope')} value={scope}
             layout="fill" density="compact" items={[
-              { value: 'global', label: t('telegram-sticker-maker.globalSettings') },
               { value: 'current', label: t('telegram-sticker-maker.currentSticker') },
-            ]} onValueChange={value => {
-              session.commitGesture();
-              setCropOpen(false);
-              setScope(value);
-            }} />}
-          <StickerInspector key={view.workflow} view={view} scope={inspectorScope} t={t} session={session}
-            cropping={cropping} toggleCrop={toggleCrop} />
-          {inspectorScope === 'current' && <StickerItemDetails key={current.id}
-            item={current} session={session} target={view.target} t={t} />}
+              { value: 'global', label: t('telegram-sticker-maker.globalSettings') },
+            ]} onValueChange={value => { session.commitGesture(); setScope(value); }} />}
+          <Tooltip content={t(inspectorScope === 'current' ? 'telegram-sticker-maker.resetCurrent' : 'telegram-sticker-maker.resetGlobal')}>
+            <IconButton size="compact" variant="ghost" label={t(inspectorScope === 'current' ? 'telegram-sticker-maker.resetCurrent' : 'telegram-sticker-maker.resetGlobal')}
+              onClick={() => { if (inspectorScope === 'current') setCropOpen(false); session.reset(inspectorScope); }}>
+              <ArrowCounterClockwiseIcon size={18} aria-hidden />
+            </IconButton>
+          </Tooltip>
+          <Button className={s.parametersToggle} size="compact" variant="ghost" aria-expanded={parametersOpen} aria-controls={parametersId}
+            onClick={() => setParametersOpen(!parametersOpen)}>
+            {t('telegram-sticker-maker.settings')}<CaretDownIcon size={14} aria-hidden />
+          </Button>
+        </header>
+        <div className={s.inspectorScroll} id={parametersId}>
+          <StickerInspector key={view.workflow} view={view} scope={inspectorScope} t={t} session={session} />
         </div>
-        <div className={s.outputArea}>
-          <StickerDownload item={current} session={session} t={t} locale={locale} />
-        </div>
+        <StickerOutputSummary item={current} session={session} t={t} locale={locale}>{download}</StickerOutputSummary>
       </aside> : <QuickStickerResult item={current} session={session} t={t} locale={locale}
-        edit={() => edit(current.id)} name={quickPlan?.count ? quickPlan.entries[0].name : undefined}
+        edit={() => edit(current.id)} name={plan?.count ? plan.entries[0].name : undefined}
         video={animating ? { ...view.global, ...current.local.fields } : undefined}>
-        {quickDownload}
+        {download}
       </QuickStickerResult>}
     </div>}
     {!advanced && current && !batch && <div className={s.actionRow}>
@@ -194,32 +254,6 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
       </Button>
       <StickerActionsMenu item={current} t={t} replace={() => replace(current.id)} remove={() => remove(new Set([current.id]))} />
     </div>}
-    {advanced && current && <footer className={s.actions}>
-      {!batch && <Button size="sm" variant="ghost" onClick={add}>
-        <FolderOpenIcon size={17} aria-hidden />{t('telegram-sticker-maker.add')}
-      </Button>}
-      {!showGrid && <Button size="sm" variant="ghost" onClick={() => replace(current.id)}>{t('telegram-sticker-maker.replace')}</Button>}
-      {batch && !showGrid && <Button size="sm" variant="ghost" onClick={() => remove(new Set([current.id]))}>
-        {t('telegram-sticker-maker.remove')}
-      </Button>}
-      <Button size="sm" variant="ghost" onClick={() => remove(new Set(view.items.map(item => item.id)))}>
-        <TrashIcon size={17} aria-hidden />{t(batch ? 'telegram-sticker-maker.clearCollection' : 'telegram-sticker-maker.clear')}
-      </Button>
-      {!showGrid && <div className={s.history}>
-        <Tooltip content={t('telegram-sticker-maker.undo')}><IconButton size="compact" label={t('telegram-sticker-maker.undo')}
-          variant="ghost" disabled={!view.canUndo} onClick={() => session.undo()}><ArrowUDownLeftIcon size={18} aria-hidden /></IconButton></Tooltip>
-        <Tooltip content={t('telegram-sticker-maker.redo')}><IconButton size="compact" label={t('telegram-sticker-maker.redo')}
-          variant="ghost" disabled={!view.canRedo} onClick={() => session.redo()}><ArrowUDownRightIcon size={18} aria-hidden /></IconButton></Tooltip>
-        <Button size="sm" variant="ghost" onClick={() => { setCropOpen(false); session.reset('current'); }}>
-          {t('telegram-sticker-maker.resetCurrent')}
-        </Button>
-        {batch && <>
-          <Button size="sm" variant="ghost" onClick={() => session.reset('global')}>{t('telegram-sticker-maker.resetGlobal')}</Button>
-          <Button size="sm" variant="ghost" onClick={() => { setCropOpen(false); session.reset('all'); }}>{t('telegram-sticker-maker.resetAll')}</Button>
-        </>}
-      </div>}
-    </footer>}
-    {advanced && <StickerDelivery view={view} selected={selection} locale={locale} t={t} add={add} remove={remove} delivery={delivery} />}
     <input hidden multiple type="file" ref={addInput} accept={accept} data-sticker-intake="add" aria-label={t('telegram-sticker-maker.add')}
       onChange={event => {
         receive(Array.from(event.currentTarget.files ?? []));
