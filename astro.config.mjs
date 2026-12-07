@@ -114,7 +114,7 @@ export default defineConfig({
     optimizeDeps: {
       include: ['hash-wasm', '@codemirror/state', '@codemirror/view', '@codemirror/commands', 'diff',
         'mediabunny', 'wavesurfer.js', 'wavesurfer.js/dist/plugins/regions.js', 'wavesurfer.js/dist/plugins/timeline.js',
-        '@mediabunny/mp3-encoder', '@mediabunny/flac-encoder', 'imagetracerjs'],
+        '@mediabunny/mp3-encoder', '@mediabunny/flac-encoder', 'imagetracerjs', 'apng-js', 'gifuct-js'],
       exclude: ['@jsquash/avif/codec/enc/avif_enc.js', '@jsquash/avif/meta.js'],
     },
     // Vite discovers dynamic imports before cross-module status checks fold away.

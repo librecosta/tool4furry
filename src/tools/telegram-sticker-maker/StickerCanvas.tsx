@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import ReactCrop from 'react-image-crop';
 import { CropIcon, FrameCornersIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
@@ -29,11 +29,12 @@ function CompositionPixels({ pixels }: { pixels: ImageData }) {
   return <canvas width={pixels.width} height={pixels.height} ref={canvas} aria-hidden />;
 }
 
-export function StickerCanvas({ source, original, encoded, pixels, crop, cropping, onCrop, onEndCrop, onToggleCrop, advanced, saved, onPreviewChange, t }: {
+export function StickerCanvas({ source, original, encoded, pixels, animated, crop, cropping, onCrop, onEndCrop, onToggleCrop, advanced, saved, onPreviewChange, t }: {
   source: StickerSourcePreview;
   original: string;
   encoded?: string;
   pixels?: ImageData;
+  animated?: { result?: ReactNode; composition?: ReactNode; size?: { width: number; height: number } };
   crop?: CropRect;
   cropping: boolean;
   onCrop: (crop: CropRect) => void;
@@ -54,14 +55,15 @@ export function StickerCanvas({ source, original, encoded, pixels, crop, croppin
   const pointers = useRef(new Map<number, PreviewPoint>());
   const preview = !advanced && mode === 'compositionPreview' ? 'result' : mode;
   const sourceSize = source;
-  const showOriginal = cropping || preview === 'original' || !pixels;
-  const size = showOriginal ? sourceSize : pixels;
+  const rendered = animated?.size ?? pixels;
+  const showOriginal = cropping || preview === 'original' || !rendered;
+  const size = showOriginal ? sourceSize : rendered;
   const fit = fitScale(size, { width: Math.max(1, viewport.width - 28), height: Math.max(1, viewport.height - 28) });
   const view = automatic ? { ...initialView, scale: fit } : constrain(manual, size, viewport);
   const frame = { width: size.width * view.scale, height: size.height * view.scale,
     left: (viewport.width - size.width * view.scale) / 2 + view.x,
     top: (viewport.height - size.height * view.scale) / 2 + view.y };
-  const comparison = !cropping && preview === 'compare' && !!pixels;
+  const comparison = !cropping && preview === 'compare' && !!rendered;
 
   useLayoutEffect(() => {
     const element = stage.current!;
@@ -106,7 +108,8 @@ export function StickerCanvas({ source, original, encoded, pixels, crop, croppin
     }
   };
   const originalImage = <img src={original} alt={t('telegram-sticker-maker.original')} draggable={false} />;
-  const resultImage = encoded && preview !== 'compositionPreview'
+  const resultImage = animated ? (preview === 'compositionPreview' ? animated.composition : animated.result ?? animated.composition) ?? originalImage
+    : encoded && preview !== 'compositionPreview'
     ? <img src={encoded} alt={t('telegram-sticker-maker.result')} draggable={false} />
     : pixels && <CompositionPixels pixels={pixels} />;
   const icon = (label: string, action: () => void, Icon: typeof FrameCornersIcon) =>
@@ -117,9 +120,9 @@ export function StickerCanvas({ source, original, encoded, pixels, crop, croppin
       <SegmentedControl<Preview> label={t('telegram-sticker-maker.preview')} value={preview}
         items={[
           { value: 'original', label: t('telegram-sticker-maker.original') },
-          { value: 'result', label: t('telegram-sticker-maker.result'), disabled: !pixels },
-          ...(advanced ? [{ value: 'compositionPreview' as const, label: t('telegram-sticker-maker.compositionPreview'), disabled: !pixels }] : []),
-          { value: 'compare', label: t('telegram-sticker-maker.compare'), disabled: !pixels },
+          { value: 'result', label: t('telegram-sticker-maker.result'), disabled: !rendered },
+          ...(advanced ? [{ value: 'compositionPreview' as const, label: t('telegram-sticker-maker.compositionPreview'), disabled: !animated && !pixels }] : []),
+          { value: 'compare', label: t('telegram-sticker-maker.compare'), disabled: !rendered },
         ]} density="compact" disabled={cropping} onValueChange={selectMode} />
       {advanced && <Button size="compact" aria-pressed={cropping} onClick={onToggleCrop}><CropIcon size={17} aria-hidden />{t(cropping ? 'telegram-sticker-maker.finishCrop' : 'telegram-sticker-maker.crop')}</Button>}
     </div>
@@ -169,7 +172,7 @@ export function StickerCanvas({ source, original, encoded, pixels, crop, croppin
       <SelectField label={t('telegram-sticker-maker.background')} value={backdrop}
         options={Object.entries(backdrops).map(([value, key]) => ({ value, label: t(key) }))}
         onValueChange={value => setBackdrop(value as PreviewBackground)} />
-      {!cropping && !showOriginal && !encoded && preview !== 'compositionPreview' &&
+      {!cropping && !showOriginal && !encoded && !animated?.result && preview !== 'compositionPreview' &&
         <span className={s.hint}>{t('telegram-sticker-maker.compositionPreview')}</span>}
       <div className={s.zoom}>
         {icon(t('telegram-sticker-maker.zoomOut'), () => zoom(view.scale / 1.25), MagnifyingGlassMinusIcon)}

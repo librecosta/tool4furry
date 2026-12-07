@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StickerSession } from '../src/tools/telegram-sticker-maker/session';
 import type { StickerIntake, StickerSource } from '../src/tools/telegram-sticker-maker/processing';
 import type { StickerOutput } from '../src/tools/telegram-sticker-maker/encoding';
+import type { MediaSource, VideoOutput } from '../src/tools/telegram-sticker-maker/animation-spec';
 
 const processor = vi.hoisted(() => ({
   created: vi.fn(), read: vi.fn(), segment: vi.fn(), compose: vi.fn(), encode: vi.fn(), cancel: vi.fn(), dispose: vi.fn(),
+  inspectAnimation: vi.fn(), encodeAnimation: vi.fn(), releaseAnimation: vi.fn(),
 }));
 vi.mock('../src/tools/telegram-sticker-maker/processing', () => ({
   StickerProcessor: class { constructor() { processor.created(); return processor; } },
@@ -13,6 +15,10 @@ vi.mock('../src/tools/telegram-sticker-maker/processing', () => ({
 const file = (name = 'sample.png') => new File(['sample'], name, { type: 'image/png' });
 const source = (input: File) => ({ input, blob: input, bitmap: { width: 700, height: 500 }, close: vi.fn() }) as unknown as StickerSource;
 const output = (bytes = 120) => ({ bytes, status: 'ready', blob: new Blob(['png']) }) as StickerOutput;
+const videoOutput = (poster: Blob): VideoOutput => ({
+  format: 'webm', status: 'ready', poster, blob: new Blob(['webm']),
+  width: 512, height: 256, duration: .5, fps: 30, bytes: 120, byteBudget: 256000,
+});
 const pending = <T>() => {
   let finish!: (value: T) => void;
   const result = new Promise<T>(resolve => { finish = resolve; });
@@ -212,5 +218,62 @@ describe('sticker collection', () => {
     await settled(session);
     expect(session.view.current?.output?.bytes).toBe(240);
     expect(seen.mock.calls.some(([view]) => view.current?.output?.bytes === 999)).toBe(false);
+  });
+
+  it('reclassifies mixed media by workflow, holds long clips and keeps their edits after switching', async () => {
+    const session = new StickerSession(() => {});
+    const moving = file('long.mov');
+    const short = file('short.webp');
+    const still = file();
+    const poster = new Blob(['poster']);
+    const media = (duration: number): MediaSource => ({ width: 100, height: 100, duration, poster, origin: 0, format: 'video' });
+    const video = videoOutput(poster);
+    processor.read.mockImplementation(async input => input === still ? { status: 'static', source: source(input) } :
+      { status: 'non-static', reason: 'video' });
+    processor.inspectAnimation.mockImplementation(async input => input === moving ? media(6) : media(.5));
+    processor.encodeAnimation.mockResolvedValue(video);
+    session.add([moving, short, still]);
+    await settled(session, 1);
+    const id = session.view.current!.id;
+    expect(session.view.current?.issue).toBe('animated');
+    session.details(id, { name: 'Edited' });
+    session.setWorkflow('animation');
+    await vi.waitFor(() => expect(session.view.items.map(item => item.issue)).toEqual(['rangeLong', undefined, 'staticOnly']));
+    expect(processor.encodeAnimation).toHaveBeenCalledTimes(1);
+    session.setRange(id, { start: 1, end: 5 }, 2);
+    await settled(session, 2);
+    expect(processor.encodeAnimation.mock.lastCall?.[0]).toMatchObject({ range: { start: 1, end: 5 }, video: { speed: 2 } });
+    session.setWorkflow('artwork');
+    expect(session.view.items.filter(item => item.output?.format === 'webm')).toHaveLength(0);
+    await settled(session, 1);
+    session.setWorkflow('animation');
+    await settled(session, 2);
+    expect(session.view.current).toMatchObject({ id, name: 'Edited', local: { fields: { speed: 2 }, geometry: { range: { start: 1, end: 5 } } } });
+    expect(processor.created).toHaveBeenCalledTimes(1);
+  });
+
+  it('defers video encoding during a range gesture and rejects an interrupted render', async () => {
+    const seen = vi.fn();
+    const session = new StickerSession(seen);
+    const poster = new Blob(['poster']);
+    processor.inspectAnimation.mockResolvedValue({ width: 100, height: 100, duration: 2, poster, origin: 0, format: 'apng' });
+    const held = pending<VideoOutput>();
+    const video = videoOutput(poster);
+    processor.encodeAnimation.mockReturnValueOnce(held.result).mockResolvedValue({ ...video, bytes: 400 });
+    session.setWorkflow('animation');
+    session.add([file('clip.png')]);
+    await vi.waitFor(() => expect(processor.encodeAnimation).toHaveBeenCalledTimes(1));
+    const id = session.view.current!.id;
+    session.setRange(id, { start: .1, end: 1.7 }, undefined, true);
+    session.setRange(id, { start: .13, end: 1.61 }, undefined, true);
+    held.finish({ ...video, bytes: 999 });
+    await vi.waitFor(() => expect(session.view.current?.state).toBe('queued'));
+    expect(processor.encodeAnimation).toHaveBeenCalledTimes(1);
+    session.commitGesture();
+    await settled(session);
+    expect(processor.encodeAnimation).toHaveBeenCalledTimes(2);
+    expect(processor.encodeAnimation.mock.lastCall?.[0].range).toEqual({ start: .13, end: 1.61 });
+    expect(seen.mock.calls.some(([view]) => view.current?.output?.bytes === 999)).toBe(false);
+    expect(processor.cancel).toHaveBeenCalled();
   });
 });

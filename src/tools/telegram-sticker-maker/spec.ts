@@ -8,7 +8,7 @@ export const stickerTargets = {
 } as const;
 
 export type StickerTarget = keyof typeof stickerTargets;
-export type StickerWorkflow = 'photo' | 'artwork';
+export type StickerWorkflow = 'photo' | 'artwork' | 'animation';
 export type StickerFormat = 'png' | 'webp';
 export type StickerEncoding =
   | { format: 'auto' | 'png' }

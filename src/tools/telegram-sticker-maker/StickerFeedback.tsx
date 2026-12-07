@@ -12,6 +12,11 @@ const workLabels = {
 } as const;
 const issueLabels = {
   animated: 'telegram-sticker-maker.animated',
+  staticOnly: 'telegram-sticker-maker.staticOnly',
+  mediaDecode: 'telegram-sticker-maker.mediaDecode',
+  rangeLong: 'telegram-sticker-maker.rangeLong',
+  rangeShort: 'telegram-sticker-maker.rangeShort',
+  videoEncode: 'telegram-sticker-maker.videoEncode',
   unsupported: 'telegram-sticker-maker.unsupported',
   tooLarge: 'telegram-sticker-maker.tooLarge',
   decodeError: 'telegram-sticker-maker.decodeError',
@@ -55,7 +60,8 @@ export function StickerFeedback({ item: view, session, t, locale }: {
 
 
 export function canRetry(item: StickerItem) {
-  return item.issue === 'cancelled' || item.issue === 'inferenceError' || item.issue === 'encodeError' || item.issue === 'compositionError';
+  return item.issue === 'cancelled' || item.issue === 'inferenceError' || item.issue === 'encodeError' ||
+    item.issue === 'videoEncode' || item.issue === 'compositionError';
 }
 
 export function stickerStatus(item: StickerItem, t: Translate) {

@@ -2,6 +2,7 @@ import {
   defaultStickerTarget, stickerDefaults, stickerTargets,
   type StickerComposition, type StickerEncoding, type StickerRemoval, type StickerSettings, type StickerTarget, type StickerWorkflow,
 } from './spec';
+import type { TimeRange, VideoRate } from './animation-spec';
 
 export type StickerFields = {
   model: StickerRemoval['model'];
@@ -20,9 +21,12 @@ export type StickerFields = {
   shadowBlur: number;
   format: StickerEncoding['format'];
   quality: number | null;
+  fps: VideoRate;
+  speed: number;
+  bitrate: number | null;
 };
 export type StickerField = keyof StickerFields;
-export type StickerGeometry = Pick<StickerComposition, 'crop' | 'turns' | 'flipX' | 'flipY' | 'position'>;
+export type StickerGeometry = Pick<StickerComposition, 'crop' | 'turns' | 'flipX' | 'flipY' | 'position'> & { range?: TimeRange };
 export type StickerScope = 'global' | 'current';
 
 export const initialGeometry: StickerGeometry = { turns: 0, flipX: false, flipY: false, position: { x: 0.5, y: 0.5 } };
@@ -36,15 +40,17 @@ export function stickerFields(workflow: StickerWorkflow): StickerFields {
     shadowEnabled: shadow.enabled, shadowColor: shadow.color, shadowOpacity: shadow.opacity,
     shadowX: shadow.x, shadowY: shadow.y, shadowBlur: shadow.blur,
     format: encoding.format, quality: encoding.format === 'webp' ? encoding.quality ?? null : null,
+    fps: 30, speed: 1, bitrate: null,
   };
 }
 
 export function stickerSettings(fields: StickerFields, geometry: StickerGeometry, target: StickerTarget): StickerSettings {
+  const { crop, turns, flipX, flipY, position } = geometry;
   return {
     target,
     removal: { model: fields.model },
     composition: {
-      ...geometry,
+      crop, turns, flipX, flipY, position,
       autoTrim: fields.autoTrim, alphaThreshold: fields.alphaThreshold, square: fields.square, padding: fields.padding,
       outline: { enabled: fields.outlineEnabled, width: fields.outlineWidth, color: fields.outlineColor },
       shadow: { enabled: fields.shadowEnabled, color: fields.shadowColor, opacity: fields.shadowOpacity,

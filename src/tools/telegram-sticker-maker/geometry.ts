@@ -39,7 +39,7 @@ export function effectExtents({ outline, shadow }: StickerComposition) {
   };
 }
 
-export function stickerLayout(source: Size, target: StickerTarget, settings: StickerComposition) {
+export function stickerLayout(source: Size, target: StickerTarget, settings: StickerComposition, pixelAlignment = 1) {
   const { edge } = stickerTargets[target];
   const { position, padding } = settings;
   if (![position.x, position.y, padding, settings.shadow.opacity].every(value => value >= 0 && value <= 1)) {
@@ -55,8 +55,9 @@ export function stickerLayout(source: Size, target: StickerTarget, settings: Sti
   if (!(scale > 0)) throw new StickerFailure('composition', 'The padding and effects do not fit the output.');
   const drawWidth = source.width * scale, drawHeight = source.height * scale;
   const square = target !== 'sticker' || settings.square;
-  const width = square || fitX <= fitY ? edge : Math.min(edge, Math.ceil(left + drawWidth + right));
-  const height = square || fitY <= fitX ? edge : Math.min(edge, Math.ceil(top + drawHeight + bottom));
+  const align = (size: number) => Math.min(edge, Math.ceil(size / pixelAlignment) * pixelAlignment);
+  const width = square || fitX <= fitY ? edge : align(left + drawWidth + right);
+  const height = square || fitY <= fitX ? edge : align(top + drawHeight + bottom);
   return {
     width, height, drawWidth, drawHeight, scale, effects,
     x: left + Math.max(0, width - left - right - drawWidth) * position.x,

@@ -1,8 +1,8 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { DragDropProvider } from '@dnd-kit/react';
 import { isSortable, useSortable } from '@dnd-kit/react/sortable';
 import {
-  ArrowClockwiseIcon, ArrowDownIcon, DotsSixVerticalIcon, ImageIcon, PencilSimpleIcon, TrashIcon, XIcon,
+  ArrowClockwiseIcon, ArrowDownIcon, DotsSixVerticalIcon, ImageIcon, PauseIcon, PencilSimpleIcon, PlayIcon, TrashIcon, XIcon,
 } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
@@ -14,6 +14,7 @@ import { saveBlob } from '../general/ui';
 import { stickerFilename } from './pack';
 import { backdrops, formatBytes, usePreviewUrl, type PreviewBackground } from './preview';
 import { canRetry, StickerFeedback, stickerStatus } from './StickerFeedback';
+import { RangeEditor } from './AnimationTimeline';
 import type { StickerItem, StickerSession, StickerView } from './session';
 import type { StickerTarget } from './spec';
 import s from './TelegramStickerMaker.module.scss';
@@ -23,8 +24,21 @@ export function downloadSticker(session: StickerSession, id: number) {
   if (item?.output?.status === 'ready') saveBlob(item.output.blob, stickerFilename(item));
 }
 
-export function StickerThumbnail({ item }: { item: StickerItem }) {
-  const url = usePreviewUrl(item.preview);
+export function StickerThumbnail({ item, animate, stop, media }: {
+  item: StickerItem; animate?: boolean; stop?: () => void; media?: boolean;
+}) {
+  const url = usePreviewUrl(item.preview ?? (media ? item.media?.poster : undefined));
+  const videoUrl = usePreviewUrl(animate && item.output?.format === 'webm' ? item.output.blob : undefined);
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    if (!videoUrl || !video.current) return;
+    const observer = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stop?.(); });
+    const hidden = () => { if (document.hidden) stop?.(); };
+    observer.observe(video.current);
+    document.addEventListener('visibilitychange', hidden);
+    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', hidden); };
+  }, [videoUrl, stop]);
+  if (videoUrl) return <video ref={video} src={videoUrl} poster={url} autoPlay muted loop playsInline />;
   return url ? <img src={url} alt="" draggable={false} loading="lazy" decoding="async" />
     : <ImageIcon size={25} aria-hidden />;
 }
@@ -89,7 +103,7 @@ export function StickerRail({ view, session, t, add, grid, activate }: {
       {item => <button type="button" className={s.railButton}
         aria-current={view.current?.id === item.id ? 'true' : undefined}
         aria-label={stickerFilename(item)} title={stickerFilename(item)} onClick={() => activate(item.id)}>
-        <span className={s.railPreview}><StickerThumbnail item={item} /></span>
+        <span className={s.railPreview}><StickerThumbnail item={item} media={view.workflow === 'animation'} /></span>
         <span className={s.railLabel}>{stickerFilename(item)}</span>
         <span className={s.railStatus} title={stickerStatus(item, t)}>
           {t(stateLabels[item.state])}
@@ -113,6 +127,8 @@ export function StickerGrid({ view, session, selected, onSelect, edit, remove, t
 }) {
   const [background, setBackground] = useState<PreviewBackground>('checker');
   const [scene, setScene] = useState(false);
+  const [playing, setPlaying] = useState<number>();
+  const animating = view.workflow === 'animation';
   const queued = view.items.filter(item => item.state === 'queued');
   const retryable = view.items.filter(canRetry);
   const count = view.items.length;
@@ -160,15 +176,22 @@ export function StickerGrid({ view, session, selected, onSelect, edit, remove, t
         <div className={s.tilePreview} data-backdrop={background} data-scene={sceneTarget}>
           <input className={s.tileSelect} type="checkbox" checked={selected.has(item.id)}
             aria-label={t('telegram-sticker-maker.selectItem', { name: stickerFilename(item) })} onChange={() => toggle(item.id)} />
-          <StickerThumbnail item={item} />
+          <StickerThumbnail item={item} media={animating} animate={animating && playing === item.id}
+            stop={() => setPlaying(previous => previous === item.id ? undefined : previous)} />
         </div>
         <span className={s.tileName} title={stickerFilename(item)}>{stickerFilename(item)}</span>
         <span className={s.tileMeta} data-sticker-status={item.output?.status ?? item.issue ?? item.state}>
           {item.state === 'ready' && item.output ? t('telegram-sticker-maker.packReady') + ' · ' + formatBytes(item.output.bytes, locale) : stickerStatus(item, t)}
         </span>
+        {animating && item.media && (item.issue === 'rangeLong' || item.issue === 'rangeShort') &&
+          <RangeEditor key={item.revision} item={item} session={session} video={{ ...view.global, ...item.local.fields }} t={t} quick />}
         <div className={s.tileActions}>
+          {item.output?.format === 'webm' && icon(t(playing === item.id ? 'telegram-sticker-maker.pause' : 'telegram-sticker-maker.play'),
+            () => setPlaying(playing === item.id ? undefined : item.id),
+            playing === item.id ? <PauseIcon size={16} aria-hidden /> : <PlayIcon size={16} aria-hidden />)}
           {item.state === 'ready' && icon(t('telegram-sticker-maker.download'), () => downloadSticker(session, item.id), <ArrowDownIcon size={16} aria-hidden />)}
-          {(item.source || running(item)) && icon(t('telegram-sticker-maker.edit'), () => edit(item.id), <PencilSimpleIcon size={16} aria-hidden />)}
+          {((animating ? item.media : item.source) || running(item)) &&
+            icon(t('telegram-sticker-maker.edit'), () => edit(item.id), <PencilSimpleIcon size={16} aria-hidden />)}
           {running(item) && icon(t('telegram-sticker-maker.cancel'), () => session.cancel(new Set([item.id])), <XIcon size={16} aria-hidden />)}
           {canRetry(item) && icon(t('telegram-sticker-maker.retry'), () => session.retry(new Set([item.id])), <ArrowClockwiseIcon size={16} aria-hidden />)}
           {icon(t('telegram-sticker-maker.remove'), () => remove(new Set([item.id])), <TrashIcon size={16} aria-hidden />)}

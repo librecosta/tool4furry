@@ -7,6 +7,8 @@ import type { StickerTarget } from './spec';
 export type PackOptions = { naming: 'original' | 'numbered' | 'prefix'; prefix: string; zipName: string; csv: boolean };
 export const packDefaults: PackOptions = { naming: 'original', prefix: '', zipName: '', csv: false };
 export const packNames = { sticker: 'telegram-stickers.zip', emoji: 'telegram-emoji.zip', icon: 'telegram-pack-icons.zip' } as const;
+const videoPackNames = { sticker: 'telegram-video-stickers.zip', emoji: 'telegram-video-emoji.zip', icon: 'telegram-video-pack-icons.zip' };
+export const defaultPackName = (target: StickerTarget, animation: boolean) => (animation ? videoPackNames : packNames)[target];
 const formula = /^[=+@\t\r]|^-(?!\d+$)/;
 const encoder = new TextEncoder();
 
@@ -28,15 +30,16 @@ function filename(base: string, ext: string, tail = '') {
 }
 
 function stem(item: StickerItem) {
-  return item.name.trim().replace(/\.(png|webp)$/i, '') || item.file.name.replace(/\.[^.]+$/, '');
+  return item.name.trim().replace(/\.(png|webp|webm)$/i, '') || item.file.name.replace(/\.[^.]+$/, '');
 }
 
 export function stickerFilename(item: StickerItem) {
   return item.output ? filename(stem(item), item.output.format) : item.name.trim() || item.file.name;
 }
 
-export function planPack(items: readonly StickerItem[], target: StickerTarget, options: PackOptions) {
-  const ready = items.flatMap(item => item.output?.status === 'ready' ? [{ item, output: item.output }] : []);
+export function planPack(items: readonly StickerItem[], target: StickerTarget, options: PackOptions, animation = false) {
+  const ready = items.flatMap(item => item.output?.status === 'ready' && (item.output.format === 'webm') === animation
+    ? [{ item, output: item.output }] : []);
   const digits = Math.max(2, String(ready.length).length);
   const used = new Set<string>();
   const records = ready.map(({ item, output }, index) => {
@@ -52,16 +55,21 @@ export function planPack(items: readonly StickerItem[], target: StickerTarget, o
   const entries = records.map(({ name, blob }) => ({ name, blob }));
   const zip = entries.length > 1 || options.csv;
   if (options.csv && records.length) {
+    const fields = ['order', 'filename', 'emoji', 'width', 'height', 'bytes'];
+    if (animation) fields.push('duration_seconds', 'fps');
     const csv = Papa.unparse({
-      fields: ['order', 'filename', 'emoji', 'width', 'height', 'bytes'],
-      data: records.map(row => [row.order, row.name, row.emoji, row.width, row.height, row.bytes]),
+      fields,
+      data: records.map(row => {
+        const common = [row.order, row.name, row.emoji, row.width, row.height, row.bytes];
+        return row.format === 'webm' ? [...common, Number(row.duration.toFixed(3)), Number(row.fps.toFixed(3))] : common;
+      }),
     }, { escapeFormulae: formula });
     entries.push({ name: 'stickers.csv', blob: new Blob([csv], { type: 'text/csv;charset=utf-8' }) });
   }
   return {
     entries, zip, count: records.length, skipped: items.length - records.length,
     bytes: records.reduce((sum, row) => sum + row.bytes, 0),
-    name: zip ? options.zipName.trim() ? filename(options.zipName.trim().replace(/\.zip$/i, ''), 'zip') : packNames[target]
+    name: zip ? options.zipName.trim() ? filename(options.zipName.trim().replace(/\.zip$/i, ''), 'zip') : defaultPackName(target, animation)
       : entries[0]?.name,
   };
 }

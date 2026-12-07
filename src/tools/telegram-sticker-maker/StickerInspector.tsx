@@ -10,12 +10,13 @@ import { SwitchField } from '../../ui/SwitchField';
 import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
 import { rotate } from '../background-remover/composition';
 import { defaultStickerTarget, stickerTargets, type StickerEncoding } from './spec';
+import { outputDuration, selectedRange, videoRates } from './animation-spec';
 import { type StickerField, type StickerFields, type StickerScope } from './settings';
 import type { StickerSession, StickerView } from './session';
 import type { Translate } from '../../i18n/runtime';
 import s from './TelegramStickerMaker.module.scss';
 
-const sections = ['removal', 'composition', 'appearance', 'encoding', 'fine'] as const;
+const sections = ['removal', 'animation', 'composition', 'appearance', 'encoding', 'fine'] as const;
 type Section = typeof sections[number];
 const modelLabels = {
   original: 'telegram-sticker-maker.original', u2netp: 'telegram-sticker-maker.quickRemoval', birefnet: 'telegram-sticker-maker.detailedRemoval',
@@ -44,7 +45,9 @@ export function StickerInspector({ view, scope, session, t, cropping, toggleCrop
   view: StickerView; scope: StickerScope; session: StickerSession; t: Translate; cropping: boolean; toggleCrop: () => void;
 }) {
   const [expanded, setExpanded] = useState<Section[]>(() =>
-    view.workflow === 'photo' ? ['removal', 'composition', 'appearance'] : ['composition', 'appearance']);
+    view.workflow === 'photo' ? ['removal', 'composition', 'appearance']
+      : view.workflow === 'animation' ? ['animation', 'composition', 'appearance'] : ['composition', 'appearance']);
+  const animating = view.workflow === 'animation';
   const item = view.current!;
   const { global, target } = view;
   const fields = scope === 'global' ? global : { ...global, ...item.local.fields };
@@ -68,9 +71,10 @@ export function StickerInspector({ view, scope, session, t, cropping, toggleCrop
     <SwitchField label={label} checked={fields[field]} onCheckedChange={value => set(field, value)} />);
   const colorField = (field: 'outlineColor' | 'shadowColor', label: string) => withOverride(field, label,
     <ColorField label={label} value={fields[field]} change={value => set(field, value, true)} commit={commit} />);
-  const numeric = (field: 'padding' | 'alphaThreshold' | 'outlineWidth' | 'shadowOpacity' | 'shadowX' | 'shadowY' | 'shadowBlur', label: string,
-    { min = 0, max = 100, scale = 1, unit, disabled }: { min?: number; max?: number; scale?: number; unit?: string; disabled?: boolean }) =>
-    withOverride(field, label, <SliderField label={label} min={min} max={max} value={Math.round(fields[field] * scale)}
+  const numeric = (field: 'padding' | 'alphaThreshold' | 'outlineWidth' | 'shadowOpacity' | 'shadowX' | 'shadowY' | 'shadowBlur' | 'speed', label: string,
+    { min = 0, max = 100, step, scale = 1, unit, disabled }: { min?: number; max?: number; step?: number; scale?: number; unit?: string; disabled?: boolean }) =>
+    withOverride(field, label, <SliderField label={label} min={min} max={max} step={step}
+      value={field === 'speed' ? fields.speed : Math.round(fields[field] * scale)}
       zeroOrigin={min < 0} unit={unit} disabled={disabled}
       onValueChange={value => set(field, value / scale, true)} onValueCommitted={commit} />);
   const rotateBy = (direction: -1 | 1) => session.setGeometry(rotate(geometry, direction));
@@ -79,15 +83,28 @@ export function StickerInspector({ view, scope, session, t, cropping, toggleCrop
   const format = t('telegram-sticker-maker.format');
   const qualityMode = t('telegram-sticker-maker.qualityMode');
   const quality = t('telegram-sticker-maker.quality');
+  const fps = t('telegram-sticker-maker.frameRate');
+  const speed = t('telegram-sticker-maker.speed');
+  const bitrate = t('telegram-sticker-maker.bitrate');
 
   return <Accordion<Section> label={t('telegram-sticker-maker.settings')} value={expanded} onValueChange={setExpanded} multiple items={[
-    { value: 'removal', title: t('telegram-sticker-maker.removal'), content: <div className={s.fields}>
+    ...(!animating ? [{ value: 'removal' as const, title: t('telegram-sticker-maker.removal'), content: <div className={s.fields}>
       {withOverride('model', model, <SelectField label={model} value={fields.model}
         options={Object.entries(modelLabels).map(([value, key]) => ({ value, label: t(key) }))}
         onValueChange={value => { if (value) set('model', value as StickerFields['model']); }} />)}
       {scope === 'current' && fields.model !== 'original' && <Button size="sm" disabled={item.state === 'processing'}
         onClick={() => session.rerun(item.id)}>{t('telegram-sticker-maker.rerun')}</Button>}
-    </div> },
+    </div> }] : [{ value: 'animation' as const, title: t('telegram-sticker-maker.animation'), content: <div className={s.fields}>
+      {numeric('speed', speed, { min: .25, max: 4, step: .05, unit: '×' })}
+      {withOverride('fps', fps, <SelectField label={fps} value={String(fields.fps)}
+        options={videoRates.map(value => ({ value: String(value), label: value + ' FPS' }))}
+        onValueChange={value => { const rate = videoRates.find(rate => String(rate) === value); if (rate) set('fps', rate); }} />)}
+      {scope === 'current' && item.media && <span className={s.hint}>
+        {t('telegram-sticker-maker.outputDuration', {
+          seconds: outputDuration(selectedRange(item.media.duration, geometry.range), fields.speed).toFixed(3),
+        })}
+      </span>}
+    </div> }]),
     { value: 'composition', title: t('telegram-sticker-maker.composition'), content: <div className={s.fields}>
       {switchField('autoTrim', t('telegram-sticker-maker.trim'))}
       {target === 'sticker' && withOverride('square', canvas, <SegmentedControl label={canvas} layout="fill" density="compact" value={fields.square}
@@ -107,7 +124,7 @@ export function StickerInspector({ view, scope, session, t, cropping, toggleCrop
           <Button size="sm" aria-pressed={geometry.flipY} onClick={() => session.setGeometry({ flipY: !geometry.flipY })}>
             <FlipVerticalIcon size={16} aria-hidden />{t('telegram-sticker-maker.flipY')}</Button>
         </div>
-        {!!item.source && <div className={s.transformButtons}>
+        {!!(animating ? item.media : item.source) && <div className={s.transformButtons}>
           <Button size="sm" aria-pressed={cropping} onClick={toggleCrop}>{t(cropping ? 'telegram-sticker-maker.finishCrop' : 'telegram-sticker-maker.crop')}</Button>
           {geometry.crop && <Button size="sm" onClick={() => session.setGeometry({ crop: undefined })}>{t('telegram-sticker-maker.fullCrop')}</Button>}
         </div>}
@@ -123,6 +140,13 @@ export function StickerInspector({ view, scope, session, t, cropping, toggleCrop
       {fields.shadowEnabled && numeric('shadowOpacity', t('telegram-sticker-maker.opacity'), { scale: 100, unit: '%' })}
     </div> },
     { value: 'encoding', title: t('telegram-sticker-maker.encoding'), content: <div className={s.fields}>
+      {animating ? <>
+        {withOverride('bitrate', bitrate, <SegmentedControl label={bitrate} value={fields.bitrate !== null} layout="fill" density="compact"
+          items={[{ value: false, label: t('telegram-sticker-maker.auto') }, { value: true, label: t('telegram-sticker-maker.manual') }]}
+          onValueChange={manual => set('bitrate', manual ? 500 : null)} />)}
+        {fields.bitrate !== null && <SliderField label={bitrate} value={fields.bitrate} min={40} max={2400} step={10} unit=" kbps"
+          onValueChange={value => set('bitrate', value, true)} onValueCommitted={commit} />}
+      </> : <>
       {withOverride('format', format, <SegmentedControl<StickerEncoding['format']> label={format} value={fields.format} layout="fill" density="compact"
         items={[{ value: 'auto', label: t('telegram-sticker-maker.auto') }, { value: 'png', label: 'PNG' }, { value: 'webp', label: 'WebP' }]}
         onValueChange={value => set('format', value)} />)}
@@ -132,6 +156,7 @@ export function StickerInspector({ view, scope, session, t, cropping, toggleCrop
           onValueChange={manual => { if (manual !== (fields.quality !== null)) set('quality', manual ? 0.95 : null); }} />)}
         {fields.quality !== null && <SliderField label={quality} value={Math.round(fields.quality * 100)} unit="%"
           onValueChange={value => set('quality', value / 100, true)} onValueCommitted={commit} />}
+      </>}
       </>}
     </div> },
     { value: 'fine', title: t('telegram-sticker-maker.fine'), content: <div className={s.fields}>

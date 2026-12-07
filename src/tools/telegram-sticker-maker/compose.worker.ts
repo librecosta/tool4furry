@@ -1,9 +1,9 @@
 import { createInitialMask } from '../background-remover/mask';
 import type { Model, Probability } from '../background-remover/protocol';
-import { frameFor } from '../background-remover/composition';
 import { assertCrop, fullCrop, type CropRect } from '../image-resize-crop/geometry';
-import { applyEffects, surface } from './alpha-effects';
-import { alphaBounds, stickerLayout } from './geometry';
+import { surface } from './alpha-effects';
+import { alphaBounds } from './geometry';
+import { stickerProjection } from './render';
 import { StickerFailure, type StickerComposition, type StickerTarget } from './spec';
 
 export type PixelRequest =
@@ -73,16 +73,13 @@ function compose({ bitmap, settings, target, mask: modelMask }: Extract<PixelReq
   if (!bounds) throw new StickerFailure('empty-foreground', 'The crop has no foreground at the current alpha threshold.');
   const window = settings.autoTrim ? bounds : fullCrop(crop);
   const region = mask ? window : { ...window, x: window.x + crop.x, y: window.y + crop.y };
-  const frame = frameFor({ ...settings, crop: region });
-  const plan = stickerLayout(frame, target, settings);
-  const foreground = surface(plan.width, plan.height);
-  const [a, b, c, d, x, y] = frame.matrix;
-  foreground.imageSmoothingQuality = 'high';
-  foreground.setTransform(a * plan.scale, b * plan.scale, c * plan.scale, d * plan.scale,
-    plan.x + x * plan.scale, plan.y + y * plan.scale);
-  foreground.drawImage(mask ? input.canvas : bitmap,
-    region.x, region.y, region.width, region.height, region.x, region.y, region.width, region.height);
-  const pixels = applyEffects(foreground, settings, plan.effects);
+  const projection = stickerProjection(region, target, settings);
+  let pixels: ImageData;
+  try { pixels = projection.render(mask ? input.canvas : bitmap); }
+  finally {
+    projection.close();
+    input.canvas.width = input.canvas.height = 0;
+  }
   if (!alphaBounds(pixels, 1)) throw new StickerFailure('empty-foreground', 'No foreground survives at the output size.');
   return pixels;
 }

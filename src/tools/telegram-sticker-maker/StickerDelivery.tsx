@@ -12,7 +12,9 @@ import { TextField } from '../../ui/TextField';
 import { useJob } from '../general/use-job';
 import { saveBlob } from '../general/ui';
 import { ZipFailure } from '../image-converter/zip';
-import { packBlob, packDefaults, packNames, planPack, stickerFilename, type PackOptions } from './pack';
+import { defaultPackName, packBlob, packDefaults, planPack, stickerFilename, type PackOptions } from './pack';
+import { RangeEditor } from './AnimationTimeline';
+import type { VideoSettings } from './animation-spec';
 import { formatBytes } from './preview';
 import { downloadSticker } from './StickerCollection';
 import { StickerFeedback, stickerStatus } from './StickerFeedback';
@@ -22,18 +24,28 @@ import s from './TelegramStickerMaker.module.scss';
 const uploadInstructions = {
   sticker: 'telegram-sticker-maker.uploadSticker', emoji: 'telegram-sticker-maker.uploadEmoji', icon: 'telegram-sticker-maker.uploadIcon',
 } as const;
+const uploadVideoInstructions = {
+  sticker: 'telegram-sticker-maker.uploadVideoSticker', emoji: 'telegram-sticker-maker.uploadVideoEmoji', icon: 'telegram-sticker-maker.uploadVideoIcon',
+} as const;
 
-export function StickerDownload({ item, session, t, locale, edit }: {
-  item: StickerItem; session: StickerSession; t: Translate; locale: Locale; edit?: () => void;
+export function StickerDownload({ item, session, t, locale, edit, video }: {
+  item: StickerItem; session: StickerSession; t: Translate; locale: Locale; edit?: () => void; video?: VideoSettings;
 }) {
   const { output } = item;
   return <div className={s.output}>
     <StickerFeedback item={item} session={session} t={t} locale={locale} />
+    {edit && video && item.media && (item.issue === 'rangeLong' || item.issue === 'rangeShort') &&
+      <RangeEditor key={item.revision} item={item} session={session} video={video} t={t} quick />}
     {output && <>
       <strong className={s.filename} aria-label={t('telegram-sticker-maker.filename')} title={stickerFilename(item)}>{stickerFilename(item)}</strong>
       <dl className={s.details}>
         <div><dt>{t('telegram-sticker-maker.dimensions')}</dt><dd data-output-dimensions>{output.width} × {output.height} px</dd></div>
-        <div><dt>{t('telegram-sticker-maker.format')}</dt><dd data-output-format>{output.format === 'png' ? 'PNG' : 'WebP'}</dd></div>
+        <div><dt>{t('telegram-sticker-maker.format')}</dt><dd data-output-format>
+          {output.format === 'webm' ? 'VP9 WebM' : output.format === 'png' ? 'PNG' : 'WebP'}</dd></div>
+        {output.format === 'webm' && <>
+          <div><dt>{t('telegram-sticker-maker.duration')}</dt><dd data-output-duration>{Number(output.duration.toFixed(3))} s</dd></div>
+          <div><dt>{t('telegram-sticker-maker.frameRate')}</dt><dd data-output-fps>{Number(output.fps.toFixed(2))} FPS</dd></div>
+        </>}
         <div><dt>{t('telegram-sticker-maker.size')}</dt><dd data-output-bytes={output.bytes} title={String(output.bytes)}>
           {formatBytes(output.bytes, locale)} / {formatBytes(output.byteBudget, locale)}</dd></div>
       </dl>
@@ -46,7 +58,7 @@ export function StickerDownload({ item, session, t, locale, edit }: {
     <Button variant="primary" disabled={output?.status !== 'ready'} onClick={() => downloadSticker(session, item.id)}>
       <ArrowDownIcon size={18} aria-hidden />{t('telegram-sticker-maker.download')}
     </Button>
-    {edit && <Button onClick={edit} disabled={!item.source}>{t('telegram-sticker-maker.edit')}</Button>}
+    {edit && <Button onClick={edit} disabled={!(video ? item.media : item.source)}>{t('telegram-sticker-maker.edit')}</Button>}
   </div>;
 }
 
@@ -73,6 +85,7 @@ export function StickerDelivery({ view, session, selected, locale, t, add, remov
   const [guide, setGuide] = useState(false);
   const job = useJob<{ count: number; skipped: number; name: string }>(locale);
   const [packError, setPackError] = useState<string>();
+  const animation = view.workflow === 'animation';
   const ready = view.items.filter(item => item.output?.status === 'ready');
   const picked = ready.filter(item => selected.has(item.id));
   const available = selected.size ? picked : ready;
@@ -84,7 +97,7 @@ export function StickerDelivery({ view, session, selected, locale, t, add, remov
     if (job.busy) return;
     const current = session.view;
     const rows = scope === 'selected' ? current.items.filter(item => selected.has(item.id)) : current.items;
-    const plan = planPack(rows, current.target, options);
+    const plan = planPack(rows, current.target, options, current.workflow === 'animation');
     if (!plan.count || !plan.name) return;
     const { count, skipped, name } = plan;
     setPackError(undefined);
@@ -144,7 +157,7 @@ export function StickerDelivery({ view, session, selected, locale, t, add, remov
         ]} onValueChange={naming => { if (naming) setOptions({ ...options, naming: naming as PackOptions['naming'] }); }} />
         {options.naming === 'prefix' && <TextField label={t('telegram-sticker-maker.prefix')} value={options.prefix}
           onChange={prefix => setOptions({ ...options, prefix })} />}
-        <TextField label={t('telegram-sticker-maker.zipName')} value={options.zipName} placeholder={packNames[view.target]}
+        <TextField label={t('telegram-sticker-maker.zipName')} value={options.zipName} placeholder={defaultPackName(view.target, animation)}
           onChange={zipName => setOptions({ ...options, zipName })} />
         <CheckboxField label={t('telegram-sticker-maker.includeCsv')} checked={options.csv}
           onCheckedChange={csv => setOptions({ ...options, csv })} />
@@ -152,7 +165,7 @@ export function StickerDelivery({ view, session, selected, locale, t, add, remov
     </Collapsible>
     <Collapsible label={t('telegram-sticker-maker.publishHelp')} open={guide} onOpenChange={setGuide}>
       <div className={s.telegram}>
-        <p>{t(uploadInstructions[view.target])}</p>
+        <p>{t((animation ? uploadVideoInstructions : uploadInstructions)[view.target])}</p>
         <p>{t('telegram-sticker-maker.unzipHelp')}</p>
         {view.target === 'emoji' && <p>{t('telegram-sticker-maker.premiumHelp')}</p>}
         <a href="https://t.me/Stickers" target="_blank" rel="noopener noreferrer">

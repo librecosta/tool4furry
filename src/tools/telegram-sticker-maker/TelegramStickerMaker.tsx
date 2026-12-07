@@ -11,15 +11,19 @@ import type { StickerTarget, StickerWorkflow } from './spec';
 import type { StickerScope } from './settings';
 import { StickerSession, type StickerView } from './session';
 import { StickerCanvas, type StickerPreviewState } from './StickerCanvas';
+import { AnimationWorkbench, type AnimationView } from './AnimationWorkbench';
 import { StickerInspector } from './StickerInspector';
 import { StickerGrid, StickerRail } from './StickerCollection';
 import { StickerDelivery, StickerDownload, StickerItemDetails } from './StickerDelivery';
 import { usePreviewUrl } from './preview';
+import mediaNotice from '../video-frame-extractor/mediabunny.NOTICE.txt?url&no-inline';
+import animationNotice from './animation.NOTICE.txt?url&no-inline';
 import s from './TelegramStickerMaker.module.scss';
 
 const targets = { sticker: 'telegram-sticker-maker.sticker', emoji: 'telegram-sticker-maker.emoji', icon: 'telegram-sticker-maker.icon' } as const;
-const workflows = { photo: 'telegram-sticker-maker.photo', artwork: 'telegram-sticker-maker.artwork' } as const;
-const accept = 'image/*,.apng,.avif';
+const workflows = { photo: 'telegram-sticker-maker.photo', artwork: 'telegram-sticker-maker.artwork',
+  animation: 'telegram-sticker-maker.animation' } as const;
+const accept = 'image/*,.apng,.avif,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm';
 
 export default function TelegramStickerMaker({ locale }: ToolProps) {
   const t = translator(locale);
@@ -36,8 +40,10 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const replaceInput = useRef<HTMLInputElement>(null);
   const replacing = useRef<number>(undefined);
   const previews = useRef(new Map<number, StickerPreviewState>());
+  const animationPreviews = useRef(new Map<number, AnimationView>());
+  const animating = view.workflow === 'animation';
   const original = usePreviewUrl(current?.source?.blob);
-  const encoded = usePreviewUrl(current?.output?.blob ?? (current?.composition ? undefined : current?.preview));
+  const encoded = usePreviewUrl(animating ? undefined : current?.output?.blob ?? (current?.composition ? undefined : current?.preview));
   const advanced = mode === 'advanced';
   const batch = view.items.length > 1;
   const showGrid = batch && (!advanced || grid);
@@ -59,7 +65,10 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   };
   const remove = (ids: ReadonlySet<number>) => {
     if (current && ids.has(current.id)) setCropOpen(false);
-    for (const id of ids) previews.current.delete(id);
+    for (const id of ids) {
+      previews.current.delete(id);
+      animationPreviews.current.delete(id);
+    }
     setSelected(previous => new Set([...previous].filter(id => !ids.has(id))));
     session.remove(ids);
   };
@@ -68,7 +77,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   useEffect(() => {
     const paste = (event: ClipboardEvent) => {
       if (event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable]')) return;
-      const files = Array.from(event.clipboardData?.files ?? []).filter(file => file.type.startsWith('image/'));
+      const files = Array.from(event.clipboardData?.files ?? []).filter(file => /^(image|video)\//.test(file.type));
       if (!files.length) return;
       event.preventDefault();
       session.add(files);
@@ -85,14 +94,20 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
     event.preventDefault();
     receive(Array.from(event.dataTransfer.files));
   };
+  const onCrop = (crop: NonNullable<NonNullable<typeof current>['local']['geometry']['crop']>) => {
+    const last = session.view.current?.local.geometry.crop;
+    if (last && last.x === crop.x && last.y === crop.y && last.width === crop.width && last.height === crop.height) return;
+    session.setGeometry({ crop }, true);
+  };
 
   return <section data-telegram-sticker-maker data-mode={mode} aria-labelledby="tool-heading" className={s.shell}
     onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); }} onDrop={drop}>
+    {animating && <><link rel="license" href={mediaNotice} /><link rel="license" href={animationNotice} /></>}
     <header className={s.toolbar}>
       <div className={s.choices}>
         <SelectField label={t('telegram-sticker-maker.workflow')} value={view.workflow}
           options={Object.entries(workflows).map(([value, key]) => ({ value, label: t(key) }))}
-          onValueChange={value => { if (value) session.setWorkflow(value as StickerWorkflow); }} />
+          onValueChange={value => { if (value) { setCropOpen(false); session.setWorkflow(value as StickerWorkflow); } }} />
         <SelectField label={t('telegram-sticker-maker.target')} value={view.target}
           options={Object.entries(targets).map(([value, key]) => ({ value, label: t(key) }))}
           onValueChange={value => { if (value) session.setTarget(value as StickerTarget); }} />
@@ -109,23 +124,25 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
       }} />
     </header>
     {!current && <div className={s.intake}>
-      <FileDropzone label={t('telegram-sticker-maker.intake')} hint={t('telegram-sticker-maker.paste')} accent="lavender"
+      <FileDropzone label={t(animating ? 'telegram-sticker-maker.mediaIntake' : 'telegram-sticker-maker.intake')}
+        hint={t(animating ? 'telegram-sticker-maker.mediaPaste' : 'telegram-sticker-maker.paste')} accent="lavender"
         accept={accept} multiple onFilesReceived={receive}
         issueMessages={{ type: t('telegram-sticker-maker.unsupported'), size: t('telegram-sticker-maker.tooLarge'), count: '' }} />
     </div>}
     {showGrid && <StickerGrid view={view} session={session} selected={selection} onSelect={setSelected} edit={edit} remove={remove}
       t={t} locale={locale} back={advanced ? () => setGrid(false) : undefined} />}
-    {current && !showGrid && <div className={s.workspace} data-collection={batch || undefined}>
+    {current && !showGrid && <div className={s.workspace} data-collection={batch || undefined} data-animation={animating || undefined}>
       <div className={s.canvasColumn}>
-        {current.source && original ? <StickerCanvas key={`${current.id}:${current.revision}`} source={current.source}
+        {animating && current.media ? <AnimationWorkbench key={`${current.id}:${current.revision}`} item={current}
+          view={view} session={session} advanced={advanced} cropping={cropping} t={t}
+          saved={previews.current.get(current.id)} onPreviewChange={state => { previews.current.set(current.id, state); }}
+          animation={animationPreviews.current.get(current.id)}
+          onAnimationChange={state => { animationPreviews.current.set(current.id, state); }} onCrop={onCrop} onToggleCrop={toggleCrop} />
+          : !animating && current.source && original ? <StickerCanvas key={`${current.id}:${current.revision}`} source={current.source}
           original={original} encoded={encoded} pixels={current.composition} crop={current.local.geometry.crop}
           cropping={cropping} onToggleCrop={toggleCrop} t={t} advanced={advanced}
           saved={previews.current.get(current.id)} onPreviewChange={state => { previews.current.set(current.id, state); }}
-          onCrop={crop => {
-            const last = session.view.current?.local.geometry.crop;
-            if (last && last.x === crop.x && last.y === crop.y && last.width === crop.width && last.height === crop.height) return;
-            session.setGeometry({ crop }, true);
-          }} onEndCrop={() => session.commitGesture()} />
+          onCrop={onCrop} onEndCrop={() => session.commitGesture()} />
           : <div className={s.canvasEmpty}><span>{current.file.name}</span></div>}
         {batch && advanced && <StickerRail view={view} session={session} t={t} add={add} activate={activate}
           grid={() => { session.commitGesture(); setCropOpen(false); setGrid(true); }} />}
@@ -147,7 +164,8 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
             item={current} session={session} target={view.target} t={t} />}
         </div>}
         <div className={s.outputArea}>
-          <StickerDownload item={current} session={session} t={t} locale={locale} edit={advanced ? undefined : () => edit(current.id)} />
+          <StickerDownload item={current} session={session} t={t} locale={locale} edit={advanced ? undefined : () => edit(current.id)}
+            video={animating ? { ...view.global, ...current.local.fields } : undefined} />
         </div>
       </aside>
     </div>}
@@ -191,6 +209,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
         const id = replacing.current ?? session.view.current?.id;
         if (file && id !== undefined) {
           previews.current.delete(id);
+          animationPreviews.current.delete(id);
           setCropOpen(false);
           session.replace(id, file);
         }

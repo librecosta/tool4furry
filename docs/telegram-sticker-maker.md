@@ -1,6 +1,6 @@
 # Telegram Sticker Maker
 
-The static processor runs in the browser. The workbench chooses a workflow, a target and an interaction mode. Quick is the default interaction mode. The processor uses the same effective settings in either mode. `stickerDefaults()` returns Photo and Sticker settings. Photo uses U²-NetP, 5% padding, a white outline and a soft black shadow. Artwork keeps the original image with 2% padding and effects off. Both trim transparent margins at alpha 1 by default and use Auto encoding.
+The workbench processes files locally in the browser. The defaults are Photo, Sticker and Quick. Photo uses U²-NetP, 5% padding, a white outline and a soft black shadow. Artwork and Animation use 2% padding and keep the original with effects off. All three trim transparent margins at alpha 1 and use Auto encoding.
 
 ## Workbench and collection
 
@@ -8,21 +8,31 @@ The draft workbench is available in [CN DEV](http://127.0.0.1:4321/tools/telegra
 
 Workflow sets the global defaults and preserves individual edits. Each asset inherits individual fields, including nested outline and shadow settings. Reset Global restores workflow defaults. Reset Current clears that asset's overrides, geometry and custom filename. Reset All restores global defaults and clears processing overrides and geometry throughout the collection. Encoding combines format and WebP quality only when applicable. Pixel crop, position, rotation and flips belong to an asset. Effect lengths use a 512 px reference scale and are converted when composing to a target. Result shows the verified file when available. The canvas can show composition during an update, and preview controls affect only display. A continuous gesture creates one undo entry and previews the current asset first.
 
-One StickerProcessor runs a serial queue and reuses the selected model session across assets. The current asset has priority when the processor becomes free. The session keeps metadata for each source, one decoded source at a time, bounded-output composition pixels, the encoded preview Blob and any model-size probability grid. The worker reconstructs source-size alpha when composing. Re-encoding uses the existing composition, target changes reuse the probability grid, and sorting or changing selection has no processing effect. Updated or retired tasks are ineligible for delivery.
+One StickerProcessor runs a serial queue and reuses the selected model session across static assets. The current asset has priority when the processor becomes free. The static path keeps one decoded source plus per-item metadata, output-sized composition pixels, an encoded Blob and any model-size probability grid. The worker reconstructs source-size alpha when composing. Re-encoding static images uses the existing composition. Target changes reuse the probability grid. Sorting or changing selection has no processing effect. Switching between static and animation workflows reclassifies the collection while preserving source files, individual settings and delivery metadata. Only results for the current workflow, target and settings are eligible for delivery.
 
-A single ready selection downloads directly unless a manifest is enabled. Larger selections use Stored ZIP and a snapshot of the chosen files and names in current collection order. “Download all ready” explicitly exports all current conforming outputs. Files that are pending or need adjustment are skipped. Optional CSV uses the final ZIP filenames, Unicode emoji metadata, dimensions and sizes. Telegram publishes each original image file separately after extraction. Emoji associations are notes for manual publishing.
+A single ready selection downloads directly unless a manifest is enabled. Larger selections use Stored ZIP and a snapshot of the chosen files and names in current collection order. “Download all ready” exports all conforming outputs. Optional CSV uses the final filenames, Unicode emoji metadata, dimensions and sizes. Animation CSV also includes decoded duration and frame cadence. Extract a ZIP before uploading each original file to `@Stickers`. Use `/newvideo` for ordinary video stickers, the video type in `/newemojipack` for Custom Emoji, or the video pack icon prompt.
 
 ## Output contract
 
-| Target | Static format | Dimensions | Static budget |
-| --- | --- | --- | ---: |
-| Sticker | PNG or WebP | Long edge exactly 512 px, optional 512 × 512 canvas | 512,000 B |
-| Custom Emoji | PNG or WebP | 100 × 100 px | 128,000 B |
-| Pack Icon | PNG or WebP | 100 × 100 px | 128,000 B |
+| Target | Dimensions | PNG / WebP budget | VP9 WebM budget |
+| --- | --- | ---: | ---: |
+| Sticker | Long edge exactly 512 px, optional 512 × 512 canvas | 512,000 B | 256,000 B |
+| Custom Emoji | 100 × 100 px | 128,000 B | 64,000 B |
+| Pack Icon | 100 × 100 px | 128,000 B | 32,000 B |
 
 The budgets are conservative decimal-byte targets. [Telegram's static guidance](https://core.telegram.org/stickers#static-stickers-and-emoji) specifies a transparent layer, and local encoding checks confirm decoded dimensions, format and retained alpha. A result can be `ready`, `over-budget` or `missing-transparency`. Auto tries PNG first, then a bounded set of WebP qualities starting at 0.95. Explicit PNG stays PNG. Explicit WebP quality is a fraction from 0 to 1 and is used as supplied.
 
-The planned video path uses VP9 WebM, up to 3 seconds, 30 FPS by default and no audio. Its byte budgets are 256,000 B for Sticker, 64,000 B for Custom Emoji and 32,000 B for Pack Icon. The static intake identifies APNG, animated WebP and GIF for the animation workflow. It reports unconfirmed formats separately. A GIF is routed to animation intake even if it contains only one frame.
+## Animation
+
+Animation accepts animated GIF, APNG and animated WebP plus decodable MP4, MOV and WebM video tracks. A single-frame GIF enters the static workflow. Animated images use native ImageDecoder when supported. GIF and APNG load their small parser fallbacks on demand. Video uses the same Mediabunny dependency as Video Frame Extractor. Browser codec capabilities determine which video tracks can be read or encoded.
+
+Quick processes the full source when it fits the three-second output limit. Longer files wait for an explicitly chosen range or speed. In Advanced the single timeline shows real source frames, controls the selected range and restores the playhead when changing assets. Range coordinates refer to the oriented source timeline, with any container start offset removed. Playback speed divides the length of the selected range. Frame sampling uses presentation time and retains the exact selected output duration within WebM timestamp precision. VP9 uses 30 FPS by default, with 12, 15 and 24 FPS available. The lower rates still need Telegram client acceptance.
+
+The animation worker computes a union of the selected frames' alpha bounds and uses one geometry and effect plan for the clip. It reads only the chosen video interval and decoder dependencies, keeping one source-sized working frame and at most one clip's worth of output-sized frames. Reusing those output pixels avoids recomposing them for every bitrate attempt. CanvasSource writes a single alpha-preserving VP9 video track without audio. Auto makes at most four attempts within the chosen duration, frame rate and dimensions. Validation checks track type, actual dimensions and duration, packet timestamps and representative decoded alpha pixels. A large output remains available for preview while delivery requires a conforming file.
+
+Grid cells show posters from the validated files and permit one playing video. The Advanced preview worker seeks the current asset and creates only visible timeline thumbnails. Source, composition and actual encoded video are separate preview sources. Preview controls and backgrounds leave exports unchanged.
+
+Mediabunny 1.66.3 retains the existing [MPL-2.0 and source notice](../src/tools/video-frame-extractor/mediabunny.NOTICE.txt). The animation fallback [notices](../src/tools/telegram-sticker-maker/animation.NOTICE.txt) cover apng-js 1.1.5, gifuct-js 2.1.2 and js-binary-schema-parser 2.0.3.
 
 ## Using the processor
 

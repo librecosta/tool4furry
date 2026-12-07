@@ -7,6 +7,9 @@ import { ImageResources } from '../image/resources';
 import { ImageFailure, mime, type ImageInfo } from '../image/types';
 import type { PixelRequest, PixelResponse } from './compose.worker';
 import { encodeSticker } from './encoding';
+import { AnimationClient } from './animation-client';
+import type { AnimationRequest } from './animation.worker';
+import { inspectGif, isGif, looksLikeVideo } from './gif';
 import { StickerFailure, stickerDefaults, type StickerComposition, type StickerEncoding,
   type StickerRemoval, type StickerSettings, type StickerTarget } from './spec';
 
@@ -20,7 +23,7 @@ export type StickerSource = Readonly<{
 }>;
 export type StickerIntake =
   | { status: 'static'; source: StickerSource }
-  | { status: 'non-static'; reason: 'animated' | 'gif' | 'unconfirmed' };
+  | { status: 'non-static'; reason: 'animated' | 'gif' | 'video' | 'unconfirmed' };
 export type StickerMask = Readonly<{
   input: Blob;
   model: Model;
@@ -36,6 +39,7 @@ export class StickerProcessor {
   private readonly resources = new ImageResources();
   private active?: AbortController;
   private pixelWorker?: Worker;
+  private animation?: AnimationClient;
   private device?: ReturnType<typeof detectRemovalDevice>;
   private inferenceJob?: {
     change: (state: InferenceState) => void;
@@ -50,20 +54,34 @@ export class StickerProcessor {
   read(blob: Blob): Promise<StickerIntake> {
     return this.operation(async signal => {
       this.progress?.({ phase: 'decoding' });
-      const marker = await blob.slice(0, 6).text();
+      const header = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
       signal.throwIfAborted();
-      if (marker === 'GIF87a' || marker === 'GIF89a') return { status: 'non-static', reason: 'gif' };
+      const gif = isGif(String.fromCharCode(...header));
+      let input = blob;
+      if (gif) {
+        const info = await inspectGif(blob);
+        if (info.animated) return { status: 'non-static', reason: 'gif' };
+        // A verified single-frame GIF enters the normal static image pipeline as PNG.
+        const bitmap = await this.resources.bitmap(blob.slice(0, blob.size, 'image/gif'));
+        try {
+          const canvas = new OffscreenCanvas(info.width, info.height);
+          canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
+          try { input = await canvas.convertToBlob({ type: 'image/png' }); }
+          finally { canvas.width = canvas.height = 0; }
+        } finally { this.resources.close(bitmap); }
+      }
       let info: ImageInfo;
       try {
-        info = await inspectImage(blob);
+        info = await inspectImage(input);
       } catch (error) {
         signal.throwIfAborted();
         if (error instanceof ImageFailure && error.code === 'animated') return { status: 'non-static', reason: 'animated' };
+        if (error instanceof ImageFailure && looksLikeVideo(header)) return { status: 'non-static', reason: 'video' };
         if (error instanceof ImageFailure && error.code === 'unsupported') return { status: 'non-static', reason: 'unconfirmed' };
         throw error;
       }
       signal.throwIfAborted();
-      const normalized = blob.slice(0, blob.size, mime[info.format]);
+      const normalized = input.slice(0, input.size, mime[info.format]);
       const bitmap = await decodeChecked(normalized, info, this.resources);
       try {
         signal.throwIfAborted();
@@ -84,6 +102,25 @@ export class StickerProcessor {
 
   segment(source: StickerSource, settings: StickerRemoval, previous?: StickerMask) {
     return this.operation(signal => this.remove(source, settings, previous, signal));
+  }
+
+  inspectAnimation(file: Blob, key: string) {
+    return this.operation(async signal => {
+      this.progress?.({ phase: 'decoding' });
+      return (await (this.animation ??= new AnimationClient()).run({ kind: 'inspect', file, key }, signal)).source;
+    });
+  }
+
+  encodeAnimation(request: Extract<AnimationRequest, { kind: 'encode' }>) {
+    return this.operation(async signal => {
+      this.progress?.({ phase: 'decoding' });
+      return (await (this.animation ??= new AnimationClient()).run(request, signal, phase => this.progress?.({ phase }))).output;
+    });
+  }
+
+  releaseAnimation() {
+    this.animation?.close();
+    this.animation = undefined;
   }
 
   compose(source: StickerSource, target: StickerTarget, settings: StickerComposition, mask?: StickerMask) {
@@ -109,6 +146,7 @@ export class StickerProcessor {
 
   dispose() {
     this.cancel();
+    this.releaseAnimation();
     this.inference.dispose();
     this.pixelWorker?.terminate();
     this.pixelWorker = undefined;

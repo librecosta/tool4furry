@@ -2,18 +2,19 @@ import type { Failure } from '../background-remover/protocol';
 import { ImageFailure } from '../image/types';
 import { StickerProcessor, type StickerMask, type StickerProgress, type StickerSource } from './processing';
 import type { StickerOutput } from './encoding';
+import { canEncodeRange, selectedRange, type MediaSource, type TimeRange, type VideoOutput, type VideoSettings } from './animation-spec';
 import { defaultStickerTarget, defaultStickerWorkflow, StickerFailure, type StickerSettings, type StickerTarget, type StickerWorkflow } from './spec';
 import {
   compositionKey, encodingKey, initialGeometry, stickerFields, stickerSettings, targetEffects,
   type StickerField, type StickerFields, type StickerGeometry, type StickerScope,
 } from './settings';
 
-type Issue = 'animated' | 'unsupported' | 'tooLarge' | 'decodeError' | 'foreground' |
-  'compositionError' | 'inferenceError' | 'encodeError' | 'cancelled';
+type Issue = 'animated' | 'staticOnly' | 'mediaDecode' | 'rangeLong' | 'rangeShort' | 'videoEncode' |
+  'unsupported' | 'tooLarge' | 'decodeError' | 'foreground' | 'compositionError' | 'inferenceError' | 'encodeError' | 'cancelled';
 type State = 'queued' | 'processing' | 'ready' | 'adjustment' | 'failed' | 'cancelled';
 type Workspace = { workflow: StickerWorkflow; target: StickerTarget; global: StickerFields };
 type Local = { fields: Partial<StickerFields>; geometry: StickerGeometry };
-type Plan = { settings: StickerSettings; compose: string; encode: string };
+type Plan = { settings: StickerSettings; compose: string; encode: string; video?: VideoSettings };
 export type StickerSourcePreview = { blob: Blob; width: number; height: number };
 export type StickerItem = {
   id: number;
@@ -22,9 +23,10 @@ export type StickerItem = {
   name: string;
   emoji: string;
   source?: StickerSourcePreview;
+  media?: MediaSource;
   preview?: Blob;
   composition?: ImageData;
-  output?: StickerOutput;
+  output?: StickerOutput | VideoOutput;
   progress?: StickerProgress;
   state: State;
   issue?: Issue;
@@ -36,6 +38,7 @@ type Item = StickerItem & {
   plan: Plan;
   pending: boolean;
   invalid?: boolean;
+  kind?: 'static' | 'animation';
   segmented?: { model: StickerFields['model']; mask?: StickerMask };
   compositionFor?: string;
   force?: boolean;
@@ -72,6 +75,8 @@ function issueFor(error: unknown, phase?: StickerProgress['phase']): Issue {
   return 'encodeError';
 }
 
+export const mediaKey = ({ id, revision }: StickerItem) => id + ':' + revision;
+
 export class StickerSession {
   private workspace = workspaceDefaults();
   private items: Item[] = [];
@@ -96,7 +101,13 @@ export class StickerSession {
   constructor(private readonly onChange: (view: StickerView) => void) {}
 
   private makePlan(local: Local): Plan {
-    const settings = stickerSettings({ ...this.workspace.global, ...local.fields }, local.geometry, this.workspace.target);
+    const fields = { ...this.workspace.global, ...local.fields };
+    const settings = stickerSettings(fields, local.geometry, this.workspace.target);
+    if (this.workspace.workflow === 'animation') {
+      settings.removal = { model: 'original' };
+      const video = { fps: fields.fps, speed: fields.speed, bitrate: fields.bitrate };
+      return { settings, video, compose: compositionKey(settings), encode: JSON.stringify([video, local.geometry.range]) };
+    }
     return { settings, compose: compositionKey(settings), encode: encodingKey(settings.encoding) };
   }
 
@@ -106,9 +117,9 @@ export class StickerSession {
 
   private publish() {
     if (this.disposed) return;
-    const items = this.items.map(({ id, revision, file, name, emoji, source, preview, composition, output, progress,
+    const items = this.items.map(({ id, revision, file, name, emoji, source, media, preview, composition, output, progress,
       state, issue, wasmRetry, local }) => ({
-      id, revision, file, name, emoji, source, preview, composition, output, progress, state, issue, wasmRetry, local,
+      id, revision, file, name, emoji, source, media, preview, composition, output, progress, state, issue, wasmRetry, local,
     }));
     this.view = { ...this.workspace, items, current: items.find(item => item.id === this.currentId),
       active: items.find(item => item.id === this.active?.item.id && item.state === 'processing'),
@@ -143,6 +154,7 @@ export class StickerSession {
     if (!item) return;
     this.commitGesture();
     if (this.active?.item === item) this.interrupt();
+    if (!this.running && this.workspace.workflow === 'animation') this.processor.releaseAnimation();
     if (!this.running && this.decoded?.item === item) this.releaseSource();
     this.items = this.items.map(old => old === item
       ? this.newItem(file, id, item.revision + 1, { ...item.local, geometry: initialGeometry }, item.name, item.emoji)
@@ -154,6 +166,7 @@ export class StickerSession {
     if (!ids.size) return;
     this.commitGesture();
     if (this.active && ids.has(this.active.item.id)) this.interrupt();
+    if (!this.running && this.workspace.workflow === 'animation') this.processor.releaseAnimation();
     if (!this.running && this.decoded && ids.has(this.decoded.item.id)) this.releaseSource();
     const index = this.items.findIndex(item => item.id === this.currentId);
     this.items = this.items.filter(item => !ids.has(item.id));
@@ -216,6 +229,17 @@ export class StickerSession {
     if (item) this.edit(this.localEdit(item, { ...item.local, geometry: { ...item.local.geometry, ...geometry } }), live);
   }
 
+  setRange(id: number, range?: TimeRange, speed?: number, live = false) {
+    const item = this.find(id);
+    if (!item?.media) return;
+    const geometry = { ...item.local.geometry, range };
+    const fields = speed === undefined || speed === (item.local.fields.speed ?? this.workspace.global.speed)
+      ? item.local.fields : { ...item.local.fields, speed };
+    const previous = item.local.geometry.range;
+    if (previous?.start === range?.start && previous?.end === range?.end && fields === item.local.fields) return;
+    this.edit(this.localEdit(item, { geometry, fields }), live);
+  }
+
   setWorkflow(workflow: StickerWorkflow) {
     if (workflow !== this.workspace.workflow) this.edit({ workspace: { ...this.workspace, workflow, global: stickerFields(workflow) } });
   }
@@ -245,7 +269,10 @@ export class StickerSession {
   }
 
   private apply(edit: Edit) {
+    const wasAnimation = this.workspace.workflow === 'animation';
     if (edit.workspace) this.workspace = edit.workspace;
+    const switchedMedium = wasAnimation !== (this.workspace.workflow === 'animation');
+    if (switchedMedium) this.interrupt();
     for (const { id, revision, local, name } of edit.locals ?? []) {
       const item = this.find(id);
       if (item?.revision !== revision) continue;
@@ -256,12 +283,21 @@ export class StickerSession {
       const plan = this.makePlan(item.local);
       const previous = item.plan;
       item.plan = plan;
+      if (switchedMedium) {
+        item.preview = undefined;
+        item.invalid = false;
+        this.request(item);
+        continue;
+      }
       if (previous.settings.removal.model !== plan.settings.removal.model) {
         item.segmented = undefined;
         item.force = item.wasm = undefined;
         if (this.active?.item === item && item.progress?.phase === 'segmenting') this.interrupt();
       }
-      if (!item.invalid && (previous.compose !== plan.compose || previous.encode !== plan.encode)) this.request(item);
+      if (!item.invalid && (previous.compose !== plan.compose || previous.encode !== plan.encode)) {
+        if (plan.video && this.active?.item === item) this.interrupt();
+        this.request(item);
+      }
     }
     this.schedule();
   }
@@ -312,7 +348,7 @@ export class StickerSession {
 
   rerun(id: number, wasm = false) {
     const item = this.find(id);
-    if (!item || item.invalid || item.plan.settings.removal.model === 'original') return;
+    if (!item || item.invalid || item.plan.video || item.plan.settings.removal.model === 'original') return;
     this.commitGesture();
     if (this.active?.item === item) this.interrupt();
     item.force = true;
@@ -355,12 +391,13 @@ export class StickerSession {
 
   private schedule() {
     this.publish();
+    if (!this.running && (this.workspace.workflow !== 'animation' || this.items.length === 0)) this.processor.releaseAnimation();
     if (!this.running && !this.disposed) void this.drain();
   }
 
   private next() {
     const current = this.items.find(item => item.id === this.currentId);
-    if (this.gesture) return current?.pending && current.compositionFor !== current.plan.compose ? current : undefined;
+    if (this.gesture) return !current?.plan.video && current?.pending && current.compositionFor !== current.plan.compose ? current : undefined;
     return current?.pending ? current : this.items.find(item => item.pending);
   }
 
@@ -393,13 +430,16 @@ export class StickerSession {
       }
     }
     this.running = false;
+    if (this.workspace.workflow !== 'animation' || this.items.length === 0) this.processor.releaseAnimation();
   }
 
   private fail(item: Item, error: unknown) {
     const phase = item.progress?.phase;
     const infer = item.progress?.phase === 'segmenting' ? item.progress.inference : undefined;
     const failure = error instanceof Error ? error.cause as Failure | undefined : undefined;
-    item.issue = issueFor(error, phase);
+    item.issue = item.plan.video && !(error instanceof StickerFailure)
+      ? phase === 'decoding' ? 'mediaDecode' : phase === 'encoding' || phase === 'validating' ? 'videoEncode' : 'compositionError'
+      : issueFor(error, phase);
     item.invalid = phase === 'decoding';
     item.state = 'failed';
     item.pending = false;
@@ -418,12 +458,14 @@ export class StickerSession {
     }
     if (intake.status === 'non-static') {
       item.issue = intake.reason === 'unconfirmed' ? 'unsupported' : 'animated';
-      item.invalid = true;
+      item.kind = intake.reason === 'unconfirmed' ? undefined : 'animation';
+      item.invalid = intake.reason === 'unconfirmed';
       item.state = 'failed';
       item.pending = false;
       return;
     }
     const { source } = intake;
+    item.kind = 'static';
     this.decoded = { item, source };
     item.source ??= { blob: source.blob, width: source.bitmap.width, height: source.bitmap.height };
     this.publish();
@@ -433,6 +475,16 @@ export class StickerSession {
   private async run(job: Job) {
     const { item } = job;
     const plan = item.plan;
+    if (plan.video) {
+      await this.runAnimation(job, plan.video);
+      return;
+    }
+    if (item.kind === 'animation') {
+      item.issue = 'animated';
+      item.state = 'failed';
+      item.pending = false;
+      return;
+    }
     const { removal, composition, target, encoding } = plan.settings;
     if (!item.composition || item.compositionFor !== plan.compose) {
       const source = await this.open(job);
@@ -459,6 +511,46 @@ export class StickerSession {
     if (!this.isLatest(job)) return;
     item.output = output;
     item.preview = output.blob;
+    item.state = output.status === 'ready' ? 'ready' : 'adjustment';
+    item.pending = false;
+  }
+
+  private async runAnimation(job: Job, video: VideoSettings) {
+    const { item } = job;
+    if (item.kind === 'static') {
+      item.issue = 'staticOnly';
+      item.state = 'failed';
+      item.pending = false;
+      return;
+    }
+    const key = mediaKey(item);
+    const media = item.media ?? await this.processor.inspectAnimation(item.file, key);
+    if (!this.isLatest(job)) return;
+    if (!media) {
+      item.kind = 'static';
+      item.issue = 'staticOnly';
+      item.state = 'failed';
+      item.pending = false;
+      return;
+    }
+    item.kind = 'animation';
+    item.media = media;
+    const range = selectedRange(media.duration, item.local.geometry.range);
+    const limitation = canEncodeRange(range, video, media.duration);
+    if (limitation) {
+      item.issue = limitation;
+      item.state = 'adjustment';
+      item.pending = false;
+      return;
+    }
+    this.publish();
+    const { target, composition } = item.plan.settings;
+    const output = await this.processor.encodeAnimation({
+      kind: 'encode', key, file: item.file, range, target, composition: targetEffects(composition, target), video,
+    });
+    if (!this.isLatest(job)) return;
+    item.output = output;
+    item.preview = output.poster;
     item.state = output.status === 'ready' ? 'ready' : 'adjustment';
     item.pending = false;
   }
