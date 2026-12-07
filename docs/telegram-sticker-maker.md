@@ -2,6 +2,14 @@
 
 The static processor runs in the browser. The workbench chooses a workflow, a target and an interaction mode. Quick is the default interaction mode. The processor uses the same effective settings in either mode. `stickerDefaults()` returns Photo and Sticker settings. Photo uses U²-NetP, 5% padding, a white outline and a soft black shadow. Artwork keeps the original image with 2% padding and effects off. Both trim transparent margins at alpha 1 by default and use Auto encoding.
 
+## Single-image workbench
+
+The draft workbench is available in [CN DEV](http://127.0.0.1:4321/tools/telegram-sticker-maker/) and [Global DEV](http://127.0.0.1:4322/tools/telegram-sticker-maker/). Import one image by choosing a file, dropping it or pasting it. Quick processes it immediately. Advanced opens the same session with controls for removal, composition, effects and encoding.
+
+Changing workflow reapplies its defaults to the current source. Changing output target keeps the mask and edits. The workbench stores outline and shadow dimensions at the 512 px reference scale and converts them before composition, so an edited effect survives a round trip through 100 px targets. The crop editor always works on the oriented source before rotation and flips. A slider or crop gesture updates the composition and creates one undo entry when it ends.
+
+Result shows the verified encoded file once it is available. While editing geometry, the preview can display the composition before encoding finishes. The download button serves only the current conforming Blob. Preview backgrounds, compare position and zoom affect the display only.
+
 ## Output contract
 
 | Target | Static format | Dimensions | Static budget |

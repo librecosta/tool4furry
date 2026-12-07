@@ -9,6 +9,7 @@ import { FieldFeedback, useField, type FieldProps } from './Field';
 export interface SliderFieldProps extends Omit<FieldProps, 'required'> {
   value: number;
   onValueChange: (value: number) => void;
+  onValueCommitted?: (value: number) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -23,6 +24,7 @@ export interface SliderFieldProps extends Omit<FieldProps, 'required'> {
 export function SliderField({
   value,
   onValueChange,
+  onValueCommitted,
   min = 0,
   max = 100,
   step = 1,
@@ -46,6 +48,7 @@ export function SliderField({
         id={ids.id}
         value={value}
         onValueChange={onValueChange}
+        onValueCommitted={onValueCommitted}
         min={min}
         max={max}
         step={step}

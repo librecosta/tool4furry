@@ -24,6 +24,7 @@ import type { en as qrCodeGenerator } from './resources/qr-code-generator';
 import type { en as regexTester } from './resources/regex-tester';
 import type { en as subtitleTools } from './resources/subtitle-tools';
 import type { en as svgConverter } from './resources/svg-converter';
+import type { en as telegramStickerMaker } from './resources/telegram-sticker-maker';
 import type { en as textCleaner } from './resources/text-cleaner';
 import type { en as textDiff } from './resources/text-diff';
 import type { en as timestampConverter } from './resources/timestamp-converter';
@@ -61,6 +62,7 @@ export type Source =
   & typeof regexTester
   & typeof subtitleTools
   & typeof svgConverter
+  & typeof telegramStickerMaker
   & typeof textCleaner
   & typeof textDiff
   & typeof timestampConverter

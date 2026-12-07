@@ -24,6 +24,7 @@ import * as qrCodeGenerator from './resources/qr-code-generator';
 import * as regexTester from './resources/regex-tester';
 import * as subtitleTools from './resources/subtitle-tools';
 import * as svgConverter from './resources/svg-converter';
+import * as telegramStickerMaker from './resources/telegram-sticker-maker';
 import * as textCleaner from './resources/text-cleaner';
 import * as textDiff from './resources/text-diff';
 import * as timestampConverter from './resources/timestamp-converter';
@@ -61,6 +62,7 @@ export const resources = {
   "regex-tester": regexTester,
   "subtitle-tools": subtitleTools,
   "svg-converter": svgConverter,
+  "telegram-sticker-maker": telegramStickerMaker,
   "text-cleaner": textCleaner,
   "text-diff": textDiff,
   "timestamp-converter": timestampConverter,

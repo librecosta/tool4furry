@@ -20,7 +20,7 @@ export const initialComposition = (size: Dimensions): Composition => ({
   crop: fullCrop(size), turns: 0, flipX: false, flipY: false, background: { kind: 'transparent' },
 });
 
-export function rotate(composition: Composition, direction: -1 | 1): Composition {
+export function rotate<T extends Pick<Composition, 'turns' | 'flipX' | 'flipY'>>(composition: T, direction: -1 | 1): T {
   return {
     ...composition, turns: (composition.turns + direction + 4) % 4,
     flipX: composition.flipY, flipY: composition.flipX,
