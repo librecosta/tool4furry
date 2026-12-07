@@ -9,16 +9,17 @@ import { Tooltip } from '../../ui/Tooltip';
 import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewPoint } from '../image/preview-geometry';
 import { fromPercent, fullCrop, toPercent, type CropRect } from '../image-resize-crop/geometry';
 import '../image-resize-crop/crop.css';
-import type { StickerSource } from './processing';
+import type { StickerSourcePreview } from './session';
 import type { Translate } from '../../i18n/runtime';
+import { backdrops, type PreviewBackground } from './preview';
 import s from './TelegramStickerMaker.module.scss';
 
 type Preview = 'original' | 'result' | 'compositionPreview' | 'compare';
-type PreviewBackground = 'checker' | 'light' | 'dark';
-const backdrops = {
-  checker: 'telegram-sticker-maker.checker', light: 'telegram-sticker-maker.light', dark: 'telegram-sticker-maker.dark',
-} as const;
 const initialView = { scale: 1, x: 0, y: 0 };
+
+export type StickerPreviewState = {
+  mode: Preview; backdrop: PreviewBackground; split: number; automatic: boolean; manual: typeof initialView;
+};
 
 function CompositionPixels({ pixels }: { pixels: ImageData }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -28,8 +29,8 @@ function CompositionPixels({ pixels }: { pixels: ImageData }) {
   return <canvas width={pixels.width} height={pixels.height} ref={canvas} aria-hidden />;
 }
 
-export function StickerCanvas({ source, original, encoded, pixels, crop, cropping, onCrop, onEndCrop, onToggleCrop, advanced, t }: {
-  source: StickerSource;
+export function StickerCanvas({ source, original, encoded, pixels, crop, cropping, onCrop, onEndCrop, onToggleCrop, advanced, saved, onPreviewChange, t }: {
+  source: StickerSourcePreview;
   original: string;
   encoded?: string;
   pixels?: ImageData;
@@ -39,18 +40,20 @@ export function StickerCanvas({ source, original, encoded, pixels, crop, croppin
   onEndCrop: () => void;
   onToggleCrop: () => void;
   advanced: boolean;
+  saved?: StickerPreviewState;
+  onPreviewChange: (state: StickerPreviewState) => void;
   t: Translate;
 }) {
-  const [mode, selectMode] = useState<Preview>('result');
-  const [backdrop, setBackdrop] = useState<PreviewBackground>('checker');
-  const [split, setSplit] = useState(50);
-  const [automatic, setAutomatic] = useState(true);
-  const [manual, setManual] = useState(initialView);
+  const [mode, selectMode] = useState<Preview>(saved?.mode ?? 'result');
+  const [backdrop, setBackdrop] = useState<PreviewBackground>(saved?.backdrop ?? 'checker');
+  const [split, setSplit] = useState(saved?.split ?? 50);
+  const [automatic, setAutomatic] = useState(saved?.automatic ?? true);
+  const [manual, setManual] = useState(saved?.manual ?? initialView);
   const [viewport, setViewport] = useState({ width: 1, height: 1 });
   const stage = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, PreviewPoint>());
   const preview = !advanced && mode === 'compositionPreview' ? 'result' : mode;
-  const sourceSize = source.bitmap;
+  const sourceSize = source;
   const showOriginal = cropping || preview === 'original' || !pixels;
   const size = showOriginal ? sourceSize : pixels;
   const fit = fitScale(size, { width: Math.max(1, viewport.width - 28), height: Math.max(1, viewport.height - 28) });
@@ -69,9 +72,8 @@ export function StickerCanvas({ source, original, encoded, pixels, crop, croppin
     return () => watcher.disconnect();
   }, []);
   useEffect(() => {
-    setAutomatic(true);
-    pointers.current.clear();
-  }, [source]);
+    onPreviewChange({ mode, backdrop, split, automatic, manual });
+  }, [mode, backdrop, split, automatic, manual, onPreviewChange]);
   useLayoutEffect(() => {
     if (cropping) setAutomatic(true);
   }, [cropping]);

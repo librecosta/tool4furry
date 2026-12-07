@@ -224,11 +224,194 @@
     border-radius: var(--t4f-radius-lg);
   }
 
+
+  .canvasColumn {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-width: 0;
+    min-height: 0;
+    gap: var(--t4f-space-8);
+  }
+
+  .canvasEmpty {
+    display: grid;
+    min-height: 16rem;
+    place-items: center;
+    padding: var(--t4f-space-16);
+    overflow-wrap: anywhere;
+    color: var(--t4f-text-secondary);
+    background: var(--t4f-surface);
+    border-radius: var(--t4f-radius-lg);
+  }
+
+  .collectionPanel, .delivery, .rail {
+    min-width: 0;
+    display: grid;
+    gap: var(--t4f-space-12);
+    padding: var(--t4f-space-12);
+    border-radius: var(--t4f-radius-lg);
+    background: var(--t4f-surface);
+    --secondary-surface: var(--t4f-surface-panel);
+  }
+
+  .collectionBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t4f-space-8);
+  }
+  .collectionBar > .actionRow { column-gap: var(--t4f-space-8); }
+
+  .collectionJobs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--t4f-space-8);
+
+    > :first-child { flex: 1 1 min(18rem, 100%); }
+  }
+
+  .stickerGrid, .railList {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .stickerGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+    gap: var(--t4f-space-8);
+  }
+
+  .stickerCard, .railItem {
+    position: relative;
+    min-width: 0;
+    padding: var(--t4f-space-4);
+    border-radius: var(--t4f-radius-md);
+    background: var(--t4f-surface-panel);
+  }
+  .stickerCard {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: var(--t4f-space-4);
+  }
+  .stickerCard[data-dragging], .railItem[data-dragging] {
+    background: var(--t4f-control-selected);
+  }
+
+  .tilePreview, .railPreview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: var(--t4f-radius-sm);
+    color: var(--t4f-text-secondary);
+    background: var(--t4f-surface);
+
+    img { width: 100%; height: 100%; object-fit: contain; }
+  }
+  .tilePreview {
+    aspect-ratio: 1.18;
+    padding: var(--t4f-space-12);
+    &[data-backdrop='checker'] {
+      background: repeating-conic-gradient(#c6c6cf 0% 25%, #dedee5 0% 50%) 0 / 16px 16px;
+    }
+    &[data-backdrop='light'] { background: #fff; color: #474855; }
+    &[data-backdrop='dark'] { background: #171820; color: #aaaab9; }
+    &[data-scene='sticker'] img { max-width: 128px; max-height: 128px; }
+    &[data-scene='emoji'] img { width: 22px; height: 22px; }
+    &[data-scene='icon'] img { width: 36px; height: 36px; border-radius: 50%; }
+    &[data-scene='sticker'][data-backdrop='light'] { background: #e4ece9; }
+    &[data-scene='sticker'][data-backdrop='dark'] { background: #242a36; }
+  }
+  .tileSelect {
+    position: absolute;
+    inset: 0.5rem auto auto 0.5rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--t4f-accent);
+  }
+  .dragGrip {
+    touch-action: none;
+  }
+  .stickerCard > .dragGrip {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0.25rem;
+    inset-inline-end: 0.25rem;
+    background: var(--t4f-surface-panel);
+  }
+  .tileName, .tileMeta {
+    min-width: 0;
+    padding-inline: var(--t4f-space-4);
+  }
+  .tileName {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .tileMeta, .railStatus { color: var(--t4f-text-secondary); font-size: 0.75rem; }
+  .tileMeta { overflow-wrap: anywhere; }
+  .tileMeta[data-sticker-status='over-budget'],
+  .tileMeta[data-sticker-status='missing-transparency'] { color: var(--t4f-warning); }
+  .stickerCard[data-sticker-state='failed'] .tileMeta { color: var(--t4f-danger); }
+  .tileActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--t4f-space-4); }
+
+  .rail { gap: var(--t4f-space-4); padding: var(--t4f-space-8); }
+  .railList {
+    display: flex;
+    gap: var(--t4f-space-8);
+    overflow-x: auto;
+    padding: var(--t4f-space-4);
+  }
+  .railItem {
+    display: flex;
+    align-items: start;
+    flex: 0 0 8.75rem;
+    &[data-current] { background: var(--t4f-control-selected); }
+  }
+  .railButton {
+    display: grid;
+    flex: 1 1 auto;
+    gap: var(--t4f-space-4);
+    padding: var(--t4f-space-4);
+    min-width: 0;
+    border: 0;
+    border-radius: var(--t4f-radius-sm);
+    text-align: start;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+  .railPreview { height: 3rem; background: var(--t4f-surface); }
+  .railLabel { font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .railStatus { display: flex; align-items: center; gap: var(--t4f-space-4); }
+  .overrideDot { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--t4f-accent); }
+
+  .inspectorScroll > [role='group'] { margin-block-end: var(--t4f-space-8); }
+  .fieldOverride[data-overridden] {
+    padding-inline-start: var(--t4f-space-8);
+    border-inline-start: 2px solid var(--t4f-accent);
+  }
+  .inherit { color: var(--t4f-control-selected-text); font-size: 0.75rem; }
+
+  .deliveryFields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    align-items: end;
+    gap: var(--t4f-space-12);
+  }
+
   @media (max-width: 760px) {
     .workspace {
       grid-template-columns: minmax(0, 1fr);
       block-size: auto;
     }
+    .stickerGrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.25rem), 1fr)); }
     .canvas { min-block-size: clamp(20rem, 52vh, 31rem); }
     .inspectorScroll { overflow: visible; scrollbar-gutter: auto; }
     .choices {

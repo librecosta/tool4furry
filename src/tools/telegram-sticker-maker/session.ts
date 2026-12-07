@@ -2,270 +2,464 @@ import type { Failure } from '../background-remover/protocol';
 import { ImageFailure } from '../image/types';
 import { StickerProcessor, type StickerMask, type StickerProgress, type StickerSource } from './processing';
 import type { StickerOutput } from './encoding';
-import { stickerDefaults, stickerTargets, StickerFailure, type StickerComposition, type StickerSettings, type StickerTarget, type StickerWorkflow } from './spec';
+import { defaultStickerTarget, defaultStickerWorkflow, StickerFailure, type StickerSettings, type StickerTarget, type StickerWorkflow } from './spec';
+import {
+  compositionKey, encodingKey, initialGeometry, stickerFields, stickerSettings, targetEffects,
+  type StickerField, type StickerFields, type StickerGeometry, type StickerScope,
+} from './settings';
 
-type Editor = { workflow: StickerWorkflow; settings: StickerSettings };
 type Issue = 'animated' | 'unsupported' | 'tooLarge' | 'decodeError' | 'foreground' |
   'compositionError' | 'inferenceError' | 'encodeError' | 'cancelled';
-export type StickerView = Editor & {
-  file?: File;
-  source?: StickerSource;
+type State = 'queued' | 'processing' | 'ready' | 'adjustment' | 'failed' | 'cancelled';
+type Workspace = { workflow: StickerWorkflow; target: StickerTarget; global: StickerFields };
+type Local = { fields: Partial<StickerFields>; geometry: StickerGeometry };
+type Plan = { settings: StickerSettings; compose: string; encode: string };
+export type StickerSourcePreview = { blob: Blob; width: number; height: number };
+export type StickerItem = {
+  id: number;
+  revision: number;
+  file: File;
+  name: string;
+  emoji: string;
+  source?: StickerSourcePreview;
+  preview?: Blob;
   composition?: ImageData;
   output?: StickerOutput;
   progress?: StickerProgress;
+  state: State;
   issue?: Issue;
   wasmRetry?: boolean;
+  local: Local;
+};
+type Item = StickerItem & {
+  version: number;
+  plan: Plan;
+  pending: boolean;
+  invalid?: boolean;
+  segmented?: { model: StickerFields['model']; mask?: StickerMask };
+  compositionFor?: string;
+  force?: boolean;
+  wasm?: boolean;
+};
+type LocalEdit = { id: number; revision: number; local: Local; name?: string };
+type Edit = { workspace?: Workspace; locals?: LocalEdit[] };
+type Entry = { before: Edit; after: Edit };
+type Job = { item: Item; version: number; cancelled?: boolean };
+
+export type StickerView = Workspace & {
+  items: StickerItem[];
+  current?: StickerItem;
+  active?: StickerItem;
   canUndo: boolean;
   canRedo: boolean;
 };
 
-export function targetEffects(composition: StickerComposition, target: StickerTarget): StickerComposition {
-  const factor = stickerTargets[target].edge / stickerTargets.sticker.edge;
-  return {
-    ...composition,
-    outline: { ...composition.outline, width: composition.outline.width * factor },
-    shadow: { ...composition.shadow, x: composition.shadow.x * factor, y: composition.shadow.y * factor,
-      blur: composition.shadow.blur * factor },
-  };
-}
-
-export const stickerFilename = (file: File, output: StickerOutput) =>
-  `${file.name.replace(/\.[^.]+$/, '') || 'sticker'}.${output.format}`;
-
-const defaults = (workflow: StickerWorkflow = 'photo', target: StickerTarget = 'sticker'): Editor =>
-  ({ workflow, settings: { ...stickerDefaults(workflow), target } });
+const localDefaults = (): Local => ({ fields: {}, geometry: initialGeometry });
+const workspaceDefaults = (): Workspace => ({
+  workflow: defaultStickerWorkflow, target: defaultStickerTarget, global: stickerFields(defaultStickerWorkflow),
+});
 
 function issueFor(error: unknown, phase?: StickerProgress['phase']): Issue {
   if (error instanceof StickerFailure) {
     if (error.code === 'empty-foreground') return 'foreground';
     return error.code === 'inference' ? 'inferenceError' : 'compositionError';
   }
-  if (phase === 'decoding')
+  if (phase === 'decoding') {
     return error instanceof ImageFailure && ['bytes', 'dimensions'].includes(error.code) ? 'tooLarge' : 'decodeError';
+  }
   if (phase === 'composing') return 'compositionError';
   if (phase === 'segmenting') return 'inferenceError';
   return 'encodeError';
 }
 
 export class StickerSession {
-  private editor = defaults();
-  view: StickerView = { ...this.editor, canUndo: false, canRedo: false };
-  private readonly processor = new StickerProcessor(progress => {
-    if (this.view.file && this.fileRevision === this.workingRevision && !this.paused) this.publish({ progress });
-  });
-  private readonly undoStack: Editor[] = [];
-  private readonly redoStack: Editor[] = [];
-  private gesture?: Editor;
-  private decoded?: { revision: number; source: StickerSource };
-  private segmented?: { source: StickerSource; removal: StickerSettings['removal']; mask?: StickerMask };
-  private rendered?: { source: StickerSource; mask?: StickerMask; target: StickerTarget;
-    settings: StickerComposition; pixels: ImageData };
-  private fileRevision = 0;
-  private workingRevision = 0;
+  private workspace = workspaceDefaults();
+  private items: Item[] = [];
+  private currentId?: number;
+  private nextId = 0;
+  private active?: Job;
   private running = false;
-  private requested = false;
-  private paused = false;
   private disposed = false;
-  private force = false;
+  private decoded?: { item: Item; source: StickerSource };
+  private readonly undoStack: Entry[] = [];
+  private readonly redoStack: Entry[] = [];
+  private gesture?: Edit;
+  private readonly processor = new StickerProcessor(progress => {
+    const job = this.active;
+    if (job && this.isLatest(job)) {
+      job.item.progress = progress;
+      this.publish();
+    }
+  });
+  view: StickerView = { ...this.workspace, items: [], canUndo: false, canRedo: false };
 
   constructor(private readonly onChange: (view: StickerView) => void) {}
 
-  private publish(patch: Partial<StickerView>) {
+  private makePlan(local: Local): Plan {
+    const settings = stickerSettings({ ...this.workspace.global, ...local.fields }, local.geometry, this.workspace.target);
+    return { settings, compose: compositionKey(settings), encode: encodingKey(settings.encoding) };
+  }
+
+  private find(id: number) {
+    return this.items.find(item => item.id === id);
+  }
+
+  private publish() {
     if (this.disposed) return;
-    this.view = { ...this.view, ...patch, ...this.editor, canUndo: !!this.gesture || this.undoStack.length > 0,
-      canRedo: this.redoStack.length > 0 };
+    const items = this.items.map(({ id, revision, file, name, emoji, source, preview, composition, output, progress,
+      state, issue, wasmRetry, local }) => ({
+      id, revision, file, name, emoji, source, preview, composition, output, progress, state, issue, wasmRetry, local,
+    }));
+    this.view = { ...this.workspace, items, current: items.find(item => item.id === this.currentId),
+      active: items.find(item => item.id === this.active?.item.id && item.state === 'processing'),
+      canUndo: !!this.gesture || this.undoStack.length > 0, canRedo: this.redoStack.length > 0 };
     this.onChange(this.view);
   }
 
-  setFile(file?: File) {
-    this.fileRevision++;
-    this.processor.cancel();
-    this.paused = false;
-    this.force = false;
-    this.undoStack.length = this.redoStack.length = 0;
-    this.gesture = undefined;
-    // Pixel crops belong to the previous source. Other choices can process the replacement.
-    if (this.editor.settings.composition.crop) {
-      const { settings } = this.editor;
-      this.editor = { ...this.editor, settings: { ...settings, composition: { ...settings.composition, crop: undefined } } };
+  private request(item: Item) {
+    item.version++;
+    item.pending = true;
+    item.output = undefined;
+    item.progress = undefined;
+    item.issue = undefined;
+    item.wasmRetry = false;
+    item.state = 'queued';
+  }
+
+  private newItem(file: File, id = ++this.nextId, revision = 0, local = localDefaults(), name = '', emoji = ''): Item {
+    return { id, revision, file, name, emoji, local, state: 'queued', pending: true, version: 0, plan: this.makePlan(local) };
+  }
+
+  add(files: readonly File[]) {
+    if (!files.length) return;
+    const added = files.map(file => this.newItem(file));
+    this.items.push(...added);
+    this.currentId ??= added[0].id;
+    this.schedule();
+  }
+
+  replace(id: number, file: File) {
+    const item = this.find(id);
+    if (!item) return;
+    this.commitGesture();
+    if (this.active?.item === item) this.interrupt();
+    if (!this.running && this.decoded?.item === item) this.releaseSource();
+    this.items = this.items.map(old => old === item
+      ? this.newItem(file, id, item.revision + 1, { ...item.local, geometry: initialGeometry }, item.name, item.emoji)
+      : old);
+    this.schedule();
+  }
+
+  remove(ids: ReadonlySet<number>) {
+    if (!ids.size) return;
+    this.commitGesture();
+    if (this.active && ids.has(this.active.item.id)) this.interrupt();
+    if (!this.running && this.decoded && ids.has(this.decoded.item.id)) this.releaseSource();
+    const index = this.items.findIndex(item => item.id === this.currentId);
+    this.items = this.items.filter(item => !ids.has(item.id));
+    if (!this.items.some(item => item.id === this.currentId)) {
+      this.currentId = this.items[Math.min(Math.max(0, index), this.items.length - 1)]?.id;
     }
-    this.publish({ file, source: undefined, composition: undefined, output: undefined, issue: undefined, wasmRetry: false,
-      progress: file ? { phase: 'decoding' } : undefined });
-    this.queue();
+    this.schedule();
+  }
+
+  select(id: number) {
+    if (id === this.currentId || !this.find(id)) return;
+    this.commitGesture();
+    this.currentId = id;
+    if (!this.running && this.decoded?.item.id !== id) this.releaseSource();
+    this.schedule();
+  }
+
+  move(id: number, index: number) {
+    const from = this.items.findIndex(item => item.id === id);
+    if (from < 0 || index < 0 || index >= this.items.length || from === index) return;
+    const [item] = this.items.splice(from, 1);
+    this.items.splice(index, 0, item);
+    this.publish();
+  }
+
+  details(id: number, details: Partial<Pick<StickerItem, 'name' | 'emoji'>>) {
+    const item = this.find(id);
+    if (!item) return;
+    Object.assign(item, details);
+    this.publish();
+  }
+
+  private localEdit(item: Item, local: Local): Edit {
+    return { locals: [{ id: item.id, revision: item.revision, local }] };
+  }
+
+  setField<K extends StickerField>(scope: StickerScope, field: K, value: StickerFields[K], live = false) {
+    if (scope === 'global') {
+      if (this.workspace.global[field] === value) return;
+      this.edit({ workspace: { ...this.workspace, global: { ...this.workspace.global, [field]: value } } }, live);
+      return;
+    }
+    const item = this.currentId === undefined ? undefined : this.find(this.currentId);
+    if (!item) return;
+    const override = item.local.fields[field];
+    if ((override === undefined ? this.workspace.global[field] : override) === value) return;
+    this.edit(this.localEdit(item, { ...item.local, fields: { ...item.local.fields, [field]: value } }), live);
+  }
+
+  inherit(field: StickerField) {
+    const item = this.view.current && this.find(this.view.current.id);
+    if (!item || !Object.hasOwn(item.local.fields, field)) return;
+    const fields = { ...item.local.fields };
+    delete fields[field];
+    this.edit(this.localEdit(item, { ...item.local, fields }));
+  }
+
+  setGeometry(geometry: Partial<StickerGeometry>, live = false) {
+    const item = this.view.current && this.find(this.view.current.id);
+    if (item) this.edit(this.localEdit(item, { ...item.local, geometry: { ...item.local.geometry, ...geometry } }), live);
   }
 
   setWorkflow(workflow: StickerWorkflow) {
-    if (this.editor.workflow !== workflow) this.change(defaults(workflow, this.editor.settings.target));
+    if (workflow !== this.workspace.workflow) this.edit({ workspace: { ...this.workspace, workflow, global: stickerFields(workflow) } });
   }
 
-  update(settings: StickerSettings, live = false) {
-    this.change({ ...this.editor, settings }, live);
+  setTarget(target: StickerTarget) {
+    if (target !== this.workspace.target) this.edit({ workspace: { ...this.workspace, target } });
   }
 
-  reset() {
-    this.change(defaults(this.editor.workflow, this.editor.settings.target));
+  reset(scope: StickerScope | 'all') {
+    const item = this.view.current && this.find(this.view.current.id);
+    if (scope === 'current') {
+      if (item) this.edit({ locals: [{ id: item.id, revision: item.revision, local: localDefaults(), name: '' }] });
+      return;
+    }
+    this.edit({ workspace: { ...this.workspace, global: stickerFields(this.workspace.workflow) },
+      locals: scope === 'all' ? this.items.map(({ id, revision }) => ({ id, revision, local: localDefaults() })) : undefined });
   }
 
-  private remember(editor: Editor) {
-    this.undoStack.push(editor);
+  private snapshot(edit: Edit): Edit {
+    return {
+      workspace: edit.workspace ? this.workspace : undefined,
+      locals: edit.locals?.flatMap(({ id, revision, name }) => {
+        const item = this.find(id);
+        return item?.revision === revision ? [{ id, revision, local: item.local, name: name === undefined ? undefined : item.name }] : [];
+      }),
+    };
+  }
+
+  private apply(edit: Edit) {
+    if (edit.workspace) this.workspace = edit.workspace;
+    for (const { id, revision, local, name } of edit.locals ?? []) {
+      const item = this.find(id);
+      if (item?.revision !== revision) continue;
+      item.local = local;
+      if (name !== undefined) item.name = name;
+    }
+    for (const item of this.items) {
+      const plan = this.makePlan(item.local);
+      const previous = item.plan;
+      item.plan = plan;
+      if (previous.settings.removal.model !== plan.settings.removal.model) {
+        item.segmented = undefined;
+        item.force = item.wasm = undefined;
+        if (this.active?.item === item && item.progress?.phase === 'segmenting') this.interrupt();
+      }
+      if (!item.invalid && (previous.compose !== plan.compose || previous.encode !== plan.encode)) this.request(item);
+    }
+    this.schedule();
+  }
+
+  private remember(entry: Entry) {
+    this.undoStack.push(entry);
     if (this.undoStack.length > 40) this.undoStack.shift();
     this.redoStack.length = 0;
   }
 
-  private finishGesture() {
-    if (!this.gesture) return false;
-    this.remember(this.gesture);
-    this.gesture = undefined;
-    return true;
+  private edit(after: Edit, live = false) {
+    if (live) this.gesture ??= this.snapshot(after);
+    else {
+      this.commitGesture();
+      this.remember({ before: this.snapshot(after), after });
+    }
+    this.apply(after);
   }
 
   commitGesture() {
-    if (!this.finishGesture()) return;
-    this.publish({});
-    this.queue();
-  }
-
-  private change(next: Editor, live = false) {
-    if (live) this.gesture ??= this.editor;
-    else {
-      this.finishGesture();
-      if (this.view.file) this.remember(this.editor);
-    }
-    this.apply(next);
+    if (!this.gesture) return;
+    this.remember({ before: this.gesture, after: this.snapshot(this.gesture) });
+    this.gesture = undefined;
+    this.schedule();
   }
 
   undo() {
-    this.finishGesture();
-    const previous = this.undoStack.pop();
-    if (!previous) return;
-    this.redoStack.push(this.editor);
-    this.apply(previous);
+    this.commitGesture();
+    const entry = this.undoStack.pop();
+    if (!entry) return;
+    this.redoStack.push(entry);
+    this.apply(entry.before);
   }
 
   redo() {
-    const next = this.redoStack.pop();
-    if (!next) return;
-    this.undoStack.push(this.editor);
-    this.apply(next);
+    const entry = this.redoStack.pop();
+    if (!entry) return;
+    this.undoStack.push(entry);
+    this.apply(entry.after);
   }
 
-  private apply(next: Editor) {
-    if (next.settings.removal !== this.editor.settings.removal) {
-      this.force = false;
-      if (this.view.progress?.phase === 'segmenting') this.processor.cancel();
+  retry(ids: ReadonlySet<number>) {
+    for (const item of this.items) {
+      if (ids.has(item.id) && !item.invalid && (item.state === 'failed' || item.state === 'cancelled')) this.request(item);
     }
-    this.editor = next;
-    this.retry();
+    this.schedule();
   }
 
-  rerun(wasm = false) {
-    this.finishGesture();
-    if (wasm) {
-      const { settings } = this.editor;
-      this.editor = { ...this.editor, settings: { ...settings, removal: { ...settings.removal, backend: 'wasm' } } };
+  rerun(id: number, wasm = false) {
+    const item = this.find(id);
+    if (!item || item.invalid || item.plan.settings.removal.model === 'original') return;
+    this.commitGesture();
+    if (this.active?.item === item) this.interrupt();
+    item.force = true;
+    item.wasm = wasm;
+    item.segmented = undefined;
+    item.compositionFor = undefined;
+    this.request(item);
+    this.schedule();
+  }
+
+  cancel(ids: ReadonlySet<number>) {
+    for (const item of this.items) {
+      if (!ids.has(item.id) || (item.state !== 'queued' && item.state !== 'processing')) continue;
+      if (this.active?.item === item) this.interrupt();
+      item.pending = false;
+      item.state = 'cancelled';
+      item.issue = 'cancelled';
+      item.progress = undefined;
     }
-    this.force = true;
-    this.segmented = undefined;
-    this.rendered = undefined;
-    this.processor.cancel();
-    this.retry();
+    this.publish();
   }
 
-  retry() {
-    this.paused = false;
-    this.publish({ issue: undefined, output: undefined, wasmRetry: false });
-    this.queue();
-  }
-
-  cancel() {
-    this.paused = true;
+  private interrupt() {
+    if (!this.active) return;
+    this.active.cancelled = true;
     this.processor.cancel();
-    this.publish({ progress: undefined, issue: 'cancelled' });
   }
 
   dispose() {
     this.disposed = true;
+    this.interrupt();
     this.processor.dispose();
     if (!this.running) this.releaseSource();
   }
 
   private releaseSource() {
     this.decoded?.source.close();
-    this.decoded = this.segmented = this.rendered = undefined;
+    this.decoded = undefined;
   }
 
-  private queue() {
-    this.requested = true;
+  private schedule() {
+    this.publish();
     if (!this.running && !this.disposed) void this.drain();
+  }
+
+  private next() {
+    const current = this.items.find(item => item.id === this.currentId);
+    if (this.gesture) return current?.pending && current.compositionFor !== current.plan.compose ? current : undefined;
+    return current?.pending ? current : this.items.find(item => item.pending);
+  }
+
+  private isPresent(job: Job) {
+    return !this.disposed && !job.cancelled && this.find(job.item.id) === job.item;
+  }
+
+  private isLatest(job: Job) {
+    return this.isPresent(job) && job.item.version === job.version;
   }
 
   private async drain() {
     this.running = true;
-    while (this.requested && !this.disposed) {
-      this.requested = false;
-      const { file } = this.view;
-      const revision = this.fileRevision;
-      if (this.decoded?.revision !== revision) this.releaseSource();
-      if (!file || this.paused) continue;
-      this.workingRevision = revision;
-      const editor = this.editor;
+    let item: Item | undefined;
+    while (!this.disposed && (item = this.next())) {
+      const job = { item, version: item.version };
+      this.active = job;
+      item.state = 'processing';
+      item.progress = undefined;
+      this.publish();
       try {
-        await this.run(file, revision, editor);
+        await this.run(job);
       } catch (error) {
-        if (this.current(revision, editor) && !(error instanceof DOMException && error.name === 'AbortError')) {
-          const progress = this.view.progress;
-          const infer = progress?.phase === 'segmenting' ? progress.inference : undefined;
-          const failure = error instanceof Error ? error.cause as Failure | undefined : undefined;
-          this.publish({ progress: undefined, issue: issueFor(error, progress?.phase),
-            wasmRetry: infer?.selection.backend === 'webgpu' &&
-              ['unsupported', 'initialization', 'inference', 'device-lost'].includes(failure?.code ?? '') });
-        }
+        if (this.isLatest(job)) this.fail(item, error);
+      } finally {
+        if (this.isLatest(job)) item.progress = undefined;
+        this.active = undefined;
+        if (this.disposed || this.decoded?.item.id !== this.currentId || !this.isPresent(job)) this.releaseSource();
+        this.publish();
       }
     }
     this.running = false;
-    if (this.disposed) this.releaseSource();
   }
 
-  private current(revision: number, editor?: Editor) {
-    return !this.disposed && !this.paused && this.fileRevision === revision && (!editor || this.editor === editor);
+  private fail(item: Item, error: unknown) {
+    const phase = item.progress?.phase;
+    const infer = item.progress?.phase === 'segmenting' ? item.progress.inference : undefined;
+    const failure = error instanceof Error ? error.cause as Failure | undefined : undefined;
+    item.issue = issueFor(error, phase);
+    item.invalid = phase === 'decoding';
+    item.state = 'failed';
+    item.pending = false;
+    item.wasmRetry = infer?.selection.backend === 'webgpu' &&
+      ['unsupported', 'initialization', 'inference', 'device-lost'].includes(failure?.code ?? '');
   }
 
-  private async run(file: File, revision: number, editor: Editor) {
-    if (!this.decoded) {
-      const intake = await this.processor.read(file);
-      if (!this.current(revision)) {
-        if (intake.status === 'static') intake.source.close();
-        return;
+  private async open(job: Job) {
+    const { item } = job;
+    if (this.decoded?.item === item) return this.decoded.source;
+    this.releaseSource();
+    const intake = await this.processor.read(item.file);
+    if (!this.isPresent(job)) {
+      if (intake.status === 'static') intake.source.close();
+      return;
+    }
+    if (intake.status === 'non-static') {
+      item.issue = intake.reason === 'unconfirmed' ? 'unsupported' : 'animated';
+      item.invalid = true;
+      item.state = 'failed';
+      item.pending = false;
+      return;
+    }
+    const { source } = intake;
+    this.decoded = { item, source };
+    item.source ??= { blob: source.blob, width: source.bitmap.width, height: source.bitmap.height };
+    this.publish();
+    return source;
+  }
+
+  private async run(job: Job) {
+    const { item } = job;
+    const plan = item.plan;
+    const { removal, composition, target, encoding } = plan.settings;
+    if (!item.composition || item.compositionFor !== plan.compose) {
+      const source = await this.open(job);
+      if (!source || !this.isPresent(job) || item.plan.settings.removal.model !== removal.model) return;
+      if (item.segmented?.model !== removal.model) {
+        const mask = await this.processor.segment(source, { ...removal, force: !!item.force, backend: item.wasm ? 'wasm' : undefined });
+        if (!this.isPresent(job) || item.plan.settings.removal.model !== removal.model) return;
+        item.segmented = { model: removal.model, mask };
+        item.force = false;
       }
-      if (intake.status === 'non-static') {
-        this.publish({ progress: undefined, issue: intake.reason === 'unconfirmed' ? 'unsupported' : 'animated' });
-        return;
-      }
-      this.decoded = { revision, source: intake.source };
-      this.publish({ source: intake.source });
+      if (item.plan.compose !== plan.compose) return;
+      const pixels = await this.processor.compose(source, target, targetEffects(composition, target), item.segmented.mask);
+      if (!this.isPresent(job) || item.plan.compose !== plan.compose) return;
+      item.composition = pixels;
+      item.compositionFor = plan.compose;
+      this.publish();
     }
-    if (!this.current(revision, editor)) return;
-    const { source } = this.decoded;
-    const { target, removal, composition, encoding } = editor.settings;
-    if (this.segmented?.source !== source || this.segmented.removal !== removal) {
-      const mask = await this.processor.segment(source, { ...removal, force: this.force }, this.segmented?.mask);
-      if (!this.current(revision) || this.editor.settings.removal !== removal) return;
-      this.segmented = { source, removal, mask };
-      this.force = false;
+    if (!this.isLatest(job)) return;
+    if (this.gesture) {
+      item.state = 'queued';
+      return;
     }
-    if (!this.current(revision, editor)) return;
-    const { mask } = this.segmented;
-    if (this.rendered?.source !== source || this.rendered.mask !== mask ||
-      this.rendered.target !== target || this.rendered.settings !== composition) {
-      const pixels = await this.processor.compose(source, target, targetEffects(composition, target), mask);
-      if (!this.current(revision)) return;
-      this.rendered = { source, mask, target, settings: composition, pixels };
-    }
-    if (!this.current(revision, editor)) return;
-    const { pixels } = this.rendered;
-    this.publish({ composition: pixels, progress: undefined });
-    if (this.gesture || this.view.output) return;
-    const output = await this.processor.encode(pixels, target, encoding);
-    if (this.current(revision, editor)) this.publish({ output, progress: undefined });
+    const output = await this.processor.encode(item.composition, target, encoding);
+    if (!this.isLatest(job)) return;
+    item.output = output;
+    item.preview = output.blob;
+    item.state = output.status === 'ready' ? 'ready' : 'adjustment';
+    item.pending = false;
   }
 }

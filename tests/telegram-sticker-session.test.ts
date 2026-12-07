@@ -1,113 +1,216 @@
-
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { StickerSession } from '../src/tools/telegram-sticker-maker/session';
 import type { StickerIntake, StickerSource } from '../src/tools/telegram-sticker-maker/processing';
 import type { StickerOutput } from '../src/tools/telegram-sticker-maker/encoding';
-import { StickerSession } from '../src/tools/telegram-sticker-maker/session';
 
 const processor = vi.hoisted(() => ({
-  read: vi.fn(), segment: vi.fn(), compose: vi.fn(), encode: vi.fn(), cancel: vi.fn(), dispose: vi.fn(),
+  created: vi.fn(), read: vi.fn(), segment: vi.fn(), compose: vi.fn(), encode: vi.fn(), cancel: vi.fn(), dispose: vi.fn(),
 }));
 vi.mock('../src/tools/telegram-sticker-maker/processing', () => ({
-  StickerProcessor: class { constructor() { return processor; } },
+  StickerProcessor: class { constructor() { processor.created(); return processor; } },
 }));
 
-const file = new File(['sample'], 'source.png', { type: 'image/png' });
-const source = () => ({ blob: file, close: vi.fn() }) as unknown as StickerSource;
-const output = (bytes: number) => ({ bytes, status: 'ready' }) as StickerOutput;
-const settled = (session: StickerSession) => vi.waitFor(() => expect(session.view.output?.status).toBe('ready'));
+const file = (name = 'sample.png') => new File(['sample'], name, { type: 'image/png' });
+const source = (input: File) => ({ input, blob: input, bitmap: { width: 700, height: 500 }, close: vi.fn() }) as unknown as StickerSource;
+const output = (bytes = 120) => ({ bytes, status: 'ready', blob: new Blob(['png']) }) as StickerOutput;
+const pending = <T>() => {
+  let finish!: (value: T) => void;
+  const result = new Promise<T>(resolve => { finish = resolve; });
+  return { result, finish };
+};
+const settled = (session: StickerSession, count = session.view.items.length) =>
+  vi.waitFor(() => expect(session.view.items.filter(item => item.state === 'ready')).toHaveLength(count));
 
 beforeEach(() => {
   vi.resetAllMocks();
-  processor.read.mockResolvedValue({ status: 'static', source: source() });
-  processor.segment.mockResolvedValue({ alpha: new Uint8ClampedArray([255]) });
+  processor.read.mockImplementation(async input => ({ status: 'static', source: source(input) }));
+  processor.segment.mockResolvedValue({ probability: { values: new Float32Array([1]) } });
   processor.compose.mockResolvedValue({ width: 512, height: 256 });
-  processor.encode.mockResolvedValue(output(120));
+  processor.encode.mockResolvedValue(output());
 });
 
-describe('single-sticker editing session', () => {
-  it('reuses composed pixels for encoding and retains the mask and effect scale across target changes', async () => {
+describe('sticker collection', () => {
+  it('preserves identity and reuses one processor across additions, ordering and current selection', async () => {
     const session = new StickerSession(() => {});
-    session.setFile(file);
+    const originals = [file(), file()];
+    session.add(originals);
     await settled(session);
-    expect(processor.segment).toHaveBeenCalledWith(expect.anything(), { model: 'u2netp', force: false }, undefined);
-
-    session.update({ ...session.view.settings, encoding: { format: 'webp', quality: .9 } });
-    expect(session.view.output).toBeUndefined();
+    const [first, second] = session.view.items;
+    expect(first.id).not.toBe(second.id);
+    expect(first.file.name).toBe(second.file.name);
+    session.add([file()]);
     await settled(session);
-    expect(processor.read).toHaveBeenCalledTimes(1);
-    expect(processor.segment).toHaveBeenCalledTimes(1);
-    expect(processor.compose).toHaveBeenCalledTimes(1);
-    expect(processor.encode).toHaveBeenCalledTimes(2);
-
-    for (const target of ['emoji', 'icon', 'sticker'] as const) {
-      session.update({ ...session.view.settings, target });
-      await settled(session);
-      expect(processor.compose.mock.lastCall?.[2].outline.width).toBeCloseTo(target === 'sticker' ? 6 : 6 * 100 / 512);
-      expect(session.view.settings.composition.outline.width).toBe(6);
-    }
-    expect(processor.segment).toHaveBeenCalledTimes(1);
+    session.move(first.id, 1);
+    session.select(second.id);
+    expect(session.view.items[0].id).toBe(second.id);
+    expect(session.view.current?.id).toBe(second.id);
+    expect(processor.created).toHaveBeenCalledTimes(1);
+    expect(processor.read).toHaveBeenCalledTimes(3);
+    expect(processor.segment).toHaveBeenCalledTimes(3);
+    expect(processor.encode).toHaveBeenCalledTimes(3);
   });
 
-  it('previews live geometry without encoding and records the whole gesture as one undo', async () => {
+  it('retains nested individual overrides and only invalidates items inheriting a changed field', async () => {
     const session = new StickerSession(() => {});
-    session.setFile(file);
+    session.add([file('first.png'), file('second.png')]);
     await settled(session);
-    const original = session.view.settings.composition;
-    for (const padding of [.08, .14, .17]) {
-      session.update({ ...session.view.settings, composition: { ...original, padding } }, true);
-    }
-    await vi.waitFor(() => expect(processor.compose.mock.lastCall?.[2].padding).toBe(.17));
-    expect(session.view.output).toBeUndefined();
-    expect(processor.encode).toHaveBeenCalledTimes(1);
+    session.setField('current', 'outlineColor', '#aabbcc');
+    await settled(session);
+    session.setField('global', 'outlineWidth', 11);
+    await settled(session);
+    const [first, second] = session.view.items;
+    expect(first.local.fields).toEqual({ outlineColor: '#aabbcc' });
+    expect(second.local.fields).toEqual({});
+    const lastTwo = processor.compose.mock.calls.slice(-2);
+    expect(lastTwo.map(call => call[2].outline)).toEqual([
+      { enabled: true, width: 11, color: '#aabbcc' },
+      { enabled: true, width: 11, color: '#ffffff' },
+    ]);
+    session.setField('global', 'outlineColor', '#112233');
+    await settled(session);
+    expect(processor.compose.mock.lastCall?.[0].input.name).toBe('second.png');
+    expect(processor.compose).toHaveBeenCalledTimes(6);
+    expect(processor.segment).toHaveBeenCalledTimes(2);
 
-    session.commitGesture();
+    session.inherit('outlineColor');
     await settled(session);
+    expect(session.view.current?.local.fields.outlineColor).toBeUndefined();
     session.undo();
     await settled(session);
-    expect(session.view.settings.composition).toBe(original);
-    expect(session.view.canUndo).toBe(false);
+    expect(session.view.current?.local.fields.outlineColor).toBe('#aabbcc');
     session.redo();
     await settled(session);
-    expect(session.view.settings.composition.padding).toBe(.17);
+    expect(session.view.current?.local.fields.outlineColor).toBeUndefined();
   });
 
-  it('discards an old encode when settings change again', async () => {
+  it('previews the current item during a global gesture, encoding the affected assets after commit', async () => {
+    const session = new StickerSession(() => {});
+    session.add([file('first.png'), file('second.png')]);
+    await settled(session);
+    session.setField('global', 'padding', .11, true);
+    session.setField('global', 'padding', .17, true);
+    await vi.waitFor(() => expect(processor.compose.mock.lastCall?.[2].padding).toBe(.17));
+    expect(session.view.items.every(item => !item.output)).toBe(true);
+    expect(processor.encode).toHaveBeenCalledTimes(2);
+    expect(processor.compose.mock.calls.slice(2).every(call => call[0].input.name === 'first.png')).toBe(true);
+    session.commitGesture();
+    await settled(session);
+    expect(processor.encode).toHaveBeenCalledTimes(4);
+    session.undo();
+    await settled(session);
+    expect(session.view.global.padding).toBe(.05);
+    expect(session.view.canUndo).toBe(false);
+  });
+
+  it('only encodes for format edits and uses a stable pixel reference across all targets', async () => {
+    const session = new StickerSession(() => {});
+    session.add([file()]);
+    await settled(session);
+    session.setField('current', 'format', 'webp');
+    await settled(session);
+    session.setField('current', 'quality', .8);
+    await settled(session);
+    expect(processor.read).toHaveBeenCalledTimes(1);
+    expect(processor.compose).toHaveBeenCalledTimes(1);
+    expect(processor.encode.mock.lastCall?.[2]).toEqual({ format: 'webp', quality: .8 });
+    for (const target of ['emoji', 'icon', 'sticker'] as const) {
+      session.setTarget(target);
+      await settled(session);
+      expect(processor.compose.mock.lastCall?.[2].outline.width).toBeCloseTo(target === 'sticker' ? 6 : 6 * 100 / 512);
+    }
+    expect(processor.segment).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps overrides across workflows and applies local, global, and all resets independently', async () => {
+    const session = new StickerSession(() => {});
+    session.add([file(), file()]);
+    await settled(session);
+    session.setField('current', 'padding', .14);
+    session.setGeometry({ flipX: true });
+    session.setField('global', 'outlineWidth', 14);
+    session.setWorkflow('artwork');
+    expect(session.view.global.model).toBe('original');
+    expect(session.view.current?.local).toMatchObject({ fields: { padding: .14 }, geometry: { flipX: true } });
+    session.setField('global', 'outlineWidth', 10);
+    session.reset('global');
+    expect(session.view.global.outlineWidth).toBe(6);
+    expect(session.view.current?.local.fields.padding).toBe(.14);
+    session.setField('global', 'outlineWidth', 11);
+    session.details(session.view.current!.id, { name: 'custom name' });
+    session.reset('current');
+    expect(session.view.global.outlineWidth).toBe(11);
+    expect(session.view.current?.local).toMatchObject({ fields: {}, geometry: { flipX: false } });
+    expect(session.view.current?.name).toBe('');
+    session.undo();
+    expect(session.view.current?.local.fields.padding).toBe(.14);
+    expect(session.view.current?.name).toBe('custom name');
+    session.reset('all');
+    await settled(session);
+    expect(session.view.global.outlineWidth).toBe(6);
+    expect(session.view.current?.local.fields).toEqual({});
+  });
+
+  it('prioritizes the current item, isolates invalid inputs and supports cancellation of queued work', async () => {
+    const session = new StickerSession(() => {});
+    const held = pending<StickerIntake>();
+    const first = file('first.png');
+    const bad = file('motion.gif');
+    const priority = file('third.png');
+    const cancelled = file('fourth.png');
+    processor.read.mockReturnValueOnce(held.result).mockImplementation(async input =>
+      input === bad ? { status: 'non-static', reason: 'gif' } : { status: 'static', source: source(input) });
+    session.add([first, bad, priority, cancelled]);
+    session.select(session.view.items[2].id);
+    const lastId = session.view.items[3].id;
+    session.cancel(new Set([lastId]));
+    held.finish({ status: 'static', source: source(first) });
+    await settled(session, 2);
+    await vi.waitFor(() => expect(session.view.items[1].issue).toBe('animated'));
+    expect(processor.read.mock.calls.map(call => call[0])).toEqual([first, priority, bad]);
+    expect(session.view.items[3].state).toBe('cancelled');
+    session.retry(new Set([lastId]));
+    await settled(session, 3);
+  });
+
+  it('retires replaced and removed sources and discards their old work even with the same File', async () => {
     const seen = vi.fn();
     const session = new StickerSession(seen);
-    session.setFile(file);
+    const input = file();
+    const held = pending<StickerIntake>();
+    const old = source(input);
+    const replacement = source(input);
+    processor.read.mockReturnValueOnce(held.result).mockResolvedValueOnce({ status: 'static', source: replacement });
+    session.add([input]);
+    const { id } = session.view.current!;
+    session.setField('current', 'padding', .15);
+    session.setGeometry({ crop: { x: 10, y: 20, width: 50, height: 60 } });
+    session.replace(id, input);
+    held.finish({ status: 'static', source: old });
     await settled(session);
-    let finish!: (result: StickerOutput) => void;
-    processor.encode.mockReturnValueOnce(new Promise<StickerOutput>(resolve => { finish = resolve; }))
-      .mockResolvedValueOnce(output(240));
-    session.update({ ...session.view.settings, encoding: { format: 'png' } });
-    await vi.waitFor(() => expect(processor.encode).toHaveBeenCalledTimes(2));
-    session.update({ ...session.view.settings, encoding: { format: 'webp', quality: .4 } });
-    finish(output(999));
-    await settled(session);
-    expect(session.view.output?.bytes).toBe(240);
-    expect(seen.mock.calls.some(([view]) => view.output?.bytes === 999)).toBe(false);
-  });
-
-  it('releases a late original when the same File is selected again, clearing the current source afterwards', async () => {
-    const session = new StickerSession(() => {});
-    const retired = source();
-    const replacement = source();
-    let finish!: (result: StickerIntake) => void;
-    processor.read.mockReturnValueOnce(new Promise<StickerIntake>(resolve => { finish = resolve; }))
-      .mockResolvedValueOnce({ status: 'static', source: replacement });
-    session.setFile(file);
-    session.setFile(file);
-    finish({ status: 'static', source: retired });
-    await settled(session);
-
-    expect(session.view.source).toBe(replacement);
-    expect(retired.close).toHaveBeenCalledTimes(1);
+    expect(session.view.current).toMatchObject({ id, revision: 1, local: { fields: { padding: .15 } } });
+    expect(session.view.current?.local.geometry.crop).toBeUndefined();
+    expect(old.close).toHaveBeenCalledExactlyOnceWith();
     expect(processor.segment).toHaveBeenCalledTimes(1);
-    session.setFile();
-    await vi.waitFor(() => expect(replacement.close).toHaveBeenCalledTimes(1));
-    expect(session.view.source).toBeUndefined();
-    expect(session.view.output).toBeUndefined();
+    session.remove(new Set([id]));
+    expect(replacement.close).toHaveBeenCalledExactlyOnceWith();
+    expect(seen.mock.lastCall?.[0].items).toEqual([]);
     session.dispose();
     expect(processor.dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it('discards an already-running encode after a newer setting becomes effective', async () => {
+    const seen = vi.fn();
+    const session = new StickerSession(seen);
+    session.add([file()]);
+    await settled(session);
+    const held = pending<StickerOutput>();
+    processor.encode.mockReturnValueOnce(held.result).mockResolvedValueOnce(output(240));
+    session.setField('current', 'format', 'png');
+    await vi.waitFor(() => expect(processor.encode).toHaveBeenCalledTimes(2));
+    session.setField('current', 'format', 'webp');
+    held.finish(output(999));
+    await settled(session);
+    expect(session.view.current?.output?.bytes).toBe(240);
+    expect(seen.mock.calls.some(([view]) => view.current?.output?.bytes === 999)).toBe(false);
   });
 });

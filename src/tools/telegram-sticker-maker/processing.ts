@@ -1,6 +1,6 @@
 import { detectRemovalDevice } from '../background-remover/device';
 import { BackgroundRemoval, type InferenceState } from '../background-remover/inference-client';
-import type { Backend, Model, RemovalResult } from '../background-remover/protocol';
+import type { Backend, Model, Probability, RemovalResult } from '../background-remover/protocol';
 import { decodeChecked } from '../image/browser-codec';
 import { inspectImage } from '../image/inspect-image';
 import { ImageResources } from '../image/resources';
@@ -11,6 +11,7 @@ import { StickerFailure, stickerDefaults, type StickerComposition, type StickerE
   type StickerRemoval, type StickerSettings, type StickerTarget } from './spec';
 
 export type StickerSource = Readonly<{
+  input: Blob;
   blob: Blob;
   info: ImageInfo;
   bitmap: ImageBitmap;
@@ -21,10 +22,10 @@ export type StickerIntake =
   | { status: 'static'; source: StickerSource }
   | { status: 'non-static'; reason: 'animated' | 'gif' | 'unconfirmed' };
 export type StickerMask = Readonly<{
-  source: StickerSource;
+  input: Blob;
   model: Model;
   backend: Backend;
-  alpha: Uint8ClampedArray;
+  probability: Probability;
 }>;
 export type StickerProgress =
   | { phase: 'decoding' | 'composing' | 'encoding' | 'validating' }
@@ -72,7 +73,7 @@ export class StickerProcessor {
         signal.throwIfAborted();
         return {
           status: 'static',
-          source: { blob: normalized, info, bitmap, hasTransparentBackground, close: () => this.resources.close(bitmap) },
+          source: { input: blob, blob: normalized, info, bitmap, hasTransparentBackground, close: () => this.resources.close(bitmap) },
         };
       } catch (error) {
         this.resources.close(bitmap);
@@ -127,7 +128,7 @@ export class StickerProcessor {
   private async remove(source: StickerSource, { model, force, backend: requestedBackend }: StickerRemoval,
     previous: StickerMask | undefined, signal: AbortSignal): Promise<StickerMask | undefined> {
     if (model === 'original') return;
-    const reusable = !force && previous?.source === source && previous.model === model ? previous : undefined;
+    const reusable = !force && previous?.input === source.input && previous.model === model ? previous : undefined;
     if (source.hasTransparentBackground && !force && !reusable) return;
     const backend: Backend = requestedBackend ?? ((await (this.device ??= detectRemovalDevice())).adapter ? 'webgpu' : 'wasm');
     signal.throwIfAborted();
@@ -154,7 +155,7 @@ export class StickerProcessor {
       if (result.source.width !== source.bitmap.width || result.source.height !== source.bitmap.height) {
         throw new StickerFailure('inference', 'The inference mask does not match the oriented source.');
       }
-      return { source, model, backend, alpha: result.initialMask };
+      return { input: source.input, model, backend, probability: result.probability };
     } finally {
       signal.removeEventListener('abort', abort);
       this.inferenceJob = undefined;
@@ -163,9 +164,9 @@ export class StickerProcessor {
 
   private async render(source: StickerSource, target: StickerTarget, settings: StickerComposition,
     mask: StickerMask | undefined, signal: AbortSignal) {
-    if (mask && mask.source !== source) throw new StickerFailure('composition', 'The mask belongs to a different source.');
+    if (mask && mask.input !== source.input) throw new StickerFailure('composition', 'The mask belongs to a different source.');
     this.progress?.({ phase: 'composing' });
-    const response = await this.pixel({ kind: 'compose', bitmap: source.bitmap, target, settings, mask: mask?.alpha }, signal);
+    const response = await this.pixel({ kind: 'compose', bitmap: source.bitmap, target, settings, mask: mask && { probability: mask.probability, model: mask.model } }, signal);
     return response.pixels;
   }
 

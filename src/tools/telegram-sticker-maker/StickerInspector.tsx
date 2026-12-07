@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { ArrowsClockwiseIcon, FlipHorizontalIcon, FlipVerticalIcon, ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import { Button } from '../../ui/Button';
@@ -9,15 +9,17 @@ import { SliderField } from '../../ui/SliderField';
 import { SwitchField } from '../../ui/SwitchField';
 import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
 import { rotate } from '../background-remover/composition';
-import { stickerTargets, type StickerComposition, type StickerEncoding, type StickerSettings } from './spec';
+import { defaultStickerTarget, stickerTargets, type StickerEncoding } from './spec';
+import { type StickerField, type StickerFields, type StickerScope } from './settings';
 import type { StickerSession, StickerView } from './session';
 import type { Translate } from '../../i18n/runtime';
 import s from './TelegramStickerMaker.module.scss';
 
 const sections = ['removal', 'composition', 'appearance', 'encoding', 'fine'] as const;
 type Section = typeof sections[number];
-const modelOptions = ['original', 'u2netp', 'birefnet'] as const;
-const modelLabels = { original: 'telegram-sticker-maker.original', u2netp: 'telegram-sticker-maker.quickRemoval', birefnet: 'telegram-sticker-maker.detailedRemoval' } as const;
+const modelLabels = {
+  original: 'telegram-sticker-maker.original', u2netp: 'telegram-sticker-maker.quickRemoval', birefnet: 'telegram-sticker-maker.detailedRemoval',
+} as const;
 
 function ColorField({ label, value, change, commit }: {
   label: string; value: string; change: (value: string) => void; commit: () => void;
@@ -38,96 +40,107 @@ function ColorField({ label, value, change, commit }: {
   </Popover.Root>;
 }
 
-export function StickerInspector({ view, session, t, cropping, toggleCrop }: {
-  view: StickerView; session: StickerSession; t: Translate; cropping: boolean; toggleCrop: () => void;
+export function StickerInspector({ view, scope, session, t, cropping, toggleCrop }: {
+  view: StickerView; scope: StickerScope; session: StickerSession; t: Translate; cropping: boolean; toggleCrop: () => void;
 }) {
   const [expanded, setExpanded] = useState<Section[]>(() =>
     view.workflow === 'photo' ? ['removal', 'composition', 'appearance'] : ['composition', 'appearance']);
-  const { settings } = view;
-  const { composition, target, encoding, removal } = settings;
-  const { outline, shadow } = composition;
-  const factor = stickerTargets[target].edge / stickerTargets.sticker.edge;
-  const update = (patch: Partial<StickerSettings>, live = false) => session.update({ ...settings, ...patch }, live);
-  const patchComposition = (patch: Partial<StickerComposition>, live = false) =>
-    update({ composition: { ...composition, ...patch } }, live);
-  const patchOutline = (patch: Partial<StickerComposition['outline']>, live = false) =>
-    patchComposition({ outline: { ...outline, ...patch } }, live);
-  const patchShadow = (patch: Partial<StickerComposition['shadow']>, live = false) =>
-    patchComposition({ shadow: { ...shadow, ...patch } }, live);
+  const item = view.current!;
+  const { global, target } = view;
+  const fields = scope === 'global' ? global : { ...global, ...item.local.fields };
+  const geometry = item.local.geometry;
+  const factor = stickerTargets[target].edge / stickerTargets[defaultStickerTarget].edge;
   const commit = () => session.commitGesture();
-  const quality = encoding.format === 'webp' ? encoding.quality : undefined;
-  const pixelMax = (limit: number) => Math.round(limit * factor);
-  const pixels = (value: number) => Math.round(value * factor);
-  const rotateBy = (direction: -1 | 1) => {
-    const rotated = rotate(composition, direction);
-    patchComposition({ turns: rotated.turns, flipX: rotated.flipX, flipY: rotated.flipY });
+  const set = <K extends StickerField>(field: K, value: StickerFields[K], live = false) => session.setField(scope, field, value, live);
+  const pixels = (n: number) => Math.round(n * factor);
+  const withOverride = (field: StickerField, label: string, control: ReactNode) => {
+    const overridden = scope === 'current' && Object.hasOwn(item.local.fields, field);
+    const restore = t('telegram-sticker-maker.restoreField', { name: label });
+    return <div className={s.fieldOverride} data-overridden={overridden ? field : undefined}>
+      {control}
+      {overridden && <Button size="compact" variant="ghost" className={s.inherit} aria-label={restore} title={restore}
+        onClick={() => session.inherit(field)}><ArrowCounterClockwiseIcon size={14} aria-hidden />
+        {t('telegram-sticker-maker.restoreInheritance')}
+      </Button>}
+    </div>;
   };
+  const switchField = (field: 'autoTrim' | 'outlineEnabled' | 'shadowEnabled', label: string) => withOverride(field, label,
+    <SwitchField label={label} checked={fields[field]} onCheckedChange={value => set(field, value)} />);
+  const colorField = (field: 'outlineColor' | 'shadowColor', label: string) => withOverride(field, label,
+    <ColorField label={label} value={fields[field]} change={value => set(field, value, true)} commit={commit} />);
+  const numeric = (field: 'padding' | 'alphaThreshold' | 'outlineWidth' | 'shadowOpacity' | 'shadowX' | 'shadowY' | 'shadowBlur', label: string,
+    { min = 0, max = 100, scale = 1, unit, disabled }: { min?: number; max?: number; scale?: number; unit?: string; disabled?: boolean }) =>
+    withOverride(field, label, <SliderField label={label} min={min} max={max} value={Math.round(fields[field] * scale)}
+      zeroOrigin={min < 0} unit={unit} disabled={disabled}
+      onValueChange={value => set(field, value / scale, true)} onValueCommitted={commit} />);
+  const rotateBy = (direction: -1 | 1) => session.setGeometry(rotate(geometry, direction));
+  const model = t('telegram-sticker-maker.model');
+  const canvas = t('telegram-sticker-maker.canvas');
+  const format = t('telegram-sticker-maker.format');
+  const qualityMode = t('telegram-sticker-maker.qualityMode');
+  const quality = t('telegram-sticker-maker.quality');
+
   return <Accordion<Section> label={t('telegram-sticker-maker.settings')} value={expanded} onValueChange={setExpanded} multiple items={[
     { value: 'removal', title: t('telegram-sticker-maker.removal'), content: <div className={s.fields}>
-      <SelectField label={t('telegram-sticker-maker.model')} value={removal.model} options={modelOptions.map(value => ({ value, label: t(modelLabels[value]) }))}
-        onValueChange={value => { if (value && value !== removal.model) update({ removal: { model: value as typeof removal.model } }); }} />
-      {removal.model !== 'original' && <Button size="sm" disabled={!!view.progress} onClick={() => session.rerun()}>{t('telegram-sticker-maker.rerun')}</Button>}
+      {withOverride('model', model, <SelectField label={model} value={fields.model}
+        options={Object.entries(modelLabels).map(([value, key]) => ({ value, label: t(key) }))}
+        onValueChange={value => { if (value) set('model', value as StickerFields['model']); }} />)}
+      {scope === 'current' && fields.model !== 'original' && <Button size="sm" disabled={item.state === 'processing'}
+        onClick={() => session.rerun(item.id)}>{t('telegram-sticker-maker.rerun')}</Button>}
     </div> },
     { value: 'composition', title: t('telegram-sticker-maker.composition'), content: <div className={s.fields}>
-      <SwitchField label={t('telegram-sticker-maker.trim')} checked={composition.autoTrim} onCheckedChange={autoTrim => patchComposition({ autoTrim })} />
-      {target === 'sticker' && <SegmentedControl label={t('telegram-sticker-maker.canvas')} layout="fill" density="compact" value={composition.square}
+      {switchField('autoTrim', t('telegram-sticker-maker.trim'))}
+      {target === 'sticker' && withOverride('square', canvas, <SegmentedControl label={canvas} layout="fill" density="compact" value={fields.square}
         items={[{ value: false, label: t('telegram-sticker-maker.autoRatio') }, { value: true, label: t('telegram-sticker-maker.square') }]}
-        onValueChange={square => { if (square !== composition.square) patchComposition({ square }); }} />}
-      <SliderField label={t('telegram-sticker-maker.padding')} max={30} value={Math.round(composition.padding * 100)} unit="%"
-        onValueChange={value => patchComposition({ padding: value / 100 }, true)} onValueCommitted={commit} />
-      <SliderField label={t('telegram-sticker-maker.positionX')} value={Math.round(composition.position.x * 100)} unit="%"
-        onValueChange={value => patchComposition({ position: { ...composition.position, x: value / 100 } }, true)} onValueCommitted={commit} />
-      <SliderField label={t('telegram-sticker-maker.positionY')} value={Math.round(composition.position.y * 100)} unit="%"
-        onValueChange={value => patchComposition({ position: { ...composition.position, y: value / 100 } }, true)} onValueCommitted={commit} />
-      <div className={s.transformButtons}>
-        <Button size="sm" onClick={() => rotateBy(-1)}><ArrowCounterClockwiseIcon size={16} aria-hidden />{t('telegram-sticker-maker.rotateLeft')}</Button>
-        <Button size="sm" onClick={() => rotateBy(1)}><ArrowsClockwiseIcon size={16} aria-hidden />{t('telegram-sticker-maker.rotateRight')}</Button>
-        <Button size="sm" aria-pressed={composition.flipX} onClick={() => patchComposition({ flipX: !composition.flipX })}>
-          <FlipHorizontalIcon size={16} aria-hidden />{t('telegram-sticker-maker.flipX')}</Button>
-        <Button size="sm" aria-pressed={composition.flipY} onClick={() => patchComposition({ flipY: !composition.flipY })}>
-          <FlipVerticalIcon size={16} aria-hidden />{t('telegram-sticker-maker.flipY')}</Button>
-      </div>
-      <div className={s.transformButtons}>
-        <Button size="sm" aria-pressed={cropping} onClick={toggleCrop}>{t(cropping ? 'telegram-sticker-maker.finishCrop' : 'telegram-sticker-maker.crop')}</Button>
-        {composition.crop && <Button size="sm" onClick={() => patchComposition({ crop: undefined })}>{t('telegram-sticker-maker.fullCrop')}</Button>}
-      </div>
+        onValueChange={square => set('square', square)} />)}
+      {numeric('padding', t('telegram-sticker-maker.padding'), { max: 30, scale: 100, unit: '%' })}
+      {scope === 'current' && <>
+        <SliderField label={t('telegram-sticker-maker.positionX')} value={Math.round(geometry.position.x * 100)} unit="%"
+          onValueChange={value => session.setGeometry({ position: { ...geometry.position, x: value / 100 } }, true)} onValueCommitted={commit} />
+        <SliderField label={t('telegram-sticker-maker.positionY')} value={Math.round(geometry.position.y * 100)} unit="%"
+          onValueChange={value => session.setGeometry({ position: { ...geometry.position, y: value / 100 } }, true)} onValueCommitted={commit} />
+        <div className={s.transformButtons}>
+          <Button size="sm" onClick={() => rotateBy(-1)}><ArrowCounterClockwiseIcon size={16} aria-hidden />{t('telegram-sticker-maker.rotateLeft')}</Button>
+          <Button size="sm" onClick={() => rotateBy(1)}><ArrowsClockwiseIcon size={16} aria-hidden />{t('telegram-sticker-maker.rotateRight')}</Button>
+          <Button size="sm" aria-pressed={geometry.flipX} onClick={() => session.setGeometry({ flipX: !geometry.flipX })}>
+            <FlipHorizontalIcon size={16} aria-hidden />{t('telegram-sticker-maker.flipX')}</Button>
+          <Button size="sm" aria-pressed={geometry.flipY} onClick={() => session.setGeometry({ flipY: !geometry.flipY })}>
+            <FlipVerticalIcon size={16} aria-hidden />{t('telegram-sticker-maker.flipY')}</Button>
+        </div>
+        {!!item.source && <div className={s.transformButtons}>
+          <Button size="sm" aria-pressed={cropping} onClick={toggleCrop}>{t(cropping ? 'telegram-sticker-maker.finishCrop' : 'telegram-sticker-maker.crop')}</Button>
+          {geometry.crop && <Button size="sm" onClick={() => session.setGeometry({ crop: undefined })}>{t('telegram-sticker-maker.fullCrop')}</Button>}
+        </div>}
+      </>}
     </div> },
     { value: 'appearance', title: t('telegram-sticker-maker.appearance'), content: <div className={s.fields}>
-      <SwitchField label={t('telegram-sticker-maker.outline')} checked={outline.enabled} onCheckedChange={enabled => patchOutline({ enabled })} />
-      {outline.enabled && <>
-        <SliderField label={t('telegram-sticker-maker.width')} max={pixelMax(26)} value={pixels(outline.width)} unit=" px"
-          onValueChange={width => patchOutline({ width: width / factor }, true)} onValueCommitted={commit} />
-        <ColorField label={t('telegram-sticker-maker.outlineColor')} value={outline.color} change={color => patchOutline({ color }, true)} commit={commit} />
+      {switchField('outlineEnabled', t('telegram-sticker-maker.outline'))}
+      {fields.outlineEnabled && <>
+        {numeric('outlineWidth', t('telegram-sticker-maker.width'), { max: pixels(26), scale: factor, unit: ' px' })}
+        {colorField('outlineColor', t('telegram-sticker-maker.outlineColor'))}
       </>}
-      <SwitchField label={t('telegram-sticker-maker.shadow')} checked={shadow.enabled} onCheckedChange={enabled => patchShadow({ enabled })} />
-      {shadow.enabled && <SliderField label={t('telegram-sticker-maker.opacity')} value={Math.round(shadow.opacity * 100)} unit="%"
-        onValueChange={opacity => patchShadow({ opacity: opacity / 100 }, true)} onValueCommitted={commit} />}
+      {switchField('shadowEnabled', t('telegram-sticker-maker.shadow'))}
+      {fields.shadowEnabled && numeric('shadowOpacity', t('telegram-sticker-maker.opacity'), { scale: 100, unit: '%' })}
     </div> },
     { value: 'encoding', title: t('telegram-sticker-maker.encoding'), content: <div className={s.fields}>
-      <SegmentedControl<StickerEncoding['format']> label={t('telegram-sticker-maker.format')} value={encoding.format} layout="fill" density="compact"
+      {withOverride('format', format, <SegmentedControl<StickerEncoding['format']> label={format} value={fields.format} layout="fill" density="compact"
         items={[{ value: 'auto', label: t('telegram-sticker-maker.auto') }, { value: 'png', label: 'PNG' }, { value: 'webp', label: 'WebP' }]}
-        onValueChange={format => { if (format !== encoding.format) update({ encoding: { format } }); }} />
-      {encoding.format === 'webp' && <>
-        <SegmentedControl label={t('telegram-sticker-maker.qualityMode')} value={quality !== undefined} layout="fill" density="compact"
+        onValueChange={value => set('format', value)} />)}
+      {fields.format === 'webp' && <>
+        {withOverride('quality', qualityMode, <SegmentedControl label={qualityMode} value={fields.quality !== null} layout="fill" density="compact"
           items={[{ value: false, label: t('telegram-sticker-maker.auto') }, { value: true, label: t('telegram-sticker-maker.manual') }]}
-          onValueChange={manual => {
-            if (manual !== (quality !== undefined)) update({ encoding: { format: 'webp', quality: manual ? 0.95 : undefined } });
-          }} />
-        {quality !== undefined && <SliderField label={t('telegram-sticker-maker.quality')} value={Math.round(quality * 100)} unit="%"
-          onValueChange={value => update({ encoding: { format: 'webp', quality: value / 100 } }, true)} onValueCommitted={commit} />}
+          onValueChange={manual => { if (manual !== (fields.quality !== null)) set('quality', manual ? 0.95 : null); }} />)}
+        {fields.quality !== null && <SliderField label={quality} value={Math.round(fields.quality * 100)} unit="%"
+          onValueChange={value => set('quality', value / 100, true)} onValueCommitted={commit} />}
       </>}
     </div> },
     { value: 'fine', title: t('telegram-sticker-maker.fine'), content: <div className={s.fields}>
-      <SliderField label={t('telegram-sticker-maker.alpha')} min={1} max={255} value={composition.alphaThreshold} disabled={!composition.autoTrim}
-        onValueChange={alphaThreshold => patchComposition({ alphaThreshold }, true)} onValueCommitted={commit} />
-      {shadow.enabled && <>
-        <ColorField label={t('telegram-sticker-maker.shadowColor')} value={shadow.color} change={color => patchShadow({ color }, true)} commit={commit} />
-        <SliderField label={t('telegram-sticker-maker.shadowX')} value={pixels(shadow.x)} min={-pixelMax(28)} max={pixelMax(28)} unit=" px" zeroOrigin
-          onValueChange={x => patchShadow({ x: x / factor }, true)} onValueCommitted={commit} />
-        <SliderField label={t('telegram-sticker-maker.shadowY')} value={pixels(shadow.y)} min={-pixelMax(28)} max={pixelMax(28)} unit=" px" zeroOrigin
-          onValueChange={y => patchShadow({ y: y / factor }, true)} onValueCommitted={commit} />
-        <SliderField label={t('telegram-sticker-maker.blur')} value={pixels(shadow.blur)} max={pixelMax(18)} unit=" px"
-          onValueChange={blur => patchShadow({ blur: blur / factor }, true)} onValueCommitted={commit} />
+      {numeric('alphaThreshold', t('telegram-sticker-maker.alpha'), { min: 1, max: 255, disabled: !fields.autoTrim })}
+      {fields.shadowEnabled && <>
+        {colorField('shadowColor', t('telegram-sticker-maker.shadowColor'))}
+        {numeric('shadowX', t('telegram-sticker-maker.shadowX'), { min: -pixels(28), max: pixels(28), scale: factor, unit: ' px' })}
+        {numeric('shadowY', t('telegram-sticker-maker.shadowY'), { min: -pixels(28), max: pixels(28), scale: factor, unit: ' px' })}
+        {numeric('shadowBlur', t('telegram-sticker-maker.blur'), { max: pixels(18), scale: factor, unit: ' px' })}
       </>}
     </div> },
   ]} />;

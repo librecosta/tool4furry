@@ -1,3 +1,5 @@
+import { createInitialMask } from '../background-remover/mask';
+import type { Model, Probability } from '../background-remover/protocol';
 import { frameFor } from '../background-remover/composition';
 import { assertCrop, fullCrop, type CropRect } from '../image-resize-crop/geometry';
 import { applyEffects, surface } from './alpha-effects';
@@ -6,7 +8,7 @@ import { StickerFailure, type StickerComposition, type StickerTarget } from './s
 
 export type PixelRequest =
   | { bitmap: ImageBitmap; kind: 'transparency' }
-  | { bitmap: ImageBitmap; kind: 'compose'; target: StickerTarget; settings: StickerComposition; mask?: Uint8ClampedArray };
+  | { bitmap: ImageBitmap; kind: 'compose'; target: StickerTarget; settings: StickerComposition; mask?: { probability: Probability; model: Model } };
 export type PixelResponse =
   | { kind: 'transparency'; hasTransparentBackground: boolean }
   | { kind: 'compose'; pixels: ImageData }
@@ -34,16 +36,14 @@ function hasTransparentBackground(bitmap: ImageBitmap) {
   return false;
 }
 
-function compose({ bitmap, settings, target, mask }: Extract<PixelRequest, { kind: 'compose' }>) {
+function compose({ bitmap, settings, target, mask: modelMask }: Extract<PixelRequest, { kind: 'compose' }>) {
   const crop = settings.crop ?? fullCrop(bitmap);
   assertCrop(crop, bitmap);
   const threshold = settings.autoTrim ? settings.alphaThreshold : 1;
   if (!Number.isInteger(threshold) || threshold < 1 || threshold > 255) {
     throw new StickerFailure('composition', 'Alpha threshold must be a byte between 1 and 255.');
   }
-  if (mask && mask.length !== bitmap.width * bitmap.height) {
-    throw new StickerFailure('composition', 'Mask and source dimensions do not match.');
-  }
+  const mask = modelMask && createInitialMask(bitmap, modelMask.probability, modelMask.model);
   const { width, height } = crop;
   const input = surface(width, mask ? height : Math.min(height, rowsPerRead));
   if (mask) input.drawImage(bitmap, crop.x, crop.y, width, height, 0, 0, width, height);
