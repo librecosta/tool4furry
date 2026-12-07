@@ -27,7 +27,7 @@ export function rotate(composition: Composition, direction: -1 | 1): Composition
   };
 }
 
-export function frameFor({ crop, turns, flipX, flipY }: Composition) {
+export function frameFor({ crop, turns, flipX, flipY }: Pick<Composition, 'crop' | 'turns' | 'flipX' | 'flipY'>) {
   const rotations = [[1, 0, 0, 1], [0, 1, -1, 0], [-1, 0, 0, -1], [0, -1, 1, 0]];
   const [a0, b0, c0, d0] = rotations[turns];
   const a = flipX ? -a0 : a0, b = flipY ? -b0 : b0;
