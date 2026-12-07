@@ -33,8 +33,15 @@ function stem(item: StickerItem) {
   return item.name.trim().replace(/\.(png|webp|webm)$/i, '') || item.file.name.replace(/\.[^.]+$/, '');
 }
 
-export function stickerFilename(item: StickerItem) {
-  return item.output ? filename(stem(item), item.output.format) : item.name.trim() || item.file.name;
+function namedStem(item: StickerItem, options: PackOptions, number: string) {
+  if (options.naming === 'prefix') return (options.prefix.trim() || 'sticker') + '-' + number;
+  const base = stem(item);
+  return options.naming === 'numbered' ? number + '-' + base : base;
+}
+
+export function stickerFilename(item: StickerItem, options?: PackOptions) {
+  if (!item.output) return item.name.trim() || item.file.name;
+  return filename(options ? namedStem(item, options, '01') : stem(item), item.output.format);
 }
 
 export function planPack(items: readonly StickerItem[], target: StickerTarget, options: PackOptions, animation = false) {
@@ -45,8 +52,7 @@ export function planPack(items: readonly StickerItem[], target: StickerTarget, o
   const records = ready.map(({ item, output }, index) => {
     const order = index + 1;
     const number = String(order).padStart(digits, '0');
-    const base = options.naming === 'prefix' ? (options.prefix.trim() || 'sticker') + '-' + number
-      : options.naming === 'numbered' ? number + '-' + stem(item) : stem(item);
+    const base = namedStem(item, options, number);
     let name = filename(base, output.format);
     for (let suffix = 2; used.has(name.toLowerCase()); suffix++) name = filename(base, output.format, ' (' + suffix + ')');
     used.add(name.toLowerCase());
