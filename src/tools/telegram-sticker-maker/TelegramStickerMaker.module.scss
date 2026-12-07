@@ -278,125 +278,52 @@
     white-space: nowrap;
   }
 
-  .playerProgress {
-    flex: 1 1 5rem;
-    min-inline-size: 0;
-    accent-color: var(--t4f-accent);
-  }
+  .playerSeek { flex: 1 1 4rem; }
 
-  .timelineScroll { overflow-x: auto; }
-  .timelineInner { box-sizing: border-box; padding-inline: 15px; }
-  .timelineLane {
-    position: relative;
-    block-size: 2.5rem;
-    border-radius: var(--t4f-radius-sm);
-    background: var(--t4f-surface-panel);
-    touch-action: pan-x pan-y;
-    cursor: crosshair;
+  .currentTime { display: inline-block; text-align: end; }
 
-    img {
-      position: absolute;
-      inset-block-start: 0;
-      block-size: 100%;
-      object-fit: cover;
-      pointer-events: none;
-    }
-  }
-
-  .timelineShade, .timelineSelection, .timelineNeedle {
+  .timelineThumb {
     position: absolute;
-    inset-block: 0;
-    pointer-events: none;
-  }
-  .timelineShade {
-    inset-inline: 0;
-    background: var(--t4f-overlay);
-  }
-  .timelineSelection {
-    box-shadow: inset 0 0 0 2px var(--t4f-accent);
-    border-radius: var(--t4f-radius-sm);
-  }
-  .timelineNeedle {
-    inline-size: 2px;
-    background: var(--t4f-text-primary);
-    box-shadow: 0 0 0 1px var(--t4f-surface);
-  }
-
-  .timelineHandle {
-    position: absolute;
-    translate: -50%;
-    padding: 0;
-    border: 0;
-    display: grid;
-    place-items: center;
-    inline-size: 1.875rem;
-    color: var(--t4f-text-primary);
-    background: transparent;
-    cursor: ew-resize;
-    touch-action: none;
-
-    &:focus-visible { z-index: 3; }
-
-    &[data-handle='head'] {
-      inset-block-start: 0;
-      block-size: 1.25rem;
-      z-index: 2;
-
-      &::before {
-        content: '';
-        align-self: start;
-        inline-size: .75rem;
-        block-size: .55rem;
-        border-radius: 0 0 var(--t4f-radius-sm) var(--t4f-radius-sm);
-        background: var(--t4f-text-primary);
-      }
-    }
-
-    &[data-handle='start'], &[data-handle='end'] {
-      inset-block: 0;
-      z-index: 1;
-
-      &::before {
-        content: '';
-        inline-size: .375rem;
-        block-size: 100%;
-        border-radius: var(--t4f-radius-sm);
-        background: var(--t4f-accent);
-      }
-    }
-
-    &[data-handle='move'] {
-      inset-block-end: 0;
-      inline-size: 1.5rem;
-      block-size: 1.25rem;
-      border-radius: var(--t4f-radius-sm) var(--t4f-radius-sm) 0 0;
-      background: var(--t4f-surface-floating);
-      cursor: grab;
-    }
-  }
-
-  .timelineTicks {
-    position: relative;
-    block-size: 1.125rem;
-    margin-block-start: 2px;
-    color: var(--t4f-text-secondary);
-    font-size: .6875rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-
-    span { position: absolute; translate: -50%; }
-  }
-
-  .preciseFields {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: end;
-    gap: var(--t4f-space-8);
-
-    > p, > button { grid-column: 1 / -1; }
+    inset-block-start: 0;
+    block-size: 100%;
+    object-fit: cover;
   }
 
   .clipRange { justify-content: space-between; color: var(--t4f-text-secondary); }
+  .clipRangeInputs {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: var(--t4f-space-4);
+    font-variant-numeric: tabular-nums;
+    color: var(--t4f-text-primary);
+    white-space: nowrap;
+  }
+
+  .inlineTime {
+    min-inline-size: 2ch;
+    max-inline-size: 8ch;
+    padding: var(--t4f-space-4) 0;
+    border: 0;
+    border-radius: 0;
+    border-block-end: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+
+    &:hover { border-block-end-color: var(--t4f-border); }
+    &:focus { outline: none; border-block-end-color: var(--t4f-accent); }
+  }
+
+  .fullClip { align-self: start; }
+  .clipActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--t4f-space-8);
+    margin-block-start: auto;
+  }
   .clipCardAction { justify-self: start; position: relative; z-index: 2; }
 
   .canvasEmpty {
@@ -626,15 +553,6 @@
 
     .canvasColumn { grid-auto-rows: 1fr; }
     .animationWorkbench { grid-template-rows: minmax(min-content, 1fr) auto; }
-  }
-
-  .quickPlayback {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--t4f-space-4);
-
-    .animationPlayer { flex: 1 1 16rem; }
   }
 
   .quickCanvas {

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScissorsIcon } from '@phosphor-icons/react';
 import type { FrameStep } from './animation-media';
 import { canEncodeRange, frameSchedule, outputDuration, selectedRange, type TimeRange, type VideoSettings } from './animation-spec';
 import { beforeEnd, clampTime, compareSample, encodedSampleTime, toOutputTime, toSourceTime } from './animation-time';
@@ -11,8 +10,6 @@ import { mediaKey, type StickerItem, type StickerSession, type StickerView } fro
 import { useAnimationPosters } from './use-animation-posters';
 import { usePreviewUrl } from './preview';
 import type { Translate } from '../../i18n/runtime';
-import { IconButton } from '../../ui/Button';
-import { Tooltip } from '../../ui/Tooltip';
 import s from './TelegramStickerMaker.module.scss';
 
 export type AnimationView = { position: number; loop: boolean; zoom: number };
@@ -74,7 +71,7 @@ export function AnimationWorkbench({ item, view, session, advanced, editing, dra
   const [hidden, setHidden] = useState(false);
   const boundary = useRef<HTMLDivElement>(null);
   const videoElement = useRef<HTMLVideoElement>(null);
-  const current = useRef(position);
+  const playbackView = useRef({ position, loop, zoom });
   const epoch = useRef(0);
   const paused = hidden || !!suspended;
   const requests = useAnimationPosters(paused);
@@ -104,7 +101,7 @@ export function AnimationWorkbench({ item, view, session, advanced, editing, dra
     [item.id, item.revision, item.file]);
 
   const update = useCallback((time: number) => {
-    current.current = time;
+    playbackView.current.position = time;
     setPosition(time);
   }, []);
   const stop = useCallback(() => {
@@ -112,6 +109,20 @@ export function AnimationWorkbench({ item, view, session, advanced, editing, dra
     setPlaying(false);
     setMotionTime(undefined);
   }, []);
+  const clipDuration = output?.duration ?? outputDuration(range, speed);
+  // The transport reads the video clock without rendering the workbench on every frame.
+  const readSourceTime = useCallback(() => {
+    const video = videoElement.current;
+    if (!video || video.seeking || video.readyState < 1) return;
+    const time = toSourceTime(video.currentTime, range, speed);
+    playbackView.current.position = time;
+    return time;
+  }, [range, speed]);
+  const readOutputTime = useCallback(() => {
+    const source = readSourceTime();
+    if (source !== undefined) return Math.min(toOutputTime(source, range, speed), clipDuration);
+  }, [range, speed, clipDuration, readSourceTime]);
+
   const seekVideo = (time: number) => {
     const video = videoElement.current;
     if (video && video.readyState >= 1) {
@@ -124,30 +135,33 @@ export function AnimationWorkbench({ item, view, session, advanced, editing, dra
   };
   const seek = (time: number) => {
     const next = clampTime(time, bounds);
+    // A seek control can repeat its last value on release while the preview is still decoding.
+    if (!playing && !step && next === playbackView.current.position) return;
     stop();
     setStep(undefined);
     update(next);
-    if (native) seekVideo(next);
+    if (native) {
+      videoElement.current?.pause();
+      seekVideo(next);
+    }
   };
   const selectMode = (next: StickerPreviewState['mode']) => {
     if (next === mode) return;
     stop();
     setStep(undefined);
     setMode(next);
-    const time = native && videoElement.current && !videoElement.current.seeking
-      ? toSourceTime(videoElement.current.currentTime, range, speed) : current.current;
+    const time = (native ? readSourceTime() : undefined) ?? playbackView.current.position;
     update(clampTime(time, next === 'original' ? sourceBounds : range));
   };
   const toggle = () => {
     if (playing) {
-      if (native && videoElement.current && !videoElement.current.seeking)
-        update(toSourceTime(videoElement.current.currentTime, range, speed));
+      if (native) update(readSourceTime() ?? playbackView.current.position);
       stop();
       return;
     }
     ++epoch.current;
     setStep(undefined);
-    const start = current.current >= playbackBounds.end ? playbackBounds.start : clampTime(current.current, playbackBounds);
+    const start = playbackView.current.position >= playbackBounds.end ? playbackBounds.start : clampTime(playbackView.current.position, playbackBounds);
     update(start);
     if (native && start === range.start) seekVideo(start);
     setMotionTime(start);
@@ -156,11 +170,13 @@ export function AnimationWorkbench({ item, view, session, advanced, editing, dra
 
   useEffect(() => {
     stop();
-    update(clampTime(current.current, bounds));
+    update(clampTime(playbackView.current.position, bounds));
   }, [bounds, cropping, paused, speed, stop, update]);
   useEffect(() => {
-    onAnimationChange?.({ position, loop, zoom });
-  }, [position, loop, zoom, onAnimationChange]);
+    playbackView.current.loop = loop;
+    playbackView.current.zoom = zoom;
+    onAnimationChange?.(playbackView.current);
+  }, [loop, zoom, onAnimationChange]);
   useEffect(() => () => picture?.release(), [picture]);
 
   useEffect(() => {
@@ -186,7 +202,7 @@ export function AnimationWorkbench({ item, view, session, advanced, editing, dra
   // intermediate requests while the clock advances instead of queuing every animation tick.
   useEffect(() => {
     if (!playing || native || paused) return;
-    const start = clampTime(current.current, playbackBounds);
+    const start = clampTime(playbackView.current.position, playbackBounds);
     const now = performance.now();
     let raf = 0;
     let previous = now;
@@ -283,7 +299,7 @@ export function AnimationWorkbench({ item, view, session, advanced, editing, dra
     if (sourceMode) { setStep(direction); return; }
     const schedule = frameSchedule(outputDuration(range, speed), fps);
     if (!schedule.length) return;
-    const slot = Math.min(schedule.length - 1, Math.floor(toOutputTime(current.current, range, speed) * fps + 1e-7));
+    const slot = Math.min(schedule.length - 1, Math.floor(toOutputTime(playbackView.current.position, range, speed) * fps + 1e-7));
     const index = direction === 'first' ? 0 : direction === 'last' ? schedule.length - 1
       : Math.max(0, Math.min(schedule.length - 1, slot + (direction === 'next' ? 1 : -1)));
     seek(toSourceTime(schedule[index].time, range, speed));
@@ -296,11 +312,9 @@ export function AnimationWorkbench({ item, view, session, advanced, editing, dra
   const pairedPicture = pair ?? (comparison ? composition : undefined);
   const original = (comparison ? pairedPicture?.original : picture?.original) ?? poster;
   const result = native && encoded ? <video key={encoded} ref={videoElement} muted playsInline preload="auto" src={encoded}
-    loop={loop} data-sticker-video onLoadedMetadata={() => seekVideo(current.current)}
-    onTimeUpdate={event => {
-      if (playing && !event.currentTarget.seeking) update(toSourceTime(event.currentTarget.currentTime, range, speed));
-    }} onEnded={() => { update(range.end); stop(); }}
-    onError={stop} /> : pairedPicture?.result && <img src={pairedPicture.result} alt={t('telegram-sticker-maker.result')} draggable={false} />;
+    loop={loop} data-sticker-video onLoadedMetadata={() => seekVideo(playbackView.current.position)}
+    onEnded={() => { update(range.end); stop(); }}
+    onError={() => { update(playbackView.current.position); stop(); }} /> : pairedPicture?.result && <img src={pairedPicture.result} alt={t('telegram-sticker-maker.result')} draggable={false} />;
   const preview = composition?.result && <img src={composition.result} alt={t('telegram-sticker-maker.result')} draggable={false} />;
   const previewSize = output || (composition?.frame.width && composition.frame.height
     ? { width: composition.frame.width, height: composition.frame.height } : undefined);
@@ -308,30 +322,26 @@ export function AnimationWorkbench({ item, view, session, advanced, editing, dra
   const updating = !sourceMode && (!native && (waitingForPair || !composition && compose) ||
     item.state === 'processing' || item.state === 'queued');
   const positionOutput = toOutputTime(now, range, speed);
-  const clipDuration = output?.duration ?? outputDuration(range, speed);
-  const playback = { t, playing, loop, toggle, setLoop };
-  const clipLabel = t('telegram-sticker-maker.chooseClip');
+  const playback = { t, playing: playing && !paused, loop, toggle, setLoop };
 
   return <div ref={boundary} className={s.animationWorkbench} data-animation-preview data-requested-time={picture?.requested}
     data-source-frame={picture?.frame.time} data-result-frame={pair?.frame.pair?.time}>
     {original && <StickerCanvas source={{ blob: media.poster, width: media.width, height: media.height }} original={original}
       animated={{ result, composition: preview, size: previewSize, available: !!encoded || !!composition }}
       editing={editing} updating={updating} saved={saved} selectedPreview={sourceMode ? 'original' : mode}
-      onSelectPreview={selectMode} sourceOnly={!!draft} t={t} onPreviewChange={onPreviewChange} />}
+      onSelectPreview={selectMode} sourceOnly={!!draft} t={t}
+      onPreviewChange={onPreviewChange && (state => onPreviewChange({ ...state, mode }))} />}
     {showTrack ? <AnimationTimeline {...playback} range={range} duration={duration} changeRange={changeRange}
-      startRange={() => { stop(); setTrimming(true); }} finishRange={() => { setTrimming(false); if (!draft) session.commitGesture(); }}
-      position={now} bounds={bounds} output={sourceMode && !draft ? undefined : positionOutput}
+      startRange={() => {
+        if (native) update(readSourceTime() ?? playbackView.current.position);
+        stop();
+        setTrimming(true);
+      }} finishRange={() => { setTrimming(false); if (!draft) session.commitGesture(); }}
+      position={now} bounds={bounds} readClock={native ? readSourceTime : undefined}
       thumbnails={thumbs} thumbnailCount={columns} zoom={zoom} setZoom={advanced ? setZoom : undefined}
       scroll={setWindowStart} seek={seek} stepFrame={advanced ? seekFrame : undefined} />
-      : <div className={s.quickPlayback}>
-        <AnimationPlayer {...playback} position={sourceMode ? now : Math.min(positionOutput, clipDuration)}
-          duration={sourceMode ? duration : clipDuration}
-          seek={time => seek(sourceMode ? time : toSourceTime(time, range, speed))} source={sourceMode} />
-        {chooseClip && <Tooltip content={clipLabel}>
-          <IconButton size="compact" variant="ghost" label={clipLabel} aria-haspopup="dialog" onClick={chooseClip}>
-            <ScissorsIcon size={18} aria-hidden />
-          </IconButton>
-        </Tooltip>}
-      </div>}
+      : <AnimationPlayer {...playback} position={sourceMode ? now : Math.min(positionOutput, clipDuration)}
+        duration={sourceMode ? duration : clipDuration} readClock={native ? readOutputTime : undefined}
+        seek={time => seek(sourceMode ? time : toSourceTime(time, range, speed))} source={sourceMode} chooseClip={chooseClip} />}
   </div>;
 }

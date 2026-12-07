@@ -18,6 +18,8 @@ Shared controls are in [`src/ui/`](../src/ui/). Explore their actual variants an
 
 Use [Progress](../src/ui/Progress.tsx) for measurable or indeterminate work, and [Meter](../src/ui/Meter.tsx) for a value in a known range. FileTaskList and File Hash use compact progress. A [Spinner](../src/ui/Spinner.tsx) signals activity, and a [Skeleton](../src/ui/Skeleton.tsx) reserves space for pending content. [EmptyState](../src/ui/EmptyState.tsx) can offer an action; [InlineAlert](../src/ui/InlineAlert.tsx) conveys a lasting message. [Toast](../src/ui/Toast.tsx) delivers transient feedback and retains the existing reading and interaction pause behavior. Its stack is a transparent positioning surface for individual cards.
 
+Use [Seek Bar](../src/ui/SeekBar.tsx) to seek in media and [Media Range Timeline](../src/ui/MediaRangeTimeline.tsx) for a draggable playback position and clip range. Provide the timeline frames, time limits and callbacks from the consuming workbench.
+
 The [native-element styles](../src/styles/_native-elements.scss) and [scrollbar recipe](../src/styles/_scrollbars.scss) preserve native inputs, text selection, keyboard visibility, forced colors and motion preferences. Focus stays visible when a popup opens, and feedback remains understandable with animation reduced. The root DocumentScrollDock has separate [site ownership](site-and-discovery.md).
 
 ## File interactions

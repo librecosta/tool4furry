@@ -1,0 +1,20 @@
+@layer t4f-tools {
+  .seekDemo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--t4f-space-12);
+  }
+
+  .seekDemo span, .demoTime {
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--t4f-text-secondary);
+  }
+
+  .sampleFrames {
+    block-size: 100%;
+    background: repeating-linear-gradient(90deg,
+      var(--t4f-surface-hover) 0 12.5%, var(--t4f-surface-panel) 12.5% 25%);
+  }
+}

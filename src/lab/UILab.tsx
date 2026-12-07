@@ -15,6 +15,7 @@ import GalleryCatalog from './GalleryCatalog';
 import { ComboboxDemo } from './GalleryChoices';
 import { DisclosureExamples } from './GalleryDisclosure';
 import { GalleryFeedback } from './GalleryFeedback';
+import { GalleryMediaControls } from './GalleryMediaControls';
 import GalleryFiles from './GalleryFiles';
 import { MenuExamples } from './GalleryMenus';
 import { GalleryIconography, GalleryNative } from './GalleryNative';
@@ -153,6 +154,7 @@ function Workbench(props: GalleryContext) {
         </section>
       </GalleryExample>
       <ComparisonExample {...props} />
+      <GalleryMediaControls {...props} />
     </>
   );
 }

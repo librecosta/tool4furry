@@ -69,21 +69,23 @@ export function StickerOutputSummary({ item, session, t, locale, children }: {
   </div>;
 }
 
-export function QuickStickerResult({ item, session, t, locale, delivery }: {
-  item: StickerItem; session: StickerSession; t: Translate; locale: Locale; delivery: StickerDeliveryState;
+export function QuickStickerResult({ item, session, t, locale, delivery, chooseClip }: {
+  item: StickerItem; session: StickerSession; t: Translate; locale: Locale; delivery: StickerDeliveryState; chooseClip?: () => void;
 }) {
   const { options, setOptions, job } = delivery;
   const ids = new Set([item.id]);
   const plan = delivery.plan(ids, true);
   return <aside className={s.quickResult} aria-label={t('telegram-sticker-maker.result')}>
+    {chooseClip && <strong className={s.filename}>{item.file.name}</strong>}
     <StickerFeedback item={item} session={session} t={t} locale={locale} />
     <OutputDetails item={item} locale={locale} t={t} name={stickerFilename(item, options)} statusFirst />
     {item.output && <StickerNaming options={options} setOptions={setOptions} t={t} />}
     <div className={`${s.download} ${s.quickResultActions}`}>
       <DeliveryFeedback job={job} t={t} />
-      <Button variant="primary" size="sm" disabled={!plan.count || job.busy} onClick={() => delivery.start(ids, true)}>
-        {t('telegram-sticker-maker.export')}
-      </Button>
+      {chooseClip ? <Button variant="primary" size="sm" onClick={chooseClip}>{t('telegram-sticker-maker.chooseClip')}</Button>
+        : <Button variant="primary" size="sm" disabled={!plan.count || job.busy} onClick={() => delivery.start(ids, true)}>
+          {t('telegram-sticker-maker.export')}
+        </Button>}
     </div>
   </aside>;
 }

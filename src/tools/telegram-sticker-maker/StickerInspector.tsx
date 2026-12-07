@@ -11,8 +11,10 @@ import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
 import { Tooltip } from '../../ui/Tooltip';
 import { defaultStickerTarget, stickerTargets, type StickerEncoding } from './spec';
 import { outputDuration, selectedRange, videoRates } from './animation-spec';
+import { ClipRangeFields } from './ClipRangeFields';
+import { seconds } from './animation-time';
 import { type StickerField, type StickerFields, type StickerScope } from './settings';
-import type { StickerSession, StickerView } from './session';
+import { mediaKey, type StickerSession, type StickerView } from './session';
 import type { Translate } from '../../i18n/runtime';
 import s from './TelegramStickerMaker.module.scss';
 
@@ -52,6 +54,8 @@ export function StickerInspector({ view, scope, session, t }: {
   const { global, target } = view;
   const fields = scope === 'global' ? global : { ...global, ...item.local.fields };
   const geometry = item.local.geometry;
+  const duration = item.media?.duration;
+  const range = duration === undefined ? undefined : selectedRange(duration, geometry.range);
   const factor = stickerTargets[target].edge / stickerTargets[defaultStickerTarget].edge;
   const commit = () => session.commitGesture();
   const set = <K extends StickerField>(field: K, value: StickerFields[K], live = false) => session.setField(scope, field, value, live);
@@ -95,14 +99,14 @@ export function StickerInspector({ view, scope, session, t }: {
   return <Accordion<Section> label={t('telegram-sticker-maker.settings')} value={expanded} onValueChange={setExpanded} multiple items={[
     ...(view.workflow === 'photo' ? [removal] : []),
     ...(animating ? [{ value: 'animation' as const, title: t('telegram-sticker-maker.animation'), content: <div className={s.fields}>
+      {scope === 'current' && duration !== undefined && range && <ClipRangeFields key={mediaKey(item)} t={t} range={range}
+        duration={duration} changeRange={next => session.setRange(item.id, next.start === 0 && next.end === duration ? undefined : next)} />}
       {numeric('speed', speed, { min: .25, max: 4, step: .05, unit: '×' })}
       {withOverride('fps', fps, <SelectField label={fps} value={String(fields.fps)}
         options={videoRates.map(value => ({ value: String(value), label: value + ' FPS' }))}
         onValueChange={value => { const rate = videoRates.find(rate => String(rate) === value); if (rate) set('fps', rate); }} />)}
-      {scope === 'current' && item.media && <span className={s.hint}>
-        {t('telegram-sticker-maker.outputDuration', {
-          seconds: outputDuration(selectedRange(item.media.duration, geometry.range), fields.speed).toFixed(3),
-        })}
+      {scope === 'current' && range && <span className={s.hint}>
+        {t('telegram-sticker-maker.outputDuration', { seconds: seconds(outputDuration(range, fields.speed)) })}
       </span>}
     </div> }] : []),
     { value: 'composition', title: t('telegram-sticker-maker.composition'), content: <div className={s.fields}>

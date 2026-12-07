@@ -11,7 +11,7 @@ import { Tooltip } from '../../ui/Tooltip';
 import type { ToolProps } from '../types';
 import { translator } from '../../i18n/runtime';
 import type { StickerScope } from './settings';
-import { StickerSession, type StickerView } from './session';
+import { mediaKey, StickerSession, type StickerView } from './session';
 import { StickerCanvas, type StickerCanvasEditing, type StickerPreviewState } from './StickerCanvas';
 import { needsClip, QuickClipEditor } from './QuickClipEditor';
 import { AnimationWorkbench, type AnimationView } from './AnimationWorkbench';
@@ -40,6 +40,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const [collectionOpen, setCollectionOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [clipId, setClipId] = useState<number>();
+  const [dismissedClip, setDismissedClip] = useState<string>();
   const [parametersOpen, setParametersOpen] = useState(false);
   const parametersId = useId();
   const [selecting, setSelecting] = useState(false);
@@ -59,7 +60,9 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const position = view.items.findIndex(item => item.id === current?.id) + 1;
   const quickCollection = batch && !advanced;
   const clipItem = !advanced && animating ? view.items.find(item => item.id === clipId && item.media) : undefined;
-  const inlineClip = !advanced && !batch && animating && needsClip(current);
+  const clipRequired = !advanced && !batch && animating && current && needsClip(current) ? mediaKey(current) : undefined;
+  const inlineClip = clipRequired !== undefined && dismissedClip !== clipRequired;
+  const awaitingClip = clipRequired !== undefined && !inlineClip;
   const cropping = advanced && cropOpen;
   const inspectorScope = batch ? scope : 'current';
   const selection = new Set(view.items.filter(item => selected.has(item.id)).map(item => item.id));
@@ -177,7 +180,8 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
         issueMessages={{ type: t('telegram-sticker-maker.unsupported'), size: t('telegram-sticker-maker.tooLarge'), count: '' }} />
     </div>}
     {quickCollection && collection}
-    {inlineClip && current && <QuickClipEditor key={`${current.id}:${current.revision}`} item={current} view={view} session={session} t={t} />}
+    {inlineClip && current && <QuickClipEditor key={mediaKey(current)} item={current} view={view} session={session} t={t}
+      onCancel={() => setDismissedClip(mediaKey(current))} />}
     {current && !quickCollection && !inlineClip && <div className={advanced ? s.workspace : s.quickWorkspace}>
       <div className={s.canvasColumn}>
         {advanced && <header className={s.assetHeader}>
@@ -227,7 +231,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
         </header>}
         {animating && current.media ? <AnimationWorkbench key={`${current.id}:${current.revision}`} item={current}
           view={view} session={session} advanced={advanced} editing={editing} suspended={!!clipItem || collectionOpen} t={t}
-          chooseClip={advanced ? undefined : () => setClipId(current.id)}
+          chooseClip={advanced || awaitingClip ? undefined : () => setClipId(current.id)}
           saved={previews.current.get(current.id)} onPreviewChange={state => { previews.current.set(current.id, state); }}
           animation={animationPreviews.current.get(current.id)}
           onAnimationChange={state => { animationPreviews.current.set(current.id, state); }} />
@@ -261,7 +265,8 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
           <StickerInspector key={view.workflow} view={view} scope={inspectorScope} t={t} session={session} />
         </div>
         <StickerOutputSummary item={current} session={session} t={t} locale={locale}>{download}</StickerOutputSummary>
-      </aside> : <QuickStickerResult item={current} session={session} t={t} locale={locale} delivery={delivery} />}
+      </aside> : <QuickStickerResult item={current} session={session} t={t} locale={locale} delivery={delivery}
+        chooseClip={awaitingClip ? () => setDismissedClip(undefined) : undefined} />}
     </div>}
     {!advanced && current && !batch && <div className={s.quickFooter}>
       <div className={s.actionRow}>
@@ -295,7 +300,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
           </header>
           <div className={s.collectionScroll}>
             {clipItem && <QuickClipEditor key={`${clipItem.id}:${clipItem.revision}`} item={clipItem} view={view} session={session}
-              t={t} close={() => setClipId(undefined)} />}
+              t={t} onCancel={() => setClipId(undefined)} onUse={() => setClipId(undefined)} />}
           </div>
         </Dialog.Popup>
       </Dialog.Portal>
