@@ -1,6 +1,7 @@
 import { Blob } from 'node:buffer';
 import { describe, expect, it } from 'vitest';
 import { canEncodeRange, frameSchedule, videoBitrates, videoBudgets } from '../src/tools/telegram-sticker-maker/animation-spec';
+import { beforeEnd, compareSample, toOutputTime, toSourceTime } from '../src/tools/telegram-sticker-maker/animation-time';
 import { inspectGif } from '../src/tools/telegram-sticker-maker/gif';
 import { unionBounds } from '../src/tools/telegram-sticker-maker/render';
 import { stickerLayout } from '../src/tools/telegram-sticker-maker/geometry';
@@ -28,6 +29,20 @@ describe('Telegram video sticker contract', () => {
     expect(rates).toHaveLength(4);
     expect(rates).toEqual([...rates].sort((a, b) => b - a));
     expect(videoBitrates('emoji', 3, 125)).toEqual([125000]);
+  });
+
+  it('maps the playhead to the encoder schedule within the selected source range', () => {
+    const range = { start: 2, end: 5 };
+    const settings = { fps: 30 as const, speed: 1.5, bitrate: null };
+    expect(toOutputTime(3.5, range, settings.speed)).toBe(1);
+    expect(toSourceTime(1, range, settings.speed)).toBe(3.5);
+    expect(toOutputTime(0, range, settings.speed)).toBe(0);
+    expect(toSourceTime(3, range, settings.speed)).toBe(5);
+    expect(compareSample(2, range, settings).output).toBe(0);
+    expect(compareSample(3.52, range, settings)).toMatchObject({ output: 1 });
+    expect(compareSample(3.52, range, settings).source).toBeCloseTo(3.5, 6);
+    expect(compareSample(5, range, settings).source).toBeCloseTo(4.95, 6);
+    expect(beforeEnd(5, range)).toBeLessThan(5);
   });
 
   it('uses a union across frames and leaves the source frame bounds intact', () => {

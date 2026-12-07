@@ -2,6 +2,7 @@ import { assertCrop, fullCrop, type CropRect } from '../image-resize-crop/geomet
 import { surface } from './alpha-effects';
 import { readAnimation, still, type FrameStep, type OpenMedia, type SourceFrame } from './animation-media';
 import { frameSchedule, outputDuration, type MediaSource, type TimeRange, type VideoOutput, type VideoSettings } from './animation-spec';
+import { encodedSampleTime, frameSampleTime } from './animation-time';
 import { alphaBounds } from './geometry';
 import { stickerProjection, unionBounds } from './render';
 import { type StickerComposition, type StickerTarget } from './spec';
@@ -10,10 +11,10 @@ type Input = { key: string; file: Blob };
 type AnimationEdit = { range: TimeRange; target: StickerTarget; composition: StickerComposition };
 export type AnimationRequest = Input & (
   { kind: 'inspect' } |
-  { kind: 'poster'; times: number[]; step?: FrameStep; thumb?: boolean; edit?: AnimationEdit } |
+  { kind: 'poster'; times: number[]; step?: FrameStep; thumb?: boolean; edit?: AnimationEdit; pair?: { key: string; blob: Blob; time: number } } |
   ({ kind: 'encode'; video: VideoSettings } & AnimationEdit)
 );
-export type AnimationPreview = { time: number; image: Blob; composed?: Blob; width?: number; height?: number };
+export type AnimationPreview = { time: number; image: Blob; composed?: Blob; pair?: { image: Blob; time: number }; width?: number; height?: number };
 export type AnimationResponse =
   | { kind: 'inspect'; source?: MediaSource }
   | { kind: 'poster'; frames: AnimationPreview[] }
@@ -22,11 +23,14 @@ export type AnimationResponse =
   | { kind: 'progress'; phase: 'decoding' | 'composing' | 'encoding' | 'validating' };
 
 let active: { key: string; media?: OpenMedia } | undefined;
+let paired: { key: string; media: OpenMedia } | undefined;
 let cachedBounds: { key: string; region: CropRect } | undefined;
 
 async function open({ key, file }: Input) {
   if (active?.key === key) return active.media;
   active?.media?.close();
+  paired?.media.close();
+  paired = undefined;
   active = undefined;
   cachedBounds = undefined;
   const media = await readAnimation(file);
@@ -99,7 +103,22 @@ self.onmessage = async ({ data }: MessageEvent<AnimationRequest>) => {
               width: pixels.width, height: pixels.height };
           } finally { ctx.canvas.width = ctx.canvas.height = 0; }
         }, data.step);
-        send({ kind: 'poster', frames: frames.map(({ time, value }) => ({ time, ...value })) });
+        let pair: AnimationPreview['pair'];
+        if (data.pair) {
+          const { key, blob, time } = data.pair;
+          if (paired?.key !== key) {
+            paired?.media.close();
+            paired = undefined;
+            const encoded = await readAnimation(blob);
+            if (!encoded) throw new Error('The encoded preview is unavailable.');
+            paired = { key, media: encoded };
+          }
+          // WebM stores rounded presentation stamps. The encoded frame readback uses the same tolerance.
+          const { media: encoded } = paired;
+          const [frame] = await encoded.at([encodedSampleTime(time)], frame => still(frame, encoded.info, 512));
+          pair = { image: frame.value, time: frame.time };
+        }
+        send({ kind: 'poster', frames: frames.map(({ time, value }) => ({ time, ...value, pair })) });
       } finally { painter?.close(); }
       return;
     }
@@ -111,7 +130,7 @@ self.onmessage = async ({ data }: MessageEvent<AnimationRequest>) => {
     const region = await findRegion(media, range, composition);
     const painter = paintedFrame(media, region, target, composition);
     try {
-      const frames = await media.at(schedule.map(frame => range.start + frame.time * video.speed + 1e-8),
+      const frames = await media.at(schedule.map(frame => frameSampleTime(range.start + frame.time * video.speed)),
         async frame => painter.render(frame));
       const { encodeVideo } = await import('./animation-encode');
       const output = await encodeVideo(frames.map(frame => frame.value), duration, video, target,

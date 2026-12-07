@@ -11,7 +11,7 @@ import { Tooltip } from '../../ui/Tooltip';
 import { stickerFilename } from './pack';
 import { formatBytes, stickerFormatLabels, usePreviewUrl, type PreviewBackground } from './preview';
 import { canRetry, StickerFeedback, stickerStatus } from './StickerFeedback';
-import { RangeEditor } from './AnimationTimeline';
+import { needsClip } from './QuickClipEditor';
 import { PreviewBackdropMenu } from './StickerCanvas';
 import type { StickerDeliveryState } from './StickerDelivery';
 import type { StickerItem, StickerSession, StickerView } from './session';
@@ -138,11 +138,11 @@ export function StickerActionsMenu({ item, t, replace, remove, children, collect
 }
 
 export function StickerCollection({ view, session, t, locale, add, edit, replace, remove, selected, onSelect,
-  selecting, setSelecting, delivery, download }: {
+  selecting, setSelecting, delivery, download, trim }: {
   view: StickerView; session: StickerSession; t: Translate; locale: string;
   add: () => void; edit: (id: number) => void; replace: (id: number) => void; remove: (ids: ReadonlySet<number>) => void;
   selected: ReadonlySet<number>; onSelect: (ids: Set<number>) => void; selecting: boolean; setSelecting: (on: boolean) => void;
-  delivery: StickerDeliveryState; download: ReactNode;
+  delivery: StickerDeliveryState; download: ReactNode; trim?: (item: StickerItem) => void;
 }) {
   const [background, setBackground] = useState<PreviewBackground>('checker');
   const [scene, setScene] = useState(false);
@@ -219,7 +219,8 @@ export function StickerCollection({ view, session, t, locale, add, edit, replace
         const isPlaying = playing === item.id;
         const video = item.output?.format === 'webm';
         const playLabel = t(isPlaying ? 'telegram-sticker-maker.pause' : 'telegram-sticker-maker.play');
-        const range = animating && item.media && (item.issue === 'rangeLong' || item.issue === 'rangeShort');
+        const needsRange = needsClip(item);
+        const openClip = () => { setPlaying(undefined); trim?.(item); };
         return <>
           <div className={s.tilePreview} data-backdrop={background} data-scene={sceneTarget}>
             <StickerThumbnail item={item} media={animating} animate={video && isPlaying}
@@ -235,9 +236,9 @@ export function StickerCollection({ view, session, t, locale, add, edit, replace
               {item.state === 'ready' && item.output ? formatBytes(item.output.bytes, locale) : stickerStatus(item, t)}
             </span>
           </div>
-          {range && <div className={s.tileRange}>
-            <RangeEditor key={item.revision} item={item} session={session} video={{ ...view.global, ...item.local.fields }} t={t} quick />
-          </div>}
+          {trim && needsRange && <Button className={s.clipCardAction} size="compact" variant="ghost" onClick={openClip}>
+            {t('telegram-sticker-maker.chooseClip')}
+          </Button>}
           <div className={s.tileActions}>
             {video && <IconButton size="compact" variant="ghost" label={playLabel} title={playLabel} aria-pressed={isPlaying}
               onClick={() => setPlaying(isPlaying ? undefined : item.id)}>
@@ -248,6 +249,7 @@ export function StickerCollection({ view, session, t, locale, add, edit, replace
                 label={t('telegram-sticker-maker.downloadFileType', { type: stickerFormatLabels[delivery.options.csv ? 'zip' : item.output.format] })}
                 disabled={delivery.job.busy} onSelect={() => delivery.start(ids)} />}
               {!!(animating ? item.media : item.source) && <MenuItem label={t('telegram-sticker-maker.edit')} onSelect={() => edit(item.id)} />}
+              {trim && item.media && !needsRange && <MenuItem label={t('telegram-sticker-maker.chooseClip')} onSelect={openClip} />}
               {running(item) && <MenuItem label={t('telegram-sticker-maker.cancel')} onSelect={() => session.cancel(ids)} />}
               {canRetry(item) && <MenuItem label={t('telegram-sticker-maker.retry')} onSelect={() => session.retry(ids)} />}
               {item.wasmRetry && <MenuItem label={t('telegram-sticker-maker.wasm')} onSelect={() => session.rerun(item.id, true)} />}

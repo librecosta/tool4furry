@@ -15,8 +15,6 @@ import { useJob } from '../general/use-job';
 import { saveBlob } from '../general/ui';
 import { ZipFailure } from '../image-converter/zip';
 import { defaultPackName, packBlob, packDefaults, planPack, stickerFilename, type PackOptions } from './pack';
-import { RangeEditor } from './AnimationTimeline';
-import type { VideoSettings } from './animation-spec';
 import { formatBytes, stickerFormatLabels } from './preview';
 import { StickerFeedback, stickerStatus } from './StickerFeedback';
 import type { StickerItem, StickerSession, StickerView } from './session';
@@ -66,18 +64,16 @@ export function StickerOutputSummary({ item, session, t, locale, children }: {
   </div>;
 }
 
-export function QuickStickerResult({ item, session, t, locale, edit, video, name, children }: {
+export function QuickStickerResult({ item, session, t, locale, edit, animated, name, children }: {
   item: StickerItem; session: StickerSession; t: Translate; locale: Locale; edit: () => void;
-  video?: VideoSettings; name?: string; children: ReactNode;
+  animated?: boolean; name?: string; children: ReactNode;
 }) {
   return <aside className={s.quickResult} aria-label={t('telegram-sticker-maker.result')}>
     <StickerFeedback item={item} session={session} t={t} locale={locale} />
-    {video && item.media && (item.issue === 'rangeLong' || item.issue === 'rangeShort') &&
-      <RangeEditor key={item.revision} item={item} session={session} video={video} t={t} quick />}
     <OutputDetails item={item} locale={locale} t={t} name={name} />
     <div className={s.quickResultActions}>
       {children}
-      {!!(video ? item.media : item.source) &&
+      {!!(animated ? item.media : item.source) &&
         <Button size="sm" variant="ghost" onClick={edit}>{t('telegram-sticker-maker.edit')}</Button>}
     </div>
   </aside>;
