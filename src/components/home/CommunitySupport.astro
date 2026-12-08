@@ -14,7 +14,9 @@ const { region, locale } = Astro.props;
       <h3 id={`community-${card.id}`} class={styles.title}>{card.title}</h3>
       {card.qr ? <div class={styles.qqBody}>
         <div class={styles.qqCopy}><p class={styles.description}>{card.description}</p><p class:list={[styles.note, styles.qqHint]}>{card.note}</p></div>
-        <img src={card.qr.src} width={card.qr.width} height={card.qr.height} alt={card.qr.alt} loading="lazy" class={styles.qr} />
+        <a href={card.href} target="_blank" rel="noopener noreferrer" aria-label={card.title}>
+          <img src={card.qr.src} width={card.qr.width} height={card.qr.height} alt={card.qr.alt} loading="lazy" class={styles.qr} />
+        </a>
       </div> : <>
         <p class:list={[styles.description, styles.centeredCopy]}>{card.description}</p>
         <div class={styles.footer}>

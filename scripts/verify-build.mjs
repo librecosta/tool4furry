@@ -550,19 +550,20 @@ assert.deepEqual([...community.querySelectorAll('h3')].map(h => h.textContent), 
 ));
 const communityLinks = [...community.querySelectorAll('a')];
 assert.deepEqual(communityLinks.map(a => a.getAttribute('href')), region === 'cn'
-  ? ['https://t.me/+-Fn3F3hprS8wY2M9', gofurryUrl]
+  ? ['https://qm.qq.com/q/EBtWC3DH5C', 'https://t.me/+-Fn3F3hprS8wY2M9', gofurryUrl]
   : ['https://discord.gg/gEEgV8pkS', 'https://t.me/+-Fn3F3hprS8wY2M9', gofurryUrl]);
 assert(communityLinks.every(a => a.target === '_blank' && a.rel === 'noopener noreferrer'), 'Community destinations are native external links');
 const communitySources = region === 'cn' ? ['telegram.png', 'gofurry-favicon.png'] : ['discord.png', 'telegram.png', 'gofurry-favicon.png'];
-const communityLogos = communityLinks.map(a => a.querySelector('img')?.getAttribute('src'));
+const communityLogoLinks = region === 'cn' ? communityLinks.slice(1) : communityLinks;
+const communityLogos = communityLogoLinks.map(a => a.querySelector('img')?.getAttribute('src'));
 for (const [index, url] of communityLogos.entries()) await assertImportedAsset(url, `src/assets/community/${communitySources[index]}`);
-assert(communityLinks.every(a => a.querySelector('img')?.getAttribute('alt') === '' && a.querySelector('img')?.getAttribute('aria-hidden') === 'true'), 'Link text owns the accessible name');
+assert(communityLogoLinks.every(a => a.querySelector('img')?.getAttribute('alt') === '' && a.querySelector('img')?.getAttribute('aria-hidden') === 'true'), 'Link text owns the accessible name');
 assert.equal(community.querySelectorAll('button, script, astro-island').length, 0, 'Community cards add no scripts or fake actions');
 assert.equal(communityCards[2].querySelector('a').textContent.trim(), siteCopyFor('探索 GoFurry', 'Explore GoFurry', communityCopy[2].action));
 if (region === 'cn') {
   const qr = community.querySelector('img');
   assert.equal(qr.width, 128); assert.equal(qr.height, 128);
-  assert.equal(communityCards[0].querySelectorAll('a').length, 0, 'QQ has no invented direct link');
+  assert(communityCards[0].querySelector('a')?.getAttribute('aria-label'), 'QQ QR link has a group name');
   const qrBytes = await assertImportedAsset(qr?.getAttribute('src'), 'src/assets/community/QQ-Group.avif');
   assert.equal(createHash('sha256').update(qrBytes).digest('hex'), '3cd0e1d70b2a0153024d13212cce2844bc0ff5ed00b6b634e4b57ad9748fc3b4', 'Approved QR bytes remain unchanged');
 } else {
@@ -1033,7 +1034,7 @@ for (const page of htmlFiles) {
   assert.equal(footer.closest('main, astro-island'), null, 'Footer must be static and outside the tool');
   assert.deepEqual([...footer.firstElementChild.children].map(el => el.tagName), ['DIV', 'NAV', 'DIV', 'DIV'], 'Footer retains brand/navigation bands and the compliance slot above final legal content');
   const social = [...footer.querySelectorAll('[data-footer-brand] [data-footer-social]')];
-  assert.deepEqual(social.map(link => link.getAttribute('href')), [github, 'https://x.com/LibreCostaHQ']);
+  assert.deepEqual(social.map(link => link.getAttribute('href')), [github, 'https://x.com/LibreCostaHQ', 'https://t.me/+-Fn3F3hprS8wY2M9', 'https://qm.qq.com/q/EBtWC3DH5C']);
   for (const link of social) {
     assert.equal(link.rel, 'noopener noreferrer');
     assert.equal(link.target, '_blank');
