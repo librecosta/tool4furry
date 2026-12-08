@@ -41,3 +41,14 @@ export function zoomAt(
     y: point.y - (point.y - view.y) * ratio,
   };
 }
+
+export function previewPoint(rect: DOMRect, clientX: number, clientY: number): PreviewPoint {
+  return { x: clientX - rect.left - rect.width / 2, y: clientY - rect.top - rect.height / 2 };
+}
+
+export function zoomAndPan(view: PreviewView, factor: number, range: ReturnType<typeof zoomRange>,
+  start = { x: 0, y: 0 }, end = start): PreviewView {
+  const scale = clamp(view.scale * factor, range.min, range.max);
+  const next = scale === view.scale ? view : zoomAt(view, scale, start);
+  return { ...next, x: next.x + (end.x - start.x), y: next.y + (end.y - start.y) };
+}

@@ -1,4 +1,7 @@
+import { telegramStickerCopy } from './telegram-sticker-copy';
+
 export const localizedToolCopy = {
+  'telegram-sticker-maker': telegramStickerCopy,
   "background-remover": {
     "zh-Hant": {
       title: "背景移除",

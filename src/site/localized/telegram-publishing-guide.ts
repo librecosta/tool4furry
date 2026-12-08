@@ -1,0 +1,298 @@
+import type { Locale } from '../../i18n/locale';
+
+type PublishingGuideCopy = {
+  title: string;
+  enlarge: string;
+  steps: readonly (readonly [title: string, alt: string, instruction: string])[];
+  notes: readonly string[];
+  official: string;
+  docs: string;
+};
+
+export const telegramPublishingGuide = {
+  "en": {
+    title: "How to Publish Stickers on Telegram",
+    enlarge: "Enlarge the “{step}” screenshot (opens in a new tab)",
+    steps: [
+      ["Export a sticker","Tool4Furry export preview showing a purple cat sticker","When the sticker is ready, choose Export sticker to save the PNG or WebP file."],
+      ["Open @Stickers","Official @Stickers Mini App with the Create Sticker Pack button","Open the Mini App from @Stickers. On the Stickers tab, choose Create Sticker Pack."],
+      ["Create a sticker pack","New sticker pack form with a name and the first sticker attached","Enter a pack name, attach the exported file with Add Stickers, then select Create."],
+      ["Assign an emoji","Sticker List showing the uploaded cat sticker with a matching emoji","In Sticker List, assign a matching emoji to each sticker, then select Save."],
+      ["Publish the pack","Published sticker pack with its sharing link and Open in Telegram button","Select Publish Sticker Pack, enter a unique short name, then select Publish. The sharing link appears under the pack name."],
+      ["Use and share","Telegram pack preview with the Add stickers button","Choose Open in Telegram to preview the pack. Use Add stickers to save it to your list, or share the link from the pack page."],
+    ],
+    notes: [
+      "For video stickers, use the VP9 WebM file and choose a video sticker pack. For custom emoji, choose a static or video emoji pack as appropriate.",
+      "Anyone can create a custom emoji pack. Adding and using custom packs in chats generally requires Telegram Premium.",
+      "Set a pack icon in the settings of an existing pack. If you exported a ZIP, extract it and upload the individual files.",
+    ],
+    official: "Open the official @Stickers bot",
+    docs: "Telegram sticker documentation",
+  },
+  "zh": {
+    title: "如何在 Telegram 中发布贴纸",
+    enlarge: "放大「{step}」截图（在新标签页打开）",
+    steps: [
+      ["导出贴纸","Tool4Furry 中显示紫色猫咪贴纸的导出预览","处理完成后，点击「导出贴纸」，保存 PNG 或 WebP 文件。"],
+      ["打开 @Stickers","官方 @Stickers Mini App 中的 Create Sticker Pack 按钮","从 @Stickers 打开 Mini App。在 Stickers 标签页点击 Create Sticker Pack。"],
+      ["创建贴纸包","已填写名称并附上首张贴纸的新建表单","填写包名，用 Add Stickers 选择刚导出的文件，再点击 Create。"],
+      ["为贴纸关联表情","Sticker List 中显示已上传的猫咪贴纸和配对表情","在 Sticker List 为每张贴纸选择对应表情，然后点击 Save。"],
+      ["发布贴纸包","发布后的贴纸包名称、分享链接和 Open in Telegram 按钮","点击 Publish Sticker Pack，填写唯一短名称后点击 Publish。分享链接会出现在包名下方。"],
+      ["使用与分享","Telegram 贴纸包预览和 Add stickers 按钮","点击 Open in Telegram 预览贴纸包。用 Add stickers 加入自己的列表，也可以分享发布页生成的链接。"],
+    ],
+    notes: [
+      "视频贴纸使用 VP9 WebM 文件，并选择视频贴纸包。制作自定义表情时，按文件类型选择静态或视频表情包。",
+      "任何人都可以创建自定义表情包。在聊天中添加和使用自定义表情包通常需要 Telegram Premium。",
+      "贴纸包图标在已有贴纸包的设置中添加。如果导出的是 ZIP，先解压，再上传其中的文件。",
+    ],
+    official: "打开官方 @Stickers",
+    docs: "Telegram 贴纸文档",
+  },
+  "zh-Hant": {
+    title: "如何在 Telegram 發布貼圖",
+    enlarge: "放大「{step}」截圖（在新分頁開啟）",
+    steps: [
+      ["匯出貼圖","Tool4Furry 顯示紫色貓咪貼圖的匯出預覽","貼圖完成後，選擇「匯出貼圖」，儲存 PNG 或 WebP 檔案。"],
+      ["開啟 @Stickers","官方 @Stickers Mini App 的 Create Sticker Pack 按鈕","從 @Stickers 開啟 Mini App，在 Stickers 分頁選擇 Create Sticker Pack。"],
+      ["建立貼圖包","已填寫名稱並附上首張貼圖的建立表單","輸入貼圖包名稱，使用 Add Stickers 選擇剛匯出的檔案，再選擇 Create。"],
+      ["為貼圖指定表情符號","Sticker List 顯示已上傳的貓咪貼圖與搭配的表情符號","在 Sticker List 為每張貼圖選擇適合的表情符號，再選擇 Save。"],
+      ["發布貼圖包","發布後顯示貼圖包名稱、分享連結與 Open in Telegram 按鈕","選擇 Publish Sticker Pack，輸入唯一簡名，再選擇 Publish。分享連結會出現在貼圖包名稱下方。"],
+      ["使用與分享","Telegram 貼圖包預覽與 Add stickers 按鈕","選擇 Open in Telegram 預覽。用 Add stickers 加入自己的清單，或分享發布頁面產生的連結。"],
+    ],
+    notes: [
+      "影片貼圖使用 VP9 WebM 檔案，並選擇影片貼圖包。製作自訂表情符號時，依檔案類型選擇靜態或影片表情符號包。",
+      "任何人都可以建立自訂表情符號包。在聊天中加入或使用自訂表情符號包通常需要 Telegram Premium。",
+      "在現有貼圖包的設定中加入圖示。如果匯出的是 ZIP，請先解壓縮，再上傳其中的檔案。",
+    ],
+    official: "開啟官方 @Stickers",
+    docs: "Telegram 貼圖文件",
+  },
+  "ja": {
+    title: "Telegram でステッカーを公開する方法",
+    enlarge: "「{step}」の画像を拡大（新しいタブで開く）",
+    steps: [
+      ["ステッカーを書き出す","紫色の猫のステッカーを表示した Tool4Furry の書き出し画面","処理が完了したら「ステッカーを書き出す」を選び、PNG または WebP ファイルを保存します。"],
+      ["@Stickers を開く","公式 @Stickers Mini App の Create Sticker Pack ボタン","@Stickers から Mini App を開き、Stickers タブで Create Sticker Pack を選びます。"],
+      ["ステッカーパックを作成する","名前と最初のステッカーを設定した新規作成フォーム","パック名を入力し、Add Stickers で書き出したファイルを追加して Create を選びます。"],
+      ["絵文字を割り当てる","猫のステッカーと割り当てた絵文字が表示された Sticker List","Sticker List で各ステッカーに合う絵文字を選び、Save を押します。"],
+      ["パックを公開する","公開済みのパックと共有リンク、Open in Telegram ボタン","Publish Sticker Pack を選び、重複しない短い名前を入力して Publish を押します。パック名の下に共有リンクが表示されます。"],
+      ["使う・共有する","Telegram のステッカーパックプレビューと Add stickers ボタン","Open in Telegram でプレビューし、Add stickers で自分のリストに追加します。パックの共有リンクも送れます。"],
+    ],
+    notes: [
+      "動画ステッカーには VP9 WebM を使い、動画ステッカーパックを選びます。カスタム絵文字は、ファイルに合わせて静止画または動画の絵文字パックを選びます。",
+      "カスタム絵文字パックは誰でも作成できます。チャットへの追加・使用には通常 Telegram Premium が必要です。",
+      "パックアイコンは既存のパックの設定で追加します。ZIP で書き出した場合は、展開して中のファイルをアップロードしてください。",
+    ],
+    official: "公式の @Stickers ボットを開く",
+    docs: "Telegram ステッカーの公式ドキュメント",
+  },
+  "ko": {
+    title: "Telegram에서 스티커를 게시하는 방법",
+    enlarge: "‘{step}’ 스크린샷 확대(새 탭에서 열림)",
+    steps: [
+      ["스티커 내보내기","보라색 고양이 스티커가 표시된 Tool4Furry 내보내기 미리보기","처리가 끝나면 ‘스티커 내보내기’를 선택해 PNG 또는 WebP 파일을 저장합니다."],
+      ["@Stickers 열기","공식 @Stickers 미니 앱의 Create Sticker Pack 버튼","@Stickers에서 미니 앱을 열고 Stickers 탭에서 Create Sticker Pack을 선택합니다."],
+      ["스티커 팩 만들기","이름과 첫 스티커가 추가된 새 팩 양식","팩 이름을 입력하고 Add Stickers로 내보낸 파일을 추가한 다음 Create를 선택합니다."],
+      ["이모지 연결하기","업로드한 고양이 스티커와 연결된 이모지가 표시된 Sticker List","Sticker List에서 스티커마다 어울리는 이모지를 선택한 다음 Save를 누릅니다."],
+      ["팩 게시하기","공개된 팩 이름, 공유 링크, Open in Telegram 버튼","Publish Sticker Pack을 선택하고 고유한 짧은 이름을 입력한 뒤 Publish를 누릅니다. 팩 이름 아래에 공유 링크가 표시됩니다."],
+      ["사용하고 공유하기","Telegram 스티커 팩 미리보기와 Add stickers 버튼","Open in Telegram으로 미리 보고 Add stickers로 내 목록에 추가합니다. 팩 페이지의 링크를 공유할 수도 있습니다."],
+    ],
+    notes: [
+      "동영상 스티커는 VP9 WebM 파일을 사용하고 동영상 스티커 팩을 선택하세요. 맞춤 이모지는 파일에 맞춰 정지 이미지 또는 동영상 이모지 팩을 선택하세요.",
+      "맞춤 이모지 팩은 누구나 만들 수 있습니다. 채팅에서 추가하고 사용하려면 일반적으로 Telegram Premium이 필요합니다.",
+      "팩 아이콘은 기존 팩의 설정에서 추가합니다. ZIP으로 내보냈다면 압축을 풀고 개별 파일을 업로드하세요.",
+    ],
+    official: "공식 @Stickers 봇 열기",
+    docs: "Telegram 스티커 공식 문서",
+  },
+  "es": {
+    title: "Cómo publicar stickers en Telegram",
+    enlarge: "Ampliar la captura de «{step}» (abre en una pestaña nueva)",
+    steps: [
+      ["Exporta un sticker","Vista de exportación de Tool4Furry con un sticker de gato morado","Cuando esté listo, selecciona «Exportar sticker» y guarda el archivo PNG o WebP."],
+      ["Abre @Stickers","Mini App oficial de @Stickers con el botón Create Sticker Pack","Abre la Mini App desde @Stickers. En la pestaña Stickers, selecciona Create Sticker Pack."],
+      ["Crea un paquete","Formulario de creación con el nombre y el primer sticker adjunto","Escribe el nombre, añade el archivo exportado con Add Stickers y selecciona Create."],
+      ["Asigna un emoji","Sticker List con el gato subido y un emoji asociado","En Sticker List, asigna a cada sticker un emoji que encaje y selecciona Save."],
+      ["Publica el paquete","Paquete publicado con su enlace y el botón Open in Telegram","Elige Publish Sticker Pack, escribe un nombre corto único y selecciona Publish. El enlace para compartir aparecerá debajo del nombre del paquete."],
+      ["Usa y comparte","Vista previa del paquete en Telegram con el botón Add stickers","Usa Open in Telegram para ver el paquete y Add stickers para guardarlo. También puedes compartir el enlace de la página del paquete."],
+    ],
+    notes: [
+      "Para stickers de vídeo, usa el archivo VP9 WebM y elige un paquete de vídeo. Para emoji personalizados, elige un paquete de emoji estáticos o de vídeo según el archivo.",
+      "Cualquiera puede crear un paquete de emoji personalizados. Añadirlo y usarlo en los chats suele requerir Telegram Premium.",
+      "Define el icono en los ajustes de un paquete existente. Si tienes un ZIP, descomprímelo antes de subir los archivos.",
+    ],
+    official: "Abrir el bot oficial @Stickers",
+    docs: "Documentación de stickers de Telegram",
+  },
+  "pt-BR": {
+    title: "Como publicar figurinhas no Telegram",
+    enlarge: "Ampliar a captura de “{step}” (abre em nova aba)",
+    steps: [
+      ["Exporte uma figurinha","Prévia de exportação do Tool4Furry com uma figurinha de gato roxo","Quando estiver pronta, selecione “Exportar figurinha” e salve o arquivo PNG ou WebP."],
+      ["Abra o @Stickers","Mini App oficial do @Stickers com o botão Create Sticker Pack","Abra o Mini App pelo @Stickers. Na aba Stickers, selecione Create Sticker Pack."],
+      ["Crie um pacote","Formulário de criação com nome e a primeira figurinha anexada","Digite um nome para o pacote, anexe o arquivo exportado com Add Stickers e selecione Create."],
+      ["Associe um emoji","Sticker List com a figurinha do gato e um emoji associado","Em Sticker List, associe um emoji a cada figurinha e selecione Save."],
+      ["Publique o pacote","Pacote publicado com link de compartilhamento e botão Open in Telegram","Selecione Publish Sticker Pack, informe um nome curto e exclusivo e selecione Publish. O link aparece abaixo do nome do pacote."],
+      ["Use e compartilhe","Prévia do pacote no Telegram com o botão Add stickers","Use Open in Telegram para visualizar o pacote e Add stickers para salvá-lo na sua lista. Você também pode compartilhar o link da página."],
+    ],
+    notes: [
+      "Para figurinhas de vídeo, use VP9 WebM e selecione um pacote de vídeo. Para emojis personalizados, escolha um pacote de emojis estáticos ou de vídeo conforme o arquivo.",
+      "Qualquer pessoa pode criar um pacote de emojis personalizados. Adicionar e usar esses pacotes em conversas geralmente exige Telegram Premium.",
+      "Defina o ícone nas configurações de um pacote existente. Se exportou um ZIP, extraia-o antes de enviar os arquivos.",
+    ],
+    official: "Abrir o bot oficial @Stickers",
+    docs: "Documentação sobre figurinhas do Telegram",
+  },
+  "de": {
+    title: "Sticker auf Telegram veröffentlichen",
+    enlarge: "Screenshot „{step}“ vergrößern (öffnet einen neuen Tab)",
+    steps: [
+      ["Sticker exportieren","Tool4Furry-Exportvorschau mit einem violetten Katzensticker","Sobald der Sticker fertig ist, wähle „Sticker exportieren“ und speichere die PNG- oder WebP-Datei."],
+      ["@Stickers öffnen","Offizielle @Stickers Mini App mit der Schaltfläche Create Sticker Pack","Öffne die Mini App über @Stickers. Wähle im Tab Stickers die Schaltfläche Create Sticker Pack."],
+      ["Stickerpaket erstellen","Erstellungsformular mit Paketnamen und angehängtem ersten Sticker","Gib dem Paket einen Namen, füge die exportierte Datei mit Add Stickers hinzu und wähle Create."],
+      ["Emoji zuordnen","Sticker List mit hochgeladenem Katzensticker und zugeordnetem Emoji","Ordne in Sticker List jedem Sticker ein passendes Emoji zu und wähle Save."],
+      ["Paket veröffentlichen","Veröffentlichtes Paket mit Freigabelink und der Schaltfläche Open in Telegram","Wähle Publish Sticker Pack, gib einen eindeutigen Kurznamen ein und wähle Publish. Der Freigabelink erscheint unter dem Paketnamen."],
+      ["Verwenden und teilen","Telegram-Paketvorschau mit der Schaltfläche Add stickers","Wähle Open in Telegram für die Vorschau und Add stickers, um das Paket zu speichern. Du kannst auch den Link der Paketseite teilen."],
+    ],
+    notes: [
+      "Verwende für Video-Sticker VP9 WebM und wähle ein Videopaket. Wähle für eigene Emojis je nach Datei ein statisches oder ein Video-Emoji-Paket.",
+      "Alle können eigene Emoji-Pakete erstellen. Das Hinzufügen und Verwenden dieser Pakete in Chats erfordert in der Regel Telegram Premium.",
+      "Lege das Paket-Symbol in den Einstellungen eines vorhandenen Pakets fest. Entpacke eine ZIP-Datei, bevor du die einzelnen Dateien hochlädst.",
+    ],
+    official: "Offiziellen @Stickers-Bot öffnen",
+    docs: "Telegram-Dokumentation für Sticker",
+  },
+  "fr": {
+    title: "Publier des stickers sur Telegram",
+    enlarge: "Agrandir la capture « {step} » (nouvel onglet)",
+    steps: [
+      ["Exporter un sticker","Aperçu d’exportation de Tool4Furry avec un sticker de chat violet","Une fois le sticker prêt, choisissez « Exporter le sticker » et enregistrez le fichier PNG ou WebP."],
+      ["Ouvrir @Stickers","Mini App officielle @Stickers avec le bouton Create Sticker Pack","Ouvrez la Mini App depuis @Stickers. Dans l’onglet Stickers, sélectionnez Create Sticker Pack."],
+      ["Créer un pack de stickers","Formulaire de création avec un nom et un premier sticker joint","Renseignez le nom du pack, joignez le fichier exporté via Add Stickers, puis sélectionnez Create."],
+      ["Associer un emoji","Sticker List montrant le chat importé avec un emoji associé","Dans Sticker List, attribuez à chaque sticker un emoji correspondant, puis sélectionnez Save."],
+      ["Publier le pack","Pack publié avec un lien de partage et le bouton Open in Telegram","Sélectionnez Publish Sticker Pack, saisissez un nom court unique, puis sélectionnez Publish. Le lien apparaît sous le nom du pack."],
+      ["Utiliser et partager","Aperçu du pack sur Telegram avec le bouton Add stickers","Choisissez Open in Telegram pour voir le pack et Add stickers pour l’enregistrer. Vous pouvez aussi partager le lien du pack."],
+    ],
+    notes: [
+      "Pour les stickers vidéo, utilisez un fichier VP9 WebM et choisissez un pack vidéo. Pour les emojis personnalisés, choisissez un pack d’emojis statiques ou vidéo selon le fichier.",
+      "Tout le monde peut créer un pack d’emojis personnalisés. L’ajout et l’utilisation de ces packs dans les discussions nécessitent généralement Telegram Premium.",
+      "Définissez l’icône dans les réglages d’un pack existant. Si vous avez exporté un ZIP, extrayez les fichiers avant de les importer.",
+    ],
+    official: "Ouvrir le bot officiel @Stickers",
+    docs: "Documentation Telegram sur les stickers",
+  },
+  "ru": {
+    title: "Как опубликовать стикеры в Telegram",
+    enlarge: "Увеличить снимок «{step}» (откроется в новой вкладке)",
+    steps: [
+      ["Экспортируйте стикер","Предпросмотр экспорта с фиолетовым котом в Tool4Furry","Когда стикер готов, нажмите «Экспортировать стикер» и сохраните файл PNG или WebP."],
+      ["Откройте @Stickers","Официальное мини-приложение @Stickers с кнопкой Create Sticker Pack","Откройте мини-приложение из @Stickers. Перейдите на вкладку Stickers и нажмите Create Sticker Pack."],
+      ["Создайте набор","Форма нового набора с названием и первым стикером","Введите название набора, добавьте файл через Add Stickers и нажмите Create."],
+      ["Назначьте эмодзи","Список Sticker List с загруженным котом и назначенным эмодзи","В Sticker List подберите эмодзи для каждого стикера и нажмите Save."],
+      ["Опубликуйте набор","Опубликованный набор со ссылкой и кнопкой Open in Telegram","Нажмите Publish Sticker Pack, введите уникальное короткое имя и нажмите Publish. Ссылка появится под названием набора."],
+      ["Используйте и делитесь","Предпросмотр набора в Telegram с кнопкой Add stickers","Нажмите Open in Telegram для просмотра и Add stickers, чтобы сохранить набор. Ссылкой со страницы набора можно поделиться."],
+    ],
+    notes: [
+      "Для видеостикеров используйте файл VP9 WebM и выберите видеонабор. Для собственных эмодзи выберите набор статических или видеоэмодзи по типу файла.",
+      "Создавать собственные наборы эмодзи может любой. Добавление и использование этих наборов в чатах обычно требует Telegram Premium.",
+      "Значок задаётся в настройках уже существующего набора. Перед загрузкой файлов извлеките их из ZIP.",
+    ],
+    official: "Открыть официальный бот @Stickers",
+    docs: "Документация Telegram о стикерах",
+  },
+  "it": {
+    title: "Come pubblicare sticker su Telegram",
+    enlarge: "Ingrandisci la schermata «{step}» (si apre in una nuova scheda)",
+    steps: [
+      ["Esporta uno sticker","Anteprima dell’esportazione con un gatto viola in Tool4Furry","Quando lo sticker è pronto, seleziona «Esporta sticker» e salva il file PNG o WebP."],
+      ["Apri @Stickers","Mini App ufficiale di @Stickers con il pulsante Create Sticker Pack","Apri la Mini App da @Stickers. Nella scheda Stickers seleziona Create Sticker Pack."],
+      ["Crea un pacchetto","Modulo di creazione con nome e primo sticker allegato","Inserisci il nome del pacchetto, aggiungi il file esportato con Add Stickers e seleziona Create."],
+      ["Associa un’emoji","Sticker List con lo sticker del gatto e un’emoji associata","In Sticker List, assegna un’emoji a ciascuno sticker e seleziona Save."],
+      ["Pubblica il pacchetto","Pacchetto pubblicato con link e pulsante Open in Telegram","Seleziona Publish Sticker Pack, inserisci un nome breve univoco e seleziona Publish. Il link appare sotto il nome del pacchetto."],
+      ["Usa e condividi","Anteprima del pacchetto su Telegram con il pulsante Add stickers","Scegli Open in Telegram per vedere il pacchetto e Add stickers per salvarlo. Puoi anche condividere il link del pacchetto."],
+    ],
+    notes: [
+      "Per gli sticker video usa VP9 WebM e scegli un pacchetto video. Per le emoji personalizzate scegli un pacchetto di emoji statiche o video a seconda del file.",
+      "Chiunque può creare pacchetti di emoji personalizzate. Aggiungerli e usarli nelle chat richiede di norma Telegram Premium.",
+      "Imposta l’icona nelle impostazioni di un pacchetto esistente. Se hai esportato un file ZIP, estrai i file prima di caricarli.",
+    ],
+    official: "Apri il bot ufficiale @Stickers",
+    docs: "Documentazione Telegram sugli sticker",
+  },
+  "nl": {
+    title: "Stickers publiceren op Telegram",
+    enlarge: "Schermafbeelding ‘{step}’ vergroten (opent in een nieuw tabblad)",
+    steps: [
+      ["Een sticker exporteren","Exportvoorbeeld in Tool4Furry met een paarse kattensticker","Kies ‘Sticker exporteren’ zodra de sticker klaar is en sla het PNG- of WebP-bestand op."],
+      ["@Stickers openen","Officiële @Stickers Mini App met de knop Create Sticker Pack","Open de Mini App via @Stickers. Kies op het tabblad Stickers voor Create Sticker Pack."],
+      ["Een stickerpakket maken","Aanmaakformulier met naam en de eerste sticker als bijlage","Voer een pakketnaam in, voeg het geëxporteerde bestand toe via Add Stickers en kies Create."],
+      ["Een emoji toewijzen","Sticker List met een geüploade kattensticker en de bijbehorende emoji","Wijs in Sticker List aan elke sticker een passende emoji toe en kies Save."],
+      ["Het pakket publiceren","Gepubliceerd pakket met deellink en de knop Open in Telegram","Kies Publish Sticker Pack, voer een unieke korte naam in en kies Publish. De deellink verschijnt onder de pakketnaam."],
+      ["Gebruiken en delen","Telegram-voorbeeld van het pakket met de knop Add stickers","Bekijk het pakket via Open in Telegram en sla het op met Add stickers. Je kunt ook de link naar het pakket delen."],
+    ],
+    notes: [
+      "Gebruik voor videostickers VP9 WebM en kies een videopakket. Kies voor eigen emoji’s een pakket voor statische emoji’s of video-emoji’s, afhankelijk van het bestand.",
+      "Iedereen kan een eigen emojipakket maken. Deze pakketten toevoegen en gebruiken in chats vereist doorgaans Telegram Premium.",
+      "Stel het pakketpictogram in bij een bestaand pakket. Pak een geëxporteerd ZIP-bestand eerst uit en upload daarna de losse bestanden.",
+    ],
+    official: "Open de officiële @Stickers-bot",
+    docs: "Telegram-documentatie over stickers",
+  },
+  "pl": {
+    title: "Jak publikować naklejki w Telegramie",
+    enlarge: "Powiększ zrzut „{step}” (otwiera się w nowej karcie)",
+    steps: [
+      ["Eksportuj naklejkę","Podgląd eksportu w Tool4Furry z naklejką fioletowego kota","Gdy naklejka będzie gotowa, wybierz „Eksportuj naklejkę” i zapisz plik PNG lub WebP."],
+      ["Otwórz @Stickers","Oficjalna miniaplikacja @Stickers z przyciskiem Create Sticker Pack","Uruchom miniaplikację z @Stickers. Na karcie Stickers wybierz Create Sticker Pack."],
+      ["Utwórz pakiet naklejek","Formularz nowego pakietu z nazwą i pierwszą naklejką","Wpisz nazwę pakietu, dodaj wyeksportowany plik przez Add Stickers i wybierz Create."],
+      ["Przypisz emoji","Sticker List z przesłaną naklejką kota i przypisanym emoji","W Sticker List przypisz każdej naklejce odpowiednie emoji, a potem wybierz Save."],
+      ["Opublikuj pakiet","Opublikowany pakiet z linkiem i przyciskiem Open in Telegram","Wybierz Publish Sticker Pack, wpisz unikatową krótką nazwę i wybierz Publish. Link wyświetli się pod nazwą pakietu."],
+      ["Używaj i udostępniaj","Podgląd pakietu w Telegramie z przyciskiem Add stickers","Wybierz Open in Telegram, aby podejrzeć pakiet, oraz Add stickers, aby go dodać. Możesz też udostępnić link do pakietu."],
+    ],
+    notes: [
+      "Do naklejek wideo użyj pliku VP9 WebM i wybierz pakiet wideo. W przypadku własnych emoji wybierz pakiet statyczny lub wideo odpowiednio do formatu pliku.",
+      "Każdy może utworzyć pakiet własnych emoji. Dodawanie takich pakietów i używanie ich na czacie zazwyczaj wymaga Telegram Premium.",
+      "Ustaw ikonę w ustawieniach istniejącego pakietu. Przed przesłaniem rozpakuj ZIP i prześlij poszczególne pliki.",
+    ],
+    official: "Otwórz oficjalnego bota @Stickers",
+    docs: "Dokumentacja Telegrama dotycząca naklejek",
+  },
+  "tr": {
+    title: "Telegram’da çıkartma nasıl yayımlanır?",
+    enlarge: "“{step}” ekran görüntüsünü büyüt (yeni sekmede açılır)",
+    steps: [
+      ["Çıkartmayı dışa aktarın","Tool4Furry’de mor kedi çıkartmasının dışa aktarma önizlemesi","Çıkartmanız hazır olduğunda “Çıkartmayı dışa aktar”ı seçip PNG veya WebP dosyasını kaydedin."],
+      ["@Stickers’ı açın","Create Sticker Pack düğmesini içeren resmî @Stickers Mini App","@Stickers’tan Mini App’i açın. Stickers sekmesinde Create Sticker Pack’i seçin."],
+      ["Çıkartma paketi oluşturun","Paket adı ve ilk çıkartma eklenmiş oluşturma formu","Paket adını girin, Add Stickers ile dışa aktarılan dosyayı ekleyin ve Create’i seçin."],
+      ["Emoji atayın","Yüklenen kedi çıkartması ve ona atanan emojinin gösterildiği Sticker List","Sticker List’te her çıkartmaya uygun bir emoji atayın, ardından Save’i seçin."],
+      ["Paketi yayımlayın","Paylaşım bağlantısı ve Open in Telegram düğmesi olan yayımlanmış paket","Publish Sticker Pack’i seçin, benzersiz bir kısa ad girin ve Publish’i seçin. Paylaşım bağlantısı paket adının altında görünür."],
+      ["Kullanın ve paylaşın","Add stickers düğmesini gösteren Telegram paket önizlemesi","Paketi önizlemek için Open in Telegram’ı, kaydetmek için Add stickers’ı seçin. Paket bağlantısını da paylaşabilirsiniz."],
+    ],
+    notes: [
+      "Video çıkartmaları için VP9 WebM kullanın ve video paketini seçin. Özel emojiler için dosya türüne göre durağan veya video emoji paketi seçin.",
+      "Herkes özel emoji paketi oluşturabilir. Bu paketleri sohbetlere eklemek ve sohbetlerde kullanmak genellikle Telegram Premium gerektirir.",
+      "Paket simgesini mevcut bir paketin ayarlarından ekleyin. ZIP dışa aktardıysanız yüklemeden önce dosyaları arşivden çıkarın.",
+    ],
+    official: "Resmî @Stickers botunu aç",
+    docs: "Telegram çıkartma belgeleri",
+  },
+  "id": {
+    title: "Cara menerbitkan stiker di Telegram",
+    enlarge: "Perbesar tangkapan “{step}” (membuka tab baru)",
+    steps: [
+      ["Ekspor stiker","Pratinjau ekspor Tool4Furry yang menampilkan stiker kucing ungu","Setelah stiker siap, pilih “Ekspor stiker” dan simpan berkas PNG atau WebP."],
+      ["Buka @Stickers","Mini App resmi @Stickers dengan tombol Create Sticker Pack","Buka Mini App dari @Stickers. Di tab Stickers, pilih Create Sticker Pack."],
+      ["Buat paket stiker","Formulir pembuatan dengan nama paket dan stiker pertama","Masukkan nama paket, lampirkan berkas hasil ekspor lewat Add Stickers, lalu pilih Create."],
+      ["Tetapkan emoji","Sticker List dengan stiker kucing dan emoji yang ditetapkan","Di Sticker List, tetapkan emoji yang sesuai untuk setiap stiker, lalu pilih Save."],
+      ["Terbitkan paket","Paket terbit dengan tautan berbagi dan tombol Open in Telegram","Pilih Publish Sticker Pack, masukkan nama pendek yang unik, lalu pilih Publish. Tautan muncul di bawah nama paket."],
+      ["Gunakan dan bagikan","Pratinjau paket Telegram dengan tombol Add stickers","Pilih Open in Telegram untuk melihat paket dan Add stickers untuk menyimpannya. Anda juga bisa membagikan tautan paket."],
+    ],
+    notes: [
+      "Untuk stiker video, gunakan VP9 WebM dan pilih paket video. Untuk emoji khusus, pilih paket emoji statis atau video sesuai dengan berkas.",
+      "Siapa pun dapat membuat paket emoji khusus. Menambahkan dan menggunakan paket tersebut di percakapan biasanya memerlukan Telegram Premium.",
+      "Atur ikon di pengaturan paket yang sudah ada. Jika mengekspor ZIP, ekstrak dahulu lalu unggah berkas satu per satu.",
+    ],
+    official: "Buka bot resmi @Stickers",
+    docs: "Dokumentasi stiker Telegram",
+  },
+} as const satisfies Record<Locale, PublishingGuideCopy>;

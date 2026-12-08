@@ -11,6 +11,7 @@ import { imageResizeCropContent } from './image-resize-crop-content';
 import { paletteExtractorContent } from './palette-extractor-content';
 import { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent } from './image-basics-content';
 import { localizedToolSeo } from './localized/tool-seo';
+import { telegramStickerContent } from './localized/telegram-sticker-seo';
 
 // Astro/build only. Never import this content module from React or the registry.
 export type ToolPageContent = {
@@ -30,6 +31,7 @@ export type ToolContentMap = Readonly<
 const sourceContents: ToolContentMap = {
   ...generalToolboxContent,
   'background-remover': backgroundRemoverContent,
+  'telegram-sticker-maker': telegramStickerContent,
   'image-compressor': imageCompressorContent,
   'comic-page-organizer': comicPageOrganizerContent,
   'image-watermark': imageWatermarkContent,

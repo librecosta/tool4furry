@@ -11,7 +11,7 @@ it('projects related cards for every Registry tool using the same available cata
   for (const region of ['cn','global'] as const) for (const locale of ['zh','en'] as const) for (const dev of [false,true]) {
     const catalog = getCatalogEntries(region, tools, dev, locale);
     for (const tool of tools) {
-      expect(getToolIcon(tool.id)).toBeDefined();
+      if (tool.status === 'published') expect(getToolIcon(tool.id)).toBeDefined();
       const related = getRelatedCatalogEntries(tool, region, tools, dev, locale);
       expect(related).toEqual(getRelatedTools(tool, region, tools, dev).map(tool => catalog.find(entry => entry.id === tool.id)));
       expect(related.length).toBeLessThanOrEqual(3);

@@ -28,6 +28,7 @@ import { comicPageOrganizerDefinition } from '../src/tools/comic-page-organizer/
 import { imageWatermarkDefinition } from '../src/tools/image-watermark/definition';
 import { exifMetadataDefinition } from '../src/tools/exif-metadata/definition';
 import { backgroundRemoverDefinition } from '../src/tools/background-remover/definition';
+import { telegramStickerMakerDefinition } from '../src/tools/telegram-sticker-maker/definition';
 import { fixtureTools } from './fixtures/tools';
 import type { ToolDefinition } from '../src/tools/types';
 
@@ -61,13 +62,15 @@ describe('featured presentation', () => {
     expect(cards.map(card => card.id)).toEqual(selected);
   });
 
-  it.each(['cn', 'global'] as const)('shows the five published picks in %s', region => {
+  it.each(['cn', 'global'] as const)('shows the six published picks in %s', region => {
     for (const locale of ['zh', 'en'] as const) {
       const entries = getHomepageEntries(region, undefined, undefined, true, locale);
       const cards = getFeaturedShowcase(entries);
-      expect(cards.map(card => card.id)).toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover']);
+      expect(cards.map(card => card.id)).toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover', 'telegram-sticker-maker']);
       expect(cards[0].description).toBe(imageConverterDefinition.copy[locale]!.summary);
+      expect(cards.at(-1)?.description).toBe(telegramStickerMakerDefinition.copy[locale]!.summary);
       expect(entries[0].description).toBe(imageConverterDefinition.copy[locale]!.description);
+      expect(entries.at(-1)?.description).toBe(telegramStickerMakerDefinition.copy[locale]!.description);
       expect(cards[0].href).toBe(entries[0].href);
       expect(cards.every(card => card.status === 'published')).toBe(true);
       expect(getFeaturedShowcase(getHomepageEntries(region, undefined, undefined, false, locale))).toEqual(cards);
@@ -119,7 +122,7 @@ describe('homepage editorial role projection', () => {
   const regex = tools.find(tool => tool.id === 'regex-tester')!;
   const uuid = tools.find(tool => tool.id === 'uuid-generator')!;
   const associatedRoles = ['painter', 'composer', 'developer', 'animator', 'operations', 'studio'];
-  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, backgroundRemoverDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, qrCodeDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
+  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, backgroundRemoverDefinition, telegramStickerMakerDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, qrCodeDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
   const roleTools = (id: string, list = publishedTools) => {
     const ordered = id === 'operations'
       ? [...list.filter(tool => !['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id)), ...list.filter(tool => ['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id))]
@@ -131,6 +134,7 @@ describe('homepage editorial role projection', () => {
     if (id === 'composer') return list.filter(tool => tool.id === 'audio-trimmer');
     return ordered.filter(tool => !['pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'color-contrast'].includes(tool.id) && (tool.id !== 'palette-extractor' || ['painter', 'animator'].includes(id)) &&
       (tool.id !== 'background-remover' || ['painter', 'operations'].includes(id)) &&
+      (tool.id !== 'telegram-sticker-maker' || ['painter', 'animator', 'operations'].includes(id)) &&
       (tool.id !== 'comic-page-organizer' || ['painter', 'animator'].includes(id)) &&
       (tool.id !== 'file-hash' || id === 'developer') &&
       (tool.id !== 'text-cleaner' || id === 'operations') &&
@@ -166,7 +170,7 @@ describe('homepage editorial role projection', () => {
       for (const role of dev) {
         const productionRole = production.find(item => item.id === role.id)!;
         expect(role.entries.filter(entry => entry.status === 'published')).toEqual(productionRole.entries);
-        expect(role.entries.filter(entry => entry.status === 'draft').map(entry=>entry.id)).toEqual(role.toolIds.filter(id=>tools.some(tool=>tool.id===id&&tool.status==='draft')).slice(0,12-productionRole.entries.length));
+        expect(role.entries.filter(entry => entry.status === 'draft').map(entry=>entry.id)).toEqual(role.toolIds.filter(id=>tools.some(tool=>tool.id===id&&tool.status==='draft')));
       }
     }
     expect(publishedTools.map(tool => tool.id).sort()).toEqual(tools.filter(tool => tool.status === 'published').map(tool => tool.id).sort());
@@ -196,15 +200,15 @@ describe('homepage editorial role projection', () => {
     expect(publishedTools.every(tool => tool.status === 'published')).toBe(true);
   });
 
-  it('deduplicates editorial IDs, ignores unknown/unavailable IDs, and caps each role at twelve', () => {
+  it('deduplicates editorial IDs and preserves the full available role selection', () => {
     const list = fixtureTools(15);
     const ids = ['unknown', list[3].id, list[3].id, ...list.map(tool => tool.id)];
     const roles = [{ ...roleShowcases[0], toolIds: ids }];
     const entries = getRoleShowcases('cn', 'en', false, list, roles)[0].entries;
-    expect(entries.map(entry => entry.id)).toEqual(['fixture-4', 'fixture-1', 'fixture-2', 'fixture-3', 'fixture-5', 'fixture-6', 'fixture-7', 'fixture-8', 'fixture-9', 'fixture-10', 'fixture-11', 'fixture-12']);
+    expect(entries.map(entry => entry.id)).toEqual(['fixture-4', 'fixture-1', 'fixture-2', 'fixture-3', 'fixture-5', 'fixture-6', 'fixture-7', 'fixture-8', 'fixture-9', 'fixture-10', 'fixture-11', 'fixture-12', 'fixture-13', 'fixture-14', 'fixture-15']);
   });
 
-  it.each([0, 1, 12])('renders only %i manually selected tools without filling slots or assigning matching categories', count => {
+  it.each([0, 1, 13])('renders only %i manually selected tools without filling slots or assigning matching categories', count => {
     const list = fixtureTools(13);
     const roles = [{ ...roleShowcases[0], toolIds: list.slice(0, count).map(tool => tool.id) }];
     expect(getRoleShowcases('cn', 'zh', true, list, roles)[0].entries.map(entry => entry.id)).toEqual(roles[0].toolIds);

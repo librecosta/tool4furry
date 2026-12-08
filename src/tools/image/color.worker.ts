@@ -1,13 +1,13 @@
-import { editMaskByColor, type Mask } from './mask-edits';
+import { changedMaskTiles, editMaskByColor, type Mask, type MaskTile } from './mask-edits';
 
 export type ColorQuery = Parameters<typeof editMaskByColor>[3];
-export type ColorRequest = { file: File } | { id: number; mask: Mask; query: ColorQuery };
+export type ColorRequest = { source: Blob | ImageBitmap } | { id: number; mask: Mask; query: ColorQuery; tiles: boolean };
 export type ColorResponse = {
   id: number;
-} & ({ mask: Mask } | { error: 'transparent' | 'pixels' });
+} & ({ mask: Mask } | { tiles: MaskTile[] } | { error: 'transparent' | 'pixels' });
 
-async function readOriginal(file: File) {
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+async function readOriginal(input: Blob | ImageBitmap) {
+  const bitmap = input instanceof Blob ? await createImageBitmap(input, { imageOrientation: 'from-image' }) : input;
   const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
   try {
     const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
@@ -20,7 +20,7 @@ async function readOriginal(file: File) {
 }
 
 let source: Promise<Awaited<ReturnType<typeof readOriginal>> | undefined> | undefined;
-async function edit({ id, mask, query }: Extract<ColorRequest, { id: number }>) {
+async function edit({ id, mask, query, tiles }: Extract<ColorRequest, { id: number }>) {
   const send = (response: ColorResponse, transfer: Transferable[] = []) => self.postMessage(response, { transfer });
   try {
     const original = await source;
@@ -32,15 +32,20 @@ async function edit({ id, mask, query }: Extract<ColorRequest, { id: number }>) 
       return;
     }
     const result = editMaskByColor(mask, pixels, width, query);
-    send({ id, mask: result }, [result.buffer]);
+    if (tiles) {
+      const changed = changedMaskTiles(mask, result, { width, height: mask.length / width }, query.crop);
+      send({ id, tiles: changed }, changed.map(tile => tile.values.buffer));
+    } else {
+      send({ id, mask: result }, [result.buffer]);
+    }
   } catch {
     send({ id, error: 'pixels' });
   }
 }
 
 self.onmessage = ({ data }: MessageEvent<ColorRequest>) => {
-  if ('file' in data) {
-    source = readOriginal(data.file).catch(() => undefined);
+  if ('source' in data) {
+    source = readOriginal(data.source).catch(() => undefined);
   } else {
     void edit(data);
   }

@@ -11,12 +11,14 @@ export const featuredToolIds = [
   'qr-code-generator',
   'image-compressor',
   'background-remover',
+  'telegram-sticker-maker',
 ] as const;
 
 export const navigationToolIds = [
   'qr-code-generator',
   'code-image-generator',
   'background-remover',
+  'telegram-sticker-maker',
 ] as const;
 
 export function getNavigationEntries(

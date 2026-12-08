@@ -22,7 +22,7 @@ const { getCatalogEntries, getHomepageEntries } = await staticData('src/site/cat
 const { getRelatedCatalogEntries, toolPageContents } = await staticData('src/site/tool-content.ts');
 const { getInformationContent, sourceRepositoryUrl } = await staticData('src/site/information-content.ts');
 const { getCommunityCards } = await staticData('src/site/home-community.ts');
-const { homepageCopy, homepagePillars, homepageStories, roleShowcases } = await staticData('src/site/homepage-showcase.ts');
+const { homepageCopy, homepagePillars, homepageStories, roleShowcases, getRoleShowcases } = await staticData('src/site/homepage-showcase.ts');
 const { getToolboxDisclosureData } = await staticData('src/site/toolbox-navigation.ts');
 const { getLanguageMenu } = await staticData('src/site/language.ts');
 const { getComplianceEntries } = await staticData('src/config/compliance.ts');
@@ -242,12 +242,16 @@ const removalAssets = files.filter(file => file === removalAssetPrefix || file.s
 const removalBinary = /(?:^|\/)(?:ort-wasm-simd|ort\.(?:wasm|webgpu)\.min)|\.onnx(?:$|\.part-)/;
 assert(!files.some(file => removalBinary.test(file) && !file.startsWith(removalAssetPrefix + '/')),
   'Inference binaries belong to the Background Remover static asset root');
-if (published.some(tool => tool.id === 'background-remover')) {
+const removalTools = [
+  ['background-remover', 'BackgroundRemover'],
+  ['telegram-sticker-maker', 'TelegramStickerMaker'],
+].filter(([id]) => published.some(tool => tool.id === id));
+if (removalTools.length) {
   await verifyRemovalAssets(resolve(root, removalAssetPrefix));
 } else {
-  assert.deepEqual(removalAssets, [], 'Draft Background Remover static resources must stay outside the build');
-  assert(!files.some(file => /(?:^|\/)tools\/background-remover\/|BackgroundRemover[.-].+\.(?:js|css)$|(?:color|inference)\.worker/.test(file)),
-    'Draft Background Remover routes and private code must stay outside the build');
+  assert.deepEqual(removalAssets, [], 'Background removal assets require a published consumer');
+  assert(!files.some(file => /(?:color|inference)\.worker/.test(file)),
+    'Background removal workers require a published consumer');
 }
 console.log(`${region}: ${fileCount} static files, ${totalBytes} bytes`);
 assert(!files.includes('edgeone.json'), 'EdgeOne project configuration stays outside both public outputs');
@@ -308,9 +312,16 @@ for (const { params: { locale: directory } } of publishedLocalePaths) {
 // Tool-owned notices for shared dependencies follow their actual consumers.
 const sharedNoticeConsumers = {
   'pdf-lib.NOTICE.txt': ['comic-page-organizer', 'pdf-merge', 'pdf-split', 'images-to-pdf'],
+  'mediabunny.NOTICE.txt': ['video-frame-extractor', 'telegram-sticker-maker'],
 };
 const colorPickerNoticePath = 'src/ui/color-picker/react-colorful.NOTICE.txt';
 for (const tool of tools.filter(tool => !published.includes(tool))) {
+  const iconPaths = Object.values(getToolIcon(tool.id) ?? {});
+  for (const path of iconPaths) {
+    const stem = path.split('/').at(-1).replace(/\.png$/, '');
+    assert(!files.some(file => file.split('/').at(-1).startsWith(stem + '.')),
+      `Unavailable tool icon leaked: ${tool.id}/${stem}`);
+  }
   const owned = await readdir(resolve('src/tools', tool.id)).catch(error => {
     // Platform fixtures may intentionally share an implementation outside a tool directory.
     if (error.code === 'ENOENT') return [];
@@ -918,9 +929,11 @@ for (const page of toolPages)
     toolLinks.has(localPath('/' + page.replace(/index\.html$/, ''))),
     `Unlisted tool page: ${page}`,
   );
-for (const role of document.querySelectorAll('[data-home-role]')) {
+const publishedRoles = getRoleShowcases(region, locale);
+for (const [index, role] of roleArticles.entries()) {
   const links = [...role.querySelectorAll('[data-home-role-tool]')];
-  assert(links.length <= 12, 'At most twelve real tools per role');
+  assert.deepEqual(links.map(link => link.dataset.homeRoleTool), publishedRoles[index].entries.map(entry => entry.id),
+    'Role links follow the complete regional editorial selection in order');
   assert.equal(role.querySelectorAll('[data-home-media="thumbnail"], [data-home-demo]').length, 0, 'Role lists contain no covers or filler tools');
   assert.equal(new Set(links.map(link => link.dataset.homeRoleTool)).size, links.length);
   for (const link of links) {
@@ -1850,6 +1863,11 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     }).map(([owner]) => owner);
   }
 
+  function assertStaticConsumers(owner, entries, label) {
+    const consumers = [...importsOf(owner, false), ...entries.filter(entry => entry === owner)];
+    assert.deepEqual(consumers.sort(), [...entries].sort(), label);
+  }
+
   // Rolldown can retain a re-export chunk when a dependency has both static
   // and dynamic importers. Verify the chunk still points to one implementation.
   function lazyDependency(stem, implementationMarker) {
@@ -1909,13 +1927,27 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const jsonWorkers = files.filter(file => /(?:^|\/)json\.worker[.-][\w-]+\.js$/.test(file));
   const jsOwners = matches => [...scripts].filter(([, source]) => matches(source)).map(([file]) => file);
   const removalEntry = findAsset('BackgroundRemover', '.js')[0];
-  if (published.some(tool => tool.id === 'background-remover')) {
-    assert(removalEntry, 'Published Background Remover has a lazy implementation');
+  const [stickerEntry, ...extraStickerEntries] = findAsset('TelegramStickerMaker', '.js');
+  if (stickerEntry) {
+    assert(!extraStickerEntries.length && scripts.get(stickerEntry).includes('data-telegram-sticker-maker'),
+      'One Telegram Sticker Maker entry contains the workspace');
+    const [loader, ...otherLoaders] = importsOf(stickerEntry, true);
+    assert(loader?.includes('ToolRuntime') && !otherLoaders.length, 'Only ToolRuntime loads the sticker workspace');
+    assert.deepEqual(importsOf(stickerEntry, false), [], 'No eager static import of the sticker workspace');
+  }
+  const removalEntries = removalTools.map(([id, stem]) => {
+    const [entry, ...duplicates] = findAsset(stem, '.js');
+    assert(entry && !duplicates.length, 'One background removal consumer entry: ' + id);
+    return entry;
+  });
+  if (removalEntries.length) {
     for (const name of ['inference', 'color']) {
       const workers = files.filter(file => new RegExp('/' + name + '\\.worker-[\\w-]+\\.js$').test(file));
-      assert.equal(workers.length, 1, 'One private Background Remover Worker: ' + name);
-      assert.deepEqual(jsOwners(source => source.includes(basenameOf(workers[0]))), [removalEntry],
-        'Only Background Remover starts its Worker: ' + name);
+      assert.equal(workers.length, 1, 'One background removal Worker: ' + name);
+      const owners = jsOwners(source => source.includes(basenameOf(workers[0])));
+      assert.equal(owners.length, 1, 'One chunk starts the shared Worker: ' + name);
+      assertStaticConsumers(owners[0], removalEntries,
+        'Only the published background removal tools can start the Worker: ' + name);
     }
   }
   const pickerEntries = [
@@ -1924,6 +1956,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     ['image-watermark', 'ImageWatermark'],
     ['palette-extractor', 'PaletteExtractor'],
     ['qr-code-generator', 'QrStudio'],
+    ['telegram-sticker-maker', 'TelegramStickerMaker'],
   ].filter(([id]) => published.some(tool => tool.id === id)).map(([id, stem]) => {
     const [entry, ...duplicates] = findAsset(stem, '.js');
     assert(entry && !duplicates.length, 'One color picker consumer entry: ' + id);
@@ -2131,9 +2164,15 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     assert(normalize(papaNotice.toString('utf8')).includes(normalize(await readFile('node_modules/papaparse/LICENSE', 'utf8'))),
       'Papa Parse notice preserves the full installed MIT license');
   }
-  assert.deepEqual(jsOwners(source => source.includes('MissingQuotes')).sort(),
-    [...regexWorkers, ...csvWorkers, ...(uuidDelivery ? [uuidDelivery] : [])].sort(),
-    'Papa Parse stays in its CSV and regex Workers and the lazy UUID delivery graph');
+  const papaConsumers = [uuidDelivery, stickerEntry].filter(Boolean);
+  const papaWorkers = [...regexWorkers, ...csvWorkers];
+  const papaOwners = jsOwners(source => source.includes('MissingQuotes'));
+  for (const worker of papaWorkers)
+    assert(papaOwners.includes(worker), 'Papa Parse remains bundled inside its Worker: ' + worker);
+  const papaClient = papaOwners.filter(owner => !papaWorkers.includes(owner));
+  assert.equal(papaClient.length, Number(papaConsumers.length > 0), 'One Papa Parse implementation for lazy client exports');
+  if (papaClient.length)
+    assertStaticConsumers(papaClient[0], papaConsumers, 'Only UUID and sticker delivery use the Papa Parse client implementation');
   if (published.some(tool => tool.id === 'markdown-editor')) {
     const [entry, ...extraEntries] = findAsset('MarkdownEditor', '.js');
     const [style, ...extraStyles] = findAsset('MarkdownEditor', '.css');
@@ -2212,8 +2251,21 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const videoStyles = findAsset('VideoFrameExtractor', '.css');
   const videoWorkers = files.filter(file => /\/video-frame\.worker[.-][\w-]+\.js$/.test(file));
   const videoNotices = files.filter(file => /\/mediabunny\.NOTICE[.-][\w-]+\.txt$/.test(file));
-  for (const assets of [videoEntries, videoStyles, videoWorkers, videoNotices])
-    assert.equal(assets.length, Number(videoAvailable), 'Video entry, style, Worker and notice follow publication');
+  for (const assets of [videoEntries, videoStyles, videoWorkers])
+    assert.equal(assets.length, Number(videoAvailable), 'Video entry, style and Worker follow publication');
+  const mediaNoticeConsumers = [...videoEntries, stickerEntry].filter(Boolean);
+  assert.equal(videoNotices.length, Number(mediaNoticeConsumers.length > 0), 'One Mediabunny notice for the published video tools');
+  if (videoNotices.length) {
+    const [notice] = videoNotices;
+    const owners = jsOwners(source => source.includes(basenameOf(notice)));
+    assert.equal(owners.length, 1, 'One client chunk owns the Mediabunny notice URL');
+    assertStaticConsumers(owners[0], mediaNoticeConsumers, 'Only the published video tools link the Mediabunny notice');
+    const shippedNotice = await readFile(resolve(root, notice));
+    assert(shippedNotice.equals(await readFile('src/tools/video-frame-extractor/mediabunny.NOTICE.txt')), 'Mediabunny notice is delivered intact');
+    const normalize = text => text.replace(/\r\n/g, '\n').trim();
+    assert(normalize(shippedNotice.toString('utf8')).includes(normalize(await readFile('node_modules/mediabunny/LICENSE', 'utf8'))),
+      'Mediabunny notice preserves the installed MPL-2.0 license');
+  }
   assert.deepEqual(jsOwners(source => /data-video-frame-workspace|t4f-video-frame-worker/.test(source)),
     videoEntries, 'Video workspace and Worker constructor stay in its lazy entry');
   assert.deepEqual(cssFiles.filter((_, index) => /\._?(?:transportButton|galleryActions)[_-]/.test(outputCSS[index])),
@@ -2221,20 +2273,13 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   if (videoAvailable) {
     const [entry] = videoEntries;
     const [worker] = videoWorkers;
-    const [notice] = videoNotices;
     const [loader, ...otherLoaders] = importsOf(entry, true);
     assert(loader?.includes('ToolRuntime') && !otherLoaders.length && scripts.get(loader).includes(videoStyles[0]),
       'Only ToolRuntime dynamically loads the video workspace and styles');
     assert.deepEqual(importsOf(entry, false), [], 'No static import of the video workspace');
     assert.deepEqual(jsOwners(source => source.includes(basenameOf(worker))), [entry], 'Only video creates its media Worker');
-    assert.deepEqual(jsOwners(source => source.includes(basenameOf(notice))), [entry], 'Video links its full notice');
     assert(![entry, worker].some(file => /AudioTrimmer|audio\.worker|wavesurfer|mediabunny-(?:mp3|flac)-encoder|t4f-audio-trimmer/i.test(scripts.get(file))),
       'Video entry and Worker do not depend on audio-only assets');
-    const shippedNotice = await readFile(resolve(root, notice));
-    assert(shippedNotice.equals(await readFile('src/tools/video-frame-extractor/mediabunny.NOTICE.txt')), 'Video notice is delivered intact');
-    const normalize = text => text.replace(/\r\n/g, '\n').trim();
-    assert(normalize(shippedNotice.toString('utf8')).includes(normalize(await readFile('node_modules/mediabunny/LICENSE', 'utf8'))),
-      'Video notice preserves the installed Mediabunny MPL-2.0 license');
     const zipNotice = await readFile('src/tools/general/fflate.NOTICE.txt');
     const zipLicense = scripts.get(entry).includes(zipNotice.toString('base64')) ||
       [...scripts].some(([owner, source]) => source.includes(zipNotice.toString('base64')) && importsOf(owner, false).includes(entry)) ||

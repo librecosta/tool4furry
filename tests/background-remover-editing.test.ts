@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { backgroundRect, frameFor, initialComposition, mapRect, rotate } from '../src/tools/background-remover/composition';
+import { backgroundRect, initialComposition } from '../src/tools/background-remover/composition';
+import { frameFor, mapRect, rotate } from '../src/tools/image/orientation';
 import { RemovalEditor } from '../src/tools/background-remover/editor';
-import { adjustMask, alphaBounds, editMaskByColor, effectiveAlpha } from '../src/tools/background-remover/mask-edits';
+import { adjustMask, alphaBounds, editMaskByColor, effectiveAlpha } from '../src/tools/image/mask-edits';
 
 describe('background removal mask edits', () => {
   it('paints a continuous soft stroke and restores all the way to the original', () => {
@@ -76,6 +77,11 @@ describe('background removal mask edits', () => {
     expect(restored[2]).toBe(0);
     expect(restored[3]).toBe(0);
     expect(editMaskByColor(mask, rgba, 4, { ...query, connected: false, direction: 'restore' })[3]).toBe(255);
+    const crop = { x: 1, y: 0, width: 2, height: 1 };
+    for (const connected of [true, false]) {
+      const inside = editMaskByColor(mask, rgba, 4, { ...query, seed: 1, connected, direction: 'erase', crop });
+      expect([inside[0], inside[3]]).toEqual([mask[0], mask[3]]);
+    }
     expect([...mask]).toEqual([0, 95, 0, 0]);
   });
 

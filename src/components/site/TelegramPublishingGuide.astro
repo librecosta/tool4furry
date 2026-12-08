@@ -1,0 +1,40 @@
+---
+import type { Locale } from '../../i18n/locale';
+import exported from '../../assets/telegram-sticker-maker/guide/01-export.webp';
+import stickers from '../../assets/telegram-sticker-maker/guide/02-open-stickers.webp';
+import pack from '../../assets/telegram-sticker-maker/guide/03-create-pack.webp';
+import upload from '../../assets/telegram-sticker-maker/guide/04-upload.webp';
+import published from '../../assets/telegram-sticker-maker/guide/05-publish.webp';
+import preview from '../../assets/telegram-sticker-maker/guide/06-preview.webp';
+import { telegramPublishingGuide } from '../../site/localized/telegram-publishing-guide';
+import guideStyles from './ToolGuide.module.scss';
+import styles from './TelegramPublishingGuide.module.scss';
+
+interface Props { locale: Locale }
+
+const guide = telegramPublishingGuide[Astro.props.locale];
+const images = [exported, stickers, pack, upload, published, preview] as const;
+---
+<section class:list={[guideStyles.fluid, styles.guide]} aria-labelledby="telegram-publishing-title">
+  <h2 id="telegram-publishing-title" class={guideStyles.sectionHeading}>{guide.title}</h2>
+  <ol class={styles.steps} role="list">
+    {guide.steps.map(([title, alt, instruction], index) => (
+      <li class={styles.step}>
+        <h3><span class={styles.number}>{index + 1}</span> {title}</h3>
+        <a class={styles.preview} href={images[index].src} target="_blank" rel="noopener"
+          aria-label={guide.enlarge.replace('{step}', title)}>
+          <img src={images[index].src} width={images[index].width} height={images[index].height}
+            alt={alt} loading="lazy" decoding="async" />
+        </a>
+        <p>{instruction}</p>
+      </li>
+    ))}
+  </ol>
+  <ul class={styles.notes}>
+    {guide.notes.map(note => <li>{note}</li>)}
+  </ul>
+  <p class={styles.references}>
+    <a href="https://t.me/Stickers">{guide.official}</a>
+    <a href="https://core.telegram.org/stickers">{guide.docs}</a>
+  </p>
+</section>
