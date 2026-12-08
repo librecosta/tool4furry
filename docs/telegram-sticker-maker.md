@@ -24,6 +24,8 @@ The Quick collection and Advanced collection browser share their grid and export
 | Custom Emoji | 100 × 100 px | 128,000 B | 64,000 B |
 | Pack Icon | 100 × 100 px | 128,000 B | 32,000 B |
 
+Outlines follow a separate silhouette derived from the output-sized alpha. Each connected subject uses its own opacity threshold, so translucent artwork can still receive a solid border. An opaque band and a one-pixel antialiased edge surround the original foreground. Soft pixels beyond the border are clipped only when an outline is enabled. Shadow remains a separate soft layer. The same renderer handles static stickers and animation frames.
+
 The budgets are conservative decimal-byte targets. [Telegram's static guidance](https://core.telegram.org/stickers#static-stickers-and-emoji) specifies a transparent layer, and local encoding checks confirm decoded dimensions, format and retained alpha. A result can be `ready`, `over-budget` or `missing-transparency`. Auto tries PNG first, then a bounded set of WebP qualities starting at 0.95. Explicit PNG stays PNG. Explicit WebP quality is a fraction from 0 to 1 and is used as supplied.
 
 ## Animation

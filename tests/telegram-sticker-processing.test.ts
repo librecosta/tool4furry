@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dilateAlpha, blurAlpha } from '../src/tools/telegram-sticker-maker/alpha-effects';
+import { blurAlpha, outlineCoverage } from '../src/tools/telegram-sticker-maker/alpha-effects';
 import { chooseStickerEncoding } from '../src/tools/telegram-sticker-maker/encoding';
 import { alphaBounds, effectExtents, stickerLayout } from '../src/tools/telegram-sticker-maker/geometry';
 import { fitsStickerDimensions, stickerDefaults, stickerTargets } from '../src/tools/telegram-sticker-maker/spec';
@@ -57,29 +57,80 @@ describe('Telegram static sticker geometry', () => {
     expect(frame.outputPoint({ x: 58, y: 25 })).toEqual({ x: 20, y: 50 });
   });
 
-  it('uses a circular grayscale dilation and a bounded soft shadow', () => {
+  it('keeps translucent foreground and holes while clipping a wide soft fringe', () => {
+    const width = 31, height = 19;
+    const alpha = new Uint8ClampedArray(width * height);
+    const index = (x: number, y: number) => y * width + x;
+    for (let y = 5; y <= 13; y++) {
+      for (let x = 5; x <= 13; x++) {
+        if (x === 5 || x === 13 || y === 5 || y === 13) alpha[index(x, y)] = 240;
+      }
+      alpha[index(4, y)] = 95;
+      alpha[index(3, y)] = 55;
+      alpha[index(2, y)] = 24;
+    }
+    alpha[index(6, 5)] = 137;
+    alpha[index(24, 5)] = 54;
+    alpha[index(25, 6)] = 36;
+    alpha[index(26, 7)] = 40;
+
+    const stroke = outlineCoverage(alpha, width, height, 2);
+    expect([2, 3, 4, 5].map(x => stroke[index(x, 9)])).toEqual([0, 255, 255, 240]);
+    expect(stroke[index(6, 5)]).toBe(137);
+    expect(stroke[index(9, 9)]).toBe(0);
+    expect(stroke[index(24, 5)]).toBe(54);
+    expect(stroke[index(26, 7)]).toBe(40);
+    expect(stroke[index(26, 9)]).toBe(255);
+    expect(stroke[index(28, 8)]).toBeGreaterThan(0);
+    expect(stroke[index(28, 8)]).toBeLessThan(255);
+  });
+
+  it('retains faint material connected to opaque artwork', () => {
+    const width = 18, height = 13;
+    const index = (x: number, y: number) => y * width + x;
+    const alpha = new Uint8ClampedArray(width * height);
+    for (let y = 4; y <= 8; y++) {
+      for (let x = 3; x <= 13; x++) alpha[index(x, y)] = x <= 7 ? 255 : 56;
+    }
+    const stroke = outlineCoverage(alpha, width, height, 1);
+    expect(stroke[index(12, 6)]).toBe(56);
+    expect(stroke[index(14, 6)]).toBe(255);
+    expect(stroke[index(15, 6)]).toBe(0);
+  });
+
+  it('matches Euclidean expansion at image edges and overlapping contours', () => {
+    const width = 9, height = 5;
+    const positions = [0, 7, 14, 21, 32, 44];
+    const alpha = Uint8ClampedArray.from({ length: width * height }, (_, i) => positions.includes(i) ? 255 : 0);
+    for (const radius of [1, 3, 7, 15]) {
+      const expected = alpha.map((_, index) => {
+        const distance = Math.min(...positions.map(point => Math.hypot(
+          index % width - point % width, Math.floor(index / width) - Math.floor(point / width),
+        )));
+        return 255 * Math.max(0, Math.min(1, radius + 1 - distance));
+      });
+      expect(outlineCoverage(alpha, width, height, radius)).toEqual(expected);
+    }
+  });
+
+  it('outlines even entirely faint material and leaves empty frames clear', () => {
+    const alpha = new Uint8ClampedArray(25);
+    expect(outlineCoverage(alpha, 5, 5, 1)).toEqual(alpha);
+    alpha[12] = 5;
+    const stroke = outlineCoverage(alpha, 5, 5, 1);
+    expect(stroke[12]).toBe(5);
+    expect(stroke[11]).toBe(255);
+    expect(stroke[6]).toBe(149);
+    expect(stroke[10]).toBe(0);
+  });
+
+  it('keeps the soft shadow bounded', () => {
     const edge = 15, center = 7 * edge + 7;
     const alpha = new Uint8ClampedArray(edge ** 2);
     alpha[center] = 128;
-    const stroke = dilateAlpha(alpha, edge, edge, 2);
-    expect(stroke[center + 2]).toBe(128);
-    expect(stroke[center + edge * 2 + 1]).toBe(0);
     const shadow = blurAlpha(alpha, edge, edge, 1);
     expect(shadow[center]).toBeGreaterThan(shadow[center - 3]);
     expect(shadow[center - 4]).toBe(0);
-  });
-
-  it('matches grayscale disk dilation at the edges and for overlapping coverage', () => {
-    const width = 9, height = 5;
-    const alpha = Uint8ClampedArray.from({ length: width * height }, (_, index) => (index * 67 + 29) % 253);
-    for (const radius of [0, 1, 3, 7, 15]) {
-      const expected = alpha.map((_, index) => alpha.reduce((maximum, value, other) => {
-        const dx = index % width - other % width;
-        const dy = Math.floor(index / width) - Math.floor(other / width);
-        return dx ** 2 + dy ** 2 <= radius ** 2 ? Math.max(maximum, value) : maximum;
-      }, 0));
-      expect(dilateAlpha(alpha, width, height, radius)).toEqual(expected);
-    }
   });
 });
 
