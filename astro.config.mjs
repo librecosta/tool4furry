@@ -22,7 +22,8 @@ const fontProfiles = preview =>
   [...regions[region].publishedLocales, ...(preview?.locales ?? [])].map(locale => locales[locale].fontProfile);
 const localeFonts = localeFontDelivery(fontProfiles(isolatedPreview), fontProfiles(getPageLocalePreview(region, true)));
 const toolDefines = toolBuildDefines(tools, region);
-const backgroundRemoverAvailable = toolDefines[toolAvailabilityConstant('background-remover')] === 'true';
+const removalRuntimeAvailable = ['background-remover', 'telegram-sticker-maker']
+  .some(id => toolDefines[toolAvailabilityConstant(id)] === 'true');
 assertToolLoaderContract(tools, readFileSync(new URL('./src/tools/loaders.ts', import.meta.url), 'utf8'));
 
 function guardTranslationProjection(worker = false) {
@@ -35,9 +36,9 @@ function guardTranslationProjection(worker = false) {
         if (chunk.type !== 'chunk') continue;
         for (const id of Object.keys(chunk.modules)) {
           const source = id.replaceAll('\\', '/').split('?')[0];
-          if (!backgroundRemoverAvailable &&
+          if (!removalRuntimeAvailable &&
               /\/src\/tools\/background-remover\/(?!definition\.ts$)|\/node_modules\/onnxruntime-web\//.test(source))
-            this.error('Draft Background Remover module in ' + chunk.fileName + ': ' + source);
+            this.error('Background removal runtime without a published consumer in ' + chunk.fileName + ': ' + source);
           if (/\/src\/(?:i18n\/(?:resources(?:\.ts|\/)|messages\.ts$|tool-messages\.ts$)|site\/(?:localized\/|(?:catalog-copy|information-content|tool-content|role-labels)\.ts$))/.test(source))
             this.error('Build-only language data in ' + chunk.fileName + ': ' + source);
         }
@@ -102,7 +103,7 @@ export default defineConfig({
     react(),
     scopeToolStyles,
     localeFonts.integration,
-    ...(backgroundRemoverAvailable ? [backgroundRemoverDelivery] : []),
+    ...(removalRuntimeAvailable ? [backgroundRemoverDelivery] : []),
     ...(region === 'global' && !selectedLocale ? [cloudflareStaticHeaders] : []),
   ],
   vite: {

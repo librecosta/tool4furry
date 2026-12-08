@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { getToolIcon, toolIcons } from '../src/site/tool-icons';
 import { tools } from '../src/tools/registry';
 
-const iconIds = [...tools.filter(tool => tool.status === 'published').map(tool => tool.id), 'telegram-sticker-maker'];
+const iconIds = tools.filter(tool => tool.status === 'published').map(tool => tool.id);
 
 // Decode the delivered non-interlaced RGBA PNGs to verify actual pixel blocks.
 function pixels(id: string, size: number) {

@@ -5,7 +5,7 @@ import { getSiteMessages } from '../src/i18n/messages';
 import { getHomepageEntries, getNavigationEntries } from '../src/site/catalog';
 import { roleShowcases } from '../src/site/homepage-showcase';
 import { roleLabel } from '../src/site/role-labels';
-import { getToolboxDisclosureData, getToolboxGroups } from '../src/site/toolbox-navigation';
+import { getToolboxDisclosureData } from '../src/site/toolbox-navigation';
 import { tools } from '../src/tools/registry';
 import { fixtureTools } from './fixtures/tools';
 
@@ -17,8 +17,8 @@ describe('native toolbox selections', () => {
       expect(navigation.groups.map(group => group.id)).toEqual(['featured', 'painter', 'composer', 'developer', 'animator', 'operations', 'studio']);
       expect(featured.label).toBe(getSiteMessages(locale).toolboxFeatured);
       expect(navigation.groups.map(group => group.entries.map(entry => entry.id))).toEqual([
-        ['qr-code-generator', 'code-image-generator', 'background-remover'], ['background-remover'],
-        [], ['code-image-generator'], [], ['qr-code-generator', 'background-remover'], [],
+        ['qr-code-generator', 'code-image-generator', 'background-remover', 'telegram-sticker-maker'], ['background-remover', 'telegram-sticker-maker'],
+        [], ['code-image-generator'], ['telegram-sticker-maker'], ['qr-code-generator', 'background-remover', 'telegram-sticker-maker'], [],
       ]);
       expect(navigation.toolsUrl).toBe(localizedPath('/tools/', region, locale));
       for (const group of roleGroups) {
@@ -38,7 +38,7 @@ describe('native toolbox selections', () => {
         });
       }
       expect(getHomepageEntries(region, undefined, undefined, dev, locale).map(entry => entry.id))
-        .toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover']);
+        .toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover', 'telegram-sticker-maker']);
     }
   });
 

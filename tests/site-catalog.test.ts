@@ -52,7 +52,7 @@ describe('static tool discovery', () => {
       ]);
       expect(getHomepageEntries(region, undefined, [], true)).toEqual([]);
       const categoryOrder = [
-        'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover',
+        'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker',
         'qr-code-generator', 'color-contrast',
         'video-frame-extractor', 'code-image-generator', 'svg-converter',
         'audio-trimmer',
@@ -63,15 +63,15 @@ describe('static tool discovery', () => {
         'zip-manager', 'batch-file-renamer', 'file-hash',
       ];
       const sticker = entries.find(entry => entry.id === 'telegram-sticker-maker');
-      expect(sticker).toMatchObject({ status: 'draft', href: '/tools/telegram-sticker-maker/' });
-      expect(getCatalogEntries(region)).toEqual(entries.filter(entry => entry.id !== 'telegram-sticker-maker'));
+      expect(sticker).toMatchObject({ status: 'published', href: '/tools/telegram-sticker-maker/' });
+      expect(getCatalogEntries(region)).toEqual(entries);
       expect(getHomepageEntries(region).map(entry => entry.id)).toEqual([
-        'image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover',
+        'image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover', 'telegram-sticker-maker',
       ]);
       for (const dev of [false, true]) {
         expect(getCatalogSections(region, undefined, dev).flatMap(section =>
           section.groups.flatMap(group => group.entries.map(entry => entry.id)),
-        )).toEqual(dev ? [...categoryOrder.slice(0, 8), 'telegram-sticker-maker', ...categoryOrder.slice(8)] : categoryOrder);
+        )).toEqual(categoryOrder);
       }
       expect(imageConverterDefinition.status).toBe('published');
       expect(imageResizeCropDefinition.status).toBe('published');
