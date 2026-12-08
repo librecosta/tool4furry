@@ -33,6 +33,8 @@ export const toolStyleOwners = {
   CodeImageGenerator: ['code-image-generator'],
   SvgConverter: ['svg-converter'],
   BackgroundRemover: ['background-remover'],
+  TelegramStickerMaker: ['telegram-sticker-maker'],
+  TelegramPublishingGuide: ['telegram-sticker-maker'],
   RegexTester: ['regex-tester'],
   UuidGenerator: ['uuid-generator'],
   QrStudio: ['qr-code-generator'],
@@ -40,14 +42,14 @@ export const toolStyleOwners = {
     'audio-trimmer', 'background-remover', 'batch-file-renamer', 'code-image-generator', 'comic-page-organizer',
     'csv-json-converter', 'image-compressor', 'image-converter', 'image-resize-crop',
     'image-watermark', 'json-formatter', 'qr-code-generator', 'regex-tester', 'subtitle-tools',
-    'svg-converter', 'text-cleaner', 'text-diff', 'timestamp-converter', 'url-base64',
+    'svg-converter', 'telegram-sticker-maker', 'text-cleaner', 'text-diff', 'timestamp-converter', 'url-base64',
     'uuid-generator', 'video-frame-extractor', 'zip-manager',
   ],
   TimePickerField: ['timestamp-converter', 'qr-code-generator'],
   CreativeAssetPicker: [], // Vite loads this stylesheet when a consumer opens the picker.
   // Shared color-picker CSS follows the consumers of src/ui/color-picker/.
-  'react-colorful': ['background-remover', 'color-contrast', 'image-watermark', 'palette-extractor', 'qr-code-generator'],
-  CropEditor: ['background-remover', 'image-resize-crop'],
+  'react-colorful': ['background-remover', 'color-contrast', 'image-watermark', 'palette-extractor', 'qr-code-generator', 'telegram-sticker-maker'],
+  CropEditor: ['background-remover', 'image-resize-crop', 'telegram-sticker-maker'],
   TextEditor: ['json-formatter', 'subtitle-tools', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester'],
   TextWorkbench: ['json-formatter', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter'],
 };

@@ -22,7 +22,8 @@ const fontProfiles = preview =>
   [...regions[region].publishedLocales, ...(preview?.locales ?? [])].map(locale => locales[locale].fontProfile);
 const localeFonts = localeFontDelivery(fontProfiles(isolatedPreview), fontProfiles(getPageLocalePreview(region, true)));
 const toolDefines = toolBuildDefines(tools, region);
-const backgroundRemoverAvailable = toolDefines[toolAvailabilityConstant('background-remover')] === 'true';
+const removalRuntimeAvailable = ['background-remover', 'telegram-sticker-maker']
+  .some(id => toolDefines[toolAvailabilityConstant(id)] === 'true');
 assertToolLoaderContract(tools, readFileSync(new URL('./src/tools/loaders.ts', import.meta.url), 'utf8'));
 
 function guardTranslationProjection(worker = false) {
@@ -35,9 +36,9 @@ function guardTranslationProjection(worker = false) {
         if (chunk.type !== 'chunk') continue;
         for (const id of Object.keys(chunk.modules)) {
           const source = id.replaceAll('\\', '/').split('?')[0];
-          if (!backgroundRemoverAvailable &&
+          if (!removalRuntimeAvailable &&
               /\/src\/tools\/background-remover\/(?!definition\.ts$)|\/node_modules\/onnxruntime-web\//.test(source))
-            this.error('Draft Background Remover module in ' + chunk.fileName + ': ' + source);
+            this.error('Background removal runtime without a published consumer in ' + chunk.fileName + ': ' + source);
           if (/\/src\/(?:i18n\/(?:resources(?:\.ts|\/)|messages\.ts$|tool-messages\.ts$)|site\/(?:localized\/|(?:catalog-copy|information-content|tool-content|role-labels)\.ts$))/.test(source))
             this.error('Build-only language data in ' + chunk.fileName + ': ' + source);
         }
@@ -102,7 +103,7 @@ export default defineConfig({
     react(),
     scopeToolStyles,
     localeFonts.integration,
-    ...(backgroundRemoverAvailable ? [backgroundRemoverDelivery] : []),
+    ...(removalRuntimeAvailable ? [backgroundRemoverDelivery] : []),
     ...(region === 'global' && !selectedLocale ? [cloudflareStaticHeaders] : []),
   ],
   vite: {
@@ -114,7 +115,7 @@ export default defineConfig({
     optimizeDeps: {
       include: ['hash-wasm', '@codemirror/state', '@codemirror/view', '@codemirror/commands', 'diff',
         'mediabunny', 'wavesurfer.js', 'wavesurfer.js/dist/plugins/regions.js', 'wavesurfer.js/dist/plugins/timeline.js',
-        '@mediabunny/mp3-encoder', '@mediabunny/flac-encoder', 'imagetracerjs'],
+        '@mediabunny/mp3-encoder', '@mediabunny/flac-encoder', 'imagetracerjs', 'apng-js', 'gifuct-js'],
       exclude: ['@jsquash/avif/codec/enc/avif_enc.js', '@jsquash/avif/meta.js'],
     },
     // Vite discovers dynamic imports before cross-module status checks fold away.
@@ -131,6 +132,20 @@ export default defineConfig({
     plugins: [
       localeFonts.vite,
       backgroundRemoverDevAssets,
+      {
+        // The shared icon map is imported by the site shell in both builds.
+        name: 'exclude-unavailable-tool-icons',
+        apply: 'build',
+        enforce: 'pre',
+        resolveId(source) {
+          const tool = source.match(/(?:^|\/)assets\/tool-icons\/([a-z0-9-]+)-(?:32|128)\.png\?url&no-inline$/)?.[1];
+          if (tool && toolDefines[toolAvailabilityConstant(tool)] === 'false')
+            return '\0unavailable-tool-icon';
+        },
+        load(id) {
+          if (id === '\0unavailable-tool-icon') return 'export default "";';
+        },
+      },
       guardTranslationProjection(),
       {
         // Assert module ownership even when the bundler merges an experiment into a shared chunk.

@@ -25,7 +25,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--t4f-space-24);
+  flex-wrap: wrap;
+  gap: var(--t4f-space-4) var(--t4f-space-24);
 }
 
 .footerSocials {

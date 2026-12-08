@@ -1,10 +1,87 @@
-import type { PreviewPoint } from '../image/preview-geometry';
-import type { CropRect } from '../image-resize-crop/geometry';
+import type { PreviewPoint } from './preview-geometry';
+import { fullCrop, type CropRect, type Size } from '../image-resize-crop/geometry';
 
 export type Mask = Uint8ClampedArray<ArrayBuffer>;
 export type Brush = { size: number; hardness: number; restore: boolean };
 export type MaskDirection = 'erase' | 'restore';
-export const tileSize = 64;
+const tileSize = 64;
+export type MaskTile = { key: number; rect: CropRect; values: Mask };
+
+function tileRect(size: Size, x: number, y: number) {
+  const left = Math.floor(x / tileSize) * tileSize, top = Math.floor(y / tileSize) * tileSize;
+  return { key: top / tileSize * Math.ceil(size.width / tileSize) + left / tileSize,
+    rect: { x: left, y: top, width: Math.min(tileSize, size.width - left), height: Math.min(tileSize, size.height - top) } };
+}
+
+export function readMaskTile(mask: Mask, stride: number, { key, rect }: Pick<MaskTile, 'key' | 'rect'>): MaskTile {
+  const values = new Uint8ClampedArray(rect.width * rect.height);
+  for (let row = 0; row < rect.height; row++) {
+    const start = (rect.y + row) * stride + rect.x;
+    values.set(mask.subarray(start, start + rect.width), row * rect.width);
+  }
+  return { key, rect, values };
+}
+
+export function writeMaskTile(mask: Mask, stride: number, { rect, values }: MaskTile) {
+  for (let row = 0; row < rect.height; row++) {
+    const start = row * rect.width;
+    mask.set(values.subarray(start, start + rect.width), (rect.y + row) * stride + rect.x);
+  }
+}
+
+export function changedMaskTiles(before: Mask, after: Mask, size: Size, crop = fullCrop(size)) {
+  const changed: MaskTile[] = [];
+  for (let y = Math.floor(crop.y / tileSize) * tileSize; y < crop.y + crop.height; y += tileSize) {
+    for (let x = Math.floor(crop.x / tileSize) * tileSize; x < crop.x + crop.width; x += tileSize) {
+      const tile = tileRect(size, x, y);
+      const { width, height } = tile.rect;
+      let differs = false;
+      for (let row = y; row < y + height && !differs; row++) {
+        const start = row * size.width + x;
+        for (let i = start; i < start + width; i++) {
+          if (before[i] !== after[i]) { differs = true; break; }
+        }
+      }
+      if (differs) changed.push(readMaskTile(after, size.width, tile));
+    }
+  }
+  return changed;
+}
+
+export class MaskStroke {
+  private original = new Map<number, MaskTile>();
+
+  constructor(private mask: Mask, private size: Size) {}
+
+  get changed() { return this.original.size > 0; }
+
+  paint(a: PreviewPoint, b: PreviewPoint, brush: Brush, crop: CropRect) {
+    const width = this.size.width;
+    const stride = Math.ceil(width / tileSize);
+    let changed = false;
+    const rect = brushSegment(a, b, brush, crop, (x, y, strength) => {
+      const index = y * width + x;
+      const column = Math.floor(x / tileSize), row = Math.floor(y / tileSize);
+      const key = row * stride + column;
+      const tile = this.original.get(key);
+      const before = tile ? tile.values[(y - tile.rect.y) * tile.rect.width + x - tile.rect.x] : this.mask[index];
+      const value = brush.restore ? Math.round(before + (255 - before) * strength) : Math.round(before * (1 - strength));
+      if (brush.restore ? value <= this.mask[index] : value >= this.mask[index]) return;
+      if (!tile) this.original.set(key, readMaskTile(this.mask, width, tileRect(this.size, x, y)));
+      this.mask[index] = value;
+      changed = true;
+    });
+    return changed ? rect : undefined;
+  }
+
+  finish(commit: boolean) {
+    const tiles = [...this.original.values()];
+    if (!commit) {
+      for (const tile of tiles) writeMaskTile(this.mask, this.size.width, tile);
+    }
+    return tiles;
+  }
+}
 export const effectiveAlpha = (source: number, mask: number) => Math.round(source * mask / 255);
 
 export function unionRect(a: CropRect | undefined, b: CropRect): CropRect {
@@ -13,7 +90,7 @@ export function unionRect(a: CropRect | undefined, b: CropRect): CropRect {
   return { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y };
 }
 
-export function brushSegment(a: PreviewPoint, b: PreviewPoint, brush: Brush, crop: CropRect,
+function brushSegment(a: PreviewPoint, b: PreviewPoint, brush: Brush, crop: CropRect,
   dab: (x: number, y: number, strength: number) => void): CropRect {
   const radius = brush.size / 2;
   const core = Math.max(0, radius * brush.hardness / 100 - 0.5);
@@ -51,7 +128,8 @@ export function adjustMask(mask: Mask, amount: number): Mask {
 }
 
 export function editMaskByColor(mask: Mask, pixels: Uint8ClampedArray, width: number,
-  { seed, tolerance, connected, direction }: { seed: number; tolerance: number; connected: boolean; direction: MaskDirection }): Mask {
+  { seed, tolerance, connected, direction, crop = fullCrop({ width, height: mask.length / width }) }:
+  { seed: number; tolerance: number; connected: boolean; direction: MaskDirection; crop?: CropRect }): Mask {
   const result = mask.slice();
   const offset = seed * 4;
   if (!pixels[offset + 3]) return result;
@@ -71,7 +149,9 @@ export function editMaskByColor(mask: Mask, pixels: Uint8ClampedArray, width: nu
     return true;
   };
   if (!connected) {
-    for (let i = 0; i < mask.length; i++) apply(i);
+    for (let y = crop.y; y < crop.y + crop.height; y++) {
+      for (let x = crop.x; x < crop.x + crop.width; x++) apply(y * width + x);
+    }
     return result;
   }
 
@@ -87,10 +167,10 @@ export function editMaskByColor(mask: Mask, pixels: Uint8ClampedArray, width: nu
   for (let head = 0; head < tail; head++) {
     const at = queue[head];
     const column = at % width;
-    if (column) visit(at - 1);
-    if (column < width - 1) visit(at + 1);
-    if (at >= width) visit(at - width);
-    if (at + width < mask.length) visit(at + width);
+    if (column > crop.x) visit(at - 1);
+    if (column < crop.x + crop.width - 1) visit(at + 1);
+    if (at >= (crop.y + 1) * width) visit(at - width);
+    if (at < (crop.y + crop.height - 1) * width) visit(at + width);
   }
   return result;
 }

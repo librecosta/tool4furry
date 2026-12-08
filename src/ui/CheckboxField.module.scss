@@ -31,7 +31,7 @@
     }
   }
 
-  .checked {
+  .box:where([data-checked]) {
     background-color: var(--t4f-action);
     border-color: transparent;
     color: var(--t4f-on-action);
@@ -52,5 +52,4 @@
   .indicator {
     display: flex;
   }
-
 }

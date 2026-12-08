@@ -1,14 +1,13 @@
 import type { PreviewPoint } from '../image/preview-geometry';
 import { fullCrop, type CropRect } from '../image-resize-crop/geometry';
 import { initialComposition, type Composition } from './composition';
-import { brushSegment, tileSize, unionRect, type Brush, type Mask } from './mask-edits';
+import { MaskStroke, readMaskTile, unionRect, writeMaskTile, type Brush, type Mask, type MaskTile } from '../image/mask-edits';
 import type { Dimensions, RemovalResult, Selection } from './protocol';
 
 type ModelMask = Pick<RemovalResult, 'initialMask' | 'probability'> & { selection: Selection };
-type Tile = { rect: CropRect; values: Mask };
 type MaskState = { mask: Mask; model?: ModelMask; modified: boolean };
 type HistoryEntry =
-  | { kind: 'brush'; tiles: Tile[]; modified: boolean; bytes: number }
+  | { kind: 'brush'; tiles: MaskTile[]; modified: boolean; bytes: number }
   | { kind: 'mask'; previous: MaskState; bytes: number }
   | { kind: 'composition'; previous: Composition; bytes: number }
   | { kind: 'reset'; previous: MaskState; composition: Composition; bytes: number };
@@ -20,7 +19,7 @@ export class RemovalEditor {
   private current: MaskState;
   private undoEntries: HistoryEntry[] = [];
   private redoEntries: HistoryEntry[] = [];
-  private stroke?: Map<number, Tile>;
+  private stroke?: MaskStroke;
   private damage?: CropRect;
   composition: Composition;
 
@@ -31,7 +30,7 @@ export class RemovalEditor {
 
   get mask() { return this.current.mask; }
   get model() { return this.current.model; }
-  get modified() { return this.current.modified || !!this.stroke?.size; }
+  get modified() { return this.current.modified || !!this.stroke?.changed; }
   get drawing() { return !!this.stroke; }
   get canUndo() { return !!this.undoEntries.length; }
   get canRedo() { return !!this.redoEntries.length; }
@@ -77,35 +76,16 @@ export class RemovalEditor {
   }
 
   beginStroke() {
-    this.stroke = new Map();
+    this.stroke = new MaskStroke(this.mask, this.size);
   }
 
   paint(a: PreviewPoint, b: PreviewPoint, brush: Brush) {
-    const stroke = this.stroke;
-    if (!stroke) return;
-    const width = this.size.width;
-    const stride = Math.ceil(width / tileSize);
-    const rect = brushSegment(a, b, brush, this.composition.crop, (x, y, strength) => {
-      const index = y * width + x;
-      const column = Math.floor(x / tileSize), row = Math.floor(y / tileSize);
-      const key = row * stride + column;
-      let tile = stroke.get(key);
-      const before = tile ? tile.values[(y - tile.rect.y) * tile.rect.width + x - tile.rect.x] : this.mask[index];
-      const value = brush.restore ? Math.round(before + (255 - before) * strength) : Math.round(before * (1 - strength));
-      if (brush.restore ? value <= this.mask[index] : value >= this.mask[index]) return;
-      if (!tile) {
-        tile = this.readTile({ x: column * tileSize, y: row * tileSize,
-          width: Math.min(tileSize, width - column * tileSize),
-          height: Math.min(tileSize, this.size.height - row * tileSize) });
-        stroke.set(key, tile);
-      }
-      this.mask[index] = value;
-    });
-    if (rect.width && rect.height) this.damage = unionRect(this.damage, rect);
+    const rect = this.stroke?.paint(a, b, brush, this.composition.crop);
+    if (rect) this.damage = unionRect(this.damage, rect);
   }
 
   endStroke(commit: boolean) {
-    const tiles = Array.from(this.stroke?.values() ?? []);
+    const tiles = this.stroke?.finish(commit) ?? [];
     this.stroke = undefined;
     if (!tiles.length) return false;
     if (commit) {
@@ -113,7 +93,7 @@ export class RemovalEditor {
         bytes: tiles.reduce((size, tile) => size + tile.values.byteLength, 0) });
       this.current.modified = true;
     } else {
-      for (const tile of tiles) this.writeTile(tile);
+      for (const tile of tiles) this.damage = unionRect(this.damage, tile.rect);
     }
     return true;
   }
@@ -124,23 +104,6 @@ export class RemovalEditor {
 
   redo() {
     this.travel(this.redoEntries, this.undoEntries);
-  }
-
-  private readTile(rect: CropRect): Tile {
-    const values = new Uint8ClampedArray(rect.width * rect.height);
-    for (let row = 0; row < rect.height; row++) {
-      const start = (rect.y + row) * this.size.width + rect.x;
-      values.set(this.mask.subarray(start, start + rect.width), row * rect.width);
-    }
-    return { rect, values };
-  }
-
-  private writeTile({ rect, values }: Tile) {
-    for (let row = 0; row < rect.height; row++) {
-      const start = row * rect.width;
-      this.mask.set(values.subarray(start, start + rect.width), (rect.y + row) * this.size.width + rect.x);
-    }
-    this.damage = unionRect(this.damage, rect);
   }
 
   private maskEntry(previous: MaskState, next: MaskState): HistoryEntry {
@@ -193,8 +156,9 @@ export class RemovalEditor {
       this.damage = fullCrop(this.size);
     } else {
       const tiles = entry.tiles.map(tile => {
-        const current = this.readTile(tile.rect);
-        this.writeTile(tile);
+        const current = readMaskTile(this.mask, this.size.width, tile);
+        writeMaskTile(this.mask, this.size.width, tile);
+        this.damage = unionRect(this.damage, tile.rect);
         return current;
       });
       to.push({ ...entry, tiles, modified: this.current.modified });

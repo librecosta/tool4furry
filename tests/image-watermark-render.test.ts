@@ -77,15 +77,16 @@ it('encodes actual AVIF RGBA through the existing adapter and releases the canva
   vi.stubGlobal('Worker', function(){});
   const resources = new ImageResources(), signal = new AbortController().signal;
   const encode = vi.fn(async () => {expect(resources.canvasesReleased).toBe(resources.canvasesCreated); return new ArrayBuffer(4);});
-  const blob = await renderWatermark(source,{...defaults,format:'avif',quality:50},undefined,resources,desktopImageLimits,{avif:{encode} as unknown as AvifEncoder,signal});
+  const blob = await renderWatermark(source,{...defaults,format:'avif',quality:50},undefined,resources,mobileImageLimits,{avif:{encode} as unknown as AvifEncoder,signal});
   expect(encode).toHaveBeenCalledWith(expect.any(ArrayBuffer),600,400,50,false,signal);
   expect(blob.type).toBe('image/avif'); expect(qualifyCanvasAvif).toHaveBeenCalled();
-  expect(validateOutput).toHaveBeenCalledWith(blob,'avif',600,400,resources,desktopImageLimits); expect(toBlob).not.toHaveBeenCalled();
+  expect(validateOutput).toHaveBeenCalledWith(blob,'avif',600,400,resources,mobileImageLimits); expect(toBlob).not.toHaveBeenCalled();
 });
-it('rejects AVIF device, dimension and combined source/logo allocations before decoding', async () => {
-  vi.stubGlobal('Worker', function(){});
+it('rejects unavailable AVIF and oversized source/logo allocations before decoding', async () => {
+  vi.stubGlobal('Worker', undefined);
   const resources=new ImageResources();
-  await expect(renderWatermark(source,{...defaults,format:'avif'},undefined,resources,mobileImageLimits)).rejects.toThrow('avifDevice');
+  await expect(renderWatermark(source,{...defaults,format:'avif'},undefined,resources,desktopImageLimits)).rejects.toThrow('avifDevice');
+  vi.stubGlobal('Worker', function(){});
   await expect(renderWatermark({...source,width:3000,height:2000},{...defaults,format:'avif'},undefined,resources,desktopImageLimits)).rejects.toThrow('avifBudget');
   await expect(renderWatermark({...source,width:4000,height:4000},{...defaults,kind:'image'},{...source,width:4000,height:4000},resources,mobileImageLimits)).rejects.toThrow('budget');
   expect(decodeChecked).not.toHaveBeenCalled();

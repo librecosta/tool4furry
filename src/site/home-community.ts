@@ -7,12 +7,17 @@ import telegram from '../assets/community/telegram.png?url&no-inline';
 import gofurry from '../assets/community/gofurry-favicon.png?url&no-inline';
 import { localizedHomepage } from './localized/site-copy';
 
+export const communityLinks = {
+  qq: 'https://qm.qq.com/q/EBtWC3DH5C',
+  telegram: 'https://t.me/+-Fn3F3hprS8wY2M9',
+} as const;
+
 type CommunityCard = {
   id: 'qq' | 'discord' | 'telegram' | 'gofurry';
   title: string;
   description: string;
   note?: string;
-  href?: string;
+  href: string;
   action?: string;
   logo?: string;
   qr?: { src: string; width: number; height: number; alt: string };
@@ -37,9 +42,9 @@ export function getCommunityCards(region: Region, locale: Locale): readonly Comm
   const c = getLocalized(copy, locale);
   const cards: CommunityCard[] = [
     region === 'cn'
-      ? { id: 'qq', title: c.qq, description: c.qqDescription, note: c.qqHint, qr: { src: qq, width: 128, height: 128, alt: c.qqAlt } }
+      ? { id: 'qq', title: c.qq, description: c.qqDescription, note: c.qqHint, href: communityLinks.qq, qr: { src: qq, width: 128, height: 128, alt: c.qqAlt } }
       : { id: 'discord', title: c.discord, description: c.discordHint, href: 'https://discord.gg/gEEgV8pkS', action: c.discordAction, logo: discord },
-    { id: 'telegram', title: c.telegram, description: c.telegramHint, href: 'https://t.me/+-Fn3F3hprS8wY2M9', action: c.telegramAction, logo: telegram },
+    { id: 'telegram', title: c.telegram, description: c.telegramHint, href: communityLinks.telegram, action: c.telegramAction, logo: telegram },
     { id: 'gofurry', title: c.gofurry, description: c.gofurryDescription, href: locale === 'zh' ? 'https://go-furry.com/zh' : 'https://go-furry.com/', action: c.gofurryAction, logo: gofurry },
   ];
   const translated: Partial<Record<Locale, Record<CommunityCard['id'], { title: string; description: string; action?: string; note?: string; qrAlt?: string }>>> =

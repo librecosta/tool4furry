@@ -3,7 +3,7 @@
     background-color: var(--t4f-surface);
     flex-direction: column;
     width: 100%;
-    min-height: 156px;
+    min-height: var(--file-dropzone-height, 156px);
     padding: var(--t4f-space-24);
     border-radius: var(--t4f-radius-lg);
     border-style: dashed;

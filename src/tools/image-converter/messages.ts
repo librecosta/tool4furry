@@ -2,7 +2,7 @@ import type { Locale } from '../../i18n/locale';
 import { translator } from '../../i18n/runtime';
 import { getImagePreviewMessages } from '../image/preview-messages';
 import type { ImageErrorCode } from '../image/types';
-import { avifOutputLimits, zipOutputBytes, type ImageLimits } from '../image/limits';
+import { zipOutputBytes, type ImageLimits } from '../image/limits';
 
 export function getConverterMessages(locale: Locale, limits: ImageLimits) {
   const t = translator(locale);
@@ -71,7 +71,6 @@ export function getConverterMessages(locale: Locale, limits: ImageLimits) {
     authorshipHint: t('image-converter.authorshipHint'),
     authorshipUnavailable: t('image-converter.authorshipUnavailable'),
     avif444Hint: t('image-converter.avif444Hint'),
-    avifLimits: t('image-converter.avifLimits', { pixels: new Intl.NumberFormat(locale).format(avifOutputLimits.pixels), edge: avifOutputLimits.edge, seconds: avifOutputLimits.timeout / 1000 }),
     qualityError: t('image-converter.qualityError'),
     background: t('image-converter.background'),
     pickBackground: t('image-converter.pickBackground'),

@@ -137,13 +137,12 @@ it('hides PNG quality and explicitly disables AVIF target search', async () => {
   expect(screen.getByRole('slider', {name: 'Image quality'})).toBeTruthy();
   expect(screen.getByText(/AVIF supports quality adjustment/)).toBeTruthy();
 });
-it('disables AVIF on conservative mobile profiles without replacing the selected format', async () => {
+it('allows AVIF on conservative mobile profiles with Worker and WASM support', async () => {
   vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 Android Mobile');
   const {user} = await mount();
-  await user.click(screen.getByRole('combobox', {name: 'Output format'}));
-  expect((await screen.findByRole('option', {name: 'AVIF'})).getAttribute('aria-disabled')).toBe('true');
-  expect(screen.getByRole('combobox', {name: 'Output format'}).textContent).toBe('WEBP');
-  expect(screen.getByText(/AVIF output requires a supported desktop device/)).toBeTruthy();
+  await format(user, 'AVIF');
+  expect(screen.getByRole('combobox', {name: 'Output format'}).textContent).toBe('AVIF');
+  expect(screen.queryByText('AVIF output is unavailable in this browser.')).toBeNull();
 });
 it('shows sequential batch status, isolates failure, retries and delivers only valid current results', async () => {
   await mount('en', [file('a.png'), file('b.png')]);

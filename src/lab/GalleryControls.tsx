@@ -4,7 +4,7 @@ import { CheckIcon, EyeIcon, InfoIcon, LightningIcon, QuestionIcon, SparkleIcon 
 import { useReducedMotion } from 'motion/react';
 import { HexColorInput } from 'react-colorful';
 import { Button, IconButton } from '../ui/Button';
-import { CheckboxField } from '../ui/CheckboxField';
+import { CheckboxControl, CheckboxField } from '../ui/CheckboxField';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { FilePreviewDialog } from '../ui/FilePreviewDialog';
 import { FileTaskList } from '../ui/FileTaskList';
@@ -28,6 +28,8 @@ export function Selection(props: GalleryContext) {
   const { t, locale } = props;
   const filledLabel = locale === 'zh' ? '等宽填充' : 'Equal-width segments';
   const iconLabel = locale === 'zh' ? '图标与文字' : 'Icons and text';
+  const itemLabel = locale === 'zh' ? '选择图片' : 'Select image';
+  const [selected, setSelected] = useState(false);
   const [mode, setMode] = useState('quick');
   const [model, setModel] = useState('quick');
   const [quantity, setQuantity] = useState('single');
@@ -90,11 +92,16 @@ export function Selection(props: GalleryContext) {
       <RadioDemo {...props} />
       <SwitchDemo {...props} />
       <GalleryExample {...props} title="Checkbox"
-        source={['src/ui/CheckboxField.tsx']}
-        consumers={[[t.galleryImageConverter, 'image-converter']]}
-        snippet={'<CheckboxField label="Include metadata" checked={checked} onCheckedChange={setChecked} />'}>
+        source={['src/ui/CheckboxField.tsx', 'src/ui/CheckboxField.module.scss']}
+        consumers={[[t.galleryImageConverter, 'image-converter'],
+          [locale === 'zh' ? 'Telegram 贴纸制作' : 'Telegram Sticker Maker', 'telegram-sticker-maker']]}
+        snippet={'<CheckboxField label="Include metadata" checked={checked} onCheckedChange={setChecked} />\n<CheckboxControl aria-label="Select image" checked={selected} onCheckedChange={setSelected} />'}>
         <CheckboxField label={t.enabled} checked={checked} onCheckedChange={setChecked} />
         <CheckboxField label={t.optionDisabled} checked={checked} onCheckedChange={setChecked} disabled />
+        <label className={s.row}>
+          <CheckboxControl checked={selected} onCheckedChange={setSelected} />
+          {itemLabel}
+        </label>
       </GalleryExample>
     </>
   );
@@ -197,6 +204,8 @@ export function Inputs(props: GalleryContext) {
   const [balance, setBalance] = useState(25);
   const [balanceDisabled, setBalanceDisabled] = useState(false);
   const balanceLabel = locale === 'zh' ? '双向滑块' : 'Bipolar Slider';
+  const compactLabel = locale === 'zh' ? '笔刷大小（紧凑）' : 'Brush size (compact)';
+  const [brushSize, setBrushSize] = useState(38);
   const [amount, setAmount] = useState(3);
   const [error, setError] = useState(false);
   const [disabled, setDisabled] = useState(false);
@@ -236,13 +245,16 @@ export function Inputs(props: GalleryContext) {
           <div><Button type="submit" variant="primary" disabled={disabled}>{t.validate}</Button></div>
         </form>
       </GalleryExample>
-      <GalleryExample {...props} title={balanceLabel}
+      <GalleryExample {...props} title="SliderField"
         source={['src/ui/SliderField.tsx', 'src/ui/SliderField.module.scss']}
-        consumers={[[t.galleryBackgroundRemover, 'background-remover']]}
-        snippet={'<SliderField label="Balance" min={-100} max={100} unit="%" zeroOrigin\n  value={balance} onValueChange={setBalance} disabled={disabled} />'}>
+        consumers={[[t.galleryBackgroundRemover, 'background-remover'],
+          [locale === 'zh' ? 'Telegram 贴纸制作' : 'Telegram Sticker Maker', 'telegram-sticker-maker']]}
+        snippet={'<SliderField label="Balance" min={-100} max={100} unit="%" zeroOrigin\n  value={balance} onValueChange={setBalance} disabled={disabled} />\n<SliderField label="Brush size" density="compact" min={1} max={500}\n  unit=" px" value={brushSize} onValueChange={setBrushSize} />'}>
         <SliderField label={balanceLabel} min={-100} max={100} step={5} unit="%" zeroOrigin accent="lavender"
           value={balance} onValueChange={setBalance} disabled={balanceDisabled} />
         <CheckboxField label={t.disabled} checked={balanceDisabled} onCheckedChange={setBalanceDisabled} />
+        <SliderField label={compactLabel} density="compact" min={1} max={500} unit=" px"
+          value={brushSize} onValueChange={setBrushSize} />
       </GalleryExample>
       <GalleryExample {...props} wide title={t.galleryDateTime}
         source={['src/ui/date-time/DatePickerField.tsx', 'src/ui/date-time/TimePickerField.tsx']}

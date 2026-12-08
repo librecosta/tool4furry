@@ -1,3 +1,4 @@
+import * as imageMask from './resources/image-mask';
 import * as audioTrimmer from './resources/audio-trimmer';
 import * as backgroundRemover from './resources/background-remover';
 import * as batchFileRenamer from './resources/batch-file-renamer';
@@ -24,6 +25,7 @@ import * as qrCodeGenerator from './resources/qr-code-generator';
 import * as regexTester from './resources/regex-tester';
 import * as subtitleTools from './resources/subtitle-tools';
 import * as svgConverter from './resources/svg-converter';
+import * as telegramStickerMaker from './resources/telegram-sticker-maker';
 import * as textCleaner from './resources/text-cleaner';
 import * as textDiff from './resources/text-diff';
 import * as timestampConverter from './resources/timestamp-converter';
@@ -37,6 +39,7 @@ import * as zipManager from './resources/zip-manager';
 export const resources = {
   "audio-trimmer": audioTrimmer,
   "background-remover": backgroundRemover,
+  "image-mask": imageMask,
   "batch-file-renamer": batchFileRenamer,
   "code-image-generator": codeImageGenerator,
   "color-contrast": colorContrast,
@@ -61,6 +64,7 @@ export const resources = {
   "regex-tester": regexTester,
   "subtitle-tools": subtitleTools,
   "svg-converter": svgConverter,
+  "telegram-sticker-maker": telegramStickerMaker,
   "text-cleaner": textCleaner,
   "text-diff": textDiff,
   "timestamp-converter": timestampConverter,

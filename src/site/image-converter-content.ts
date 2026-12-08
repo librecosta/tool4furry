@@ -15,7 +15,7 @@ export const imageConverterContent: ToolContentMap[string] = {
     ],
     limitations: [
       '支持 **PNG、JPEG、WebP、AVIF** 四种静态图片格式的双向转换。暂不支持 GIF、APNG 等动画，以及 HEIC、TIFF、SVG 等其他格式。文件数量、大小和分辨率限制请查看工具内的“支持格式与限制”。',
-      '**AVIF 有独立的处理限制**：输入仅支持经过验证的静态 8-bit SDR 图片；输出目前仅对受支持的桌面设备开放，最多 4,194,304 像素、单边 4096px。转换不会自动缩小图片。',
+      '**AVIF 有独立的处理限制**：输入仅支持经过验证的静态 8-bit SDR 图片；输出取决于浏览器的编码能力，最多 4,194,304 像素、单边 4096px。转换不会自动缩小图片。',
       'JPEG 不支持透明背景，转换时会填充指定颜色，默认为白色。不同格式和质量设置可能影响画面细节、色彩与文件大小，转换后的图片不一定更小。',
       '默认移除常见的 EXIF、GPS 等来源隐私信息。高级模式可选择保留受支持的作者与版权字段，目前仅限 JPEG 来源转换为 JPEG、PNG 或 WebP。必要的方向与色彩信息可能保留；不保证完整元数据、专业色彩或来源凭证的保全。',
     ],
@@ -66,7 +66,7 @@ export const imageConverterContent: ToolContentMap[string] = {
     ],
     limitations: [
       'Convert static images to and from **PNG, JPEG, WebP and AVIF**. GIF, APNG and other animated formats, along with HEIC, TIFF, SVG and other formats, are not currently supported. See “Supported formats and limits” in the tool for file count, size and resolution limits.',
-      '**AVIF has separate processing limits**: Input supports only verified static 8-bit SDR images. Output is currently available only on supported desktop devices, up to 4,194,304 pixels and 4096px on either side. Images are not automatically resized during conversion.',
+      '**AVIF has separate processing limits**: Input supports only verified static 8-bit SDR images. Export depends on browser encoding support and allows up to 4,194,304 pixels with a maximum of 4096 px per side. Images are not automatically resized during conversion.',
       'JPEG does not support transparent backgrounds. Transparent areas are filled with the selected color, which is white by default. Format and quality settings may affect detail, color and file size; converted images may not be smaller.',
       'Common source privacy information, such as EXIF and GPS data, is removed by default. Advanced mode can preserve supported author and copyright fields, currently only when converting JPEG sources to JPEG, PNG or WebP. Necessary orientation and color information may remain; complete metadata, professional color fidelity and provenance credentials are not guaranteed to be preserved.',
     ],

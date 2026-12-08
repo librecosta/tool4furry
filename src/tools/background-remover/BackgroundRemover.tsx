@@ -1,3 +1,5 @@
+import { MaskControls, type ColorSettings } from '../image/MaskControls';
+import { defaultBrush, defaultColorSettings, magicDirection } from '../image/mask-tools';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import { ArrowArcLeftIcon, ArrowArcRightIcon, CircleHalfIcon, ColumnsIcon, ExportIcon, FolderOpenIcon, ImageIcon, LockSimpleIcon, PaintBucketIcon, SelectionForegroundIcon } from '@phosphor-icons/react';
 import type { PercentCrop } from 'react-image-crop';
@@ -12,15 +14,17 @@ import { saveBlob } from '../general/ui';
 import { constrainCrop, fromPercent, fullCrop, toPercent, type CropRect } from '../image-resize-crop/geometry';
 import type { PreviewPoint } from '../image/preview-geometry';
 import type { ToolProps } from '../types';
-import { frameFor, mapRect, rotate, type Composition, type OutputBackground } from './composition';
+import { frameFor, mapRect, rotate } from '../image/orientation';
+import type { Composition, OutputBackground } from './composition';
 import { detectRemovalDevice } from './device';
-import { adjustmentTools, compareShortcut, editingTools, historyShortcutLabels, magicDirection, type EditingTool } from './editing-tools';
+import { editKeys, editShortcut, historyKeys, historyShortcut } from '../image/preview-shortcuts';
+import { adjustmentTools, editingTools, type EditingTool } from './editing-tools';
 import { BackgroundControls, type BackgroundFit, type BackgroundKind, type PreviewBackdrop } from './BackgroundControls';
-import { CropControls, ExportControls, MaskAdjustment, MaskControls,
-  type ColorSettings, type TransformAction } from './EditingControls';
+import { CropControls, ExportControls, MaskAdjustment,
+  type TransformAction } from './EditingControls';
 import { BackgroundRemoval, type InferenceState } from './inference-client';
 import { KeyboardShortcuts } from './KeyboardShortcuts';
-import { adjustMask } from './mask-edits';
+import { adjustMask } from '../image/mask-edits';
 import { defaultSelection, type Backend, type DeviceCapabilities, type Model } from './protocol';
 import { RemovalCanvas } from './RemovalCanvas';
 import { RemovalCrop } from './RemovalCrop';
@@ -28,7 +32,7 @@ import { canTrimExport, RemovalImage, scaledExportSize, TransparentJpegError,
   type ExportSettings, type ImagePreview, type PreviewMode } from './removal-image';
 import { phaseLabels, ProcessingNotice, RemovalControls } from './RemovalControls';
 import { ToolbarPanel } from './ToolbarPanel';
-import { useColorEditing } from './use-color-editing';
+import { useColorEditing } from '../image/use-color-editing';
 import { WorkspaceActions } from './WorkspaceActions';
 import s from './BackgroundRemover.module.scss';
 
@@ -45,7 +49,6 @@ const previewModes = [
 ] as const;
 const isTextInput = (target: EventTarget | null) => target instanceof Element &&
   !!target.closest('textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"],input:not([type="file"],[type="button"],[type="checkbox"],[type="range"])');
-const keyboardControl = 'input,select,textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="slider"],[role="spinbutton"],[role="combobox"],[role="menu"],[role="listbox"],[role="dialog"],[role="alertdialog"],[aria-expanded="true"][aria-haspopup]';
 const sameRect = (a: CropRect, b: CropRect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 
 function decode(file: File) {
@@ -87,8 +90,8 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const [error, setError] = useState<PlainMessageKey>();
   const [tool, setTool] = useState<EditingTool>('view');
   const [settings, setSettings] = useState<SettingsPanel>();
-  const [brush, setBrush] = useState({ size: 38, hardness: 75 });
-  const [colorSettings, setColorSettings] = useState<ColorSettings>({ scope: 'connected', tolerance: 12 });
+  const [brush, setBrush] = useState(defaultBrush);
+  const [colorSettings, setColorSettings] = useState<ColorSettings>(defaultColorSettings);
   const [adjustment, setAdjustment] = useState(0);
   const [cropSelection, setCropSelection] = useState<PercentCrop>();
   const [backgroundDraft, setBackgroundDraft] = useState<OutputBackground>();
@@ -332,8 +335,8 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     }, response => {
       if (liveSource.current !== source || source.editor.mask !== currentMask) return;
       if ('error' in response) {
-        setError(response.error === 'transparent' ? 'background-remover.error.transparentSample' : 'background-remover.error.pixels');
-      } else if (source.editor.replaceMask(response.mask)) {
+        setError(response.error === 'transparent' ? 'image-mask.error.transparentSample' : 'image-mask.error.pixels');
+      } else if ('mask' in response && source.editor.replaceMask(response.mask)) {
         setMode(previous => previous === 'original' ? 'result' : previous);
         refresh();
       }
@@ -469,28 +472,19 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     }
   };
 
+  const toggleCompare = () => choosePreview(mode === 'compare' ? beforeCompare.current : 'compare');
   const shortcut = (event: KeyboardEvent<HTMLElement>) => {
-    const target = event.target;
-    if (event.defaultPrevented || event.altKey || event.nativeEvent.isComposing || event.key === 'Process' ||
-        !(target instanceof Element) || !event.currentTarget.contains(target)) return;
-    const key = event.key.toUpperCase();
-    if (target.closest(keyboardControl) && !(key === compareShortcut && target.closest('[data-compare-divider]'))) return;
-    if (!editor) return;
-    if (event.ctrlKey || event.metaKey) {
-      const redo = key === 'Y' && event.ctrlKey && !event.shiftKey || key === 'Z' && event.shiftKey;
-      if ((key === 'Z' || redo) && history(redo)) event.preventDefault();
-      return;
-    }
-    if (editor.drawing) return;
-    if (key === compareShortcut && !event.shiftKey && !cropOpen) {
+    if (!editor || editor.drawing) return;
+    const operation = historyShortcut(event);
+    if (operation && history(operation === 'redo')) event.preventDefault();
+    const key = editShortcut(event);
+    if (!key) return;
+    if (key === editKeys.compare && !cropOpen) {
       event.preventDefault();
-      if (!event.repeat) {
-        if (target.matches('[data-compare-divider]')) target.parentElement?.focus({ preventScroll: true });
-        choosePreview(mode === 'compare' ? beforeCompare.current : 'compare');
-      }
+      if (!event.repeat) toggleCompare();
       return;
     }
-    const command = editingTools.find(item => item.shortcut === (event.shiftKey ? `Shift+${key}` : key));
+    const command = editingTools.find(item => item.shortcut === key);
     if (command && (!editingDisabled || command.id === 'view')) {
       event.preventDefault();
       if (!event.repeat) chooseTool(command.id);
@@ -536,11 +530,11 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           })}
         </div>}
         historyControls={<div className={s.history} role="group" aria-label={t('background-remover.history')}>
-          <Tooltip content={<>{t('background-remover.undo')} · <kbd>{historyShortcutLabels.undo}</kbd></>}><IconButton size="compact"
-            label={t('background-remover.undo')} aria-keyshortcuts="Control+Z Meta+Z" variant="ghost"
+          <Tooltip content={<>{t('background-remover.undo')} · <kbd>{historyKeys.undo.label}</kbd></>}><IconButton size="compact"
+            label={t('background-remover.undo')} aria-keyshortcuts={historyKeys.undo.aria} variant="ghost"
             disabled={editingDisabled || mode === 'compare' || !editor?.canUndo} onClick={() => history(false)}><ArrowArcLeftIcon size={18} aria-hidden /></IconButton></Tooltip>
-          <Tooltip content={<>{t('background-remover.redo')} · <kbd>{historyShortcutLabels.redo}</kbd></>}><IconButton size="compact"
-            label={t('background-remover.redo')} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" variant="ghost"
+          <Tooltip content={<>{t('background-remover.redo')} · <kbd>{historyKeys.redo.label}</kbd></>}><IconButton size="compact"
+            label={t('background-remover.redo')} aria-keyshortcuts={historyKeys.redo.aria} variant="ghost"
             disabled={editingDisabled || mode === 'compare' || !editor?.canRedo} onClick={() => history(true)}><ArrowArcRightIcon size={18} aria-hidden /></IconButton></Tooltip>
         </div>}
         workspaceActions={<div className={s.leftControls}>
@@ -581,10 +575,10 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           {previewModes.map(([value, key, Icon]) => {
             const label = t(key);
             const compare = value === 'compare';
-            return <Tooltip key={value} content={compare ? <>{label} · <kbd>{compareShortcut}</kbd></> : label}>
+            return <Tooltip key={value} content={compare ? <>{label} · <kbd>{editKeys.compare}</kbd></> : label}>
               <IconButton size="compact" label={label} variant="ghost" aria-pressed={mode === value} disabled={!source || cropOpen}
-                aria-keyshortcuts={compare ? compareShortcut : undefined}
-                onClick={() => choosePreview(compare && mode === 'compare' ? beforeCompare.current : value)}>
+                aria-keyshortcuts={compare ? editKeys.compare : undefined}
+                onClick={compare ? toggleCompare : () => choosePreview(value)}>
                 <Icon size={18} aria-hidden />
               </IconButton>
             </Tooltip>;
@@ -611,7 +605,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           onReset={() => { cancelMaskPreview(); editor?.resetMask(); setMode('result'); refresh(); }} />
           : cropOpen ? <CropControls t={t} disabled={editingDisabled} onTransform={transform}
             onSelectAll={() => setCropSelection(fullSelection)} onApply={applyCrop} onCancel={cancelCrop} />
-          : <MaskControls key={sourceKey} t={t} tool={tool} brush={brush} onBrush={setBrush}
+          : <MaskControls className={s.controlSection} key={sourceKey} t={t} tool={tool} brush={brush} onBrush={setBrush}
             pending={magicPending} colorSettings={colorSettings} onColorSettings={setColorSettings}
             disabled={editingDisabled || mode === 'compare'} />)}
       </RemovalControls>

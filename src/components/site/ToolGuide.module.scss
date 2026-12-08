@@ -1,17 +1,17 @@
 .fluid {
   width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-block: var(--t4f-space-32);
+  font-size: 15px;
   padding-left: max(clamp(16px, 2vw, 36px), env(safe-area-inset-left));
   padding-right: max(clamp(16px, 2vw, 36px), env(safe-area-inset-right));
 }
 
 .toolGuide {
   display: grid;
-  max-width: 1400px;
-  margin-inline: auto;
   min-width: 0;
   gap: var(--t4f-space-32);
-  padding-block: var(--t4f-space-32);
-  font-size: 15px;
   line-height: 1.8;
 }
 

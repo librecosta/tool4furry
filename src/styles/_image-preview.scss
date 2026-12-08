@@ -1,0 +1,13 @@
+@mixin checkerboard($first, $second, $tile-size: 16px, $position: 0 0) {
+  background-image: repeating-conic-gradient($first 0% 25%, $second 0% 50%);
+  background-position: $position;
+  background-size: $tile-size $tile-size;
+}
+
+@mixin brush-cursor($outer-ring: #000) {
+  position: absolute;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px $outer-ring;
+  pointer-events: none;
+}

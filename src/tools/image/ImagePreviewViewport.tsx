@@ -7,13 +7,16 @@ import {
   PlusIcon,
   ImageBrokenIcon,
 } from '@phosphor-icons/react';
-import { Button, IconButton } from '../../ui/Button';
+import { Button } from '../../ui/Button';
+import { CanvasToolButton } from './CanvasToolButton';
 import { Tooltip } from '../../ui/Tooltip';
+import { handleViewShortcut, viewKeys } from './preview-shortcuts';
+import { usePreviewWheel } from './use-preview-wheel';
 import {
-  clamp,
   constrain,
   fitScale,
-  zoomAt,
+  previewPoint,
+  zoomAndPan,
   zoomRange,
   type PreviewPoint,
   type PreviewSize,
@@ -65,9 +68,13 @@ export function ImagePreviewViewport({
   };
   const fit = () =>
     update({ scale: fitScale(image, size.current), x: 0, y: 0 });
-  const zoom = (scale: number, anchor = { x: 0, y: 0 }) => {
+  const actual = () => update({ scale: 1, x: 0, y: 0 });
+  const transform = (factor: number, start?: PreviewPoint, end = start) => {
     const range = zoomRange(fitScale(image, size.current));
-    update(zoomAt(current.current, clamp(scale, range.min, range.max), anchor));
+    const next = zoomAndPan(current.current, factor, range, start, end);
+    if (next.scale === current.current.scale && next.x === current.current.x && next.y === current.current.y) return false;
+    update(next);
+    return true;
   };
   useEffect(() => {
     setLoaded(false);
@@ -106,32 +113,9 @@ export function ImagePreviewViewport({
       releasePointers();
     };
   }, [src, width, height]);
-  useEffect(() => {
-    const element = canvas.current!;
-    if (!loaded || failed) return;
-    const wheel = (event: WheelEvent) => {
-      if (!event.deltaY) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const rect = element.getBoundingClientRect();
-      const delta =
-        event.deltaY *
-        (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1);
-      zoom(current.current.scale * Math.exp(-clamp(delta, -240, 240) * 0.002), {
-        x: event.clientX - rect.left - rect.width / 2,
-        y: event.clientY - rect.top - rect.height / 2,
-      });
-    };
-    element.addEventListener('wheel', wheel, { passive: false });
-    return () => element.removeEventListener('wheel', wheel);
-  }, [loaded, failed, width, height]);
-  const point = (event: PointerEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    return {
-      x: event.clientX - rect.left - rect.width / 2,
-      y: event.clientY - rect.top - rect.height / 2,
-    };
-  };
+  usePreviewWheel(canvas, (factor, anchor) => loaded && !failed && !points.current.size && transform(factor, anchor));
+  const point = (event: PointerEvent<HTMLDivElement>) =>
+    previewPoint(event.currentTarget.getBoundingClientRect(), event.clientX, event.clientY);
   const move = (event: PointerEvent<HTMLDivElement>) => {
     if (!points.current.has(event.pointerId)) return;
     const before = [...points.current.values()].slice(0, 2);
@@ -146,21 +130,7 @@ export function ImagePreviewViewport({
       });
       const distance = (pair: PreviewPoint[]) =>
         Math.hypot(pair[1].x - pair[0].x, pair[1].y - pair[0].y);
-      const a = center(before),
-        b = center(after);
-      const range = zoomRange(fitScale(image, size.current));
-      const scale = clamp(
-        (current.current.scale * distance(after)) /
-          Math.max(1, distance(before)),
-        range.min,
-        range.max,
-      );
-      const transformed = zoomAt(current.current, scale, a);
-      update({
-        ...transformed,
-        x: transformed.x + b.x - a.x,
-        y: transformed.y + b.y - a.y,
-      });
+      transform(distance(after) / Math.max(1, distance(before)), center(before), center(after));
     } else
       update({
         ...current.current,
@@ -192,26 +162,9 @@ export function ImagePreviewViewport({
         onPointerCancel={(event) => points.current.delete(event.pointerId)}
         onLostPointerCapture={(event) => points.current.delete(event.pointerId)}
         onKeyDown={(event) => {
-          if (disabled || event.altKey || event.ctrlKey || event.metaKey)
-            return;
-          const key = event.key;
-          if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key))
-            update({
-              ...current.current,
-              x:
-                current.current.x +
-                (key === 'ArrowLeft' ? -40 : key === 'ArrowRight' ? 40 : 0),
-              y:
-                current.current.y +
-                (key === 'ArrowUp' ? -40 : key === 'ArrowDown' ? 40 : 0),
-            });
-          else if (key === '+' || key === '=')
-            zoom(current.current.scale * 1.25);
-          else if (key === '-') zoom(current.current.scale / 1.25);
-          else if (key === '0' || key === 'Home') fit();
-          else if (key === '1') update({ scale: 1, x: 0, y: 0 });
-          else return;
-          event.preventDefault();
+          if (!disabled && !points.current.size) handleViewShortcut(event, {
+            zoom: transform, fit, actual, pan: step => transform(1, { x: 0, y: 0 }, step),
+          });
         }}
       >
         {!failed && (
@@ -254,62 +207,25 @@ export function ImagePreviewViewport({
         aria-label={labels.viewport}
         className={s.controls}
       >
-        <Tooltip content={labels.zoomOut}>
-          <IconButton
-            label={labels.zoomOut}
-            variant="ghost"
-            size="sm"
-            disabled={disabled || view.scale <= range.min}
-            onClick={() => zoom(current.current.scale / 1.25)}
-          >
-            <MinusIcon size={20} aria-hidden />
-          </IconButton>
-        </Tooltip>
+        <CanvasToolButton label={labels.zoomOut} icon={MinusIcon} size="sm" shortcut={viewKeys.zoomOut}
+          disabled={disabled || view.scale <= range.min} onClick={() => transform(0.8)} />
         <span className={s.percentage}>
           {Math.round(view.scale * 100)}%
         </span>
-        <Tooltip content={labels.zoomIn}>
-          <IconButton
-            label={labels.zoomIn}
-            variant="ghost"
-            size="sm"
-            disabled={disabled || view.scale >= range.max}
-            onClick={() => zoom(current.current.scale * 1.25)}
-          >
-            <PlusIcon size={20} aria-hidden />
-          </IconButton>
-        </Tooltip>
-        <Button
+        <CanvasToolButton label={labels.zoomIn} icon={PlusIcon} size="sm" shortcut={viewKeys.zoomIn}
+          disabled={disabled || view.scale >= range.max} onClick={() => transform(1.25)} />
+        <Tooltip content={<>{labels.actual} · <kbd>{viewKeys.actual.label}</kbd></>}><Button
           size="sm"
           variant="ghost"
           aria-label={labels.actual}
           disabled={disabled}
-          onClick={() => update({ scale: 1, x: 0, y: 0 })}
+          aria-keyshortcuts={viewKeys.actual.aria}
+          onClick={actual}
         >
           100%
-        </Button>
-        <Tooltip content={labels.fit}>
-          <IconButton
-            label={labels.fit}
-            variant="ghost"
-            size="sm"
-            disabled={disabled}
-            onClick={fit}
-          >
-            <FrameCornersIcon size={20} aria-hidden />
-          </IconButton>
-        </Tooltip>
-        <Tooltip content={labels.reset}>
-          <IconButton
-            label={labels.reset}
-            variant="ghost"
-            size="sm"
-            disabled={disabled}
-            onClick={fit}
-          >
-            <ArrowCounterClockwiseIcon size={20} aria-hidden />
-          </IconButton>
-        </Tooltip>
+        </Button></Tooltip>
+        <CanvasToolButton label={labels.fit} icon={FrameCornersIcon} size="sm" shortcut={viewKeys.fit} disabled={disabled} onClick={fit} />
+        <CanvasToolButton label={labels.reset} icon={ArrowCounterClockwiseIcon} size="sm" disabled={disabled} onClick={fit} />
       </div>
     </div>
   );

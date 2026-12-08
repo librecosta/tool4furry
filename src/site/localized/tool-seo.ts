@@ -4584,7 +4584,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "支援 **PNG、JPEG、WebP、AVIF** 四種靜態圖片格式的雙向轉換。暫不支援 GIF、APNG 等動畫，以及 HEIC、TIFF、SVG 等其他格式。檔案數量、大小和解析度限制請檢視工具內的“支援格式與限制”。",
-        "**AVIF 有獨立的處理限制**：輸入僅支援經過驗證的靜態 8-bit SDR 圖片；輸出目前僅對受支援的桌面裝置開放，最多 4,194,304 像素、單邊 4096px。轉換不會自動縮小圖片。",
+        "**AVIF 有獨立的處理限制**：輸入僅支援經過驗證的靜態 8-bit SDR 圖片；輸出取決於瀏覽器的編碼支援，最多 4,194,304 像素、單邊 4096px。轉換不會自動縮小圖片。",
         "JPEG 不支援透明背景，轉換時會填充指定顏色，預設為白色。不同格式和品質設定可能影響畫面細節、色彩與檔案大小，轉換後的圖片不一定更小。",
         "預設移除常見的 EXIF、GPS 等來源隱私資訊。進階模式可選擇保留受支援的作者與著作權欄位，目前僅限 JPEG 來源轉換為 JPEG、PNG 或 WebP。必要的方向與色彩資訊可能保留；不保證完整中繼資料、專業色彩或來源憑證的保全。"
       ],
@@ -4628,7 +4628,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "静止画の **PNG、JPEG、WebP、AVIF** を相互に変換できます。GIF、APNG などのアニメーション形式や、HEIC、TIFF、SVG などには現在対応していません。ファイル数、サイズ、解像度の上限はツール内の「対応形式と制限」をご確認ください。",
-        "**AVIF には個別の制限があります** 入力は検証済みの静止 8 ビット SDR 画像のみです。AVIF に変換できるのは対応するデスクトップ端末のみで、最大 4,194,304 ピクセル、各辺 4,096 px です。変換のために画像を自動で縮小することはありません。",
+        "**AVIF には個別の制限があります** 入力は検証済みの静止 8 ビット SDR 画像のみです。AVIF への書き出しはブラウザーの対応状況によります。上限は 4,194,304 ピクセル、各辺 4,096 px です。変換のために画像を自動で縮小することはありません。",
         "JPEG には透明の背景を保存できません。透明部分は選択した背景色で塗りつぶされます。既定の色は白です。形式と品質設定によって細部、色、ファイルサイズが変わり、変換後の画像が小さくなるとは限りません。",
         "EXIF や GPS など、元画像に含まれる一般的なプライバシー情報は既定で削除されます。詳細モードでは、JPEG から JPEG、PNG、WebP に変換する場合に対応する作者・著作権情報を保持できます。向きや色の保持に必要な情報が残る場合があります。完全なメタデータ、厳密な色の再現、来歴を示す情報の保持は保証されません。"
       ],
@@ -4672,7 +4672,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "정적 이미지는 **PNG, JPEG, WebP, AVIF** 간에 변환할 수 있습니다. GIF, APNG 및 기타 애니메이션 형식과 HEIC, TIFF, SVG 등은 현재 지원하지 않습니다. 파일 수, 크기와 해상도 제한은 도구의 ‘지원 형식 및 제한’을 확인하세요.",
-        "**AVIF에는 별도 처리 한도가 있습니다.** 검증된 정적 8비트 SDR 이미지만 입력할 수 있습니다. 출력은 현재 지원되는 데스크톱 기기에서만 가능하며 최대 4,194,304픽셀, 한 변 4,096px를 넘을 수 없습니다. 변환 중에 이미지 크기를 자동으로 바꾸지 않습니다.",
+        "**AVIF에는 별도 처리 한도가 있습니다.** 검증된 정적 8비트 SDR 이미지만 입력할 수 있습니다. 내보내기 지원 여부는 브라우저에 따라 다르며, 최대 4,194,304픽셀, 한 변 4,096px까지 지원합니다. 변환 중에 이미지 크기를 자동으로 바꾸지 않습니다.",
         "JPEG는 투명 배경을 지원하지 않습니다. 투명 영역을 선택한 색상으로 채우며 기본값은 흰색입니다. 형식과 품질에 따라 세부 정보, 색상, 파일 크기가 바뀔 수 있으며 변환 후 더 작아진다고 보장하지 않습니다.",
         "EXIF 및 GPS 데이터 등 원본의 일반적인 개인정보 메타데이터를 기본으로 제거합니다. 고급 모드는 현재 JPEG 원본을 JPEG, PNG, WebP로 바꿀 때 지원되는 작성자 및 저작권 필드를 보존할 수 있습니다. 필요한 방향과 색상 정보는 남을 수 있습니다. 전체 메타데이터, 전문가 수준의 색 재현, 출처 자격 증명 보존은 보장하지 않습니다."
       ],
@@ -4716,7 +4716,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Convierte imágenes estáticas a y desde **PNG, JPEG, WebP y AVIF**. No se admiten GIF, APNG, otros formatos animados, HEIC, TIFF, SVG ni otros formatos. Consulta «Formatos admitidos y límites» en la herramienta para ver el número máximo de archivos, el tamaño y la resolución.",
-        "**AVIF tiene límites de procesamiento propios:** Solo se admiten imágenes de entrada estáticas SDR de 8 bits verificadas. La exportación está disponible en equipos de escritorio compatibles y se limita a 4.194.304 píxeles en total y 4096 px por lado. La conversión no cambia el tamaño automáticamente.",
+        "**AVIF tiene límites de procesamiento propios:** Solo se admiten imágenes de entrada estáticas SDR de 8 bits verificadas. La exportación depende de la compatibilidad del navegador y admite hasta 4.194.304 píxeles en total y 4096 px por lado. La conversión no cambia el tamaño automáticamente.",
         "JPEG no admite fondos transparentes. Las zonas transparentes se rellenan con el color elegido, blanco de forma predeterminada. El formato y la calidad pueden afectar al detalle, al color y al tamaño. La imagen convertida puede ocupar más que el original.",
         "Los datos personales habituales de origen, como EXIF y GPS, se eliminan de forma predeterminada. En el modo avanzado pueden conservarse campos compatibles de autoría y derechos al convertir de JPEG a JPEG, PNG o WebP. Puede conservarse la información necesaria de orientación y color. No se garantiza conservar todos los metadatos, las credenciales de procedencia ni la fidelidad de color profesional."
       ],
@@ -4760,7 +4760,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Converte imagens estáticas de e para **PNG, JPEG, WebP e AVIF**. O suporte atual exclui GIF, APNG e outros formatos animados, além de HEIC, TIFF, SVG e outros formatos. Consulte “Formatos e limitações” na ferramenta para conferir os limites de quantidade, tamanho e resolução.",
-        "**O AVIF tem limites de transformação separados** A entrada suporta apenas imagens SDR estáticas de 8 bits verificadas. A saída está atualmente disponível apenas em dispositivos de desktop suportados, até 4.194.304 pixels e 4096px em ambos os lados. As imagens não são redimensionadas automaticamente durante a conversão.",
+        "**O AVIF tem limites de transformação separados** A entrada suporta apenas imagens SDR estáticas de 8 bits verificadas. A exportação depende do suporte do navegador e aceita até 4.194.304 pixels no total, com até 4096 px por lado. As imagens não são redimensionadas automaticamente durante a conversão.",
         "JPEG não suporta fundos transparentes. Áreas transparentes são preenchidas com a cor selecionada, que é branca por padrão. Formatos e configurações de qualidade podem afetar detalhes, cor e tamanho de arquivo; imagens convertidas podem não ser menores.",
         "Informações de privacidade de fontes comuns, como dados EXIF e GPS, são removidas por padrão. O modo avançado pode preservar os campos de autor e direitos autorais suportados, atualmente apenas quando se convertem fontes JPEG para JPEG, PNG ou WebP. A orientação e a informação de cor necessárias podem permanecer; metadados completos, fidelidade profissional à cor e credenciais de origem não são garantidas para ser preservadas."
       ],
@@ -4804,7 +4804,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Konvertiert statische Bilder in und aus **PNG, JPEG, WebP und AVIF**. GIF, APNG und andere animierte Formate sowie HEIC, TIFF, SVG und weitere Formate werden derzeit nicht unterstützt. Dateianzahl, Dateigröße und Auflösung findest du unter „Unterstützte Formate und Limits“ im Tool.",
-        "**Für AVIF gelten eigene Grenzen** Akzeptiert geprüfte statische 8-Bit-SDR-Bilder. Die Ausgabe ist derzeit auf unterstützten Desktop-Geräten möglich und auf 4.194.304 Pixel sowie 4.096 px pro Seite begrenzt. Bilder werden bei der Konvertierung nicht automatisch skaliert.",
+        "**Für AVIF gelten eigene Grenzen** Akzeptiert geprüfte statische 8-Bit-SDR-Bilder. Der Export hängt von der Browserunterstützung ab und ist auf 4.194.304 Pixel insgesamt und 4.096 px pro Seite begrenzt. Bilder werden bei der Konvertierung nicht automatisch skaliert.",
         "JPEG unterstützt keine Transparenz. Durchsichtige Bereiche werden mit der gewählten Farbe gefüllt, standardmäßig Weiß. Format und Qualität können Bilddetails, Farben und Dateigröße verändern. Konvertierte Bilder werden nicht zwangsläufig kleiner.",
         "Gängige private Metadaten wie EXIF- und GPS-Angaben werden standardmäßig entfernt. Erweitert können unterstützte Urheber- und Urheberrechtsfelder von JPEG-Quellen für JPEG, PNG oder WebP erhalten werden. Notwendige Ausrichtungs- und Farbwerte können bleiben. Vollständige Metadaten, professionelle Farbtreue und Herkunftsnachweise sind nicht garantiert."
       ],
@@ -4848,7 +4848,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Convertir des images statiques vers et depuis **PNG, JPEG, WebP et AVIF**. GIF, APNG et autres formats d’animation, ainsi que HEIC, TIFF, SVG et autres formats, ne sont pas actuellement pris en charge. Voir –Formats et limites pris en charge– dans l’outil pour le nombre de fichiers, la taille et les limites de résolution.",
-        "**Limites propres à l’AVIF :** seules les images d’entrée fixes SDR 8 bits vérifiées sont acceptées. L’exportation est disponible sur les ordinateurs compatibles, jusqu’à 4 194 304 pixels au total et 4096 px par côté. Les images ne sont pas redimensionnées automatiquement.",
+        "**Limites propres à l’AVIF :** seules les images d’entrée fixes SDR 8 bits vérifiées sont acceptées. L’exportation dépend de la compatibilité du navigateur et prend en charge jusqu’à 4 194 304 pixels au total et 4 096 px par côté. Les images ne sont pas redimensionnées automatiquement.",
         "Le JPEG ne prend pas en charge les fonds transparents. Les zones transparentes sont remplies de la couleur sélectionnée, qui est blanche par défaut. Les paramètres de format et de qualité peuvent affecter les détails, la couleur et la taille du fichier ; les images converties ne peuvent pas être plus petites.",
         "Les informations de confidentialité des sources communes, telles que les données EXIF et GPS, sont supprimées par défaut. Le mode avancé peut préserver les champs d’auteur et de droits d’auteur pris en charge, actuellement uniquement lors de la conversion des sources JPEG en JPEG, PNG ou WebP. Les informations d’orientation et de couleur nécessaires peuvent rester ; la conservation des métadonnées complètes, de la fidélité des couleurs professionnelles et des informations d’origine ne sont pas garanties."
       ],
@@ -4892,7 +4892,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Converti immagini statiche da e verso i formati **PNG, JPEG, WebP e AVIF**. GIF, APNG e altri formati animati, oltre a HEIC, TIFF, SVG e altri formati, attualmente non sono supportati. Consulta «Formati supportati e limiti» nello strumento per i limiti su numero, dimensioni e risoluzione dei file.",
-        "**AVIF ha limiti specifici.** Si possono importare solo immagini statiche SDR a 8 bit verificate. L’esportazione è disponibile solo sui desktop supportati, fino a 4.194.304 pixel e 4096 px per lato. La conversione non ridimensiona automaticamente le immagini.",
+        "**AVIF ha limiti specifici.** Si possono importare solo immagini statiche SDR a 8 bit verificate. L’esportazione dipende dal supporto del browser e ammette fino a 4.194.304 pixel in totale e 4096 px per lato. La conversione non ridimensiona automaticamente le immagini.",
         "JPEG non sostiene sfondo trasparente. Le aree trasparenti sono riempite con il colore selezionato, che è bianco per impostazione predefinita. Le impostazioni di formato e qualità possono influenzare i dettagli, il colore e la dimensione del file; le immagini convertite non possono essere più piccole.",
         "Le informazioni sulla privacy delle fonti comuni, come EXIF e i dati GPS, vengono rimosse per impostazione predefinita. La modalità avanzata può preservare i campi autore e copyright supportati, attualmente solo quando si convertono le fonti JPEG in JPEG, PNG o WebP. Le informazioni necessarie sull'orientamento e sul colore possono rimanere; non sono garantiti i metadati completi, la fedeltà professionale dei colori e le credenziali di provenienza."
       ],
@@ -4936,7 +4936,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Converteer statische afbeeldingen van en naar **PNG, JPEG, WebP en AVIF**. GIF, APNG en andere animatieformaten worden momenteel niet ondersteund. Hetzelfde geldt voor HEIC, TIFF, SVG en andere formaten. Bekijk ‘Ondersteunde formaten en limieten’ in de tool voor de limieten voor bestandsaantal, grootte en resolutie.",
-        "**Voor AVIF gelden aparte limieten.** Alleen geverifieerde statische 8-bits SDR-afbeeldingen worden geaccepteerd. Uitvoer is alleen beschikbaar op ondersteunde desktops, tot 4.194.304 pixels en 4096 px per zijde. Afbeeldingen worden bij conversie niet automatisch geschaald.",
+        "**Voor AVIF gelden aparte limieten.** Alleen geverifieerde statische 8-bits SDR-afbeeldingen worden geaccepteerd. Exporteren is afhankelijk van browserondersteuning, met maximaal 4.194.304 pixels in totaal en 4096 px per zijde. Afbeeldingen worden bij conversie niet automatisch geschaald.",
         "JPEG ondersteunt geen transparante achtergronden. Doorzichtige gebieden worden gevuld met de geselecteerde kleur, die standaard wit is. Format- en kwaliteitsinstellingen kunnen een invloed hebben op detail, kleur en bestandsgrootte; geconverteerde afbeeldingen mogen niet kleiner zijn.",
         "De algemene bronprivacy-informatie, zoals EXIF en GPS-gegevens, wordt standaard verwijderd. De geavanceerde modus kan de ondersteunde auteurs- en auteursrechtenvelden behouden, momenteel alleen bij het omzetten van JPEG bronnen naar JPEG, PNG of WebP. De noodzakelijke oriëntatie- en kleurinformatie kan blijven bestaan; het behoud van volledige metadata, professionele kleurenvertrouwen en afkomstgegevens zijn niet gegarandeerd."
       ],
@@ -4980,7 +4980,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Statik görselleri **PNG, JPEG, WebP ve AVIF** biçimleri arasında dönüştürün. GIF, APNG ve diğer animasyonlu biçimler ile HEIC, TIFF, SVG ve diğer biçimler şu anda desteklenmez. Dosya sayısı, boyutu ve çözünürlük sınırları için araçtaki “Desteklenen biçimler ve sınırlar” bölümüne bakın.",
-        "**AVIF’in ayrı işleme sınırları vardır.** Girdi olarak yalnızca doğrulanmış statik 8 bit SDR görseller desteklenir. Çıktı şu anda yalnızca desteklenen masaüstü cihazlarında, toplam 4.194.304 piksel ve kenar başına 4.096 piksel sınırları içinde kullanılabilir. Dönüştürme sırasında görseller otomatik olarak yeniden boyutlandırılmaz.",
+        "**AVIF’in ayrı işleme sınırları vardır.** Girdi olarak yalnızca doğrulanmış statik 8 bit SDR görseller desteklenir. Dışa aktarma tarayıcı desteğine bağlıdır. Görüntü toplam 4.194.304 pikseli ve kenar başına 4.096 pikseli aşamaz. Dönüştürme sırasında görseller otomatik olarak yeniden boyutlandırılmaz.",
         "JPEG, şeffaf arka planları desteklemiyor. Şeffaf alanlar seçilen renk ile doldurulur, standart olarak beyaz olur. Format ve kalite ayarları detay, renk ve dosya boyutunu etkileyebilir; dönüştürülen görüntüler daha küçük olmayabilir.",
         "EXIF ve GPS verileri gibi yaygın özel üst veriler varsayılan olarak kaldırılır. Gelişmiş modda desteklenen yazar ve telif hakkı alanları yalnızca kaynak JPEG görseli JPEG, PNG veya WebP’ye dönüştürülürken korunabilir. Gerekli yön ve renk bilgileri kalabilir. Üst verilerin tamamının, profesyonel renk doğruluğunun veya kaynak doğrulama bilgilerinin korunması garanti edilmez."
       ],
@@ -5024,7 +5024,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Konversi gambar statis di antara format **PNG, JPEG, WebP, dan AVIF**. GIF, APNG, dan format animasi lainnya, serta HEIC, TIFF, SVG, dan format lainnya, saat ini tidak didukung. Lihat “Format dan batas yang didukung” di alat untuk batas jumlah, ukuran, dan resolusi file.",
-        "**AVIF memiliki batas pemrosesan tersendiri.** Masukan hanya mendukung gambar SDR statis 8-bit yang terverifikasi. Keluaran saat ini hanya tersedia di perangkat desktop yang didukung, dengan batas 4.194.304 piksel secara keseluruhan dan 4.096 piksel per sisi. Dimensi gambar tidak diubah secara otomatis saat dikonversi.",
+        "**AVIF memiliki batas pemrosesan tersendiri.** Masukan hanya mendukung gambar SDR statis 8-bit yang terverifikasi. Ekspor bergantung pada dukungan browser, dengan batas 4.194.304 piksel secara keseluruhan dan 4.096 piksel per sisi. Dimensi gambar tidak diubah secara otomatis saat dikonversi.",
         "JPEG tidak mendukung latar belakang transparan. Ruang transparan diisi dengan warna yang dipilih, yang secara default putih. Format dan pengaturan kualitas dapat mempengaruhi detail, warna dan ukuran file; gambar yang dikonversi mungkin tidak lebih kecil.",
         "Metadata pribadi yang umum, seperti EXIF dan GPS, dihapus secara bawaan. Mode Lanjutan dapat mempertahankan kolom penulis dan hak cipta yang didukung, saat ini hanya saat mengonversi JPEG sumber ke JPEG, PNG, atau WebP. Informasi orientasi dan warna yang diperlukan mungkin tetap ada. Metadata lengkap, akurasi warna profesional, dan kredensial asal-usul tidak dijamin tetap terjaga."
       ],
@@ -5068,7 +5068,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Поддерживается преобразование статических изображений из **PNG, JPEG, WebP и AVIF** и в эти форматы. GIF, APNG и другие анимированные форматы, а также HEIC, TIFF, SVG и прочие форматы пока не поддерживаются. Ограничения по количеству файлов, размеру и разрешению указаны в разделе «Поддерживаемые форматы и ограничения» инструмента.",
-        "**AVIF имеет отдельные пределы переработки** Вход поддерживает только проверенные статические 8 -битные SDR изображения. Выход в настоящее время доступен только на поддерживаемых настольных устройствах, до 4,194,304 пикселей и 4096px с обеих сторон. Во время преобразования изображения автоматически не изменяются.",
+        "**AVIF имеет отдельные пределы переработки** Вход поддерживает только проверенные статические 8 -битные SDR изображения. Экспорт зависит от поддержки браузера. Допустимо до 4 194 304 пикселей и до 4 096 пикселей по каждой стороне. Во время преобразования изображения автоматически не изменяются.",
         "JPEG не поддерживает прозрачные фонды. Прозрачные области заполняются выбранным цветом, который по умолчанию является белым. Настройки формата и качества могут влиять на детали, цвет и размер файла; конвертированные изображения не могут быть меньше.",
         "Информация о конфиденциальности общего источника, такая как данные EXIF и GPS, удаляется по умолчанию. Усовершенствованный режим может сохранить поддерживаемые авторские и авторские права поля, в настоящее время только при конвертации JPEG источники JPEG, PNG или WebP. Необходимая информация о ориентации и цвете может сохраниться; не гарантируется сохранение полных метаданных, профессиональной точности цвета и достоверности происхождения."
       ],
@@ -5112,7 +5112,7 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Konwertuj statyczne obrazy z formatów **PNG, JPEG, WebP i AVIF** i do nich. GIF, APNG i inne formaty animowane oraz HEIC, TIFF, SVG i inne formaty nie są obecnie obsługiwane. Limity liczby plików, rozmiaru i rozdzielczości znajdziesz w sekcji „Wspierane formaty i ograniczenia”.",
-        "**AVIF ma oddzielne ograniczenia przetwarzania** Wpływ obsługuje wyłącznie zweryfikowane obrazy statyczne 8 -bit SDR. Wynik jest obecnie dostępny tylko na obsługiwanych urządzeniach stacjonarnych, do 4,194,304 pikseli i 4096px po obu stronach. Obrazy nie są automatycznie przekształcane podczas konwersji.",
+        "**AVIF ma oddzielne ograniczenia przetwarzania** Wpływ obsługuje wyłącznie zweryfikowane obrazy statyczne 8 -bit SDR. Eksport zależy od obsługi w przeglądarce. Limit to 4 194 304 piksele łącznie i 4096 px na stronę. Obrazy nie są automatycznie przekształcane podczas konwersji.",
         "JPEG nie wspiera przejrzystych warunków. Obszary przejrzyste są wypełnione wybranym kolorem, który jest domyślnie biały. Ustawienia formatu i jakości mogą mieć wpływ na szczegóły, kolor i rozmiar pliku; konwertowane obrazy nie mogą być mniejsze.",
         "Informacje o ochronie prywatności z wspólnych źródeł, takie jak dane EXIF i GPS, są domyślnie usuwane. W trybie zaawansowanym można zachować obsługiwane pola autorskie i prawa autorskie, obecnie tylko podczas konwersji JPEG źródła JPEG, PNG lub WebP. Istnieje możliwość zachowania niezbędnych informacji dotyczących orientacji i kolorów; nie gwarantowane jest zachowanie kompletnych metadanych, profesjonalnej wiary o kolorze i potwierdzeniach pochodzenia."
       ],

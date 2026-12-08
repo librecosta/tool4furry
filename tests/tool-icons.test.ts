@@ -57,6 +57,15 @@ describe('delivered pixel tool icons', () => {
     for (const id of ['unknown', 'fixture-1', '__proto__', 'constructor']) expect(getToolIcon(id)).toBeUndefined();
   });
 
+  it('keeps the sticker icon on a solid pixel grid with three pixels of transparent padding', () => {
+    const icon = pixels('telegram-sticker-maker', 32);
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+      const alpha = icon[(y * 32 + x) * 4 + 3];
+      expect([0, 255]).toContain(alpha);
+      if (x < 3 || y < 3 || x >= 29 || y >= 29) expect(alpha).toBe(0);
+    }
+  });
+
   it.each(iconIds)('%s preserves transparent RGBA and exact 4× nearest-neighbor pixels', id => {
     const small = pixels(id, 32);
     const large = pixels(id, 128);

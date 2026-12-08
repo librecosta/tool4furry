@@ -25,6 +25,9 @@ const { tool, locale } = Astro.props;
 const { title } = getLocalized(tool.copy, locale);
 const content = getToolPageContent(tool, region, undefined, import.meta.env.DEV, locale);
 const related = getRelatedCatalogEntries(tool, region, undefined, import.meta.env.DEV, locale);
+const TelegramPublishingGuide = (import.meta.env.DEV || import.meta.env.T4F_TOOL_TELEGRAM_STICKER_MAKER_AVAILABLE)
+  && tool.id === 'telegram-sticker-maker'
+  ? (await import('../../../components/site/TelegramPublishingGuide.astro')).default : undefined;
 const modelNotices = tool.id === 'background-remover' && tool.status === 'published' && !import.meta.env.DEV;
 ---
 <SiteLayout locale={locale} title={title} fullTitle={content.title} description={content.description} workspace noindex={tool.status === 'draft'} documentScroll={tool.mode !== 'canvas'}>
@@ -41,6 +44,7 @@ const modelNotices = tool.id === 'background-remover' && tool.status === 'publis
       locale={locale}
       client:load
     ><ToolIntro slot="intro" content={content} toolId={tool.id} /></ToolRuntime>
+    {TelegramPublishingGuide && <TelegramPublishingGuide locale={locale} />}
     <ToolGuide content={content} related={related} locale={locale}>
       {modelNotices && <p slot="notices"><a href="/__background-remover/licenses/NOTICE.txt">{backgroundRemoverNoticesLabel[locale]}</a></p>}
     </ToolGuide>
