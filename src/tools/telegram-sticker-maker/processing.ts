@@ -5,6 +5,7 @@ import { decodeChecked } from '../image/browser-codec';
 import { inspectImage } from '../image/inspect-image';
 import { ImageResources } from '../image/resources';
 import { ImageFailure, mime, type ImageInfo } from '../image/types';
+import type { MaskTile } from '../image/mask-edits';
 import type { PixelRequest, PixelResponse } from './compose.worker';
 import { encodeSticker } from './encoding';
 import { AnimationClient } from './animation-client';
@@ -123,8 +124,9 @@ export class StickerProcessor {
     this.animation = undefined;
   }
 
-  compose(source: StickerSource, target: StickerTarget, settings: StickerComposition, mask?: StickerMask) {
-    return this.operation(signal => this.render(source, target, settings, mask, signal));
+  compose(source: StickerSource, target: StickerTarget, settings: StickerComposition, mask?: StickerMask,
+    tiles?: ReadonlyMap<number, MaskTile>) {
+    return this.operation(signal => this.render(source, target, settings, mask, signal, tiles));
   }
 
   encode(pixels: ImageData, target: StickerTarget, settings: StickerEncoding) {
@@ -201,10 +203,13 @@ export class StickerProcessor {
   }
 
   private async render(source: StickerSource, target: StickerTarget, settings: StickerComposition,
-    mask: StickerMask | undefined, signal: AbortSignal) {
+    mask: StickerMask | undefined, signal: AbortSignal, tiles: ReadonlyMap<number, MaskTile> = new Map()) {
     if (mask && mask.input !== source.input) throw new StickerFailure('composition', 'The mask belongs to a different source.');
     this.progress?.({ phase: 'composing' });
-    const response = await this.pixel({ kind: 'compose', bitmap: source.bitmap, target, settings, mask: mask && { probability: mask.probability, model: mask.model } }, signal);
+    const response = await this.pixel({
+      kind: 'compose', bitmap: source.bitmap, target, settings,
+      mask: mask || tiles.size ? { initial: mask && { probability: mask.probability, model: mask.model }, tiles } : undefined,
+    }, signal);
     return response.pixels;
   }
 

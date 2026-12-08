@@ -1,3 +1,4 @@
+import { effectiveAlpha } from '../image/mask-edits';
 import type { CropRect, Size } from '../image-resize-crop/geometry';
 import { defaultStickerTarget, stickerTargets, StickerFailure, type StickerComposition, type StickerTarget } from './spec';
 
@@ -11,7 +12,7 @@ export function alphaBounds(
     let maskIndex = maskStart + y * maskStride;
     for (let x = 0; x < width; x++, maskIndex++) {
       const channel = (y * width + x) * 4 + 3;
-      if (mask) data[channel] = Math.round(data[channel] * mask[maskIndex] / 255);
+      if (mask) data[channel] = effectiveAlpha(data[channel], mask[maskIndex]);
       if (data[channel] < 1) continue;
       left = Math.min(left, x);
       right = Math.max(right, x);

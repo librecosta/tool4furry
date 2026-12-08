@@ -3,7 +3,7 @@ import { blurAlpha, outlineCoverage } from '../src/tools/telegram-sticker-maker/
 import { chooseStickerEncoding } from '../src/tools/telegram-sticker-maker/encoding';
 import { alphaBounds, effectExtents, stickerLayout } from '../src/tools/telegram-sticker-maker/geometry';
 import { fitsStickerDimensions, stickerDefaults, stickerTargets } from '../src/tools/telegram-sticker-maker/spec';
-import { frameFor } from '../src/tools/background-remover/composition';
+import { frameFor } from '../src/tools/image/orientation';
 
 describe('Telegram static sticker geometry', () => {
   it('defines the three byte budgets and scales Photo effects to the target', () => {

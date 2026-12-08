@@ -1,4 +1,4 @@
-import { frameFor } from '../background-remover/composition';
+import { frameFor } from '../image/orientation';
 import type { CropRect } from '../image-resize-crop/geometry';
 import { applyEffects, surface } from './alpha-effects';
 import { stickerLayout } from './geometry';

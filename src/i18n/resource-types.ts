@@ -10,6 +10,7 @@ import type { en as fileHash } from './resources/file-hash';
 import type { en as general } from './resources/general';
 import type { en as imageCompressor } from './resources/image-compressor';
 import type { en as imageConverter } from './resources/image-converter';
+import type { en as imageMask } from './resources/image-mask';
 import type { en as imageResizeCrop } from './resources/image-resize-crop';
 import type { en as imageWatermark } from './resources/image-watermark';
 import type { en as image } from './resources/image';
@@ -48,6 +49,7 @@ export type Source =
   & typeof general
   & typeof imageCompressor
   & typeof imageConverter
+  & typeof imageMask
   & typeof imageResizeCrop
   & typeof imageWatermark
   & typeof image

@@ -1,3 +1,5 @@
+import { MaskControls, type ColorSettings } from '../image/MaskControls';
+import { defaultBrush, defaultColorSettings, magicDirection } from '../image/mask-tools';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import { ArrowArcLeftIcon, ArrowArcRightIcon, CircleHalfIcon, ColumnsIcon, ExportIcon, FolderOpenIcon, ImageIcon, LockSimpleIcon, PaintBucketIcon, SelectionForegroundIcon } from '@phosphor-icons/react';
 import type { PercentCrop } from 'react-image-crop';
@@ -12,15 +14,16 @@ import { saveBlob } from '../general/ui';
 import { constrainCrop, fromPercent, fullCrop, toPercent, type CropRect } from '../image-resize-crop/geometry';
 import type { PreviewPoint } from '../image/preview-geometry';
 import type { ToolProps } from '../types';
-import { frameFor, mapRect, rotate, type Composition, type OutputBackground } from './composition';
+import { frameFor, mapRect, rotate } from '../image/orientation';
+import type { Composition, OutputBackground } from './composition';
 import { detectRemovalDevice } from './device';
-import { adjustmentTools, compareShortcut, editingTools, historyShortcutLabels, magicDirection, type EditingTool } from './editing-tools';
+import { adjustmentTools, compareShortcut, editingTools, historyShortcutLabels, type EditingTool } from './editing-tools';
 import { BackgroundControls, type BackgroundFit, type BackgroundKind, type PreviewBackdrop } from './BackgroundControls';
-import { CropControls, ExportControls, MaskAdjustment, MaskControls,
-  type ColorSettings, type TransformAction } from './EditingControls';
+import { CropControls, ExportControls, MaskAdjustment,
+  type TransformAction } from './EditingControls';
 import { BackgroundRemoval, type InferenceState } from './inference-client';
 import { KeyboardShortcuts } from './KeyboardShortcuts';
-import { adjustMask } from './mask-edits';
+import { adjustMask } from '../image/mask-edits';
 import { defaultSelection, type Backend, type DeviceCapabilities, type Model } from './protocol';
 import { RemovalCanvas } from './RemovalCanvas';
 import { RemovalCrop } from './RemovalCrop';
@@ -28,7 +31,7 @@ import { canTrimExport, RemovalImage, scaledExportSize, TransparentJpegError,
   type ExportSettings, type ImagePreview, type PreviewMode } from './removal-image';
 import { phaseLabels, ProcessingNotice, RemovalControls } from './RemovalControls';
 import { ToolbarPanel } from './ToolbarPanel';
-import { useColorEditing } from './use-color-editing';
+import { useColorEditing } from '../image/use-color-editing';
 import { WorkspaceActions } from './WorkspaceActions';
 import s from './BackgroundRemover.module.scss';
 
@@ -87,8 +90,8 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const [error, setError] = useState<PlainMessageKey>();
   const [tool, setTool] = useState<EditingTool>('view');
   const [settings, setSettings] = useState<SettingsPanel>();
-  const [brush, setBrush] = useState({ size: 38, hardness: 75 });
-  const [colorSettings, setColorSettings] = useState<ColorSettings>({ scope: 'connected', tolerance: 12 });
+  const [brush, setBrush] = useState(defaultBrush);
+  const [colorSettings, setColorSettings] = useState<ColorSettings>(defaultColorSettings);
   const [adjustment, setAdjustment] = useState(0);
   const [cropSelection, setCropSelection] = useState<PercentCrop>();
   const [backgroundDraft, setBackgroundDraft] = useState<OutputBackground>();
@@ -332,8 +335,8 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     }, response => {
       if (liveSource.current !== source || source.editor.mask !== currentMask) return;
       if ('error' in response) {
-        setError(response.error === 'transparent' ? 'background-remover.error.transparentSample' : 'background-remover.error.pixels');
-      } else if (source.editor.replaceMask(response.mask)) {
+        setError(response.error === 'transparent' ? 'image-mask.error.transparentSample' : 'image-mask.error.pixels');
+      } else if ('mask' in response && source.editor.replaceMask(response.mask)) {
         setMode(previous => previous === 'original' ? 'result' : previous);
         refresh();
       }
@@ -611,7 +614,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
           onReset={() => { cancelMaskPreview(); editor?.resetMask(); setMode('result'); refresh(); }} />
           : cropOpen ? <CropControls t={t} disabled={editingDisabled} onTransform={transform}
             onSelectAll={() => setCropSelection(fullSelection)} onApply={applyCrop} onCancel={cancelCrop} />
-          : <MaskControls key={sourceKey} t={t} tool={tool} brush={brush} onBrush={setBrush}
+          : <MaskControls className={s.controlSection} key={sourceKey} t={t} tool={tool} brush={brush} onBrush={setBrush}
             pending={magicPending} colorSettings={colorSettings} onColorSettings={setColorSettings}
             disabled={editingDisabled || mode === 'compare'} />)}
       </RemovalControls>

@@ -1,3 +1,4 @@
+import type { MaskTile } from '../image/mask-edits';
 import type { Failure } from '../background-remover/protocol';
 import { ImageFailure } from '../image/types';
 import { StickerProcessor, type StickerMask, type StickerProgress, type StickerSource } from './processing';
@@ -15,6 +16,8 @@ type State = 'queued' | 'processing' | 'ready' | 'adjustment' | 'failed' | 'canc
 type Workspace = { workflow: StickerWorkflow; target: StickerTarget; global: StickerFields };
 type Local = { fields: Partial<StickerFields>; geometry: StickerGeometry };
 type Plan = { settings: StickerSettings; compose: string; encode: string; video?: VideoSettings };
+type Segmentation = { model: StickerFields['model']; force: boolean; wasm: boolean; result?: { mask?: StickerMask } };
+export type StickerEditMask = { segmentation: Segmentation; tiles: ReadonlyMap<number, MaskTile> };
 export type StickerSourcePreview = { blob: Blob; width: number; height: number };
 export type StickerItem = {
   id: number;
@@ -31,6 +34,7 @@ export type StickerItem = {
   issue?: Issue;
   wasmRetry?: boolean;
   local: Local;
+  mask?: StickerEditMask;
 };
 type Item = StickerItem & {
   version: number;
@@ -38,13 +42,13 @@ type Item = StickerItem & {
   pending: boolean;
   invalid?: boolean;
   kind?: 'static' | 'animation';
-  segmented?: { model: StickerFields['model']; mask?: StickerMask };
+  mask: StickerEditMask;
   compositionFor?: string;
-  force?: boolean;
-  wasm?: boolean;
+  composedMask?: StickerEditMask;
 };
 type LocalEdit = { id: number; revision: number; local: Local; name?: string };
-type Edit = { workspace?: Workspace; locals?: LocalEdit[] };
+type MaskEdit = { id: number; revision: number; mask: StickerEditMask; bytes: number };
+type Edit = { workspace?: Workspace; locals?: LocalEdit[]; masks?: MaskEdit[] };
 type Entry = { before: Edit; after: Edit };
 type Job = { item: Item; version: number; cancelled?: boolean };
 
@@ -56,6 +60,10 @@ export type StickerView = Workspace & {
   canRedo: boolean;
 };
 
+const emptyMask = (model: StickerFields['model'], force = false, wasm = false): StickerEditMask => ({
+  segmentation: { model, force, wasm }, tiles: new Map(),
+});
+const fieldModel = (workspace: Workspace, local: Local) => local.fields.model ?? workspace.global.model;
 const localDefaults = (): Local => ({ fields: {}, geometry: initialGeometry });
 const workspaceDefaults = (): Workspace => ({
   workflow: defaultStickerWorkflow, target: defaultStickerTarget, global: stickerFields(defaultStickerWorkflow),
@@ -117,8 +125,9 @@ export class StickerSession {
   private publish() {
     if (this.disposed) return;
     const items = this.items.map(({ id, revision, file, name, source, media, preview, composition, output, progress,
-      state, issue, wasmRetry, local }) => ({
+      state, issue, wasmRetry, local, mask }) => ({
       id, revision, file, name, source, media, preview, composition, output, progress, state, issue, wasmRetry, local,
+      mask: this.workspace.workflow !== 'animation' && mask.segmentation.result ? mask : undefined,
     }));
     this.view = { ...this.workspace, items, current: items.find(item => item.id === this.currentId),
       active: items.find(item => item.id === this.active?.item.id && item.state === 'processing'),
@@ -137,7 +146,7 @@ export class StickerSession {
   }
 
   private newItem(file: File, id = ++this.nextId, revision = 0, local = localDefaults(), name = ''): Item {
-    return { id, revision, file, name, local, state: 'queued', pending: true, version: 0, plan: this.makePlan(local) };
+    return { id, revision, file, name, local, mask: emptyMask(fieldModel(this.workspace, local)), state: 'queued', pending: true, version: 0, plan: this.makePlan(local) };
   }
 
   add(files: readonly File[]) {
@@ -152,6 +161,7 @@ export class StickerSession {
     const item = this.find(id);
     if (!item) return;
     this.commitGesture();
+    this.forgetMaskEdits(new Set([id]));
     if (this.active?.item === item) this.interrupt();
     if (!this.running && this.workspace.workflow === 'animation') this.processor.releaseAnimation();
     if (!this.running && this.decoded?.item === item) this.releaseSource();
@@ -164,6 +174,7 @@ export class StickerSession {
   remove(ids: ReadonlySet<number>) {
     if (!ids.size) return;
     this.commitGesture();
+    this.forgetMaskEdits(ids);
     if (this.active && ids.has(this.active.item.id)) this.interrupt();
     if (!this.running && this.workspace.workflow === 'animation') this.processor.releaseAnimation();
     if (!this.running && this.decoded && ids.has(this.decoded.item.id)) this.releaseSource();
@@ -257,9 +268,54 @@ export class StickerSession {
       locals: scope === 'all' ? this.items.map(({ id, revision }) => ({ id, revision, local: localDefaults() })) : undefined });
   }
 
+  commitMask(key: string, expected: StickerEditMask, tiles: readonly MaskTile[]) {
+    const item = this.view.current && this.find(this.view.current.id);
+    if (!item || mediaKey(item) !== key || item.mask !== expected || !item.mask.segmentation.result || item.plan.video || !tiles.length) return;
+    const merged = new Map(expected.tiles);
+    for (const tile of tiles) merged.set(tile.key, tile);
+    const mask = { segmentation: expected.segmentation, tiles: merged };
+    this.edit({ masks: [{ id: item.id, revision: item.revision, mask,
+      bytes: tiles.reduce((sum, tile) => sum + tile.values.byteLength, 0) }] });
+    return mask;
+  }
+
+  private resetMask(item: Item, mask: StickerEditMask): MaskEdit {
+    const probability = item.mask.segmentation.result?.mask?.probability.values.byteLength ?? 0;
+    const tiles = [...item.mask.tiles.values()].reduce((sum, tile) => sum + tile.values.byteLength, 0);
+    return { id: item.id, revision: item.revision, mask, bytes: probability + tiles };
+  }
+
+  private resolveMaskChanges(edit: Edit): Edit {
+    const workspace = edit.workspace ?? this.workspace;
+    if (workspace.workflow === 'animation' || (!edit.workspace && !edit.locals)) return edit;
+    const masks = [...edit.masks ?? []];
+    const nextLocal = new Map(edit.locals?.map(({ id, local }) => [id, local]));
+    const specified = new Set(masks.map(({ id }) => id));
+    for (const item of this.items) {
+      if (specified.has(item.id)) continue;
+      const model = fieldModel(workspace, nextLocal.get(item.id) ?? item.local);
+      if (item.mask.segmentation.model !== model) masks.push(this.resetMask(item, emptyMask(model)));
+    }
+    return masks.length ? { ...edit, masks } : edit;
+  }
+
+  private forgetMaskEdits(ids: ReadonlySet<number>) {
+    for (const stack of [this.undoStack, this.redoStack]) {
+      for (let i = stack.length - 1; i >= 0; i--) {
+        const { before, after } = stack[i];
+        for (const edit of [before, after]) edit.masks = edit.masks?.filter(({ id }) => !ids.has(id));
+        if (!after.workspace && !after.locals?.length && !after.masks?.length) stack.splice(i, 1);
+      }
+    }
+  }
+
   private snapshot(edit: Edit): Edit {
     return {
       workspace: edit.workspace ? this.workspace : undefined,
+      masks: edit.masks?.flatMap(change => {
+        const item = this.find(change.id);
+        return item?.revision === change.revision ? [{ ...change, mask: item.mask }] : [];
+      }),
       locals: edit.locals?.flatMap(({ id, revision, name }) => {
         const item = this.find(id);
         return item?.revision === revision ? [{ id, revision, local: item.local, name: name === undefined ? undefined : item.name }] : [];
@@ -267,7 +323,7 @@ export class StickerSession {
     };
   }
 
-  private apply(edit: Edit, forceRemoval?: Item) {
+  private apply(edit: Edit) {
     const wasAnimation = this.workspace.workflow === 'animation';
     if (edit.workspace) this.workspace = edit.workspace;
     const switchedMedium = wasAnimation !== (this.workspace.workflow === 'animation');
@@ -278,23 +334,34 @@ export class StickerSession {
       item.local = local;
       if (name !== undefined) item.name = name;
     }
+    const changedMasks = new Set<Item>();
+    const setMask = (item: Item, mask: StickerEditMask) => {
+      if (item.mask === mask) return;
+      if (item.mask.segmentation !== mask.segmentation && this.active?.item === item &&
+        item.progress?.phase === 'segmenting') this.interrupt();
+      item.mask = mask;
+      changedMasks.add(item);
+    };
+    for (const { id, revision, mask } of edit.masks ?? []) {
+      const item = this.find(id);
+      if (item?.revision === revision) setMask(item, mask);
+    }
     for (const item of this.items) {
       const plan = this.makePlan(item.local);
       const previous = item.plan;
       item.plan = plan;
+      // Assets added after a workspace edit have no mask snapshot in that history entry.
+      if (!plan.video && item.mask.segmentation.model !== plan.settings.removal.model) {
+        setMask(item, emptyMask(plan.settings.removal.model));
+      }
       if (switchedMedium) {
         item.preview = undefined;
         item.invalid = false;
         this.request(item);
         continue;
       }
-      if (previous.settings.removal.model !== plan.settings.removal.model) {
-        item.segmented = undefined;
-        item.force = item.wasm = undefined;
-        if (item !== forceRemoval && this.active?.item === item && item.progress?.phase === 'segmenting') this.interrupt();
-      }
-      if (item === forceRemoval) this.requestRemoval(item, false);
-      else if (!item.invalid && (previous.compose !== plan.compose || previous.encode !== plan.encode)) {
+      if (!item.invalid && ((!plan.video && changedMasks.has(item)) ||
+        previous.compose !== plan.compose || previous.encode !== plan.encode)) {
         if (plan.video && this.active?.item === item) this.interrupt();
         this.request(item);
       }
@@ -304,17 +371,22 @@ export class StickerSession {
 
   private remember(entry: Entry) {
     this.undoStack.push(entry);
-    if (this.undoStack.length > 40) this.undoStack.shift();
+    const bytes = ({ after }: Entry) => after.masks?.reduce((sum, edit) => sum + edit.bytes, 0) ?? 0;
+    let retained = this.undoStack.reduce((sum, edit) => sum + bytes(edit), 0);
+    while (this.undoStack.length > 1 && (this.undoStack.length > 40 || retained > 64 * 1024 * 1024)) {
+      retained -= bytes(this.undoStack.shift()!);
+    }
     this.redoStack.length = 0;
   }
 
-  private edit(after: Edit, live = false, forceRemoval?: Item) {
+  private edit(after: Edit, live = false) {
+    after = this.resolveMaskChanges(after);
     if (live) this.gesture ??= this.snapshot(after);
     else {
       this.commitGesture();
       this.remember({ before: this.snapshot(after), after });
     }
-    this.apply(after, forceRemoval);
+    this.apply(after);
   }
 
   commitGesture() {
@@ -349,24 +421,12 @@ export class StickerSession {
   rerun(id: number, wasm = false) {
     const item = this.find(id);
     if (!item || item.invalid || item.plan.video || item.kind === 'animation') return;
-    if (item.plan.settings.removal.model === 'original') {
-      if (wasm) return;
-      const fields = { ...item.local.fields, model: 'u2netp' as const };
-      this.edit(this.localEdit(item, { ...item.local, fields }), false, item);
-      return;
-    }
-    this.commitGesture();
-    this.requestRemoval(item, wasm);
-    this.schedule();
-  }
-
-  private requestRemoval(item: Item, wasm: boolean) {
-    if (this.active?.item === item) this.interrupt();
-    item.force = true;
-    item.wasm = wasm;
-    item.segmented = undefined;
-    item.compositionFor = undefined;
-    this.request(item);
+    const selected = item.mask.segmentation.model;
+    if (selected === 'original' && wasm) return;
+    const model = selected === 'original' ? 'u2netp' : selected;
+    const edit = selected === 'original'
+      ? this.localEdit(item, { ...item.local, fields: { ...item.local.fields, model } }) : {};
+    this.edit({ ...edit, masks: [this.resetMask(item, emptyMask(model, true, wasm))] });
   }
 
   cancel(ids: ReadonlySet<number>) {
@@ -407,7 +467,7 @@ export class StickerSession {
 
   private next() {
     const current = this.items.find(item => item.id === this.currentId);
-    if (this.gesture) return !current?.plan.video && current?.pending && current.compositionFor !== current.plan.compose ? current : undefined;
+    if (this.gesture) return !current?.plan.video && current?.pending && (current.compositionFor !== current.plan.compose || current.composedMask !== current.mask) ? current : undefined;
     return current?.pending ? current : this.items.find(item => item.pending);
   }
 
@@ -496,20 +556,22 @@ export class StickerSession {
       return;
     }
     const { removal, composition, target, encoding } = plan.settings;
-    if (!item.composition || item.compositionFor !== plan.compose) {
+    const editMask = item.mask;
+    if (!item.composition || item.compositionFor !== plan.compose || item.composedMask !== editMask) {
       const source = await this.open(job);
-      if (!source || !this.isPresent(job) || item.plan.settings.removal.model !== removal.model) return;
-      if (item.segmented?.model !== removal.model) {
-        const mask = await this.processor.segment(source, { ...removal, force: !!item.force, backend: item.wasm ? 'wasm' : undefined });
-        if (!this.isPresent(job) || item.plan.settings.removal.model !== removal.model) return;
-        item.segmented = { model: removal.model, mask };
-        item.force = false;
+      const segment = editMask.segmentation;
+      if (!source || !this.isPresent(job) || item.mask.segmentation !== segment) return;
+      if (!segment.result) {
+        const mask = await this.processor.segment(source, { ...removal, force: segment.force, backend: segment.wasm ? 'wasm' : undefined });
+        if (!this.isPresent(job) || item.mask.segmentation !== segment) return;
+        segment.result = { mask };
       }
-      if (item.plan.compose !== plan.compose) return;
-      const pixels = await this.processor.compose(source, target, composition, item.segmented.mask);
-      if (!this.isPresent(job) || item.plan.compose !== plan.compose) return;
+      if (item.plan.compose !== plan.compose || item.mask !== editMask) return;
+      const pixels = await this.processor.compose(source, target, composition, segment.result.mask, editMask.tiles);
+      if (!this.isPresent(job) || item.plan.compose !== plan.compose || item.mask !== editMask) return;
       item.composition = pixels;
       item.compositionFor = plan.compose;
+      item.composedMask = editMask;
       this.publish();
     }
     if (!this.isLatest(job)) return;

@@ -125,6 +125,10 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
 
   const editing: StickerCanvasEditing | undefined = advanced && current ? {
     geometry: current.local.geometry, cropping, crop: onCrop, toggleCrop,
+    maskEditing: animating ? undefined : {
+      mask: current.mask,
+      commit: (expected, tiles) => session.commitMask(mediaKey(current), expected, tiles),
+    },
     endCrop: () => session.commitGesture(),
     changeGeometry: geometry => session.setGeometry(geometry),
   } : undefined;

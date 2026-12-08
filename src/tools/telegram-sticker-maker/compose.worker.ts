@@ -1,5 +1,4 @@
-import { createInitialMask } from '../background-remover/mask';
-import type { Model, Probability } from '../background-remover/protocol';
+import { stickerMaskPixels, type MaskPixels } from './sticker-mask';
 import { assertCrop, fullCrop, type CropRect } from '../image-resize-crop/geometry';
 import { surface } from './alpha-effects';
 import { alphaBounds } from './geometry';
@@ -8,7 +7,7 @@ import { StickerFailure, type StickerComposition, type StickerTarget } from './s
 
 export type PixelRequest =
   | { bitmap: ImageBitmap; kind: 'transparency' }
-  | { bitmap: ImageBitmap; kind: 'compose'; target: StickerTarget; settings: StickerComposition; mask?: { probability: Probability; model: Model } };
+  | { bitmap: ImageBitmap; kind: 'compose'; target: StickerTarget; settings: StickerComposition; mask?: MaskPixels };
 export type PixelResponse =
   | { kind: 'transparency'; hasTransparentBackground: boolean }
   | { kind: 'compose'; pixels: ImageData }
@@ -36,10 +35,10 @@ function hasTransparentBackground(bitmap: ImageBitmap) {
   return false;
 }
 
-function compose({ bitmap, settings, target, mask: modelMask }: Extract<PixelRequest, { kind: 'compose' }>) {
+function compose({ bitmap, settings, target, mask: editableMask }: Extract<PixelRequest, { kind: 'compose' }>) {
   const crop = settings.crop ?? fullCrop(bitmap);
   assertCrop(crop, bitmap);
-  const mask = modelMask && createInitialMask(bitmap, modelMask.probability, modelMask.model);
+  const mask = editableMask && stickerMaskPixels(bitmap, editableMask);
   const { width, height } = crop;
   const input = surface(width, mask ? height : Math.min(height, rowsPerRead));
   if (mask) input.drawImage(bitmap, crop.x, crop.y, width, height, 0, 0, width, height);

@@ -1,3 +1,4 @@
+import { magicDirection } from '../image/mask-tools';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { CornersOutIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
@@ -6,10 +7,11 @@ import { Tooltip } from '../../ui/Tooltip';
 import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewPoint, type PreviewSize, type PreviewView } from '../image/preview-geometry';
 import { fullCrop } from '../image-resize-crop/geometry';
 import { ComparisonDivider } from '../../ui/ComparisonDivider';
-import { frameFor, type Composition } from './composition';
+import { frameFor } from '../image/orientation';
+import type { Composition } from './composition';
 import type { PreviewBackdrop } from './BackgroundControls';
-import { canvasTools, magicDirection, type EditingTool } from './editing-tools';
-import type { Brush, Mask } from './mask-edits';
+import { canvasTools, type EditingTool } from './editing-tools';
+import type { Brush, Mask } from '../image/mask-edits';
 import type { PreviewMode, RemovalImage } from './removal-image';
 import s from './BackgroundRemover.module.scss';
 

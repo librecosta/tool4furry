@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { StickerSession } from '../src/tools/telegram-sticker-maker/session';
+import { mediaKey, StickerSession } from '../src/tools/telegram-sticker-maker/session';
 import type { StickerIntake, StickerSource } from '../src/tools/telegram-sticker-maker/processing';
 import type { StickerOutput } from '../src/tools/telegram-sticker-maker/encoding';
 import type { MediaSource, VideoOutput } from '../src/tools/telegram-sticker-maker/animation-spec';
@@ -33,6 +33,102 @@ beforeEach(() => {
   processor.segment.mockResolvedValue({ probability: { values: new Float32Array([1]) } });
   processor.compose.mockResolvedValue({ width: 512, height: 256 });
   processor.encode.mockResolvedValue(output());
+});
+
+describe('sticker mask edits', () => {
+  const tile = { key: 0, rect: { x: 0, y: 0, width: 2, height: 1 }, values: new Uint8ClampedArray([0, 255]) };
+
+  it('uses the latest per-asset mask without segmenting for edits, history or format changes', async () => {
+    const session = new StickerSession(() => {});
+    session.add([file('one.png'), file('two.png')]);
+    await settled(session);
+    const [one, two] = session.view.items;
+    session.commitMask(mediaKey(one), one.mask!, [tile]);
+    expect(session.view.current?.output).toBeUndefined();
+    await settled(session);
+    expect(processor.compose.mock.lastCall?.[4].get(0)).toBe(tile);
+    expect(session.view.items[1].mask?.tiles.size).toBe(0);
+    session.select(two.id);
+    expect(session.commitMask(mediaKey(one), one.mask!, [tile])).toBeUndefined();
+    session.select(one.id);
+    session.setField('current', 'format', 'webp');
+    await settled(session);
+    session.undo();
+    await settled(session);
+    session.undo();
+    await settled(session);
+    expect(session.view.current?.mask?.tiles.size).toBe(0);
+    session.redo();
+    await settled(session);
+    expect(session.view.current?.mask?.tiles.get(0)).toBe(tile);
+    expect(processor.segment).toHaveBeenCalledTimes(2);
+  });
+
+  it('undoes a forced resegmentation and a model switch with the earlier edited mask', async () => {
+    const session = new StickerSession(() => {});
+    session.add([file()]);
+    await settled(session);
+    const first = session.view.current!;
+    const edited = session.commitMask(mediaKey(first), first.mask!, [tile]);
+    await settled(session);
+    session.rerun(first.id);
+    await settled(session);
+    expect(session.view.current?.mask?.tiles.size).toBe(0);
+    expect(processor.segment).toHaveBeenCalledTimes(2);
+    session.undo();
+    await settled(session);
+    expect(session.view.current?.mask).toBe(edited);
+    session.redo();
+    await settled(session);
+    expect(session.view.current?.mask?.tiles.size).toBe(0);
+    expect(processor.segment).toHaveBeenCalledTimes(2);
+    session.undo();
+    await settled(session);
+    session.setField('global', 'model', 'birefnet');
+    await settled(session);
+    expect(session.view.current?.mask?.tiles.size).toBe(0);
+    session.undo();
+    await settled(session);
+    expect(session.view.current?.mask).toBe(edited);
+    expect(processor.segment).toHaveBeenCalledTimes(3);
+  });
+
+  it('rejects a pending edit after a new generation and drops mask history on replacement', async () => {
+    const session = new StickerSession(() => {});
+    session.add([file()]);
+    await settled(session);
+    const first = session.view.current!;
+    session.commitMask(mediaKey(first), first.mask!, [tile]);
+    await settled(session);
+    const edited = session.view.current!;
+    session.rerun(first.id);
+    expect(session.commitMask(mediaKey(edited), edited.mask!, [tile])).toBeUndefined();
+    await settled(session);
+    session.replace(first.id, file('replacement.png'));
+    await settled(session);
+    expect(session.view.canUndo).toBe(false);
+    expect(session.commitMask(mediaKey(edited), edited.mask!, [tile])).toBeUndefined();
+    expect(session.view.current?.mask?.tiles.size).toBe(0);
+  });
+
+  it('resegments assets added after a global model edit when that edit is undone or redone', async () => {
+    const session = new StickerSession(() => {});
+    session.add([file('first.png')]);
+    await settled(session);
+    session.setField('global', 'model', 'birefnet');
+    await settled(session);
+    session.add([file('newcomer.png')]);
+    await settled(session);
+    expect(session.view.items.map(item => item.mask?.segmentation.model)).toEqual(['birefnet', 'birefnet']);
+    session.undo();
+    await settled(session);
+    expect(session.view.items.map(item => item.mask?.segmentation.model)).toEqual(['u2netp', 'u2netp']);
+    expect(processor.segment).toHaveBeenCalledTimes(4);
+    session.redo();
+    await settled(session);
+    expect(session.view.items.map(item => item.mask?.segmentation.model)).toEqual(['birefnet', 'birefnet']);
+    expect(processor.segment).toHaveBeenCalledTimes(5);
+  });
 });
 
 describe('sticker collection', () => {

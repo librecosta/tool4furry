@@ -10,7 +10,11 @@ import { Tooltip } from '../../ui/Tooltip';
 import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewPoint } from '../image/preview-geometry';
 import { fromPercent, fullCrop, toPercent, type CropRect, type Size } from '../image-resize-crop/geometry';
 import '../image-resize-crop/crop.css';
-import { rotate } from '../background-remover/composition';
+import { frameFor, rotate } from '../image/orientation';
+import { MaskControls, type ColorSettings } from '../image/MaskControls';
+import { defaultBrush, defaultColorSettings, maskTools, type MaskTool } from '../image/mask-tools';
+import { useColorEditing } from '../image/use-color-editing';
+import { StickerMaskCanvas, type StickerMaskEditing } from './StickerMaskCanvas';
 import { initialGeometry, type StickerGeometry } from './settings';
 import type { StickerSourcePreview } from './session';
 import type { Translate } from '../../i18n/runtime';
@@ -26,6 +30,7 @@ export type StickerPreviewState = {
 
 export type StickerCanvasEditing = {
   geometry: StickerGeometry;
+  maskEditing?: StickerMaskEditing;
   cropping: boolean;
   toggleCrop: () => void;
   crop: (crop: CropRect) => void;
@@ -71,6 +76,25 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
   const hasEditTools = !!editing;
   const cropping = editing?.cropping ?? false;
   const geometry = editing?.geometry;
+  const [maskTool, setMaskTool] = useState<MaskTool>();
+  const [brush, setBrush] = useState(defaultBrush);
+  const [color, setColor] = useState<ColorSettings>(defaultColorSettings);
+  const [maskError, setMaskError] = useState<'transparent' | 'pixels'>();
+  const colorEditing = useColorEditing();
+  const { cancel: cancelColor, release: releaseColor } = colorEditing;
+  const space = useRef(false);
+  const maskEditing = editing?.maskEditing;
+  const editable = maskTool && !cropping ? maskEditing?.mask : undefined;
+  const crop = geometry?.crop ?? fullCrop(source);
+  const maskFrame = editable && geometry ? frameFor({ ...geometry, crop }) : undefined;
+
+  useEffect(() => {
+    cancelColor();
+    setMaskError(undefined);
+  }, [editable, crop.x, crop.y, crop.width, crop.height, geometry?.turns, geometry?.flipX, geometry?.flipY, maskTool, cancelColor]);
+  useEffect(() => {
+    if (!editable) { setSpace(false); releaseColor(); }
+  }, [!!editable, releaseColor]);
   const canReset = geometry && (geometry.crop || geometry.turns || geometry.flipX || geometry.flipY);
   const [localMode, setLocalMode] = useState<Preview>(saved?.mode ?? 'result');
   const mode = selectedPreview ?? localMode;
@@ -81,24 +105,35 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
   const [manual, setManual] = useState(saved?.manual ?? initialView);
   const [viewport, setViewport] = useState({ width: 1, height: 1, leftInset: 0, topInset: 0, bottomInset: 0 });
   const stage = useRef<HTMLDivElement>(null);
+  const setSpace = (held: boolean) => {
+    space.current = held;
+    stage.current?.toggleAttribute('data-mask-panning', held);
+  };
   const editToolbar = useRef<HTMLDivElement>(null);
   const modeToolbar = useRef<HTMLDivElement>(null);
   const viewToolbar = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, PreviewPoint>());
   const sourceSize = source;
   const rendered = animated ? (animated.result || animated.composition ? animated.size : undefined) : outputSize ?? pixels;
-  const preview = cropping || sourceOnly || !rendered ? 'original' : mode;
+  const preview = cropping || maskFrame || sourceOnly || !rendered ? 'original' : mode;
   const showOriginal = cropping || preview === 'original' || !rendered;
-  const size = showOriginal ? sourceSize : rendered;
+  const size = maskFrame ?? (showOriginal ? sourceSize : rendered);
   const { topInset, bottomInset } = viewport;
   const sidePadding = 14;
   const leftInset = Math.max(sidePadding, viewport.leftInset);
-  const fit = fitScale(size, {
+  const viewingArea = {
     width: Math.max(1, viewport.width - leftInset - sidePadding),
     height: Math.max(1, viewport.height - topInset - bottomInset),
-  });
-  const view = automatic ? { x: (leftInset - sidePadding) / 2, y: (topInset - bottomInset) / 2, scale: fit }
-    : constrain(manual, size, viewport);
+  };
+  const center = { x: (leftInset - sidePadding) / 2, y: (topInset - bottomInset) / 2 };
+  const fit = fitScale(size, viewingArea);
+  const constrainView = (next: typeof initialView) => {
+    if (!maskFrame) return constrain(next, size, viewport);
+    // A user must be able to pan every source pixel clear of the floating controls.
+    const view = constrain({ ...next, x: next.x - center.x, y: next.y - center.y }, size, viewingArea);
+    return { ...view, x: view.x + center.x, y: view.y + center.y };
+  };
+  const view = automatic ? { ...center, scale: fit } : constrainView(manual);
   const frame = { width: size.width * view.scale, height: size.height * view.scale,
     left: (viewport.width - size.width * view.scale) / 2 + view.x,
     top: (viewport.height - size.height * view.scale) / 2 + view.y };
@@ -123,7 +158,7 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
     if (lower) watcher.observe(lower);
     resize();
     return () => watcher.disconnect();
-  }, [hasEditTools, sourceOnly]);
+  }, [hasEditTools, sourceOnly, !!maskFrame]);
   useEffect(() => {
     onPreviewChange?.({ mode, backdrop, split, automatic, manual });
   }, [mode, backdrop, split, automatic, manual, onPreviewChange]);
@@ -132,7 +167,7 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
   }, [cropping]);
   const update = (next: typeof initialView) => {
     setAutomatic(false);
-    setManual(constrain(next, size, viewport));
+    setManual(constrainView(next));
   };
   const zoom = (next: number, at = { x: 0, y: 0 }) => {
     const range = zoomRange(fit);
@@ -180,12 +215,17 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
       onSelect: () => setAutomatic(true), Icon: FrameCornersIcon },
   ];
 
-  return <div className={editing ? s.editorCanvas : s.quickCanvas}>
+  return <div className={editing ? s.editorCanvas : s.quickCanvas} data-mask-editor={!!maskEditing || undefined}>
     <div ref={stage} role="region" aria-label={t('telegram-sticker-maker.preview')} tabIndex={0} data-sticker-stage
-      aria-busy={updating && !cropping && mode !== 'original' ? true : undefined}
+      aria-busy={colorEditing.pending || updating && !cropping && !maskFrame && mode !== 'original' ? true : undefined}
+      aria-description={maskFrame ? t('telegram-sticker-maker.maskCanvasHint') : undefined}
       className={s.stage} data-backdrop={backdrop} data-preview={preview} data-cropping={cropping || undefined}
       onPointerDown={event => {
-        if (cropping || event.button !== 0) return;
+        if (cropping || event.button !== 0 && !(maskFrame && event.button === 1)) return;
+        if (maskFrame) {
+          event.preventDefault();
+          event.currentTarget.focus({ preventScroll: true });
+        }
         event.currentTarget.setPointerCapture(event.pointerId);
         pointers.current.set(event.pointerId, pointer(event));
       }}
@@ -193,8 +233,19 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
       onPointerUp={event => pointers.current.delete(event.pointerId)}
       onLostPointerCapture={event => pointers.current.delete(event.pointerId)}
       onPointerCancel={event => pointers.current.delete(event.pointerId)}
+      onBlur={() => setSpace(false)}
+      onKeyUp={event => { if (event.key === ' ') setSpace(false); }}
       onKeyDown={event => {
         if (event.target !== event.currentTarget || cropping) return;
+        if (maskFrame && event.key === ' ') {
+          event.preventDefault();
+          setSpace(true);
+          return;
+        }
+        if (maskFrame && event.key === 'Escape') {
+          setMaskTool(undefined);
+          return;
+        }
         const shifts: Record<string, PreviewPoint> = {
           ArrowLeft: { x: -32, y: 0 }, ArrowRight: { x: 32, y: 0 },
           ArrowUp: { x: 0, y: -32 }, ArrowDown: { x: 0, y: 32 },
@@ -216,7 +267,11 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
               sDragHandle: t('telegram-sticker-maker.resizeS'), swDragHandle: t('telegram-sticker-maker.resizeSw'), wDragHandle: t('telegram-sticker-maker.resizeW') }}>
             {originalImage}
           </ReactCrop>
-        </div> : comparison ? <>
+        </div> : maskFrame && editable && maskTool && maskEditing ? <StickerMaskCanvas
+          original={original} size={sourceSize} crop={crop} frame={maskFrame} scale={view.scale}
+          mask={editable} commit={maskEditing.commit} tool={maskTool} brush={brush} color={color}
+          colorEditing={colorEditing} allowPan={() => space.current} error={setMaskError}
+        /> : comparison ? <>
           <div className={s.comparePlane} style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>{originalImage}</div>
           <div className={s.comparePlane} style={{ clipPath: `inset(0 0 0 ${split}%)` }}>{resultImage}</div>
         </> : showOriginal ? originalImage : resultImage}
@@ -225,8 +280,20 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
         label={t('telegram-sticker-maker.compare')} beforeLabel={t('telegram-sticker-maker.before')} afterLabel={t('telegram-sticker-maker.after')} />}
     </div>
     {editing && <div ref={editToolbar} className={s.editTools} role="group" aria-label={t('telegram-sticker-maker.canvasTools')}>
-      {icon(t('telegram-sticker-maker.pan'), () => { if (cropping) editing.toggleCrop(); }, HandPalmIcon, !cropping)}
-      {icon(t(cropping ? 'telegram-sticker-maker.exitCrop' : 'telegram-sticker-maker.crop'), editing.toggleCrop, CropIcon, cropping)}
+      {icon(t('telegram-sticker-maker.pan'), () => {
+        setMaskTool(undefined);
+        if (cropping) editing.toggleCrop();
+      }, HandPalmIcon, !cropping && !maskTool)}
+      {maskEditing && <div className={s.maskTools}>
+        {maskTools.map(({ id, label, icon: Icon }) => icon(t(label), () => {
+          if (cropping) editing.toggleCrop();
+          setMaskTool(id);
+        }, Icon, id === maskTool, !maskEditing.mask))}
+      </div>}
+      {icon(t(cropping ? 'telegram-sticker-maker.exitCrop' : 'telegram-sticker-maker.crop'), () => {
+        setMaskTool(undefined);
+        editing.toggleCrop();
+      }, CropIcon, cropping)}
       {!cropping && <>
         <DropdownMenu trigger={<IconButton size="compact" variant="ghost" label={t('telegram-sticker-maker.transform')}
           title={t('telegram-sticker-maker.transform')}><ArrowClockwiseIcon size={18} aria-hidden /></IconButton>}>
@@ -243,13 +310,18 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
           () => editing.changeGeometry({ ...initialGeometry, crop: undefined }), ArrowCounterClockwiseIcon, undefined, !canReset)}
       </>}
     </div>}
-    {!sourceOnly && <div ref={modeToolbar} className={`${s.previewToolbar} ${s.previewModeToolbar}`}>
+    {!sourceOnly && <div ref={modeToolbar} className={`${s.previewToolbar} ${s.previewModeToolbar}${maskFrame ? ' ' + s.maskToolbar : ''}`}>
       {editing?.cropping ? <>
         <span className={s.cropLabel}>{t('telegram-sticker-maker.croppingSource')}</span>
         {editing.geometry.crop && <Button size="compact" variant="ghost" onClick={() => editing.changeGeometry({ crop: undefined })}>
           {t('telegram-sticker-maker.fullCrop')}
         </Button>}
-      </> : previewControl}
+      </> : maskFrame && maskTool ? <MaskControls t={t} tool={maskTool} brush={brush} onBrush={setBrush}
+        colorSettings={color} onColorSettings={setColor} pending={colorEditing.pending} disabled={colorEditing.pending}
+        compact className={s.maskControls} /> : previewControl}
+      {maskFrame && maskError && <span className={s.maskError} role="status">
+        {t(maskError === 'transparent' ? 'image-mask.error.transparentSample' : 'image-mask.error.pixels')}
+      </span>}
     </div>}
     <div ref={viewToolbar} className={`${s.previewToolbar} ${s.previewViewToolbar}`}>
       <PreviewBackdropControl value={backdrop} onChange={setBackdrop} t={t} />
