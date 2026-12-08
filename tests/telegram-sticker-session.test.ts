@@ -133,9 +133,10 @@ describe('sticker collection', () => {
     session.add([file()]);
     await settled(session);
 
-    session.setSingleFormat('webp');
+    session.setField('current', 'format', 'webp');
     await settled(session);
     expect(processor.encode.mock.lastCall?.[2]).toEqual({ format: 'webp', quality: .95 });
+    expect(session.view.current?.local.fields).toEqual({ format: 'webp' });
     session.undo();
     await settled(session);
     expect(processor.encode.mock.lastCall?.[2]).toEqual({ format: 'auto' });
@@ -145,13 +146,43 @@ describe('sticker collection', () => {
     await settled(session);
     session.setField('current', 'quality', .73);
     await settled(session);
-    session.setSingleFormat('png');
+    session.setField('current', 'format', 'png');
     await settled(session);
-    session.setSingleFormat('webp');
+    session.setField('current', 'format', 'webp');
     await settled(session);
     expect(processor.encode.mock.lastCall?.[2]).toEqual({ format: 'webp', quality: .73 });
     expect(processor.segment).toHaveBeenCalledTimes(1);
     expect(processor.compose).toHaveBeenCalledTimes(1);
+  });
+
+  it('applies scoped WebP settings without recomposing assets or replacing local format and quality', async () => {
+    const session = new StickerSession(() => {});
+    session.add([file('local-format.png'), file('local-quality.png'), file('inherited.png')]);
+    await settled(session);
+    const [localFormat, localQuality] = session.view.items;
+    session.select(localFormat.id);
+    session.setField('current', 'format', 'png');
+    await settled(session);
+    session.select(localQuality.id);
+    session.setField('current', 'quality', .73);
+
+    processor.encode.mockClear();
+    session.setField('global', 'format', 'webp');
+    await settled(session);
+    expect(processor.encode.mock.calls.map(call => call[2])).toEqual([
+      { format: 'webp', quality: .73 }, { format: 'webp', quality: .95 },
+    ]);
+    session.setField('global', 'quality', .81);
+    await settled(session);
+    expect(processor.encode).toHaveBeenCalledTimes(3);
+    expect(processor.encode.mock.lastCall?.[2]).toEqual({ format: 'webp', quality: .81 });
+
+    session.inherit('quality');
+    await settled(session);
+    expect(processor.encode).toHaveBeenCalledTimes(4);
+    expect(processor.encode.mock.lastCall?.[2]).toEqual({ format: 'webp', quality: .81 });
+    expect(processor.compose).toHaveBeenCalledTimes(3);
+    expect(processor.segment).toHaveBeenCalledTimes(3);
   });
 
   it('forces one quick removal when no model is selected and reuses that mask for composition edits', async () => {

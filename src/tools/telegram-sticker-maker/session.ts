@@ -3,7 +3,7 @@ import { ImageFailure } from '../image/types';
 import { StickerProcessor, type StickerMask, type StickerProgress, type StickerSource } from './processing';
 import type { StickerOutput } from './encoding';
 import { canEncodeRange, selectedRange, type MediaSource, type TimeRange, type VideoOutput, type VideoSettings } from './animation-spec';
-import { defaultStickerTarget, defaultStickerWorkflow, defaultWebpQuality, StickerFailure, type StickerSettings, type StickerTarget, type StickerWorkflow } from './spec';
+import { defaultStickerTarget, defaultStickerWorkflow, StickerFailure, type StickerSettings, type StickerTarget, type StickerWorkflow } from './spec';
 import {
   compositionKey, encodingKey, initialGeometry, stickerFields, stickerSettings,
   type StickerField, type StickerFields, type StickerGeometry, type StickerScope,
@@ -213,17 +213,6 @@ export class StickerSession {
     const override = item.local.fields[field];
     if ((override === undefined ? this.workspace.global[field] : override) === value) return;
     this.edit(this.localEdit(item, { ...item.local, fields: { ...item.local.fields, [field]: value } }), live);
-  }
-
-  setSingleFormat(format: StickerFields['format']) {
-    const item = this.currentId === undefined ? undefined : this.find(this.currentId);
-    if (!item) return;
-    const { quality } = { ...this.workspace.global, ...item.local.fields };
-    if (format !== 'webp' || quality !== null) {
-      this.setField('current', 'format', format);
-      return;
-    }
-    this.edit(this.localEdit(item, { ...item.local, fields: { ...item.local.fields, format, quality: defaultWebpQuality } }));
   }
 
   inherit(field: StickerField) {

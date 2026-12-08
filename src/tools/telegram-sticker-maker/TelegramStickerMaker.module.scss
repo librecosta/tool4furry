@@ -172,11 +172,13 @@
     background: var(--t4f-surface);
   }
 
-  .singleInspector {
+  .staticInspector {
     align-self: stretch;
     contain: size;
     max-block-size: calc(100dvh - 2 * var(--t4f-space-12));
 
+    .inspectorHeader { flex-wrap: wrap; }
+    .inspectorScope { flex-basis: 100%; }
     .inspectorScroll { padding-block-end: var(--t4f-space-8); }
   }
 
@@ -189,11 +191,13 @@
 
   .inspectorScope { flex: 1; min-inline-size: 0; }
 
-  .removalTools {
+  .removalTools, .modelChoices {
     display: flex;
+    align-items: center;
     gap: var(--t4f-space-4);
-    margin-inline-start: auto;
   }
+
+  .removalTools { margin-inline-start: auto; }
 
   .inspectorScroll {
     flex: 1 1 auto;
@@ -271,12 +275,10 @@
     dd { margin: 0; text-align: end; }
   }
 
-  .telegram, .hint {
+  .hint {
     color: var(--t4f-text-secondary);
     font-size: 0.8125rem;
     margin: 0;
-    p { margin: var(--t4f-space-4) 0 0; }
-    a { display: inline-flex; align-items: center; gap: var(--t4f-space-4); }
   }
 
   .inlineColor {
@@ -709,17 +711,17 @@
 
   .quickResultActions { margin-block-start: auto; }
 
-  .singleOutput, .singleOutputFields {
+  .staticOutput, .staticOutputFields {
     display: grid;
     gap: var(--t4f-space-12);
   }
 
-  .singleOutputFields {
+  .staticOutputFields {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     align-items: start;
   }
 
-  .singleOutputDetails {
+  .staticOutputDetails {
     display: grid;
     gap: var(--t4f-space-8);
     min-inline-size: 0;
@@ -769,12 +771,6 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: stretch;
     gap: var(--t4f-space-4);
-  }
-
-  .downloadKind {
-    font-size: .6875rem;
-    letter-spacing: .02em;
-    font-weight: 600;
   }
 
   .downloadPopup {
@@ -892,9 +888,9 @@
     .workspace { grid-template-columns: minmax(0, 1fr); }
     .editorCanvas { block-size: clamp(15rem, 38dvh, 22rem); }
     .inspector { position: static; max-block-size: none; }
-    .singleInspector { contain: none; }
+    .staticInspector { contain: none; }
     .inspectorScroll { overflow: visible; scrollbar-gutter: auto; }
-    .inspector:not(.singleInspector, [data-parameters-open]) .inspectorScroll { display: none; }
+    .inspector:not(.staticInspector, [data-parameters-open]) .inspectorScroll { display: none; }
     .parametersToggle { display: inline-flex; }
     .inspectorHeader { flex-wrap: wrap; }
     .inspectorScope { flex-basis: calc(100% - 2.75rem); }

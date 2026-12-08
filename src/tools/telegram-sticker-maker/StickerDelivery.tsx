@@ -1,15 +1,13 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import { ArrowDownIcon, ArrowSquareOutIcon, CaretDownIcon, CheckCircleIcon, PencilSimpleIcon, WarningCircleIcon } from '@phosphor-icons/react';
+import { CaretDownIcon, CheckCircleIcon, PencilSimpleIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import type { Locale } from '../../i18n/locale';
 import type { Translate } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
 import { CheckboxField } from '../../ui/CheckboxField';
-import { Collapsible } from '../../ui/Disclosure';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { Progress } from '../../ui/Progress';
 import { SegmentedControl } from '../../ui/SegmentedControl';
-import { SelectField } from '../../ui/SelectField';
 import { TextField } from '../../ui/TextField';
 import { LocalError } from '../general/bounds';
 import { useJob } from '../general/use-job';
@@ -20,13 +18,6 @@ import { formatBytes, stickerFormatLabels } from './preview';
 import { StickerFeedback, stickerStatus } from './StickerFeedback';
 import type { StickerItem, StickerSession, StickerView } from './session';
 import s from './TelegramStickerMaker.module.scss';
-
-const uploadInstructions = {
-  sticker: 'telegram-sticker-maker.uploadSticker', emoji: 'telegram-sticker-maker.uploadEmoji', icon: 'telegram-sticker-maker.uploadIcon',
-} as const;
-const uploadVideoInstructions = {
-  sticker: 'telegram-sticker-maker.uploadVideoSticker', emoji: 'telegram-sticker-maker.uploadVideoEmoji', icon: 'telegram-sticker-maker.uploadVideoIcon',
-} as const;
 
 function OutputDetails({ item, locale, t, summary = false, name = stickerFilename(item), statusFirst = false }: {
   item: StickerItem; locale: Locale; t: Translate; summary?: boolean; name?: string; statusFirst?: boolean;
@@ -69,31 +60,31 @@ export function StickerOutputSummary({ item, session, t, locale, children }: {
   </div>;
 }
 
-export function SingleStickerResult({ item, session, t, locale, delivery, encoding, chooseClip }: {
+export function StickerResult({ item, session, t, locale, delivery, encoding, collection, chooseClip }: {
   item: StickerItem; session: StickerSession; t: Translate; locale: Locale; delivery: StickerDeliveryState;
-  encoding?: ReactNode; chooseClip?: () => void;
+  encoding?: ReactNode; collection?: { view: StickerView; selected: ReadonlySet<number> }; chooseClip?: () => void;
 }) {
-  const { options, setOptions, job } = delivery;
+  const { singleNaming, setSingleNaming, job } = delivery;
   const ids = new Set([item.id]);
-  const plan = delivery.plan(ids, true);
+  const plan = delivery.plan(ids, singleNaming);
   const details = <>
     {chooseClip && <strong className={s.filename}>{item.file.name}</strong>}
     <StickerFeedback item={item} session={session} t={t} locale={locale} />
-    <OutputDetails item={item} locale={locale} t={t} name={stickerFilename(item, options)} summary={!!encoding} statusFirst />
-    {(encoding || item.output) && <StickerNaming options={options} setOptions={setOptions} t={t} />}
+    <OutputDetails item={item} locale={locale} t={t} name={encoding ? undefined : stickerFilename(item, singleNaming)} summary={!!encoding} statusFirst />
+    {!collection && (encoding || item.output) && <StickerNaming options={singleNaming} setOptions={setSingleNaming} t={t} />}
   </>;
-  return <aside className={encoding ? s.singleOutput : s.quickResult} aria-label={t('telegram-sticker-maker.result')}>
-    {encoding ? <div className={s.singleOutputFields}>
-      <div className={s.singleOutputDetails}>{details}</div>
+  return <aside className={encoding ? s.staticOutput : s.quickResult} aria-label={t('telegram-sticker-maker.result')}>
+    {encoding ? <div className={s.staticOutputFields}>
+      <div className={s.staticOutputDetails}>{details}</div>
       {encoding}
     </div> : details}
-    <div className={encoding ? s.download : `${s.download} ${s.quickResultActions}`}>
+    {collection ? <StickerDelivery {...collection} delivery={delivery} item={item} t={t} /> : <div className={encoding ? s.download : `${s.download} ${s.quickResultActions}`}>
       <DeliveryFeedback job={job} t={t} />
       {chooseClip ? <Button variant="primary" size="sm" onClick={chooseClip}>{t('telegram-sticker-maker.chooseClip')}</Button>
-        : <Button variant="primary" size="sm" disabled={!plan.count || job.busy} onClick={() => delivery.start(ids, true)}>
+        : <Button variant="primary" size="sm" disabled={!plan.count || job.busy} onClick={() => delivery.start(ids, singleNaming)}>
           {t('telegram-sticker-maker.export')}
         </Button>}
-    </div>
+    </div>}
   </aside>;
 }
 
@@ -138,14 +129,15 @@ export function StickerAssetName({ item, t, options, onRename }: {
 
 export function useStickerDelivery(session: StickerSession, locale: Locale) {
   const [options, setOptions] = useState(packDefaults);
+  const [singleNaming, setSingleNaming] = useState(packDefaults);
   const job = useJob<void>(locale);
-  const plan = (ids?: ReadonlySet<number>, fileOnly = false) => {
+  const plan = (ids?: ReadonlySet<number>, settings = options) => {
     const current = session.view;
     const items = ids ? current.items.filter(item => ids.has(item.id)) : current.items;
-    return planPack(items, current.target, fileOnly ? { ...options, csv: false } : options, current.workflow === 'animation');
+    return planPack(items, current.target, settings, current.workflow === 'animation');
   };
-  const start = (ids?: ReadonlySet<number>, fileOnly = false) => {
-    const prepared = plan(ids, fileOnly);
+  const start = (ids?: ReadonlySet<number>, settings = options) => {
+    const prepared = plan(ids, settings);
     const { count, name } = prepared;
     if (!count || !name) return;
     void job.run(async signal => {
@@ -159,7 +151,7 @@ export function useStickerDelivery(session: StickerSession, locale: Locale) {
       }
     });
   };
-  return { options, setOptions, plan, start, job };
+  return { options, setOptions, singleNaming, setSingleNaming, plan, start, job };
 }
 export type StickerDeliveryState = ReturnType<typeof useStickerDelivery>;
 
@@ -183,60 +175,27 @@ function StickerNaming({ options, setOptions, t, example }: {
   </div>;
 }
 
-function DeliveryFields({ target, animation, options, setOptions, t, current, example }: {
-  target: StickerView['target']; animation: boolean; options: PackOptions; setOptions: (next: PackOptions) => void;
-  t: Translate; current: boolean; example?: string;
-}) {
-  return <div className={s.fields}>
-    {current ? <>
-      <SelectField label={t('telegram-sticker-maker.naming')} value={options.naming} options={[
-        { value: 'original', label: t('telegram-sticker-maker.keepOriginalName') },
-        { value: 'numbered', label: t('telegram-sticker-maker.numbered') },
-        { value: 'prefix', label: t('telegram-sticker-maker.prefixNumber') },
-      ]} onValueChange={naming => { if (naming) setOptions({ ...options, naming: naming as PackOptions['naming'] }); }} />
-      {options.naming === 'prefix' && <TextField label={t('telegram-sticker-maker.prefix')} value={options.prefix}
-        onChange={prefix => setOptions({ ...options, prefix })} />}
-    </> : <StickerNaming options={options} setOptions={setOptions} t={t} example={example} />}
-    <TextField label={t('telegram-sticker-maker.zipName')} value={options.zipName} placeholder={defaultPackName(target, animation)}
-      onChange={zipName => setOptions({ ...options, zipName })} />
-    <CheckboxField label={t('telegram-sticker-maker.includeCsv')} checked={options.csv}
-      onCheckedChange={csv => setOptions({ ...options, csv })} />
-  </div>;
-}
-
-function PublishingHelp({ target, animation, zip, t }: {
-  target: StickerView['target']; animation: boolean; zip: boolean; t: Translate;
-}) {
-  return <div className={s.telegram}>
-    <p>{t((animation ? uploadVideoInstructions : uploadInstructions)[target])}</p>
-    {zip && <p>{t('telegram-sticker-maker.unzipHelp')}</p>}
-    {target === 'emoji' && <p>{t('telegram-sticker-maker.premiumHelp')}</p>}
-    <a href="https://t.me/Stickers" target="_blank" rel="noopener noreferrer">
-      {t('telegram-sticker-maker.bot')} <ArrowSquareOutIcon size={14} aria-hidden />
-    </a>
-  </div>;
-}
-
-export function StickerDelivery({ delivery, plan, ids, view, t, current = false, selected }: {
-  delivery: StickerDeliveryState; plan: ReturnType<typeof planPack>; ids?: ReadonlySet<number>;
-  view: StickerView; t: Translate; current?: boolean; selected?: ReadonlySet<number>;
+export function StickerDelivery({ delivery, item, selected, view, t }: {
+  delivery: StickerDeliveryState; item?: StickerItem; selected: ReadonlySet<number>;
+  view: StickerView; t: Translate;
 }) {
   const { job, options, setOptions, start } = delivery;
-  const batch = view.items.length > 1;
-  const label = current ? t('telegram-sticker-maker.downloadCurrent')
-    : t(ids ? 'telegram-sticker-maker.exportSelected' : 'telegram-sticker-maker.exportAll', { count: plan.count });
-  const kind = plan.format && stickerFormatLabels[plan.format];
+  const selection = selected.size ? selected : undefined;
+  const ids = item ? new Set([item.id]) : selection;
+  const settings = item && view.workflow !== 'animation' ? packDefaults : options;
+  const plan = delivery.plan(ids, settings);
+  const label = item ? t('telegram-sticker-maker.exportCurrent')
+    : t(selection ? 'telegram-sticker-maker.exportSelected' : 'telegram-sticker-maker.exportAll', { count: plan.count });
   const [open, setOpen] = useState(false);
-  const all = open && batch && ids ? delivery.plan() : undefined;
-  const picked = open && current && selected?.size ? delivery.plan(selected) : undefined;
-  const [help, setHelp] = useState(false);
+  const all = open && (item || selection) ? delivery.plan() : undefined;
+  const picked = open && item && selection ? delivery.plan(selection) : undefined;
+  const example = (item ? picked ?? all : plan)?.entries[0]?.name;
   return <div className={s.download}>
     <div className={s.downloadControls}>
-      <Button variant="primary" size="sm" disabled={!plan.count || job.busy} onClick={() => start(ids)}>
-        {current && <ArrowDownIcon size={16} aria-hidden />}{label}
-        {current && kind && <span className={s.downloadKind}>{kind}</span>}
+      <Button variant="primary" size="sm" disabled={!plan.count || job.busy} onClick={() => start(ids, settings)}>
+        {label}
       </Button>
-      <Popover.Root onOpenChange={next => { setOpen(next); if (!next) setHelp(false); }}>
+      <Popover.Root onOpenChange={setOpen}>
         <Popover.Trigger render={<IconButton variant="secondary" size="sm" label={t('telegram-sticker-maker.delivery')}>
           <CaretDownIcon size={16} aria-hidden />
         </IconButton>} />
@@ -244,32 +203,27 @@ export function StickerDelivery({ delivery, plan, ids, view, t, current = false,
           <Popover.Positioner sideOffset={8} align="end" collisionPadding={12} className={s.colorPositioner}>
             <Popover.Popup className={s.downloadPopup}>
               <Popover.Title className={s.downloadTitle}>{t('telegram-sticker-maker.delivery')}</Popover.Title>
-              {current && plan.count > 0 && <p className={s.hint}>{plan.name}</p>}
-              {current && all && <Button size="sm" disabled={!all.count || job.busy} onClick={() => start()}>
-                {t('telegram-sticker-maker.downloadAll', { count: all.count })}
-                {all.format && <span className={s.downloadKind}>{stickerFormatLabels[all.format]}</span>}
+              <StickerNaming options={options} setOptions={setOptions} t={t} example={example} />
+              <TextField label={t('telegram-sticker-maker.zipName')} value={options.zipName}
+                placeholder={defaultPackName(view.target, view.workflow === 'animation')}
+                onChange={zipName => setOptions({ ...options, zipName })} />
+              <CheckboxField label={t('telegram-sticker-maker.includeCsv')} checked={options.csv}
+                onCheckedChange={csv => setOptions({ ...options, csv })} />
+              {all && <Button size="sm" disabled={!all.count || job.busy} onClick={() => start()}>
+                {t('telegram-sticker-maker.exportAll', { count: all.count })}
               </Button>}
               {picked && <>
-                <Button size="sm" disabled={!picked.count || job.busy} onClick={() => start(selected)}>
-                  {t('telegram-sticker-maker.downloadSelected', { count: picked.count })}
-                  {picked.format && <span className={s.downloadKind}>{stickerFormatLabels[picked.format]}</span>}
+                <Button size="sm" disabled={!picked.count || job.busy} onClick={() => start(selection)}>
+                  {t('telegram-sticker-maker.exportSelected', { count: picked.count })}
                 </Button>
                 {picked.skipped > 0 && <p className={s.hint}>{t('telegram-sticker-maker.excludedCount', { count: picked.skipped })}</p>}
               </>}
-              <DeliveryFields target={view.target} animation={view.workflow === 'animation'} options={options}
-                setOptions={setOptions} t={t} current={current} example={plan.count ? plan.entries[0].name : undefined} />
-              {!current && all && <Button size="sm" disabled={!all.count || job.busy} onClick={() => start()}>
-                {t('telegram-sticker-maker.exportAll', { count: all.count })}
-              </Button>}
-              {current && <Collapsible label={t('telegram-sticker-maker.publishHelp')} open={help} onOpenChange={setHelp}>
-                <PublishingHelp target={view.target} animation={view.workflow === 'animation'} zip={!!plan.count && plan.zip} t={t} />
-              </Collapsible>}
             </Popover.Popup>
           </Popover.Positioner>
         </Popover.Portal>
       </Popover.Root>
     </div>
-    {!current && batch && plan.skipped > 0 && <p className={s.hint} role="status">{t('telegram-sticker-maker.excludedCount', { count: plan.skipped })}</p>}
+    {!item && plan.skipped > 0 && <p className={s.hint} role="status">{t('telegram-sticker-maker.excludedCount', { count: plan.skipped })}</p>}
     <DeliveryFeedback job={job} t={t} />
   </div>;
 }

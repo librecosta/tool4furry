@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import ReactCrop from 'react-image-crop';
-import { ArrowClockwiseIcon, ArrowCounterClockwiseIcon, CheckIcon, CircleHalfIcon, CropIcon, FlipHorizontalIcon, FlipVerticalIcon,
+import { ArrowClockwiseIcon, ArrowCounterClockwiseIcon, CheckIcon, CropIcon, FlipHorizontalIcon, FlipVerticalIcon,
   FrameCornersIcon, HandPalmIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon, NumberSquareOneIcon } from '@phosphor-icons/react';
 import { DropdownMenu, MenuItem } from '../../ui/ActionMenu';
 import { Button, IconButton } from '../../ui/Button';
@@ -41,15 +41,6 @@ export function PreviewBackdropControl({ value, onChange, t }: PreviewBackdropPr
   return <SegmentedControl label={t('telegram-sticker-maker.background')} density="compact" value={value} itemClassName={s.backdropSegment}
     items={(Object.keys(backdrops) as PreviewBackground[]).map(option => ({ value: option, label: t(backdrops[option]) }))}
     onValueChange={onChange} />;
-}
-
-export function PreviewBackdropMenu({ value, onChange, t }: PreviewBackdropProps) {
-  const label = t('telegram-sticker-maker.background');
-  return <DropdownMenu trigger={<IconButton size="compact" variant="ghost" label={label} title={label}
-    aria-description={t(backdrops[value])}><CircleHalfIcon size={18} aria-hidden /></IconButton>}>
-    {(Object.keys(backdrops) as PreviewBackground[]).map(option => <MenuItem key={option} label={t(backdrops[option])}
-      icon={option === value ? <CheckIcon size={16} aria-hidden /> : undefined} onSelect={() => onChange(option)} />)}
-  </DropdownMenu>;
 }
 
 function CompositionPixels({ pixels }: { pixels: ImageData }) {

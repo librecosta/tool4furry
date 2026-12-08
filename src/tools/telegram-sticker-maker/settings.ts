@@ -1,5 +1,5 @@
 import {
-  stickerDefaults,
+  defaultWebpQuality, stickerDefaults,
   type StickerComposition, type StickerEncoding, type StickerRemoval, type StickerSettings, type StickerTarget, type StickerWorkflow,
 } from './spec';
 import type { TimeRange, VideoRate } from './animation-spec';
@@ -15,7 +15,7 @@ export type StickerFields = {
   shadowEnabled: boolean;
   shadowOpacity: number;
   format: StickerEncoding['format'];
-  quality: number | null;
+  quality: number;
   fps: VideoRate;
   speed: number;
   bitrate: number | null;
@@ -33,7 +33,7 @@ export function stickerFields(workflow: StickerWorkflow): StickerFields {
     model: removal.model, autoTrim, square, padding,
     outlineEnabled: outline.enabled, outlineWidth: outline.width, outlineColor: outline.color,
     shadowEnabled: shadow.enabled, shadowOpacity: shadow.opacity,
-    format: encoding.format, quality: encoding.format === 'webp' ? encoding.quality ?? null : null,
+    format: encoding.format, quality: encoding.format === 'webp' ? encoding.quality ?? defaultWebpQuality : defaultWebpQuality,
     fps: 30, speed: 1, bitrate: null,
   };
 }
@@ -49,7 +49,7 @@ export function stickerSettings(fields: StickerFields, geometry: StickerGeometry
       outline: { enabled: fields.outlineEnabled, width: fields.outlineWidth, color: fields.outlineColor },
       shadow: { enabled: fields.shadowEnabled, opacity: fields.shadowOpacity },
     },
-    encoding: fields.format === 'webp' ? { format: 'webp', quality: fields.quality ?? undefined } : { format: fields.format },
+    encoding: fields.format === 'webp' ? { format: 'webp', quality: fields.quality } : { format: fields.format },
   };
 }
 
