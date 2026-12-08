@@ -1,4 +1,4 @@
-import { BlobSource, Input, MP4, QTFF, WEBM, VideoSampleSink, type VideoSample } from 'mediabunny';
+import type { VideoSample } from 'mediabunny';
 import { inspectImage } from '../image/inspect-image';
 import { checkDimensions, imageBudget, ImageFailure } from '../image/types';
 import { surface } from './alpha-effects';
@@ -148,6 +148,7 @@ async function openNative(create: () => NativeDecoder): Promise<ImageSequence> {
 }
 
 async function openVideo(blob: Blob): Promise<OpenMedia> {
+  const { BlobSource, Input, MP4, QTFF, WEBM, VideoSampleSink } = await import('mediabunny');
   const input = new Input({ source: new BlobSource(blob), formats: [MP4, QTFF, WEBM] });
   try {
     const track = await input.getPrimaryVideoTrack();
@@ -172,7 +173,7 @@ async function openVideo(blob: Blob): Promise<OpenMedia> {
           try { yield source(sample); } finally { sample.close(); }
         }
       },
-      async at(requested, render, step) {
+      async at<T>(requested: number[], render: (frame: SourceFrame) => Promise<T>, step?: FrameStep) {
         const times = requested.map(time => step === 'first' ? origin : step === 'last' ? Infinity
           : origin + Math.min(Math.max(time, 0), duration));
         if (step === 'previous') {
@@ -182,7 +183,7 @@ async function openVideo(blob: Blob): Promise<OpenMedia> {
             current.close();
           }
         }
-        const values = [];
+        const values: FrameResult<T>[] = [];
         if (step === 'next') {
           for await (const sample of sink.samples(times[0])) {
             try {
@@ -196,7 +197,8 @@ async function openVideo(blob: Blob): Promise<OpenMedia> {
           if (!sample) throw new Error('The source frame could not be decoded.');
           try {
             const frame = source(sample);
-            values.push({ time: frame.time, value: await render(frame) });
+            const prior = values.at(-1);
+            values.push(prior?.time === frame.time ? prior : { time: frame.time, value: await render(frame) });
           } finally { sample.close(); }
         }
         return values;

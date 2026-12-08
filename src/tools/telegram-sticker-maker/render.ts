@@ -1,6 +1,6 @@
 import { frameFor } from '../image/orientation';
 import type { CropRect } from '../image-resize-crop/geometry';
-import { applyEffects, surface } from './alpha-effects';
+import { stickerEffects, surface } from './alpha-effects';
 import { stickerLayout } from './geometry';
 import type { StickerComposition, StickerTarget } from './spec';
 
@@ -8,6 +8,7 @@ export function stickerProjection(region: CropRect, target: StickerTarget, setti
   const frame = frameFor({ ...settings, crop: region });
   const layout = stickerLayout(frame, target, settings, pixelAlignment);
   const foreground = surface(layout.width, layout.height);
+  const effects = stickerEffects(foreground, settings, layout.effects);
   const [a, b, c, d, x, y] = frame.matrix;
   foreground.imageSmoothingQuality = 'high';
   return {
@@ -19,9 +20,12 @@ export function stickerProjection(region: CropRect, target: StickerTarget, setti
         layout.x + x * layout.scale, layout.y + y * layout.scale);
       foreground.drawImage(source, region.x, region.y, region.width, region.height,
         region.x, region.y, region.width, region.height);
-      return applyEffects(foreground, settings, layout.effects);
+      return effects.render();
     },
-    close() { foreground.canvas.width = foreground.canvas.height = 0; },
+    close() {
+      effects.close?.();
+      foreground.canvas.width = foreground.canvas.height = 0;
+    },
   };
 }
 

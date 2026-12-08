@@ -327,7 +327,10 @@ export class StickerSession {
     const wasAnimation = this.workspace.workflow === 'animation';
     if (edit.workspace) this.workspace = edit.workspace;
     const switchedMedium = wasAnimation !== (this.workspace.workflow === 'animation');
-    if (switchedMedium) this.interrupt();
+    if (switchedMedium) {
+      this.interrupt();
+      if (!this.running) this.releaseSource();
+    }
     for (const { id, revision, local, name } of edit.locals ?? []) {
       const item = this.find(id);
       if (item?.revision !== revision) continue;
@@ -340,6 +343,7 @@ export class StickerSession {
       if (item.mask.segmentation !== mask.segmentation && this.active?.item === item &&
         item.progress?.phase === 'segmenting') this.interrupt();
       item.mask = mask;
+      item.composedMask = undefined;
       changedMasks.add(item);
     };
     for (const { id, revision, mask } of edit.masks ?? []) {
@@ -355,6 +359,7 @@ export class StickerSession {
         setMask(item, emptyMask(plan.settings.removal.model));
       }
       if (switchedMedium) {
+        item.composition = item.compositionFor = item.composedMask = undefined;
         item.preview = undefined;
         item.invalid = false;
         this.request(item);
@@ -452,6 +457,11 @@ export class StickerSession {
     this.interrupt();
     this.processor.dispose();
     if (!this.running) this.releaseSource();
+    this.items = [];
+    this.currentId = undefined;
+    this.undoStack.length = this.redoStack.length = 0;
+    this.gesture = undefined;
+    this.view = { ...this.workspace, items: [], canUndo: false, canRedo: false };
   }
 
   private releaseSource() {
@@ -495,7 +505,8 @@ export class StickerSession {
       } finally {
         if (this.isLatest(job)) item.progress = undefined;
         this.active = undefined;
-        if (this.disposed || this.decoded?.item.id !== this.currentId || !this.isPresent(job)) this.releaseSource();
+        if (this.decoded && (this.workspace.workflow === 'animation' ||
+          this.decoded.item.id !== this.currentId || !this.isPresent(job))) this.releaseSource();
         this.publish();
       }
     }

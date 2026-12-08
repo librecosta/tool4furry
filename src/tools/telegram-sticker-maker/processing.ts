@@ -6,7 +6,7 @@ import { inspectImage } from '../image/inspect-image';
 import { ImageResources } from '../image/resources';
 import { ImageFailure, mime, type ImageInfo } from '../image/types';
 import type { MaskTile } from '../image/mask-edits';
-import type { PixelRequest, PixelResponse } from './compose.worker';
+import type { PixelOperation, PixelResponse } from './compose.worker';
 import { encodeSticker } from './encoding';
 import { AnimationClient } from './animation-client';
 import type { AnimationRequest } from './animation.worker';
@@ -19,7 +19,6 @@ export type StickerSource = Readonly<{
   blob: Blob;
   info: ImageInfo;
   bitmap: ImageBitmap;
-  hasTransparentBackground: boolean;
   close: () => void;
 }>;
 export type StickerIntake =
@@ -40,6 +39,10 @@ export class StickerProcessor {
   private readonly resources = new ImageResources();
   private active?: AbortController;
   private pixelWorker?: Worker;
+  private pixelSource?: StickerSource;
+  private pixelMask?: StickerMask;
+  private pixelTiles?: ReadonlyMap<number, MaskTile>;
+  private readonly transparency = new WeakMap<Blob, boolean>();
   private animation?: AnimationClient;
   private device?: ReturnType<typeof detectRemovalDevice>;
   private inferenceJob?: {
@@ -86,14 +89,17 @@ export class StickerProcessor {
       const bitmap = await decodeChecked(normalized, info, this.resources);
       try {
         signal.throwIfAborted();
-        const hasTransparentBackground = info.format !== 'jpeg' && (await this.pixel({
-          kind: 'transparency', bitmap,
-        }, signal)).hasTransparentBackground;
-        signal.throwIfAborted();
-        return {
-          status: 'static',
-          source: { input: blob, blob: normalized, info, bitmap, hasTransparentBackground, close: () => this.resources.close(bitmap) },
+        const source: StickerSource = {
+          input: blob, blob: normalized, info, bitmap,
+          close: () => {
+            if (this.pixelSource === source) {
+              this.pixelWorker?.postMessage({ kind: 'release' });
+              this.clearPixelSource();
+            }
+            this.resources.close(bitmap);
+          },
         };
+        return { status: 'static', source };
       } catch (error) {
         this.resources.close(bitmap);
         throw error;
@@ -152,6 +158,11 @@ export class StickerProcessor {
     this.inference.dispose();
     this.pixelWorker?.terminate();
     this.pixelWorker = undefined;
+    this.clearPixelSource();
+  }
+
+  private clearPixelSource() {
+    this.pixelSource = this.pixelMask = this.pixelTiles = undefined;
   }
 
   private async operation<T>(run: (signal: AbortSignal) => Promise<T>): Promise<T> {
@@ -169,11 +180,11 @@ export class StickerProcessor {
     previous: StickerMask | undefined, signal: AbortSignal): Promise<StickerMask | undefined> {
     if (model === 'original') return;
     const reusable = !force && previous?.input === source.input && previous.model === model ? previous : undefined;
-    if (source.hasTransparentBackground && !force && !reusable) return;
+    if (!force && !reusable && await this.hasTransparency(source, signal)) return;
     const backend: Backend = requestedBackend ?? ((await (this.device ??= detectRemovalDevice())).adapter ? 'webgpu' : 'wasm');
     signal.throwIfAborted();
     if (reusable?.backend === backend) return reusable;
-    if (source.hasTransparentBackground && !force) return;
+    if (!force && reusable && await this.hasTransparency(source, signal)) return;
 
     const abort = () => this.inference.cancel();
     signal.addEventListener('abort', abort, { once: true });
@@ -202,14 +213,34 @@ export class StickerProcessor {
     }
   }
 
+  private async hasTransparency(source: StickerSource, signal: AbortSignal) {
+    if (source.info.format === 'jpeg') return false;
+    const known = this.transparency.get(source.input);
+    if (known !== undefined) return known;
+    const response = await this.pixel(source, { kind: 'transparency' }, signal);
+    this.transparency.set(source.input, response.hasTransparentBackground);
+    return response.hasTransparentBackground;
+  }
+
   private async render(source: StickerSource, target: StickerTarget, settings: StickerComposition,
-    mask: StickerMask | undefined, signal: AbortSignal, tiles: ReadonlyMap<number, MaskTile> = new Map()) {
+    mask: StickerMask | undefined, signal: AbortSignal, tiles?: ReadonlyMap<number, MaskTile>) {
     if (mask && mask.input !== source.input) throw new StickerFailure('composition', 'The mask belongs to a different source.');
     this.progress?.({ phase: 'composing' });
-    const response = await this.pixel({
-      kind: 'compose', bitmap: source.bitmap, target, settings,
-      mask: mask || tiles.size ? { initial: mask && { probability: mask.probability, model: mask.model }, tiles } : undefined,
-    }, signal);
+    if (!tiles?.size) tiles = undefined;
+    const sameSource = this.pixelSource === source;
+    const previousMask = sameSource ? this.pixelMask : undefined;
+    const previousTiles = sameSource ? this.pixelTiles : undefined;
+    const request: Extract<PixelOperation, { kind: 'compose' }> = { kind: 'compose', target, settings };
+    if (mask !== previousMask || tiles !== previousTiles) {
+      request.mask = mask || tiles ? {
+        initial: mask && { probability: mask.probability, model: mask.model }, tiles: tiles ?? new Map(),
+      } : null;
+    }
+    const response = await this.pixel(source, request, signal);
+    if (this.pixelSource === source) {
+      this.pixelMask = mask;
+      this.pixelTiles = tiles;
+    }
     return response.pixels;
   }
 
@@ -218,8 +249,8 @@ export class StickerProcessor {
     return encodeSticker(pixels, target, settings, this.resources, signal, () => this.progress?.({ phase: 'validating' }));
   }
 
-  private async pixel<K extends PixelRequest['kind']>(
-    request: Extract<PixelRequest, { kind: K }>, signal: AbortSignal,
+  private async pixel<K extends PixelOperation['kind']>(
+    source: StickerSource, request: Extract<PixelOperation, { kind: K }>, signal: AbortSignal,
   ): Promise<Extract<PixelResponse, { kind: K }>> {
     signal.throwIfAborted();
     const worker = this.pixelWorker ??= new Worker(new URL('./compose.worker.ts', import.meta.url), { type: 'module' });
@@ -237,12 +268,19 @@ export class StickerProcessor {
           reject(new StickerFailure('composition', event.message));
         };
         worker.onmessageerror = () => reject(new StickerFailure('composition', 'The image worker response could not be read.'));
-        // Clone the input bitmap so the caller retains its live source for previews and edits.
-        worker.postMessage(request);
+        if (this.pixelSource === source) {
+          worker.postMessage(request);
+        } else {
+          // Keep the caller's source live for previews. The worker retains only the current clone.
+          worker.postMessage({ ...request, bitmap: source.bitmap });
+          this.clearPixelSource();
+          this.pixelSource = source;
+        }
       });
     } catch (error) {
       worker.terminate();
       this.pixelWorker = undefined;
+      this.clearPixelSource();
       throw error;
     } finally {
       if (onAbort) signal.removeEventListener('abort', onAbort);

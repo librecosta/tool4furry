@@ -132,6 +132,31 @@ describe('sticker mask edits', () => {
 });
 
 describe('sticker collection', () => {
+  it('releases static composition and its decoded source when switching to animation', async () => {
+    const first = file();
+    const decoded = source(first);
+    processor.read.mockResolvedValueOnce({ status: 'static', source: decoded });
+    const session = new StickerSession(() => {});
+    session.add([first]);
+    await settled(session);
+    expect(session.view.current?.composition).toBeDefined();
+
+    session.setWorkflow('animation');
+    expect(decoded.close).toHaveBeenCalledTimes(1);
+    expect(session.view.current?.composition).toBeUndefined();
+    expect(session.view.current?.output).toBeUndefined();
+
+    session.setWorkflow('photo');
+    await settled(session);
+    expect(processor.segment).toHaveBeenCalledTimes(1);
+    expect(processor.compose).toHaveBeenCalledTimes(2);
+    expect(session.view.current?.composition).toBeDefined();
+
+    session.dispose();
+    expect(session.view.items).toEqual([]);
+    expect(session.view.current).toBeUndefined();
+  });
+
   it('preserves identity and reuses one processor across additions, ordering and current selection', async () => {
     const session = new StickerSession(() => {});
     const originals = [file(), file()];

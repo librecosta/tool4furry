@@ -3,25 +3,33 @@ import type { StickerComposition } from './spec';
 
 // Choose a contour per connected component so deliberately translucent details
 // can have a solid stroke even when the same image also has opaque parts.
-function outlineSeeds(alpha: Uint8ClampedArray, width: number, height: number) {
+function outlineScratch(width: number, height: number) {
+  const area = width * height;
+  const padded = (width + 2) * (height + 2);
+  return {
+    seeds: new Uint8Array(padded), opacity: new Uint8Array(padded), queue: new Int32Array(area),
+    horizontal: new Int32Array(area), coverage: new Uint8ClampedArray(area),
+    rows: new Int32Array(height), breaks: new Float64Array(height),
+  };
+}
+
+function outlineSeeds(alpha: Uint8ClampedArray, width: number, height: number,
+  { seeds, opacity, queue }: ReturnType<typeof outlineScratch>) {
   let peak = 0;
   for (const value of alpha) peak = Math.max(peak, value);
   const floor = Math.min(8, Math.max(1, Math.ceil(peak / 2)));
   const stride = width + 2;
   // A clear border lets diagonal pixels connect without wrapping across rows.
-  const seeds = new Uint8Array(stride * (height + 2));
-  const opacity = new Uint8Array(seeds.length);
   const sampleRadius = width >= 256 || height >= 256 ? 3 : 2;
   for (let y = 0; y < height; y++) {
     const row = (y + 1) * stride + 1;
     for (let x = 0; x < width; x++) {
       const value = alpha[y * width + x];
       opacity[row + x] = value;
-      if (value >= floor) seeds[row + x] = 1;
+      seeds[row + x] = value >= floor ? 1 : 0;
     }
   }
 
-  const queue = new Int32Array(alpha.length);
   const adjacent = [-stride - 1, -stride, -stride + 1, -1, 1, stride - 1, stride, stride + 1];
   for (let start = stride + 1; start < seeds.length - stride; start++) {
     if (seeds[start] !== 1) continue;
@@ -66,14 +74,15 @@ function outlineSeeds(alpha: Uint8ClampedArray, width: number, height: number) {
   }
 }
 
-export function outlineCoverage(alpha: Uint8ClampedArray, width: number, height: number, radius: number) {
-  const seeds = outlineSeeds(alpha, width, height);
+export function outlineCoverage(alpha: Uint8ClampedArray, width: number, height: number, radius: number,
+  scratch = outlineScratch(width, height)) {
+  const seeds = outlineSeeds(alpha, width, height, scratch);
+  const { horizontal, coverage, rows, breaks } = scratch;
+  coverage.fill(0);
   const stride = width + 2;
   const outer = radius + 1;
   const fullDistance = radius ** 2;
   const outerDistance = outer ** 2;
-  const horizontal = new Int32Array(alpha.length);
-  const coverage = new Uint8ClampedArray(alpha.length);
 
   // First measure horizontal squared distance to the nearest seed on each row.
   for (let y = 0; y < height; y++) {
@@ -93,8 +102,6 @@ export function outlineCoverage(alpha: Uint8ClampedArray, width: number, height:
 
   // In each column, keep the lower envelope of row distances plus (y - row)².
   // Its breakpoints identify the nearest contour pixel in linear time.
-  const rows = new Int32Array(height);
-  const breaks = new Float64Array(height);
   for (let x = 0; x < width; x++) {
     let last = -1;
     for (let y = 0; y < height; y++) {
@@ -162,16 +169,18 @@ export function surface(width: number, height: number) {
   return context;
 }
 
-export function applyEffects(
+export function stickerEffects(
   foreground: OffscreenCanvasRenderingContext2D, settings: StickerComposition,
   { stroke, cast, blur, dy }: ReturnType<typeof effectExtents>,
 ) {
   const { width, height } = foreground.canvas;
-  const pixels = foreground.getImageData(0, 0, width, height);
-  if (!cast && !stroke) return pixels;
+  if (!cast && !stroke) return { render: () => foreground.getImageData(0, 0, width, height) };
+
   const alpha = new Uint8ClampedArray(width * height);
-  for (let i = 0; i < alpha.length; i++) alpha[i] = pixels.data[4 * i + 3];
-  const coverage = stroke ? outlineCoverage(alpha, width, height, stroke) : alpha;
+  const contour = stroke ? outlineScratch(width, height) : undefined;
+  const behind = stroke ? new Uint8ClampedArray(alpha.length) : undefined;
+  const shifted = cast ? new Uint8ClampedArray(alpha.length) : undefined;
+  const offset = dy * width;
   const output = surface(width, height);
   const layer = surface(width, height);
   const sample = layer.createImageData(width, height);
@@ -187,30 +196,40 @@ export function applyEffects(
     output.globalAlpha = 1;
   }
 
-  if (cast) {
-    const shifted = new Uint8ClampedArray(coverage.length);
-    const offset = dy * width;
-    shifted.set(coverage.subarray(0, coverage.length - offset), offset);
-    add(blurAlpha(shifted, width, height, blur), '#000000', settings.shadow.opacity);
-  }
-  if (stroke) {
-    const behind = new Uint8ClampedArray(coverage.length);
-    let clipped = false;
-    for (let i = 0; i < coverage.length; i++) {
-      const value = coverage[i];
-      const original = alpha[i];
-      // Clip only the soft fringe outside the stroke. Inside it the source
-      // keeps its contribution, with enough color behind it to fill the band.
-      if (original > value) {
-        pixels.data[4 * i + 3] = value;
-        clipped = true;
-      } else if (original < value) {
-        behind[i] = 255 * (value - original) / (255 - original);
+  return {
+    render() {
+      const pixels = foreground.getImageData(0, 0, width, height);
+      for (let i = 0; i < alpha.length; i++) alpha[i] = pixels.data[4 * i + 3];
+      const coverage = contour ? outlineCoverage(alpha, width, height, stroke, contour) : alpha;
+      output.clearRect(0, 0, width, height);
+      if (shifted) {
+        shifted.set(coverage.subarray(0, coverage.length - offset), offset);
+        add(blurAlpha(shifted, width, height, blur), '#000000', settings.shadow.opacity);
       }
-    }
-    if (clipped) foreground.putImageData(pixels, 0, 0);
-    add(behind, settings.outline.color);
-  }
-  output.drawImage(foreground.canvas, 0, 0);
-  return output.getImageData(0, 0, width, height);
+      if (behind) {
+        behind.fill(0);
+        let clipped = false;
+        for (let i = 0; i < coverage.length; i++) {
+          const value = coverage[i];
+          const original = alpha[i];
+          // Clip only the soft fringe outside the stroke. Inside it the source
+          // keeps its contribution, with enough color behind it to fill the band.
+          if (original > value) {
+            pixels.data[4 * i + 3] = value;
+            clipped = true;
+          } else if (original < value) {
+            behind[i] = 255 * (value - original) / (255 - original);
+          }
+        }
+        if (clipped) foreground.putImageData(pixels, 0, 0);
+        add(behind, settings.outline.color);
+      }
+      output.drawImage(foreground.canvas, 0, 0);
+      return output.getImageData(0, 0, width, height);
+    },
+    close() {
+      output.canvas.width = output.canvas.height = 0;
+      layer.canvas.width = layer.canvas.height = 0;
+    },
+  };
 }

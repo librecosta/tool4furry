@@ -129,14 +129,12 @@ self.onmessage = async ({ data }: MessageEvent<AnimationRequest>) => {
     send({ kind: 'progress', phase: 'composing' });
     const region = await findRegion(media, range, composition);
     const painter = paintedFrame(media, region, target, composition);
-    try {
-      const frames = await media.at(schedule.map(frame => frameSampleTime(range.start + frame.time * video.speed)),
-        async frame => painter.render(frame));
-      const { encodeVideo } = await import('./animation-encode');
-      const output = await encodeVideo(frames.map(frame => frame.value), duration, video, target,
-        phase => send({ kind: 'progress', phase }));
-      send({ kind: 'encode', output });
-    } finally { painter.close(); }
+    const frames = await media.at(schedule.map(frame => frameSampleTime(range.start + frame.time * video.speed)),
+      async frame => painter.render(frame)).finally(() => painter.close());
+    const { encodeVideo } = await import('./animation-encode');
+    const output = await encodeVideo(frames.map(frame => frame.value), duration, video, target,
+      phase => send({ kind: 'progress', phase }));
+    send({ kind: 'encode', output });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     send({ kind: 'error', message, issue: message === 'foreground' ? 'foreground' : undefined });
