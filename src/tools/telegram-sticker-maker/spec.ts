@@ -42,6 +42,7 @@ export type StickerSettings = {
 
 export const defaultStickerWorkflow: StickerWorkflow = 'photo';
 export const defaultStickerTarget: StickerTarget = 'sticker';
+export const defaultWebpQuality = 0.95;
 
 export function stickerDefaults(
   workflow: StickerWorkflow = defaultStickerWorkflow,

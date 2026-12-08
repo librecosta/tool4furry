@@ -15,9 +15,9 @@ import { mediaKey, StickerSession, type StickerView } from './session';
 import { StickerCanvas, type StickerCanvasEditing, type StickerPreviewState } from './StickerCanvas';
 import { needsClip, QuickClipEditor } from './QuickClipEditor';
 import { AnimationWorkbench, type AnimationView } from './AnimationWorkbench';
-import { StickerInspector } from './StickerInspector';
+import { SingleStickerEncoding, StickerInspector } from './StickerInspector';
 import { StickerCollection, StickerActionsMenu, StickerRail, StickerRemoveConfirmation } from './StickerCollection';
-import { QuickStickerResult, StickerDelivery, StickerItemDetails, StickerOutputSummary, useStickerDelivery } from './StickerDelivery';
+import { SingleStickerResult, StickerDelivery, StickerItemDetails, StickerOutputSummary, useStickerDelivery } from './StickerDelivery';
 import { usePreviewUrl } from './preview';
 import mediaNotice from '../video-frame-extractor/mediabunny.NOTICE.txt?url&no-inline';
 import animationNotice from './animation.NOTICE.txt?url&no-inline';
@@ -57,6 +57,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const encoded = usePreviewUrl(animating ? undefined : current?.output?.blob ?? (current?.composition ? undefined : current?.preview));
   const advanced = mode === 'advanced';
   const batch = view.items.length > 1;
+  const advancedSingleStatic = advanced && !batch && !animating;
   const position = view.items.findIndex(item => item.id === current?.id) + 1;
   const quickCollection = batch && !advanced;
   const clipItem = !advanced && animating ? view.items.find(item => item.id === clipId && item.media) : undefined;
@@ -67,7 +68,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const inspectorScope = batch ? scope : 'current';
   const selection = new Set(view.items.filter(item => selected.has(item.id)).map(item => item.id));
   const downloadIds = quickCollection ? (selection.size ? selection : undefined) : current && new Set([current.id]);
-  const download = current && (advanced || quickCollection) && <StickerDelivery
+  const download = current && ((advanced && !advancedSingleStatic) || quickCollection) && <StickerDelivery
     delivery={delivery} plan={delivery.plan(downloadIds)} ids={downloadIds}
     view={view} t={t} current={advanced} selected={advanced ? selection : undefined} />;
   const add = () => addInput.current?.click();
@@ -186,7 +187,8 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
       <div className={s.canvasColumn}>
         {advanced && <header className={s.assetHeader}>
           <div className={s.assetIdentity}>
-            <StickerItemDetails key={current.id} item={current} session={session} target={view.target} t={t} />
+            <StickerItemDetails key={current.id} item={current} session={session} target={view.target} t={t}
+              options={advancedSingleStatic ? delivery.options : undefined} />
             {batch && <span className={s.assetPosition}
               aria-label={t('telegram-sticker-maker.assetPosition', { index: position, count: view.items.length })}>
               {position} / {view.items.length}
@@ -240,9 +242,11 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
           updating={current.state === 'queued' || current.state === 'processing'}
           saved={previews.current.get(current.id)} onPreviewChange={state => { previews.current.set(current.id, state); }} />
           : <div className={s.canvasEmpty}><span>{current.file.name}</span></div>}
+        {advancedSingleStatic && <SingleStickerResult item={current} session={session} t={t} locale={locale} delivery={delivery}
+          encoding={<SingleStickerEncoding view={view} session={session} t={t} />} />}
         {batch && advanced && <StickerRail view={view} t={t} add={add} activate={activate} />}
       </div>
-      {advanced ? <aside aria-label={t('telegram-sticker-maker.settings')} className={s.inspector}
+      {advanced ? <aside aria-label={t('telegram-sticker-maker.settings')} className={advancedSingleStatic ? `${s.inspector} ${s.singleInspector}` : s.inspector}
         data-sticker-inspector data-scope={inspectorScope} data-parameters-open={parametersOpen || undefined}>
         <header className={s.inspectorHeader}>
           {batch && <SegmentedControl<StickerScope> label={t('telegram-sticker-maker.settingsScope')} value={scope}
@@ -262,10 +266,10 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
           </Button>
         </header>
         <div className={s.inspectorScroll} id={parametersId}>
-          <StickerInspector key={view.workflow} view={view} scope={inspectorScope} t={t} session={session} />
+          <StickerInspector key={view.workflow} view={view} scope={inspectorScope} t={t} session={session} showEncoding={!advancedSingleStatic} />
         </div>
-        <StickerOutputSummary item={current} session={session} t={t} locale={locale}>{download}</StickerOutputSummary>
-      </aside> : <QuickStickerResult item={current} session={session} t={t} locale={locale} delivery={delivery}
+        {!advancedSingleStatic && <StickerOutputSummary item={current} session={session} t={t} locale={locale}>{download}</StickerOutputSummary>}
+      </aside> : <SingleStickerResult item={current} session={session} t={t} locale={locale} delivery={delivery}
         chooseClip={awaitingClip ? () => setDismissedClip(undefined) : undefined} />}
     </div>}
     {!advanced && current && !batch && <div className={s.quickFooter}>

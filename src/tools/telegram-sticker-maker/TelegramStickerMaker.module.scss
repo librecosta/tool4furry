@@ -142,6 +142,14 @@
     background: var(--t4f-surface);
   }
 
+  .singleInspector {
+    align-self: stretch;
+    contain: size;
+    max-block-size: calc(100dvh - 2 * var(--t4f-space-12));
+
+    .inspectorScroll { padding-block-end: var(--t4f-space-8); }
+  }
+
   .inspectorHeader {
     display: flex;
     align-items: center;
@@ -584,21 +592,12 @@
     white-space: nowrap;
   }
 
-  .editorCanvas .previewToolbar { inset-block-end: var(--t4f-space-8); }
-
   .previewModeToolbar {
     inset-block-start: var(--t4f-space-12);
     inset-block-end: auto;
-
-    .previewStatus {
-      inset-block-start: calc(100% + var(--t4f-space-4));
-      inset-inline-end: auto;
-      inset-inline-start: 50%;
-      translate: -50%;
-    }
   }
 
-  .quickViewToolbar {
+  .previewViewToolbar {
     inline-size: max-content;
     max-inline-size: calc(100% - 2 * var(--t4f-space-8));
     flex-wrap: wrap;
@@ -607,14 +606,11 @@
 
   .previewZoomControls { display: flex; align-items: center; }
 
-  .editTools, .previewStatus {
+  .editTools {
     @include overlay.surface;
     position: absolute;
     inset-block-start: var(--t4f-space-8);
     border-radius: var(--t4f-radius-md);
-  }
-
-  .editTools {
     inset-inline-start: var(--t4f-space-8);
     display: grid;
     gap: var(--t4f-space-4);
@@ -622,8 +618,13 @@
   }
 
   .previewStatus {
-    inset-inline-end: var(--t4f-space-8);
-    padding: var(--t4f-space-4) var(--t4f-space-8);
+    @include overlay.surface;
+    position: absolute;
+    inset-block-start: calc(100% + var(--t4f-space-4));
+    inset-inline-start: 50%;
+    translate: -50%;
+    border-radius: var(--t4f-radius-md);
+    padding-block: var(--t4f-space-4);
   }
 
   .previewStatus, .cropLabel {
@@ -645,6 +646,22 @@
 
   .quickResultActions { margin-block-start: auto; }
 
+  .singleOutput, .singleOutputFields {
+    display: grid;
+    gap: var(--t4f-space-12);
+  }
+
+  .singleOutputFields {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: start;
+  }
+
+  .singleOutputDetails {
+    display: grid;
+    gap: var(--t4f-space-8);
+    min-inline-size: 0;
+  }
+
   .readyStatus, .warningStatus {
     display: flex;
     align-items: center;
@@ -657,14 +674,14 @@
   .readyStatus { color: var(--t4f-positive); }
   .warningStatus { color: var(--t4f-warning); }
 
-  .naming {
+  .outputField {
     display: grid;
     gap: var(--t4f-space-4);
     color: var(--t4f-text-secondary);
     font-size: .875rem;
   }
 
-  .namingTrack { background: var(--t4f-input-surface); }
+  .outputTrack { background: var(--t4f-input-surface); }
 
   .quickFooter {
     display: grid;
@@ -812,6 +829,7 @@
     .workspace { grid-template-columns: minmax(0, 1fr); }
     .editorCanvas { block-size: clamp(15rem, 38dvh, 22rem); }
     .inspector { position: static; max-block-size: none; }
+    .singleInspector { contain: none; }
     .inspectorScroll { overflow: visible; scrollbar-gutter: auto; }
     .inspector:not([data-parameters-open]) .inspectorScroll { display: none; }
     .parametersToggle { display: inline-flex; }

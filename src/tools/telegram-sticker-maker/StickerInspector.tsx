@@ -9,7 +9,7 @@ import { SliderField } from '../../ui/SliderField';
 import { SwitchField } from '../../ui/SwitchField';
 import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
 import { Tooltip } from '../../ui/Tooltip';
-import { defaultStickerTarget, stickerTargets, type StickerEncoding } from './spec';
+import { defaultStickerTarget, defaultWebpQuality, stickerTargets } from './spec';
 import { outputDuration, selectedRange, videoRates } from './animation-spec';
 import { ClipRangeFields } from './ClipRangeFields';
 import { seconds } from './animation-time';
@@ -43,8 +43,37 @@ function ColorField({ label, value, change, commit }: {
   </Popover.Root>;
 }
 
-export function StickerInspector({ view, scope, session, t }: {
-  view: StickerView; scope: StickerScope; session: StickerSession; t: Translate;
+function FormatControl({ value, onChange, t, className }: {
+  value: StickerFields['format']; onChange: (value: StickerFields['format']) => void; t: Translate; className?: string;
+}) {
+  return <SegmentedControl<StickerFields['format']> label={t('telegram-sticker-maker.format')} value={value} layout="fill" density="compact" className={className}
+    items={[{ value: 'auto', label: t('telegram-sticker-maker.auto') }, { value: 'png', label: 'PNG' }, { value: 'webp', label: 'WebP' }]}
+    onValueChange={onChange} />;
+}
+
+function QualitySlider({ value, onChange, onCommit, t }: {
+  value: number; onChange: (value: number) => void; onCommit: () => void; t: Translate;
+}) {
+  return <SliderField label={t('telegram-sticker-maker.quality')} value={Math.round(value * 100)} unit="%"
+    onValueChange={percent => onChange(percent / 100)} onValueCommitted={onCommit} />;
+}
+
+export function SingleStickerEncoding({ view, session, t }: {
+  view: StickerView; session: StickerSession; t: Translate;
+}) {
+  const { format, quality } = { ...view.global, ...view.current?.local.fields };
+  return <div className={s.fields}>
+    <div className={s.outputField}>
+      <span>{t('telegram-sticker-maker.format')}</span>
+      <FormatControl value={format} onChange={value => session.setSingleFormat(value)} t={t} className={s.outputTrack} />
+    </div>
+    {format === 'webp' && <QualitySlider value={quality ?? defaultWebpQuality}
+      onChange={value => session.setField('current', 'quality', value, true)} onCommit={() => session.commitGesture()} t={t} />}
+  </div>;
+}
+
+export function StickerInspector({ view, scope, session, t, showEncoding }: {
+  view: StickerView; scope: StickerScope; session: StickerSession; t: Translate; showEncoding: boolean;
 }) {
   const [expanded, setExpanded] = useState<Section[]>(() =>
     view.workflow === 'photo' ? ['removal', 'composition', 'appearance']
@@ -83,7 +112,6 @@ export function StickerInspector({ view, scope, session, t }: {
   const canvas = t('telegram-sticker-maker.canvas');
   const format = t('telegram-sticker-maker.format');
   const qualityMode = t('telegram-sticker-maker.qualityMode');
-  const quality = t('telegram-sticker-maker.quality');
   const fps = t('telegram-sticker-maker.frameRate');
   const speed = t('telegram-sticker-maker.speed');
   const bitrate = t('telegram-sticker-maker.bitrate');
@@ -132,7 +160,7 @@ export function StickerInspector({ view, scope, session, t }: {
       {fields.shadowEnabled && numeric('shadowOpacity', t('telegram-sticker-maker.opacity'), { scale: 100, unit: '%' })}
     </div> },
     ...(view.workflow === 'artwork' ? [removal] : []),
-    { value: 'encoding', title: t('telegram-sticker-maker.encoding'), content: <div className={s.fields}>
+    ...(showEncoding ? [{ value: 'encoding' as const, title: t('telegram-sticker-maker.encoding'), content: <div className={s.fields}>
       {animating ? <>
         {withOverride('bitrate', bitrate, <SegmentedControl label={bitrate} value={fields.bitrate !== null} layout="fill" density="compact"
           items={[{ value: false, label: t('telegram-sticker-maker.auto') }, { value: true, label: t('telegram-sticker-maker.manual') }]}
@@ -140,18 +168,16 @@ export function StickerInspector({ view, scope, session, t }: {
         {fields.bitrate !== null && <SliderField label={bitrate} value={fields.bitrate} min={40} max={2400} step={10} unit=" kbps"
           onValueChange={value => set('bitrate', value, true)} onValueCommitted={commit} />}
       </> : <>
-      {withOverride('format', format, <SegmentedControl<StickerEncoding['format']> label={format} value={fields.format} layout="fill" density="compact"
-        items={[{ value: 'auto', label: t('telegram-sticker-maker.auto') }, { value: 'png', label: 'PNG' }, { value: 'webp', label: 'WebP' }]}
-        onValueChange={value => set('format', value)} />)}
+      {withOverride('format', format, <FormatControl value={fields.format} onChange={value => set('format', value)} t={t} />)}
       {fields.format === 'webp' && <>
         {withOverride('quality', qualityMode, <SegmentedControl label={qualityMode} value={fields.quality !== null} layout="fill" density="compact"
           items={[{ value: false, label: t('telegram-sticker-maker.auto') }, { value: true, label: t('telegram-sticker-maker.manual') }]}
-          onValueChange={manual => { if (manual !== (fields.quality !== null)) set('quality', manual ? 0.95 : null); }} />)}
-        {fields.quality !== null && <SliderField label={quality} value={Math.round(fields.quality * 100)} unit="%"
-          onValueChange={value => set('quality', value / 100, true)} onValueCommitted={commit} />}
+          onValueChange={manual => { if (manual !== (fields.quality !== null)) set('quality', manual ? defaultWebpQuality : null); }} />)}
+        {fields.quality !== null && <QualitySlider value={fields.quality}
+          onChange={value => set('quality', value, true)} onCommit={commit} t={t} />}
       </>}
       </>}
-    </div> },
+    </div> }] : []),
     { value: 'fine', title: t('telegram-sticker-maker.fine'), content: <div className={s.fields}>
       {numeric('alphaThreshold', t('telegram-sticker-maker.alpha'), { min: 1, max: 255, disabled: !fields.autoTrim })}
       {fields.shadowEnabled && <>

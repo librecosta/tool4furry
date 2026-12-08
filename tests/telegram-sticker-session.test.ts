@@ -127,6 +127,32 @@ describe('sticker collection', () => {
     expect(processor.segment).toHaveBeenCalledTimes(1);
   });
 
+  it('applies single-asset WebP quality in one edit and remembers the chosen quality across formats', async () => {
+    const session = new StickerSession(() => {});
+    session.add([file()]);
+    await settled(session);
+
+    session.setSingleFormat('webp');
+    await settled(session);
+    expect(processor.encode.mock.lastCall?.[2]).toEqual({ format: 'webp', quality: .95 });
+    session.undo();
+    await settled(session);
+    expect(processor.encode.mock.lastCall?.[2]).toEqual({ format: 'auto' });
+    expect(session.view.canUndo).toBe(false);
+
+    session.redo();
+    await settled(session);
+    session.setField('current', 'quality', .73);
+    await settled(session);
+    session.setSingleFormat('png');
+    await settled(session);
+    session.setSingleFormat('webp');
+    await settled(session);
+    expect(processor.encode.mock.lastCall?.[2]).toEqual({ format: 'webp', quality: .73 });
+    expect(processor.segment).toHaveBeenCalledTimes(1);
+    expect(processor.compose).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps overrides across workflows and applies local, global, and all resets independently', async () => {
     const session = new StickerSession(() => {});
     session.add([file(), file()]);

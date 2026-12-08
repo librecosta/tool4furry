@@ -2,9 +2,9 @@ import { decodeChecked, toBlob } from '../image/browser-codec';
 import { inspectImage } from '../image/inspect-image';
 import { ImageResources } from '../image/resources';
 import { ImageFailure, mime } from '../image/types';
-import { fitsStickerDimensions, stickerTargets, type StickerEncoding, type StickerFormat, type StickerTarget } from './spec';
+import { defaultWebpQuality, fitsStickerDimensions, stickerTargets, type StickerEncoding, type StickerFormat, type StickerTarget } from './spec';
 
-const webpQualities = [0.95, 0.84, 0.72, 0.55, 0.35, 0.15, 0.03];
+const webpQualities = [defaultWebpQuality, 0.84, 0.72, 0.55, 0.35, 0.15, 0.03];
 
 type Candidate = { blob: Blob; format: StickerFormat; quality?: number };
 export type StickerOutput = Candidate & {

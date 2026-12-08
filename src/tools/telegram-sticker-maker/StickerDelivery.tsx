@@ -69,18 +69,25 @@ export function StickerOutputSummary({ item, session, t, locale, children }: {
   </div>;
 }
 
-export function QuickStickerResult({ item, session, t, locale, delivery, chooseClip }: {
-  item: StickerItem; session: StickerSession; t: Translate; locale: Locale; delivery: StickerDeliveryState; chooseClip?: () => void;
+export function SingleStickerResult({ item, session, t, locale, delivery, encoding, chooseClip }: {
+  item: StickerItem; session: StickerSession; t: Translate; locale: Locale; delivery: StickerDeliveryState;
+  encoding?: ReactNode; chooseClip?: () => void;
 }) {
   const { options, setOptions, job } = delivery;
   const ids = new Set([item.id]);
   const plan = delivery.plan(ids, true);
-  return <aside className={s.quickResult} aria-label={t('telegram-sticker-maker.result')}>
+  const details = <>
     {chooseClip && <strong className={s.filename}>{item.file.name}</strong>}
     <StickerFeedback item={item} session={session} t={t} locale={locale} />
-    <OutputDetails item={item} locale={locale} t={t} name={stickerFilename(item, options)} statusFirst />
-    {item.output && <StickerNaming options={options} setOptions={setOptions} t={t} />}
-    <div className={`${s.download} ${s.quickResultActions}`}>
+    <OutputDetails item={item} locale={locale} t={t} name={stickerFilename(item, options)} summary={!!encoding} statusFirst />
+    {(encoding || item.output) && <StickerNaming options={options} setOptions={setOptions} t={t} />}
+  </>;
+  return <aside className={encoding ? s.singleOutput : s.quickResult} aria-label={t('telegram-sticker-maker.result')}>
+    {encoding ? <div className={s.singleOutputFields}>
+      <div className={s.singleOutputDetails}>{details}</div>
+      {encoding}
+    </div> : details}
+    <div className={encoding ? s.download : `${s.download} ${s.quickResultActions}`}>
       <DeliveryFeedback job={job} t={t} />
       {chooseClip ? <Button variant="primary" size="sm" onClick={chooseClip}>{t('telegram-sticker-maker.chooseClip')}</Button>
         : <Button variant="primary" size="sm" disabled={!plan.count || job.busy} onClick={() => delivery.start(ids, true)}>
@@ -90,11 +97,11 @@ export function QuickStickerResult({ item, session, t, locale, delivery, chooseC
   </aside>;
 }
 
-export function StickerItemDetails({ item, session, target, t }: {
-  item: StickerItem; session: StickerSession; target: StickerView['target']; t: Translate;
+export function StickerItemDetails({ item, session, target, t, options }: {
+  item: StickerItem; session: StickerSession; target: StickerView['target']; t: Translate; options?: PackOptions;
 }) {
   const title = t(target === 'icon' ? 'telegram-sticker-maker.filename' : 'telegram-sticker-maker.itemDetails');
-  const name = stickerFilename(item);
+  const name = stickerFilename(item, options);
   return <Popover.Root>
     <Popover.Trigger render={<Button size="compact" variant="ghost" className={s.assetName} aria-label={title} title={name} />}>
       <span>{name}</span><CaretDownIcon size={13} aria-hidden />
@@ -147,9 +154,9 @@ function StickerNaming({ options, setOptions, t, example }: {
 }) {
   const label = t('telegram-sticker-maker.naming');
   return <div className={s.fields}>
-    <div className={s.naming}>
+    <div className={s.outputField}>
       <span>{label}</span>
-      <SegmentedControl<PackOptions['naming']> label={label} value={options.naming} density="compact" layout="fill" className={s.namingTrack}
+      <SegmentedControl<PackOptions['naming']> label={label} value={options.naming} density="compact" layout="fill" className={s.outputTrack}
         items={[
           { value: 'original', label: t('telegram-sticker-maker.keepOriginalName') },
           { value: 'numbered', label: t('telegram-sticker-maker.addNumber') },
