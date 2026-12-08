@@ -1,8 +1,8 @@
 import { decodeChecked, toBlob, validateOutput } from '../image/browser-codec';
 import { checkDimensions, ImageFailure, mime, type ImageSource, type ImageOutputFormat } from '../image/types';
-import { allowsAvifOutput, avifOutputLimits } from '../image/limits';
+import { avifOutputLimits } from '../image/limits';
 import { qualifyCanvasAvif } from '../image/inspect-avif';
-import type { AvifEncoder } from '../image/avif-encoder';
+import { supportsAvifEncoding, type AvifEncoder } from '../image/avif-encoder';
 import { recommendations } from '../image-converter/presets';
 import type { ImageResources } from '../image/resources';
 import type { ImageLimits } from '../image/limits';
@@ -55,7 +55,7 @@ export async function compressImage(source: ImageSource, settings: CompressionSe
   const size = outputSize(source, settings.longestEdge);
   checkDimensions(size.width, size.height, limits);
   if (settings.format === 'avif') {
-    if (!allowsAvifOutput(limits) || typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') throw new ImageFailure('avifDevice');
+    if (!supportsAvifEncoding()) throw new ImageFailure('avifDevice');
     if (size.width > avifOutputLimits.edge || size.height > avifOutputLimits.edge || size.width * size.height > avifOutputLimits.pixels) throw new ImageFailure('avifBudget');
     if (!operation) throw new ImageFailure('avifLoad');
   }

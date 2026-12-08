@@ -10,10 +10,10 @@ import {
   type ImageSource,
   type ImageFormat,
 } from './types';
-import { allowsAvifOutput, avifOutputLimits, type ImageLimits } from './limits';
+import { avifOutputLimits, type ImageLimits } from './limits';
 import { cleanImageMetadata } from './metadata';
 import { inspectAvif, qualifyCanvasAvif } from './inspect-avif';
-import { AvifEncoder } from './avif-encoder';
+import { supportsAvifEncoding, type AvifEncoder } from './avif-encoder';
 import { sourceAuthorship, attachAuthorship, verifyAuthorshipOutput, type Authorship } from './authorship';
 
 export function orientedSize(info: ImageInfo) {
@@ -151,7 +151,6 @@ export async function encodeImage(
     throw new ImageFailure('metadataSource');
   const authorship = settings.preserveAuthorship ? await sourceAuthorship(source.blob, limits) : undefined;
   if (format === 'avif') {
-    if (!allowsAvifOutput(limits)) throw new ImageFailure('avifDevice');
     if (source.width > avifOutputLimits.edge || source.height > avifOutputLimits.edge || source.width * source.height > avifOutputLimits.pixels)
       throw new ImageFailure('avifBudget');
     if (!Number.isInteger(quality) || quality! < 1 || quality! > 100) throw new ImageFailure('encode');
@@ -256,6 +255,6 @@ export async function detectCapabilities(
   }
   // Canvas serialization cannot express fixed S6/420/444/Alpha100 semantics, so
   // an unverified native AVIF encoder never silently substitutes for this preset.
-  result.avif = { supported: allowsAvifOutput(limits) && typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined', reason: 'avifDevice' };
+  result.avif = { supported: supportsAvifEncoding(), reason: 'avifDevice' };
   return result;
 }

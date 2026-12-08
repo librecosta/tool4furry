@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AvifEncoder } from '../src/tools/image/avif-encoder';
-import { encodeImage } from '../src/tools/image/browser-codec';
+import { detectCapabilities, encodeImage } from '../src/tools/image/browser-codec';
 import { ImageResources } from '../src/tools/image/resources';
 import { desktopImageLimits, mobileImageLimits } from '../src/tools/image/limits';
 import type { ImageSource } from '../src/tools/image/types';
@@ -18,7 +18,7 @@ const setup = () => {
   return { client: new AvifEncoder(create), create, workers };
 };
 const buffer = () => new ArrayBuffer(16);
-afterEach(() => vi.useRealTimers());
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe('one lazy AVIF worker within the existing FIFO', () => {
   it('does not create a worker before demand, transfers pixels and reuses small-job initialization', async () => {
     const { client, create, workers } = setup(); expect(create).not.toHaveBeenCalled();
@@ -55,18 +55,33 @@ describe('one lazy AVIF worker within the existing FIFO', () => {
     else { workers[0].complete(1, reason === 'high-water' ? 400 * 1024 ** 2 : undefined); await result; if (reason === 'idle') await vi.advanceTimersByTimeAsync(30000); }
     expect(workers[0].terminate).toHaveBeenCalledOnce(); expect(create).toHaveBeenCalledOnce(); client.dispose();
   });
-  it('rejects mobile/unknown and oversized output before decoding; other formats retain their budgets', async () => {
+  it('probes AVIF capability without depending on the workspace profile', async () => {
+    const resources = new ImageResources();
+    vi.spyOn(resources, 'canvas').mockImplementation(() => ({ getContext: () => null }) as unknown as HTMLCanvasElement);
+
+    vi.stubGlobal('Worker', class {});
+    expect((await detectCapabilities(resources, mobileImageLimits)).avif.supported).toBe(true);
+
+    vi.stubGlobal('Worker', undefined);
+    expect((await detectCapabilities(resources, desktopImageLimits)).avif.supported).toBe(false);
+
+    vi.stubGlobal('Worker', class {});
+    vi.stubGlobal('WebAssembly', undefined);
+    expect((await detectCapabilities(resources, desktopImageLimits)).avif.supported).toBe(false);
+  });
+
+  it('rejects oversized AVIF output before decoding on either workspace profile', async () => {
     const resources = new ImageResources(), bitmap = vi.spyOn(resources, 'bitmap');
     const source = { width: 4097, height: 10 } as ImageSource;
     const settings = { format: 'avif' as const, quality: 55, jpegBackground: '#FFFFFF' };
-    await expect(encodeImage(source, settings, resources, mobileImageLimits)).rejects.toMatchObject({ code: 'avifDevice' });
+    await expect(encodeImage(source, settings, resources, mobileImageLimits)).rejects.toMatchObject({ code: 'avifBudget' });
     await expect(encodeImage(source, settings, resources, desktopImageLimits)).rejects.toMatchObject({ code: 'avifBudget' });
     expect(bitmap).not.toHaveBeenCalled(); expect(desktopImageLimits.pixels).toBe(40_000_000);
   });
   it.each([[2048, 2048, true], [4096, 1024, true], [3840, 1080, true], [3000, 1000, true], [4097, 1, false], [2048, 2049, false], [3840, 2160, false]])('checks both AVIF pixel and edge budgets: %ix%i', async (width, height, allowed) => {
     const resources = new ImageResources(), bitmap = vi.spyOn(resources, 'bitmap');
     // No operation deliberately stops valid requests immediately after budget checks.
-    await expect(encodeImage({ width, height } as ImageSource, { format: 'avif', quality: 55, jpegBackground: '#FFFFFF' }, resources, desktopImageLimits))
+    await expect(encodeImage({ width, height } as ImageSource, { format: 'avif', quality: 55, jpegBackground: '#FFFFFF' }, resources, mobileImageLimits))
       .rejects.toMatchObject({ code: allowed ? 'avifLoad' : 'avifBudget' });
     expect(bitmap).not.toHaveBeenCalled();
   });

@@ -64,7 +64,7 @@ it('holds the native lane after cancellation and rejects late converted output',
   expect(await session.pack('zip')).toBeUndefined();
   release(new Blob(['late'])); expect(await task).toBeUndefined(); expect(session.snapshot().packing).toBe(false);
 });
-it('disables AVIF for unsupported devices and oversized pages without falling back', async () => {
+it('disables AVIF when Worker is unavailable or a page exceeds its budget without falling back', async () => {
   const session=create(); await ready(session); session.configure({format:'avif'});
   expect(session.avifIssue()).toBe('avifDevice'); expect(await session.pack('zip')).toBeUndefined();
   vi.stubGlobal('Worker',class {}); vi.mocked(inspectComic).mockImplementationOnce(async file=>({file,blob:file,width:5000,height:2000,info:{format:'png',width:5000,height:2000,orientation:1}}));
