@@ -285,14 +285,11 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
       </aside> : <StickerResult item={current} session={session} t={t} locale={locale} delivery={delivery}
         chooseClip={awaitingClip ? () => setDismissedClip(undefined) : undefined} />}
     </div>}
-    {!advanced && current && !batch && <div className={s.quickFooter}>
-      <div className={s.actionRow}>
-        <Button size="compact" variant="ghost" onClick={add}>
-          <FolderOpenIcon size={16} aria-hidden />{t('telegram-sticker-maker.addAssets')}
-        </Button>
-        {assetActions}
-      </div>
-      <span className={s.publishPreview}>{t('telegram-sticker-maker.publishPreview')}</span>
+    {!advanced && current && !batch && <div className={s.actionRow}>
+      <Button size="compact" variant="ghost" onClick={add}>
+        <FolderOpenIcon size={16} aria-hidden />{t('telegram-sticker-maker.addAssets')}
+      </Button>
+      {assetActions}
     </div>}
     <Dialog.Root open={!!clipItem} onOpenChange={open => { if (!open) setClipId(undefined); }}>
       <Dialog.Portal>

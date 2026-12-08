@@ -1,0 +1,64 @@
+---
+import type { Locale } from '../../i18n/locale';
+import exported from '../../assets/telegram-sticker-maker/guide/01-export.webp';
+import stickers from '../../assets/telegram-sticker-maker/guide/02-open-stickers.webp';
+import pack from '../../assets/telegram-sticker-maker/guide/03-create-pack.webp';
+import upload from '../../assets/telegram-sticker-maker/guide/04-upload.webp';
+import published from '../../assets/telegram-sticker-maker/guide/05-publish.webp';
+import preview from '../../assets/telegram-sticker-maker/guide/06-preview.webp';
+import guideStyles from './ToolGuide.module.scss';
+import styles from './TelegramPublishingGuide.module.scss';
+
+interface Props { locale: Locale }
+
+const zh = Astro.props.locale === 'zh';
+const images = [exported, stickers, pack, upload, published, preview] as const;
+const steps = zh ? [
+  ['导出贴纸', 'Tool4Furry 中带有紫色猫咪预览的导出结果', '处理完成后，点击「导出贴纸」，保存 PNG 或 WebP 文件。'],
+  ['打开 @Stickers', '官方 Stickers Mini App 首页及 Create Sticker Pack 入口', '在官方 @Stickers 中打开 Mini App，进入 Stickers 标签页并点击 Create Sticker Pack。'],
+  ['创建贴纸包', '已填写名称并显示首张贴纸的新建表单', '填写包名，用 Add Stickers 选择刚导出的文件，再点击 Create。'],
+  ['为贴纸关联表情', '已为上传的猫咪贴纸填写表情的 Sticker List', '在 Sticker List 为每张贴纸填入匹配的表情，然后点击 Save。'],
+  ['发布贴纸包', '发布后显示的贴纸包名称、分享链接和 Open in Telegram 入口', '点击 Publish Sticker Pack，填写唯一的短名称后点击 Publish。发布后，包名下方会显示分享链接。'],
+  ['使用与分享', 'Telegram 贴纸包预览及 Add stickers 按钮', '点击 Open in Telegram 预览，使用 Add stickers 将贴纸包加入自己的列表。也可以分享发布页生成的链接。'],
+] : [
+  ['Export a sticker', 'Tool4Furry export with a purple cat sticker preview', 'When processing finishes, select Export sticker to save the PNG or WebP file.'],
+  ['Open @Stickers', 'Official Stickers Mini App home with the Create Sticker Pack action', 'Open the Mini App from the official @Stickers bot. On the Stickers tab, choose Create Sticker Pack.'],
+  ['Create a sticker pack', 'New sticker pack form with a name and the first sticker attached', 'Enter a pack name, attach the exported file with Add Stickers, then select Create.'],
+  ['Assign an emoji', 'Sticker List showing the uploaded cat sticker with a matching emoji', 'Enter a matching emoji for each uploaded sticker in Sticker List, then select Save.'],
+  ['Publish the pack', 'Published sticker pack with its share link and Open in Telegram action', 'Select Publish Sticker Pack, enter a unique short name, then select Publish. The share link appears under the pack name.'],
+  ['Use and share', 'Telegram pack preview with the Add stickers button', 'Select Open in Telegram to preview the pack, then Add stickers to add it to your list. You can also share the link from the pack page.'],
+];
+---
+<section class:list={[guideStyles.fluid, styles.guide]} aria-labelledby="telegram-publishing-title" lang={zh ? 'zh' : 'en'}>
+  <h2 id="telegram-publishing-title" class={guideStyles.sectionHeading}>
+    {zh ? '如何在 Telegram 中发布贴纸' : 'How to Publish Stickers on Telegram'}
+  </h2>
+  <ol class={styles.steps} role="list">
+    {steps.map(([title, alt, instruction], index) => (
+      <li class={styles.step}>
+        <h3><span class={styles.number}>{index + 1}</span> {title}</h3>
+        <a class={styles.preview} href={images[index].src} target="_blank" rel="noopener"
+          aria-label={zh ? `放大「${title}」截图（新标签页）` : `Enlarge the “${title}” screenshot (new tab)`}>
+          <img src={images[index].src} width={images[index].width} height={images[index].height}
+            alt={alt} loading="lazy" decoding="async" />
+        </a>
+        <p>{instruction}</p>
+      </li>
+    ))}
+  </ol>
+  <ul class={styles.notes}>
+    {zh ? <>
+      <li>静态贴纸使用 PNG 或 WebP。视频贴纸使用 VP9 WebM，并选择视频贴纸包。</li>
+      <li>任何人都可以创建静态或视频自定义表情包。在聊天中使用自定义表情通常需要 Telegram Premium。</li>
+      <li>贴纸包图标在已有贴纸包的设置中添加。如果导出的是 ZIP，先解压，再上传实际贴纸文件。</li>
+    </> : <>
+      <li>Use PNG or WebP for static stickers. For video stickers, select a video sticker pack and use VP9 WebM.</li>
+      <li>Anyone can create a static or video custom emoji pack. Using custom emoji in chats generally requires Telegram Premium.</li>
+      <li>Set pack icons in an existing pack’s settings. If you exported a ZIP, extract it and upload the sticker files inside.</li>
+    </>}
+  </ul>
+  <p class={styles.references}>
+    <a href="https://t.me/Stickers">{zh ? '打开官方 @Stickers' : 'Open the official @Stickers bot'}</a>
+    <a href="https://core.telegram.org/stickers">{zh ? 'Telegram 贴纸文档' : 'Telegram sticker documentation'}</a>
+  </p>
+</section>

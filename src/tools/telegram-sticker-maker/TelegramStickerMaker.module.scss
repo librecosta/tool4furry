@@ -734,18 +734,6 @@
 
   .outputTrack { background: var(--t4f-input-surface); }
 
-  .quickFooter {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--t4f-space-8);
-  }
-
-  .publishPreview {
-    color: var(--t4f-text-secondary);
-    font-size: .8125rem;
-  }
-
   .download {
     min-width: 0;
     display: grid;
@@ -861,13 +849,6 @@
     .quickWorkspace { grid-template-columns: minmax(0, 1fr); gap: var(--t4f-space-8); }
     .quickCanvas { min-block-size: clamp(20rem, 45dvh, 26rem); }
     .quickResult { padding: var(--t4f-space-4); }
-    .quickFooter {
-      display: flex;
-      flex-wrap: wrap;
-
-      .actionRow { flex-wrap: nowrap; }
-      .publishPreview { margin-inline: auto; }
-    }
     .stickerGrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); }
     .collectionGridHeader .download { flex-basis: 100%; margin-inline-start: 0; }
 

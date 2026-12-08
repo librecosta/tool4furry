@@ -44,8 +44,9 @@ export function StickerFeedback({ item: view, session, t, locale }: {
     ? <p className={s.hint} data-sticker-status="queued">{t('telegram-sticker-maker.queued')}</p> : null;
   const infer = progress.phase === 'segmenting' ? progress.inference : undefined;
   const resource = infer?.progress;
+  const preparing = infer?.phase === 'preparing-resources' || infer?.phase === 'initializing-model';
   const labelKey = progress.phase === 'segmenting'
-    ? infer?.phase === 'preparing-resources' ? 'telegram-sticker-maker.resources' : infer?.phase === 'initializing-model' ? 'telegram-sticker-maker.initializing' : 'telegram-sticker-maker.segmenting'
+    ? preparing ? 'telegram-sticker-maker.resources' : 'telegram-sticker-maker.segmenting'
     : workLabels[progress.phase];
   const label = t(labelKey);
   return <motion.div className={s.status} data-sticker-status={labelKey.split('.')[1]}
@@ -63,11 +64,16 @@ export function canRetry(item: StickerItem) {
     item.issue === 'videoEncode' || item.issue === 'compositionError';
 }
 
-export function stickerStatus(item: StickerItem, t: Translate) {
+export function stickerStatus(item: StickerItem, t: Translate, showAdvice = false) {
   if (item.issue) return t(issueLabels[item.issue]);
   if (item.state === 'queued') return t('telegram-sticker-maker.queued');
   if (item.state === 'processing') return t('telegram-sticker-maker.processing');
-  if (item.output?.status === 'over-budget') return t('telegram-sticker-maker.overBudget');
-  if (item.output?.status === 'missing-transparency') return t('telegram-sticker-maker.transparent');
+  if (item.output?.status === 'over-budget') {
+    if (!showAdvice) return t('telegram-sticker-maker.overBudget');
+    return t(item.output.format === 'webm' ? 'telegram-sticker-maker.overBudgetVideo' : 'telegram-sticker-maker.overBudgetImage');
+  }
+  if (item.output?.status === 'missing-transparency') {
+    return t(showAdvice ? 'telegram-sticker-maker.transparentAdvice' : 'telegram-sticker-maker.transparent');
+  }
   return t('telegram-sticker-maker.ready');
 }

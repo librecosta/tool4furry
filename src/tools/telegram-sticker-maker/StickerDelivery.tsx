@@ -24,7 +24,7 @@ function OutputDetails({ item, locale, t, summary = false, name = stickerFilenam
 }) {
   const { output } = item;
   if (!output) return null;
-  const status = <span data-sticker-status={output.status}>{stickerStatus(item, t)}</span>;
+  const status = <span data-sticker-status={output.status}>{stickerStatus(item, t, true)}</span>;
   const statusLine = output.status === 'ready'
     ? <div className={s.readyStatus} role="status"><CheckCircleIcon size={16} aria-hidden />{status}</div>
     : <div className={s.warningStatus} role="status"><WarningCircleIcon size={16} aria-hidden />{status}</div>;
