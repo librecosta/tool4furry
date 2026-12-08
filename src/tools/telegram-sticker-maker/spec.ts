@@ -21,17 +21,15 @@ export type StickerRemoval = {
 export type StickerComposition = {
   square: boolean;
   autoTrim: boolean;
-  alphaThreshold: number;
   crop?: CropRect;
   turns: 0 | 1 | 2 | 3;
   flipX: boolean;
   flipY: boolean;
-  // Per-side padding as a fraction of the target edge; positions are 0–1.
+  // Per-side padding as a fraction of the target edge.
   padding: number;
-  position: { x: number; y: number };
+  // Width is measured at a 512 px reference edge.
   outline: { enabled: boolean; width: number; color: string };
-  // Output pixels. The three box passes spread by 3 × blur.
-  shadow: { enabled: boolean; color: string; opacity: number; x: number; y: number; blur: number };
+  shadow: { enabled: boolean; opacity: number };
 };
 export type StickerSettings = {
   target: StickerTarget;
@@ -49,17 +47,14 @@ export function stickerDefaults(
   target: StickerTarget = defaultStickerTarget,
 ): StickerSettings {
   const photo = workflow === 'photo';
-  const outputPixels = (value: number) => Math.round(value * stickerTargets[target].edge / 512);
   return {
     target,
     removal: { model: photo ? 'u2netp' : 'original' },
     composition: {
-      square: false, autoTrim: true, alphaThreshold: 1, turns: 0, flipX: false, flipY: false,
-      padding: photo ? 0.05 : 0.02, position: { x: 0.5, y: 0.5 },
-      outline: { enabled: photo, width: outputPixels(6), color: '#ffffff' },
-      shadow: {
-        enabled: photo, color: '#000000', opacity: 0.35, x: 0, y: outputPixels(4), blur: outputPixels(5),
-      },
+      square: false, autoTrim: true, turns: 0, flipX: false, flipY: false,
+      padding: photo ? 0.05 : 0.02,
+      outline: { enabled: photo, width: 6, color: '#ffffff' },
+      shadow: { enabled: photo, opacity: 0.35 },
     },
     encoding: { format: 'auto' },
   };

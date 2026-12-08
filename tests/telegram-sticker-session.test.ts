@@ -122,7 +122,8 @@ describe('sticker collection', () => {
     for (const target of ['emoji', 'icon', 'sticker'] as const) {
       session.setTarget(target);
       await settled(session);
-      expect(processor.compose.mock.lastCall?.[2].outline.width).toBeCloseTo(target === 'sticker' ? 6 : 6 * 100 / 512);
+      expect(processor.compose.mock.lastCall?.[1]).toBe(target);
+      expect(processor.compose.mock.lastCall?.[2].outline.width).toBe(6);
     }
     expect(processor.segment).toHaveBeenCalledTimes(1);
   });

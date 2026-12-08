@@ -70,7 +70,7 @@ export function surface(width: number, height: number) {
 
 export function applyEffects(
   foreground: OffscreenCanvasRenderingContext2D, settings: StickerComposition,
-  { stroke, cast, blur, dx, dy }: ReturnType<typeof effectExtents>,
+  { stroke, cast, blur, dy }: ReturnType<typeof effectExtents>,
 ) {
   const { width, height } = foreground.canvas;
   const pixels = foreground.getImageData(0, 0, width, height);
@@ -94,13 +94,9 @@ export function applyEffects(
 
   if (cast) {
     const shifted = new Uint8ClampedArray(expanded.length);
-    for (let y = Math.max(0, -dy); y < Math.min(height, height - dy); y++) {
-      const x = Math.max(0, -dx);
-      const first = y * width + x;
-      const last = y * width + Math.min(width, width - dx);
-      shifted.set(expanded.subarray(first, last), first + dy * width + dx);
-    }
-    add(blurAlpha(shifted, width, height, blur), settings.shadow.color, settings.shadow.opacity);
+    const offset = dy * width;
+    shifted.set(expanded.subarray(0, expanded.length - offset), offset);
+    add(blurAlpha(shifted, width, height, blur), '#000000', settings.shadow.opacity);
   }
   if (stroke) {
     // Source-over with the foreground recovers the dilated coverage exactly before rounding.

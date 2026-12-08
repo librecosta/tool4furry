@@ -8,7 +8,7 @@ import { ComparisonDivider } from '../../ui/ComparisonDivider';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Tooltip } from '../../ui/Tooltip';
 import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewPoint } from '../image/preview-geometry';
-import { fromPercent, fullCrop, toPercent, type CropRect } from '../image-resize-crop/geometry';
+import { fromPercent, fullCrop, toPercent, type CropRect, type Size } from '../image-resize-crop/geometry';
 import '../image-resize-crop/crop.css';
 import { rotate } from '../background-remover/composition';
 import { initialGeometry, type StickerGeometry } from './settings';
@@ -60,12 +60,13 @@ function CompositionPixels({ pixels }: { pixels: ImageData }) {
   return <canvas width={pixels.width} height={pixels.height} ref={canvas} aria-hidden />;
 }
 
-export function StickerCanvas({ source, original, encoded, pixels, animated, editing, updating, saved, selectedPreview,
+export function StickerCanvas({ source, original, encoded, pixels, outputSize, animated, editing, updating, saved, selectedPreview,
   onSelectPreview, sourceOnly, onPreviewChange, t }: {
   source: StickerSourcePreview;
   original: string;
   encoded?: string;
   pixels?: ImageData;
+  outputSize?: Size;
   animated?: { result?: ReactNode; composition?: ReactNode; size?: { width: number; height: number }; available?: boolean };
   editing?: StickerCanvasEditing;
   updating?: boolean;
@@ -79,8 +80,7 @@ export function StickerCanvas({ source, original, encoded, pixels, animated, edi
   const hasEditTools = !!editing;
   const cropping = editing?.cropping ?? false;
   const geometry = editing?.geometry;
-  const canReset = geometry && (geometry.crop || geometry.turns || geometry.flipX || geometry.flipY ||
-    geometry.position.x !== initialGeometry.position.x || geometry.position.y !== initialGeometry.position.y);
+  const canReset = geometry && (geometry.crop || geometry.turns || geometry.flipX || geometry.flipY);
   const [localMode, setLocalMode] = useState<Preview>(saved?.mode ?? 'result');
   const mode = selectedPreview ?? localMode;
   const selectMode = onSelectPreview ?? setLocalMode;
@@ -95,7 +95,7 @@ export function StickerCanvas({ source, original, encoded, pixels, animated, edi
   const viewToolbar = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, PreviewPoint>());
   const sourceSize = source;
-  const rendered = animated ? (animated.result || animated.composition ? animated.size : undefined) : pixels;
+  const rendered = animated ? (animated.result || animated.composition ? animated.size : undefined) : outputSize ?? pixels;
   const preview = cropping || sourceOnly || !rendered ? 'original' : mode;
   const showOriginal = cropping || preview === 'original' || !rendered;
   const size = showOriginal ? sourceSize : rendered;
@@ -214,7 +214,7 @@ export function StickerCanvas({ source, original, encoded, pixels, animated, edi
         event.preventDefault();
         update({ ...view, x: view.x + shift.x, y: view.y + shift.y });
       }}>
-      <div className={s.frame} style={frame}>
+      <div className={s.frame} style={frame} data-output-boundary={editing && preview === 'result' ? true : undefined}>
         {editing?.cropping ? <div data-image-resize-crop className={s.cropPlane}>
           <ReactCrop crop={toPercent(editing.geometry.crop ?? fullCrop(sourceSize), sourceSize)} keepSelection ruleOfThirds
             onChange={(_, percent) => {

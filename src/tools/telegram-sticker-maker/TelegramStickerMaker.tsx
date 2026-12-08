@@ -259,7 +259,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
           animation={animationPreviews.current.get(current.id)}
           onAnimationChange={state => { animationPreviews.current.set(current.id, state); }} />
           : !animating && current.source && original ? <StickerCanvas key={`${current.id}:${current.revision}`} source={current.source}
-          original={original} encoded={encoded} pixels={current.composition} editing={editing} t={t}
+          original={original} encoded={encoded} pixels={current.composition} outputSize={current.output} editing={editing} t={t}
           updating={current.state === 'queued' || current.state === 'processing'}
           saved={previews.current.get(current.id)} onPreviewChange={state => { previews.current.set(current.id, state); }} />
           : <div className={s.canvasEmpty}><span>{current.file.name}</span></div>}
@@ -281,10 +281,10 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
               <ArrowCounterClockwiseIcon size={18} aria-hidden />
             </IconButton>
           </Tooltip>
-          <Button className={s.parametersToggle} size="compact" variant="ghost" aria-expanded={parametersOpen} aria-controls={parametersId}
+          {!advancedSingleStatic && <Button className={s.parametersToggle} size="compact" variant="ghost" aria-expanded={parametersOpen} aria-controls={parametersId}
             onClick={() => setParametersOpen(!parametersOpen)}>
             {t('telegram-sticker-maker.settings')}<CaretDownIcon size={14} aria-hidden />
-          </Button>
+          </Button>}
           {advancedSingleStatic && <StickerRemovalTools view={view} session={session} t={t} />}
         </header>
         <div className={s.inspectorScroll} id={parametersId}>

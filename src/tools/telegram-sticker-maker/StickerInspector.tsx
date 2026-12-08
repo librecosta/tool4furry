@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { ArrowCounterClockwiseIcon, LightningIcon, MagicWandIcon, SparkleIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
@@ -18,29 +18,32 @@ import { mediaKey, type StickerSession, type StickerView } from './session';
 import type { Translate } from '../../i18n/runtime';
 import s from './TelegramStickerMaker.module.scss';
 
-const sections = ['removal', 'animation', 'composition', 'appearance', 'encoding', 'fine'] as const;
-type Section = typeof sections[number];
+type Section = 'removal' | 'animation' | 'composition' | 'appearance' | 'encoding';
 const modelLabels = {
   original: 'telegram-sticker-maker.original', u2netp: 'telegram-sticker-maker.quickRemoval', birefnet: 'telegram-sticker-maker.detailedRemoval',
 } as const;
 
-function ColorField({ label, value, change, commit }: {
-  label: string; value: string; change: (value: string) => void; commit: () => void;
+function ColorField({ label, value, change, commit, inlineLabel }: {
+  label: string; value: string; change: (value: string) => void; commit: () => void; inlineLabel?: string;
 }) {
-  return <Popover.Root onOpenChange={open => { if (!open) commit(); }}>
-    <Popover.Trigger render={<Button variant="secondary" size="sm" className={s.colorField} aria-label={label}>
-      <span className={s.colorSample} style={{ backgroundColor: value }} />{label}<span className={s.hex}>{value.toUpperCase()}</span>
-    </Button>} />
-    <Popover.Portal>
-      <Popover.Positioner className={s.colorPositioner} sideOffset={6} collisionPadding={12}>
-        <Popover.Popup className={s.colorPopover} aria-label={label}>
-          <div onPointerUp={commit} onKeyUp={commit}>
-            <HexColorPicker color={value} onChange={change} label={label} />
-          </div>
-        </Popover.Popup>
-      </Popover.Positioner>
-    </Popover.Portal>
-  </Popover.Root>;
+  return <div className={inlineLabel ? s.inlineColor : undefined}>
+    {inlineLabel && <span>{inlineLabel}</span>}
+    <Popover.Root onOpenChange={open => { if (!open) commit(); }}>
+      <Popover.Trigger render={<Button variant="secondary" size={inlineLabel ? 'compact' : 'sm'} className={s.colorField} aria-label={label}>
+        <span className={s.colorSample} style={{ backgroundColor: value }} />
+        {!inlineLabel && label}<span className={s.hex}>{value.toUpperCase()}</span>
+      </Button>} />
+      <Popover.Portal>
+        <Popover.Positioner className={s.colorPositioner} align="end" sideOffset={6} collisionPadding={12}>
+          <Popover.Popup className={s.colorPopover} aria-label={label}>
+            <div onPointerUp={commit} onKeyUp={commit}>
+              <HexColorPicker color={value} onChange={change} label={label} />
+            </div>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  </div>;
 }
 
 function FormatControl({ value, onChange, t, className }: {
@@ -101,9 +104,6 @@ export function StickerRemovalTools({ view, session, t }: { view: StickerView; s
 export function StickerInspector({ view, scope, session, t, singleStatic }: {
   view: StickerView; scope: StickerScope; session: StickerSession; t: Translate; singleStatic: boolean;
 }) {
-  const [expanded, setExpanded] = useState<Section[]>(() =>
-    view.workflow === 'photo' ? ['removal', 'composition', 'appearance']
-      : view.workflow === 'animation' ? ['animation', 'composition', 'appearance'] : ['composition', 'appearance']);
   const animating = view.workflow === 'animation';
   const item = view.current!;
   const { global, target } = view;
@@ -126,13 +126,10 @@ export function StickerInspector({ view, scope, session, t, singleStatic }: {
   };
   const switchField = (field: 'autoTrim' | 'outlineEnabled' | 'shadowEnabled', label: string) => withOverride(field, label,
     <SwitchField label={label} checked={fields[field]} onCheckedChange={value => set(field, value)} />);
-  const colorField = (field: 'outlineColor' | 'shadowColor', label: string) => withOverride(field, label,
-    <ColorField label={label} value={fields[field]} change={value => set(field, value, true)} commit={commit} />);
-  const numeric = (field: 'padding' | 'alphaThreshold' | 'outlineWidth' | 'shadowOpacity' | 'shadowX' | 'shadowY' | 'shadowBlur' | 'speed', label: string,
-    { min = 0, max = 100, step, scale = 1, unit, disabled }: { min?: number; max?: number; step?: number; scale?: number; unit?: string; disabled?: boolean }) =>
-    withOverride(field, label, <SliderField label={label} min={min} max={max} step={step}
-      value={field === 'speed' ? fields.speed : Math.round(fields[field] * scale)}
-      zeroOrigin={min < 0} unit={unit} disabled={disabled}
+  const numeric = (field: 'padding' | 'outlineWidth' | 'shadowOpacity' | 'speed', label: string,
+    { min, max, step, scale = 1, unit }: { min?: number; max?: number; step?: number; scale?: number; unit?: string }) =>
+    withOverride(field, label, <SliderField label={label} min={min} max={max} step={step} density={singleStatic ? 'compact' : 'regular'}
+      value={field === 'speed' ? fields.speed : Math.round(fields[field] * scale)} unit={unit}
       onValueChange={value => set(field, value / scale, true)} onValueCommitted={commit} />);
   const model = t('telegram-sticker-maker.model');
   const canvas = t('telegram-sticker-maker.canvas');
@@ -141,6 +138,42 @@ export function StickerInspector({ view, scope, session, t, singleStatic }: {
   const fps = t('telegram-sticker-maker.frameRate');
   const speed = t('telegram-sticker-maker.speed');
   const bitrate = t('telegram-sticker-maker.bitrate');
+  const outlineLabel = t('telegram-sticker-maker.outline');
+  const outlineColor = t('telegram-sticker-maker.outlineColor');
+  const shadowLabel = t('telegram-sticker-maker.shadow');
+  const compositionLabel = t('telegram-sticker-maker.composition');
+  const ratio = target === 'sticker' && withOverride('square', canvas,
+    <SegmentedControl label={canvas} layout="fill" density="compact" value={fields.square}
+      items={[{ value: false, label: t('telegram-sticker-maker.autoRatio') }, { value: true, label: t('telegram-sticker-maker.square') }]}
+      onValueChange={square => set('square', square)} />);
+  const composition = <>
+    {singleStatic && ratio}
+    {switchField('autoTrim', t('telegram-sticker-maker.trim'))}
+    {!singleStatic && ratio}
+    {numeric('padding', t('telegram-sticker-maker.padding'), { max: 20, scale: 100, unit: '%' })}
+  </>;
+  const outline = <>
+    {switchField('outlineEnabled', outlineLabel)}
+    {fields.outlineEnabled && <>
+      {numeric('outlineWidth', t('telegram-sticker-maker.width'), { max: pixels(26), scale: factor, unit: ' px' })}
+      {withOverride('outlineColor', outlineColor, <ColorField label={outlineColor} value={fields.outlineColor}
+        inlineLabel={singleStatic ? t('telegram-sticker-maker.color') : undefined}
+        change={value => set('outlineColor', value, true)} commit={commit} />)}
+    </>}
+  </>;
+  const shadow = <>
+    {switchField('shadowEnabled', shadowLabel)}
+    {fields.shadowEnabled && numeric('shadowOpacity', t('telegram-sticker-maker.opacity'), { scale: 100, unit: '%' })}
+  </>;
+
+  if (singleStatic) return <div className={s.flatInspector}>
+    <section aria-label={outlineLabel}>{outline}</section>
+    <section aria-label={shadowLabel}>{shadow}</section>
+    <section aria-label={compositionLabel}>
+      <h3>{compositionLabel}</h3>
+      {composition}
+    </section>
+  </div>;
 
   const removal = { value: 'removal' as const, title: t('telegram-sticker-maker.removal'), content: <div className={s.fields}>
       {withOverride('model', model, <SelectField label={model} value={fields.model}
@@ -150,8 +183,8 @@ export function StickerInspector({ view, scope, session, t, singleStatic }: {
         onClick={() => session.rerun(item.id)}>{t('telegram-sticker-maker.rerun')}</Button>}
     </div> };
 
-  return <Accordion<Section> label={t('telegram-sticker-maker.settings')} value={expanded} onValueChange={setExpanded} multiple items={[
-    ...(!singleStatic && view.workflow === 'photo' ? [removal] : []),
+  return <StickerInspectorAccordion workflow={view.workflow} label={t('telegram-sticker-maker.settings')} items={[
+    ...(view.workflow === 'photo' ? [removal] : []),
     ...(animating ? [{ value: 'animation' as const, title: t('telegram-sticker-maker.animation'), content: <div className={s.fields}>
       {scope === 'current' && duration !== undefined && range && <ClipRangeFields key={mediaKey(item)} t={t} range={range}
         duration={duration} changeRange={next => session.setRange(item.id, next.start === 0 && next.end === duration ? undefined : next)} />}
@@ -163,30 +196,10 @@ export function StickerInspector({ view, scope, session, t, singleStatic }: {
         {t('telegram-sticker-maker.outputDuration', { seconds: seconds(outputDuration(range, fields.speed)) })}
       </span>}
     </div> }] : []),
-    { value: 'composition', title: t('telegram-sticker-maker.composition'), content: <div className={s.fields}>
-      {switchField('autoTrim', t('telegram-sticker-maker.trim'))}
-      {target === 'sticker' && withOverride('square', canvas, <SegmentedControl label={canvas} layout="fill" density="compact" value={fields.square}
-        items={[{ value: false, label: t('telegram-sticker-maker.autoRatio') }, { value: true, label: t('telegram-sticker-maker.square') }]}
-        onValueChange={square => set('square', square)} />)}
-      {numeric('padding', t('telegram-sticker-maker.padding'), { max: 30, scale: 100, unit: '%' })}
-      {scope === 'current' && <>
-        <SliderField label={t('telegram-sticker-maker.positionX')} value={Math.round(geometry.position.x * 100)} unit="%"
-          onValueChange={value => session.setGeometry({ position: { ...geometry.position, x: value / 100 } }, true)} onValueCommitted={commit} />
-        <SliderField label={t('telegram-sticker-maker.positionY')} value={Math.round(geometry.position.y * 100)} unit="%"
-          onValueChange={value => session.setGeometry({ position: { ...geometry.position, y: value / 100 } }, true)} onValueCommitted={commit} />
-      </>}
-    </div> },
-    { value: 'appearance', title: t('telegram-sticker-maker.appearance'), content: <div className={s.fields}>
-      {switchField('outlineEnabled', t('telegram-sticker-maker.outline'))}
-      {fields.outlineEnabled && <>
-        {numeric('outlineWidth', t('telegram-sticker-maker.width'), { max: pixels(26), scale: factor, unit: ' px' })}
-        {colorField('outlineColor', t('telegram-sticker-maker.outlineColor'))}
-      </>}
-      {switchField('shadowEnabled', t('telegram-sticker-maker.shadow'))}
-      {fields.shadowEnabled && numeric('shadowOpacity', t('telegram-sticker-maker.opacity'), { scale: 100, unit: '%' })}
-    </div> },
-    ...(!singleStatic && view.workflow === 'artwork' ? [removal] : []),
-    ...(!singleStatic ? [{ value: 'encoding' as const, title: t('telegram-sticker-maker.encoding'), content: <div className={s.fields}>
+    { value: 'composition', title: compositionLabel, content: <div className={s.fields}>{composition}</div> },
+    { value: 'appearance', title: t('telegram-sticker-maker.appearance'), content: <div className={s.fields}>{outline}{shadow}</div> },
+    ...(view.workflow === 'artwork' ? [removal] : []),
+    { value: 'encoding', title: t('telegram-sticker-maker.encoding'), content: <div className={s.fields}>
       {animating ? <>
         {withOverride('bitrate', bitrate, <SegmentedControl label={bitrate} value={fields.bitrate !== null} layout="fill" density="compact"
           items={[{ value: false, label: t('telegram-sticker-maker.auto') }, { value: true, label: t('telegram-sticker-maker.manual') }]}
@@ -203,15 +216,15 @@ export function StickerInspector({ view, scope, session, t, singleStatic }: {
           onChange={value => set('quality', value, true)} onCommit={commit} t={t} />}
       </>}
       </>}
-    </div> }] : []),
-    { value: 'fine', title: t('telegram-sticker-maker.fine'), content: <div className={s.fields}>
-      {numeric('alphaThreshold', t('telegram-sticker-maker.alpha'), { min: 1, max: 255, disabled: !fields.autoTrim })}
-      {fields.shadowEnabled && <>
-        {colorField('shadowColor', t('telegram-sticker-maker.shadowColor'))}
-        {numeric('shadowX', t('telegram-sticker-maker.shadowX'), { min: -pixels(28), max: pixels(28), scale: factor, unit: ' px' })}
-        {numeric('shadowY', t('telegram-sticker-maker.shadowY'), { min: -pixels(28), max: pixels(28), scale: factor, unit: ' px' })}
-        {numeric('shadowBlur', t('telegram-sticker-maker.blur'), { max: pixels(18), scale: factor, unit: ' px' })}
-      </>}
     </div> },
   ]} />;
+}
+
+function StickerInspectorAccordion({ workflow, ...props }: Pick<ComponentProps<typeof Accordion<Section>>, 'label' | 'items'> & {
+  workflow: StickerView['workflow'];
+}) {
+  const [expanded, setExpanded] = useState<Section[]>(() =>
+    workflow === 'photo' ? ['removal', 'composition', 'appearance']
+      : workflow === 'animation' ? ['animation', 'composition', 'appearance'] : ['composition', 'appearance']);
+  return <Accordion {...props} value={expanded} onValueChange={setExpanded} multiple />;
 }

@@ -102,11 +102,11 @@ export async function encodeVideo(
           const actual = ctx.getImageData(0, 0, width, height);
           const checked = checks[index++];
           missingAlpha ||= lostAlpha(frames[checked], actual, flags[checked]);
-          if (!poster && alphaBounds(actual, 1)) poster = await ctx.canvas.convertToBlob({ type: 'image/png' });
+          if (!poster && alphaBounds(actual)) poster = await ctx.canvas.convertToBlob({ type: 'image/png' });
         } finally { sample.close(); }
       }
       if (!poster) {
-        const visible = frames.findIndex(frame => !!alphaBounds(frame, 1));
+        const visible = frames.findIndex(frame => !!alphaBounds(frame));
         if (visible < 0) throw new Error('The animation has no visible foreground.');
         const sample = await new VideoSampleSink(track).getSample(schedule[visible].time + .002);
         if (!sample) throw new Error('The encoded WebM cannot be decoded.');

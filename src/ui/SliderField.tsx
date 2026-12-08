@@ -14,6 +14,7 @@ export interface SliderFieldProps extends Omit<FieldProps, 'required'> {
   max?: number;
   step?: number;
   unit?: string;
+  density?: 'regular' | 'compact';
   name?: string;
   valueControl?: ReactNode;
   /** Draw a signed value from the zero point of the track. */
@@ -29,6 +30,7 @@ export function SliderField({
   max = 100,
   step = 1,
   unit = '',
+  density = 'regular',
   name,
   valueControl,
   zeroOrigin = false,
@@ -63,7 +65,7 @@ export function SliderField({
             </span>
           )}
         </div>
-        <Slider.Control className={styles.control}>
+        <Slider.Control className={styles.control} data-density={density === 'compact' ? density : undefined}>
           <Slider.Track className={[
             styles.track,
             accent === 'lavender' && !field.disabled && styles.lavenderTrack,

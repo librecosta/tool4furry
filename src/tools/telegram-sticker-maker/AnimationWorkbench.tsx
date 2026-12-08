@@ -5,7 +5,7 @@ import { beforeEnd, clampTime, compareSample, encodedSampleTime, toOutputTime, t
 import type { AnimationPreview, AnimationRequest } from './animation.worker';
 import { AnimationPlayer, AnimationTimeline, type TimelineThumb } from './AnimationTimeline';
 import { StickerCanvas, type StickerCanvasEditing, type StickerPreviewState } from './StickerCanvas';
-import { stickerSettings, targetEffects } from './settings';
+import { stickerSettings } from './settings';
 import { mediaKey, type StickerItem, type StickerSession, type StickerView } from './session';
 import { useAnimationPosters } from './use-animation-posters';
 import { usePreviewUrl } from './preview';
@@ -90,7 +90,7 @@ export function AnimationWorkbench({ item, view, session, advanced, editing, dra
     if (!compose) return undefined;
     const fields = { ...view.global, ...item.local.fields };
     const composition = stickerSettings(fields, item.local.geometry, view.target).composition;
-    return { range, target: view.target, composition: targetEffects(composition, view.target) };
+    return { range, target: view.target, composition };
   }, [compose, item.local.fields, item.local.geometry, range, view.global, view.target]);
   const pairedOutput = !sourceMode && mode === 'compare' ? output : undefined;
   const context = useMemo(() => ({ edit, pairedOutput, range, settings, sourceMode, encoded }),

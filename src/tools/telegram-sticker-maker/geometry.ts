@@ -1,8 +1,8 @@
 import type { CropRect, Size } from '../image-resize-crop/geometry';
-import { stickerTargets, StickerFailure, type StickerComposition, type StickerTarget } from './spec';
+import { defaultStickerTarget, stickerTargets, StickerFailure, type StickerComposition, type StickerTarget } from './spec';
 
 export function alphaBounds(
-  pixels: ImageData, threshold: number, mask?: Uint8ClampedArray,
+  pixels: ImageData, mask?: Uint8ClampedArray,
   maskStart = 0, maskStride = pixels.width,
 ): CropRect | undefined {
   const { data, width, height } = pixels;
@@ -12,7 +12,7 @@ export function alphaBounds(
     for (let x = 0; x < width; x++, maskIndex++) {
       const channel = (y * width + x) * 4 + 3;
       if (mask) data[channel] = Math.round(data[channel] * mask[maskIndex] / 255);
-      if (data[channel] < threshold) continue;
+      if (data[channel] < 1) continue;
       left = Math.min(left, x);
       right = Math.max(right, x);
       top = Math.min(top, y);
@@ -22,30 +22,25 @@ export function alphaBounds(
   if (right >= 0) return { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
 }
 
-export function effectExtents({ outline, shadow }: StickerComposition) {
-  const stroke = outline.enabled ? Math.round(outline.width) : 0;
+export function effectExtents({ outline, shadow }: StickerComposition, target: StickerTarget) {
+  const scale = stickerTargets[target].edge / stickerTargets[defaultStickerTarget].edge;
+  const stroke = outline.enabled ? Math.round(outline.width * scale) : 0;
   const cast = shadow.enabled && shadow.opacity > 0;
-  const blur = cast ? Math.round(shadow.blur) : 0;
-  const dx = cast ? Math.round(shadow.x) : 0;
-  const dy = cast ? Math.round(shadow.y) : 0;
-  if (stroke < 0 || blur < 0) throw new StickerFailure('composition', 'Effect radii must be non-negative.');
+  const blur = cast ? Math.round(5 * scale) : 0;
+  const dy = cast ? Math.round(4 * scale) : 0;
+  if (stroke < 0) throw new StickerFailure('composition', 'Outline width must be non-negative.');
+  // The three box passes spread by three times the blur radius.
   const spread = stroke + 3 * blur;
-  return {
-    stroke, cast, blur, dx, dy,
-    left: cast ? Math.max(stroke, spread - dx) : stroke,
-    top: cast ? Math.max(stroke, spread - dy) : stroke,
-    right: cast ? Math.max(stroke, spread + dx) : stroke,
-    bottom: cast ? Math.max(stroke, spread + dy) : stroke,
-  };
+  return { stroke, cast, blur, dy, left: spread, right: spread, top: Math.max(stroke, spread - dy), bottom: spread + dy };
 }
 
 export function stickerLayout(source: Size, target: StickerTarget, settings: StickerComposition, pixelAlignment = 1) {
   const { edge } = stickerTargets[target];
-  const { position, padding } = settings;
-  if (![position.x, position.y, padding, settings.shadow.opacity].every(value => value >= 0 && value <= 1)) {
-    throw new StickerFailure('composition', 'Padding, position and shadow opacity must be between 0 and 1.');
+  const { padding } = settings;
+  if (![padding, settings.shadow.opacity].every(value => value >= 0 && value <= 1)) {
+    throw new StickerFailure('composition', 'Padding and shadow opacity must be between 0 and 1.');
   }
-  const effects = effectExtents(settings);
+  const effects = effectExtents(settings, target);
   const margin = Math.ceil(edge * padding);
   const left = margin + effects.left, right = margin + effects.right;
   const top = margin + effects.top, bottom = margin + effects.bottom;
@@ -60,7 +55,7 @@ export function stickerLayout(source: Size, target: StickerTarget, settings: Sti
   const height = square || fitY <= fitX ? edge : align(top + drawHeight + bottom);
   return {
     width, height, drawWidth, drawHeight, scale, effects,
-    x: left + Math.max(0, width - left - right - drawWidth) * position.x,
-    y: top + Math.max(0, height - top - bottom - drawHeight) * position.y,
+    x: left + Math.max(0, width - left - right - drawWidth) / 2,
+    y: top + Math.max(0, height - top - bottom - drawHeight) / 2,
   };
 }

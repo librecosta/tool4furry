@@ -43,7 +43,7 @@ async function findRegion(media: OpenMedia, range: TimeRange, composition: Stick
   const crop = composition.crop ?? fullCrop(media.info);
   assertCrop(crop, media.info);
   if (!composition.autoTrim || media.opaque) return crop;
-  const key = JSON.stringify([range, crop, composition.alphaThreshold]);
+  const key = JSON.stringify([range, crop]);
   if (cachedBounds?.key === key) return cachedBounds.region;
   const ctx = surface(media.info.width, media.info.height);
   let bounds: CropRect | undefined;
@@ -51,7 +51,7 @@ async function findRegion(media: OpenMedia, range: TimeRange, composition: Stick
     for await (const frame of media.frames(range.start, range.end)) {
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       frame.draw(ctx, ctx.canvas.width, ctx.canvas.height);
-      bounds = unionBounds(bounds, alphaBounds(ctx.getImageData(crop.x, crop.y, crop.width, crop.height), composition.alphaThreshold));
+      bounds = unionBounds(bounds, alphaBounds(ctx.getImageData(crop.x, crop.y, crop.width, crop.height)));
       if (bounds?.width === crop.width && bounds.height === crop.height) break;
     }
   } finally { ctx.canvas.width = ctx.canvas.height = 0; }

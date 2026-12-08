@@ -39,10 +39,6 @@ function hasTransparentBackground(bitmap: ImageBitmap) {
 function compose({ bitmap, settings, target, mask: modelMask }: Extract<PixelRequest, { kind: 'compose' }>) {
   const crop = settings.crop ?? fullCrop(bitmap);
   assertCrop(crop, bitmap);
-  const threshold = settings.autoTrim ? settings.alphaThreshold : 1;
-  if (!Number.isInteger(threshold) || threshold < 1 || threshold > 255) {
-    throw new StickerFailure('composition', 'Alpha threshold must be a byte between 1 and 255.');
-  }
   const mask = modelMask && createInitialMask(bitmap, modelMask.probability, modelMask.model);
   const { width, height } = crop;
   const input = surface(width, mask ? height : Math.min(height, rowsPerRead));
@@ -55,7 +51,7 @@ function compose({ bitmap, settings, target, mask: modelMask }: Extract<PixelReq
       input.drawImage(bitmap, crop.x, crop.y + y, width, rows, 0, 0, width, rows);
     }
     const scan = input.getImageData(0, mask ? y : 0, width, rows);
-    const band = alphaBounds(scan, threshold, mask, (crop.y + y) * bitmap.width + crop.x, bitmap.width);
+    const band = alphaBounds(scan, mask, (crop.y + y) * bitmap.width + crop.x, bitmap.width);
     if (mask) input.putImageData(scan, 0, y);
     if (!band) continue;
     if (!settings.autoTrim && !mask) {
@@ -70,7 +66,7 @@ function compose({ bitmap, settings, target, mask: modelMask }: Extract<PixelReq
       bounds = { x: left, y: bounds.y, width: right - left, height: band.y + y + band.height - bounds.y };
     }
   }
-  if (!bounds) throw new StickerFailure('empty-foreground', 'The crop has no foreground at the current alpha threshold.');
+  if (!bounds) throw new StickerFailure('empty-foreground', 'The crop has no visible foreground.');
   const window = settings.autoTrim ? bounds : fullCrop(crop);
   const region = mask ? window : { ...window, x: window.x + crop.x, y: window.y + crop.y };
   const projection = stickerProjection(region, target, settings);
@@ -80,7 +76,7 @@ function compose({ bitmap, settings, target, mask: modelMask }: Extract<PixelReq
     projection.close();
     input.canvas.width = input.canvas.height = 0;
   }
-  if (!alphaBounds(pixels, 1)) throw new StickerFailure('empty-foreground', 'No foreground survives at the output size.');
+  if (!alphaBounds(pixels)) throw new StickerFailure('empty-foreground', 'No foreground survives at the output size.');
   return pixels;
 }
 

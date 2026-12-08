@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dilateAlpha, blurAlpha } from '../src/tools/telegram-sticker-maker/alpha-effects';
 import { chooseStickerEncoding } from '../src/tools/telegram-sticker-maker/encoding';
-import { alphaBounds, stickerLayout } from '../src/tools/telegram-sticker-maker/geometry';
+import { alphaBounds, effectExtents, stickerLayout } from '../src/tools/telegram-sticker-maker/geometry';
 import { fitsStickerDimensions, stickerDefaults, stickerTargets } from '../src/tools/telegram-sticker-maker/spec';
 import { frameFor } from '../src/tools/background-remover/composition';
 
@@ -12,8 +12,9 @@ describe('Telegram static sticker geometry', () => {
     const emoji = stickerDefaults('photo', 'emoji');
     const artwork = stickerDefaults('artwork');
     expect(photo.removal.model).toBe('u2netp');
-    expect(photo.composition).toMatchObject({ padding: 0.05, alphaThreshold: 1, outline: { enabled: true, width: 6 } });
-    expect(emoji.composition.outline.width).toBe(1);
+    expect(photo.composition).toMatchObject({ padding: 0.05, outline: { enabled: true, width: 6 } });
+    expect(effectExtents(photo.composition, 'sticker')).toMatchObject({ stroke: 6, blur: 5, dy: 4, left: 21, right: 21 });
+    expect(effectExtents(emoji.composition, 'emoji')).toMatchObject({ stroke: 1, blur: 1, dy: 1, left: 4, right: 4 });
     expect(artwork.removal.model).toBe('original');
     expect(artwork.composition).toMatchObject({ padding: 0.02, outline: { enabled: false }, shadow: { enabled: false } });
     expect(photo.encoding.format).toBe('auto');
@@ -22,13 +23,14 @@ describe('Telegram static sticker geometry', () => {
   it.each([[15, 500], [500, 15], [375, 375], [1, 8000]])(
     'fits %i×%i without stretching and reserves visible effect space', (width, height) => {
       const settings = stickerDefaults().composition;
-      settings.shadow = { ...settings.shadow, x: 5, y: -8, blur: 3 };
-      settings.position = { x: 0, y: 1 };
       const plan = stickerLayout({ width, height }, 'sticker', settings);
       expect(fitsStickerDimensions('sticker', plan)).toBe(true);
       expect(plan.drawWidth / plan.drawHeight).toBeCloseTo(width / height, 9);
-      expect(plan.x).toBeGreaterThanOrEqual(26 + plan.effects.left);
-      expect(plan.height - plan.y - plan.drawHeight - plan.effects.bottom).toBeCloseTo(26);
+      const { left, right, top, bottom } = plan.effects;
+      expect(plan.x - left).toBeGreaterThanOrEqual(26);
+      expect(plan.y - top).toBeGreaterThanOrEqual(26);
+      expect(plan.x - left).toBeCloseTo(plan.width - plan.x - plan.drawWidth - right);
+      expect(plan.y - top).toBeCloseTo(plan.height - plan.y - plan.drawHeight - bottom);
       expect(stickerLayout({ width, height }, 'sticker', { ...settings, square: true })).toMatchObject({ width: 512, height: 512 });
       for (const target of ['emoji', 'icon'] as const) {
         expect(stickerLayout({ width, height }, target, settings)).toMatchObject({ width: 100, height: 100 });
@@ -41,9 +43,11 @@ describe('Telegram static sticker geometry', () => {
     const data = new Uint8ClampedArray([0, 0, 0, 120, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 255]);
     const pixels = { width: 2, height: 2, data } as ImageData;
     const mask = new Uint8ClampedArray([0, 0, 128, 255, 0, 0, 0, 16, 0]);
-    expect(alphaBounds(pixels, 1, mask, 2, 4)).toEqual({ x: 0, y: 0, width: 2, height: 2 });
+    expect(alphaBounds(pixels, mask, 2, 4)).toEqual({ x: 0, y: 0, width: 2, height: 2 });
     expect([data[3], data[7], data[11], data[15]]).toEqual([60, 0, 0, 16]);
-    expect(alphaBounds(pixels, 64)).toBeUndefined();
+    data[3] = 0;
+    data[15] = 1;
+    expect(alphaBounds(pixels)).toEqual({ x: 1, y: 1, width: 1, height: 1 });
   });
 
   it('shares rotation and flip projection with Background Remover', () => {

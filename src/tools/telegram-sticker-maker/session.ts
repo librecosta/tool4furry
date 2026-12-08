@@ -5,7 +5,7 @@ import type { StickerOutput } from './encoding';
 import { canEncodeRange, selectedRange, type MediaSource, type TimeRange, type VideoOutput, type VideoSettings } from './animation-spec';
 import { defaultStickerTarget, defaultStickerWorkflow, defaultWebpQuality, StickerFailure, type StickerSettings, type StickerTarget, type StickerWorkflow } from './spec';
 import {
-  compositionKey, encodingKey, initialGeometry, stickerFields, stickerSettings, targetEffects,
+  compositionKey, encodingKey, initialGeometry, stickerFields, stickerSettings,
   type StickerField, type StickerFields, type StickerGeometry, type StickerScope,
 } from './settings';
 
@@ -517,7 +517,7 @@ export class StickerSession {
         item.force = false;
       }
       if (item.plan.compose !== plan.compose) return;
-      const pixels = await this.processor.compose(source, target, targetEffects(composition, target), item.segmented.mask);
+      const pixels = await this.processor.compose(source, target, composition, item.segmented.mask);
       if (!this.isPresent(job) || item.plan.compose !== plan.compose) return;
       item.composition = pixels;
       item.compositionFor = plan.compose;
@@ -567,7 +567,7 @@ export class StickerSession {
     this.publish();
     const { target, composition } = item.plan.settings;
     const output = await this.processor.encodeAnimation({
-      kind: 'encode', key, file: item.file, range, target, composition: targetEffects(composition, target), video,
+      kind: 'encode', key, file: item.file, range, target, composition, video,
     });
     if (!this.isLatest(job)) return;
     item.output = output;
