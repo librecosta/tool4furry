@@ -26,7 +26,7 @@ function ColorField({ label, value, change, commit, inlineLabel }: {
         <span className={s.hex}>{value.toUpperCase()}</span>
       </Button>} />
       <Popover.Portal>
-        <Popover.Positioner className={s.colorPositioner} align="end" sideOffset={6} collisionPadding={12}>
+        <Popover.Positioner className={s.popupPositioner} align="end" sideOffset={6} collisionPadding={12}>
           <Popover.Popup className={s.colorPopover} aria-label={label}>
             <div onPointerUp={commit} onKeyUp={commit}>
               <HexColorPicker color={value} onChange={change} label={label} />

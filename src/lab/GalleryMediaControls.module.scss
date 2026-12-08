@@ -1,4 +1,8 @@
 @layer t4f-tools {
+  .canvasDemo {
+    block-size: 16rem;
+  }
+
   .seekDemo {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

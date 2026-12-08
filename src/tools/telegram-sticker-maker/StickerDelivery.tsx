@@ -187,7 +187,7 @@ export function StickerDelivery({ delivery, item, selected, view, t }: {
           <CaretDownIcon size={16} aria-hidden />
         </IconButton>} />
         <Popover.Portal>
-          <Popover.Positioner sideOffset={8} align="end" collisionPadding={12} className={s.colorPositioner}>
+          <Popover.Positioner sideOffset={8} align="end" collisionPadding={12} className={s.popupPositioner}>
             <Popover.Popup className={s.downloadPopup}>
               <Popover.Title className={s.downloadTitle}>{t('telegram-sticker-maker.delivery')}</Popover.Title>
               <StickerNaming options={options} setOptions={setOptions} t={t} example={example} />

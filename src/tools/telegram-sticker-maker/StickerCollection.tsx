@@ -7,6 +7,7 @@ import {
 import type { Translate } from '../../i18n/runtime';
 import { DropdownMenu, MenuItem } from '../../ui/ActionMenu';
 import { Button, IconButton } from '../../ui/Button';
+import { CheckboxControl } from '../../ui/CheckboxField';
 import { ConfirmDialog, type ConfirmDialogProps } from '../../ui/ConfirmDialog';
 import { Tooltip } from '../../ui/Tooltip';
 import { packDefaults, stickerFilename } from './pack';
@@ -256,8 +257,8 @@ export function StickerCollection({ view, session, t, locale, add, edit, replace
               stop={() => setPlaying(previous => previous === item.id ? undefined : previous)} />
           </div>
           {selecting && <label className={s.tileSelectTarget}>
-            <input className={s.tileSelect} type="checkbox" checked={selected.has(item.id)}
-              aria-label={t('telegram-sticker-maker.selectItem', { name })} onChange={() => toggle(item.id)} />
+            <CheckboxControl className={s.tileSelect} checked={selected.has(item.id)}
+              aria-label={t('telegram-sticker-maker.selectItem', { name })} onCheckedChange={() => toggle(item.id)} />
           </label>}
           <div className={s.tileInfo}>
             <span className={s.tileName} title={name}>{name}</span>

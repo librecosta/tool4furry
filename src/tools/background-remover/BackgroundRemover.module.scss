@@ -1,4 +1,5 @@
 @use '../../styles/overlay-surface' as overlay;
+@use '../../styles/image-preview' as preview;
 
 @layer t4f-tools {
   .shell {
@@ -207,8 +208,7 @@
     &[data-background='checker'] { --checker-a: #dedee5; --checker-b: #c6c6cf; color: #303037; }
     &[data-background='dark-checker'] { --checker-a: #45454c; --checker-b: #303037; color: #dedee5; }
     &[data-background$='checker'] {
-      background: conic-gradient(var(--checker-a) 25%, var(--checker-b) 0 50%, var(--checker-a) 0 75%, var(--checker-b) 0)
-        0 0 / var(--checker-size, 18px) var(--checker-size, 18px);
+      @include preview.checkerboard(var(--checker-a), var(--checker-b), var(--checker-size, 18px));
     }
     &[data-background='white'] { background: #fff; }
     &[data-background='black'] { background: #141418; }
@@ -228,13 +228,9 @@
   }
 
   .brushCursor {
-    position: absolute;
+    @include preview.brush-cursor(#000b);
     inset: 0 auto auto 0;
     transform: translate(-50%, -50%);
-    border: 1px solid #fff;
-    box-shadow: 0 0 0 1px #000b;
-    border-radius: 50%;
-    pointer-events: none;
   }
 
   .cropPlane {

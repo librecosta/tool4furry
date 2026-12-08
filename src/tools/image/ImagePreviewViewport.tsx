@@ -7,7 +7,8 @@ import {
   PlusIcon,
   ImageBrokenIcon,
 } from '@phosphor-icons/react';
-import { Button, IconButton } from '../../ui/Button';
+import { Button } from '../../ui/Button';
+import { CanvasToolButton } from './CanvasToolButton';
 import { Tooltip } from '../../ui/Tooltip';
 import { handleViewShortcut, viewKeys } from './preview-shortcuts';
 import { usePreviewWheel } from './use-preview-wheel';
@@ -206,33 +207,13 @@ export function ImagePreviewViewport({
         aria-label={labels.viewport}
         className={s.controls}
       >
-        <Tooltip content={<>{labels.zoomOut} · <kbd>{viewKeys.zoomOut.label}</kbd></>}>
-          <IconButton
-            label={labels.zoomOut}
-            variant="ghost"
-            size="sm"
-            disabled={disabled || view.scale <= range.min}
-            aria-keyshortcuts={viewKeys.zoomOut.aria}
-            onClick={() => transform(0.8)}
-          >
-            <MinusIcon size={20} aria-hidden />
-          </IconButton>
-        </Tooltip>
+        <CanvasToolButton label={labels.zoomOut} icon={MinusIcon} size="sm" shortcut={viewKeys.zoomOut}
+          disabled={disabled || view.scale <= range.min} onClick={() => transform(0.8)} />
         <span className={s.percentage}>
           {Math.round(view.scale * 100)}%
         </span>
-        <Tooltip content={<>{labels.zoomIn} · <kbd>{viewKeys.zoomIn.label}</kbd></>}>
-          <IconButton
-            label={labels.zoomIn}
-            variant="ghost"
-            size="sm"
-            disabled={disabled || view.scale >= range.max}
-            aria-keyshortcuts={viewKeys.zoomIn.aria}
-            onClick={() => transform(1.25)}
-          >
-            <PlusIcon size={20} aria-hidden />
-          </IconButton>
-        </Tooltip>
+        <CanvasToolButton label={labels.zoomIn} icon={PlusIcon} size="sm" shortcut={viewKeys.zoomIn}
+          disabled={disabled || view.scale >= range.max} onClick={() => transform(1.25)} />
         <Tooltip content={<>{labels.actual} · <kbd>{viewKeys.actual.label}</kbd></>}><Button
           size="sm"
           variant="ghost"
@@ -243,29 +224,8 @@ export function ImagePreviewViewport({
         >
           100%
         </Button></Tooltip>
-        <Tooltip content={<>{labels.fit} · <kbd>{viewKeys.fit.label}</kbd></>}>
-          <IconButton
-            label={labels.fit}
-            variant="ghost"
-            size="sm"
-            disabled={disabled}
-            aria-keyshortcuts={viewKeys.fit.aria}
-            onClick={fit}
-          >
-            <FrameCornersIcon size={20} aria-hidden />
-          </IconButton>
-        </Tooltip>
-        <Tooltip content={labels.reset}>
-          <IconButton
-            label={labels.reset}
-            variant="ghost"
-            size="sm"
-            disabled={disabled}
-            onClick={fit}
-          >
-            <ArrowCounterClockwiseIcon size={20} aria-hidden />
-          </IconButton>
-        </Tooltip>
+        <CanvasToolButton label={labels.fit} icon={FrameCornersIcon} size="sm" shortcut={viewKeys.fit} disabled={disabled} onClick={fit} />
+        <CanvasToolButton label={labels.reset} icon={ArrowCounterClockwiseIcon} size="sm" disabled={disabled} onClick={fit} />
       </div>
     </div>
   );

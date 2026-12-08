@@ -7,6 +7,7 @@ Shared controls are in [`src/ui/`](../src/ui/). Explore their actual variants an
 - Use [Button and IconButton](../src/ui/Button.tsx) for commands. An icon-only action needs an accessible name. Give busy controls the real loading state. Selected, pressed and keyboard focus each have their own feedback.
 - Use `size="compact"` for dense toolbars. Compact IconButton is square by default. A toolbar can set `--t4f-compact-button-height`, `--t4f-compact-icon-width` and `--t4f-compact-icon-padding` for responsive geometry, including larger touch targets or space for labels.
 - Use Tabs for panel navigation, [SegmentedControl](../src/ui/SegmentedControl.tsx) for a small set of options, [RadioGroupField](../src/ui/RadioGroupField.tsx) for one choice from alternatives, [CheckboxField](../src/ui/CheckboxField.tsx) for independent selection, and [SwitchField](../src/ui/SwitchField.tsx) for an immediately applied setting.
+- Use `CheckboxControl` from [CheckboxField](../src/ui/CheckboxField.tsx) when a composite layout, such as a thumbnail grid, positions its own checkbox. Provide an accessible name for each item.
 - Use `layout="fill"` on SegmentedControl for equal-width choices across a panel. Combine it with `density="compact"` for dense settings. Use `density="compact"` on SliderField for a shorter interaction area in dense settings. Use `zeroOrigin` when a signed adjustment fills from its neutral point.
 - Use [TextField and TextArea](../src/ui/TextField.tsx), [NumberStepper](../src/ui/NumberStepper.tsx), [SliderField](../src/ui/SliderField.tsx), [SelectField](../src/ui/SelectField.tsx) and [date/time fields](../src/ui/date-time/) for their respective controlled values. Retain editable text where the component allows unfinished input. Associate errors and help with the field and keep locale/timezone computation in the tool.
 - [ComboboxField](../src/ui/ComboboxField.tsx) keeps search text separate from the selected value. Its search field uses the neutral filled surface for a floating panel. [Disclosure](../src/ui/Disclosure.tsx) supports preserving mounted content and draft state when collapsed.
@@ -31,5 +32,7 @@ A secondary image slot can use `appearance="condensed"` for a shorter vertical F
 ## Workbench patterns
 
 [ComparisonDivider](../src/ui/ComparisonDivider.tsx) adds a pointer- and keyboard-operable divider to a positioned viewport. The workbench supplies the CSS-pixel frame, viewport dimensions, labels and split percentage and renders both sides.
+
+[CanvasToolButton](../src/tools/image/CanvasToolButton.tsx) pairs compact IconButton feedback with a named Tooltip and optional keyboard hint. The [image preview recipes](../src/styles/_image-preview.scss) share checkerboard tiles and brush outlines. Each editor supplies its palette, tool placement and callbacks. The Gallery shows these viewing controls through the production ImagePreviewViewport.
 
 Gallery Catalog references the Background Remover [color swatches](../src/tools/background-remover/BackgroundControls.tsx) and [shortcut help](../src/tools/background-remover/KeyboardShortcuts.tsx) as existing tool patterns.

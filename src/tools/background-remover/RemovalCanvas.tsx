@@ -2,7 +2,8 @@ import { magicDirection } from '../image/mask-tools';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { CornersOutIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
-import { Button, IconButton } from '../../ui/Button';
+import { Button } from '../../ui/Button';
+import { CanvasToolButton } from '../image/CanvasToolButton';
 import { Tooltip } from '../../ui/Tooltip';
 import { clamp, constrain, fitScale, previewPoint, zoomAndPan, zoomRange, type PreviewPoint, type PreviewSize, type PreviewView } from '../image/preview-geometry';
 import { handleViewShortcut, viewKeys } from '../image/preview-shortcuts';
@@ -239,12 +240,8 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     <div className={s.toolbar}>
       <div className={s.toolbarStart}>
         <div className={s.tools} role="group" aria-label={t('background-remover.editTools')}>
-          {canvasTools.map(({ id, label, icon: Icon, shortcut }) => <Tooltip key={id}
-            content={shortcut ? <>{t(label)} · <kbd>{shortcut}</kbd></> : t(label)}>
-            <IconButton size="compact" label={t(label)} variant="ghost" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
-              disabled={!image || disabled && id !== 'view'}
-              onClick={() => onTool(id)}><Icon size={18} aria-hidden /></IconButton>
-          </Tooltip>)}
+          {canvasTools.map(({ id, label, icon, shortcut }) => <CanvasToolButton key={id} label={t(label)} icon={icon}
+            shortcut={shortcut} pressed={tool === id} disabled={!image || disabled && id !== 'view'} onClick={() => onTool(id)} />)}
         </div>
         {adjustmentControls}
       </div>
@@ -330,11 +327,13 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     {previewControls}
     <div className={s.canvasFooter}>
       <div className={s.zoomButtons} role="group" aria-label={t('background-remover.zoom')}>
-        <Tooltip content={<>{t('background-remover.zoomOut')} · <kbd>{viewKeys.zoomOut.label}</kbd></>}><IconButton size="compact" label={t('background-remover.zoomOut')} variant="ghost" aria-keyshortcuts={viewKeys.zoomOut.aria} disabled={!image || current.scale <= range.min} onClick={() => transform(0.8)}><MinusIcon size={18} aria-hidden /></IconButton></Tooltip>
+        <CanvasToolButton label={t('background-remover.zoomOut')} icon={MinusIcon} shortcut={viewKeys.zoomOut}
+          disabled={!image || current.scale <= range.min} onClick={() => transform(0.8)} />
         <Tooltip content={<>{t('background-remover.actual')} · <kbd>{viewKeys.actual.label}</kbd></>}><Button size="compact" aria-label={t('background-remover.actual')} variant="ghost" aria-keyshortcuts={viewKeys.actual.aria} className={s.zoomReadout} disabled={!image} onClick={actualSize}>{image ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(current.scale) : '—'}</Button></Tooltip>
-        <Tooltip content={<>{t('background-remover.zoomIn')} · <kbd>{viewKeys.zoomIn.label}</kbd></>}><IconButton size="compact" label={t('background-remover.zoomIn')} variant="ghost" aria-keyshortcuts={viewKeys.zoomIn.aria} disabled={!image || current.scale >= range.max} onClick={() => transform(1.25)}><PlusIcon size={18} aria-hidden /></IconButton></Tooltip>
-        <Tooltip content={<>{t('background-remover.fit')} · <kbd>{viewKeys.fit.label}</kbd></>}><IconButton size="compact" label={t('background-remover.fit')} variant="ghost" aria-keyshortcuts={viewKeys.fit.aria}
-          disabled={!image} onClick={fitCanvas}><CornersOutIcon size={18} aria-hidden /></IconButton></Tooltip>
+        <CanvasToolButton label={t('background-remover.zoomIn')} icon={PlusIcon} shortcut={viewKeys.zoomIn}
+          disabled={!image || current.scale >= range.max} onClick={() => transform(1.25)} />
+        <CanvasToolButton label={t('background-remover.fit')} icon={CornersOutIcon} shortcut={viewKeys.fit}
+          disabled={!image} onClick={fitCanvas} />
       </div>
     </div>
   </div>;

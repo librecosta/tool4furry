@@ -6,7 +6,7 @@ import { DropdownMenu, MenuItem } from '../../ui/ActionMenu';
 import { Button, IconButton } from '../../ui/Button';
 import { ComparisonDivider } from '../../ui/ComparisonDivider';
 import { SegmentedControl } from '../../ui/SegmentedControl';
-import { Tooltip } from '../../ui/Tooltip';
+import { CanvasToolButton } from '../image/CanvasToolButton';
 import { constrain, fitScale, previewPoint, zoomAndPan, zoomRange, type PreviewPoint } from '../image/preview-geometry';
 import { editKeys, editShortcut, handleViewShortcut, historyShortcut, viewKeys } from '../image/preview-shortcuts';
 import { usePreviewWheel } from '../image/use-preview-wheel';
@@ -223,12 +223,6 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
   const resultImage = animated ? animated.result ?? animated.composition ?? originalImage
     : encoded ? <img src={encoded} alt={t('telegram-sticker-maker.result')} draggable={false} />
     : pixels && <CompositionPixels pixels={pixels} />;
-  const icon = (label: string, action: () => void, Icon: typeof CropIcon, pressed?: boolean, disabled?: boolean,
-    shortcut?: { label: string; aria: string }) =>
-    <Tooltip key={label} content={shortcut ? <>{label} · <kbd>{shortcut.label}</kbd></> : label}>
-      <IconButton label={label} size="compact" variant="ghost" onClick={action} aria-pressed={pressed} disabled={disabled} aria-keyshortcuts={shortcut?.aria}>
-      <Icon size={18} aria-hidden />
-    </IconButton></Tooltip>;
   const canCompare = !cropping && !sourceOnly && !!(rendered || animated?.available);
   const chooseTool = (next: 'pan' | 'crop' | MaskTool) => {
     if (!editing || maskPointer.current) return;
@@ -330,14 +324,14 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
         label={t('telegram-sticker-maker.compare')} beforeLabel={t('telegram-sticker-maker.before')} afterLabel={t('telegram-sticker-maker.after')} />}
     </div>
     {editing && <div ref={editToolbar} className={s.editTools} role="group" aria-label={t('telegram-sticker-maker.canvasTools')}>
-      {icon(t('telegram-sticker-maker.pan'), () => chooseTool('pan'), HandPalmIcon, !cropping && !maskTool,
-        undefined, { label: editKeys.pan, aria: editKeys.pan })}
+      <CanvasToolButton label={t('telegram-sticker-maker.pan')} icon={HandPalmIcon} onClick={() => chooseTool('pan')}
+        pressed={!cropping && !maskTool} shortcut={editKeys.pan} />
       {maskEditing && <div className={s.maskTools}>
-        {maskTools.map(({ id, label, icon: Icon, shortcut }) => icon(t(label), () => chooseTool(id), Icon, id === maskTool,
-          !maskEditing.mask, { label: shortcut, aria: shortcut }))}
+        {maskTools.map(({ id, label, icon, shortcut }) => <CanvasToolButton key={id} label={t(label)} icon={icon}
+          onClick={() => chooseTool(id)} pressed={id === maskTool} disabled={!maskEditing.mask} shortcut={shortcut} />)}
       </div>}
-      {icon(t(cropping ? 'telegram-sticker-maker.exitCrop' : 'telegram-sticker-maker.crop'), () => chooseTool('crop'), CropIcon, cropping,
-        undefined, { label: editKeys.crop, aria: editKeys.crop })}
+      <CanvasToolButton label={t(cropping ? 'telegram-sticker-maker.exitCrop' : 'telegram-sticker-maker.crop')}
+        icon={CropIcon} onClick={() => chooseTool('crop')} pressed={cropping} shortcut={editKeys.crop} />
       {!cropping && <>
         <DropdownMenu trigger={<IconButton size="compact" variant="ghost" label={t('telegram-sticker-maker.transform')}
           title={t('telegram-sticker-maker.transform')}><ArrowClockwiseIcon size={18} aria-hidden /></IconButton>}>
@@ -350,8 +344,8 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
           <MenuItem label={t('telegram-sticker-maker.flipY')} icon={editing.geometry.flipY ? <CheckIcon size={16} /> : <FlipVerticalIcon size={16} />}
             onSelect={() => editing.changeGeometry({ flipY: !editing.geometry.flipY })} />
         </DropdownMenu>
-        {icon(t('telegram-sticker-maker.resetGeometry'),
-          () => editing.changeGeometry({ ...initialGeometry, crop: undefined }), ArrowCounterClockwiseIcon, undefined, !canReset)}
+        <CanvasToolButton label={t('telegram-sticker-maker.resetGeometry')} icon={ArrowCounterClockwiseIcon} disabled={!canReset}
+          onClick={() => editing.changeGeometry({ ...initialGeometry, crop: undefined })} />
       </>}
     </div>}
     {!sourceOnly && <div ref={modeToolbar} className={`${s.previewToolbar} ${s.previewModeToolbar}${maskFrame ? ' ' + s.maskToolbar : ''}`}>
@@ -370,7 +364,8 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
     <div ref={viewToolbar} className={`${s.previewToolbar} ${s.previewViewToolbar}`}>
       <PreviewBackdropControl value={backdrop} onChange={setBackdrop} t={t} />
       {!cropping && <div className={s.previewZoomControls} role="group" aria-label={t('telegram-sticker-maker.viewZoom')}>
-        {zoomItems.map(({ label, onSelect, Icon, shortcut }) => icon(label, onSelect, Icon, undefined, undefined, shortcut))}
+        {zoomItems.map(({ label, onSelect, Icon, shortcut }) => <CanvasToolButton key={label} label={label} icon={Icon}
+          onClick={onSelect} shortcut={shortcut} />)}
       </div>}
     </div>
   </div>;

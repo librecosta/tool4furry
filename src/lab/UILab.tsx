@@ -15,7 +15,7 @@ import GalleryCatalog from './GalleryCatalog';
 import { ComboboxDemo } from './GalleryChoices';
 import { DisclosureExamples } from './GalleryDisclosure';
 import { GalleryFeedback } from './GalleryFeedback';
-import { GalleryMediaControls } from './GalleryMediaControls';
+import { GalleryCanvasPreview, GalleryMediaControls } from './GalleryMediaControls';
 import GalleryFiles from './GalleryFiles';
 import { MenuExamples } from './GalleryMenus';
 import { GalleryIconography, GalleryNative } from './GalleryNative';
@@ -98,7 +98,8 @@ function ComparisonExample(props: GalleryContext) {
   }, []);
   return <GalleryExample {...props} title={zh ? '前后对比分隔线' : 'Before / After Divider'}
     source={['src/ui/ComparisonDivider.tsx', 'src/ui/ComparisonDivider.module.scss']}
-    consumers={[[t.galleryBackgroundRemover, 'background-remover']]}
+    consumers={[[t.galleryBackgroundRemover, 'background-remover'],
+      [zh ? 'Telegram 贴纸制作' : 'Telegram Sticker Maker', 'telegram-sticker-maker']]}
     snippet={'<ComparisonDivider label="Comparison position" beforeLabel="Before" afterLabel="After"\n  frame={frame} viewport={viewport} value={value} onChange={setValue} />'}>
     <div ref={host} className={s.comparisonStage}>
       <div className={s.comparisonAfter} style={{ clipPath: `inset(0 0 0 ${value}%)` }} aria-hidden />
@@ -154,6 +155,7 @@ function Workbench(props: GalleryContext) {
         </section>
       </GalleryExample>
       <ComparisonExample {...props} />
+      <GalleryCanvasPreview {...props} />
       <GalleryMediaControls {...props} />
     </>
   );
