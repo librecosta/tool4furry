@@ -65,8 +65,8 @@ const emptyMask = (model: StickerFields['model'], force = false, wasm = false): 
 });
 const fieldModel = (workspace: Workspace, local: Local) => local.fields.model ?? workspace.global.model;
 const localDefaults = (): Local => ({ fields: {}, geometry: initialGeometry });
-const workspaceDefaults = (): Workspace => ({
-  workflow: defaultStickerWorkflow, target: defaultStickerTarget, global: stickerFields(defaultStickerWorkflow),
+const workspaceDefaults = (workflow = defaultStickerWorkflow): Workspace => ({
+  workflow, target: defaultStickerTarget, global: stickerFields(workflow),
 });
 
 function issueFor(error: unknown, phase?: StickerProgress['phase']): Issue {
@@ -85,7 +85,8 @@ function issueFor(error: unknown, phase?: StickerProgress['phase']): Issue {
 export const mediaKey = ({ id, revision }: StickerItem) => id + ':' + revision;
 
 export class StickerSession {
-  private workspace = workspaceDefaults();
+  private workspace: Workspace;
+  private readonly automatic: boolean;
   private items: Item[] = [];
   private currentId?: number;
   private nextId = 0;
@@ -103,9 +104,19 @@ export class StickerSession {
       this.publish();
     }
   });
-  view: StickerView = { ...this.workspace, items: [], canUndo: false, canRedo: false };
+  view: StickerView;
 
-  constructor(private readonly onChange: (view: StickerView) => void) {}
+  constructor(private readonly onChange: (view: StickerView) => void, {
+    workflow, automatic = true,
+  }: { workflow?: StickerWorkflow; automatic?: boolean } = {}) {
+    this.workspace = workspaceDefaults(workflow);
+    this.automatic = automatic;
+    this.view = { ...this.workspace, items: [], canUndo: false, canRedo: false };
+  }
+
+  async processPending() {
+    if (!this.running && !this.disposed) await this.drain();
+  }
 
   private makePlan(local: Local): Plan {
     const fields = { ...this.workspace.global, ...local.fields };
@@ -150,11 +161,12 @@ export class StickerSession {
   }
 
   add(files: readonly File[]) {
-    if (!files.length) return;
+    if (!files.length) return [];
     const added = files.map(file => this.newItem(file));
     this.items.push(...added);
     this.currentId ??= added[0].id;
     this.schedule();
+    return added.map(item => item.id);
   }
 
   replace(id: number, file: File) {
@@ -472,7 +484,7 @@ export class StickerSession {
   private schedule() {
     this.publish();
     if (!this.running && (this.workspace.workflow !== 'animation' || this.items.length === 0)) this.processor.releaseAnimation();
-    if (!this.running && !this.disposed) void this.drain();
+    if (this.automatic) void this.processPending();
   }
 
   private next() {

@@ -1,0 +1,57 @@
+@use '../../styles/workbench-recipes' as workbench;
+
+@layer t4f-tools {
+  .intake, .imports {
+    display: grid;
+    gap: var(--t4f-space-12);
+    min-inline-size: 0;
+  }
+
+  .intakeToolbar {
+    @include workbench.toolbar;
+    justify-content: space-between;
+  }
+
+  .heading {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .imports ul {
+    display: grid;
+    gap: var(--t4f-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .imports li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--t4f-space-4) var(--t4f-space-12);
+    min-inline-size: 0;
+    padding-block: var(--t4f-space-4);
+  }
+
+  .importText {
+    display: grid;
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+    gap: var(--t4f-space-4);
+    font-size: .875rem;
+
+    strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    span { color: var(--t4f-text-secondary); }
+  }
+
+  .editLink {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--t4f-space-4);
+    justify-self: start;
+    font-size: .875rem;
+  }
+}

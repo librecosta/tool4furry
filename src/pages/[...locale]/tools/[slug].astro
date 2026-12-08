@@ -25,8 +25,10 @@ const { tool, locale } = Astro.props;
 const { title } = getLocalized(tool.copy, locale);
 const content = getToolPageContent(tool, region, undefined, import.meta.env.DEV, locale);
 const related = getRelatedCatalogEntries(tool, region, undefined, import.meta.env.DEV, locale);
-const TelegramPublishingGuide = (import.meta.env.DEV || import.meta.env.T4F_TOOL_TELEGRAM_STICKER_MAKER_AVAILABLE)
-  && tool.id === 'telegram-sticker-maker'
+const discordSticker = (import.meta.env.DEV || import.meta.env.T4F_TOOL_DISCORD_TO_TELEGRAM_STICKER_AVAILABLE)
+  && tool.id === 'discord-to-telegram-sticker';
+const TelegramPublishingGuide = ((import.meta.env.DEV || import.meta.env.T4F_TOOL_TELEGRAM_STICKER_MAKER_AVAILABLE)
+  && tool.id === 'telegram-sticker-maker') || discordSticker
   ? (await import('../../../components/site/TelegramPublishingGuide.astro')).default : undefined;
 const modelNotices = tool.id === 'background-remover' && tool.status === 'published' && !import.meta.env.DEV;
 ---

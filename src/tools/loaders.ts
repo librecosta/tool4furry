@@ -13,6 +13,8 @@ export const toolLoaders: Readonly<Partial<Record<string, ToolLoader>>> = {
     ? () => import('./background-remover/BackgroundRemover') : undefined,
   'telegram-sticker-maker': import.meta.env.DEV || import.meta.env.T4F_TOOL_TELEGRAM_STICKER_MAKER_AVAILABLE
     ? () => import('./telegram-sticker-maker/TelegramStickerMaker') : undefined,
+  'discord-to-telegram-sticker': import.meta.env.DEV || import.meta.env.T4F_TOOL_DISCORD_TO_TELEGRAM_STICKER_AVAILABLE
+    ? () => import('./discord-to-telegram-sticker/DiscordToTelegramSticker') : undefined,
   'exif-metadata': import.meta.env.DEV || import.meta.env.T4F_TOOL_EXIF_METADATA_AVAILABLE
     ? () => import('./exif-metadata/ExifMetadata') : undefined,
   'palette-extractor': import.meta.env.DEV || import.meta.env.T4F_TOOL_PALETTE_EXTRACTOR_AVAILABLE
