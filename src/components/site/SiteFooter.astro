@@ -1,15 +1,13 @@
 ---
 import styles from './SiteFooter.module.scss';
 import { localizedPath, type Locale } from '../../i18n/locale';
-import { GithubLogoIcon, XLogoIcon } from '@phosphor-icons/react/ssr';
+import { ChatsCircleIcon, GithubLogoIcon, TelegramLogoIcon, XLogoIcon } from '@phosphor-icons/react/ssr';
 import type { Region } from '../../config/region';
 import { siteLocalePreview } from '../../config/site';
 import { getComplianceEntries, showCompliancePreview } from '../../config/compliance';
 import { regionLink } from '../../site/language';
 import { getSiteMessages } from '../../i18n/messages';
 import { communityLinks } from '../../site/home-community';
-import QQIcon from '../../assets/community/qq.svg';
-import TelegramIcon from '../../assets/community/telegram.svg';
 import Brand from './Brand.astro';
 
 interface Props { region: Region; locale: Locale }
@@ -33,10 +31,10 @@ const policePreview = showCompliancePreview(region, import.meta.env.DEV, complia
           <XLogoIcon size={24} aria-hidden className={styles.footerSocialIcon} />
         </a>
         <a data-footer-social href={communityLinks.telegram} target="_blank" rel="noopener noreferrer" aria-label="Telegram" class={styles.footerSocial}>
-          <TelegramIcon width={24} height={24} aria-hidden="true" class={styles.footerSocialIcon} />
+          <TelegramLogoIcon size={24} aria-hidden className={styles.footerSocialIcon} />
         </a>
         <a data-footer-social href={communityLinks.qq} target="_blank" rel="noopener noreferrer" aria-label="QQ" class={styles.footerSocial}>
-          <QQIcon width={24} height={24} aria-hidden="true" class={styles.footerSocialIcon} />
+          <ChatsCircleIcon size={24} aria-hidden className={styles.footerSocialIcon} />
         </a>
       </div>
     </div>
