@@ -103,8 +103,6 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
     left: (viewport.width - size.width * view.scale) / 2 + view.x,
     top: (viewport.height - size.height * view.scale) / 2 + view.y };
   const comparison = !cropping && preview === 'compare' && !!rendered;
-  const previewStatus = updating && !cropping && mode !== 'original' &&
-    <span className={s.previewStatus} role="status">{t('telegram-sticker-maker.updatingResult')}</span>;
 
   useLayoutEffect(() => {
     const element = stage.current!;
@@ -184,6 +182,7 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
 
   return <div className={editing ? s.editorCanvas : s.quickCanvas}>
     <div ref={stage} role="region" aria-label={t('telegram-sticker-maker.preview')} tabIndex={0} data-sticker-stage
+      aria-busy={updating && !cropping && mode !== 'original' ? true : undefined}
       className={s.stage} data-backdrop={backdrop} data-preview={preview} data-cropping={cropping || undefined}
       onPointerDown={event => {
         if (cropping || event.button !== 0) return;
@@ -251,7 +250,6 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
           {t('telegram-sticker-maker.fullCrop')}
         </Button>}
       </> : previewControl}
-      {(editing || animated) && previewStatus}
     </div>}
     <div ref={viewToolbar} className={`${s.previewToolbar} ${s.previewViewToolbar}`}>
       <PreviewBackdropControl value={backdrop} onChange={setBackdrop} t={t} />

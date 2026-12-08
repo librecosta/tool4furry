@@ -279,9 +279,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
           </Tooltip>
           {!animating && <StickerRemovalTools view={view} scope={inspectorScope} session={session} t={t} />}
         </header>
-        <div className={s.inspectorScroll}>
-          <StickerInspector view={view} scope={inspectorScope} t={t} session={session} />
-        </div>
+        <StickerInspector view={view} scope={inspectorScope} t={t} session={session} />
       </aside> : <StickerResult item={current} session={session} t={t} locale={locale} delivery={delivery}
         chooseClip={awaitingClip ? () => setDismissedClip(undefined) : undefined} />}
     </div>}

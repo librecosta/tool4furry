@@ -162,14 +162,8 @@
 
   .inspector {
     --secondary-surface: var(--t4f-surface-panel);
-    display: flex;
-    flex-direction: column;
     min-inline-size: 0;
     align-self: stretch;
-    contain: size;
-    max-block-size: calc(100dvh - 2 * var(--t4f-space-12));
-    position: sticky;
-    inset-block-start: var(--t4f-space-12);
     border-radius: var(--t4f-radius-lg);
     background: var(--t4f-surface);
   }
@@ -192,14 +186,6 @@
 
   .removalTools { margin-inline-start: auto; }
 
-  .inspectorScroll {
-    flex: 1 1 auto;
-    min-block-size: 0;
-    overflow: auto;
-    scrollbar-gutter: stable;
-    padding: 0 var(--t4f-space-12) var(--t4f-space-8);
-  }
-
   .fields, .status {
     display: grid;
     gap: var(--t4f-space-8);
@@ -209,6 +195,8 @@
   .fields { gap: var(--t4f-space-12); }
 
   .flatInspector {
+    padding: 0 var(--t4f-space-12) var(--t4f-space-8);
+
     section {
       display: grid;
       gap: var(--t4f-space-4);
@@ -668,17 +656,7 @@
     padding: var(--t4f-space-4);
   }
 
-  .previewStatus {
-    @include overlay.surface;
-    position: absolute;
-    inset-block-start: calc(100% + var(--t4f-space-4));
-    inset-inline-start: 50%;
-    translate: -50%;
-    border-radius: var(--t4f-radius-md);
-    padding-block: var(--t4f-space-4);
-  }
-
-  .previewStatus, .cropLabel {
+  .cropLabel {
     color: var(--t4f-text-secondary);
     font-size: .8125rem;
     padding-inline: var(--t4f-space-8);
@@ -843,19 +821,20 @@
     }
   }
 
+  @media (max-width: 800px) {
+    .workspace, .quickWorkspace { grid-template-columns: minmax(0, 1fr); }
+  }
+
   @media (max-width: 760px) {
     .choices { display: contents; }
     .toolbarSegment, .backdropSegment { padding-inline: var(--t4f-space-4); }
-    .quickWorkspace { grid-template-columns: minmax(0, 1fr); gap: var(--t4f-space-8); }
+    .quickWorkspace { gap: var(--t4f-space-8); }
     .quickCanvas { min-block-size: clamp(20rem, 45dvh, 26rem); }
     .quickResult { padding: var(--t4f-space-4); }
     .stickerGrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); }
     .collectionGridHeader .download { flex-basis: 100%; margin-inline-start: 0; }
 
-    .workspace { grid-template-columns: minmax(0, 1fr); }
     .editorCanvas { block-size: clamp(15rem, 38dvh, 22rem); }
-    .inspector { position: static; max-block-size: none; contain: none; }
-    .inspectorScroll { overflow: visible; scrollbar-gutter: auto; }
     .previewToolbar { gap: 0; }
     .timelinePlayback, .timelineView { gap: 0; }
     .timelineView { margin-inline-start: 0; }
