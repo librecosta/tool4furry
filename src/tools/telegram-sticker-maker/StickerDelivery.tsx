@@ -19,20 +19,18 @@ import { StickerFeedback, stickerStatus } from './StickerFeedback';
 import type { StickerItem, StickerSession, StickerView } from './session';
 import s from './TelegramStickerMaker.module.scss';
 
-function OutputDetails({ item, locale, t, summary = false, name = stickerFilename(item), statusFirst = false }: {
-  item: StickerItem; locale: Locale; t: Translate; summary?: boolean; name?: string; statusFirst?: boolean;
+function OutputDetails({ item, locale, t, summary = false, name = stickerFilename(item) }: {
+  item: StickerItem; locale: Locale; t: Translate; summary?: boolean; name?: string;
 }) {
   const { output } = item;
   if (!output) return null;
   const status = <span data-sticker-status={output.status}>{stickerStatus(item, t)}</span>;
   const statusLine = output.status === 'ready'
     ? <div className={s.readyStatus} role="status"><CheckCircleIcon size={16} aria-hidden />{status}</div>
-    : statusFirst
-      ? <div className={s.warningStatus} role="status"><WarningCircleIcon size={16} aria-hidden />{status}</div>
-      : <InlineAlert tone="warning" announce="polite">{status}</InlineAlert>;
+    : <div className={s.warningStatus} role="status"><WarningCircleIcon size={16} aria-hidden />{status}</div>;
   return <>
     {!summary && <strong className={s.filename} aria-label={t('telegram-sticker-maker.filename')} title={name}>{name}</strong>}
-    {statusFirst && statusLine}
+    {statusLine}
     <dl className={summary ? s.outputSummary : s.details}>
       <div><dt>{t('telegram-sticker-maker.dimensions')}</dt><dd data-output-dimensions>{output.width} × {output.height} px</dd></div>
       <div><dt>{t('telegram-sticker-maker.format')}</dt><dd data-output-format>
@@ -46,18 +44,7 @@ function OutputDetails({ item, locale, t, summary = false, name = stickerFilenam
     </dl>
     <Progress label={t('telegram-sticker-maker.size')} density="compact" value={Math.min(output.bytes, output.byteBudget)}
       max={output.byteBudget} showLabel={false} showValue={false} />
-    {!statusFirst && statusLine}
   </>;
-}
-
-export function StickerOutputSummary({ item, session, t, locale, children }: {
-  item: StickerItem; session: StickerSession; t: Translate; locale: Locale; children: ReactNode;
-}) {
-  return <div className={s.outputArea} aria-label={t('telegram-sticker-maker.result')}>
-    <StickerFeedback item={item} session={session} t={t} locale={locale} />
-    <OutputDetails item={item} locale={locale} t={t} summary />
-    {children}
-  </div>;
 }
 
 export function StickerResult({ item, session, t, locale, delivery, encoding, collection, chooseClip }: {
@@ -70,12 +57,12 @@ export function StickerResult({ item, session, t, locale, delivery, encoding, co
   const details = <>
     {chooseClip && <strong className={s.filename}>{item.file.name}</strong>}
     <StickerFeedback item={item} session={session} t={t} locale={locale} />
-    <OutputDetails item={item} locale={locale} t={t} name={encoding ? undefined : stickerFilename(item, singleNaming)} summary={!!encoding} statusFirst />
+    <OutputDetails item={item} locale={locale} t={t} name={encoding ? undefined : stickerFilename(item, singleNaming)} summary={!!encoding} />
     {!collection && (encoding || item.output) && <StickerNaming options={singleNaming} setOptions={setSingleNaming} t={t} />}
   </>;
-  return <aside className={encoding ? s.staticOutput : s.quickResult} aria-label={t('telegram-sticker-maker.result')}>
-    {encoding ? <div className={s.staticOutputFields}>
-      <div className={s.staticOutputDetails}>{details}</div>
+  return <aside className={encoding ? s.advancedOutput : s.quickResult} aria-label={t('telegram-sticker-maker.result')}>
+    {encoding ? <div className={s.advancedOutputFields}>
+      <div className={s.advancedOutputDetails}>{details}</div>
       {encoding}
     </div> : details}
     {collection ? <StickerDelivery {...collection} delivery={delivery} item={item} t={t} /> : <div className={encoding ? s.download : `${s.download} ${s.quickResultActions}`}>
@@ -182,7 +169,7 @@ export function StickerDelivery({ delivery, item, selected, view, t }: {
   const { job, options, setOptions, start } = delivery;
   const selection = selected.size ? selected : undefined;
   const ids = item ? new Set([item.id]) : selection;
-  const settings = item && view.workflow !== 'animation' ? packDefaults : options;
+  const settings = item ? packDefaults : options;
   const plan = delivery.plan(ids, settings);
   const label = item ? t('telegram-sticker-maker.exportCurrent')
     : t(selection ? 'telegram-sticker-maker.exportSelected' : 'telegram-sticker-maker.exportAll', { count: plan.count });

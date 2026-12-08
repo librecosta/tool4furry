@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { ArrowCounterClockwiseIcon, ArrowRightIcon, ArrowsLeftRightIcon, ArrowUDownLeftIcon, ArrowUDownRightIcon,
-  CaretDownIcon, FolderOpenIcon, GridFourIcon, TrashIcon, XIcon } from '@phosphor-icons/react';
+  FolderOpenIcon, GridFourIcon, TrashIcon, XIcon } from '@phosphor-icons/react';
 import motion from '../../styles/motion.module.scss';
 import { Button, IconButton } from '../../ui/Button';
 import { FileDropzone } from '../../ui/FileDropzone';
@@ -14,9 +14,9 @@ import { mediaKey, StickerSession, type StickerView } from './session';
 import { StickerCanvas, type StickerCanvasEditing, type StickerPreviewState } from './StickerCanvas';
 import { needsClip, QuickClipEditor } from './QuickClipEditor';
 import { AnimationWorkbench, type AnimationView } from './AnimationWorkbench';
-import { StaticStickerEncoding, StickerInspector, StickerRemovalTools } from './StickerInspector';
-import { StickerCollection, StickerActionsMenu, StickerRail, StickerRemoveConfirmation } from './StickerCollection';
-import { StickerResult, StickerAssetName, StickerDelivery, StickerOutputSummary, useStickerDelivery } from './StickerDelivery';
+import { StickerEncoding, StickerInspector, StickerRemovalTools } from './StickerInspector';
+import { StickerCollection, StickerRail, StickerRemoveConfirmation } from './StickerCollection';
+import { StickerAssetName, StickerResult, useStickerDelivery } from './StickerDelivery';
 import { usePreviewUrl } from './preview';
 import mediaNotice from '../video-frame-extractor/mediabunny.NOTICE.txt?url&no-inline';
 import animationNotice from './animation.NOTICE.txt?url&no-inline';
@@ -40,8 +40,6 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const [removeOpen, setRemoveOpen] = useState(false);
   const [clipId, setClipId] = useState<number>();
   const [dismissedClip, setDismissedClip] = useState<string>();
-  const [parametersOpen, setParametersOpen] = useState(false);
-  const parametersId = useId();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(() => new Set());
   const [cropOpen, setCropOpen] = useState(false);
@@ -56,7 +54,6 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const encoded = usePreviewUrl(animating ? undefined : current?.output?.blob ?? (current?.composition ? undefined : current?.preview));
   const advanced = mode === 'advanced';
   const batch = view.items.length > 1;
-  const advancedStatic = advanced && !animating;
   const position = view.items.findIndex(item => item.id === current?.id) + 1;
   const quickCollection = batch && !advanced;
   const clipItem = !advanced && animating ? view.items.find(item => item.id === clipId && item.media) : undefined;
@@ -198,9 +195,9 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
         {advanced && <header className={s.assetHeader}>
           <div className={s.assetIdentity}>
             <StickerAssetName key={mediaKey(current)} item={current} t={t}
-              options={advancedStatic && !batch ? delivery.singleNaming : undefined}
+              options={batch ? undefined : delivery.singleNaming}
               onRename={name => {
-                if (advancedStatic && !batch && delivery.singleNaming.naming !== 'original') {
+                if (!batch && delivery.singleNaming.naming !== 'original') {
                   delivery.setSingleNaming({ ...delivery.singleNaming, naming: 'original' });
                 }
                 session.rename(current.id, name);
@@ -220,8 +217,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
                 <FolderOpenIcon size={18} aria-hidden />
               </IconButton>
             </Tooltip>}
-            {advancedStatic ? assetActions : <StickerActionsMenu item={current} t={t}
-              replace={() => replace(current.id)} remove={() => remove(new Set([current.id]))} />}
+            {assetActions}
             {batch && <Dialog.Root open={collectionOpen} onOpenChange={setCollectionOpen}>
               <Dialog.Trigger render={<Button size="compact" variant="ghost" aria-label={t('telegram-sticker-maker.browseCollection')}
                 title={t('telegram-sticker-maker.browseCollection')}
@@ -263,12 +259,12 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
           saved={previews.current.get(current.id)} onPreviewChange={state => { previews.current.set(current.id, state); }} />
           : <div className={s.canvasEmpty}><span>{current.file.name}</span></div>}
         {batch && advanced && <StickerRail view={view} t={t} add={add} activate={activate} />}
-        {advancedStatic && <StickerResult item={current} session={session} t={t} locale={locale} delivery={delivery}
+        {advanced && <StickerResult item={current} session={session} t={t} locale={locale} delivery={delivery}
           collection={batch ? { view, selected: selection } : undefined}
-          encoding={<StaticStickerEncoding view={view} scope={inspectorScope} session={session} t={t} />} />}
+          encoding={<StickerEncoding view={view} scope={inspectorScope} session={session} t={t} />} />}
       </div>
-      {advanced ? <aside aria-label={t('telegram-sticker-maker.settings')} className={advancedStatic ? `${s.inspector} ${s.staticInspector}` : s.inspector}
-        data-sticker-inspector data-scope={inspectorScope} data-parameters-open={parametersOpen || undefined}>
+      {advanced ? <aside aria-label={t('telegram-sticker-maker.settings')} className={s.inspector}
+        data-sticker-inspector data-scope={inspectorScope}>
         <header className={s.inspectorHeader}>
           {batch && <SegmentedControl<StickerScope> className={s.inspectorScope} label={t('telegram-sticker-maker.settingsScope')} value={scope}
             layout="fill" density="compact" items={[
@@ -281,18 +277,11 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
               <ArrowCounterClockwiseIcon size={18} aria-hidden />
             </IconButton>
           </Tooltip>
-          {animating && <Button className={s.parametersToggle} size="compact" variant="ghost" aria-expanded={parametersOpen} aria-controls={parametersId}
-            onClick={() => setParametersOpen(!parametersOpen)}>
-            {t('telegram-sticker-maker.settings')}<CaretDownIcon size={14} aria-hidden />
-          </Button>}
-          {advancedStatic && <StickerRemovalTools view={view} scope={inspectorScope} session={session} t={t} />}
+          {!animating && <StickerRemovalTools view={view} scope={inspectorScope} session={session} t={t} />}
         </header>
-        <div className={s.inspectorScroll} id={parametersId}>
-          <StickerInspector key={view.workflow} view={view} scope={inspectorScope} t={t} session={session} />
+        <div className={s.inspectorScroll}>
+          <StickerInspector view={view} scope={inspectorScope} t={t} session={session} />
         </div>
-        {animating && <StickerOutputSummary item={current} session={session} t={t} locale={locale}>
-          <StickerDelivery delivery={delivery} item={current} selected={selection} view={view} t={t} />
-        </StickerOutputSummary>}
       </aside> : <StickerResult item={current} session={session} t={t} locale={locale} delivery={delivery}
         chooseClip={awaitingClip ? () => setDismissedClip(undefined) : undefined} />}
     </div>}

@@ -1,33 +1,29 @@
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { ArrowCounterClockwiseIcon, LightningIcon, MagicWandIcon, SparkleIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
-import { Accordion } from '../../ui/Disclosure';
 import { SegmentedControl } from '../../ui/SegmentedControl';
-import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
 import { SwitchField } from '../../ui/SwitchField';
 import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
 import { Tooltip } from '../../ui/Tooltip';
 import { defaultStickerTarget, stickerTargets } from './spec';
-import { outputDuration, selectedRange, videoRates } from './animation-spec';
+import { selectedRange, videoRates } from './animation-spec';
 import { ClipRangeFields } from './ClipRangeFields';
-import { seconds } from './animation-time';
 import { type StickerField, type StickerFields, type StickerScope } from './settings';
 import { mediaKey, type StickerSession, type StickerView } from './session';
 import type { Translate } from '../../i18n/runtime';
 import s from './TelegramStickerMaker.module.scss';
 
-type Section = 'animation' | 'composition' | 'appearance' | 'encoding';
 function ColorField({ label, value, change, commit, inlineLabel }: {
-  label: string; value: string; change: (value: string) => void; commit: () => void; inlineLabel?: string;
+  label: string; value: string; change: (value: string) => void; commit: () => void; inlineLabel: string;
 }) {
-  return <div className={inlineLabel ? s.inlineColor : undefined}>
-    {inlineLabel && <span>{inlineLabel}</span>}
+  return <div className={s.inlineColor}>
+    <span>{inlineLabel}</span>
     <Popover.Root onOpenChange={open => { if (!open) commit(); }}>
-      <Popover.Trigger render={<Button variant="secondary" size={inlineLabel ? 'compact' : 'sm'} className={s.colorField} aria-label={label}>
+      <Popover.Trigger render={<Button variant="secondary" size="compact" className={s.colorField} aria-label={label}>
         <span className={s.colorSample} style={{ backgroundColor: value }} />
-        {!inlineLabel && label}<span className={s.hex}>{value.toUpperCase()}</span>
+        <span className={s.hex}>{value.toUpperCase()}</span>
       </Button>} />
       <Popover.Portal>
         <Popover.Positioner className={s.colorPositioner} align="end" sideOffset={6} collisionPadding={12}>
@@ -56,22 +52,33 @@ function fieldOverrides({ view, scope, session, t }: InspectorProps) {
   };
 }
 
-export function StaticStickerEncoding({ view, scope, session, t }: InspectorProps) {
-  const { format, quality } = scope === 'global' ? view.global : { ...view.global, ...view.current?.local.fields };
+export function StickerEncoding({ view, scope, session, t }: InspectorProps) {
+  const { format, quality, bitrate } = scope === 'global' ? view.global : { ...view.global, ...view.current?.local.fields };
   const withOverride = fieldOverrides({ view, scope, session, t });
+  const animation = view.workflow === 'animation';
+  const label = t(animation ? 'telegram-sticker-maker.bitrate' : 'telegram-sticker-maker.format');
   const qualityLabel = t('telegram-sticker-maker.quality');
-  const formatLabel = t('telegram-sticker-maker.format');
+  const commit = () => session.commitGesture();
   return <div className={s.fields}>
     {scope === 'global' && <p className={s.hint}>{t('telegram-sticker-maker.globalEncoding')}</p>}
-    {withOverride('format', formatLabel, <div className={s.outputField}>
-      <span>{formatLabel}</span>
-      <SegmentedControl<StickerFields['format']> label={formatLabel} value={format} layout="fill" density="compact" className={s.outputTrack}
-        items={[{ value: 'auto', label: t('telegram-sticker-maker.auto') }, { value: 'png', label: 'PNG' }, { value: 'webp', label: 'WebP' }]}
-        onValueChange={value => session.setField(scope, 'format', value)} />
-    </div>)}
-    {format === 'webp' && withOverride('quality', qualityLabel,
-      <SliderField label={qualityLabel} value={Math.round(quality * 100)} unit="%"
-        onValueChange={percent => session.setField(scope, 'quality', percent / 100, true)} onValueCommitted={() => session.commitGesture()} />)}
+    {animation ? withOverride('bitrate', label, <div className={s.outputField}>
+      {bitrate === null && <span>{label}</span>}
+      <SegmentedControl label={label} value={bitrate !== null} layout="fill" density="compact" className={s.outputTrack}
+        items={[{ value: false, label: t('telegram-sticker-maker.auto') }, { value: true, label: t('telegram-sticker-maker.manual') }]}
+        onValueChange={manual => session.setField(scope, 'bitrate', manual ? bitrate ?? 500 : null)} />
+      {bitrate !== null && <SliderField label={label} value={bitrate} min={40} max={2400} step={10} unit=" kbps" density="compact"
+        onValueChange={value => session.setField(scope, 'bitrate', value, true)} onValueCommitted={commit} />}
+    </div>) : <>
+      {withOverride('format', label, <div className={s.outputField}>
+        <span>{label}</span>
+        <SegmentedControl<StickerFields['format']> label={label} value={format} layout="fill" density="compact" className={s.outputTrack}
+          items={[{ value: 'auto', label: t('telegram-sticker-maker.auto') }, { value: 'png', label: 'PNG' }, { value: 'webp', label: 'WebP' }]}
+          onValueChange={value => session.setField(scope, 'format', value)} />
+      </div>)}
+      {format === 'webp' && withOverride('quality', qualityLabel,
+        <SliderField label={qualityLabel} value={Math.round(quality * 100)} unit="%"
+          onValueChange={percent => session.setField(scope, 'quality', percent / 100, true)} onValueCommitted={commit} />)}
+    </>}
   </div>;
 }
 
@@ -125,13 +132,13 @@ export function StickerInspector({ view, scope, session, t }: InspectorProps) {
     <SwitchField label={label} checked={fields[field]} onCheckedChange={value => set(field, value)} />);
   const numeric = (field: 'padding' | 'outlineWidth' | 'shadowOpacity' | 'speed', label: string,
     { min, max, step, scale = 1, unit }: { min?: number; max?: number; step?: number; scale?: number; unit?: string }) =>
-    withOverride(field, label, <SliderField label={label} min={min} max={max} step={step} density={animating ? 'regular' : 'compact'}
+    withOverride(field, label, <SliderField label={label} min={min} max={max} step={step} density="compact"
       value={field === 'speed' ? fields.speed : Math.round(fields[field] * scale)} unit={unit}
       onValueChange={value => set(field, value / scale, true)} onValueCommitted={commit} />);
   const canvas = t('telegram-sticker-maker.canvas');
   const fps = t('telegram-sticker-maker.frameRate');
   const speed = t('telegram-sticker-maker.speed');
-  const bitrate = t('telegram-sticker-maker.bitrate');
+  const animationLabel = t('telegram-sticker-maker.animation');
   const outlineLabel = t('telegram-sticker-maker.outline');
   const outlineColor = t('telegram-sticker-maker.outlineColor');
   const shadowLabel = t('telegram-sticker-maker.shadow');
@@ -141,9 +148,8 @@ export function StickerInspector({ view, scope, session, t }: InspectorProps) {
       items={[{ value: false, label: t('telegram-sticker-maker.autoRatio') }, { value: true, label: t('telegram-sticker-maker.square') }]}
       onValueChange={square => set('square', square)} />);
   const composition = <>
-    {!animating && ratio}
+    {ratio}
     {switchField('autoTrim', t('telegram-sticker-maker.trim'))}
-    {animating && ratio}
     {numeric('padding', t('telegram-sticker-maker.padding'), { max: 20, scale: 100, unit: '%' })}
   </>;
   const outline = <>
@@ -151,7 +157,7 @@ export function StickerInspector({ view, scope, session, t }: InspectorProps) {
     {fields.outlineEnabled && <>
       {numeric('outlineWidth', t('telegram-sticker-maker.width'), { max: pixels(26), scale: factor, unit: ' px' })}
       {withOverride('outlineColor', outlineColor, <ColorField label={outlineColor} value={fields.outlineColor}
-        inlineLabel={animating ? undefined : t('telegram-sticker-maker.color')}
+        inlineLabel={t('telegram-sticker-maker.color')}
         change={value => set('outlineColor', value, true)} commit={commit} />)}
     </>}
   </>;
@@ -160,7 +166,19 @@ export function StickerInspector({ view, scope, session, t }: InspectorProps) {
     {fields.shadowEnabled && numeric('shadowOpacity', t('telegram-sticker-maker.opacity'), { scale: 100, unit: '%' })}
   </>;
 
-  if (!animating) return <div className={s.flatInspector}>
+  return <div className={s.flatInspector}>
+    {animating && <section aria-label={animationLabel}>
+      <h3>{animationLabel}</h3>
+      {scope === 'current' && duration !== undefined && range && <ClipRangeFields key={mediaKey(item)} t={t} range={range}
+        duration={duration} changeRange={next => session.setRange(item.id, next.start === 0 && next.end === duration ? undefined : next)} />}
+      {numeric('speed', speed, { min: .25, max: 4, step: .05, unit: '×' })}
+      {withOverride('fps', fps, <div className={s.outputField}>
+        <span>{fps}</span>
+        <SegmentedControl label={fps} value={fields.fps} density="compact" layout="fill"
+          items={videoRates.map(value => ({ value, label: value + ' FPS' }))}
+          onValueChange={value => set('fps', value)} />
+      </div>)}
+    </section>}
     <section aria-label={outlineLabel}>{outline}</section>
     <section aria-label={shadowLabel}>{shadow}</section>
     <section aria-label={compositionLabel}>
@@ -168,32 +186,4 @@ export function StickerInspector({ view, scope, session, t }: InspectorProps) {
       {composition}
     </section>
   </div>;
-
-  return <StickerInspectorAccordion label={t('telegram-sticker-maker.settings')} items={[
-    { value: 'animation', title: t('telegram-sticker-maker.animation'), content: <div className={s.fields}>
-      {scope === 'current' && duration !== undefined && range && <ClipRangeFields key={mediaKey(item)} t={t} range={range}
-        duration={duration} changeRange={next => session.setRange(item.id, next.start === 0 && next.end === duration ? undefined : next)} />}
-      {numeric('speed', speed, { min: .25, max: 4, step: .05, unit: '×' })}
-      {withOverride('fps', fps, <SelectField label={fps} value={String(fields.fps)}
-        options={videoRates.map(value => ({ value: String(value), label: value + ' FPS' }))}
-        onValueChange={value => { const rate = videoRates.find(rate => String(rate) === value); if (rate) set('fps', rate); }} />)}
-      {scope === 'current' && range && <span className={s.hint}>
-        {t('telegram-sticker-maker.outputDuration', { seconds: seconds(outputDuration(range, fields.speed)) })}
-      </span>}
-    </div> },
-    { value: 'composition', title: compositionLabel, content: <div className={s.fields}>{composition}</div> },
-    { value: 'appearance', title: t('telegram-sticker-maker.appearance'), content: <div className={s.fields}>{outline}{shadow}</div> },
-    { value: 'encoding', title: t('telegram-sticker-maker.encoding'), content: <div className={s.fields}>
-      {withOverride('bitrate', bitrate, <SegmentedControl label={bitrate} value={fields.bitrate !== null} layout="fill" density="compact"
-        items={[{ value: false, label: t('telegram-sticker-maker.auto') }, { value: true, label: t('telegram-sticker-maker.manual') }]}
-        onValueChange={manual => set('bitrate', manual ? 500 : null)} />)}
-      {fields.bitrate !== null && <SliderField label={bitrate} value={fields.bitrate} min={40} max={2400} step={10} unit=" kbps"
-        onValueChange={value => set('bitrate', value, true)} onValueCommitted={commit} />}
-    </div> },
-  ]} />;
-}
-
-function StickerInspectorAccordion(props: Pick<ComponentProps<typeof Accordion<Section>>, 'label' | 'items'>) {
-  const [expanded, setExpanded] = useState<Section[]>(['animation', 'composition', 'appearance']);
-  return <Accordion {...props} value={expanded} onValueChange={setExpanded} multiple />;
 }

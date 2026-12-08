@@ -9,7 +9,7 @@ import { DropdownMenu, MenuItem } from '../../ui/ActionMenu';
 import { Button, IconButton } from '../../ui/Button';
 import { ConfirmDialog, type ConfirmDialogProps } from '../../ui/ConfirmDialog';
 import { Tooltip } from '../../ui/Tooltip';
-import { stickerFilename } from './pack';
+import { packDefaults, stickerFilename } from './pack';
 import { formatBytes, usePreviewUrl, type PreviewBackground } from './preview';
 import { canRetry, StickerFeedback, stickerStatus } from './StickerFeedback';
 import { needsClip } from './QuickClipEditor';
@@ -133,7 +133,7 @@ export function StickerRemoveConfirmation({ item, t, onConfirm, ...dialog }: Pic
     cancelLabel={t('telegram-sticker-maker.cancelAction')} onConfirm={onConfirm} />;
 }
 
-export function StickerActionsMenu({ item, t, replace, remove, children }: {
+function StickerActionsMenu({ item, t, replace, remove, children }: {
   item: StickerItem; t: Translate; replace: () => void; remove: () => void; children?: ReactNode;
 }) {
   const [confirm, setConfirm] = useState(false);
@@ -276,7 +276,7 @@ export function StickerCollection({ view, session, t, locale, add, edit, replace
             <StickerActionsMenu item={item} t={t} replace={() => replace(item.id)} remove={() => remove(ids)}>
               {item.state === 'ready' && item.output && <MenuItem
                 label={t('telegram-sticker-maker.export')} disabled={delivery.job.busy}
-                onSelect={() => delivery.start(ids)} />}
+                onSelect={() => delivery.start(ids, packDefaults)} />}
               {!!(animating ? item.media : item.source) && <MenuItem label={t('telegram-sticker-maker.edit')} onSelect={() => edit(item.id)} />}
               {trim && item.media && !needsRange && <MenuItem label={t('telegram-sticker-maker.chooseClip')} onSelect={openClip} />}
               {running(item) && <MenuItem label={t('telegram-sticker-maker.cancel')} onSelect={() => session.cancel(ids)} />}
