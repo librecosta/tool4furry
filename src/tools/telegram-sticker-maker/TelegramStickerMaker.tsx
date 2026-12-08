@@ -9,6 +9,7 @@ import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Tooltip } from '../../ui/Tooltip';
 import type { ToolProps } from '../types';
 import { translator } from '../../i18n/runtime';
+import { historyKeys, historyShortcut } from '../image/preview-shortcuts';
 import type { StickerScope } from './settings';
 import { mediaKey, StickerSession, type StickerView } from './session';
 import { StickerCanvas, type StickerCanvasEditing, type StickerPreviewState } from './StickerCanvas';
@@ -63,6 +64,12 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   const cropping = advanced && cropOpen;
   const inspectorScope = batch ? scope : 'current';
   const selection = new Set(view.items.filter(item => selected.has(item.id)).map(item => item.id));
+  const canHistory = (action: keyof typeof historyKeys) => action === 'undo' ? view.canUndo : view.canRedo;
+  const runHistory = (action: keyof typeof historyKeys) => {
+    if (!canHistory(action)) return false;
+    session[action]();
+    return true;
+  };
   const add = () => addInput.current?.click();
   const replace = (id: number) => {
     replacing.current = id;
@@ -153,6 +160,11 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   </>;
 
   return <section data-telegram-sticker-maker data-mode={mode} aria-labelledby="tool-heading" className={s.shell}
+    onKeyDown={event => {
+      if (!advanced || !current || collectionOpen || removeOpen) return;
+      const action = historyShortcut(event);
+      if (action && runHistory(action)) event.preventDefault();
+    }}
     onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); }} onDrop={drop}>
     {animating && <><link rel="license" href={mediaNotice} /><link rel="license" href={animationNotice} /></>}
     <header className={s.toolbar}>
@@ -212,10 +224,14 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
             </span>}
           </div>
           <div className={s.assetActions}>
-            <Tooltip content={t('telegram-sticker-maker.undo')}><IconButton size="compact" label={t('telegram-sticker-maker.undo')}
-              variant="ghost" disabled={!view.canUndo} onClick={() => session.undo()}><ArrowUDownLeftIcon size={18} aria-hidden /></IconButton></Tooltip>
-            <Tooltip content={t('telegram-sticker-maker.redo')}><IconButton size="compact" label={t('telegram-sticker-maker.redo')}
-              variant="ghost" disabled={!view.canRedo} onClick={() => session.redo()}><ArrowUDownRightIcon size={18} aria-hidden /></IconButton></Tooltip>
+            <Tooltip content={<>{t('telegram-sticker-maker.undo')} · <kbd>{historyKeys.undo.label}</kbd></>}>
+              <IconButton size="compact" label={t('telegram-sticker-maker.undo')} aria-keyshortcuts={historyKeys.undo.aria}
+                variant="ghost" disabled={!canHistory('undo')} onClick={() => runHistory('undo')}><ArrowUDownLeftIcon size={18} aria-hidden /></IconButton>
+            </Tooltip>
+            <Tooltip content={<>{t('telegram-sticker-maker.redo')} · <kbd>{historyKeys.redo.label}</kbd></>}>
+              <IconButton size="compact" label={t('telegram-sticker-maker.redo')} aria-keyshortcuts={historyKeys.redo.aria}
+                variant="ghost" disabled={!canHistory('redo')} onClick={() => runHistory('redo')}><ArrowUDownRightIcon size={18} aria-hidden /></IconButton>
+            </Tooltip>
             {!batch && <Tooltip content={t('telegram-sticker-maker.addAssets')}>
               <IconButton size="compact" variant="ghost" label={t('telegram-sticker-maker.addAssets')} onClick={add}>
                 <FolderOpenIcon size={18} aria-hidden />

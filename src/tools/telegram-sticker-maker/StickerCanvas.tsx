@@ -7,14 +7,17 @@ import { Button, IconButton } from '../../ui/Button';
 import { ComparisonDivider } from '../../ui/ComparisonDivider';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Tooltip } from '../../ui/Tooltip';
-import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewPoint } from '../image/preview-geometry';
+import { constrain, fitScale, previewPoint, zoomAndPan, zoomRange, type PreviewPoint } from '../image/preview-geometry';
+import { editKeys, editShortcut, handleViewShortcut, historyShortcut, viewKeys } from '../image/preview-shortcuts';
+import { usePreviewWheel } from '../image/use-preview-wheel';
+import { useTemporaryPan } from '../image/use-temporary-pan';
 import { fromPercent, fullCrop, toPercent, type CropRect, type Size } from '../image-resize-crop/geometry';
 import '../image-resize-crop/crop.css';
 import { frameFor, rotate } from '../image/orientation';
 import { MaskControls, type ColorSettings } from '../image/MaskControls';
 import { defaultBrush, defaultColorSettings, maskTools, type MaskTool } from '../image/mask-tools';
 import { useColorEditing } from '../image/use-color-editing';
-import { StickerMaskCanvas, type StickerMaskEditing } from './StickerMaskCanvas';
+import { StickerMaskCanvas, type MaskPointer, type StickerMaskEditing } from './StickerMaskCanvas';
 import { initialGeometry, type StickerGeometry } from './settings';
 import type { StickerSourcePreview } from './session';
 import type { Translate } from '../../i18n/runtime';
@@ -82,7 +85,7 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
   const [maskError, setMaskError] = useState<'transparent' | 'pixels'>();
   const colorEditing = useColorEditing();
   const { cancel: cancelColor, release: releaseColor } = colorEditing;
-  const space = useRef(false);
+  const maskPointer = useRef<MaskPointer>(undefined);
   const maskEditing = editing?.maskEditing;
   const editable = maskTool && !cropping ? maskEditing?.mask : undefined;
   const crop = geometry?.crop ?? fullCrop(source);
@@ -93,22 +96,20 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
     setMaskError(undefined);
   }, [editable, crop.x, crop.y, crop.width, crop.height, geometry?.turns, geometry?.flipX, geometry?.flipY, maskTool, cancelColor]);
   useEffect(() => {
-    if (!editable) { setSpace(false); releaseColor(); }
+    if (!editable) releaseColor();
   }, [!!editable, releaseColor]);
   const canReset = geometry && (geometry.crop || geometry.turns || geometry.flipX || geometry.flipY);
   const [localMode, setLocalMode] = useState<Preview>(saved?.mode ?? 'result');
   const mode = selectedPreview ?? localMode;
   const selectMode = onSelectPreview ?? setLocalMode;
+  const beforeCompare = useRef<Exclude<Preview, 'compare'>>('result');
   const [backdrop, setBackdrop] = useState<PreviewBackground>(saved?.backdrop ?? 'checker');
   const [split, setSplit] = useState(saved?.split ?? 50);
   const [automatic, setAutomatic] = useState(saved?.automatic ?? true);
   const [manual, setManual] = useState(saved?.manual ?? initialView);
   const [viewport, setViewport] = useState({ width: 1, height: 1, leftInset: 0, topInset: 0, bottomInset: 0 });
   const stage = useRef<HTMLDivElement>(null);
-  const setSpace = (held: boolean) => {
-    space.current = held;
-    stage.current?.toggleAttribute('data-mask-panning', held);
-  };
+  const temporaryPan = useTemporaryPan(stage, cancelGesture);
   const editToolbar = useRef<HTMLDivElement>(null);
   const modeToolbar = useRef<HTMLDivElement>(null);
   const viewToolbar = useRef<HTMLDivElement>(null);
@@ -134,6 +135,8 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
     return { ...view, x: view.x + center.x, y: view.y + center.y };
   };
   const view = automatic ? { ...center, scale: fit } : constrainView(manual);
+  const liveView = useRef(view);
+  useLayoutEffect(() => { liveView.current = view; });
   const frame = { width: size.width * view.scale, height: size.height * view.scale,
     left: (viewport.width - size.width * view.scale) / 2 + view.x,
     top: (viewport.height - size.height * view.scale) / 2 + view.y };
@@ -166,17 +169,29 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
     if (cropping) setAutomatic(true);
   }, [cropping]);
   const update = (next: typeof initialView) => {
+    liveView.current = constrainView(next);
     setAutomatic(false);
-    setManual(constrainView(next));
+    setManual(liveView.current);
   };
-  const zoom = (next: number, at = { x: 0, y: 0 }) => {
-    const range = zoomRange(fit);
-    update(zoomAt(view, clamp(next, range.min, range.max), at));
+  const range = zoomRange(fit);
+  const transform = (factor: number, start?: PreviewPoint, end = start) => {
+    if (maskPointer.current) return false;
+    const before = liveView.current;
+    const next = constrainView(zoomAndPan(before, factor, range, start, end));
+    if (next.scale === before.scale && next.x === before.x && next.y === before.y) return false;
+    update(next);
+    return true;
   };
-  const pointer = (event: PointerEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    return { x: event.clientX - rect.left - rect.width / 2, y: event.clientY - rect.top - rect.height / 2 };
+  const actual = () => { if (!maskPointer.current) update(initialView); };
+  const fitCanvas = () => {
+    if (maskPointer.current) return;
+    liveView.current = { ...center, scale: fit };
+    setAutomatic(true);
   };
+  usePreviewWheel(stage, (factor, point) => !cropping && !pointers.current.size && transform(factor, point));
+
+  const pointer = (event: PointerEvent<HTMLDivElement>) =>
+    previewPoint(event.currentTarget.getBoundingClientRect(), event.clientX, event.clientY);
   const move = (event: PointerEvent<HTMLDivElement>) => {
     const previous = pointers.current.get(event.pointerId);
     if (!previous) return;
@@ -185,75 +200,109 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
     const other = [...pointers.current].find(([id]) => id !== event.pointerId)?.[1];
     if (other) {
       const distance = (p: PreviewPoint) => Math.hypot(p.x - other.x, p.y - other.y);
-      const center = { x: (previous.x + other.x) / 2, y: (previous.y + other.y) / 2 };
-      const range = zoomRange(fit);
-      const zoomed = zoomAt(view, clamp(view.scale * distance(next) / Math.max(1, distance(previous)), range.min, range.max), center);
-      update({ ...zoomed, x: zoomed.x + (next.x - previous.x) / 2, y: zoomed.y + (next.y - previous.y) / 2 });
+      const mid = (p: PreviewPoint) => ({ x: (p.x + other.x) / 2, y: (p.y + other.y) / 2 });
+      transform(distance(next) / Math.max(1, distance(previous)), mid(previous), mid(next));
     } else {
-      update({ ...view, x: view.x + next.x - previous.x, y: view.y + next.y - previous.y });
+      transform(1, previous, next);
     }
+  };
+  function cancelGesture() {
+    maskPointer.current?.cancel();
+    const ids = [...pointers.current.keys()];
+    pointers.current.clear();
+    for (const id of ids) if (stage.current?.hasPointerCapture(id)) stage.current.releasePointerCapture(id);
+    stage.current?.removeAttribute('data-pan-drag');
+  }
+  const endPointer = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.type === 'lostpointercapture' && event.target !== event.currentTarget) return;
+    pointers.current.delete(event.pointerId);
+    if (!pointers.current.size) stage.current?.removeAttribute('data-pan-drag');
+    if (event.type === 'pointercancel') temporaryPan.release();
   };
   const originalImage = <img src={original} alt={t('telegram-sticker-maker.original')} draggable={false} />;
   const resultImage = animated ? animated.result ?? animated.composition ?? originalImage
     : encoded ? <img src={encoded} alt={t('telegram-sticker-maker.result')} draggable={false} />
     : pixels && <CompositionPixels pixels={pixels} />;
-  const icon = (label: string, action: () => void, Icon: typeof CropIcon, pressed?: boolean, disabled?: boolean) =>
-    <Tooltip key={label} content={label}><IconButton label={label} size="compact" variant="ghost" onClick={action} aria-pressed={pressed} disabled={disabled}>
+  const icon = (label: string, action: () => void, Icon: typeof CropIcon, pressed?: boolean, disabled?: boolean,
+    shortcut?: { label: string; aria: string }) =>
+    <Tooltip key={label} content={shortcut ? <>{label} · <kbd>{shortcut.label}</kbd></> : label}>
+      <IconButton label={label} size="compact" variant="ghost" onClick={action} aria-pressed={pressed} disabled={disabled} aria-keyshortcuts={shortcut?.aria}>
       <Icon size={18} aria-hidden />
     </IconButton></Tooltip>;
+  const canCompare = !cropping && !sourceOnly && !!(rendered || animated?.available);
+  const chooseTool = (next: 'pan' | 'crop' | MaskTool) => {
+    if (!editing || maskPointer.current) return;
+    if (next === 'pan' || next === 'crop') setMaskTool(undefined);
+    else setMaskTool(next);
+    if (next === 'crop' || cropping) editing.toggleCrop();
+  };
+  const choosePreview = (next: Preview) => {
+    if (next === 'compare') {
+      if (mode === 'compare') next = beforeCompare.current;
+      else beforeCompare.current = mode;
+    }
+    setMaskTool(undefined);
+    selectMode(next);
+  };
   const previewControl = <SegmentedControl<Preview> label={t('telegram-sticker-maker.preview')} value={preview}
     items={[
       { value: 'original', label: t('telegram-sticker-maker.original') },
       { value: 'result', label: t('telegram-sticker-maker.result'), disabled: !(rendered || animated?.available) },
-      { value: 'compare', label: t('telegram-sticker-maker.compare'), disabled: !(rendered || animated?.available) },
-    ]} density="compact" onValueChange={selectMode} />;
+      { value: 'compare', label: t('telegram-sticker-maker.compare'), disabled: !canCompare, shortcut: editKeys.compare },
+    ]} density="compact" onValueChange={choosePreview} />;
   const zoomItems = [
-    { label: t('telegram-sticker-maker.zoomIn'), onSelect: () => zoom(view.scale * 1.25), Icon: MagnifyingGlassPlusIcon },
-    { label: t('telegram-sticker-maker.zoomOut'), onSelect: () => zoom(view.scale / 1.25), Icon: MagnifyingGlassMinusIcon },
-    { label: t('telegram-sticker-maker.actual'), onSelect: () => update(initialView), Icon: NumberSquareOneIcon },
-    { label: t('telegram-sticker-maker.fitCanvas'),
-      onSelect: () => setAutomatic(true), Icon: FrameCornersIcon },
+    { label: t('telegram-sticker-maker.zoomIn'), onSelect: () => transform(1.25), Icon: MagnifyingGlassPlusIcon, shortcut: viewKeys.zoomIn },
+    { label: t('telegram-sticker-maker.zoomOut'), onSelect: () => transform(0.8), Icon: MagnifyingGlassMinusIcon, shortcut: viewKeys.zoomOut },
+    { label: t('telegram-sticker-maker.actual'), onSelect: actual, Icon: NumberSquareOneIcon, shortcut: viewKeys.actual },
+    { label: t('telegram-sticker-maker.fitCanvas'), onSelect: fitCanvas, Icon: FrameCornersIcon, shortcut: viewKeys.fit },
   ];
 
-  return <div className={editing ? s.editorCanvas : s.quickCanvas} data-mask-editor={!!maskEditing || undefined}>
+  return <div className={editing ? s.editorCanvas : s.quickCanvas} data-mask-editor={!!maskEditing || undefined}
+    onKeyDown={event => {
+      if (maskPointer.current) {
+        if (historyShortcut(event)) event.stopPropagation();
+        return;
+      }
+      const key = editShortcut(event);
+      if (!key) return;
+      const tool = maskEditing?.mask && maskTools.find(item => item.shortcut === key);
+      if (key === editKeys.compare && canCompare) {
+        if (!event.repeat) choosePreview('compare');
+      } else if (editing && (key === editKeys.pan || key === editKeys.crop || tool)) {
+        if (!event.repeat) chooseTool(tool ? tool.id : key === editKeys.pan ? 'pan' : 'crop');
+      } else return;
+      event.preventDefault();
+    }}>
     <div ref={stage} role="region" aria-label={t('telegram-sticker-maker.preview')} tabIndex={0} data-sticker-stage
       aria-busy={colorEditing.pending || updating && !cropping && !maskFrame && mode !== 'original' ? true : undefined}
       aria-description={maskFrame ? t('telegram-sticker-maker.maskCanvasHint') : undefined}
       className={s.stage} data-backdrop={backdrop} data-preview={preview} data-cropping={cropping || undefined}
+      onPointerDownCapture={event => {
+        const active = maskPointer.current;
+        if (event.pointerType !== 'touch' || active?.type !== 'touch' || active.id === event.pointerId) return;
+        active.cancel();
+        const element = event.currentTarget;
+        pointers.current.set(active.id, previewPoint(element.getBoundingClientRect(), active.client.x, active.client.y));
+        element.setPointerCapture(active.id);
+      }}
       onPointerDown={event => {
-        if (cropping || event.button !== 0 && !(maskFrame && event.button === 1)) return;
-        if (maskFrame) {
-          event.preventDefault();
-          event.currentTarget.focus({ preventScroll: true });
-        }
+        if (cropping || event.button !== 0 && event.button !== 1 || maskPointer.current || pointers.current.size >= 2) return;
+        event.preventDefault();
+        event.currentTarget.focus({ preventScroll: true });
         event.currentTarget.setPointerCapture(event.pointerId);
         pointers.current.set(event.pointerId, pointer(event));
+        event.currentTarget.setAttribute('data-pan-drag', '');
       }}
       onPointerMove={move}
-      onPointerUp={event => pointers.current.delete(event.pointerId)}
-      onLostPointerCapture={event => pointers.current.delete(event.pointerId)}
-      onPointerCancel={event => pointers.current.delete(event.pointerId)}
-      onBlur={() => setSpace(false)}
-      onKeyUp={event => { if (event.key === ' ') setSpace(false); }}
+      onPointerUp={endPointer} onLostPointerCapture={endPointer} onPointerCancel={endPointer}
+      onBlur={() => { temporaryPan.release(); cancelGesture(); }}
+      onKeyUp={temporaryPan.keyUp}
       onKeyDown={event => {
-        if (event.target !== event.currentTarget || cropping) return;
-        if (maskFrame && event.key === ' ') {
-          event.preventDefault();
-          setSpace(true);
-          return;
-        }
-        if (maskFrame && event.key === 'Escape') {
-          setMaskTool(undefined);
-          return;
-        }
-        const shifts: Record<string, PreviewPoint> = {
-          ArrowLeft: { x: -32, y: 0 }, ArrowRight: { x: 32, y: 0 },
-          ArrowUp: { x: 0, y: -32 }, ArrowDown: { x: 0, y: 32 },
-        };
-        const shift = shifts[event.key];
-        if (!shift) return;
-        event.preventDefault();
-        update({ ...view, x: view.x + shift.x, y: view.y + shift.y });
+        if (cropping || maskPointer.current || pointers.current.size) return;
+        if (editing && !animated && temporaryPan.keyDown(event)) return;
+        if (maskFrame && event.target === event.currentTarget && editShortcut(event) === 'ESCAPE') chooseTool('pan');
+        handleViewShortcut(event, { zoom: transform, fit: fitCanvas, actual,
+          pan: step => transform(1, { x: 0, y: 0 }, step) });
       }}>
       <div className={s.frame} style={frame} data-output-boundary={editing && preview === 'result' ? true : undefined}>
         {editing?.cropping ? <div data-image-resize-crop className={s.cropPlane}>
@@ -270,7 +319,8 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
         </div> : maskFrame && editable && maskTool && maskEditing ? <StickerMaskCanvas
           original={original} size={sourceSize} crop={crop} frame={maskFrame} scale={view.scale}
           mask={editable} commit={maskEditing.commit} tool={maskTool} brush={brush} color={color}
-          colorEditing={colorEditing} allowPan={() => space.current} error={setMaskError}
+          colorEditing={colorEditing} maskPointer={maskPointer}
+          allowPan={() => temporaryPan.active.current || !!pointers.current.size} error={setMaskError}
         /> : comparison ? <>
           <div className={s.comparePlane} style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>{originalImage}</div>
           <div className={s.comparePlane} style={{ clipPath: `inset(0 0 0 ${split}%)` }}>{resultImage}</div>
@@ -280,20 +330,14 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
         label={t('telegram-sticker-maker.compare')} beforeLabel={t('telegram-sticker-maker.before')} afterLabel={t('telegram-sticker-maker.after')} />}
     </div>
     {editing && <div ref={editToolbar} className={s.editTools} role="group" aria-label={t('telegram-sticker-maker.canvasTools')}>
-      {icon(t('telegram-sticker-maker.pan'), () => {
-        setMaskTool(undefined);
-        if (cropping) editing.toggleCrop();
-      }, HandPalmIcon, !cropping && !maskTool)}
+      {icon(t('telegram-sticker-maker.pan'), () => chooseTool('pan'), HandPalmIcon, !cropping && !maskTool,
+        undefined, { label: editKeys.pan, aria: editKeys.pan })}
       {maskEditing && <div className={s.maskTools}>
-        {maskTools.map(({ id, label, icon: Icon }) => icon(t(label), () => {
-          if (cropping) editing.toggleCrop();
-          setMaskTool(id);
-        }, Icon, id === maskTool, !maskEditing.mask))}
+        {maskTools.map(({ id, label, icon: Icon, shortcut }) => icon(t(label), () => chooseTool(id), Icon, id === maskTool,
+          !maskEditing.mask, { label: shortcut, aria: shortcut }))}
       </div>}
-      {icon(t(cropping ? 'telegram-sticker-maker.exitCrop' : 'telegram-sticker-maker.crop'), () => {
-        setMaskTool(undefined);
-        editing.toggleCrop();
-      }, CropIcon, cropping)}
+      {icon(t(cropping ? 'telegram-sticker-maker.exitCrop' : 'telegram-sticker-maker.crop'), () => chooseTool('crop'), CropIcon, cropping,
+        undefined, { label: editKeys.crop, aria: editKeys.crop })}
       {!cropping && <>
         <DropdownMenu trigger={<IconButton size="compact" variant="ghost" label={t('telegram-sticker-maker.transform')}
           title={t('telegram-sticker-maker.transform')}><ArrowClockwiseIcon size={18} aria-hidden /></IconButton>}>
@@ -326,7 +370,7 @@ export function StickerCanvas({ source, original, encoded, pixels, outputSize, a
     <div ref={viewToolbar} className={`${s.previewToolbar} ${s.previewViewToolbar}`}>
       <PreviewBackdropControl value={backdrop} onChange={setBackdrop} t={t} />
       {!cropping && <div className={s.previewZoomControls} role="group" aria-label={t('telegram-sticker-maker.viewZoom')}>
-        {zoomItems.map(({ label, onSelect, Icon }) => icon(label, onSelect, Icon))}
+        {zoomItems.map(({ label, onSelect, Icon, shortcut }) => icon(label, onSelect, Icon, undefined, undefined, shortcut))}
       </div>}
     </div>
   </div>;

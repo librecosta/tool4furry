@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type PointerEvent } from 'react';
+import { useLayoutEffect, useRef, type PointerEvent, type RefObject } from 'react';
 import { MaskStroke, readMaskTile, unionRect, writeMaskTile, type Brush, type Mask, type MaskTile } from '../image/mask-edits';
 import { magicDirection, type MaskTool } from '../image/mask-tools';
 import type { ColorSettings } from '../image/MaskControls';
@@ -25,9 +25,12 @@ type Gesture = {
   brush: Brush;
   stroke?: MaskStroke;
 };
+type CursorPoint = Pick<PointerEvent<HTMLDivElement>, 'clientX' | 'clientY' | 'pointerType'>;
+
+export type MaskPointer = { id: number; type: string; client: PreviewPoint; cancel: () => void };
 
 export function StickerMaskCanvas({ original, size, crop, frame, scale, mask, commit, tool, brush, color,
-  colorEditing, allowPan, error }: {
+  colorEditing, maskPointer, allowPan, error }: {
   original: string;
   size: Size;
   crop: CropRect;
@@ -39,12 +42,15 @@ export function StickerMaskCanvas({ original, size, crop, frame, scale, mask, co
   brush: Omit<Brush, 'restore'>;
   color: ColorSettings;
   colorEditing: ReturnType<typeof useColorEditing>;
+  maskPointer: RefObject<MaskPointer | undefined>;
   allowPan: () => boolean;
   error: (error?: 'transparent' | 'pixels') => void;
 }) {
+  const surface = useRef<HTMLDivElement>(null);
   const originalImage = useRef<HTMLImageElement>(null);
   const foreground = useRef<HTMLCanvasElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
+  const cursorPoint = useRef<CursorPoint>(undefined);
   const editable = useRef<{ state: StickerEditMask; pixels: Mask }>(undefined);
   const gesture = useRef<Gesture>(undefined);
   const damage = useRef<CropRect>(undefined);
@@ -76,6 +82,7 @@ export function StickerMaskCanvas({ original, size, crop, frame, scale, mask, co
     if (editable.current?.state !== mask) {
       gesture.current?.stroke?.finish(false);
       gesture.current = undefined;
+      maskPointer.current = undefined;
       editable.current = {
         state: mask,
         pixels: stickerMaskPixels(size, { initial: mask.segmentation.result?.mask, tiles: mask.tiles }),
@@ -87,15 +94,16 @@ export function StickerMaskCanvas({ original, size, crop, frame, scale, mask, co
       raf.current = undefined;
     };
   }, [mask, size.width, size.height, crop.x, crop.y, crop.width, crop.height]);
+  useLayoutEffect(() => () => { maskPointer.current = undefined; }, [maskPointer]);
 
-  function findPoint(point: PreviewPoint, box: DOMRect, orientation: Gesture['frame']) {
+  function findPoint(point: PreviewPoint, box: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>, orientation: Gesture['frame']) {
     return orientation.sourcePoint({
       x: (point.x - box.left) / box.width * orientation.width,
       y: (point.y - box.top) / box.height * orientation.height,
     });
   }
 
-  function showCursor(event: PointerEvent<HTMLDivElement>, box: DOMRect) {
+  function showCursor(event: CursorPoint, box: DOMRect) {
     const ring = cursor.current;
     if (!ring) return;
     const x = event.clientX - box.left, y = event.clientY - box.top;
@@ -106,11 +114,33 @@ export function StickerMaskCanvas({ original, size, crop, frame, scale, mask, co
     ring.style.left = x + 'px';
     ring.style.top = y + 'px';
   }
+  function updateCursor(event: CursorPoint) {
+    cursorPoint.current = { clientX: event.clientX, clientY: event.clientY, pointerType: event.pointerType };
+    if (surface.current) showCursor(cursorPoint.current, surface.current.getBoundingClientRect());
+  }
+  useLayoutEffect(() => {
+    if (cursorPoint.current && surface.current) showCursor(cursorPoint.current, surface.current.getBoundingClientRect());
+  });
 
-  function paintTo(active: Gesture, point: PreviewPoint) {
-    const next = findPoint(point, active.box, active.frame);
+  function sourcePoint(active: Gesture, point: PreviewPoint, element: HTMLDivElement) {
+    // The document can scroll during a stroke while the source scale stays fixed.
+    const { left, top } = element.getBoundingClientRect();
+    return findPoint(point, { left, top, width: active.box.width, height: active.box.height }, active.frame);
+  }
+
+  function paintTo(active: Gesture, point: PreviewPoint, element: HTMLDivElement) {
+    const next = sourcePoint(active, point, element);
     schedule(active.stroke?.paint(active.point, next, active.brush, crop));
     active.point = next;
+  }
+
+  function cancelGesture() {
+    const tiles = gesture.current?.stroke?.finish(false);
+    if (tiles) for (const tile of tiles) schedule(tile.rect);
+    gesture.current = undefined;
+    maskPointer.current = undefined;
+    cursorPoint.current = undefined;
+    if (cursor.current) cursor.current.hidden = true;
   }
 
   function end(event: PointerEvent<HTMLDivElement>) {
@@ -121,7 +151,7 @@ export function StickerMaskCanvas({ original, size, crop, frame, scale, mask, co
     const point = { x: event.clientX, y: event.clientY };
     const finished = event.type === 'pointerup';
     if (active.stroke) {
-      if (finished) paintTo(active, point);
+      if (finished) paintTo(active, point, event.currentTarget);
       const tiles = active.stroke.finish(finished);
       if (!finished) {
         for (const tile of tiles) schedule(tile.rect);
@@ -136,7 +166,7 @@ export function StickerMaskCanvas({ original, size, crop, frame, scale, mask, co
         }
       }
     } else if (direction && finished && originalImage.current && Math.hypot(point.x - active.start.x, point.y - active.start.y) < 8) {
-      const source = findPoint(point, active.box, active.frame);
+      const source = sourcePoint(active, point, event.currentTarget);
       const x = Math.floor(source.x), y = Math.floor(source.y);
       if (x >= crop.x && y >= crop.y && x < crop.x + crop.width && y < crop.y + crop.height) {
         void colorEditing.run(originalImage.current, draft.pixels, {
@@ -157,11 +187,12 @@ export function StickerMaskCanvas({ original, size, crop, frame, scale, mask, co
       }
     }
     gesture.current = undefined;
-    showCursor(event, active.box);
+    maskPointer.current = undefined;
+    updateCursor(event);
   }
 
   const [a, b, c, d, x, y] = frame.matrix;
-  return <div className={s.maskSurface} data-sticker-mask={tool} aria-busy={colorEditing.pending || undefined}
+  return <div ref={surface} className={s.maskSurface} data-sticker-mask={tool} aria-busy={colorEditing.pending || undefined}
     onPointerDown={event => {
       if (event.button === 1 || allowPan()) return;
       event.stopPropagation();
@@ -174,21 +205,23 @@ export function StickerMaskCanvas({ original, size, crop, frame, scale, mask, co
       const active: Gesture = { id: event.pointerId, start: point, box, frame, point: findPoint(point, box, frame),
         brush: { ...brush, restore }, stroke: direction ? undefined : new MaskStroke(draft.pixels, size) };
       gesture.current = active;
+      maskPointer.current = { id: active.id, type: event.pointerType, client: point, cancel: cancelGesture };
       event.currentTarget.setPointerCapture(event.pointerId);
       error();
-      if (active.stroke) paintTo(active, point);
-      showCursor(event, box);
+      if (active.stroke) paintTo(active, point, event.currentTarget);
+      updateCursor(event);
     }}
     onPointerMove={event => {
       const active = gesture.current;
-      if (active?.id === event.pointerId && active.stroke) {
+      if (active?.id === event.pointerId && maskPointer.current) {
         event.stopPropagation();
-        paintTo(active, { x: event.clientX, y: event.clientY });
+        maskPointer.current.client = { x: event.clientX, y: event.clientY };
+        if (active.stroke) paintTo(active, maskPointer.current.client, event.currentTarget);
       }
-      showCursor(event, active?.box ?? event.currentTarget.getBoundingClientRect());
+      updateCursor(event);
     }}
     onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
-    onPointerLeave={() => { if (cursor.current) cursor.current.hidden = true; }}>
+    onPointerLeave={() => { cursorPoint.current = undefined; if (cursor.current) cursor.current.hidden = true; }}>
     <div className={s.maskPlane} style={{ width: size.width, height: size.height,
       transform: 'matrix(' + [a * scale, b * scale, c * scale, d * scale, x * scale, y * scale].join(',') + ')' }}>
       <img ref={originalImage} src={original} alt="" draggable={false} data-mask-ghost={restore || undefined}

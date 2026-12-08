@@ -708,7 +708,9 @@
     &[data-sticker-mask='erase'], &[data-sticker-mask='restore'] { cursor: none; }
   }
 
-  .stage[data-mask-panning] .maskSurface { cursor: grab; }
+  .stage[data-temporary-pan] .maskSurface { cursor: grab; }
+  .stage[data-pan-drag] .maskSurface { cursor: grabbing; }
+  .stage:is([data-temporary-pan], [data-pan-drag]) .maskCursor { visibility: hidden; }
 
   .maskPlane {
     position: absolute;
