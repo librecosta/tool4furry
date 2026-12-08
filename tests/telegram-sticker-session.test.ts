@@ -153,6 +153,30 @@ describe('sticker collection', () => {
     expect(processor.compose).toHaveBeenCalledTimes(1);
   });
 
+  it('forces one quick removal when no model is selected and reuses that mask for composition edits', async () => {
+    const session = new StickerSession(() => {});
+    session.setWorkflow('artwork');
+    const input = file();
+    session.add([input]);
+    await settled(session);
+    const before = session.view.current!;
+    session.rename(before.id, 'renamed');
+    expect(session.view.current).toMatchObject({ file: input, name: 'renamed', output: before.output });
+    expect(processor.encode).toHaveBeenCalledTimes(1);
+
+    session.rerun(before.id);
+    await settled(session);
+    expect(session.view.current?.local.fields.model).toBe('u2netp');
+    expect(processor.segment.mock.calls.map(call => call[1])).toEqual([
+      { model: 'original', force: false, backend: undefined },
+      { model: 'u2netp', force: true, backend: undefined },
+    ]);
+    session.setField('current', 'padding', .08);
+    await settled(session);
+    expect(processor.segment).toHaveBeenCalledTimes(2);
+    expect(processor.compose).toHaveBeenCalledTimes(3);
+  });
+
   it('keeps overrides across workflows and applies local, global, and all resets independently', async () => {
     const session = new StickerSession(() => {});
     session.add([file(), file()]);
@@ -168,7 +192,7 @@ describe('sticker collection', () => {
     expect(session.view.global.outlineWidth).toBe(6);
     expect(session.view.current?.local.fields.padding).toBe(.14);
     session.setField('global', 'outlineWidth', 11);
-    session.details(session.view.current!.id, { name: 'custom name' });
+    session.rename(session.view.current!.id, 'custom name');
     session.reset('current');
     expect(session.view.global.outlineWidth).toBe(11);
     expect(session.view.current?.local).toMatchObject({ fields: {}, geometry: { flipX: false } });
@@ -262,7 +286,7 @@ describe('sticker collection', () => {
     await settled(session, 1);
     const id = session.view.current!.id;
     expect(session.view.current?.issue).toBe('animated');
-    session.details(id, { name: 'Edited' });
+    session.rename(id, 'Edited');
     session.setWorkflow('animation');
     await vi.waitFor(() => expect(session.view.items.map(item => item.issue)).toEqual(['rangeLong', undefined, 'staticOnly']));
     expect(processor.encodeAnimation).toHaveBeenCalledTimes(1);

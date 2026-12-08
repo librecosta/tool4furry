@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon, LightningIcon, MagicWandIcon, SparkleIcon } from '@phosphor-icons/react';
 import { Button, IconButton } from '../../ui/Button';
 import { Accordion } from '../../ui/Disclosure';
 import { SegmentedControl } from '../../ui/SegmentedControl';
@@ -72,8 +72,34 @@ export function SingleStickerEncoding({ view, session, t }: {
   </div>;
 }
 
-export function StickerInspector({ view, scope, session, t, showEncoding }: {
-  view: StickerView; scope: StickerScope; session: StickerSession; t: Translate; showEncoding: boolean;
+const removalTools = [{ model: 'u2netp', Icon: LightningIcon }, { model: 'birefnet', Icon: SparkleIcon }] as const;
+
+export function StickerRemovalTools({ view, session, t }: { view: StickerView; session: StickerSession; t: Translate }) {
+  const item = view.current!;
+  const model = item.local.fields.model ?? view.global.model;
+  const removeLabel = t('telegram-sticker-maker.forceRemoval');
+  return <div className={s.removalTools} role="group" aria-label={t('telegram-sticker-maker.removal')}>
+    {removalTools.map(({ model: choice, Icon }) => {
+      const label = t(modelLabels[choice]);
+      const selected = model === choice;
+      return <Tooltip key={choice} content={label}>
+        <IconButton size="compact" variant="ghost" label={label} aria-pressed={selected}
+          onClick={() => session.setField('current', 'model', selected ? 'original' : choice)}>
+          <Icon size={18} aria-hidden />
+        </IconButton>
+      </Tooltip>;
+    })}
+    <Tooltip content={removeLabel}>
+      <IconButton size="compact" variant="ghost" label={removeLabel}
+        disabled={!item.source || item.state === 'queued' || item.state === 'processing'} onClick={() => session.rerun(item.id)}>
+        <MagicWandIcon size={18} aria-hidden />
+      </IconButton>
+    </Tooltip>
+  </div>;
+}
+
+export function StickerInspector({ view, scope, session, t, singleStatic }: {
+  view: StickerView; scope: StickerScope; session: StickerSession; t: Translate; singleStatic: boolean;
 }) {
   const [expanded, setExpanded] = useState<Section[]>(() =>
     view.workflow === 'photo' ? ['removal', 'composition', 'appearance']
@@ -125,7 +151,7 @@ export function StickerInspector({ view, scope, session, t, showEncoding }: {
     </div> };
 
   return <Accordion<Section> label={t('telegram-sticker-maker.settings')} value={expanded} onValueChange={setExpanded} multiple items={[
-    ...(view.workflow === 'photo' ? [removal] : []),
+    ...(!singleStatic && view.workflow === 'photo' ? [removal] : []),
     ...(animating ? [{ value: 'animation' as const, title: t('telegram-sticker-maker.animation'), content: <div className={s.fields}>
       {scope === 'current' && duration !== undefined && range && <ClipRangeFields key={mediaKey(item)} t={t} range={range}
         duration={duration} changeRange={next => session.setRange(item.id, next.start === 0 && next.end === duration ? undefined : next)} />}
@@ -159,8 +185,8 @@ export function StickerInspector({ view, scope, session, t, showEncoding }: {
       {switchField('shadowEnabled', t('telegram-sticker-maker.shadow'))}
       {fields.shadowEnabled && numeric('shadowOpacity', t('telegram-sticker-maker.opacity'), { scale: 100, unit: '%' })}
     </div> },
-    ...(view.workflow === 'artwork' ? [removal] : []),
-    ...(showEncoding ? [{ value: 'encoding' as const, title: t('telegram-sticker-maker.encoding'), content: <div className={s.fields}>
+    ...(!singleStatic && view.workflow === 'artwork' ? [removal] : []),
+    ...(!singleStatic ? [{ value: 'encoding' as const, title: t('telegram-sticker-maker.encoding'), content: <div className={s.fields}>
       {animating ? <>
         {withOverride('bitrate', bitrate, <SegmentedControl label={bitrate} value={fields.bitrate !== null} layout="fill" density="compact"
           items={[{ value: false, label: t('telegram-sticker-maker.auto') }, { value: true, label: t('telegram-sticker-maker.manual') }]}

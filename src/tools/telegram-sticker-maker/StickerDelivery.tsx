@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import { ArrowDownIcon, ArrowSquareOutIcon, CaretDownIcon, CheckCircleIcon, WarningCircleIcon } from '@phosphor-icons/react';
+import { ArrowDownIcon, ArrowSquareOutIcon, CaretDownIcon, CheckCircleIcon, PencilSimpleIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import type { Locale } from '../../i18n/locale';
 import type { Translate } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
@@ -15,7 +15,7 @@ import { LocalError } from '../general/bounds';
 import { useJob } from '../general/use-job';
 import { saveBlob } from '../general/ui';
 import { ZipFailure } from '../image-converter/zip';
-import { defaultPackName, packBlob, packDefaults, planPack, stickerFilename, type PackOptions } from './pack';
+import { defaultPackName, packBlob, packDefaults, planPack, stickerFilename, stickerStem, type PackOptions } from './pack';
 import { formatBytes, stickerFormatLabels } from './preview';
 import { StickerFeedback, stickerStatus } from './StickerFeedback';
 import type { StickerItem, StickerSession, StickerView } from './session';
@@ -97,29 +97,43 @@ export function SingleStickerResult({ item, session, t, locale, delivery, encodi
   </aside>;
 }
 
-export function StickerItemDetails({ item, session, target, t, options }: {
-  item: StickerItem; session: StickerSession; target: StickerView['target']; t: Translate; options?: PackOptions;
+export function StickerAssetName({ item, t, options, onRename }: {
+  item: StickerItem; t: Translate; options?: PackOptions; onRename: (name: string) => void;
 }) {
-  const title = t(target === 'icon' ? 'telegram-sticker-maker.filename' : 'telegram-sticker-maker.itemDetails');
   const name = stickerFilename(item, options);
-  return <Popover.Root>
-    <Popover.Trigger render={<Button size="compact" variant="ghost" className={s.assetName} aria-label={title} title={name} />}>
-      <span>{name}</span><CaretDownIcon size={13} aria-hidden />
-    </Popover.Trigger>
-    <Popover.Portal>
-      <Popover.Positioner className={s.colorPositioner} sideOffset={8} align="start" collisionPadding={12}>
-        <Popover.Popup className={s.downloadPopup}>
-          <Popover.Title className={s.downloadTitle}>{title}</Popover.Title>
-          <div className={s.fields}>
-            <TextField label={t('telegram-sticker-maker.filename')} value={item.name}
-              placeholder={item.file.name.replace(/\.[^.]+$/, '')} onChange={name => session.details(item.id, { name })} />
-            {target !== 'icon' && <TextField label={t('telegram-sticker-maker.emojiLabel')} value={item.emoji}
-              hint={t('telegram-sticker-maker.emojiHint')} onChange={emoji => session.details(item.id, { emoji })} />}
-          </div>
-        </Popover.Popup>
-      </Popover.Positioner>
-    </Popover.Portal>
-  </Popover.Root>;
+  const label = t('telegram-sticker-maker.editFilename');
+  const [draft, setDraft] = useState<{ initial: string; value: string }>();
+  const restoreFocus = useRef(false);
+  if (draft) {
+    const finish = (save: boolean, focus: boolean) => {
+      restoreFocus.current = focus;
+      setDraft(undefined);
+      const next = draft.value.trim();
+      if (save && next !== draft.initial) onRename(next);
+    };
+    return <input className={s.assetNameInput} aria-label={label} value={draft.value}
+      autoFocus onFocus={event => event.currentTarget.select()}
+      onChange={event => setDraft({ ...draft, value: event.currentTarget.value })}
+      onBlur={() => finish(true, false)}
+      onKeyDown={event => {
+        if (event.nativeEvent.isComposing || (event.key !== 'Enter' && event.key !== 'Escape')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        finish(event.key === 'Enter', true);
+      }} />;
+  }
+  return <Button size="compact" variant="ghost" className={s.assetName} aria-label={label} aria-description={name} title={name}
+    ref={button => {
+      if (!button || !restoreFocus.current) return;
+      restoreFocus.current = false;
+      button.focus();
+    }}
+    onClick={() => {
+      const base = item.output ? name.slice(0, -item.output.format.length - 1) : stickerStem(item);
+      setDraft({ initial: base, value: base });
+    }}>
+    <span>{name}</span><PencilSimpleIcon size={14} aria-hidden />
+  </Button>;
 }
 
 export function useStickerDelivery(session: StickerSession, locale: Locale) {

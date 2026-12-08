@@ -71,7 +71,25 @@
     font-weight: 600;
 
     span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    svg { flex: none; }
+    svg { flex: none; opacity: 0; }
+
+    &:is(:hover, :focus-visible) svg { opacity: 1; }
+  }
+
+  .assetNameInput {
+    width: 24ch;
+    min-width: 0;
+    min-block-size: var(--t4f-compact-button-height, 34px);
+    padding-inline: var(--t4f-space-8);
+    border: 0;
+    border-radius: 0;
+    border-block-end: 1px solid var(--t4f-accent);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+
+    &:focus-visible { outline: 1px solid transparent; }
   }
 
   .assetPosition {
@@ -157,7 +175,13 @@
     padding: var(--t4f-space-8) var(--t4f-space-12);
   }
 
-  .inspectorHeader > [role='group'] { flex: 1; min-inline-size: 0; }
+  .inspectorScope { flex: 1; min-inline-size: 0; }
+
+  .removalTools {
+    display: flex;
+    gap: var(--t4f-space-4);
+    margin-inline-start: auto;
+  }
 
   .inspectorScroll {
     flex: 1 1 auto;
@@ -834,7 +858,7 @@
     .inspector:not([data-parameters-open]) .inspectorScroll { display: none; }
     .parametersToggle { display: inline-flex; }
     .inspectorHeader { flex-wrap: wrap; }
-    .inspectorHeader > [role='group'] { flex-basis: calc(100% - 2.75rem); }
+    .inspectorScope { flex-basis: calc(100% - 2.75rem); }
     .previewToolbar { gap: 0; }
     .timelinePlayback, .timelineView { gap: 0; }
     .timelineView { margin-inline-start: 0; }

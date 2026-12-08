@@ -29,19 +29,19 @@ function filename(base: string, ext: string, tail = '') {
   return safeName(name) ? name : '_' + name; // Reserved device names.
 }
 
-function stem(item: StickerItem) {
+export function stickerStem(item: StickerItem) {
   return item.name.trim().replace(/\.(png|webp|webm)$/i, '') || item.file.name.replace(/\.[^.]+$/, '');
 }
 
 function namedStem(item: StickerItem, options: PackOptions, number: string) {
   if (options.naming === 'prefix') return (options.prefix.trim() || 'sticker') + '-' + number;
-  const base = stem(item);
+  const base = stickerStem(item);
   return options.naming === 'numbered' ? number + '-' + base : base;
 }
 
 export function stickerFilename(item: StickerItem, options?: PackOptions) {
   if (!item.output) return item.name.trim() || item.file.name;
-  return filename(options ? namedStem(item, options, '01') : stem(item), item.output.format);
+  return filename(options ? namedStem(item, options, '01') : stickerStem(item), item.output.format);
 }
 
 export function planPack(items: readonly StickerItem[], target: StickerTarget, options: PackOptions, animation = false) {
@@ -56,17 +56,17 @@ export function planPack(items: readonly StickerItem[], target: StickerTarget, o
     let name = filename(base, output.format);
     for (let suffix = 2; used.has(name.toLowerCase()); suffix++) name = filename(base, output.format, ' (' + suffix + ')');
     used.add(name.toLowerCase());
-    return { order, name, emoji: target === 'icon' ? '' : item.emoji.trim(), ...output };
+    return { order, name, ...output };
   });
   const entries = records.map(({ name, blob }) => ({ name, blob }));
   const zip = entries.length > 1 || options.csv;
   if (options.csv && records.length) {
-    const fields = ['order', 'filename', 'emoji', 'width', 'height', 'bytes'];
+    const fields = ['order', 'filename', 'width', 'height', 'bytes'];
     if (animation) fields.push('duration_seconds', 'fps');
     const csv = Papa.unparse({
       fields,
       data: records.map(row => {
-        const common = [row.order, row.name, row.emoji, row.width, row.height, row.bytes];
+        const common = [row.order, row.name, row.width, row.height, row.bytes];
         return row.format === 'webm' ? [...common, Number(row.duration.toFixed(3)), Number(row.fps.toFixed(3))] : common;
       }),
     }, { escapeFormulae: formula });

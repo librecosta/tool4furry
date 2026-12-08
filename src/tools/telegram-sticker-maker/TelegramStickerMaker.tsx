@@ -15,9 +15,9 @@ import { mediaKey, StickerSession, type StickerView } from './session';
 import { StickerCanvas, type StickerCanvasEditing, type StickerPreviewState } from './StickerCanvas';
 import { needsClip, QuickClipEditor } from './QuickClipEditor';
 import { AnimationWorkbench, type AnimationView } from './AnimationWorkbench';
-import { SingleStickerEncoding, StickerInspector } from './StickerInspector';
+import { SingleStickerEncoding, StickerInspector, StickerRemovalTools } from './StickerInspector';
 import { StickerCollection, StickerActionsMenu, StickerRail, StickerRemoveConfirmation } from './StickerCollection';
-import { SingleStickerResult, StickerDelivery, StickerItemDetails, StickerOutputSummary, useStickerDelivery } from './StickerDelivery';
+import { SingleStickerResult, StickerAssetName, StickerDelivery, StickerOutputSummary, useStickerDelivery } from './StickerDelivery';
 import { usePreviewUrl } from './preview';
 import mediaNotice from '../video-frame-extractor/mediabunny.NOTICE.txt?url&no-inline';
 import animationNotice from './animation.NOTICE.txt?url&no-inline';
@@ -141,6 +141,21 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
     setSelecting={setSelecting} delivery={delivery} download={quickCollection ? download : undefined} quick={!advanced}
     trim={quickCollection && animating ? item => setClipId(item.id) : undefined} />;
 
+  const singleAssetActions = current && <>
+    <Tooltip content={t('telegram-sticker-maker.replaceAsset')}>
+      <IconButton variant="ghost" size="compact" label={t('telegram-sticker-maker.replaceAsset')} onClick={() => replace(current.id)}>
+        <ArrowsLeftRightIcon size={18} aria-hidden />
+      </IconButton>
+    </Tooltip>
+    <Tooltip content={t('telegram-sticker-maker.removeAsset')}>
+      <IconButton ref={removeTrigger} variant="ghost" size="compact" label={t('telegram-sticker-maker.removeAsset')} onClick={() => setRemoveOpen(true)}>
+        <TrashIcon size={18} aria-hidden />
+      </IconButton>
+    </Tooltip>
+    <StickerRemoveConfirmation item={current} t={t} open={removeOpen} onOpenChange={setRemoveOpen}
+      finalFocus={removeTrigger} onConfirm={() => remove(new Set([current.id]))} />
+  </>;
+
   return <section data-telegram-sticker-maker data-mode={mode} aria-labelledby="tool-heading" className={s.shell}
     onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); }} onDrop={drop}>
     {animating && <><link rel="license" href={mediaNotice} /><link rel="license" href={animationNotice} /></>}
@@ -187,8 +202,14 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
       <div className={s.canvasColumn}>
         {advanced && <header className={s.assetHeader}>
           <div className={s.assetIdentity}>
-            <StickerItemDetails key={current.id} item={current} session={session} target={view.target} t={t}
-              options={advancedSingleStatic ? delivery.options : undefined} />
+            <StickerAssetName key={mediaKey(current)} item={current} t={t}
+              options={advancedSingleStatic ? delivery.options : undefined}
+              onRename={name => {
+                if (advancedSingleStatic && delivery.options.naming !== 'original') {
+                  delivery.setOptions({ ...delivery.options, naming: 'original' });
+                }
+                session.rename(current.id, name);
+              }} />
             {batch && <span className={s.assetPosition}
               aria-label={t('telegram-sticker-maker.assetPosition', { index: position, count: view.items.length })}>
               {position} / {view.items.length}
@@ -225,10 +246,10 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
                 <FolderOpenIcon size={18} aria-hidden />
               </IconButton>
             </Tooltip>}
-            <StickerActionsMenu item={current} t={t} replace={() => replace(current.id)} remove={() => remove(new Set([current.id]))}
+            {advancedSingleStatic ? singleAssetActions : <StickerActionsMenu item={current} t={t} replace={() => replace(current.id)} remove={() => remove(new Set([current.id]))}
               collectionActions={batch && <><MenuSeparator />
                 <MenuItem label={t('telegram-sticker-maker.resetAll')} onSelect={() => { setCropOpen(false); session.reset('all'); }} />
-              </>} />
+              </>} />}
           </div>
         </header>}
         {animating && current.media ? <AnimationWorkbench key={`${current.id}:${current.revision}`} item={current}
@@ -249,7 +270,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
       {advanced ? <aside aria-label={t('telegram-sticker-maker.settings')} className={advancedSingleStatic ? `${s.inspector} ${s.singleInspector}` : s.inspector}
         data-sticker-inspector data-scope={inspectorScope} data-parameters-open={parametersOpen || undefined}>
         <header className={s.inspectorHeader}>
-          {batch && <SegmentedControl<StickerScope> label={t('telegram-sticker-maker.settingsScope')} value={scope}
+          {batch && <SegmentedControl<StickerScope> className={s.inspectorScope} label={t('telegram-sticker-maker.settingsScope')} value={scope}
             layout="fill" density="compact" items={[
               { value: 'current', label: t('telegram-sticker-maker.currentSticker') },
               { value: 'global', label: t('telegram-sticker-maker.globalSettings') },
@@ -264,9 +285,10 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
             onClick={() => setParametersOpen(!parametersOpen)}>
             {t('telegram-sticker-maker.settings')}<CaretDownIcon size={14} aria-hidden />
           </Button>
+          {advancedSingleStatic && <StickerRemovalTools view={view} session={session} t={t} />}
         </header>
         <div className={s.inspectorScroll} id={parametersId}>
-          <StickerInspector key={view.workflow} view={view} scope={inspectorScope} t={t} session={session} showEncoding={!advancedSingleStatic} />
+          <StickerInspector key={view.workflow} view={view} scope={inspectorScope} t={t} session={session} singleStatic={advancedSingleStatic} />
         </div>
         {!advancedSingleStatic && <StickerOutputSummary item={current} session={session} t={t} locale={locale}>{download}</StickerOutputSummary>}
       </aside> : <SingleStickerResult item={current} session={session} t={t} locale={locale} delivery={delivery}
@@ -277,18 +299,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
         <Button size="compact" variant="ghost" onClick={add}>
           <FolderOpenIcon size={16} aria-hidden />{t('telegram-sticker-maker.addAssets')}
         </Button>
-        <Tooltip content={t('telegram-sticker-maker.replaceAsset')}>
-          <IconButton variant="ghost" size="compact" label={t('telegram-sticker-maker.replaceAsset')} onClick={() => replace(current.id)}>
-            <ArrowsLeftRightIcon size={18} aria-hidden />
-          </IconButton>
-        </Tooltip>
-        <Tooltip content={t('telegram-sticker-maker.removeAsset')}>
-          <IconButton ref={removeTrigger} variant="ghost" size="compact" label={t('telegram-sticker-maker.removeAsset')} onClick={() => setRemoveOpen(true)}>
-            <TrashIcon size={18} aria-hidden />
-          </IconButton>
-        </Tooltip>
-        <StickerRemoveConfirmation item={current} t={t} open={removeOpen} onOpenChange={setRemoveOpen}
-          finalFocus={removeTrigger} onConfirm={() => remove(new Set([current.id]))} />
+        {singleAssetActions}
       </div>
       <span className={s.publishPreview}>{t('telegram-sticker-maker.publishPreview')}</span>
     </div>}

@@ -21,7 +21,6 @@ export type StickerItem = {
   revision: number;
   file: File;
   name: string;
-  emoji: string;
   source?: StickerSourcePreview;
   media?: MediaSource;
   preview?: Blob;
@@ -117,9 +116,9 @@ export class StickerSession {
 
   private publish() {
     if (this.disposed) return;
-    const items = this.items.map(({ id, revision, file, name, emoji, source, media, preview, composition, output, progress,
+    const items = this.items.map(({ id, revision, file, name, source, media, preview, composition, output, progress,
       state, issue, wasmRetry, local }) => ({
-      id, revision, file, name, emoji, source, media, preview, composition, output, progress, state, issue, wasmRetry, local,
+      id, revision, file, name, source, media, preview, composition, output, progress, state, issue, wasmRetry, local,
     }));
     this.view = { ...this.workspace, items, current: items.find(item => item.id === this.currentId),
       active: items.find(item => item.id === this.active?.item.id && item.state === 'processing'),
@@ -137,8 +136,8 @@ export class StickerSession {
     item.state = 'queued';
   }
 
-  private newItem(file: File, id = ++this.nextId, revision = 0, local = localDefaults(), name = '', emoji = ''): Item {
-    return { id, revision, file, name, emoji, local, state: 'queued', pending: true, version: 0, plan: this.makePlan(local) };
+  private newItem(file: File, id = ++this.nextId, revision = 0, local = localDefaults(), name = ''): Item {
+    return { id, revision, file, name, local, state: 'queued', pending: true, version: 0, plan: this.makePlan(local) };
   }
 
   add(files: readonly File[]) {
@@ -157,7 +156,7 @@ export class StickerSession {
     if (!this.running && this.workspace.workflow === 'animation') this.processor.releaseAnimation();
     if (!this.running && this.decoded?.item === item) this.releaseSource();
     this.items = this.items.map(old => old === item
-      ? this.newItem(file, id, item.revision + 1, { ...item.local, geometry: initialGeometry }, item.name, item.emoji)
+      ? this.newItem(file, id, item.revision + 1, { ...item.local, geometry: initialGeometry }, item.name)
       : old);
     this.schedule();
   }
@@ -192,10 +191,10 @@ export class StickerSession {
     this.publish();
   }
 
-  details(id: number, details: Partial<Pick<StickerItem, 'name' | 'emoji'>>) {
+  rename(id: number, name: string) {
     const item = this.find(id);
-    if (!item) return;
-    Object.assign(item, details);
+    if (!item || item.name === name) return;
+    item.name = name;
     this.publish();
   }
 
@@ -279,7 +278,7 @@ export class StickerSession {
     };
   }
 
-  private apply(edit: Edit) {
+  private apply(edit: Edit, forceRemoval?: Item) {
     const wasAnimation = this.workspace.workflow === 'animation';
     if (edit.workspace) this.workspace = edit.workspace;
     const switchedMedium = wasAnimation !== (this.workspace.workflow === 'animation');
@@ -303,9 +302,10 @@ export class StickerSession {
       if (previous.settings.removal.model !== plan.settings.removal.model) {
         item.segmented = undefined;
         item.force = item.wasm = undefined;
-        if (this.active?.item === item && item.progress?.phase === 'segmenting') this.interrupt();
+        if (item !== forceRemoval && this.active?.item === item && item.progress?.phase === 'segmenting') this.interrupt();
       }
-      if (!item.invalid && (previous.compose !== plan.compose || previous.encode !== plan.encode)) {
+      if (item === forceRemoval) this.requestRemoval(item, false);
+      else if (!item.invalid && (previous.compose !== plan.compose || previous.encode !== plan.encode)) {
         if (plan.video && this.active?.item === item) this.interrupt();
         this.request(item);
       }
@@ -319,13 +319,13 @@ export class StickerSession {
     this.redoStack.length = 0;
   }
 
-  private edit(after: Edit, live = false) {
+  private edit(after: Edit, live = false, forceRemoval?: Item) {
     if (live) this.gesture ??= this.snapshot(after);
     else {
       this.commitGesture();
       this.remember({ before: this.snapshot(after), after });
     }
-    this.apply(after);
+    this.apply(after, forceRemoval);
   }
 
   commitGesture() {
@@ -359,15 +359,25 @@ export class StickerSession {
 
   rerun(id: number, wasm = false) {
     const item = this.find(id);
-    if (!item || item.invalid || item.plan.video || item.plan.settings.removal.model === 'original') return;
+    if (!item || item.invalid || item.plan.video || item.kind === 'animation') return;
+    if (item.plan.settings.removal.model === 'original') {
+      if (wasm) return;
+      const fields = { ...item.local.fields, model: 'u2netp' as const };
+      this.edit(this.localEdit(item, { ...item.local, fields }), false, item);
+      return;
+    }
     this.commitGesture();
+    this.requestRemoval(item, wasm);
+    this.schedule();
+  }
+
+  private requestRemoval(item: Item, wasm: boolean) {
     if (this.active?.item === item) this.interrupt();
     item.force = true;
     item.wasm = wasm;
     item.segmented = undefined;
     item.compositionFor = undefined;
     this.request(item);
-    this.schedule();
   }
 
   cancel(ids: ReadonlySet<number>) {

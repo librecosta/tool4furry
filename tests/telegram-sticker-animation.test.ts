@@ -73,7 +73,7 @@ describe('Telegram video sticker contract', () => {
   it('filters by workbench type and keeps CSV fields in export order', async () => {
     const blob = new Blob(['output']) as unknown as globalThis.Blob;
     const source = (name: string, format: 'webm' | 'png') => ({
-      file: { name }, emoji: '🦊', name: '', output: {
+      file: { name }, name: '', output: {
         status: 'ready', blob, poster: blob, format, width: 100, height: 100, bytes: 6, duration: .617, fps: 22.69,
       },
     }) as StickerItem;
@@ -82,7 +82,7 @@ describe('Telegram video sticker contract', () => {
     expect(result.name).toBe(defaultPackName('emoji', true));
     expect(result.entries.map(file => file.name)).toEqual(['Name.webm', 'name (2).webm', 'stickers.csv']);
     expect(result.skipped).toBe(1);
-    expect(await result.entries.at(-1)!.blob.text()).toContain('duration_seconds,fps');
+    expect(await result.entries.at(-1)!.blob.text()).toMatch(/^order,filename,width,height,bytes,duration_seconds,fps\r\n/);
     expect(planPack(files, 'emoji', packDefaults).entries.map(file => file.name)).toEqual(['Sample.png']);
   });
 });
