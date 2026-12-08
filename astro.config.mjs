@@ -131,6 +131,20 @@ export default defineConfig({
     plugins: [
       localeFonts.vite,
       backgroundRemoverDevAssets,
+      {
+        // The shared icon map is imported by the site shell in both builds.
+        name: 'exclude-unavailable-tool-icons',
+        apply: 'build',
+        enforce: 'pre',
+        resolveId(source) {
+          const tool = source.match(/(?:^|\/)assets\/tool-icons\/([a-z0-9-]+)-(?:32|128)\.png\?url&no-inline$/)?.[1];
+          if (tool && toolDefines[toolAvailabilityConstant(tool)] === 'false')
+            return '\0unavailable-tool-icon';
+        },
+        load(id) {
+          if (id === '\0unavailable-tool-icon') return 'export default "";';
+        },
+      },
       guardTranslationProjection(),
       {
         // Assert module ownership even when the bundler merges an experiment into a shared chunk.

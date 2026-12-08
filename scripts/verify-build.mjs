@@ -311,6 +311,12 @@ const sharedNoticeConsumers = {
 };
 const colorPickerNoticePath = 'src/ui/color-picker/react-colorful.NOTICE.txt';
 for (const tool of tools.filter(tool => !published.includes(tool))) {
+  const iconPaths = Object.values(getToolIcon(tool.id) ?? {});
+  for (const path of iconPaths) {
+    const stem = path.split('/').at(-1).replace(/\.png$/, '');
+    assert(!files.some(file => file.split('/').at(-1).startsWith(stem + '.')),
+      `Unavailable tool icon leaked: ${tool.id}/${stem}`);
+  }
   const owned = await readdir(resolve('src/tools', tool.id)).catch(error => {
     // Platform fixtures may intentionally share an implementation outside a tool directory.
     if (error.code === 'ENOENT') return [];

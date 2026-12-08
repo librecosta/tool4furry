@@ -62,14 +62,16 @@ describe('static tool discovery', () => {
         'csv-json-converter', 'regex-tester', 'uuid-generator',
         'zip-manager', 'batch-file-renamer', 'file-hash',
       ];
-      expect(getCatalogEntries(region)).toEqual(entries);
+      const sticker = entries.find(entry => entry.id === 'telegram-sticker-maker');
+      expect(sticker).toMatchObject({ status: 'draft', href: '/tools/telegram-sticker-maker/' });
+      expect(getCatalogEntries(region)).toEqual(entries.filter(entry => entry.id !== 'telegram-sticker-maker'));
       expect(getHomepageEntries(region).map(entry => entry.id)).toEqual([
         'image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover',
       ]);
       for (const dev of [false, true]) {
         expect(getCatalogSections(region, undefined, dev).flatMap(section =>
           section.groups.flatMap(group => group.entries.map(entry => entry.id)),
-        )).toEqual(categoryOrder);
+        )).toEqual(dev ? [...categoryOrder.slice(0, 8), 'telegram-sticker-maker', ...categoryOrder.slice(8)] : categoryOrder);
       }
       expect(imageConverterDefinition.status).toBe('published');
       expect(imageResizeCropDefinition.status).toBe('published');
