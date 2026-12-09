@@ -15,7 +15,7 @@ export const presets = {
 export type Style = keyof typeof presets;
 export const styles = Object.keys(presets) as Style[];
 export const template = 'canine';
-export const textLimits = { name: 80, species: 64, label: 40 };
+export const textLimits = { name: 80, description: 400, label: 40 };
 
 export type Palette = {
   version: 1;
@@ -25,7 +25,7 @@ export type Palette = {
   locked: Record<Slot, boolean>;
   labels: Record<Slot, string>;
   name: string;
-  species: string;
+  description: string;
 };
 
 function bySlot<T>(get: (slot: Slot, index: number) => T): Record<Slot, T> {
@@ -40,8 +40,20 @@ export const initialPalette: Palette = {
   locked: bySlot(() => false),
   labels: bySlot(() => ''),
   name: '',
-  species: '',
+  description: '',
 };
+
+export function setSlotColor(palette: Palette, slot: Slot, value: string): Palette {
+  const color = normalizeHex(value);
+  if (!color || palette.locked[slot] || palette.colors[slot] === color) return palette;
+  return { ...palette, colors: { ...palette.colors, [slot]: color } };
+}
+
+export function swapFurColors(palette: Palette): Palette {
+  if (palette.locked.base || palette.locked.secondary) return palette;
+  const { base, secondary } = palette.colors;
+  return { ...palette, colors: { ...palette.colors, base: secondary, secondary: base } };
+}
 
 export function applyPreset(palette: Palette, style: Style): Palette {
   const colors = bySlot((slot, index) => palette.locked[slot] ? palette.colors[slot] : presets[style][index]);
@@ -110,16 +122,16 @@ function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export function parsePalette(json: string): Palette {
+function parsePalette(json: string): Palette {
   const data: unknown = JSON.parse(json);
   if (!record(data)) throw new Error('palette');
-  const { colors, labels, locked, name, species, style } = data;
+  const { colors, labels, locked, name, description, style } = data;
   if (data.version !== 1 || data.template !== template || typeof style !== 'string' ||
     !styles.includes(style as Style) || !record(colors) || !record(locked) || !record(labels) ||
     typeof name !== 'string' || name.length > textLimits.name ||
-    typeof species !== 'string' || species.length > textLimits.species) throw new Error('palette');
+    typeof description !== 'string' || description.length > textLimits.description) throw new Error('palette');
 
-  const palette: Palette = { ...initialPalette, style: style as Style, name, species,
+  const palette: Palette = { ...initialPalette, style: style as Style, name, description,
     colors: { ...initialPalette.colors }, locked: { ...initialPalette.locked }, labels: { ...initialPalette.labels } };
   for (const slot of slots) {
     const color = colors[slot], lock = locked[slot], label = labels[slot];

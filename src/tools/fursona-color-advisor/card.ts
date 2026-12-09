@@ -1,4 +1,5 @@
 import { toBlob } from '../image/browser-codec';
+import { mime, type NativeImageFormat } from '../image/types';
 import { canine, canineInk, canineView, isSlot } from './canine';
 import { slots, type Colors, type Palette, type Slot } from './palette';
 
@@ -8,6 +9,41 @@ const text = '#282431';
 const muted = '#5D5663';
 const strip = [36, 28, 9, 9, 9, 9];
 let paths: Path2D[] | undefined;
+
+type CardBrand = { symbol: HTMLImageElement; lockup: HTMLImageElement };
+let brandImages: Promise<CardBrand> | undefined;
+
+export function loadCardBrand() {
+  const load = async (url: string) => {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return image;
+  };
+  brandImages ??= Promise.all([load('/brand/tool4furry-symbol.svg'), load('/brand/tool4furry-horizontal.svg')])
+    .then(([symbol, lockup]) => ({ symbol, lockup }))
+    .catch(error => {
+      brandImages = undefined;
+      throw error;
+    });
+  return brandImages;
+}
+
+function drawBrand(ctx: CanvasRenderingContext2D, { symbol, lockup }: CardBrand) {
+  // Crop the approved horizontal lockup to the wordmark and use the standalone symbol.
+  const height = 45;
+  const width = 269.93794 * height / 72;
+  const crop = 63.5 * height / 72;
+  const x = 1510 - width;
+  ctx.save();
+  ctx.globalAlpha = 0.52;
+  ctx.drawImage(symbol, x + crop - 48, 938, 38, 38);
+  ctx.beginPath();
+  ctx.rect(x + crop, 936, width - crop, height);
+  ctx.clip();
+  ctx.drawImage(lockup, x, 936, width, height);
+  ctx.restore();
+}
 
 function drawCanine(ctx: CanvasRenderingContext2D, colors: Colors, x: number, y: number, height: number) {
   paths ??= canine.map(shape => new Path2D(shape.d));
@@ -40,9 +76,7 @@ function tile(ctx: CanvasRenderingContext2D, color: string, x: number, y: number
   ctx.fill();
 }
 
-function lineBreaks(ctx: CanvasRenderingContext2D, value: string, width: number, locale: string) {
-  const words = new Intl.Segmenter(locale, { granularity: 'word' });
-  const graphemes = new Intl.Segmenter(locale, { granularity: 'grapheme' });
+function wrapLine(ctx: CanvasRenderingContext2D, value: string, width: number, words: Intl.Segmenter, graphemes: Intl.Segmenter) {
   const lines: string[] = [];
   let line = '';
   for (const { segment } of words.segment(value)) {
@@ -64,32 +98,43 @@ function lineBreaks(ctx: CanvasRenderingContext2D, value: string, width: number,
       line += char;
     }
   }
-  if (line) lines.push(line.trimEnd());
+  if (line || lines.length === 0) lines.push(line.trimEnd());
   return lines;
 }
 
-function drawText(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, width: number,
-  font: string, locale: string, sizes: readonly [number, number], maxLines: number, weight: number) {
-  let size = sizes[0];
+function fitText(ctx: CanvasRenderingContext2D, value: string, font: string, locale: string, options: {
+  width: number; size: number; minSize: number; weight: number; maxLines?: number; maxHeight?: number;
+}) {
+  const { width, minSize, weight, maxLines = Infinity, maxHeight = Infinity } = options;
+  const words = new Intl.Segmenter(locale, { granularity: 'word' });
+  const graphemes = new Intl.Segmenter(locale, { granularity: 'grapheme' });
+  const paragraphs = value.split(/\r\n?|\n/);
+  let size = options.size;
+  let limit: number;
   let lines: string[];
   do {
     ctx.font = `${weight} ${size}px ${font}`;
-    lines = lineBreaks(ctx, value, width, locale);
-    if (lines.length <= maxLines || size === sizes[1]) break;
-    size = Math.max(size - 2, sizes[1]);
+    lines = paragraphs.flatMap(line => wrapLine(ctx, line, width, words, graphemes));
+    limit = Math.min(maxLines, Math.floor(maxHeight / (size * 1.2)));
+    if (lines.length <= limit || size === minSize) break;
+    size = Math.max(size - 2, minSize);
   } while (true);
-  lines.slice(0, maxLines).forEach((line, index) => {
-    if (index === maxLines - 1 && lines.length > maxLines) {
-      const chars = Array.from(new Intl.Segmenter(locale).segment(line), item => item.segment);
-      while (chars.length && ctx.measureText(chars.join('') + '…').width > width) chars.pop();
-      line = chars.join('').trimEnd() + '…';
-    }
-    ctx.fillText(line, x, y + index * size * 1.14);
-  });
-  return Math.min(lines.length, maxLines) * size * 1.14;
+  if (lines.length > limit && limit > 0) {
+    const chars = Array.from(graphemes.segment(lines[limit - 1]), item => item.segment);
+    while (chars.length && ctx.measureText(chars.join('') + '…').width > width) chars.pop();
+    lines[limit - 1] = chars.join('').trimEnd() + '…';
+  }
+  const visible = lines.slice(0, limit);
+  return { lines: visible, font: ctx.font, step: size * 1.2, height: visible.length * size * 1.2 };
 }
 
-export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Record<Slot, string>, font: string, locale: string) {
+function drawText(ctx: CanvasRenderingContext2D, block: ReturnType<typeof fitText>, x: number, y: number, color: string) {
+  ctx.font = block.font;
+  ctx.fillStyle = color;
+  block.lines.forEach((line, index) => ctx.fillText(line, x, y + index * block.step));
+}
+
+export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Record<Slot, string>, font: string, locale: string, brand?: CardBrand) {
   const ctx = canvas.getContext('2d')!;
   ctx.save();
   ctx.scale(canvas.width / cardSize.width, canvas.height / cardSize.height);
@@ -97,8 +142,8 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   ctx.fillRect(0, 0, cardSize.width, cardSize.height);
   ctx.textBaseline = 'top';
   const name = palette.name.trim();
-  const species = palette.species.trim();
-  const hasIdentity = !!(name || species);
+  const description = palette.description.trim() ? palette.description : '';
+  const hasIdentity = !!(name || description);
   const figureX = hasIdentity ? 1244 : 800;
   const figureHeight = 420;
   const figureWidth = figureHeight * canineView.width / canineView.height;
@@ -108,14 +153,17 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   ctx.fill();
   drawCanine(ctx, palette.colors, figureX - figureWidth / 2, 26, figureHeight);
 
-  if (name) {
-    ctx.fillStyle = text;
-    drawText(ctx, name, 90, 138, 868, font, locale, [78, 20], 2, 700);
-  }
-  if (species) {
-    ctx.fillStyle = muted;
-    drawText(ctx, species, 92, name ? 314 : 205, 842, font, locale, [42, 22], 2, 500);
-  }
+  const heading = name ? fitText(ctx, name, font, locale, {
+    width: 868, size: 78, minSize: 20, weight: 700, maxLines: 2,
+  }) : undefined;
+  const gap = heading && description ? 20 : 0;
+  const headingHeight = heading?.height ?? 0;
+  const body = description ? fitText(ctx, description, font, locale, {
+    width: 868, size: 39, minSize: 20, weight: 500, maxHeight: 390 - headingHeight - gap,
+  }) : undefined;
+  const titleY = (468 - headingHeight - gap - (body?.height ?? 0)) / 2;
+  if (heading) drawText(ctx, heading, 90, titleY, text);
+  if (body) drawText(ctx, body, 92, titleY + headingHeight + gap, muted);
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(90, 468, 1420, 108, 16);
@@ -131,33 +179,38 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
 
   slots.forEach((slot, index) => {
     const x = 90 + index % 2 * 746;
-    const y = 624 + Math.floor(index / 2) * 116;
+    const y = 606 + Math.floor(index / 2) * 110;
     tile(ctx, palette.colors[slot], x, y, 84, 84, 13);
     ctx.fillStyle = text;
     ctx.font = `600 40px ${font}`;
     const wraps = ctx.measureText(labels[slot]).width > 540;
-    const height = drawText(ctx, labels[slot], x + 106, y + 3, 540, font, locale,
-      wraps ? [32, 24] : [40, 40], wraps ? 2 : 1, 600);
+    const label = fitText(ctx, labels[slot], font, locale, {
+      width: 540, size: wraps ? 30 : 40, minSize: wraps ? 24 : 40, maxLines: wraps ? 2 : 1, weight: 600,
+    });
+    drawText(ctx, label, x + 106, y + 3, text);
     ctx.fillStyle = muted;
     ctx.font = '32px monospace';
-    ctx.fillText(palette.colors[slot], x + 106, y + height + 8);
+    ctx.fillText(palette.colors[slot], x + 106, y + label.height + 8);
   });
+  if (brand) drawBrand(ctx, brand);
   ctx.restore();
 }
 
 export async function loadCardFonts(font: string, palette: Palette, labels: Record<Slot, string>) {
-  const sample = [palette.name, palette.species, ...Object.values(labels)].join(' ');
+  const sample = [palette.name, palette.description, ...Object.values(labels)].join(' ');
   await Promise.all([500, 600, 700].map(weight => document.fonts.load(`${weight} 32px ${font}`, sample)));
 }
 
-export async function exportCard(palette: Palette, labels: Record<Slot, string>, font: string, locale: string) {
+export async function exportCard(palette: Palette, labels: Record<Slot, string>, font: string, locale: string, format: NativeImageFormat, brand: CardBrand) {
   const canvas = document.createElement('canvas');
   canvas.width = cardSize.width;
   canvas.height = cardSize.height;
   try {
     await loadCardFonts(font, palette, labels);
-    drawCard(canvas, palette, labels, font, locale);
-    return await toBlob(canvas, 'image/png');
+    drawCard(canvas, palette, labels, font, locale, brand);
+    const blob = await toBlob(canvas, mime[format]);
+    if (blob.type !== mime[format]) throw new Error('Unsupported palette card format');
+    return blob;
   } finally {
     canvas.width = 0;
   }
