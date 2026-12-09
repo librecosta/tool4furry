@@ -16,7 +16,7 @@ import { normalizeHex } from '../image/color';
 import { extension, type NativeImageFormat } from '../image/types';
 import { useScreenColorPicker } from '../image/use-screen-color-picker';
 import type { ToolProps } from '../types';
-import { canine, canineInk, canineView, isSlot } from './canine';
+import { canine, canineView, isSlot } from './canine';
 import { drawCard, exportCard, loadCardBrand, loadCardFonts } from './card';
 import { applyPreset, initialPalette, paletteFromHash, paletteHistory, regenerate, setSlotColor,
   shareUrl, slots, styles, swapFurColors, textLimits, type Edit, type Palette, type Slot } from './palette';
@@ -327,11 +327,10 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
       }}>
         <svg role="img" aria-label={t('fursona-color-advisor.preview')} className={s.canine}
           onContextMenu={event => event.preventDefault()} onDragStart={event => event.preventDefault()}
-          viewBox={`0 0 ${canineView.width} ${canineView.height}`} strokeLinejoin="round" strokeLinecap="round">
-          {canine.map(({ d, fill, line, opacity }) => {
+          viewBox={`0 0 ${canineView.width} ${canineView.height}`} fillRule="evenodd">
+          {canine.map(({ d, fill, opacity }, index) => {
             const slot = isSlot(fill) ? fill : undefined;
-            return <path key={d} d={d} fill={slot ? view.colors[slot] : fill} stroke={line ? canineInk : undefined}
-              strokeWidth={line} opacity={opacity} data-region={slot}
+            return <path key={index} d={d} fill={slot ? view.colors[slot] : fill} opacity={opacity} data-region={slot}
               onClick={slot ? () => selectSlot(slot) : undefined} />;
           })}
         </svg>

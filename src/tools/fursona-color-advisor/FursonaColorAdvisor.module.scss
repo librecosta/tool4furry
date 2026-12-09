@@ -85,7 +85,7 @@
 .canine {
   display: block;
   inline-size: min(100%, 23rem);
-  max-block-size: 25rem;
+  block-size: 25rem;
   overflow: visible;
   -webkit-touch-callout: none;
   -webkit-user-drag: none;
@@ -262,7 +262,7 @@ button.inlineValue:hover {
 
   .canine {
     inline-size: min(100%, 18rem);
-    max-block-size: 20rem;
+    block-size: 20rem;
   }
 
   .details {

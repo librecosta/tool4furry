@@ -1,6 +1,6 @@
 import { toBlob } from '../image/browser-codec';
 import { mime, type NativeImageFormat } from '../image/types';
-import { canine, canineInk, canineView, isSlot } from './canine';
+import { canine, canineView, isSlot } from './canine';
 import { slots, type Colors, type Palette, type Slot } from './palette';
 
 export const cardSize = { width: 1600, height: 1000 };
@@ -50,20 +50,11 @@ function drawCanine(ctx: CanvasRenderingContext2D, colors: Colors, x: number, y:
   ctx.translate(x, y);
   const scale = height / canineView.height;
   ctx.scale(scale, scale);
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = canineInk;
-  canine.forEach(({ fill, line, opacity }, index) => {
+  canine.forEach(({ fill, opacity }, index) => {
     const path = paths![index];
     ctx.globalAlpha = opacity ?? 1;
-    if (fill !== 'none') {
-      ctx.fillStyle = isSlot(fill) ? colors[fill] : fill;
-      ctx.fill(path);
-    }
-    if (line) {
-      ctx.lineWidth = line;
-      ctx.stroke(path);
-    }
+    ctx.fillStyle = isSlot(fill) ? colors[fill] : fill;
+    ctx.fill(path, 'evenodd');
   });
   ctx.restore();
 }
@@ -161,10 +152,10 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
 
   const hasIdentity = Boolean(heading || body);
   const figureX = hasIdentity ? 1240 : cardSize.width / 2;
-  const figureHeight = hasIdentity ? Math.min(386, Math.max(300, textBottom - headerTop)) : 264;
+  const figureHeight = hasIdentity ? Math.min(386, Math.max(320, textBottom - headerTop)) : 288;
   const figureWidth = figureHeight * canineView.width / canineView.height;
   ctx.beginPath();
-  ctx.arc(figureX, headerTop + figureHeight / 2, figureHeight * 0.45, 0, 2 * Math.PI);
+  ctx.ellipse(figureX, headerTop + figureHeight / 2, figureWidth * 0.65, figureHeight * 0.45, 0, 0, 2 * Math.PI);
   ctx.fillStyle = '#EAE1E7';
   ctx.fill();
   drawCanine(ctx, palette.colors, figureX - figureWidth / 2, headerTop, figureHeight);
