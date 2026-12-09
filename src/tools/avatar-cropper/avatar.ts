@@ -14,7 +14,8 @@ export const previewSizes = [24, 32, 48, 64, 96, 128, 184] as const;
 export const packSizes = { standard: quickSizes, small: [32, 48, 64, 96, 128], large: [512, 1024] } as const;
 export const avatarLimits = desktopImageLimits;
 export const maxAvatarSize = Math.min(avatarLimits.edge, Math.floor(Math.sqrt(avatarLimits.pixels)));
-export type Framing = PreviewView & { composition: 'cover' | 'padding'; angle: number; flipX: boolean; flipY: boolean };
+export type AvatarTransform = PreviewView & { angle: number; flipX: boolean; flipY: boolean };
+export type Framing = AvatarTransform & { composition: 'cover' | 'padding' };
 export type AvatarStyle = {
   shape: AvatarShape;
   rounding: number;
@@ -71,22 +72,31 @@ export function avatarImageRect(source: PreviewSize, view: Pick<PreviewView, 'sc
   return { x: -width / 2, y: -height / 2, width, height };
 }
 
-export function avatarShapeRadius({ shape, rounding }: AvatarStyle) {
-  return shape === 'circle' ? .5 : shape === 'rounded' ? clamp(rounding / 100, 0, .5) : 0;
+export function avatarAppearance(style: AvatarStyle) {
+  const radius = style.shape === 'circle' ? .5 : style.shape === 'rounded' ? clamp(style.rounding / 100, 0, .5) : 0;
+  return {
+    radius,
+    borderWidth: style.border ? style.borderWidth : 0,
+    borderColor: style.border ? style.borderColor : undefined,
+    background: style.solid ? style.background : undefined,
+    matte: style.format === 'jpeg' ? style.background : undefined,
+  };
 }
+
+export type AvatarAppearance = ReturnType<typeof avatarAppearance>;
 
 export function drawAvatar(
   context: CanvasRenderingContext2D,
   source: ImageBitmap,
-  view: Framing,
-  settings: AvatarStyle,
+  view: AvatarTransform,
+  appearance: AvatarAppearance,
   size: number,
 ) {
   context.save();
   context.setTransform(size, 0, 0, size, 0, 0);
   context.clearRect(0, 0, 1, 1);
-  if (settings.solid) {
-    context.fillStyle = settings.background;
+  if (appearance.background) {
+    context.fillStyle = appearance.background;
     context.fillRect(0, 0, 1, 1);
   }
   context.save();
@@ -99,19 +109,19 @@ export function drawAvatar(
   context.drawImage(source, rect.x, rect.y, rect.width, rect.height);
   context.restore();
   context.beginPath();
-  context.roundRect(0, 0, 1, 1, avatarShapeRadius(settings));
-  if (settings.border) {
-    context.strokeStyle = settings.borderColor;
-    context.lineWidth = settings.borderWidth / 50;
+  context.roundRect(0, 0, 1, 1, appearance.radius);
+  if (appearance.borderColor) {
+    context.strokeStyle = appearance.borderColor;
+    context.lineWidth = appearance.borderWidth / 50;
     context.stroke();
   }
   // Apply the shape to the merged layers once, including the inner half of the stroke.
   context.globalCompositeOperation = 'destination-in';
   context.fillStyle = '#fff';
   context.fill();
-  if (settings.format === 'jpeg') {
+  if (appearance.matte) {
     context.globalCompositeOperation = 'destination-over';
-    context.fillStyle = settings.background;
+    context.fillStyle = appearance.matte;
     context.fillRect(0, 0, 1, 1);
   }
   context.restore();
@@ -124,7 +134,7 @@ export async function encodeAvatar(source: ImageBitmap, framing: Framing, style:
   try {
     const context = canvas.getContext('2d');
     if (!context) throw new ImageFailure('encode');
-    drawAvatar(context, source, framing, style, size);
+    drawAvatar(context, source, framing, avatarAppearance(style), size);
   } catch (error) {
     resources.release(canvas);
     throw error;

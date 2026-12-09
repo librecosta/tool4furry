@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import {
   ArrowClockwiseIcon, ArrowCounterClockwiseIcon, FlipHorizontalIcon, FlipVerticalIcon,
   MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon, CornersOutIcon,
@@ -9,7 +9,10 @@ import { CanvasToolButton } from '../image/CanvasToolButton';
 import { clamp, previewPoint, zoomAndPan, zoomAt, type PreviewPoint, type PreviewView } from '../image/preview-geometry';
 import { handleViewShortcut, viewKeys } from '../image/preview-shortcuts';
 import { usePreviewWheel } from '../image/use-preview-wheel';
-import { avatarShapeRadius, avatarZoomRange, coverScale, drawAvatar, initialFraming, normalizedAngle, previewSizes, type AvatarStyle, type Framing } from './avatar';
+import {
+  avatarAppearance, avatarZoomRange, coverScale, drawAvatar, initialFraming, normalizedAngle, previewSizes,
+  type AvatarAppearance, type AvatarStyle, type AvatarTransform, type Framing,
+} from './avatar';
 import s from './AvatarCropper.module.scss';
 
 const backdropLabels = { checker: 'avatar-cropper.checker', light: 'avatar-cropper.light', dark: 'avatar-cropper.dark' } as const;
@@ -19,21 +22,35 @@ const center = (a: PreviewPoint, b: PreviewPoint) => ({ x: (a.x + b.x) / 2, y: (
 const distance = (a: PreviewPoint, b: PreviewPoint) => Math.hypot(a.x - b.x, a.y - b.y);
 const add = (view: PreviewView, movement: PreviewPoint) => ({ x: view.x + movement.x, y: view.y + movement.y });
 
-function AvatarPreview({ source, framing, settings, size }: {
-  source: ImageBitmap; framing: Framing; settings: AvatarStyle; size: number;
-}) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+function useAvatarPainting(
+  region: RefObject<HTMLElement | null>, source: ImageBitmap,
+  { x, y, scale, angle, flipX, flipY }: AvatarTransform,
+  { radius, borderWidth, borderColor, background, matte }: AvatarAppearance,
+  rasterSize?: number,
+) {
   useLayoutEffect(() => {
-    const context = canvas.current?.getContext('2d');
-    if (context) drawAvatar(context, source, framing, settings, size);
-  }, [source, framing, settings, size]);
-  return <canvas ref={canvas} width={size} height={size} aria-hidden="true" />;
+    // Keep only the latest committed transform for the next browser paint.
+    const pending = requestAnimationFrame(() => {
+      if (!source.width || !region.current) return;
+      const transform = { x, y, scale, angle, flipX, flipY };
+      const appearance = { radius, borderWidth, borderColor, background, matte };
+      for (const canvas of region.current.querySelectorAll('canvas')) {
+        const size = rasterSize ?? canvas.width;
+        if (canvas.width !== size) canvas.width = size;
+        if (canvas.height !== size) canvas.height = size;
+        const context = canvas.getContext('2d');
+        if (context) drawAvatar(context, source, transform, appearance, size);
+      }
+    });
+    return () => cancelAnimationFrame(pending);
+  }, [region, source, x, y, scale, angle, flipX, flipY, radius, borderWidth, borderColor, background, matte, rasterSize]);
 }
 
 export function AvatarCanvas({ source, framing, update, settings, t }: {
   source: ImageBitmap; framing: Framing; update: UpdateFraming; settings: AvatarStyle; t: Translate;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
+  const previews = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, PreviewPoint>());
   const [edge, setEdge] = useState(384);
   const [backdrop, setBackdrop] = useState<Backdrop>('checker');
@@ -69,7 +86,10 @@ export function AvatarCanvas({ source, framing, update, settings, t }: {
     return { ...current, ...zoomAt(current, scale, { x: 0, y: 0 }) };
   });
   const renderSize = Math.max(1, Math.round(edge * Math.min(window.devicePixelRatio || 1, 3)));
-  const radius = avatarShapeRadius(settings) * 100;
+  const appearance = avatarAppearance(settings);
+  const radius = appearance.radius * 100;
+  useAvatarPainting(viewport, source, framing, appearance, renderSize);
+  useAvatarPainting(previews, source, framing, appearance);
 
   return <div className={s.editor}>
     <div className={s.stage} data-backdrop={backdrop}>
@@ -104,7 +124,7 @@ export function AvatarCanvas({ source, framing, update, settings, t }: {
           update(current => ({ ...current, ...zoomAndPan(current, factor, avatarZoomRange(current), start, end) }));
         }}
         onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
-        <AvatarPreview source={source} framing={framing} settings={settings} size={renderSize} />
+        <canvas aria-hidden="true" />
         <svg className={s.frameOutline} viewBox="0 0 100 100" aria-hidden="true">
           <rect width="100" height="100" rx={radius} vectorEffect="non-scaling-stroke" className={s.outlineBacking} />
           <rect width="100" height="100" rx={radius} vectorEffect="non-scaling-stroke" className={s.outlineDash} />
@@ -127,9 +147,11 @@ export function AvatarCanvas({ source, framing, update, settings, t }: {
       <SegmentedControl label={t('avatar-cropper.backdrop')} density="compact" value={backdrop}
         items={(Object.keys(backdropLabels) as Backdrop[]).map(value => ({ value, label: t(backdropLabels[value]) }))} onValueChange={setBackdrop} />
     </div>
-    <div className={s.smallPreviews} role="group" tabIndex={0} aria-label={t('avatar-cropper.previews')}>
+    <div ref={previews} className={s.smallPreviews} role="group" tabIndex={0} aria-label={t('avatar-cropper.previews')}>
       {previewSizes.map(size => <figure key={size}>
-        <div className={s.sample} data-backdrop={backdrop}><AvatarPreview source={source} framing={framing} settings={settings} size={size} /></div>
+        <div className={s.sample} data-backdrop={backdrop}>
+          <canvas width={size} height={size} aria-hidden="true" />
+        </div>
         <figcaption>{size} px</figcaption>
       </figure>)}
     </div>

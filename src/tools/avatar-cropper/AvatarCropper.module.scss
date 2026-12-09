@@ -1,4 +1,5 @@
 @use '../../styles/image-preview' as preview;
+@use '../../styles/overlay-surface' as overlay;
 @use '../../styles/workbench-recipes' as workbench;
 
 @layer t4f-tools {
@@ -81,6 +82,13 @@
 
     &:active { cursor: grabbing; }
     &:focus-visible .outlineDash { stroke: var(--t4f-focus); }
+
+    @media (forced-colors: active) {
+      &:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 4px;
+      }
+    }
 
     canvas {
       display: block;
@@ -177,22 +185,22 @@
   .primary { flex: 1 1 auto; }
 
   .popup {
-    @include workbench.panel;
+    @include overlay.surface;
     display: grid;
     gap: var(--t4f-space-12);
     inline-size: min(365px, calc(100vw - 24px));
     max-block-size: min(75dvh, var(--available-height, 75dvh));
     overflow: auto;
-    background: var(--t4f-surface-floating);
-    box-shadow: var(--t4f-shadow-floating);
+    overscroll-behavior: contain;
+    padding: var(--t4f-space-16);
+    border-radius: var(--t4f-radius-lg);
+
+    @media (forced-colors: active) { border: 1px solid CanvasText; }
   }
 
-  .colorPopup {
-    inline-size: max-content;
-    max-inline-size: calc(100vw - 24px);
-  }
+  .colorPopup { inline-size: min(15rem, var(--available-width)); }
 
-  .positioner { z-index: 30; }
+  .positioner { z-index: var(--t4f-layer-floating); }
 
   .checks {
     display: flex;

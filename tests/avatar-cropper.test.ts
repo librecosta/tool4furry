@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { unzipSync } from 'fflate';
 import { zipBlob } from '../src/tools/archive/stream-zip';
-import { avatarFilename, avatarImageRect, constrainFraming, coverScale, drawAvatar, initialFraming, initialStyle } from '../src/tools/avatar-cropper/avatar';
+import { avatarAppearance, avatarFilename, avatarImageRect, constrainFraming, coverScale, drawAvatar, initialFraming, initialStyle } from '../src/tools/avatar-cropper/avatar';
 import { sourceFilenameStem } from '../src/tools/file-naming';
 import { getAvailableTools } from '../src/tools/registry';
 
@@ -57,7 +57,7 @@ describe('avatar cropper', () => {
         save: vi.fn(), restore: vi.fn(), setTransform: vi.fn(), clearRect: vi.fn(), fillRect: vi.fn(), beginPath: vi.fn(),
         roundRect: vi.fn(), translate: vi.fn(), rotate: vi.fn(), scale: vi.fn(), drawImage: vi.fn(), stroke: vi.fn(), fill: vi.fn(),
       };
-      drawAvatar(context as unknown as CanvasRenderingContext2D, source, framing, settings, size);
+      drawAvatar(context as unknown as CanvasRenderingContext2D, source, framing, avatarAppearance(settings), size);
       expect(context.setTransform).toHaveBeenCalledWith(size, 0, 0, size, 0, 0);
       expect(context.roundRect).toHaveBeenCalledWith(0, 0, 1, 1, .2);
       expect(context.fillRect).not.toHaveBeenCalled();
@@ -67,6 +67,14 @@ describe('avatar cropper', () => {
       expect(context.drawImage.mock.invocationCallOrder[0]).toBeLessThan(context.stroke.mock.invocationCallOrder[0]);
       expect(context.stroke.mock.invocationCallOrder[0]).toBeLessThan(context.fill.mock.invocationCallOrder[0]);
     }
+  });
+
+  it('ignores inactive appearance settings while accounting for the JPEG matte', () => {
+    const png = avatarAppearance(initialStyle);
+    expect(avatarAppearance({
+      ...initialStyle, format: 'webp', quality: 40, rounding: 45, borderColor: '#FF0000', borderWidth: 20, background: '#FF00FF',
+    })).toEqual(png);
+    expect(avatarAppearance({ ...initialStyle, format: 'jpeg' })).toEqual({ ...png, matte: initialStyle.background });
   });
 
   it('names individual files and package entries without inheriting path characters', () => {

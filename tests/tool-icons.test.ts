@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { getToolIcon, toolIcons } from '../src/site/tool-icons';
 import { tools } from '../src/tools/registry';
 
-const iconIds = tools.filter(tool => tool.status === 'published').map(tool => tool.id);
+const iconIds = tools.filter(tool => tool.status === 'published' || tool.id === 'avatar-cropper').map(tool => tool.id);
 
 // Decode the delivered non-interlaced RGBA PNGs to verify actual pixel blocks.
 function pixels(id: string, size: number) {
@@ -57,7 +57,7 @@ describe('delivered pixel tool icons', () => {
     for (const id of ['unknown', 'fixture-1', '__proto__', 'constructor']) expect(getToolIcon(id)).toBeUndefined();
   });
 
-  it.each(['telegram-sticker-maker', 'discord-to-telegram-sticker'])(
+  it.each(['telegram-sticker-maker', 'discord-to-telegram-sticker', 'avatar-cropper'])(
     '%s keeps solid pixels with three pixels of transparent padding', id => {
       const icon = pixels(id, 32);
       for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
