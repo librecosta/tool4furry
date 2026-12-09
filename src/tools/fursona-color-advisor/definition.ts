@@ -7,7 +7,10 @@ export const fursonaColorAdvisorDefinition: ToolDefinition = {
   category: 'creative',
   group: 'design-utilities',
   mode: 'custom',
-  status: 'draft',
+  status: 'published',
+  roles: ['painter', 'animator'],
+  audiences: ['creator'],
+  contexts: ['studio'],
   regions: ['cn', 'global'],
   copy: localizedToolCopy['fursona-color-advisor'],
 };

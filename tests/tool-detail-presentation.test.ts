@@ -15,7 +15,9 @@ it('projects related cards for every Registry tool using the same available cata
       const related = getRelatedCatalogEntries(tool, region, tools, dev, locale);
       expect(related).toEqual(getRelatedTools(tool, region, tools, dev).map(tool => catalog.find(entry => entry.id === tool.id)));
       expect(related.length).toBeLessThanOrEqual(3);
-      expect(related.every(entry => entry.id !== tool.id && entry.groupId === tool.group)).toBe(true);
+      expect(related.every(entry => entry.id !== tool.id)).toBe(true);
+      expect(related.filter(entry => entry.groupId !== tool.group).map(entry => entry.id))
+        .toEqual(tool.id === 'fursona-color-advisor' ? ['palette-extractor'] : []);
       expect(related.every(entry => dev || entry.status === 'published')).toBe(true);
       expect(related.some(entry => 'fixture' in entry)).toBe(false);
     }

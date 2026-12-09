@@ -169,7 +169,7 @@ it('publishes File Hash bilingual static SEO and concise metadata matching its f
 });
 it('publishes both implementation batches in both regions', () => {
   const published = tools.filter(tool => tool.status === 'published');
-  expect(published).toHaveLength(33);
+  expect(published).toHaveLength(34);
   expect(firstBatchIds).toHaveLength(15);
   expect(firstBatchIds).toContain('pdf-merge');
   expect(firstBatchIds).toContain('pdf-split');

@@ -20,6 +20,7 @@ import { definition as markdownEditor } from '../src/tools/markdown-editor/defin
 import { definition as csv } from '../src/tools/csv-json-converter/definition';
 import { definition as codeImage } from '../src/tools/code-image-generator/definition';
 import { backgroundRemoverDefinition } from '../src/tools/background-remover/definition';
+import { fursonaColorAdvisorDefinition } from '../src/tools/fursona-color-advisor/definition';
 import { getCatalogEntries } from '../src/site/catalog';
 import { localizedPath, publishedLocales } from '../src/i18n/locale';
 import { auditScopeMessages } from '../src/i18n/tool-messages';
@@ -60,6 +61,35 @@ describe('Background Remover content and publication', () => {
       expect(getCatalogEntries(region, [tool], false, locale)[0]?.href).toBe(href);
       expect(publicPageGraph.find(href, region)).toBeDefined();
     }
+  });
+});
+
+describe('Fursona Color Advisor content and publication', () => {
+  const tool = fursonaColorAdvisorDefinition;
+
+  it.each(publishedLocales('global'))('publishes complete %s content and workbench messages', locale => {
+    const copy = tool.copy[locale];
+    const page = getToolPageContent(tool, 'global', undefined, false, locale);
+    expect(copy?.description.trim()).toBeTruthy();
+    expect(page.h1).toBe(copy?.title);
+    expect(page.title).toMatch(/ \| Tool4Furry$/);
+    expect(page.features).toHaveLength(7);
+    expect(page.steps).toHaveLength(5);
+    expect(page.limitations).toHaveLength(5);
+    expect(page.faq).toHaveLength(8);
+    expect(auditScopeMessages('fursona-color-advisor', locale)).toMatchObject({ diagnostics: [], fallbackKeys: [] });
+  });
+
+  it.each(['cn', 'global'] as const)('publishes the %s tool and applies related priorities across groups', region => {
+    expect(tool).toMatchObject({
+      category: 'creative', group: 'design-utilities', mode: 'custom', status: 'published',
+      roles: ['painter', 'animator'], audiences: ['creator'], contexts: ['studio'],
+      regions: ['cn', 'global'],
+    });
+    for (const locale of publishedLocales(region)) {
+      expect(publicPageGraph.find(localizedPath('/tools/fursona-color-advisor/', region, locale), region)).toBeDefined();
+    }
+    expect(getRelatedTools(tool, region).slice(0, 2).map(entry => entry.id)).toEqual(['palette-extractor', 'color-contrast']);
   });
 });
 

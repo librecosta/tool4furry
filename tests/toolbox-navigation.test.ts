@@ -17,8 +17,9 @@ describe('native toolbox selections', () => {
       expect(navigation.groups.map(group => group.id)).toEqual(['featured', 'painter', 'composer', 'developer', 'animator', 'operations', 'studio']);
       expect(featured.label).toBe(getSiteMessages(locale).toolboxFeatured);
       expect(navigation.groups.map(group => group.entries.map(entry => entry.id))).toEqual([
-        ['qr-code-generator', 'code-image-generator', 'background-remover', 'telegram-sticker-maker'], ['background-remover', 'telegram-sticker-maker'],
-        [], ['code-image-generator'], ['telegram-sticker-maker'], ['qr-code-generator', 'background-remover', 'telegram-sticker-maker'], [],
+        ['qr-code-generator', 'code-image-generator', 'background-remover', 'telegram-sticker-maker', 'fursona-color-advisor'],
+        ['background-remover', 'telegram-sticker-maker', 'fursona-color-advisor'],
+        [], ['code-image-generator'], ['telegram-sticker-maker', 'fursona-color-advisor'], ['qr-code-generator', 'background-remover', 'telegram-sticker-maker'], [],
       ]);
       expect(navigation.toolsUrl).toBe(localizedPath('/tools/', region, locale));
       for (const group of roleGroups) {
@@ -38,7 +39,7 @@ describe('native toolbox selections', () => {
         });
       }
       expect(getHomepageEntries(region, undefined, undefined, dev, locale).map(entry => entry.id))
-        .toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover', 'telegram-sticker-maker']);
+        .toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'background-remover', 'telegram-sticker-maker', 'fursona-color-advisor']);
     }
   });
 

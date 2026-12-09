@@ -97,6 +97,7 @@ const relatedToolPriority: Readonly<Record<string, readonly string[]>> = {
   'discord-to-telegram-sticker': ['telegram-sticker-maker'],
   'telegram-sticker-maker': ['discord-to-telegram-sticker'],
   'avatar-cropper': ['image-resize-crop', 'background-remover'],
+  'fursona-color-advisor': ['palette-extractor', 'color-contrast'],
 };
 
 export function getRelatedTools(
@@ -105,11 +106,11 @@ export function getRelatedTools(
   registry = tools,
   dev = false,
 ) {
-  const related = getAvailableTools(region, dev, registry)
-    .filter(entry => entry.id !== tool.id && entry.group === tool.group);
+  const available = getAvailableTools(region, dev, registry).filter(entry => entry.id !== tool.id);
   const priority = relatedToolPriority[tool.id] ?? [];
-  const preferred = priority.flatMap(id => related.filter(entry => entry.id === id));
-  return [...preferred, ...related.filter(entry => !priority.includes(entry.id))].slice(0, 3);
+  const preferred = priority.flatMap(id => available.filter(entry => entry.id === id));
+  const related = available.filter(entry => entry.group === tool.group && !priority.includes(entry.id));
+  return [...preferred, ...related].slice(0, 3);
 }
 
 /** Catalog presentation of the existing related selection; no catalog-only fixtures. */
