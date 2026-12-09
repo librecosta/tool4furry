@@ -10,12 +10,11 @@ export const shapes = ['square', 'rounded', 'circle'] as const;
 export type AvatarShape = typeof shapes[number];
 export const quickSizes = [64, 128, 256, 512, 1024] as const;
 export const avatarSizes = [32, 48, 64, 96, 128, 184, 256, 320, 400, 500, 512, 800, 1024] as const;
-export const previewSizes = [24, 32, 48, 64] as const;
+export const previewSizes = [24, 32, 48, 64, 96, 128, 184] as const;
 export const packSizes = { standard: quickSizes, small: [32, 48, 64, 96, 128], large: [512, 1024] } as const;
-export const platformSizes = { X: 400, Slack: 512, LinkedIn: 400 } as const;
 export const avatarLimits = desktopImageLimits;
 export const maxAvatarSize = Math.min(avatarLimits.edge, Math.floor(Math.sqrt(avatarLimits.pixels)));
-export type Framing = PreviewView & { angle: number; flipX: boolean; flipY: boolean };
+export type Framing = PreviewView & { composition: 'cover' | 'padding'; angle: number; flipX: boolean; flipY: boolean };
 export type AvatarStyle = {
   shape: AvatarShape;
   rounding: number;
@@ -27,7 +26,7 @@ export type AvatarStyle = {
   format: NativeImageFormat;
   quality: number;
 };
-export const initialFraming: Framing = { x: 0, y: 0, scale: 1, angle: 0, flipX: false, flipY: false };
+export const initialFraming: Framing = { composition: 'cover', x: 0, y: 0, scale: 1, angle: 0, flipX: false, flipY: false };
 export const initialStyle: AvatarStyle = {
   shape: 'square', rounding: 20, border: false, borderWidth: 3, borderColor: '#FFFFFF',
   solid: false, background: '#FFFFFF', format: 'png', quality: 90,
@@ -37,17 +36,43 @@ export function normalizedAngle(angle: number) {
   return ((angle + 180) % 360 + 360) % 360 - 180;
 }
 
-export function fitFraming(angle: number): PreviewView {
+export function coverScale(angle: number) {
   const radians = angle * Math.PI / 180;
-  return { x: 0, y: 0, scale: Math.abs(Math.sin(radians)) + Math.abs(Math.cos(radians)) };
+  return Math.abs(Math.sin(radians)) + Math.abs(Math.cos(radians));
+}
+
+export function avatarZoomRange({ composition, angle }: Framing) {
+  return { min: composition === 'cover' ? coverScale(angle) : .01, max: 1024 };
+}
+
+export function constrainFraming(source: PreviewSize, framing: Framing): Framing {
+  const { min, max } = avatarZoomRange(framing);
+  const scale = clamp(framing.scale, min, max);
+  if (framing.composition === 'padding') return { ...framing, scale };
+
+  const radians = framing.angle * Math.PI / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const { width, height } = avatarImageRect(source, { scale });
+  // Project the square onto the image's local axes. Clamping the image center
+  // in this rotated rectangle gives the closest center that still covers it.
+  const maxU = (width - min) / 2;
+  const maxV = (height - min) / 2;
+  const u = clamp(framing.x * cos + framing.y * sin, -maxU, maxU);
+  const v = clamp(-framing.x * sin + framing.y * cos, -maxV, maxV);
+  return { ...framing, scale, x: u * cos - v * sin, y: u * sin + v * cos };
 }
 
 /** Positions and scale are relative to the fixed square, independent of output size. */
-export function avatarImageRect(source: PreviewSize, view: PreviewView) {
-  const scale = view.scale / Math.min(source.width, source.height);
-  const width = source.width * scale;
-  const height = source.height * scale;
+export function avatarImageRect(source: PreviewSize, view: Pick<PreviewView, 'scale'>) {
+  const shortEdge = Math.min(source.width, source.height);
+  const width = view.scale * (source.width / shortEdge);
+  const height = view.scale * (source.height / shortEdge);
   return { x: -width / 2, y: -height / 2, width, height };
+}
+
+export function avatarShapeRadius({ shape, rounding }: AvatarStyle) {
+  return shape === 'circle' ? .5 : shape === 'rounded' ? clamp(rounding / 100, 0, .5) : 0;
 }
 
 export function drawAvatar(
@@ -60,17 +85,7 @@ export function drawAvatar(
   context.save();
   context.setTransform(size, 0, 0, size, 0, 0);
   context.clearRect(0, 0, 1, 1);
-  // JPEG has no alpha. Fill even the area outside a round or rounded mask.
-  if (settings.format === 'jpeg') {
-    context.fillStyle = settings.background;
-    context.fillRect(0, 0, 1, 1);
-  }
-  const radius = settings.shape === 'circle' ? .5 :
-    settings.shape === 'rounded' ? clamp(settings.rounding / 100, 0, .5) : 0;
-  context.beginPath();
-  context.roundRect(0, 0, 1, 1, radius);
-  context.clip();
-  if (settings.solid && settings.format !== 'jpeg') {
+  if (settings.solid) {
     context.fillStyle = settings.background;
     context.fillRect(0, 0, 1, 1);
   }
@@ -83,10 +98,21 @@ export function drawAvatar(
   const rect = avatarImageRect(source, view);
   context.drawImage(source, rect.x, rect.y, rect.width, rect.height);
   context.restore();
+  context.beginPath();
+  context.roundRect(0, 0, 1, 1, avatarShapeRadius(settings));
   if (settings.border) {
     context.strokeStyle = settings.borderColor;
     context.lineWidth = settings.borderWidth / 50;
     context.stroke();
+  }
+  // Apply the shape to the merged layers once, including the inner half of the stroke.
+  context.globalCompositeOperation = 'destination-in';
+  context.fillStyle = '#fff';
+  context.fill();
+  if (settings.format === 'jpeg') {
+    context.globalCompositeOperation = 'destination-over';
+    context.fillStyle = settings.background;
+    context.fillRect(0, 0, 1, 1);
   }
   context.restore();
 }

@@ -18,9 +18,10 @@ import { parseDimension } from '../image-resize-crop/geometry';
 import { AvatarCanvas } from './AvatarCanvas';
 import { AvatarPack } from './AvatarPack';
 import { AvatarSettings, formatNames } from './AvatarSettings';
+import type { AvatarPlatform } from './platform-sizes';
 import {
-  avatarFilename, avatarLimits, encodeAvatar, exportAvatarPack, initialFraming, initialStyle, maxAvatarSize,
-  type AvatarShape,
+  avatarFilename, avatarLimits, constrainFraming, encodeAvatar, exportAvatarPack, initialFraming, initialStyle, maxAvatarSize,
+  type AvatarShape, type Framing,
 } from './avatar';
 import s from './AvatarCropper.module.scss';
 
@@ -35,7 +36,7 @@ export default function AvatarCropper({ locale }: ToolProps) {
   const [mode, setMode] = useState<'quick' | 'advanced'>('quick');
   const [framing, setFraming] = useState(initialFraming);
   const [style, setStyle] = useState(initialStyle);
-  const [size, setSize] = useState(512);
+  const [{ size, platform }, setSize] = useState<{ size: number; platform?: AvatarPlatform }>({ size: 512 });
   const [sizeDraft, setSizeDraft] = useState<string>();
   const [filename, setFilename] = useState('');
   const [source, setSource] = useState<Loaded>();
@@ -61,7 +62,7 @@ export default function AvatarCropper({ locale }: ToolProps) {
       if (load.image) resources.close(load.image.bitmap);
       load.image = { ...image, bitmap };
       setSource(load.image);
-      setFraming(initialFraming);
+      setFraming(current => ({ ...initialFraming, composition: current.composition }));
     } catch (failure) {
       if (request !== load.request) return;
       const code = failureCode(failure);
@@ -105,7 +106,10 @@ export default function AvatarCropper({ locale }: ToolProps) {
 
   const advanced = mode === 'advanced';
   const invalidSize = advanced && sizeDraft !== undefined && sizeDraft !== String(size);
-  const chooseSize = (value: number) => { setSize(value); setSizeDraft(undefined); };
+  const chooseSize = (size: number, platform?: AvatarPlatform) => { setSize({ size, platform }); setSizeDraft(undefined); };
+  const updateFraming = (update: (current: Framing) => Framing) => {
+    if (source) setFraming(current => constrainFraming(source, update(current)));
+  };
   const editSize = (text: string) => {
     setSizeDraft(text);
     try {
@@ -172,11 +176,11 @@ export default function AvatarCropper({ locale }: ToolProps) {
     {loading && <p className={s.loading} role="status">{t('avatar-cropper.loading')}</p>}
     {error && <InlineAlert tone="danger" announce="polite">{t(errors[error])}</InlineAlert>}
     {source ? <div className={s.content}>
-      <AvatarCanvas source={source.bitmap} framing={framing} update={setFraming} settings={style} t={t} />
+      <AvatarCanvas source={source.bitmap} framing={framing} update={updateFraming} settings={style} t={t} />
       <div className={s.inspector}>
         <AvatarSettings advanced={advanced} style={style} changeStyle={patch => setStyle(current => ({ ...current, ...patch }))}
-          framing={framing} changeFraming={patch => setFraming(current => ({ ...current, ...patch }))}
-          size={size} sizeDraft={sizeDraft} invalidSize={invalidSize} chooseSize={chooseSize} editSize={editSize}
+          framing={framing} changeFraming={patch => updateFraming(current => ({ ...current, ...patch }))}
+          size={size} platform={platform} sizeDraft={sizeDraft} invalidSize={invalidSize} chooseSize={chooseSize} editSize={editSize}
           filename={filename} setFilename={setFilename} t={t} />
         <section className={s.section} aria-label={t('avatar-cropper.export')}>
           <p className={s.summary}>{downloadName} · {size} × {size} px · {formatNames[style.format]}</p>

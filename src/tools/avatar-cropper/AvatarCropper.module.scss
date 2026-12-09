@@ -75,11 +75,10 @@
     cursor: grab;
     user-select: none;
     touch-action: none;
-    outline: 1px solid var(--t4f-text-tertiary);
-    box-shadow: var(--t4f-shadow-soft);
+    outline: none;
 
     &:active { cursor: grabbing; }
-    &:focus-visible { outline: 2px solid var(--t4f-focus); }
+    &:focus-visible .outlineDash { stroke: var(--t4f-focus); }
 
     canvas {
       display: block;
@@ -89,14 +88,19 @@
     }
   }
 
-  .guide {
+  .frameOutline {
     position: absolute;
-    inset: 1px;
-    border: 1px dashed white;
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px #17192383;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
     pointer-events: none;
   }
+
+  .outlineBacking, .outlineDash { stroke-dasharray: 8 5; }
+  .outlineBacking { stroke: var(--t4f-workspace); stroke-width: 5; }
+  .outlineDash { stroke: var(--t4f-accent); stroke-width: 3; }
 
   .tools { gap: var(--t4f-space-4); }
 
@@ -104,10 +108,13 @@
     display: flex;
     gap: var(--t4f-space-16);
     align-items: end;
-    justify-content: center;
+    justify-content: safe center;
+    overflow-x: auto;
+    padding-block-end: var(--t4f-space-4);
 
     figure {
       display: grid;
+      flex: none;
       gap: var(--t4f-space-4);
       margin: 0;
       text-align: center;
@@ -135,12 +142,6 @@
   .section + .section {
     padding-block-start: var(--t4f-space-12);
     border-block-start: 1px solid var(--t4f-border);
-  }
-
-  .sectionLabel {
-    color: var(--t4f-text-secondary);
-    font-size: 13px;
-    margin: 0;
   }
 
   .presets {

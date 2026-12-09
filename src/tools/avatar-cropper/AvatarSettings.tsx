@@ -3,17 +3,17 @@ import { Popover } from '@base-ui/react/popover';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import { SegmentedControl } from '../../ui/SegmentedControl';
-import { SelectField } from '../../ui/SelectField';
+import { ComboboxField } from '../../ui/ComboboxField';
 import { SliderField } from '../../ui/SliderField';
 import { SwitchField } from '../../ui/SwitchField';
 import { TextField } from '../../ui/TextField';
 import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
-import { clamp } from '../image/preview-geometry';
 import { validFilenameLabel } from '../file-naming';
 import {
-  avatarSizes, maxAvatarSize, normalizedAngle, platformSizes, quickSizes, shapes,
+  avatarSizes, maxAvatarSize, normalizedAngle, quickSizes, shapes,
   type AvatarStyle, type Framing,
 } from './avatar';
+import { platformSizes, type AvatarPlatform } from './platform-sizes';
 import s from './AvatarCropper.module.scss';
 
 export const formatNames = { png: 'PNG', webp: 'WebP', jpeg: 'JPEG' } as const;
@@ -56,12 +56,13 @@ function FramingField({ label, value, commit }: { label: string; value: number; 
 }
 
 export function AvatarSettings({
-  advanced, style, changeStyle, framing, changeFraming, size, sizeDraft, invalidSize, chooseSize, editSize,
+  advanced, style, changeStyle, framing, changeFraming, size, platform, sizeDraft, invalidSize, chooseSize, editSize,
   filename, setFilename, t,
 }: {
   advanced: boolean; style: AvatarStyle; changeStyle: (patch: Partial<AvatarStyle>) => void;
   framing: Framing; changeFraming: (patch: Partial<Framing>) => void;
-  size: number; sizeDraft: string | undefined; invalidSize: boolean; chooseSize: (value: number) => void;
+  size: number; platform?: AvatarPlatform; sizeDraft: string | undefined; invalidSize: boolean;
+  chooseSize: (value: number, platform?: AvatarPlatform) => void;
   editSize: (value: string) => void; filename: string; setFilename: (value: string) => void; t: Translate;
 }) {
   const sizes = advanced ? avatarSizes : quickSizes;
@@ -83,21 +84,31 @@ export function AvatarSettings({
       {advanced && <>
         <TextField inputMode="numeric" label={t('avatar-cropper.size')} value={sizeDraft ?? String(size)} onChange={editSize}
           error={invalidSize ? t('avatar-cropper.sizeError', { max: maxAvatarSize }) : undefined} />
-        <SelectField label={t('avatar-cropper.platform')} value="" placeholder={t('avatar-cropper.choosePlatform')}
-          options={Object.entries(platformSizes).map(([value, pixels]) => ({ value, label: `${value} · ${pixels} × ${pixels}` }))}
-          onValueChange={value => { if (value && Object.hasOwn(platformSizes, value)) chooseSize(platformSizes[value as keyof typeof platformSizes]); }} />
+        <ComboboxField label={t('avatar-cropper.platform')} value={platform ?? ''} placeholder={t('avatar-cropper.choosePlatform')}
+          searchLabel={t('avatar-cropper.searchPlatforms')} clearLabel={t('avatar-cropper.clearSearch')}
+          emptyLabel={t('avatar-cropper.noPlatforms')}
+          options={platformSizes.map(({ id, name, size }) => ({ value: id, label: `${t(name)} · ${size} × ${size}` }))}
+          onValueChange={id => {
+            const preset = platformSizes.find(option => option.id === id);
+            if (preset) chooseSize(preset.size, preset.id);
+          }} />
       </>}
     </section>
     {advanced && <>
       <section className={s.section} aria-label={t('avatar-cropper.composition')}>
         <h2>{t('avatar-cropper.composition')}</h2>
+        <SegmentedControl label={t('avatar-cropper.composition')} value={framing.composition} layout="fill" density="compact"
+          items={[
+            { value: 'cover', label: t('avatar-cropper.cover') },
+            { value: 'padding', label: t('avatar-cropper.padding') },
+          ]} onValueChange={composition => changeFraming({ composition })} />
         <div className={s.fieldPair}>
           <FramingField label={`${t('avatar-cropper.horizontal')} (%)`} value={framing.x * 100}
             commit={value => changeFraming({ x: value / 100 })} />
           <FramingField label={`${t('avatar-cropper.vertical')} (%)`} value={framing.y * 100}
             commit={value => changeFraming({ y: value / 100 })} />
           <FramingField label={`${t('avatar-cropper.zoom')} (%)`} value={framing.scale * 100}
-            commit={value => changeFraming({ scale: clamp(value / 100, .01, 1024) })} />
+            commit={value => changeFraming({ scale: value / 100 })} />
           <FramingField label={`${t('avatar-cropper.angle')} (°)`} value={framing.angle}
             commit={value => changeFraming({ angle: normalizedAngle(value) })} />
         </div>
