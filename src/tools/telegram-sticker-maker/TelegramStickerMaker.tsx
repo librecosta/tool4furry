@@ -13,7 +13,7 @@ import { historyKeys, historyShortcut } from '../image/preview-shortcuts';
 import type { StickerScope } from './settings';
 import { mediaKey, StickerSession, type StickerView } from './session';
 import { StickerCanvas, type StickerCanvasEditing, type StickerPreviewState } from './StickerCanvas';
-import { needsClip, QuickClipEditor } from './QuickClipEditor';
+import { needsClip, QuickClipEditor, StickerClipDialog } from './QuickClipEditor';
 import { AnimationWorkbench, type AnimationView } from './AnimationWorkbench';
 import { StickerEncoding, StickerInspector, StickerRemovalTools } from './StickerInspector';
 import { StickerCollection, StickerRail, StickerRemoveConfirmation } from './StickerCollection';
@@ -309,23 +309,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
       </Button>
       {assetActions}
     </div>}
-    <Dialog.Root open={!!clipItem} onOpenChange={open => { if (!open) setClipId(undefined); }}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className={[s.collectionBackdrop, motion.backdrop].join(' ')} />
-        <Dialog.Popup className={[s.collectionDialog, s.clipDialog, motion.dialog].join(' ')}>
-          <header className={s.collectionBar}>
-            <Dialog.Title>{t('telegram-sticker-maker.chooseClip')}</Dialog.Title>
-            <Dialog.Close render={<IconButton variant="ghost" size="compact" label={t('telegram-sticker-maker.closeClip')}>
-              <XIcon size={20} aria-hidden />
-            </IconButton>} />
-          </header>
-          <div className={s.collectionScroll}>
-            {clipItem && <QuickClipEditor key={`${clipItem.id}:${clipItem.revision}`} item={clipItem} view={view} session={session}
-              t={t} onCancel={() => setClipId(undefined)} onUse={() => setClipId(undefined)} />}
-          </div>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <StickerClipDialog item={clipItem} view={view} session={session} t={t} close={() => setClipId(undefined)} />
     <input hidden multiple type="file" ref={addInput} accept={accept} data-sticker-intake="add" aria-label={t('telegram-sticker-maker.add')}
       onChange={event => {
         receive(Array.from(event.currentTarget.files ?? []));

@@ -30,6 +30,8 @@ const { defaultLocale, locales, localeMetadata, localePaths, localizedPath, publ
 const { publicPageGraph, staticPages } = await staticData('src/site/page-variants.ts');
 const { getPageKeywords } = await staticData('src/site/localized/metadata-keywords.ts');
 const { llmsText } = await staticData('src/site/discovery.ts');
+const { telegramPublishingGuide } = await staticData('src/site/localized/telegram-publishing-guide.ts');
+const { discordStickerExportStep } = await staticData('src/site/localized/discord-sticker-guide.ts');
 const { getCatalogMessages } = await staticData('src/site/catalog-copy.ts');
 const { projectToolMessages } = await staticData('src/i18n/tool-messages.ts');
 const { getSiteMessages, getToolChromeMessages } = await staticData('src/i18n/messages.ts');
@@ -242,17 +244,17 @@ const removalAssets = files.filter(file => file === removalAssetPrefix || file.s
 const removalBinary = /(?:^|\/)(?:ort-wasm-simd|ort\.(?:wasm|webgpu)\.min)|\.onnx(?:$|\.part-)/;
 assert(!files.some(file => removalBinary.test(file) && !file.startsWith(removalAssetPrefix + '/')),
   'Inference binaries belong to the Background Remover static asset root');
-const removalTools = [
-  ['background-remover', 'BackgroundRemover'],
-  ['telegram-sticker-maker', 'TelegramStickerMaker'],
+const stickerTools = [
+  ['telegram-sticker-maker', 'TelegramStickerMaker', 'data-telegram-sticker-maker'],
+  ['discord-to-telegram-sticker', 'DiscordToTelegramSticker', 'data-discord-sticker'],
 ].filter(([id]) => published.some(tool => tool.id === id));
-if (removalTools.length) {
-  await verifyRemovalAssets(resolve(root, removalAssetPrefix));
-} else {
-  assert.deepEqual(removalAssets, [], 'Background removal assets require a published consumer');
+const removalAvailable = published.some(tool => tool.id === 'background-remover');
+const removalModelsAvailable = removalAvailable || stickerTools.some(([id]) => id === 'telegram-sticker-maker');
+if (removalModelsAvailable) await verifyRemovalAssets(resolve(root, removalAssetPrefix));
+else assert.deepEqual(removalAssets, [], 'Model assets require a published tool with background removal');
+if (!removalAvailable && !stickerTools.length)
   assert(!files.some(file => /(?:color|inference)\.worker/.test(file)),
-    'Background removal workers require a published consumer');
-}
+    'Shared Workers require a published consumer');
 console.log(`${region}: ${fileCount} static files, ${totalBytes} bytes`);
 assert(!files.includes('edgeone.json'), 'EdgeOne project configuration stays outside both public outputs');
 assert.equal(files.includes('_headers'), region === 'global', 'Cloudflare Static Assets headers must be exclusive to the Global build');
@@ -312,7 +314,8 @@ for (const { params: { locale: directory } } of publishedLocalePaths) {
 // Tool-owned notices for shared dependencies follow their actual consumers.
 const sharedNoticeConsumers = {
   'pdf-lib.NOTICE.txt': ['comic-page-organizer', 'pdf-merge', 'pdf-split', 'images-to-pdf'],
-  'mediabunny.NOTICE.txt': ['video-frame-extractor', 'telegram-sticker-maker'],
+  'mediabunny.NOTICE.txt': ['video-frame-extractor', 'telegram-sticker-maker', 'discord-to-telegram-sticker'],
+  'animation.NOTICE.txt': ['telegram-sticker-maker', 'discord-to-telegram-sticker'],
 };
 const colorPickerNoticePath = 'src/ui/color-picker/react-colorful.NOTICE.txt';
 for (const tool of tools.filter(tool => !published.includes(tool))) {
@@ -1201,6 +1204,27 @@ for (const page of htmlFiles) {
       1,
       'Single brand in tool title',
     );
+    const publishingGuide = dom.querySelector('[aria-labelledby="telegram-publishing-title"]');
+    const isDiscord = tool.id === 'discord-to-telegram-sticker';
+    if (isDiscord || tool.id === 'telegram-sticker-maker') {
+      assert(publishingGuide && !publishingGuide.closest('astro-island') &&
+        (runtime.compareDocumentPosition(publishingGuide) & 4) &&
+        (publishingGuide.compareDocumentPosition(guide) & 4), 'The publishing guide is static between the editor and tool guide');
+      const copy = telegramPublishingGuide[locale];
+      const steps = isDiscord ? [discordStickerExportStep[locale], ...copy.steps.slice(1)] : copy.steps;
+      const files = ['01-export', '02-open-stickers', '03-create-pack', '04-upload', '05-publish', '06-preview'];
+      const images = [...publishingGuide.querySelectorAll('ol img')];
+      assert.deepEqual(images.map(image => image.alt), steps.map(([, alt]) => alt));
+      for (const [index, image] of images.entries()) {
+        assert.equal(image.getAttribute('loading'), 'lazy');
+        assert.equal(image.parentElement.getAttribute('href'), image.getAttribute('src'));
+        assert.equal(image.parentElement.getAttribute('aria-label'), copy.enlarge.replace('{step}', steps[index][0]));
+        assert.equal(image.closest('li').querySelector('p').textContent, steps[index][2]);
+        const source = isDiscord && index === 0 ? 'discord-to-telegram-sticker/guide/01-discord-export' :
+          'telegram-sticker-maker/guide/' + files[index];
+        await assertImportedAsset(image.getAttribute('src'), 'src/assets/' + source + '.webp');
+      }
+    } else assert(!publishingGuide, 'Only the two sticker tools display the publishing guide');
     const related = dom.querySelector('[data-related-tools]');
     const expectedRelated = getRelatedCatalogEntries(tool, region, tools, false, locale);
     assert.equal(!!related, expectedRelated.length > 0, 'No empty related section');
@@ -1864,9 +1888,20 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     }).map(([owner]) => owner);
   }
 
-  function assertStaticConsumers(owner, entries, label) {
-    const consumers = [...importsOf(owner, false), ...entries.filter(entry => entry === owner)];
-    assert.deepEqual(consumers.sort(), [...entries].sort(), label);
+  // Follow shared chunks until each chain reaches its tool entry. An
+  // unexpected leaf, including an eager site entry, remains a test failure.
+  function assertStaticToolConsumers(owner, entries, label) {
+    const visited = new Set();
+    const leaves = new Set();
+    function visit(file) {
+      if (visited.has(file)) return;
+      visited.add(file);
+      const importers = entries.includes(file) ? [] : importsOf(file, false);
+      if (importers.length) importers.forEach(visit);
+      else leaves.add(file);
+    }
+    visit(owner);
+    assert.deepEqual([...leaves].sort(), [...entries].sort(), label);
   }
 
   // Rolldown can retain a re-export chunk when a dependency has both static
@@ -1928,26 +1963,31 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const jsonWorkers = files.filter(file => /(?:^|\/)json\.worker[.-][\w-]+\.js$/.test(file));
   const jsOwners = matches => [...scripts].filter(([, source]) => matches(source)).map(([file]) => file);
   const removalEntry = findAsset('BackgroundRemover', '.js')[0];
-  const [stickerEntry, ...extraStickerEntries] = findAsset('TelegramStickerMaker', '.js');
-  if (stickerEntry) {
-    assert(!extraStickerEntries.length && scripts.get(stickerEntry).includes('data-telegram-sticker-maker'),
-      'One Telegram Sticker Maker entry contains the workspace');
-    const [loader, ...otherLoaders] = importsOf(stickerEntry, true);
-    assert(loader?.includes('ToolRuntime') && !otherLoaders.length, 'Only ToolRuntime loads the sticker workspace');
-    assert.deepEqual(importsOf(stickerEntry, false), [], 'No eager static import of the sticker workspace');
-  }
-  const removalEntries = removalTools.map(([id, stem]) => {
+  const stickerEntries = stickerTools.map(([id, stem, marker]) => {
     const [entry, ...duplicates] = findAsset(stem, '.js');
-    assert(entry && !duplicates.length, 'One background removal consumer entry: ' + id);
+    assert(entry && !duplicates.length && scripts.get(entry).includes(marker), 'One real sticker workspace: ' + id);
+    const [loader, ...otherLoaders] = importsOf(entry, true);
+    assert(loader?.includes('ToolRuntime') && !otherLoaders.length, 'Only ToolRuntime loads ' + id);
+    assert.deepEqual(importsOf(entry, false), [], 'No eager static import of ' + id);
     return entry;
   });
+  for (const name of ['compose', 'animation']) {
+    const workers = files.filter(file => file.startsWith('_astro/' + name + '.worker-') && file.endsWith('.js'));
+    assert.equal(workers.length, Number(stickerEntries.length > 0), 'One shared sticker Worker: ' + name);
+    if (workers.length) {
+      const owners = jsOwners(source => source.includes('/' + workers[0]));
+      assert.equal(owners.length, 1, 'One client chunk references the shared sticker Worker URL: ' + name);
+      assertStaticToolConsumers(owners[0], stickerEntries, 'Only the sticker workspaces can start ' + name);
+    }
+  }
+  const removalEntries = [removalEntry, ...stickerEntries].filter(Boolean);
   if (removalEntries.length) {
     for (const name of ['inference', 'color']) {
       const workers = files.filter(file => new RegExp('/' + name + '\\.worker-[\\w-]+\\.js$').test(file));
       assert.equal(workers.length, 1, 'One background removal Worker: ' + name);
       const owners = jsOwners(source => source.includes(basenameOf(workers[0])));
       assert.equal(owners.length, 1, 'One chunk starts the shared Worker: ' + name);
-      assertStaticConsumers(owners[0], removalEntries,
+      assertStaticToolConsumers(owners[0], removalEntries,
         'Only the published background removal tools can start the Worker: ' + name);
     }
   }
@@ -2165,7 +2205,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     assert(normalize(papaNotice.toString('utf8')).includes(normalize(await readFile('node_modules/papaparse/LICENSE', 'utf8'))),
       'Papa Parse notice preserves the full installed MIT license');
   }
-  const papaConsumers = [uuidDelivery, stickerEntry].filter(Boolean);
+  const papaConsumers = [uuidDelivery, ...stickerEntries].filter(Boolean);
   const papaWorkers = [...regexWorkers, ...csvWorkers];
   const papaOwners = jsOwners(source => source.includes('MissingQuotes'));
   for (const worker of papaWorkers)
@@ -2173,7 +2213,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const papaClient = papaOwners.filter(owner => !papaWorkers.includes(owner));
   assert.equal(papaClient.length, Number(papaConsumers.length > 0), 'One Papa Parse implementation for lazy client exports');
   if (papaClient.length)
-    assertStaticConsumers(papaClient[0], papaConsumers, 'Only UUID and sticker delivery use the Papa Parse client implementation');
+    assertStaticToolConsumers(papaClient[0], papaConsumers, 'Only UUID and sticker delivery use the Papa Parse client implementation');
   if (published.some(tool => tool.id === 'markdown-editor')) {
     const [entry, ...extraEntries] = findAsset('MarkdownEditor', '.js');
     const [style, ...extraStyles] = findAsset('MarkdownEditor', '.css');
@@ -2254,13 +2294,13 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const videoNotices = files.filter(file => /\/mediabunny\.NOTICE[.-][\w-]+\.txt$/.test(file));
   for (const assets of [videoEntries, videoStyles, videoWorkers])
     assert.equal(assets.length, Number(videoAvailable), 'Video entry, style and Worker follow publication');
-  const mediaNoticeConsumers = [...videoEntries, stickerEntry].filter(Boolean);
+  const mediaNoticeConsumers = [...videoEntries, ...stickerEntries];
   assert.equal(videoNotices.length, Number(mediaNoticeConsumers.length > 0), 'One Mediabunny notice for the published video tools');
   if (videoNotices.length) {
     const [notice] = videoNotices;
     const owners = jsOwners(source => source.includes(basenameOf(notice)));
     assert.equal(owners.length, 1, 'One client chunk owns the Mediabunny notice URL');
-    assertStaticConsumers(owners[0], mediaNoticeConsumers, 'Only the published video tools link the Mediabunny notice');
+    assertStaticToolConsumers(owners[0], mediaNoticeConsumers, 'Only the published video tools link the Mediabunny notice');
     const shippedNotice = await readFile(resolve(root, notice));
     assert(shippedNotice.equals(await readFile('src/tools/video-frame-extractor/mediabunny.NOTICE.txt')), 'Mediabunny notice is delivered intact');
     const normalize = text => text.replace(/\r\n/g, '\n').trim();

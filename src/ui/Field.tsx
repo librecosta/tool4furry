@@ -51,18 +51,18 @@ export function FieldFrame({
   hint,
   error,
   ids,
+  labelAction,
   children,
-}: FieldProps & { ids: ReturnType<typeof useField>; children: ReactNode }) {
+}: FieldProps & { ids: ReturnType<typeof useField>; labelAction?: ReactNode; children: ReactNode }) {
+  const fieldLabel = (
+    <label id={ids.labelId} htmlFor={ids.id} className={fieldStyles.label}>
+      {label}
+      {required && <span aria-hidden="true"> *</span>}
+    </label>
+  );
   return (
     <div className={controls.field}>
-      <label
-        id={ids.labelId}
-        htmlFor={ids.id}
-        className={fieldStyles.label}
-      >
-        {label}
-        {required && <span aria-hidden="true"> *</span>}
-      </label>
+      {labelAction ? <div className={fieldStyles.labelRow}>{fieldLabel}{labelAction}</div> : fieldLabel}
       {children}
       <FieldFeedback hint={hint} error={error} ids={ids} />
     </div>

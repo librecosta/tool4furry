@@ -23,6 +23,7 @@ describe('Registry compile-time availability projection', () => {
       'import.meta.env.T4F_TOOL_EXIF_METADATA_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_BACKGROUND_REMOVER_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_TELEGRAM_STICKER_MAKER_AVAILABLE': 'true',
+      'import.meta.env.T4F_TOOL_DISCORD_TO_TELEGRAM_STICKER_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_PDF_MERGE_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_PDF_SPLIT_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_IMAGES_TO_PDF_AVAILABLE': 'true',

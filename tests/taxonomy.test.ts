@@ -40,7 +40,7 @@ describe('publication metadata gate', () => {
     expect(() => assertValidRegistry(tools, toolLoaders)).not.toThrow();
     const publishedIds = [
       'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor',
-      'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker',
+      'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker', 'discord-to-telegram-sticker',
       'pdf-merge', 'pdf-split',
       'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner',
       'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter',
