@@ -12,7 +12,7 @@ describe('Registry compile-time availability projection', () => {
     fixtureTool('character-editor', { regions: ['global'] }),
     fixtureTool('cn-only', { regions: ['cn'] }),
   ];
-  it.each(['cn', 'global'] as const)('enables published tools and excludes drafts in %s', region => {
+  it.each(['cn', 'global'] as const)('enables the published tool set in %s', region => {
     expect(toolBuildDefines(tools, region)).toEqual({
       'import.meta.env.T4F_TOOL_IMAGE_CONVERTER_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_IMAGE_RESIZE_CROP_AVAILABLE': 'true',
@@ -24,6 +24,7 @@ describe('Registry compile-time availability projection', () => {
       'import.meta.env.T4F_TOOL_BACKGROUND_REMOVER_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_TELEGRAM_STICKER_MAKER_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_DISCORD_TO_TELEGRAM_STICKER_AVAILABLE': 'true',
+      'import.meta.env.T4F_TOOL_AVATAR_CROPPER_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_PDF_MERGE_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_PDF_SPLIT_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_IMAGES_TO_PDF_AVAILABLE': 'true',

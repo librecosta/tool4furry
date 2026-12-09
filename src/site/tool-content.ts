@@ -11,6 +11,7 @@ import { imageResizeCropContent } from './image-resize-crop-content';
 import { paletteExtractorContent } from './palette-extractor-content';
 import { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent } from './image-basics-content';
 import { localizedToolSeo } from './localized/tool-seo';
+import { avatarCropperContent } from './localized/avatar-cropper-seo';
 import { discordStickerContent } from './localized/discord-sticker-seo';
 import { telegramStickerContent } from './localized/telegram-sticker-seo';
 
@@ -34,6 +35,7 @@ const sourceContents: ToolContentMap = {
   'background-remover': backgroundRemoverContent,
   'telegram-sticker-maker': telegramStickerContent,
   'discord-to-telegram-sticker': discordStickerContent,
+  'avatar-cropper': avatarCropperContent,
   'image-compressor': imageCompressorContent,
   'comic-page-organizer': comicPageOrganizerContent,
   'image-watermark': imageWatermarkContent,
@@ -89,9 +91,10 @@ export function assertPublishedContent(
       for (const locale of publishedLocales(region))
         getToolPageContent(tool, region, contents, false, locale);
 }
-const relatedToolPriority: Readonly<Record<string, string>> = {
-  'discord-to-telegram-sticker': 'telegram-sticker-maker',
-  'telegram-sticker-maker': 'discord-to-telegram-sticker',
+const relatedToolPriority: Readonly<Record<string, readonly string[]>> = {
+  'discord-to-telegram-sticker': ['telegram-sticker-maker'],
+  'telegram-sticker-maker': ['discord-to-telegram-sticker'],
+  'avatar-cropper': ['image-resize-crop', 'background-remover'],
 };
 
 export function getRelatedTools(
@@ -102,9 +105,9 @@ export function getRelatedTools(
 ) {
   const related = getAvailableTools(region, dev, registry)
     .filter(entry => entry.id !== tool.id && entry.group === tool.group);
-  const priority = relatedToolPriority[tool.id];
-  const preferred = related.find(entry => entry.id === priority);
-  return (preferred ? [preferred, ...related.filter(entry => entry !== preferred)] : related).slice(0, 3);
+  const priority = relatedToolPriority[tool.id] ?? [];
+  const preferred = priority.flatMap(id => related.filter(entry => entry.id === id));
+  return [...preferred, ...related.filter(entry => !priority.includes(entry.id))].slice(0, 3);
 }
 
 /** Catalog presentation of the existing related selection; no catalog-only fixtures. */

@@ -36,11 +36,12 @@ export const toolStyleOwners = {
   TelegramStickerMaker: ['telegram-sticker-maker', 'discord-to-telegram-sticker'],
   TelegramPublishingGuide: ['telegram-sticker-maker', 'discord-to-telegram-sticker'],
   DiscordToTelegramSticker: ['discord-to-telegram-sticker'],
+  AvatarCropper: ['avatar-cropper'],
   RegexTester: ['regex-tester'],
   UuidGenerator: ['uuid-generator'],
   QrStudio: ['qr-code-generator'],
   SegmentedControl: [
-    'audio-trimmer', 'background-remover', 'batch-file-renamer', 'code-image-generator', 'comic-page-organizer',
+    'audio-trimmer', 'avatar-cropper', 'background-remover', 'batch-file-renamer', 'code-image-generator', 'comic-page-organizer',
     'csv-json-converter', 'discord-to-telegram-sticker', 'image-compressor', 'image-converter', 'image-resize-crop',
     'image-watermark', 'json-formatter', 'qr-code-generator', 'regex-tester', 'subtitle-tools',
     'svg-converter', 'telegram-sticker-maker', 'text-cleaner', 'text-diff', 'timestamp-converter', 'url-base64',
@@ -49,7 +50,7 @@ export const toolStyleOwners = {
   TimePickerField: ['timestamp-converter', 'qr-code-generator'],
   CreativeAssetPicker: [], // Vite loads this stylesheet when a consumer opens the picker.
   // Shared color-picker CSS follows the consumers of src/ui/color-picker/.
-  'react-colorful': ['background-remover', 'color-contrast', 'image-watermark', 'palette-extractor', 'qr-code-generator', 'telegram-sticker-maker'],
+  'react-colorful': ['avatar-cropper', 'background-remover', 'color-contrast', 'image-watermark', 'palette-extractor', 'qr-code-generator', 'telegram-sticker-maker'],
   CropEditor: ['background-remover', 'image-resize-crop', 'telegram-sticker-maker'],
   TextEditor: ['json-formatter', 'subtitle-tools', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester'],
   TextWorkbench: ['json-formatter', 'text-cleaner', 'text-diff', 'url-base64', 'csv-json-converter'],
@@ -58,6 +59,7 @@ export const toolStyleOwners = {
 // Vite names extracted CSS after the owning chunk. Adding a consumer can
 // split a stylesheet or rename it after its shared import instead.
 const alternateStyleNames = {
+  animation: ['TelegramStickerMaker', '_quickWorkspace_'],
   controls: ['UuidGenerator', '--uuid-accent-soft:'],
   Preview: ['SvgConverter', 'compareHandle'],
   HexColorPicker: ['react-colorful', '[data-palette-color-picker]'],

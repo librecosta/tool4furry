@@ -51,6 +51,8 @@ import discordSticker32 from '../assets/tool-icons/discord-to-telegram-sticker-3
 import discordSticker128 from '../assets/tool-icons/discord-to-telegram-sticker-128.png?url&no-inline';
 import sticker32 from '../assets/tool-icons/telegram-sticker-maker-32.png?url&no-inline';
 import sticker128 from '../assets/tool-icons/telegram-sticker-maker-128.png?url&no-inline';
+import avatar32 from '../assets/tool-icons/avatar-cropper-32.png?url&no-inline';
+import avatar128 from '../assets/tool-icons/avatar-cropper-128.png?url&no-inline';
 import text_diff32 from '../assets/tool-icons/text-diff-32.png?url&no-inline';
 import text_diff128 from '../assets/tool-icons/text-diff-128.png?url&no-inline';
 import timestamp_converter32 from '../assets/tool-icons/timestamp-converter-32.png?url&no-inline';
@@ -76,6 +78,7 @@ export const toolIcons = {
   'background-remover': { 32: removal32, 128: removal128 },
   'telegram-sticker-maker': { 32: sticker32, 128: sticker128 },
   'discord-to-telegram-sticker': { 32: discordSticker32, 128: discordSticker128 },
+  'avatar-cropper': { 32: avatar32, 128: avatar128 },
   'audio-trimmer': { 32: audio_trimmer32, 128: audio_trimmer128 },
   'batch-file-renamer': { 32: batch_file_renamer32, 128: batch_file_renamer128 },
   'code-image-generator': { 32: code_image_generator32, 128: code_image_generator128 },

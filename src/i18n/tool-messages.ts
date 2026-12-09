@@ -11,7 +11,7 @@ const sharedScopes = {
   general: undefined,
   'image-mask': ['background-remover', 'telegram-sticker-maker'],
   'telegram-sticker-maker': ['discord-to-telegram-sticker'],
-  image: ['image-converter', 'image-resize-crop', 'image-watermark'],
+  image: ['image-converter', 'image-resize-crop', 'image-watermark', 'avatar-cropper'],
   'ui-creative-assets': ['background-remover', 'code-image-generator', 'qr-code-generator', 'lab'],
   'ui-date-time': ['timestamp-converter', 'qr-code-generator', 'lab'],
 } satisfies Partial<Record<Scope, readonly string[] | undefined>>;

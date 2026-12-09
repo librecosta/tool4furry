@@ -3,6 +3,7 @@ import type { en as backgroundRemover } from './resources/background-remover';
 import type { en as batchFileRenamer } from './resources/batch-file-renamer';
 import type { en as codeImageGenerator } from './resources/code-image-generator';
 import type { en as colorContrast } from './resources/color-contrast';
+import type { en as avatarCropper } from './resources/avatar-cropper';
 import type { en as discordToTelegramSticker } from './resources/discord-to-telegram-sticker';
 import type { en as comicPageOrganizer } from './resources/comic-page-organizer';
 import type { en as csvJsonConverter } from './resources/csv-json-converter';
@@ -46,6 +47,7 @@ export type Source =
   & typeof comicPageOrganizer
   & typeof csvJsonConverter
   & typeof discordToTelegramSticker
+  & typeof avatarCropper
   & typeof exifMetadata
   & typeof fileHash
   & typeof general

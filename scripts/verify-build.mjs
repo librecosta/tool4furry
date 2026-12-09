@@ -1128,6 +1128,7 @@ for (const page of htmlFiles) {
     if (page === 'tools/qr-code-generator/index.html') assertToolContent(dom, locale, generalToolboxContent['qr-code-generator'], 4, 4, 6);
     if (page === 'tools/image-converter/index.html') assertToolContent(dom, locale, imageConverterContent);
     if (page === 'tools/image-resize-crop/index.html') assertToolContent(dom, locale, imageResizeCropContent);
+    if (page === 'tools/avatar-cropper/index.html') assertToolContent(dom, locale, toolPageContents['avatar-cropper'], 7);
     if (page === 'tools/palette-extractor/index.html') assertToolContent(dom, locale, paletteExtractorContent, 5);
     if (page === 'tools/image-compressor/index.html') assertToolContent(dom, locale, imageCompressorContent, 4, 3);
     if (page === 'tools/comic-page-organizer/index.html') assertToolContent(dom, locale, comicPageOrganizerContent, 4, 3);
@@ -1992,6 +1993,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     }
   }
   const pickerEntries = [
+    ['avatar-cropper', 'AvatarCropper'],
     ['background-remover', 'BackgroundRemover'],
     ['color-contrast', 'ColorContrast'],
     ['image-watermark', 'ImageWatermark'],

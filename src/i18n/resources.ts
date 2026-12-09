@@ -4,6 +4,7 @@ import * as backgroundRemover from './resources/background-remover';
 import * as batchFileRenamer from './resources/batch-file-renamer';
 import * as codeImageGenerator from './resources/code-image-generator';
 import * as colorContrast from './resources/color-contrast';
+import * as avatarCropper from './resources/avatar-cropper';
 import * as discordToTelegramSticker from './resources/discord-to-telegram-sticker';
 import * as comicPageOrganizer from './resources/comic-page-organizer';
 import * as csvJsonConverter from './resources/csv-json-converter';
@@ -47,6 +48,7 @@ export const resources = {
   "comic-page-organizer": comicPageOrganizer,
   "csv-json-converter": csvJsonConverter,
   "discord-to-telegram-sticker": discordToTelegramSticker,
+  "avatar-cropper": avatarCropper,
   "exif-metadata": exifMetadata,
   "file-hash": fileHash,
   "general": general,

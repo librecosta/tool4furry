@@ -7,13 +7,14 @@ export class ArchiveFailure extends Error {
   constructor(readonly code: 'budget' | 'changed' | 'failed' | 'timeout') {super(code);}
 }
 // Stored, non-ZIP64 output. Conservative bounds leave room for descriptors and
-// the central directory. No directory paths or case-insensitive name collisions.
-function archiveHeaders(entries: readonly {name: string}[]) {
+// the central directory. Directory paths are opt-in. Case-insensitive collisions are rejected.
+function archiveHeaders(entries: readonly {name: string}[], allowDirectories = false) {
   const names = new Set<string>(); let bytes = 22;
   if (!entries.length || entries.length >= 65535) throw new ArchiveFailure('budget');
   for (const {name} of entries) {
     const length = new TextEncoder().encode(name).length;
-    if (!length || length > 180 || /[\x00-\x1f\x7f/\\<>:"|?*]/.test(name) || name === '.' || name === '..' || names.has(name.toLowerCase())) throw new ArchiveFailure('failed');
+    const parts = allowDirectories ? name.split('/') : [name];
+    if (length > 180 || parts.some(part => !part || /[\x00-\x1f\x7f/\\<>:"|?*]/.test(part) || part === '.' || part === '..') || names.has(name.toLowerCase())) throw new ArchiveFailure('failed');
     names.add(name.toLowerCase());
     bytes += 92 + length * 2;
   }
@@ -33,7 +34,7 @@ export function archiveSize(entries: readonly ArchiveEntry[]) {
 /** One input chunk at a time. fflate emits synchronously; drain its small batch
  * before reading the next chunk, so a slow disk never accumulates an archive. */
 export async function writeZip(entries: readonly (ArchiveEntry | LazyArchiveEntry)[], sink: ArchiveSink, options: {
-  signal: AbortSignal; maxBytes: number; idleMs?: number;
+  signal: AbortSignal; maxBytes: number; idleMs?: number; allowDirectories?: boolean;
   prepare?: (entry: ArchiveEntry | LazyArchiveEntry, index: number) => Promise<void>;
   progress?: (finished: number) => void;
   beforeClose?: () => void;
@@ -64,7 +65,7 @@ export async function writeZip(entries: readonly (ArchiveEntry | LazyArchiveEntr
     for (const data of batch) await wait(() => sink.write(data));
   };
   try {
-    check(); let projected = archiveHeaders(entries);
+    check(); let projected = archiveHeaders(entries, options.allowDirectories);
     if (!Number.isSafeInteger(options.maxBytes) || options.maxBytes < 22 || options.maxBytes >= 0xffffffff || projected > options.maxBytes) throw new ArchiveFailure('budget');
     for (const entry of entries) if (typeof entry.blob !== 'function') {
       if (!Number.isSafeInteger(entry.blob.size) || entry.blob.size < 0 || entry.blob.size >= 0xffffffff) throw new ArchiveFailure('budget');

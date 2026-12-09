@@ -43,7 +43,7 @@ describe('static tool discovery', () => {
   it.each(['cn', 'global'] as const)(
     'discovers the complete Published catalog in %s',
     (region) => {
-      const entries = getCatalogEntries(region, undefined, true);
+      const entries = getCatalogEntries(region);
       expect(entries.map((entry) => [entry.id, entry.href, entry.title])).toEqual([
         ['image-converter', '/tools/image-converter/', imageConverterDefinition.copy[defaultLocale(region)]!.title],
         ['image-resize-crop', '/tools/image-resize-crop/', imageResizeCropDefinition.copy[defaultLocale(region)]!.title],
@@ -52,7 +52,7 @@ describe('static tool discovery', () => {
       ]);
       expect(getHomepageEntries(region, undefined, [], true)).toEqual([]);
       const categoryOrder = [
-        'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker', 'discord-to-telegram-sticker',
+        'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker', 'discord-to-telegram-sticker', 'avatar-cropper',
         'qr-code-generator', 'color-contrast',
         'video-frame-extractor', 'code-image-generator', 'svg-converter',
         'audio-trimmer',
@@ -67,7 +67,10 @@ describe('static tool discovery', () => {
       expect(entries.find(entry => entry.id === 'discord-to-telegram-sticker')).toMatchObject({
         status: 'published', href: '/tools/discord-to-telegram-sticker/',
       });
-      expect(getCatalogEntries(region)).toEqual(entries.filter(entry => entry.status === 'published'));
+      expect(entries.find(entry => entry.id === 'avatar-cropper')).toMatchObject({
+        status: 'published', href: '/tools/avatar-cropper/', roles: ['painter', 'operations'],
+      });
+      expect(entries).toEqual(getCatalogEntries(region, undefined, true).filter(entry => entry.status === 'published'));
       expect(getHomepageEntries(region).map(entry => entry.id)).toEqual([
         'image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover', 'telegram-sticker-maker',
       ]);

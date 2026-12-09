@@ -57,7 +57,7 @@ describe('delivered pixel tool icons', () => {
     for (const id of ['unknown', 'fixture-1', '__proto__', 'constructor']) expect(getToolIcon(id)).toBeUndefined();
   });
 
-  it.each(['telegram-sticker-maker', 'discord-to-telegram-sticker'])(
+  it.each(['telegram-sticker-maker', 'discord-to-telegram-sticker', 'avatar-cropper'])(
     '%s keeps solid pixels with three pixels of transparent padding', id => {
       const icon = pixels(id, 32);
       for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
