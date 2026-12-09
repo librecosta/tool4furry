@@ -1,6 +1,6 @@
 import { toBlob } from '../image/browser-codec';
 import { mime, type NativeImageFormat } from '../image/types';
-import { canine, canineView, isSlot } from './canine';
+import { isSlot, templates, type CharacterArt } from './templates';
 import { slots, type Colors, type Palette, type Slot } from './palette';
 
 export const cardSize = { width: 1600, height: 1000 };
@@ -8,7 +8,7 @@ const paper = '#F5F0EA';
 const text = '#282431';
 const muted = '#5D5663';
 const strip = [36, 28, 9, 9, 9, 9];
-let paths: Path2D[] | undefined;
+const vectorPaths = new WeakMap<CharacterArt, Path2D[]>();
 
 type CardBrand = { symbol: HTMLImageElement; lockup: HTMLImageElement };
 let brandImages: Promise<CardBrand> | undefined;
@@ -44,18 +44,21 @@ function drawBrand(ctx: CanvasRenderingContext2D, { symbol, lockup }: CardBrand,
   ctx.restore();
 }
 
-function drawCanine(ctx: CanvasRenderingContext2D, colors: Colors, x: number, y: number, height: number) {
-  paths ??= canine.map(shape => new Path2D(shape.d));
+function drawCharacter(ctx: CanvasRenderingContext2D, art: CharacterArt, colors: Colors, x: number, y: number, scale: number) {
+  let paths = vectorPaths.get(art);
+  if (!paths) {
+    paths = art.paths.map(shape => new Path2D(shape.d));
+    vectorPaths.set(art, paths);
+  }
   ctx.save();
   ctx.translate(x, y);
-  const scale = height / canineView.height;
   ctx.scale(scale, scale);
-  canine.forEach(({ fill, opacity }, index) => {
-    const path = paths![index];
+  for (const [index, { fill, opacity }] of art.paths.entries()) {
+    const path = paths[index];
     ctx.globalAlpha = opacity ?? 1;
     ctx.fillStyle = isSlot(fill) ? colors[fill] : fill;
     ctx.fill(path, 'evenodd');
-  });
+  }
   ctx.restore();
 }
 
@@ -152,18 +155,22 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
 
   const hasIdentity = Boolean(heading || body);
   const figureX = hasIdentity ? 1240 : cardSize.width / 2;
-  const figureHeight = hasIdentity ? Math.min(386, Math.max(320, textBottom - headerTop)) : 288;
-  const figureWidth = figureHeight * canineView.width / canineView.height;
+  const { art } = templates[palette.template];
+  const figureBoxHeight = hasIdentity ? Math.min(386, Math.max(320, textBottom - headerTop)) : 288;
+  const scale = Math.min(figureBoxHeight / art.view.height, 480 / art.view.width);
+  const figureWidth = art.view.width * scale;
+  const figureHeight = art.view.height * scale;
+  const figureTop = headerTop + (figureBoxHeight - figureHeight) / 2;
   ctx.beginPath();
-  ctx.ellipse(figureX, headerTop + figureHeight / 2, figureWidth * 0.65, figureHeight * 0.45, 0, 0, 2 * Math.PI);
+  ctx.ellipse(figureX, figureTop + figureHeight / 2, Math.min(268, figureWidth * 0.65), figureHeight * 0.45, 0, 0, 2 * Math.PI);
   ctx.fillStyle = '#EAE1E7';
   ctx.fill();
-  drawCanine(ctx, palette.colors, figureX - figureWidth / 2, headerTop, figureHeight);
+  drawCharacter(ctx, art, palette.colors, figureX - figureWidth / 2, figureTop, scale);
   if (brand) drawBrand(ctx, brand, inset, headerTop, brandHeight);
   if (heading) drawText(ctx, heading, textInset, textTop, text);
   if (body) drawText(ctx, body, textInset, descriptionTop, muted);
 
-  const stripTop = Math.max(textBottom, headerTop + figureHeight) + 26;
+  const stripTop = Math.max(textBottom, headerTop + figureBoxHeight) + 26;
   const stripHeight = 84;
   ctx.save();
   ctx.beginPath();

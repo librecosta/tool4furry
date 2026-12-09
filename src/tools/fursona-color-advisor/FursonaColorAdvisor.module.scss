@@ -56,6 +56,38 @@
   align-items: center;
 }
 
+.preview {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.5rem;
+}
+
+.pickerScroll {
+  min-inline-size: 0;
+  overflow-x: auto;
+  padding-block-end: 0.25rem;
+}
+
+.templates {
+  min-inline-size: max-content;
+}
+
+.templates .templateButton {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  min-inline-size: 3.5rem;
+  padding: 0.25rem 0.5rem;
+  block-size: auto;
+  white-space: nowrap;
+  font-size: 0.75rem;
+
+  img {
+    display: block;
+    object-fit: contain;
+  }
+}
+
 .stage {
   isolation: isolate;
   display: grid;
@@ -82,9 +114,9 @@
   @include image-preview.checkerboard(var(--t4f-preview-checker), transparent);
 }
 
-.canine {
+.character {
   display: block;
-  inline-size: min(100%, 23rem);
+  inline-size: 100%;
   block-size: 25rem;
   overflow: visible;
   -webkit-touch-callout: none;
@@ -260,8 +292,7 @@ button.inlineValue:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .canine {
-    inline-size: min(100%, 18rem);
+  .character {
     block-size: 20rem;
   }
 

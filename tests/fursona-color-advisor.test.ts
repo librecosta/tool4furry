@@ -1,14 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { canine, isSlot } from '../src/tools/fursona-color-advisor/canine';
+import { isSlot, templateIds, templates } from '../src/tools/fursona-color-advisor/templates';
 import {
-  applyPreset, initialPalette, paletteFromHash, paletteHistory, presets, regenerate, setSlotColor,
+  applyPreset, createPalette, initialPalette, paletteFromHash, paletteHistory, regenerate, selectTemplate, setSlotColor,
   shareUrl, slots, swapFurColors, type History,
 } from '../src/tools/fursona-color-advisor/palette';
 
 describe('fursona palette', () => {
-  it('uses all six semantic roles in the one template and default palette', () => {
-    expect([...new Set(canine.map(shape => shape.fill).filter(isSlot))].sort()).toEqual([...slots].sort());
-    expect(slots.map(slot => initialPalette.colors[slot])).toEqual(presets.warm);
+  it('uses all six semantic roles with distinct art and the template’s Classic palette', () => {
+    expect(templateIds).toEqual(['wolf', 'dragon', 'jaguar', 'tiger', 'snow-leopard', 'hyena', 'shark', 'lion']);
+    expect(initialPalette.template).toBe('wolf');
+    expect(Object.values(initialPalette.colors)).toEqual(['#C88748', '#F2E1C9', '#654C43', '#E5AF57', '#5596BF', '#443B40']);
+    expect(new Set(templateIds.map(id => templates[id].art.paths[0].d)).size).toBe(templateIds.length);
+    for (const id of templateIds) {
+      const { art, classic, uses } = templates[id];
+      expect([...new Set(art.paths.map(shape => shape.fill).filter(isSlot))].sort()).toEqual([...slots].sort());
+      expect(new Set(uses).size).toBe(slots.length);
+      expect(Object.values(createPalette(id).colors)).toEqual(classic);
+      expect(Object.values(applyPreset(createPalette(id), 'classic').colors)).toEqual(classic);
+    }
   });
 
   it('applies preset values to unlocked slots and regenerates around the current base', () => {
@@ -29,20 +38,24 @@ describe('fursona palette', () => {
   });
 
   it('restores the multiline description and locked slots from a region-preserving fragment', () => {
-    const palette = {
-      ...initialPalette, name: '霜夜 Ember 🐾', description: '狼 & 狐\n\nFrom the northern forest.',
-      locked: { ...initialPalette.locked, eyes: true },
-      labels: { ...initialPalette.labels, 'nose-pads': '鼻与爪 / Pads' },
-    };
-    const json = JSON.stringify(palette);
-    const url = new URL(shareUrl('https://example.test/zh/tools/fursona-color-advisor/?view=dev#old', palette));
-    expect(url.origin + url.pathname + url.search).toBe('https://example.test/zh/tools/fursona-color-advisor/?view=dev');
-    expect(paletteFromHash(url.hash)).toEqual(palette);
+    for (const id of templateIds) {
+      const palette = {
+        ...createPalette(id), name: '霜夜 Ember 🐾', description: '狼 & 狐\n\nFrom the northern forest.',
+        locked: { ...initialPalette.locked, eyes: true },
+        labels: { ...initialPalette.labels, accent: 'Detail color' },
+      };
+      const url = new URL(shareUrl('https://example.test/zh/tools/fursona-color-advisor/?view=dev#old', palette));
+      expect(url.origin + url.pathname + url.search).toBe('https://example.test/zh/tools/fursona-color-advisor/?view=dev');
+      expect(paletteFromHash(url.hash)).toEqual(palette);
+    }
+    const json = JSON.stringify(initialPalette);
     expect(paletteFromHash('#ordinary-anchor')).toBeUndefined();
     const fragment = (value: string) => '#' + new URLSearchParams({ palette: value }).toString();
     expect(() => paletteFromHash(fragment(json.replace('"version":1', '"version":2')))).toThrow();
+    expect(() => paletteFromHash(fragment(json.replace('"wolf"', '"unknown"')))).toThrow();
     expect(() => paletteFromHash(fragment(json.replace('#5596BF', 'red')))).toThrow();
-    expect(() => paletteFromHash(fragment(json.replace('"eyes":true', '"eyes":0')))).toThrow();
+    expect(() => paletteFromHash(fragment(json.replace('"eyes":false', '"eyes":0')))).toThrow();
+    expect(paletteFromHash(fragment(json.replace('"wolf"', '"canine"').replace('"classic"', '"warm"')))).toEqual(initialPalette);
   });
 
   it('rejects color writes and swaps against the latest locked palette without adding history', () => {
@@ -62,7 +75,25 @@ describe('fursona palette', () => {
     const edit = paletteHistory(first, { type: 'edit', edit: palette => applyPreset(palette, 'forest') });
     const undone = paletteHistory(edit, { type: 'undo' });
     expect(undone.present).toBe(first.present);
-    expect(paletteHistory(undone, { type: 'edit', edit: palette => applyPreset(palette, 'warm') })).toBe(undone);
+    expect(paletteHistory(undone, { type: 'edit', edit: palette => applyPreset(palette, 'classic') })).toBe(undone);
     expect(paletteHistory(undone, { type: 'redo' })).toEqual(edit);
+  });
+
+  it('switches templates in one history entry and keeps character text', () => {
+    const custom = {
+      ...applyPreset(initialPalette, 'glacier'),
+      locked: { ...initialPalette.locked, eyes: true },
+      labels: { ...initialPalette.labels, base: 'Pelt' },
+      name: 'Ember',
+      description: 'From the north.\nLikes snow.',
+    };
+    const history: History = { past: [], present: custom, future: [] };
+    const switched = paletteHistory(history, { type: 'edit', edit: palette => selectTemplate(palette, 'shark') });
+    expect(switched.past).toEqual([custom]);
+    expect(switched.present).toEqual({ ...createPalette('shark'), name: custom.name, description: custom.description });
+    const reverted = paletteHistory(switched, { type: 'undo' });
+    expect(reverted.present).toEqual(custom);
+    expect(paletteHistory(reverted, { type: 'redo' })).toEqual(switched);
+    expect(selectTemplate(custom, 'wolf')).toBe(custom);
   });
 });

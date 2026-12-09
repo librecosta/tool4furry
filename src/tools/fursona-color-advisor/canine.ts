@@ -1,8 +1,6 @@
-import type { Slot } from './palette';
+import type { Shape } from './templates';
 
 export const canineView = { width: 866, height: 1413 };
-type Fill = Slot | `#${string}`;
-type Shape = { d: string; fill: Fill; opacity?: number };
 
 const ink = '#251008';
 const eyeInk = '#09090C';
@@ -1772,7 +1770,3 @@ export const canine: readonly Shape[] = [
     C489.33,676.69 488,677.02 488.5,675.19 Z
   ` },
 ];
-
-export function isSlot(fill: Fill): fill is Slot {
-  return !fill.startsWith('#');
-}

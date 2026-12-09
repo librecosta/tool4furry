@@ -16,16 +16,24 @@ import { normalizeHex } from '../image/color';
 import { extension, type NativeImageFormat } from '../image/types';
 import { useScreenColorPicker } from '../image/use-screen-color-picker';
 import type { ToolProps } from '../types';
-import { canine, canineView, isSlot } from './canine';
 import { drawCard, exportCard, loadCardBrand, loadCardFonts } from './card';
-import { applyPreset, initialPalette, paletteFromHash, paletteHistory, regenerate, setSlotColor,
+import { applyPreset, createPalette, initialPalette, paletteFromHash, paletteHistory, regenerate, selectTemplate, setSlotColor,
   shareUrl, slots, styles, swapFurColors, textLimits, type Edit, type Palette, type Slot } from './palette';
+import { isSlot, templateIds, templates, type TemplateId } from './templates';
+import dragonPortrait from './templates/dragon.webp?url&no-inline';
+import hyenaPortrait from './templates/hyena.webp?url&no-inline';
+import jaguarPortrait from './templates/jaguar.webp?url&no-inline';
+import lionPortrait from './templates/lion.webp?url&no-inline';
+import sharkPortrait from './templates/shark.webp?url&no-inline';
+import snowLeopardPortrait from './templates/snow-leopard.webp?url&no-inline';
+import tigerPortrait from './templates/tiger.webp?url&no-inline';
+import wolfPortrait from './templates/wolf.webp?url&no-inline';
 import s from './FursonaColorAdvisor.module.scss';
 
 const backgrounds = ['lightBg', 'darkBg', 'transparentBg'] as const;
 const initials = { past: [], present: initialPalette, future: [] };
 const styleLabels = {
-  warm: 'fursona-color-advisor.warm',
+  classic: 'fursona-color-advisor.classic',
   glacier: 'fursona-color-advisor.glacier',
   twilight: 'fursona-color-advisor.twilight',
   forest: 'fursona-color-advisor.forest',
@@ -38,14 +46,16 @@ const backgroundLabels = {
   darkBg: 'fursona-color-advisor.darkBg',
   transparentBg: 'fursona-color-advisor.transparentBg',
 } as const;
-const slotLabels = {
-  base: 'fursona-color-advisor.base',
-  secondary: 'fursona-color-advisor.secondary',
-  markings: 'fursona-color-advisor.markings',
-  accent: 'fursona-color-advisor.accent',
-  eyes: 'fursona-color-advisor.eyes',
-  'nose-pads': 'fursona-color-advisor.nose-pads',
-} as const;
+const portraits = {
+  wolf: wolfPortrait,
+  dragon: dragonPortrait,
+  jaguar: jaguarPortrait,
+  tiger: tigerPortrait,
+  'snow-leopard': snowLeopardPortrait,
+  hyena: hyenaPortrait,
+  shark: sharkPortrait,
+  lion: lionPortrait,
+} satisfies Record<TemplateId, string>;
 const exportFormats = [
   { value: 'jpeg', label: 'JPG' }, { value: 'png', label: 'PNG' }, { value: 'webp', label: 'WebP' },
 ] as const;
@@ -76,7 +86,10 @@ function InlineField({ label, value, placeholder, kind, maxLength, invalid, read
       className={[className, s.inlineEdit].join(' ')} value={draft} placeholder={placeholder} maxLength={maxLength}
       spellCheck={false} autoComplete="off"
       onChange={event => setDraft(event.target.value)}
-      onBlur={() => finish(true)}
+      onBlur={event => {
+        const next = event.relatedTarget;
+        finish(!(next instanceof Element && next.closest('[data-template-picker] button[aria-pressed="false"]')));
+      }}
       onKeyDown={event => {
         if (event.nativeEvent.isComposing || (event.key !== 'Enter' && event.key !== 'Escape')) return;
         event.preventDefault();
@@ -96,16 +109,15 @@ function InlineField({ label, value, placeholder, kind, maxLength, invalid, read
   </button>;
 }
 
-function PaletteSlot({ slot, palette, active, t, locale, select, commit, copy, badHex, setPickerColor,
+function PaletteSlot({ slot, name, palette, active, t, locale, select, commit, copy, badHex, setPickerColor,
   onColor, onLock, onPick, picking }: {
-  slot: Slot; palette: Palette; active: boolean; t: Translate; locale: string;
+  slot: Slot; name: string; palette: Palette; active: boolean; t: Translate; locale: string;
   select: () => void; commit: (edit: Edit) => void; copy: (value: string) => void; badHex: () => void;
   setPickerColor: (slot: Slot, value?: string) => void;
   onColor: (value: string) => void; onLock: () => void; onPick?: () => void; picking: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const hasPreview = useRef(false);
-  const name = t(slotLabels[slot]);
   const editLabel = t('fursona-color-advisor.editColor', { slot: name });
   const lockLabel = t('fursona-color-advisor.lock', { slot: name });
   const hex = palette.colors[slot];
@@ -196,14 +208,18 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
     setDraft(undefined);
   };
   const palette = history.present;
+  const { art, name, uses } = templates[palette.template];
+  const templateName = t(name);
+  const names = uses.map(use => t(use));
   const view = draft ? setSlotColor(palette, draft.slot, draft.hex) : palette;
-  const labels = Object.fromEntries(slots.map(slot => [slot, palette.labels[slot] || t(slotLabels[slot])])) as Record<Slot, string>;
+  const labels = Object.fromEntries(slots.map((slot, index) => [slot, palette.labels[slot] || names[index]])) as Record<Slot, string>;
 
   const readHash = useEffectEvent(() => {
     try {
       const shared = paletteFromHash(window.location.hash);
       if (shared) {
         cancelColorEdits();
+        setActive(undefined);
         commit(() => shared);
       }
     } catch {
@@ -277,7 +293,7 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
       if (active) paintPreview();
     }).catch(() => { /* The preview uses available system fonts. */ });
     return () => { active = false; };
-  }, [locale, palette.name, palette.description, palette.labels]);
+  }, [locale, palette.template, palette.name, palette.description, palette.labels]);
 
   return <div className={s.workspace}>
     <div className={s.toolbar}>
@@ -302,19 +318,21 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
         </Button>
         <ActionButton label={t('fursona-color-advisor.undo')} disabled={!history.past.length} onClick={() => {
           cancelColorEdits();
+          if (history.past.at(-1)?.template !== palette.template) setActive(undefined);
           dispatch({ type: 'undo' });
         }}>
           <ArrowUUpLeftIcon size={18} aria-hidden />
         </ActionButton>
         <ActionButton label={t('fursona-color-advisor.redo')} disabled={!history.future.length} onClick={() => {
           cancelColorEdits();
+          if (history.future[0]?.template !== palette.template) setActive(undefined);
           dispatch({ type: 'redo' });
         }}>
           <ArrowUUpRightIcon size={18} aria-hidden />
         </ActionButton>
         <ActionButton label={t('fursona-color-advisor.reset')} onClick={() => {
           cancelColorEdits();
-          commit(() => initialPalette);
+          commit(current => createPalette(current.template));
         }}>
           <ArrowCounterClockwiseIcon size={18} aria-hidden />
         </ActionButton>
@@ -322,24 +340,41 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
     </div>
 
     <div className={s.editor}>
-      <div className={s.stage} data-background={background} onClick={event => {
-        if (!(event.target instanceof Element) || !event.target.closest('[data-region], button')) setActive(undefined);
-      }}>
-        <svg role="img" aria-label={t('fursona-color-advisor.preview')} className={s.canine}
-          onContextMenu={event => event.preventDefault()} onDragStart={event => event.preventDefault()}
-          viewBox={`0 0 ${canineView.width} ${canineView.height}`} fillRule="evenodd">
-          {canine.map(({ d, fill, opacity }, index) => {
-            const slot = isSlot(fill) ? fill : undefined;
-            return <path key={index} d={d} fill={slot ? view.colors[slot] : fill} opacity={opacity} data-region={slot}
-              onClick={slot ? () => selectSlot(slot) : undefined} />;
-          })}
-        </svg>
-        <SegmentedControl density="compact" className={s.backgrounds} label={t('fursona-color-advisor.background')}
-          value={background} items={backgrounds.map(value => ({ value, label: t(backgroundLabels[value]) }))}
-          onValueChange={setBackground} />
+      <div className={s.preview}>
+        <div data-template-picker className={s.pickerScroll}>
+          <SegmentedControl className={s.templates} itemClassName={s.templateButton} density="compact"
+            label={t('fursona-color-advisor.template')} value={palette.template}
+            items={templateIds.map(id => ({ value: id, label: <>
+              <img src={portraits[id]} alt="" width={35} height={35} draggable={false} />
+              <span>{t(templates[id].name)}</span>
+            </> }))}
+            onValueChange={id => {
+              if (id === palette.template) return;
+              cancelColorEdits();
+              setActive(undefined);
+              commit(current => selectTemplate(current, id));
+            }} />
+        </div>
+        <div className={s.stage} data-background={background} onClick={event => {
+          if (!(event.target instanceof Element) || !event.target.closest('[data-region], button')) setActive(undefined);
+        }}>
+          <svg role="img" aria-label={t('fursona-color-advisor.preview', { name: templateName })} className={s.character}
+            onContextMenu={event => event.preventDefault()} onDragStart={event => event.preventDefault()}
+            viewBox={`0 0 ${art.view.width} ${art.view.height}`} fillRule="evenodd">
+            {art.paths.map(({ d, fill, opacity }, index) => {
+              const slot = isSlot(fill) ? fill : undefined;
+              return <path key={index} d={d} fill={slot ? view.colors[slot] : fill} opacity={opacity} data-region={slot}
+                onClick={slot ? () => selectSlot(slot) : undefined} />;
+            })}
+          </svg>
+          <SegmentedControl density="compact" className={s.backgrounds} label={t('fursona-color-advisor.background')}
+            value={background} items={backgrounds.map(value => ({ value, label: t(backgroundLabels[value]) }))}
+            onValueChange={setBackground} />
+        </div>
       </div>
       <section className={s.slots} ref={editor} aria-label={t('fursona-color-advisor.colors')}>
-        {slots.map(slot => <PaletteSlot key={slot} slot={slot} palette={view} active={active === slot} t={t} locale={locale}
+        {slots.map((slot, index) => <PaletteSlot key={`${palette.template}:${slot}`} slot={slot} name={names[index]} palette={view}
+          active={active === slot} t={t} locale={locale}
           select={() => setActive(slot)} commit={commit} copy={copy}
           badHex={() => notify({ title: t('fursona-color-advisor.invalidHex'), type: 'error' })}
           setPickerColor={(key, hex) => {

@@ -1,10 +1,10 @@
 import { hexColor, normalizeHex, rgb, type RGB } from '../image/color';
+import { defaultTemplate, isTemplateId, templates, type TemplateId } from './templates';
 
 export const slots = ['base', 'secondary', 'markings', 'accent', 'eyes', 'nose-pads'] as const;
 export type Slot = (typeof slots)[number];
 export type Colors = Record<Slot, string>;
 export const presets = {
-  warm: ['#C88748', '#F2E1C9', '#654C43', '#E5AF57', '#5596BF', '#443B40'],
   glacier: ['#748BA1', '#E7E4DC', '#344658', '#B6CCD7', '#DBA650', '#454852'],
   twilight: ['#776C9C', '#E5D7E6', '#42384F', '#C68DAB', '#EAC579', '#403643'],
   forest: ['#737D59', '#E0D8BC', '#3C493A', '#C29D59', '#C5A963', '#454139'],
@@ -12,14 +12,13 @@ export const presets = {
   dark: ['#383B48', '#AAA4B2', '#24242E', '#D09A51', '#F0C47D', '#5E535C'],
   neon: ['#323044', '#D7D9EA', '#52446B', '#F46BB5', '#70E8EA', '#292735'],
 } as const;
-export type Style = keyof typeof presets;
-export const styles = Object.keys(presets) as Style[];
-export const template = 'canine';
+export type Style = 'classic' | keyof typeof presets;
+export const styles: readonly Style[] = ['classic', 'glacier', 'twilight', 'forest', 'pastel', 'dark', 'neon'];
 export const textLimits = { name: 80, description: 400, label: 40 };
 
 export type Palette = {
   version: 1;
-  template: typeof template;
+  template: TemplateId;
   style: Style;
   colors: Colors;
   locked: Record<Slot, boolean>;
@@ -32,16 +31,29 @@ function bySlot<T>(get: (slot: Slot, index: number) => T): Record<Slot, T> {
   return Object.fromEntries(slots.map((slot, index) => [slot, get(slot, index)])) as Record<Slot, T>;
 }
 
-export const initialPalette: Palette = {
-  version: 1,
-  template,
-  style: 'warm',
-  colors: bySlot((_, index) => presets.warm[index]),
-  locked: bySlot(() => false),
-  labels: bySlot(() => ''),
-  name: '',
-  description: '',
-};
+export function createPalette(template = defaultTemplate): Palette {
+  return {
+    version: 1,
+    template,
+    style: 'classic',
+    colors: bySlot((_, index) => templates[template].classic[index]),
+    locked: bySlot(() => false),
+    labels: bySlot(() => ''),
+    name: '',
+    description: '',
+  };
+}
+
+export const initialPalette = createPalette();
+
+export function selectTemplate(palette: Palette, id: TemplateId): Palette {
+  if (palette.template === id) return palette;
+  return { ...createPalette(id), name: palette.name, description: palette.description };
+}
+
+function referenceColors(template: TemplateId, style: Style) {
+  return style === 'classic' ? templates[template].classic : presets[style];
+}
 
 export function setSlotColor(palette: Palette, slot: Slot, value: string): Palette {
   const color = normalizeHex(value);
@@ -56,7 +68,8 @@ export function swapFurColors(palette: Palette): Palette {
 }
 
 export function applyPreset(palette: Palette, style: Style): Palette {
-  const colors = bySlot((slot, index) => palette.locked[slot] ? palette.colors[slot] : presets[style][index]);
+  const reference = referenceColors(palette.template, style);
+  const colors = bySlot((slot, index) => palette.locked[slot] ? palette.colors[slot] : reference[index]);
   return { ...palette, style, colors };
 }
 
@@ -103,7 +116,7 @@ function fromLch(lightness: number, chroma: number, hue: number) {
 }
 
 export function regenerate(palette: Palette, random = Math.random): Palette {
-  const reference = presets[palette.style].map(toLch);
+  const reference = referenceColors(palette.template, palette.style).map(toLch);
   const [baseL, baseC, baseH] = toLch(palette.colors.base);
   const [refL, refC, refH] = reference[0];
   const warmer = (random() - 0.5) * 0.55;
@@ -125,14 +138,15 @@ function record(value: unknown): value is Record<string, unknown> {
 function parsePalette(json: string): Palette {
   const data: unknown = JSON.parse(json);
   if (!record(data)) throw new Error('palette');
-  const { colors, labels, locked, name, description, style } = data;
-  if (data.version !== 1 || data.template !== template || typeof style !== 'string' ||
+  const { colors, labels, locked, name, description } = data;
+  const template = data.template === 'canine' ? defaultTemplate : data.template;
+  const style = data.style === 'warm' ? 'classic' : data.style;
+  if (data.version !== 1 || !isTemplateId(template) || typeof style !== 'string' ||
     !styles.includes(style as Style) || !record(colors) || !record(locked) || !record(labels) ||
     typeof name !== 'string' || name.length > textLimits.name ||
     typeof description !== 'string' || description.length > textLimits.description) throw new Error('palette');
 
-  const palette: Palette = { ...initialPalette, style: style as Style, name, description,
-    colors: { ...initialPalette.colors }, locked: { ...initialPalette.locked }, labels: { ...initialPalette.labels } };
+  const palette: Palette = { ...createPalette(template), style: style as Style, name, description };
   for (const slot of slots) {
     const color = colors[slot], lock = locked[slot], label = labels[slot];
     const hex = typeof color === 'string' && normalizeHex(color);
