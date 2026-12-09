@@ -88,7 +88,7 @@ function InlineField({ label, value, placeholder, kind, maxLength, invalid, read
       onChange={event => setDraft(event.target.value)}
       onBlur={event => {
         const next = event.relatedTarget;
-        finish(!(next instanceof Element && next.closest('[data-template-picker] button[aria-pressed="false"]')));
+        finish(!(next instanceof Element && next.closest(`.${s.templates} button[aria-pressed="false"]`)));
       }}
       onKeyDown={event => {
         if (event.nativeEvent.isComposing || (event.key !== 'Enter' && event.key !== 'Escape')) return;
@@ -340,39 +340,35 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
     </div>
 
     <div className={s.editor}>
-      <div className={s.preview}>
-        <div data-template-picker className={s.pickerScroll}>
-          <SegmentedControl className={s.templates} itemClassName={s.templateButton} density="compact"
-            label={t('fursona-color-advisor.template')} value={palette.template}
-            items={templateIds.map(id => ({ value: id, label: <>
-              <img src={portraits[id]} alt="" width={35} height={35} draggable={false} />
-              <span>{t(templates[id].name)}</span>
-            </> }))}
-            onValueChange={id => {
-              if (id === palette.template) return;
-              cancelColorEdits();
-              setActive(undefined);
-              commit(current => selectTemplate(current, id));
-            }} />
-        </div>
-        <div className={s.stage} data-background={background} onClick={event => {
-          if (!(event.target instanceof Element) || !event.target.closest('[data-region], button')) setActive(undefined);
-        }}>
-          <svg role="img" aria-label={t('fursona-color-advisor.preview', { name: templateName })} className={s.character}
-            onContextMenu={event => event.preventDefault()} onDragStart={event => event.preventDefault()}
-            viewBox={`0 0 ${art.view.width} ${art.view.height}`} fillRule="evenodd">
-            {art.paths.map(({ d, fill, opacity }, index) => {
-              const slot = isSlot(fill) ? fill : undefined;
-              return <path key={index} d={d} fill={slot ? view.colors[slot] : fill} opacity={opacity} data-region={slot}
-                onClick={slot ? () => selectSlot(slot) : undefined} />;
-            })}
-          </svg>
-          <SegmentedControl density="compact" className={s.backgrounds} label={t('fursona-color-advisor.background')}
-            value={background} items={backgrounds.map(value => ({ value, label: t(backgroundLabels[value]) }))}
-            onValueChange={setBackground} />
-        </div>
+      <div className={s.stage} data-background={background} onClick={event => {
+        if (!(event.target instanceof Element) || !event.target.closest('[data-region], button')) setActive(undefined);
+      }}>
+        <svg role="img" aria-label={t('fursona-color-advisor.preview', { name: templateName })} className={s.character}
+          onContextMenu={event => event.preventDefault()} onDragStart={event => event.preventDefault()}
+          viewBox={`0 0 ${art.view.width} ${art.view.height}`} fillRule="evenodd">
+          {art.paths.map(({ d, fill, opacity }, index) => {
+            const slot = isSlot(fill) ? fill : undefined;
+            return <path key={index} d={d} fill={slot ? view.colors[slot] : fill} opacity={opacity} data-region={slot}
+              onClick={slot ? () => selectSlot(slot) : undefined} />;
+          })}
+        </svg>
+        <SegmentedControl density="compact" className={s.backgrounds} label={t('fursona-color-advisor.background')}
+          value={background} items={backgrounds.map(value => ({ value, label: t(backgroundLabels[value]) }))}
+          onValueChange={setBackground} />
       </div>
       <section className={s.slots} ref={editor} aria-label={t('fursona-color-advisor.colors')}>
+        <SegmentedControl className={s.templates} itemClassName={s.templateButton} density="compact"
+          label={t('fursona-color-advisor.template')} value={palette.template}
+          items={templateIds.map(id => ({ value: id, label: <>
+            <img src={portraits[id]} alt="" width={35} height={35} draggable={false} />
+            <span>{t(templates[id].name)}</span>
+          </> }))}
+          onValueChange={id => {
+            if (id === palette.template) return;
+            cancelColorEdits();
+            setActive(undefined);
+            commit(current => selectTemplate(current, id));
+          }} />
         {slots.map((slot, index) => <PaletteSlot key={`${palette.template}:${slot}`} slot={slot} name={names[index]} palette={view}
           active={active === slot} t={t} locale={locale}
           select={() => setActive(slot)} commit={commit} copy={copy}

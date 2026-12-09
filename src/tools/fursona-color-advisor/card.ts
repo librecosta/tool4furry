@@ -134,93 +134,77 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, cardSize.width, cardSize.height);
   ctx.textBaseline = 'top';
-  const inset = 76;
-  const contentWidth = cardSize.width - inset * 2;
-  const headerTop = 40;
-  const brandHeight = 52;
-  const textInset = inset + 76;
-  const textTop = headerTop + brandHeight + 16;
-  const textWidth = 960 - textInset;
-  const headerLimit = 444;
+
+  const inset = 72;
+  const top = 64;
+  const bottom = cardSize.height - top;
+  const gap = 48;
+  const columnWidth = cardSize.width - inset * 2 - gap;
+  const infoWidth = Math.round(columnWidth * 0.56);
+  const figureX = inset + infoWidth + gap;
+  const figureWidth = columnWidth - infoWidth;
+
+  const { art } = templates[palette.template];
+  const scale = Math.min(figureWidth / art.view.width, (bottom - top) / art.view.height);
+  drawCharacter(ctx, art, palette.colors,
+    figureX + (figureWidth - art.view.width * scale) / 2,
+    top + (bottom - top - art.view.height * scale) / 2, scale);
+
+  const brandHeight = 48;
+  const textTop = top + brandHeight + 14;
+  const stripHeight = 56;
+  const beforeStrip = 22;
+  const afterStrip = 18;
+  const minRowHeight = 68;
+  // Reserve room for all six swatches before fitting the optional text.
+  const textLimit = bottom - minRowHeight * slots.length - beforeStrip - stripHeight - afterStrip;
   const name = palette.name.trim();
   const description = palette.description.trim() ? palette.description : '';
   const heading = name ? fitText(ctx, name, font, locale, {
-    width: textWidth, size: 70, minSize: 20, weight: 700, maxLines: 2,
+    width: infoWidth, size: 64, minSize: 18, weight: 700, maxLines: 2,
+    maxHeight: description ? 108 : undefined,
   }) : undefined;
-  const descriptionTop = heading ? textTop + heading.height + 12 : textTop;
+  const descriptionTop = heading ? textTop + heading.height + 10 : textTop;
   const body = description ? fitText(ctx, description, font, locale, {
-    width: textWidth, size: 37, minSize: 20, weight: 500, maxHeight: headerLimit - descriptionTop,
+    width: infoWidth, size: 32, minSize: 16, weight: 500, maxHeight: textLimit - descriptionTop,
   }) : undefined;
-  const textBottom = body ? descriptionTop + body.height : heading ? textTop + heading.height : headerTop + brandHeight;
+  const textBottom = body ? descriptionTop + body.height : heading ? textTop + heading.height : top + brandHeight;
+  if (brand) drawBrand(ctx, brand, inset, top, brandHeight);
+  if (heading) drawText(ctx, heading, inset, textTop, text);
+  if (body) drawText(ctx, body, inset, descriptionTop, muted);
 
-  const hasIdentity = Boolean(heading || body);
-  const figureX = hasIdentity ? 1240 : cardSize.width / 2;
-  const { art } = templates[palette.template];
-  const figureBoxHeight = hasIdentity ? Math.min(386, Math.max(320, textBottom - headerTop)) : 288;
-  const scale = Math.min(figureBoxHeight / art.view.height, 480 / art.view.width);
-  const figureWidth = art.view.width * scale;
-  const figureHeight = art.view.height * scale;
-  const figureTop = headerTop + (figureBoxHeight - figureHeight) / 2;
-  ctx.beginPath();
-  ctx.ellipse(figureX, figureTop + figureHeight / 2, Math.min(268, figureWidth * 0.65), figureHeight * 0.45, 0, 0, 2 * Math.PI);
-  ctx.fillStyle = '#EAE1E7';
-  ctx.fill();
-  drawCharacter(ctx, art, palette.colors, figureX - figureWidth / 2, figureTop, scale);
-  if (brand) drawBrand(ctx, brand, inset, headerTop, brandHeight);
-  if (heading) drawText(ctx, heading, textInset, textTop, text);
-  if (body) drawText(ctx, body, textInset, descriptionTop, muted);
-
-  const stripTop = Math.max(textBottom, headerTop + figureBoxHeight) + 26;
-  const stripHeight = 84;
+  const stripTop = textBottom + beforeStrip;
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(inset, stripTop, contentWidth, stripHeight, 16);
+  ctx.roundRect(inset, stripTop, infoWidth, stripHeight, 14);
   ctx.clip();
   let stripX = inset;
   slots.forEach((slot, index) => {
-    const width = contentWidth * strip[index] / 100;
+    const width = infoWidth * strip[index] / 100;
     ctx.fillStyle = palette.colors[slot];
     ctx.fillRect(stripX, stripTop, width + 0.5, stripHeight);
     stripX += width;
   });
   ctx.restore();
 
-  const gridTop = stripTop + stripHeight + 24;
-  const rowHeight = (cardSize.height - inset / 2 - gridTop) / 3;
-  const gridInset = inset + 44;
-  const columnGap = 48;
-  const columnWidth = (cardSize.width - 2 * gridInset - columnGap) / 2;
-  const tileSize = Math.min(112, rowHeight - 20);
-  const labelOffset = tileSize + 24;
-  const labelWidth = columnWidth - labelOffset;
-  const hexFont = '32px monospace';
-  const usedWidths = [0, 0];
-  const slotLabels = slots.map((slot, index) => {
-    ctx.font = `600 40px ${font}`;
-    const wraps = ctx.measureText(labels[slot]).width > labelWidth;
-    const label = fitText(ctx, labels[slot], font, locale, {
-      width: labelWidth, size: wraps ? 30 : 40, minSize: wraps ? 24 : 40, maxLines: wraps ? 2 : 1, weight: 600,
-    });
-    const labelExtent = Math.max(...label.lines.map(line => ctx.measureText(line).width));
-    ctx.font = hexFont;
-    const hexExtent = ctx.measureText(palette.colors[slot]).width;
-    const column = index % 2;
-    usedWidths[column] = Math.max(usedWidths[column], labelOffset + Math.max(labelExtent, hexExtent));
-    return label;
-  });
-  // Balance the outer margins against the rendered text instead of the two column boxes.
-  const gutter = gridInset + Math.max(0, columnWidth - Math.max(...usedWidths)) / 2;
-  const columnStarts = [gutter, cardSize.width - gutter - usedWidths[1]];
+  const listTop = stripTop + stripHeight + afterStrip;
+  const rowHeight = Math.min(104, (bottom - listTop) / slots.length);
+  const tileSize = Math.min(64, rowHeight - 14);
+  const labelX = inset + tileSize + 20;
+  const hexHeight = 26;
+  const rowTextGap = 2;
   slots.forEach((slot, index) => {
-    const x = columnStarts[index % 2];
-    const y = gridTop + Math.floor(index / 2) * rowHeight;
-    tile(ctx, palette.colors[slot], x, y + (rowHeight - tileSize) / 2, tileSize, tileSize, 13);
-    const label = slotLabels[index];
-    const labelY = y + (rowHeight - label.height - 38) / 2;
-    drawText(ctx, label, x + labelOffset, labelY, text);
+    const y = listTop + index * rowHeight;
+    tile(ctx, palette.colors[slot], inset, y + (rowHeight - tileSize) / 2, tileSize, tileSize, 11);
+    const label = fitText(ctx, labels[slot], font, locale, {
+      width: inset + infoWidth - labelX, size: 32, minSize: 16, maxLines: 2, weight: 600,
+      maxHeight: rowHeight - hexHeight - rowTextGap,
+    });
+    const labelY = y + (rowHeight - label.height - hexHeight - rowTextGap) / 2;
+    drawText(ctx, label, labelX, labelY, text);
     ctx.fillStyle = muted;
-    ctx.font = hexFont;
-    ctx.fillText(palette.colors[slot], x + labelOffset, labelY + label.height + 6);
+    ctx.font = '22px monospace';
+    ctx.fillText(palette.colors[slot], labelX, labelY + label.height + rowTextGap);
   });
   ctx.restore();
 }
