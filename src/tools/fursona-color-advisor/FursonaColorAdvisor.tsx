@@ -60,29 +60,40 @@ function InlineField({ label, value, placeholder, kind, maxLength, invalid, read
   commit: (value: string) => void;
 }) {
   const [draft, setDraft] = useState<string>();
-  const cancel = useRef(false);
-  return <input
-    aria-label={label} aria-invalid={invalid && draft !== undefined && !normalizeHex(draft) || undefined}
-    className={kind} value={draft ?? value} placeholder={placeholder} maxLength={maxLength}
-    readOnly={readOnly} spellCheck={false} autoComplete="off"
-    onFocus={event => { cancel.current = false; event.currentTarget.select(); }}
-    onChange={event => setDraft(event.target.value)}
-    onBlur={() => {
-      if (!cancel.current && draft !== undefined) commit(draft);
+  const restoreFocus = useRef(false);
+  const className = [s.inlineValue, kind].join(' ');
+  const text = value || placeholder;
+
+  if (readOnly) return <span className={className}>{text}</span>;
+
+  if (draft !== undefined) {
+    const finish = (save: boolean, focus = false) => {
+      restoreFocus.current = focus;
       setDraft(undefined);
-    }}
-    onKeyDown={event => {
-      if (event.nativeEvent.isComposing) return;
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        cancel.current = true;
-        event.currentTarget.blur();
-      } else if (event.key === 'Enter') {
+      if (save && draft !== value) commit(draft);
+    };
+    return <input autoFocus aria-label={label} aria-invalid={invalid && !normalizeHex(draft) || undefined}
+      className={[className, s.inlineEdit].join(' ')} value={draft} placeholder={placeholder} maxLength={maxLength}
+      spellCheck={false} autoComplete="off"
+      onChange={event => setDraft(event.target.value)}
+      onBlur={() => finish(true)}
+      onKeyDown={event => {
+        if (event.nativeEvent.isComposing || (event.key !== 'Enter' && event.key !== 'Escape')) return;
         event.preventDefault();
-        event.currentTarget.blur();
-      }
+        event.stopPropagation();
+        finish(event.key === 'Enter', true);
+      }} />;
+  }
+
+  return <button type="button" className={className} aria-label={label} aria-description={text}
+    ref={button => {
+      if (!button || !restoreFocus.current) return;
+      restoreFocus.current = false;
+      button.focus();
     }}
-  />;
+    onClick={() => setDraft(value)}>
+    {text}
+  </button>;
 }
 
 function PaletteSlot({ slot, palette, active, t, locale, select, commit, copy, badHex, setPickerColor,
@@ -314,22 +325,14 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
       <div className={s.stage} data-background={background} onClick={event => {
         if (!(event.target instanceof Element) || !event.target.closest('[data-region], button')) setActive(undefined);
       }}>
-        <svg role="group" aria-label={t('fursona-color-advisor.preview')} className={s.canine}
+        <svg role="img" aria-label={t('fursona-color-advisor.preview')} className={s.canine}
+          onContextMenu={event => event.preventDefault()} onDragStart={event => event.preventDefault()}
           viewBox={`0 0 ${canineView.width} ${canineView.height}`} strokeLinejoin="round" strokeLinecap="round">
-          {canine.map(({ d, fill, line, opacity }, index) => {
+          {canine.map(({ d, fill, line, opacity }) => {
             const slot = isSlot(fill) ? fill : undefined;
-            const representative = slot && canine.findIndex(shape => shape.fill === slot) === index;
             return <path key={d} d={d} fill={slot ? view.colors[slot] : fill} stroke={line ? canineInk : undefined}
               strokeWidth={line} opacity={opacity} data-region={slot}
-              role={representative ? 'button' : undefined} tabIndex={representative ? 0 : undefined}
-              aria-label={representative ? labels[slot] : undefined} aria-pressed={representative ? slot === active : undefined}
-              onClick={slot ? () => selectSlot(slot) : undefined}
-              onKeyDown={representative ? event => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  selectSlot(slot);
-                }
-              } : undefined} />;
+              onClick={slot ? () => selectSlot(slot) : undefined} />;
           })}
         </svg>
         <SegmentedControl density="compact" className={s.backgrounds} label={t('fursona-color-advisor.background')}

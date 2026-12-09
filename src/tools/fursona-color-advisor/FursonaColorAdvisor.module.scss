@@ -1,5 +1,6 @@
 @use '../../styles/image-preview';
 @use '../../styles/overlay-surface';
+@use '../../styles/field-surface' as field;
 
 .workspace {
   --field-surface: var(--t4f-input-surface);
@@ -86,9 +87,13 @@
   inline-size: min(100%, 23rem);
   max-block-size: 25rem;
   overflow: visible;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
 
   path[data-region] {
-    cursor: pointer;
+    cursor: crosshair;
   }
 
   path:not([data-region]) {
@@ -146,17 +151,44 @@
   display: grid;
 }
 
-.slotName,
-.hex {
-  background: none;
-  border: 0;
-  border-radius: var(--t4f-radius-sm);
-  color: inherit;
-  font: inherit;
-  text-overflow: ellipsis;
-  padding: 0.125rem 0.25rem;
+.inlineValue {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
   min-inline-size: 0;
   max-inline-size: 100%;
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  border-radius: var(--t4f-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button.inlineValue:hover {
+  background-color: var(--t4f-surface-hover);
+}
+
+.inlineEdit {
+  @include field.fill;
+  outline: none;
+
+  &:focus {
+    @include field.focused;
+  }
+
+  @include field.invalid;
+
+  @media (forced-colors: active) {
+    &:focus {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
 }
 
 .slotName {
@@ -173,11 +205,6 @@
   color: var(--t4f-text-secondary);
   font-family: var(--t4f-font-mono, monospace);
   font-size: 0.875rem;
-}
-
-.slotName:focus,
-.hex:focus {
-  background: var(--field-surface);
 }
 
 .swap {

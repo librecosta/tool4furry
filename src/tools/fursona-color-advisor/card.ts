@@ -29,19 +29,18 @@ export function loadCardBrand() {
   return brandImages;
 }
 
-function drawBrand(ctx: CanvasRenderingContext2D, { symbol, lockup }: CardBrand) {
+function drawBrand(ctx: CanvasRenderingContext2D, { symbol, lockup }: CardBrand, x: number, y: number, height: number) {
   // Crop the approved horizontal lockup to the wordmark and use the standalone symbol.
-  const height = 45;
   const width = 269.93794 * height / 72;
   const crop = 63.5 * height / 72;
-  const x = 1510 - width;
+  const wordmarkX = x + height - 4;
   ctx.save();
   ctx.globalAlpha = 0.52;
-  ctx.drawImage(symbol, x + crop - 48, 938, 38, 38);
+  ctx.drawImage(symbol, x - 6, y + 4, height - 8, height - 8);
   ctx.beginPath();
-  ctx.rect(x + crop, 936, width - crop, height);
+  ctx.rect(wordmarkX, y, width - crop, height);
   ctx.clip();
-  ctx.drawImage(lockup, x, 936, width, height);
+  ctx.drawImage(lockup, wordmarkX - crop, y, width, height);
   ctx.restore();
 }
 
@@ -141,58 +140,74 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, cardSize.width, cardSize.height);
   ctx.textBaseline = 'top';
+  const inset = 76;
+  const contentWidth = cardSize.width - inset * 2;
+  const headerTop = 40;
+  const brandHeight = 52;
+  const textTop = headerTop + brandHeight + 16;
+  const textWidth = 884;
+  const headerLimit = 444;
   const name = palette.name.trim();
   const description = palette.description.trim() ? palette.description : '';
-  const hasIdentity = !!(name || description);
-  const figureX = hasIdentity ? 1244 : 800;
-  const figureHeight = 420;
+  const heading = name ? fitText(ctx, name, font, locale, {
+    width: textWidth, size: 70, minSize: 20, weight: 700, maxLines: 2,
+  }) : undefined;
+  const descriptionTop = heading ? textTop + heading.height + 12 : textTop;
+  const body = description ? fitText(ctx, description, font, locale, {
+    width: textWidth, size: 37, minSize: 20, weight: 500, maxHeight: headerLimit - descriptionTop,
+  }) : undefined;
+  const textBottom = body ? descriptionTop + body.height : heading ? textTop + heading.height : headerTop + brandHeight;
+
+  const hasIdentity = Boolean(heading || body);
+  const figureX = hasIdentity ? 1240 : cardSize.width / 2;
+  const figureHeight = hasIdentity ? Math.min(386, Math.max(300, textBottom - headerTop)) : 264;
   const figureWidth = figureHeight * canineView.width / canineView.height;
   ctx.beginPath();
-  ctx.arc(figureX, 241, 192, 0, 2 * Math.PI);
+  ctx.arc(figureX, headerTop + figureHeight / 2, figureHeight * 0.45, 0, 2 * Math.PI);
   ctx.fillStyle = '#EAE1E7';
   ctx.fill();
-  drawCanine(ctx, palette.colors, figureX - figureWidth / 2, 26, figureHeight);
+  drawCanine(ctx, palette.colors, figureX - figureWidth / 2, headerTop, figureHeight);
+  if (brand) drawBrand(ctx, brand, inset, headerTop, brandHeight);
+  if (heading) drawText(ctx, heading, inset, textTop, text);
+  if (body) drawText(ctx, body, inset, descriptionTop, muted);
 
-  const heading = name ? fitText(ctx, name, font, locale, {
-    width: 868, size: 78, minSize: 20, weight: 700, maxLines: 2,
-  }) : undefined;
-  const gap = heading && description ? 20 : 0;
-  const headingHeight = heading?.height ?? 0;
-  const body = description ? fitText(ctx, description, font, locale, {
-    width: 868, size: 39, minSize: 20, weight: 500, maxHeight: 390 - headingHeight - gap,
-  }) : undefined;
-  const titleY = (468 - headingHeight - gap - (body?.height ?? 0)) / 2;
-  if (heading) drawText(ctx, heading, 90, titleY, text);
-  if (body) drawText(ctx, body, 92, titleY + headingHeight + gap, muted);
+  const stripTop = Math.max(textBottom, headerTop + figureHeight) + 26;
+  const stripHeight = 84;
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(90, 468, 1420, 108, 16);
+  ctx.roundRect(inset, stripTop, contentWidth, stripHeight, 16);
   ctx.clip();
-  let x = 90;
+  let stripX = inset;
   slots.forEach((slot, index) => {
-    const width = 1420 * strip[index] / 100;
+    const width = contentWidth * strip[index] / 100;
     ctx.fillStyle = palette.colors[slot];
-    ctx.fillRect(x, 468, width + 0.5, 108);
-    x += width;
+    ctx.fillRect(stripX, stripTop, width + 0.5, stripHeight);
+    stripX += width;
   });
   ctx.restore();
 
+  const gridTop = stripTop + stripHeight + 24;
+  const rowHeight = (cardSize.height - inset / 2 - gridTop) / 3;
+  const columnGap = 48;
+  const columnWidth = (contentWidth - columnGap) / 2;
+  const tileSize = Math.min(112, rowHeight - 20);
+  const labelOffset = tileSize + 24;
+  const labelWidth = columnWidth - labelOffset;
   slots.forEach((slot, index) => {
-    const x = 90 + index % 2 * 746;
-    const y = 606 + Math.floor(index / 2) * 110;
-    tile(ctx, palette.colors[slot], x, y, 84, 84, 13);
-    ctx.fillStyle = text;
+    const x = inset + index % 2 * (columnWidth + columnGap);
+    const y = gridTop + Math.floor(index / 2) * rowHeight;
+    tile(ctx, palette.colors[slot], x, y + (rowHeight - tileSize) / 2, tileSize, tileSize, 13);
     ctx.font = `600 40px ${font}`;
-    const wraps = ctx.measureText(labels[slot]).width > 540;
+    const wraps = ctx.measureText(labels[slot]).width > labelWidth;
     const label = fitText(ctx, labels[slot], font, locale, {
-      width: 540, size: wraps ? 30 : 40, minSize: wraps ? 24 : 40, maxLines: wraps ? 2 : 1, weight: 600,
+      width: labelWidth, size: wraps ? 30 : 40, minSize: wraps ? 24 : 40, maxLines: wraps ? 2 : 1, weight: 600,
     });
-    drawText(ctx, label, x + 106, y + 3, text);
+    const labelY = y + (rowHeight - label.height - 38) / 2;
+    drawText(ctx, label, x + labelOffset, labelY, text);
     ctx.fillStyle = muted;
     ctx.font = '32px monospace';
-    ctx.fillText(palette.colors[slot], x + 106, y + label.height + 8);
+    ctx.fillText(palette.colors[slot], x + labelOffset, labelY + label.height + 6);
   });
-  if (brand) drawBrand(ctx, brand);
   ctx.restore();
 }
 
