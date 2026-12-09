@@ -11,6 +11,7 @@ import { imageResizeCropContent } from './image-resize-crop-content';
 import { paletteExtractorContent } from './palette-extractor-content';
 import { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent } from './image-basics-content';
 import { localizedToolSeo } from './localized/tool-seo';
+import { discordStickerContent } from './localized/discord-sticker-seo';
 import { telegramStickerContent } from './localized/telegram-sticker-seo';
 
 // Astro/build only. Never import this content module from React or the registry.
@@ -32,6 +33,7 @@ const sourceContents: ToolContentMap = {
   ...generalToolboxContent,
   'background-remover': backgroundRemoverContent,
   'telegram-sticker-maker': telegramStickerContent,
+  'discord-to-telegram-sticker': discordStickerContent,
   'image-compressor': imageCompressorContent,
   'comic-page-organizer': comicPageOrganizerContent,
   'image-watermark': imageWatermarkContent,
@@ -87,15 +89,22 @@ export function assertPublishedContent(
       for (const locale of publishedLocales(region))
         getToolPageContent(tool, region, contents, false, locale);
 }
+const relatedToolPriority: Readonly<Record<string, string>> = {
+  'discord-to-telegram-sticker': 'telegram-sticker-maker',
+  'telegram-sticker-maker': 'discord-to-telegram-sticker',
+};
+
 export function getRelatedTools(
   tool: ToolDefinition,
   region: Region,
   registry = tools,
   dev = false,
 ) {
-  return getAvailableTools(region, dev, registry)
-    .filter((entry) => entry.id !== tool.id && entry.group === tool.group)
-    .slice(0, 3);
+  const related = getAvailableTools(region, dev, registry)
+    .filter(entry => entry.id !== tool.id && entry.group === tool.group);
+  const priority = relatedToolPriority[tool.id];
+  const preferred = related.find(entry => entry.id === priority);
+  return (preferred ? [preferred, ...related.filter(entry => entry !== preferred)] : related).slice(0, 3);
 }
 
 /** Catalog presentation of the existing related selection; no catalog-only fixtures. */

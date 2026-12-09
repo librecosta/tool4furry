@@ -22,8 +22,10 @@ const fontProfiles = preview =>
   [...regions[region].publishedLocales, ...(preview?.locales ?? [])].map(locale => locales[locale].fontProfile);
 const localeFonts = localeFontDelivery(fontProfiles(isolatedPreview), fontProfiles(getPageLocalePreview(region, true)));
 const toolDefines = toolBuildDefines(tools, region);
-const removalRuntimeAvailable = ['background-remover', 'telegram-sticker-maker']
+const removalModelsAvailable = ['background-remover', 'telegram-sticker-maker']
   .some(id => toolDefines[toolAvailabilityConstant(id)] === 'true');
+const removalRuntimeAvailable = removalModelsAvailable ||
+  toolDefines[toolAvailabilityConstant('discord-to-telegram-sticker')] === 'true';
 assertToolLoaderContract(tools, readFileSync(new URL('./src/tools/loaders.ts', import.meta.url), 'utf8'));
 
 function guardTranslationProjection(worker = false) {
@@ -103,7 +105,7 @@ export default defineConfig({
     react(),
     scopeToolStyles,
     localeFonts.integration,
-    ...(removalRuntimeAvailable ? [backgroundRemoverDelivery] : []),
+    ...(removalModelsAvailable ? [backgroundRemoverDelivery] : []),
     ...(region === 'global' && !selectedLocale ? [cloudflareStaticHeaders] : []),
   ],
   vite: {

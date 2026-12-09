@@ -52,7 +52,7 @@ describe('static tool discovery', () => {
       ]);
       expect(getHomepageEntries(region, undefined, [], true)).toEqual([]);
       const categoryOrder = [
-        'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker',
+        'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker', 'discord-to-telegram-sticker',
         'qr-code-generator', 'color-contrast',
         'video-frame-extractor', 'code-image-generator', 'svg-converter',
         'audio-trimmer',
@@ -65,7 +65,7 @@ describe('static tool discovery', () => {
       const sticker = entries.find(entry => entry.id === 'telegram-sticker-maker');
       expect(sticker).toMatchObject({ status: 'published', href: '/tools/telegram-sticker-maker/' });
       expect(entries.find(entry => entry.id === 'discord-to-telegram-sticker')).toMatchObject({
-        status: 'draft', href: '/tools/discord-to-telegram-sticker/',
+        status: 'published', href: '/tools/discord-to-telegram-sticker/',
       });
       expect(getCatalogEntries(region)).toEqual(entries.filter(entry => entry.status === 'published'));
       expect(getHomepageEntries(region).map(entry => entry.id)).toEqual([
@@ -74,7 +74,7 @@ describe('static tool discovery', () => {
       for (const dev of [false, true]) {
         expect(getCatalogSections(region, undefined, dev).flatMap(section =>
           section.groups.flatMap(group => group.entries.map(entry => entry.id)),
-        )).toEqual(dev ? [...categoryOrder.slice(0, 9), 'discord-to-telegram-sticker', ...categoryOrder.slice(9)] : categoryOrder);
+        )).toEqual(categoryOrder);
       }
       expect(imageConverterDefinition.status).toBe('published');
       expect(imageResizeCropDefinition.status).toBe('published');

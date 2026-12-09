@@ -46,7 +46,7 @@ const modelNotices = tool.id === 'background-remover' && tool.status === 'publis
       locale={locale}
       client:load
     ><ToolIntro slot="intro" content={content} toolId={tool.id} /></ToolRuntime>
-    {TelegramPublishingGuide && <TelegramPublishingGuide locale={locale} />}
+    {TelegramPublishingGuide && <TelegramPublishingGuide locale={locale} discord={discordSticker} />}
     <ToolGuide content={content} related={related} locale={locale}>
       {modelNotices && <p slot="notices"><a href="/__background-remover/licenses/NOTICE.txt">{backgroundRemoverNoticesLabel[locale]}</a></p>}
     </ToolGuide>
