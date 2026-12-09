@@ -10,6 +10,7 @@ import * as comicPageOrganizer from './resources/comic-page-organizer';
 import * as csvJsonConverter from './resources/csv-json-converter';
 import * as exifMetadata from './resources/exif-metadata';
 import * as fileHash from './resources/file-hash';
+import * as fursonaColorAdvisor from './resources/fursona-color-advisor';
 import * as general from './resources/general';
 import * as imageCompressor from './resources/image-compressor';
 import * as imageConverter from './resources/image-converter';
@@ -51,6 +52,7 @@ export const resources = {
   "avatar-cropper": avatarCropper,
   "exif-metadata": exifMetadata,
   "file-hash": fileHash,
+  "fursona-color-advisor": fursonaColorAdvisor,
   "general": general,
   "image-compressor": imageCompressor,
   "image-converter": imageConverter,

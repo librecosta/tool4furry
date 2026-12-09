@@ -9,9 +9,9 @@ export const featuredToolIds = [
   'image-converter',
   'image-resize-crop',
   'qr-code-generator',
-  'image-compressor',
   'background-remover',
   'telegram-sticker-maker',
+  'fursona-color-advisor',
 ] as const;
 
 export const navigationToolIds = [
@@ -19,6 +19,7 @@ export const navigationToolIds = [
   'code-image-generator',
   'background-remover',
   'telegram-sticker-maker',
+  'fursona-color-advisor',
 ] as const;
 
 export function getNavigationEntries(

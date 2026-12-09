@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { getToolIcon, toolIcons } from '../src/site/tool-icons';
 import { tools } from '../src/tools/registry';
 
-const iconIds = tools.filter(tool => tool.status === 'published').map(tool => tool.id);
+const iconIds = Object.keys(toolIcons);
 
 // Decode the delivered non-interlaced RGBA PNGs to verify actual pixel blocks.
 function pixels(id: string, size: number) {
@@ -49,7 +49,9 @@ function pixels(id: string, size: number) {
 
 describe('delivered pixel tool icons', () => {
   it('maps the approved Registry IDs to their imported PNGs and handles unknown IDs', () => {
-    expect(Object.keys(toolIcons).sort()).toEqual([...iconIds].sort());
+    expect(iconIds).toEqual(expect.arrayContaining(tools.filter(tool => tool.status === 'published').map(tool => tool.id)));
+    expect(tools.map(tool => tool.id)).toEqual(expect.arrayContaining(iconIds));
+    expect(getToolIcon('fursona-color-advisor')).toBeDefined();
     expect(readdirSync('src/assets/tool-icons').filter(file => file.endsWith('.png')).sort())
       .toEqual(iconIds.flatMap(id => [`${id}-32.png`, `${id}-128.png`]).sort());
     for (const id of iconIds) for (const size of [32, 128] as const)
@@ -57,7 +59,7 @@ describe('delivered pixel tool icons', () => {
     for (const id of ['unknown', 'fixture-1', '__proto__', 'constructor']) expect(getToolIcon(id)).toBeUndefined();
   });
 
-  it.each(['telegram-sticker-maker', 'discord-to-telegram-sticker', 'avatar-cropper'])(
+  it.each(['telegram-sticker-maker', 'discord-to-telegram-sticker', 'avatar-cropper', 'fursona-color-advisor'])(
     '%s keeps solid pixels with three pixels of transparent padding', id => {
       const icon = pixels(id, 32);
       for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {

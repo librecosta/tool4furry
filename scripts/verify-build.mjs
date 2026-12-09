@@ -1578,6 +1578,9 @@ for (const page of htmlFiles) {
     (match) => match[1],
   );
   assert(faces.length > 0, 'Missing bundled font faces');
+  const paletteCardFont = faces.filter(face => /font-family:\s*["']?IBM Plex Mono["']?(?:;|$)/.test(face));
+  assert.equal(paletteCardFont.length, toolId === 'fursona-color-advisor' ? 1 : 0,
+    'The palette card font belongs only to Fursona Color Advisor pages');
   for (const face of faces) {
     if (/src:\s*local\(/.test(face)) {
       assert(/font-family:\s*["']?T4F (?:DM Sans|DM Mixed|Noto SC) Fallback/.test(face) &&
@@ -1590,6 +1593,12 @@ for (const page of htmlFiles) {
       /font-style:\s*normal/.test(face) && /font-display:\s*swap/.test(face),
       'Only normal swap fonts are expected',
     );
+    if (face === paletteCardFont[0]) {
+      assert(/font-weight:\s*600(?:;|$)/.test(face) &&
+        /\/_astro\/ibm-plex-mono-latin-600-normal\.[\w-]+\.woff2\b/.test(face),
+        'Palette card HEX labels use the local Latin semibold face');
+      continue;
+    }
     assert(
       /font-weight:\s*100 (900|1000)/.test(face) &&
         /unicode-range:/i.test(face),
@@ -1711,8 +1720,13 @@ if (!published.some(tool => tool.id === 'svg-converter')) {
   assert(!outputCSS.some(source => /\._?compareHandle[_-]/.test(source)), 'Draft SVG comparison styling stays private');
 }
 if (!published.some(tool => tool.id === 'code-image-generator')) {
-  assert(!files.some(file => /(?:^|\/)(?:CodeImageGenerator|highlight\.worker|code-image\.NOTICE|code-preset-|(?:jetbrains-mono|fira-code|ibm-plex-mono)-latin)[^/]*\.(?:js|css|woff2|png|webp|txt)$/.test(file)),
+  assert(!files.some(file => /(?:^|\/)(?:CodeImageGenerator|highlight\.worker|code-image\.NOTICE|code-preset-|(?:jetbrains-mono|fira-code)-latin)[^/]*\.(?:js|css|woff2|png|webp|txt)$/.test(file)),
     'Draft code image entry, syntax worker, artwork, licenses and fonts stay private');
+  const fursonaPublished = published.some(tool => tool.id === 'fursona-color-advisor');
+  const plexAssets = files.filter(file => /(?:^|\/)ibm-plex-mono-latin-/.test(file));
+  assert(plexAssets.every(file => fursonaPublished &&
+    /^_astro\/ibm-plex-mono-latin-600-normal\.[\w-]+\.woff2?$/.test(file)),
+    'Only the shared font variant with a published palette card consumer may remain');
   assert(!outputCSS.some(source => /\._?presetArt[_-]/.test(source)), 'Draft code image studio styling stays private');
 }
 if (!published.some(tool => tool.id === 'markdown-editor')) {
@@ -1996,6 +2010,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     ['avatar-cropper', 'AvatarCropper'],
     ['background-remover', 'BackgroundRemover'],
     ['color-contrast', 'ColorContrast'],
+    ['fursona-color-advisor', 'FursonaColorAdvisor'],
     ['image-watermark', 'ImageWatermark'],
     ['palette-extractor', 'PaletteExtractor'],
     ['qr-code-generator', 'QrStudio'],

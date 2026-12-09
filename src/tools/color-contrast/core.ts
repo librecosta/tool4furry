@@ -1,4 +1,7 @@
 import { fail } from '../general/bounds';
+import { contrast, relativeLuminance } from '../image/color';
+
+export { contrast };
 export type RGB = [number, number, number];
 type HSL = [hue: number, saturation: number, lightness: number];
 const numeric = /^([+-]?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?)(%|deg|grad|rad|turn)?$/i;
@@ -89,20 +92,6 @@ export function colorValues(rgb: RGB) {
     hsl: `hsl(${h.toFixed(1)}, ${(s * 100).toFixed(1)}%, ${(l * 100).toFixed(1)}%)`,
   };
 }
-export function luminance(rgb: RGB) {
-  return rgb
-    .map((n) => {
-      const c = n / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    })
-    .reduce((n, c, i) => n + c * [0.2126, 0.7152, 0.0722][i], 0);
-}
-export function contrast(a: RGB, b: RGB) {
-  const x = luminance(a),
-    y = luminance(b);
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-}
-
 export const contrastTargets = [3, 4.5, 7] as const;
 export type ContrastTarget = typeof contrastTargets[number];
 export type ContrastSuggestion = { hex: string; ratio: number };
@@ -110,10 +99,10 @@ export type ContrastSuggestion = { hex: string; ratio: number };
 export function suggestContrast(color: RGB, fixed: RGB, target: ContrastTarget): ContrastSuggestion | undefined {
   if (contrast(color, fixed) >= target) return;
   const [hue, saturation, lightness] = rgbToHsl(color);
-  const fixedLuminance = luminance(fixed);
+  const fixedLuminance = relativeLuminance(fixed);
   const candidateAt = (light: number) => {
     const rgb = hslToRgb([hue, saturation, light]);
-    const value = luminance(rgb);
+    const value = relativeLuminance(rgb);
     return { rgb, ratio: (Math.max(value, fixedLuminance) + 0.05) / (Math.min(value, fixedLuminance) + 0.05) };
   };
   let nearest: (ContrastSuggestion & { distance: number }) | undefined;

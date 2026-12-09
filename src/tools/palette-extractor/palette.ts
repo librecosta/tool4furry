@@ -1,4 +1,6 @@
 import { getPaletteSync } from 'colorthief';
+import { hexColor, rgb } from '../image/color';
+export { hexColor, normalizeHex, rgb, type RGB } from '../image/color';
 
 export const modes = [
   'balanced',
@@ -9,7 +11,6 @@ export const modes = [
   'dark',
 ] as const;
 export type Mode = (typeof modes)[number];
-export type RGB = readonly [number, number, number];
 export type Candidate = {
   hex: string;
   l: number;
@@ -19,24 +20,6 @@ export type Candidate = {
   population: number;
 };
 export type Swatch = { id: string; hex: string; point?: { x: number; y: number } };
-export const normalizeHex = (value: string) => {
-  const match = /^#?([\da-f]{3}|[\da-f]{6})$/i.exec(value.trim());
-  return match
-    ? '#' +
-        (match[1].length === 3
-          ? [...match[1]].map((c) => c + c).join('')
-          : match[1]
-        ).toUpperCase()
-    : undefined;
-};
-export const rgb = (hex: string): RGB =>
-  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as RGB;
-export const hexColor = (values: RGB) =>
-  '#' +
-  values
-    .map((n) => Math.round(n).toString(16).padStart(2, '0'))
-    .join('')
-    .toUpperCase();
 export const rgbText = (hex: string) => `rgb(${rgb(hex).join(', ')})`;
 export function foreground(hex: string) {
   const linear = rgb(hex).map((v) =>
