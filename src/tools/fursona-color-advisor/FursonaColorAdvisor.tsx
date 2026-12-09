@@ -1,4 +1,5 @@
-import { useEffect, useEffectEvent, useReducer, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useEffectEvent, useMemo, useReducer, useRef, useState,
+  type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import {
   ArrowCounterClockwiseIcon, ArrowUUpLeftIcon, ArrowUUpRightIcon, CheckIcon,
@@ -8,6 +9,7 @@ import { translator, type Translate } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
 import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
 import { SegmentedControl } from '../../ui/SegmentedControl';
+import { Spinner } from '../../ui/Spinner';
 import { TextAreaField, TextField } from '../../ui/TextField';
 import { Tooltip } from '../../ui/Tooltip';
 import { useToast } from '../../ui/Toast';
@@ -16,10 +18,11 @@ import { normalizeHex } from '../image/color';
 import { extension, type NativeImageFormat } from '../image/types';
 import { useScreenColorPicker } from '../image/use-screen-color-picker';
 import type { ToolProps } from '../types';
-import { cardFonts, cardInk, cardSize, drawCard, exportCard, loadCardBrand, loadCardFonts } from './card';
+import { cardFonts, cardInk, cardSize, drawCard, exportCard, invalidateCardLayout, loadCardBrand, loadCardFonts } from './card';
 import { applyPreset, canRegenerate, cardBackgrounds, createPalette, initialPalette, paletteFromHash, paletteHistory, regenerate,
-  selectTemplate, setCardBackground, setSlotColor, shareUrl, slots, textLimits, type Edit, type Palette, type Slot } from './palette';
-import { isSlot, styles, templateIds, templates, type Style, type TemplateId } from './templates';
+  selectTemplate, setCardBackground, setSlotColor, shareUrl, slots, textLimits, type Colors, type Edit, type Palette, type Slot } from './palette';
+import { cachedTemplateArt, defaultTemplate, isSlot, loadTemplateArt, styles, templateIds, templates,
+  type CharacterArt, type Style, type TemplateId } from './templates';
 import dragonPortrait from './templates/dragon.webp?url&no-inline';
 import hyenaPortrait from './templates/hyena.webp?url&no-inline';
 import jaguarPortrait from './templates/jaguar.webp?url&no-inline';
@@ -72,9 +75,39 @@ const exportFormats = [
   { value: 'jpeg', label: 'JPG' }, { value: 'png', label: 'PNG' }, { value: 'webp', label: 'WebP' },
 ] as const;
 
+// Start the initial art request during tool import so it overlaps React hydration.
+if (typeof window !== 'undefined') {
+  try {
+    const initialTemplate = paletteFromHash(window.location.hash)?.template ?? defaultTemplate;
+    void loadTemplateArt(initialTemplate).catch(() => { /* The workbench owns loading feedback and retries. */ });
+  } catch { /* The workbench reports invalid share links. */ }
+}
+
 function ActionButton({ children, ...props }: Omit<ComponentProps<typeof IconButton>, 'children'> & { children: ReactNode }) {
   return <Tooltip content={props.label}><IconButton variant="ghost" size="sm" {...props}>{children}</IconButton></Tooltip>;
 }
+
+const CharacterPaths = memo(function CharacterPaths({ art }: { art: CharacterArt }) {
+  return art.paths.map(({ d, fill, opacity }, index) => {
+    const slot = isSlot(fill) ? fill : undefined;
+    return <path key={index} d={d} fill={slot ? `var(--fursona-${slot})` : fill} opacity={opacity} data-region={slot} />;
+  });
+});
+
+const CharacterPreview = memo(function CharacterPreview({ art, colors, label, select }: {
+  art: CharacterArt; colors: Colors; label: string; select: (slot: Slot) => void;
+}) {
+  const style = Object.fromEntries(slots.map(slot => [`--fursona-${slot}`, colors[slot]])) as CSSProperties;
+  return <svg role="img" aria-label={label} className={s.character} style={style}
+    onContextMenu={event => event.preventDefault()} onDragStart={event => event.preventDefault()}
+    onClick={event => {
+      const slot = (event.target as Element).getAttribute('data-region') as Slot | null;
+      if (slot) select(slot);
+    }}
+    viewBox={`0 0 ${art.view.width} ${art.view.height}`} fillRule="evenodd">
+    <CharacterPaths art={art} />
+  </svg>;
+});
 
 function InlineField({ label, value, placeholder, kind, maxLength, invalid, readOnly, commit }: {
   label: string; value: string; placeholder?: string; kind: string; maxLength: number; invalid?: boolean;
@@ -275,8 +308,11 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
   const [exporting, setExporting] = useState(false);
   const [format, setFormat] = useState<NativeImageFormat>('png');
   const [brand, setBrand] = useState<Awaited<ReturnType<typeof loadCardBrand>>>();
+  const [shareReady, setShareReady] = useState(false);
+  const [artStatus, setArtStatus] = useState<{ id: TemplateId; failed: boolean }>();
   const editor = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLCanvasElement>(null);
+  const paintFrame = useRef(0);
   const { available, picking, pick, cancel: cancelPick } = useScreenColorPicker<Slot>();
   const commit = (edit: Edit) => dispatch({ type: 'edit', edit });
   const cancelColorEdits = () => {
@@ -293,12 +329,17 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
     });
   };
   const palette = history.present;
-  const { art, name, uses } = templates[palette.template];
+  const { template } = palette;
+  const { name, uses } = templates[template];
+  const art = shareReady ? cachedTemplateArt(template) : undefined;
+  const artFailed = artStatus?.id === template && artStatus.failed;
   const templateName = t(name);
-  const names = uses.map(use => t(use));
-  const view = draft ? setSlotColor(palette, draft.slot, draft.hex) : palette;
+  const names = useMemo(() => uses.map(use => t(use)), [uses, t]);
+  const view = useMemo(() => draft ? setSlotColor(palette, draft.slot, draft.hex) : palette, [palette, draft]);
   const preview = cardBackgroundDraft ? setCardBackground(view, cardBackgroundDraft) : view;
-  const labels = Object.fromEntries(slots.map((slot, index) => [slot, palette.labels[slot] || names[index]])) as Record<Slot, string>;
+  const labels = useMemo(() => Object.fromEntries(
+    slots.map((slot, index) => [slot, palette.labels[slot] || names[index]]),
+  ) as Record<Slot, string>, [names, palette.labels]);
 
   const readHash = useEffectEvent(() => {
     try {
@@ -314,17 +355,28 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
   });
   useEffect(() => {
     readHash();
+    setShareReady(true);
     const onHash = () => readHash();
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+  useEffect(() => {
+    if (!shareReady || art || artFailed) return;
+    let active = true;
+    void loadTemplateArt(template).then(() => {
+      if (active) setArtStatus({ id: template, failed: false });
+    }, () => {
+      if (active) setArtStatus({ id: template, failed: true });
+    });
+    return () => { active = false; };
+  }, [shareReady, art, artFailed, template]);
 
-  const selectSlot = (slot: Slot) => {
+  const selectSlot = useCallback((slot: Slot) => {
     setActive(slot);
     const row = editor.current?.querySelector<HTMLElement>(`[data-slot-row="${slot}"]`);
     row?.focus({ preventScroll: true });
     row?.scrollIntoView({ block: 'nearest' });
-  };
+  }, []);
 
   const copy = (value: string) => {
     void (async () => {
@@ -338,13 +390,13 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
   };
 
   const download = async () => {
-    if (!card.current) return;
+    if (!card.current || !art) return;
     setExporting(true);
     try {
       const fonts = cardFonts(card.current);
       const assets = brand ?? await loadCardBrand();
       if (!brand) setBrand(assets);
-      saveBlob(await exportCard(palette, labels, fonts, locale, format, assets), `fursona-palette.${extension[format]}`);
+      saveBlob(await exportCard(art, palette, labels, fonts, locale, format, assets), `fursona-palette.${extension[format]}`);
     } catch {
       notify({ title: t('fursona-color-advisor.exportError'), type: 'error' });
     } finally {
@@ -355,16 +407,27 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
   const paintPreview = useEffectEvent(() => {
     const canvas = card.current;
     if (!canvas) return;
-    drawCard(canvas, preview, labels, cardFonts(canvas), locale, brand);
+    if (art) drawCard(canvas, art, preview, labels, cardFonts(canvas), locale, brand);
+    else canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+  });
+  const schedulePreview = useEffectEvent(() => {
+    if (paintFrame.current) return;
+    paintFrame.current = requestAnimationFrame(() => {
+      paintFrame.current = 0;
+      paintPreview();
+    });
   });
   const prepareFonts = useEffectEvent(() => {
     const canvas = card.current;
     return canvas && loadCardFonts(cardFonts(canvas), palette, labels);
   });
   useEffect(() => {
-    const frame = requestAnimationFrame(() => paintPreview());
-    return () => cancelAnimationFrame(frame);
-  }, [palette, draft, cardBackgroundDraft, locale, brand]);
+    schedulePreview();
+  }, [art, preview.colors, preview.cardBackground, palette.name, palette.description, labels, locale, brand]);
+  useEffect(() => () => {
+    cancelAnimationFrame(paintFrame.current);
+    paintFrame.current = 0;
+  }, []);
   useEffect(() => {
     let active = true;
     void loadCardBrand().then(assets => {
@@ -373,12 +436,16 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
     return () => { active = false; };
   }, []);
   useEffect(() => {
-    let active = true;
-    void prepareFonts()?.then(() => {
-      if (active) paintPreview();
-    }).catch(() => { /* The preview uses available system fonts. */ });
-    return () => { active = false; };
-  }, [locale, palette.template, palette.name, palette.description, palette.labels]);
+    const frame = requestAnimationFrame(() => {
+      void prepareFonts()?.then(loaded => {
+        const canvas = card.current;
+        if (!loaded || !canvas) return;
+        invalidateCardLayout(canvas);
+        schedulePreview();
+      }).catch(() => { /* The preview uses available system fonts. */ });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [locale, palette.name, palette.description, labels]);
 
   return <div className={s.workspace}>
     <div className={s.toolbar}>
@@ -427,15 +494,13 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
       <div className={s.stage} data-background={background} onClick={event => {
         if (!(event.target instanceof Element) || !event.target.closest('[data-region], button')) setActive(undefined);
       }}>
-        <svg role="img" aria-label={t('fursona-color-advisor.preview', { name: templateName })} className={s.character}
-          onContextMenu={event => event.preventDefault()} onDragStart={event => event.preventDefault()}
-          viewBox={`0 0 ${art.view.width} ${art.view.height}`} fillRule="evenodd">
-          {art.paths.map(({ d, fill, opacity }, index) => {
-            const slot = isSlot(fill) ? fill : undefined;
-            return <path key={index} d={d} fill={slot ? view.colors[slot] : fill} opacity={opacity} data-region={slot}
-              onClick={slot ? () => selectSlot(slot) : undefined} />;
-          })}
-        </svg>
+        {art ? <CharacterPreview art={art} colors={view.colors} label={t('fursona-color-advisor.preview', { name: templateName })}
+          select={selectSlot} /> : <div className={`${s.character} ${s.artPlaceholder}`}>
+          {artFailed ? <>
+            <p role="status">{t('fursona-color-advisor.artError', { name: templateName })}</p>
+            <Button variant="secondary" size="sm" onClick={() => setArtStatus(undefined)}>{t('fursona-color-advisor.retryArt')}</Button>
+          </> : <Spinner label={t('fursona-color-advisor.loadingArt', { name: templateName })} />}
+        </div>}
         <SegmentedControl density="compact" className={s.backgrounds} label={t('fursona-color-advisor.background')}
           value={background} items={backgrounds.map(value => ({ value, label: t(backgroundLabels[value]) }))}
           onValueChange={setBackground} />
@@ -504,7 +569,7 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
             onChange={color => commit(current => setCardBackground(current, color))} />
           <SegmentedControl layout="fill" label={t('fursona-color-advisor.format')} value={format}
             items={exportFormats} onValueChange={setFormat} />
-          <Button variant="primary" loading={exporting} onClick={() => void download()}>
+          <Button variant="primary" loading={exporting} disabled={!art} onClick={() => void download()}>
             <DownloadSimpleIcon size={18} aria-hidden />{t('fursona-color-advisor.download')}
           </Button>
         </div>

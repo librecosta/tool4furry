@@ -2,13 +2,26 @@ import '@fontsource/ibm-plex-mono/latin-600.css';
 import { toBlob } from '../image/browser-codec';
 import { contrast, rgb } from '../image/color';
 import { mime, type NativeImageFormat } from '../image/types';
-import { isSlot, templates, type CharacterArt } from './templates';
+import { isSlot, type CharacterArt } from './templates';
 import { slots, type Colors, type Palette, type Slot } from './palette';
 
 export const cardSize = { width: 1600, height: 1000 };
 const strip = [36, 28, 9, 9, 9, 9];
 const brandHeight = 48;
+const inset = 72;
+const top = 64;
+const bottom = cardSize.height - top;
+const gap = 48;
+const columnWidth = cardSize.width - inset * 2 - gap;
+const infoWidth = Math.round(columnWidth * 0.56);
 const vectorPaths = new WeakMap<CharacterArt, Path2D[]>();
+type CardCopy = Pick<Palette, 'name' | 'description'>;
+type CardContent = CardCopy & Pick<Palette, 'cardBackground' | 'colors'>;
+type CardLabels = Record<Slot, string>;
+const layouts = new WeakMap<HTMLCanvasElement, {
+  name: string; description: string; font: string; locale: string; labels: CardLabels;
+  layout: ReturnType<typeof measureLayout>;
+}>();
 
 type CardFonts = { text: string; hex: string };
 type CardBrand = { symbol: HTMLImageElement; lockup: HTMLImageElement; canvas: HTMLCanvasElement; color?: string };
@@ -132,12 +145,11 @@ function wrapLine(ctx: CanvasRenderingContext2D, value: string, width: number, w
   return lines;
 }
 
-function fitText(ctx: CanvasRenderingContext2D, value: string, font: string, locale: string, options: {
+function fitText(ctx: CanvasRenderingContext2D, value: string, font: string,
+  words: Intl.Segmenter, graphemes: Intl.Segmenter, options: {
   width: number; size: number; minSize: number; weight: number; maxLines?: number; maxHeight?: number;
 }) {
   const { width, minSize, weight, maxLines = Infinity, maxHeight = Infinity } = options;
-  const words = new Intl.Segmenter(locale, { granularity: 'word' });
-  const graphemes = new Intl.Segmenter(locale, { granularity: 'grapheme' });
   const paragraphs = value.split(/\r\n?|\n/);
   let size = options.size;
   let limit: number;
@@ -164,34 +176,12 @@ function drawText(ctx: CanvasRenderingContext2D, block: ReturnType<typeof fitTex
   block.lines.forEach((line, index) => ctx.fillText(line, x, y + index * block.step));
 }
 
-export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Record<Slot, string>, fonts: CardFonts, locale: string, brand?: CardBrand) {
-  const ctx = canvas.getContext('2d')!;
-  const { text, muted } = cardInk(palette.cardBackground);
-  const font = fonts.text;
-  ctx.save();
-  ctx.scale(canvas.width / cardSize.width, canvas.height / cardSize.height);
-  ctx.fillStyle = palette.cardBackground;
-  ctx.fillRect(0, 0, cardSize.width, cardSize.height);
-  ctx.textBaseline = 'top';
-
-  const inset = 72;
-  const top = 64;
-  const bottom = cardSize.height - top;
-  const gap = 48;
-  const columnWidth = cardSize.width - inset * 2 - gap;
-  const infoWidth = Math.round(columnWidth * 0.56);
-  const figureX = inset + infoWidth + gap;
-  const figureWidth = columnWidth - infoWidth;
-
-  const { art } = templates[palette.template];
-  const scale = Math.min(figureWidth / art.view.width, (bottom - top) / art.view.height);
-  drawCharacter(ctx, art, palette.colors,
-    figureX + (figureWidth - art.view.width * scale) / 2,
-    top + (bottom - top - art.view.height * scale) / 2, scale);
-
+function measureLayout(ctx: CanvasRenderingContext2D, copy: CardCopy, labels: CardLabels, font: string, locale: string) {
+  const words = new Intl.Segmenter(locale, { granularity: 'word' });
+  const graphemes = new Intl.Segmenter(locale, { granularity: 'grapheme' });
   const minContentTop = top + brandHeight + 14;
-  const name = palette.name.trim();
-  const description = palette.description.trim() ? palette.description : '';
+  const name = copy.name.trim();
+  const description = copy.description.trim() ? copy.description : '';
   const paletteOnly = !name && !description;
   const stripHeight = paletteOnly ? 80 : 72;
   const beforeStrip = 22;
@@ -208,7 +198,7 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   const rows = [];
   for (let i = 0; i < slots.length; i += columns) {
     const cells = slots.slice(i, i + columns).map(slot => {
-      const label = fitText(ctx, labels[slot], font, locale, {
+      const label = fitText(ctx, labels[slot], font, words, graphemes, {
         width: cellWidth - labelOffset, size: labelSize, minSize: 16, maxLines: 3, weight: 600,
         maxHeight: labelSize * 2.4,
       });
@@ -221,29 +211,66 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   const compactGridHeight = rows.reduce((height, row) => height + row.compactHeight, 0);
   const spaceForTextAndGrid = bottom - minContentTop - stripHeight - afterStrip;
   const textBudget = spaceForTextAndGrid - beforeStrip - compactGridHeight;
-  const heading = name ? fitText(ctx, name, font, locale, {
+  const heading = name ? fitText(ctx, name, font, words, graphemes, {
     width: infoWidth, size: 76, minSize: 18, weight: 700, maxLines: 2,
     maxHeight: description ? 132 : textBudget,
   }) : undefined;
   const descriptionOffset = heading ? heading.height + 10 : 0;
-  const body = description ? fitText(ctx, description, font, locale, {
+  const body = description ? fitText(ctx, description, font, words, graphemes, {
     width: infoWidth, size: 32, minSize: 16, weight: 500, maxHeight: textBudget - descriptionOffset,
   }) : undefined;
-  if (brand) drawBrand(ctx, brand, inset, top, muted);
-
   const textHeight = body ? descriptionOffset + body.height : (heading?.height ?? 0);
   const textAndGap = textHeight ? textHeight + beforeStrip : 0;
   // Recover row padding first to leave room for longer names and descriptions.
   const gridHeight = Math.min(regularGridHeight, spaceForTextAndGrid - textAndGap);
   const compression = (regularGridHeight - gridHeight) / (regularGridHeight - compactGridHeight);
   const contentTop = Math.max(minContentTop, (minContentTop + bottom - textAndGap - stripHeight - afterStrip - gridHeight) / 2);
+  const stripTop = contentTop + textAndGap;
+  return {
+    heading, body, descriptionOffset, contentTop, stripTop, stripHeight, afterStrip,
+    rows, compression, cellGap, cellWidth, labelOffset, rowTextGap, tileSize, hexSize,
+  };
+}
+
+export function invalidateCardLayout(canvas: HTMLCanvasElement) {
+  layouts.delete(canvas);
+}
+
+export function drawCard(canvas: HTMLCanvasElement, art: CharacterArt, palette: CardContent, labels: CardLabels,
+  fonts: CardFonts, locale: string, brand?: CardBrand) {
+  const ctx = canvas.getContext('2d')!;
+  const { text, muted } = cardInk(palette.cardBackground);
+  ctx.save();
+  ctx.scale(canvas.width / cardSize.width, canvas.height / cardSize.height);
+  ctx.fillStyle = palette.cardBackground;
+  ctx.fillRect(0, 0, cardSize.width, cardSize.height);
+  ctx.textBaseline = 'top';
+
+  const figureX = inset + infoWidth + gap;
+  const figureWidth = columnWidth - infoWidth;
+  const scale = Math.min(figureWidth / art.view.width, (bottom - top) / art.view.height);
+  drawCharacter(ctx, art, palette.colors,
+    figureX + (figureWidth - art.view.width * scale) / 2,
+    top + (bottom - top - art.view.height * scale) / 2, scale);
+  if (brand) drawBrand(ctx, brand, inset, top, muted);
+
+  let cached = layouts.get(canvas);
+  const { name, description } = palette;
+  if (!cached || cached.name !== name || cached.description !== description ||
+      cached.font !== fonts.text || cached.locale !== locale || cached.labels !== labels) {
+    cached = { name, description, font: fonts.text, locale, labels, layout: measureLayout(ctx, palette, labels, fonts.text, locale) };
+    layouts.set(canvas, cached);
+  }
+  const {
+    heading, body, descriptionOffset, contentTop, stripTop, stripHeight, afterStrip,
+    rows, compression, cellGap, cellWidth, labelOffset, rowTextGap, tileSize, hexSize,
+  } = cached.layout;
   const centerX = inset + infoWidth / 2;
   ctx.textAlign = 'center';
   if (heading) drawText(ctx, heading, centerX, contentTop, text);
   if (body) drawText(ctx, body, centerX, contentTop + descriptionOffset, muted);
   ctx.textAlign = 'left';
 
-  const stripTop = contentTop + textAndGap;
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(inset, stripTop, infoWidth, stripHeight, 14);
@@ -275,21 +302,23 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   ctx.restore();
 }
 
-export async function loadCardFonts(fonts: CardFonts, palette: Palette, labels: Record<Slot, string>) {
+export async function loadCardFonts(fonts: CardFonts, palette: CardCopy, labels: CardLabels) {
   const sample = [palette.name, palette.description, ...Object.values(labels)].join(' ');
-  await Promise.all([
-    ...[500, 600, 700].map(weight => document.fonts.load(`${weight} 32px ${fonts.text}`, sample)),
-    document.fonts.load(`600 36px ${fonts.hex}`, '#0123456789ABCDEF'),
-  ]);
+  const requests: [string, string][] = [500, 600, 700].map(weight => [`${weight} 32px ${fonts.text}`, sample]);
+  requests.push([`600 36px ${fonts.hex}`, '#0123456789ABCDEF']);
+  const pending = requests.filter(([font, text]) => !document.fonts.check(font, text));
+  await Promise.all(pending.map(([font, text]) => document.fonts.load(font, text)));
+  return pending.length > 0;
 }
 
-export async function exportCard(palette: Palette, labels: Record<Slot, string>, fonts: CardFonts, locale: string, format: NativeImageFormat, brand: CardBrand) {
+export async function exportCard(art: CharacterArt, palette: CardContent, labels: CardLabels,
+  fonts: CardFonts, locale: string, format: NativeImageFormat, brand: CardBrand) {
   const canvas = document.createElement('canvas');
   canvas.width = cardSize.width;
   canvas.height = cardSize.height;
   try {
     await loadCardFonts(fonts, palette, labels);
-    drawCard(canvas, palette, labels, fonts, locale, brand);
+    drawCard(canvas, art, palette, labels, fonts, locale, brand);
     const blob = await toBlob(canvas, mime[format]);
     if (blob.type !== mime[format]) throw new Error('Unsupported palette card format');
     return blob;

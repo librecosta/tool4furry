@@ -171,10 +171,8 @@ function record(value: unknown): value is Record<string, unknown> {
 function parsePalette(json: string): Palette {
   const data: unknown = JSON.parse(json);
   if (!record(data)) throw new Error('palette');
-  const { colors, labels, locked, name, description, cardBackground = cardBackgrounds.warmWhite } = data;
+  const { template, style, colors, labels, locked, name, description, cardBackground = cardBackgrounds.warmWhite } = data;
   const background = typeof cardBackground === 'string' && normalizeHex(cardBackground);
-  const template = data.template === 'canine' ? defaultTemplate : data.template;
-  const style = data.style === 'warm' ? 'classic' : data.style;
   if (data.version !== 1 || !isTemplateId(template) || typeof style !== 'string' ||
     !styles.includes(style as Style) || !record(colors) || !record(locked) || !record(labels) ||
     typeof name !== 'string' || name.length > textLimits.name ||

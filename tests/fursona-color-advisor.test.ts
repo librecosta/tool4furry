@@ -1,24 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { contrast, relativeLuminance, rgb } from '../src/tools/image/color';
 import { cardInk } from '../src/tools/fursona-color-advisor/card';
-import { isSlot, presetStyles, styles, templateIds, templates } from '../src/tools/fursona-color-advisor/templates';
+import { cachedTemplateArt, isSlot, loadTemplateArt, presetStyles, styles, templateIds, templates } from '../src/tools/fursona-color-advisor/templates';
 import {
   applyPreset, canRegenerate, cardBackgrounds, createPalette, initialPalette, paletteFromHash, paletteHistory, regenerate,
   selectTemplate, setCardBackground, setSlotColor, shareUrl, slots, type History, type Palette,
 } from '../src/tools/fursona-color-advisor/palette';
 
 describe('fursona palette', () => {
-  it('uses all six semantic roles with distinct art and the template’s Classic palette', () => {
+  it('loads and reuses distinct artwork with all six semantic roles and each Classic palette', async () => {
     expect(templateIds).toEqual(['wolf', 'dragon', 'jaguar', 'tiger', 'snow-leopard', 'hyena', 'shark', 'lion']);
     expect(initialPalette.template).toBe('wolf');
     expect(Object.values(initialPalette.colors)).toEqual(['#C88748', '#F2E1C9', '#654C43', '#E5AF57', '#5596BF', '#443B40']);
-    expect(new Set(templateIds.map(id => templates[id].art.paths[0].d)).size).toBe(templateIds.length);
+    const first = loadTemplateArt('wolf');
+    expect(loadTemplateArt('wolf')).toBe(first);
+    const outlines = new Set<string>();
     for (const id of templateIds) {
-      const { art, palettes, uses } = templates[id];
+      const { palettes, uses } = templates[id];
+      const art = await loadTemplateArt(id);
+      expect(cachedTemplateArt(id)).toBe(art);
+      expect(await loadTemplateArt(id)).toBe(art);
+      outlines.add(art.paths[0].d);
       expect([...new Set(art.paths.map(shape => shape.fill).filter(isSlot))].sort()).toEqual([...slots].sort());
       expect(new Set(uses).size).toBe(slots.length);
       expect(Object.values(createPalette(id).colors)).toEqual(palettes.classic);
     }
+    expect(outlines.size).toBe(templateIds.length);
   });
 
   it('selects each species’ own palette for every style', () => {
@@ -86,7 +93,8 @@ describe('fursona palette', () => {
     expect(() => paletteFromHash(fragment(json.replace('"wolf"', '"unknown"')))).toThrow();
     expect(() => paletteFromHash(fragment(json.replace('#5596BF', 'red')))).toThrow();
     expect(() => paletteFromHash(fragment(json.replace('"eyes":false', '"eyes":0')))).toThrow();
-    expect(paletteFromHash(fragment(json.replace('"wolf"', '"canine"').replace('"classic"', '"warm"')))).toEqual(initialPalette);
+    expect(() => paletteFromHash(fragment(json.replace('"wolf"', '"canine"')))).toThrow();
+    expect(() => paletteFromHash(fragment(json.replace('"classic"', '"warm"')))).toThrow();
   });
 
   it('rejects color writes against the latest locked palette without adding history', () => {

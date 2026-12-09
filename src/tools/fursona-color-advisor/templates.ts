@@ -1,12 +1,4 @@
 import type { Slot } from './palette';
-import { canine, canineView } from './canine';
-import { art as dragon } from './templates/dragon';
-import { art as jaguar } from './templates/jaguar';
-import { art as tiger } from './templates/tiger';
-import { art as snowLeopard } from './templates/snow-leopard';
-import { art as hyena } from './templates/hyena';
-import { art as shark } from './templates/shark';
-import { art as lion } from './templates/lion';
 
 type Hex = `#${string}`;
 type PaletteColors = readonly [Hex, Hex, Hex, Hex, Hex, Hex];
@@ -56,7 +48,7 @@ const feline = [...fur, use.markings, use.accent, use.eyes, use.nosePads] as con
 export const templates = {
   wolf: {
     name: 'fursona-color-advisor.wolf',
-    art: { view: canineView, paths: canine },
+    loadArt: () => import('./canine').then(({ canine, canineView }) => ({ view: canineView, paths: canine })),
     uses: feline,
     palettes: {
       classic: ['#C88748', '#F2E1C9', '#654C43', '#E5AF57', '#5596BF', '#443B40'],
@@ -73,7 +65,7 @@ export const templates = {
   },
   dragon: {
     name: 'fursona-color-advisor.dragon',
-    art: dragon,
+    loadArt: () => import('./templates/dragon').then(module => module.art),
     uses: [use.primaryScales, use.bellyScales, use.darkMarkings, use.wingMembranes, use.eyes, use.hornsClaws],
     palettes: {
       classic: ['#607696', '#E9DDCA', '#34455F', '#86B7BD', '#CE9D45', '#B99A6E'],
@@ -90,7 +82,7 @@ export const templates = {
   },
   jaguar: {
     name: 'fursona-color-advisor.jaguar',
-    art: jaguar,
+    loadArt: () => import('./templates/jaguar').then(module => module.art),
     uses: [...fur, use.rosettesMarkings, use.accentFur, use.eyes, use.nosePads],
     palettes: {
       classic: ['#C69B60', '#F0E2CE', '#503C35', '#A87542', '#578F9B', '#89615C'],
@@ -107,7 +99,7 @@ export const templates = {
   },
   tiger: {
     name: 'fursona-color-advisor.tiger',
-    art: tiger,
+    loadArt: () => import('./templates/tiger').then(module => module.art),
     uses: [...fur, use.stripes, use.accentFur, use.eyes, use.nosePads],
     palettes: {
       classic: ['#D58C50', '#F0DFCB', '#4C3531', '#D9B46E', '#6A9BAF', '#75575E'],
@@ -124,7 +116,7 @@ export const templates = {
   },
   'snow-leopard': {
     name: 'fursona-color-advisor.snow-leopard',
-    art: snowLeopard,
+    loadArt: () => import('./templates/snow-leopard').then(module => module.art),
     uses: [...fur, use.rosettes, use.accentFur, use.eyes, use.nosePads],
     palettes: {
       classic: ['#C3C4CF', '#F3EFE8', '#626775', '#9B91AD', '#6DA8BD', '#83707D'],
@@ -141,7 +133,7 @@ export const templates = {
   },
   hyena: {
     name: 'fursona-color-advisor.hyena',
-    art: hyena,
+    loadArt: () => import('./templates/hyena').then(module => module.art),
     uses: [...fur, use.spots, use.mane, use.eyes, use.noseClaws],
     palettes: {
       classic: ['#C3A17A', '#E6D3B7', '#785847', '#4D3C39', '#6C9CA8', '#67505A'],
@@ -158,7 +150,7 @@ export const templates = {
   },
   shark: {
     name: 'fursona-color-advisor.shark',
-    art: shark,
+    loadArt: () => import('./templates/shark').then(module => module.art),
     uses: [use.baseSkin, use.underside, use.darkMarkings, use.accentMarkings, use.eyes, use.innerFins],
     palettes: {
       classic: ['#637B92', '#E4E5E6', '#35475D', '#76B6BC', '#C2A96A', '#A9CCD2'],
@@ -175,7 +167,7 @@ export const templates = {
   },
   lion: {
     name: 'fursona-color-advisor.lion',
-    art: lion,
+    loadArt: () => import('./templates/lion').then(module => module.art),
     uses: [...fur, use.darkMarkings, use.maneTail, use.eyes, use.nosePads],
     palettes: {
       classic: ['#CDA16B', '#F0E0C6', '#604841', '#975D43', '#7094A2', '#88675E'],
@@ -191,7 +183,7 @@ export const templates = {
     },
   },
 } as const satisfies Record<string, {
-  art: CharacterArt;
+  loadArt: () => Promise<CharacterArt>;
   name: `fursona-color-advisor.${string}`;
   uses: readonly [Use, Use, Use, Use, Use, Use];
   palettes: Record<PresetStyle, PaletteColors>;
@@ -200,6 +192,27 @@ export const templates = {
 export type TemplateId = keyof typeof templates;
 export const templateIds = Object.keys(templates) as TemplateId[];
 export const defaultTemplate: TemplateId = 'wolf';
+
+const artCache = new Map<TemplateId, CharacterArt | Promise<CharacterArt>>();
+
+export function cachedTemplateArt(id: TemplateId) {
+  const entry = artCache.get(id);
+  return entry instanceof Promise ? undefined : entry;
+}
+
+export function loadTemplateArt(id: TemplateId): Promise<CharacterArt> {
+  const entry = artCache.get(id);
+  if (entry) return Promise.resolve(entry);
+  const request = templates[id].loadArt().then(art => {
+    artCache.set(id, art);
+    return art;
+  }, error => {
+    artCache.delete(id);
+    throw error;
+  });
+  artCache.set(id, request);
+  return request;
+}
 
 export function isTemplateId(value: unknown): value is TemplateId {
   return typeof value === 'string' && Object.hasOwn(templates, value);

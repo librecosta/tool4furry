@@ -17,11 +17,10 @@
   padding: clamp(0.875rem, 2.4vw, 1.75rem);
   border-radius: var(--t4f-radius-xl);
   background: var(--t4f-surface-panel);
-  box-sizing: border-box;
 
   h2 {
     margin: 0;
-    font-size: var(--t4f-text-lg, 1.125rem);
+    font-size: 1.125rem;
     line-height: 1.3;
   }
 }
@@ -141,6 +140,26 @@
   max-inline-size: 100%;
 }
 
+.artPlaceholder {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--t4f-space-8);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+
+  [data-background='lightBg'] & {
+    color: var(--stage-dark);
+  }
+
+  [data-background='darkBg'] & {
+    color: var(--stage-light);
+  }
+}
+
 .slots {
   container-type: inline-size;
   display: grid;
@@ -189,7 +208,6 @@
 
 .inlineValue {
   display: block;
-  box-sizing: border-box;
   inline-size: 100%;
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -297,7 +315,7 @@ button.inlineValue:hover {
 }
 
 .cardBackground > span {
-  font-size: var(--t4f-text-sm);
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
