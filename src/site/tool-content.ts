@@ -11,6 +11,7 @@ import { imageResizeCropContent } from './image-resize-crop-content';
 import { paletteExtractorContent } from './palette-extractor-content';
 import { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent } from './image-basics-content';
 import { localizedToolSeo } from './localized/tool-seo';
+import { avatarCropperContent } from './localized/avatar-cropper-seo';
 import { discordStickerContent } from './localized/discord-sticker-seo';
 import { telegramStickerContent } from './localized/telegram-sticker-seo';
 
@@ -34,6 +35,7 @@ const sourceContents: ToolContentMap = {
   'background-remover': backgroundRemoverContent,
   'telegram-sticker-maker': telegramStickerContent,
   'discord-to-telegram-sticker': discordStickerContent,
+  'avatar-cropper': avatarCropperContent,
   'image-compressor': imageCompressorContent,
   'comic-page-organizer': comicPageOrganizerContent,
   'image-watermark': imageWatermarkContent,
