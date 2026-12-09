@@ -40,6 +40,9 @@ const styleLabels = {
   pastel: 'fursona-color-advisor.pastel',
   dark: 'fursona-color-advisor.dark',
   neon: 'fursona-color-advisor.neon',
+  crimson: 'fursona-color-advisor.crimson',
+  royal: 'fursona-color-advisor.royal',
+  tidal: 'fursona-color-advisor.tidal',
 } as const;
 const backgroundLabels = {
   lightBg: 'fursona-color-advisor.lightBg',

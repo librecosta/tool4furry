@@ -20,6 +20,7 @@ describe('fursona palette', () => {
   });
 
   it('selects each species’ own palette for every style', () => {
+    expect(styles).toEqual(['classic', 'glacier', 'twilight', 'forest', 'pastel', 'dark', 'neon', 'crimson', 'royal', 'tidal']);
     for (const style of styles) {
       const results = templateIds.map(id => {
         const result = applyPreset(createPalette(id), style);
@@ -51,7 +52,7 @@ describe('fursona palette', () => {
   });
 
   it('regenerates the same base color against species-specific references', () => {
-    const colorsFor = (id: 'dragon' | 'shark', style: 'glacier' | 'dark') => {
+    const colorsFor = (id: 'dragon' | 'shark', style: 'royal' | 'tidal') => {
       const initial = { ...createPalette(id), locked: { ...initialPalette.locked, markings: true } };
       const palette = setSlotColor(applyPreset(initial, style), 'base', '#607696');
       const regenerated = regenerate(palette, () => 0.5);
@@ -59,14 +60,14 @@ describe('fursona palette', () => {
       expect(regenerated.colors.markings).toBe(initial.colors.markings);
       return regenerated.colors.accent;
     };
-    expect(colorsFor('dragon', 'glacier')).not.toBe(colorsFor('shark', 'glacier'));
-    expect(colorsFor('dragon', 'glacier')).not.toBe(colorsFor('dragon', 'dark'));
+    expect(colorsFor('dragon', 'royal')).not.toBe(colorsFor('shark', 'royal'));
+    expect(colorsFor('dragon', 'royal')).not.toBe(colorsFor('dragon', 'tidal'));
   });
 
   it('restores the multiline description and locked slots from a region-preserving fragment', () => {
     for (const id of templateIds) {
       const palette = {
-        ...setSlotColor(applyPreset(createPalette(id), 'twilight'), 'accent', '#112233'),
+        ...setSlotColor(applyPreset(createPalette(id), 'tidal'), 'accent', '#112233'),
         name: '霜夜 Ember 🐾', description: '狼 & 狐\n\nFrom the northern forest.',
         locked: { ...initialPalette.locked, eyes: true },
         labels: { ...initialPalette.labels, accent: 'Detail color' },
