@@ -16,7 +16,7 @@ import { normalizeHex } from '../image/color';
 import { extension, type NativeImageFormat } from '../image/types';
 import { useScreenColorPicker } from '../image/use-screen-color-picker';
 import type { ToolProps } from '../types';
-import { drawCard, exportCard, loadCardBrand, loadCardFonts } from './card';
+import { cardSize, drawCard, exportCard, loadCardBrand, loadCardFonts } from './card';
 import { applyPreset, createPalette, initialPalette, paletteFromHash, paletteHistory, regenerate, selectTemplate, setSlotColor,
   shareUrl, slots, swapFurColors, textLimits, type Edit, type Palette, type Slot } from './palette';
 import { isSlot, styles, templateIds, templates, type TemplateId } from './templates';
@@ -415,7 +415,7 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
         </div>
       </div>
       <div className={s.cardLayout}>
-        <canvas className={s.card} ref={card} width={960} height={600} role="img"
+        <canvas className={s.card} ref={card} width={cardSize.width} height={cardSize.height} role="img"
           aria-label={t('fursona-color-advisor.cardPreview')} />
         <div className={s.details}>
           <TextField label={t('fursona-color-advisor.name')} value={palette.name}

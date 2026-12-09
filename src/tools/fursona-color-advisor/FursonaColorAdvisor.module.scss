@@ -267,7 +267,7 @@ button.inlineValue:hover {
 
 .cardLayout {
   display: grid;
-  grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2.35fr) minmax(0, 1fr);
   gap: clamp(0.875rem, 2vw, 1.75rem);
   align-items: start;
 }

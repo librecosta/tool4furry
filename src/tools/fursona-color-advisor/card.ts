@@ -167,8 +167,8 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   const stripHeight = 56;
   const beforeStrip = 22;
   const afterStrip = 18;
-  const columns = 3;
-  const rowHeight = 108;
+  const columns = 2;
+  const rowHeight = 104;
   const gridHeight = Math.ceil(slots.length / columns) * rowHeight;
   const paletteHeight = stripHeight + afterStrip + gridHeight;
   const textBudget = bottom - minContentTop - beforeStrip - paletteHeight;
@@ -208,25 +208,25 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   ctx.restore();
 
   const gridTop = stripTop + stripHeight + afterStrip;
-  const cellGap = 20;
+  const cellGap = 32;
   const cellWidth = (infoWidth - cellGap * (columns - 1)) / columns;
-  const tileSize = 52;
-  const labelOffset = tileSize + 14;
-  const hexHeight = 26;
+  const tileSize = 64;
+  const labelOffset = tileSize + 18;
+  const hexHeight = 34;
   const rowTextGap = 2;
   slots.forEach((slot, index) => {
     const x = inset + (index % columns) * (cellWidth + cellGap);
     const y = gridTop + Math.floor(index / columns) * rowHeight;
     tile(ctx, palette.colors[slot], x, y + (rowHeight - tileSize) / 2, tileSize, tileSize, 11);
     const label = fitText(ctx, labels[slot], font, locale, {
-      width: cellWidth - labelOffset, size: 28, minSize: 16, maxLines: 3, weight: 600,
-      maxHeight: rowHeight - hexHeight - rowTextGap - 12,
+      width: cellWidth - labelOffset, size: 34, minSize: 16, maxLines: 3, weight: 600,
+      maxHeight: rowHeight - hexHeight - rowTextGap - 8,
     });
     const labelX = x + labelOffset;
     const labelY = y + (rowHeight - label.height - hexHeight - rowTextGap) / 2;
     drawText(ctx, label, labelX, labelY, text);
     ctx.fillStyle = muted;
-    ctx.font = '22px monospace';
+    ctx.font = '28px monospace';
     ctx.fillText(palette.colors[slot], labelX, labelY + label.height + rowTextGap);
   });
   ctx.restore();
