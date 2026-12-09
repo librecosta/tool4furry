@@ -48,13 +48,14 @@ describe('static tool discovery', () => {
         ['image-converter', '/tools/image-converter/', imageConverterDefinition.copy[defaultLocale(region)]!.title],
         ['image-resize-crop', '/tools/image-resize-crop/', imageResizeCropDefinition.copy[defaultLocale(region)]!.title],
         ['palette-extractor', '/tools/palette-extractor/', paletteExtractorDefinition.copy[defaultLocale(region)]!.title],
-        ...tools.slice(3).map(tool => [tool.id, `/tools/${tool.slug}/`, tool.copy[defaultLocale(region)]!.title]),
+        ...tools.slice(3).filter(tool => tool.status === 'published')
+          .map(tool => [tool.id, `/tools/${tool.slug}/`, tool.copy[defaultLocale(region)]!.title]),
       ]);
       expect(getHomepageEntries(region, undefined, [], true)).toEqual([]);
-      const categoryOrder = [
+      const categoryOrder = (dev: boolean) => [
         'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker', 'discord-to-telegram-sticker', 'avatar-cropper',
         'qr-code-generator', 'color-contrast',
-        'video-frame-extractor', 'code-image-generator', 'svg-converter',
+        'video-frame-extractor', 'code-image-generator', 'svg-converter', ...(dev ? ['fursona-color-advisor'] : []),
         'audio-trimmer',
         'text-cleaner', 'text-diff', 'markdown-editor', 'subtitle-tools',
         'pdf-merge', 'pdf-split', 'images-to-pdf',
@@ -77,7 +78,7 @@ describe('static tool discovery', () => {
       for (const dev of [false, true]) {
         expect(getCatalogSections(region, undefined, dev).flatMap(section =>
           section.groups.flatMap(group => group.entries.map(entry => entry.id)),
-        )).toEqual(categoryOrder);
+        )).toEqual(categoryOrder(dev));
       }
       expect(imageConverterDefinition.status).toBe('published');
       expect(imageResizeCropDefinition.status).toBe('published');

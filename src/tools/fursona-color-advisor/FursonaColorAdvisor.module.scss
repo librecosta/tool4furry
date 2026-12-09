@@ -1,0 +1,238 @@
+@use '../../styles/image-preview';
+@use '../../styles/overlay-surface';
+
+.workspace {
+  --field-surface: var(--t4f-input-surface);
+  --secondary-surface: var(--t4f-secondary-on-panel);
+  display: grid;
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+  inline-size: min(calc(100% - 2rem), 74rem);
+  margin-inline: auto;
+  padding: clamp(0.875rem, 2.4vw, 1.75rem);
+  border-radius: var(--t4f-radius-xl);
+  background: var(--t4f-surface-panel);
+  box-sizing: border-box;
+
+  h2 {
+    margin: 0;
+    font-size: var(--t4f-text-lg, 1.125rem);
+    line-height: 1.3;
+  }
+}
+
+.toolbar,
+.deliveryHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.styles {
+  min-inline-size: 0;
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.presets {
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+}
+
+.toolbarActions,
+.json {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(0.875rem, 2vw, 1.75rem);
+  align-items: center;
+}
+
+.stage {
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: clamp(0.625rem, 2vw, 1.25rem);
+  border-radius: var(--t4f-radius-lg);
+  background-color: var(--stage-light);
+  --stage-light: #F4ECE6;
+  --stage-light-center: #FFF9F2;
+  --stage-dark: #282431;
+  --stage-dark-center: #3B3246;
+  background-image: radial-gradient(ellipse at 50% 49%, var(--stage-light-center) 0 36%, transparent 74%);
+}
+
+.stage[data-background='darkBg'] {
+  background-color: var(--stage-dark);
+  background-image: radial-gradient(ellipse at 50% 49%, var(--stage-dark-center) 0 36%, transparent 74%);
+}
+
+.stage[data-background='transparentBg'] {
+  background-color: var(--t4f-surface);
+  @include image-preview.checkerboard(var(--t4f-preview-checker), transparent);
+}
+
+.canine {
+  display: block;
+  inline-size: min(100%, 23rem);
+  max-block-size: 25rem;
+  overflow: visible;
+
+  path[data-region] {
+    cursor: pointer;
+  }
+
+  path[data-selected],
+  path:focus-visible {
+    stroke: #F7E5FC;
+    stroke-width: 2.5;
+    filter: drop-shadow(0 0 1.5px #593A82);
+  }
+}
+
+.backgrounds {
+  max-inline-size: 100%;
+}
+
+.slots {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.slot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0.375rem;
+  align-items: center;
+  padding: 0.25rem 0.375rem;
+  border-radius: var(--t4f-radius-md);
+}
+
+.slot[data-active] {
+  background: var(--t4f-action-tint);
+}
+
+.swatch {
+  padding: 0.25rem;
+  min-inline-size: 0;
+
+  span[aria-hidden] {
+    display: block;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--t4f-radius-sm);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t4f-text-primary) 17%, transparent);
+  }
+}
+
+.slotFields {
+  min-inline-size: 0;
+  display: grid;
+}
+
+.slotName,
+.hex {
+  background: none;
+  border: 0;
+  border-radius: var(--t4f-radius-sm);
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  padding: 0.125rem 0.25rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.slotName {
+  font-weight: 650;
+
+  &::placeholder {
+    color: var(--t4f-text-primary);
+    opacity: 1;
+  }
+}
+
+.hex {
+  inline-size: 8ch;
+  color: var(--t4f-text-secondary);
+  font-family: var(--t4f-font-mono, monospace);
+  font-size: 0.875rem;
+}
+
+.slotName:focus,
+.hex:focus {
+  background: var(--field-surface);
+}
+
+.swap {
+  margin-block-start: 0.375rem;
+}
+
+.positioner {
+  z-index: var(--t4f-layer-floating);
+}
+
+.popup {
+  @include overlay-surface.surface;
+  border-radius: var(--t4f-radius-lg);
+  padding: 0.75rem;
+  inline-size: min(14rem, var(--available-width));
+}
+
+.delivery {
+  display: grid;
+  gap: 0.875rem;
+  padding-block-start: 1.125rem;
+  border-block-start: 1px solid var(--t4f-border);
+}
+
+.deliveryHeader {
+  align-items: center;
+}
+
+.cardLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+  gap: clamp(0.875rem, 2vw, 1.75rem);
+  align-items: start;
+}
+
+.card {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--t4f-radius-lg);
+  background: #F5F0EA;
+}
+
+.details {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.875rem;
+}
+
+@media (max-width: 740px) {
+  .editor,
+  .cardLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .canine {
+    inline-size: min(100%, 18rem);
+    max-block-size: 20rem;
+  }
+
+  .details {
+    grid-row: 1;
+  }
+}
