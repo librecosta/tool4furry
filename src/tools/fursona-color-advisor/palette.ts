@@ -1,10 +1,14 @@
-import { hexColor, normalizeHex, rgb, type RGB } from '../image/color';
-import { defaultTemplate, isTemplateId, styles, templates, type Style, type TemplateId } from './templates';
+import { hexColor, linearSrgb, normalizeHex, rgb, type RGB } from '../image/color';
+import { defaultTemplate, isTemplateId, styles, templates, type PresetStyle, type Style, type TemplateId } from './templates';
 
 export const slots = ['base', 'secondary', 'markings', 'accent', 'eyes', 'nose-pads'] as const;
 export type Slot = (typeof slots)[number];
 export type Colors = Record<Slot, string>;
 export const textLimits = { name: 80, description: 400, label: 40 };
+export const cardBackgrounds = {
+  warmWhite: '#F5F0EA', white: '#FFFFFF', mistGray: '#E5E7EB',
+  blueGray: '#DCE5EE', lavender: '#E5DDEA', charcoal: '#292B35',
+} as const;
 
 export type Palette = {
   version: 1;
@@ -15,6 +19,7 @@ export type Palette = {
   labels: Record<Slot, string>;
   name: string;
   description: string;
+  cardBackground: string;
 };
 
 function bySlot<T>(get: (slot: Slot, index: number) => T): Record<Slot, T> {
@@ -31,6 +36,7 @@ export function createPalette(template = defaultTemplate): Palette {
     labels: bySlot(() => ''),
     name: '',
     description: '',
+    cardBackground: cardBackgrounds.warmWhite,
   };
 }
 
@@ -38,7 +44,8 @@ export const initialPalette = createPalette();
 
 export function selectTemplate(palette: Palette, id: TemplateId): Palette {
   if (palette.template === id) return palette;
-  return { ...createPalette(id), name: palette.name, description: palette.description };
+  const { name, description, cardBackground } = palette;
+  return { ...createPalette(id), name, description, cardBackground };
 }
 
 export function setSlotColor(palette: Palette, slot: Slot, value: string): Palette {
@@ -47,25 +54,23 @@ export function setSlotColor(palette: Palette, slot: Slot, value: string): Palet
   return { ...palette, colors: { ...palette.colors, [slot]: color } };
 }
 
-export function swapFurColors(palette: Palette): Palette {
-  if (palette.locked.base || palette.locked.secondary) return palette;
-  const { base, secondary } = palette.colors;
-  return { ...palette, colors: { ...palette.colors, base: secondary, secondary: base } };
+export function setCardBackground(palette: Palette, value: string): Palette {
+  const cardBackground = normalizeHex(value);
+  return cardBackground && cardBackground !== palette.cardBackground ? { ...palette, cardBackground } : palette;
 }
 
-export function applyPreset(palette: Palette, style: Style): Palette {
+export function applyPreset(palette: Palette, style: PresetStyle): Palette {
   const reference = templates[palette.template].palettes[style];
   const colors = bySlot((slot, index) => palette.locked[slot] ? palette.colors[slot] : reference[index]);
   return { ...palette, style, colors };
 }
 
 type Lch = readonly [lightness: number, chroma: number, hue: number];
-const linear = (v: number) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
 const gamma = (v: number) => v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 function toLch(hex: string): Lch {
-  const [r, g, b] = rgb(hex).map(v => linear(v / 255));
+  const [r, g, b] = rgb(hex).map(v => linearSrgb(v / 255));
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -101,7 +106,49 @@ function fromLch(lightness: number, chroma: number, hue: number) {
   return hexColor([gamma(channels[0]) * 255, gamma(channels[1]) * 255, gamma(channels[2]) * 255]);
 }
 
+// Arrays follow the six semantic slots. Large color areas and small details get different chroma.
+const harmonies = [
+  { hue: [0, 6, -7, 180, 168, 192], chroma: [0.15, 0.08, 0.10, 0.22, 0.19, 0.09] }, // Complementary
+  { hue: [0, 12, 150, 210, 156, -12], chroma: [0.17, 0.09, 0.13, 0.20, 0.20, 0.09] }, // Split complementary
+  { hue: [0, 120, -9, 240, 120, 248], chroma: [0.16, 0.14, 0.10, 0.21, 0.20, 0.11] }, // Triadic
+  { hue: [0, 5, -5, 155, 165, -6], chroma: [0.025, 0.032, 0.025, 0.24, 0.21, 0.04] }, // Neutral with an accent
+  { hue: [0, 180, 4, 167, 191, 10], chroma: [0.21, 0.19, 0.13, 0.18, 0.22, 0.11] }, // Two bold body colors
+] as const;
+const lightnessProfiles = [
+  [0.62, 0.87, 0.31, 0.72, 0.81, 0.36],
+  [0.29, 0.72, 0.71, 0.79, 0.85, 0.43],
+  [0.83, 0.89, 0.50, 0.43, 0.66, 0.40],
+  [0.53, 0.47, 0.75, 0.73, 0.88, 0.32],
+] as const;
+
+export function canRegenerate(palette: Palette): boolean {
+  return slots.some(slot => (palette.style === 'random' || slot !== 'base') && !palette.locked[slot]);
+}
+
+function randomColors(palette: Palette, random: () => number): Colors {
+  const scheme = harmonies[Math.floor(random() * harmonies.length)];
+  const lightness = lightnessProfiles[Math.floor(random() * lightnessProfiles.length)];
+  const radians = Math.PI / 180;
+  const locked = slots.flatMap((slot, index) => palette.locked[slot] ? [{ index, lch: toLch(palette.colors[slot]) }] : []);
+  const colorful = locked.filter(({ lch }) => lch[1] >= 0.02);
+  const anchor = colorful.find(({ index }) => index === 0) ??
+    colorful.reduce<(typeof colorful)[number] | undefined>((best, color) => !best || color.lch[1] > best.lch[1] ? color : best, undefined);
+  const hue = anchor ? anchor.lch[2] - scheme.hue[anchor.index] * radians : random() * 2 * Math.PI;
+  const lightnessOffset = locked.length
+    ? 0.2 * locked.reduce((sum, { index, lch }) => sum + lch[0] - lightness[index], 0) / locked.length
+    : 0;
+  return bySlot((slot, index) => {
+    if (palette.locked[slot]) return palette.colors[slot];
+    const l = clamp(lightness[index] + lightnessOffset + (random() - 0.5) * 0.1, 0.15, 0.95);
+    const c = scheme.chroma[index] * (0.8 + random() * 0.4);
+    const h = hue + (scheme.hue[index] + (random() - 0.5) * 22) * radians;
+    return fromLch(l, c, h);
+  });
+}
+
 export function regenerate(palette: Palette, random = Math.random): Palette {
+  if (!canRegenerate(palette)) return palette;
+  if (palette.style === 'random') return { ...palette, colors: randomColors(palette, random) };
   const reference = templates[palette.template].palettes[palette.style].map(toLch);
   const [baseL, baseC, baseH] = toLch(palette.colors.base);
   const [refL, refC, refH] = reference[0];
@@ -124,15 +171,16 @@ function record(value: unknown): value is Record<string, unknown> {
 function parsePalette(json: string): Palette {
   const data: unknown = JSON.parse(json);
   if (!record(data)) throw new Error('palette');
-  const { colors, labels, locked, name, description } = data;
+  const { colors, labels, locked, name, description, cardBackground = cardBackgrounds.warmWhite } = data;
+  const background = typeof cardBackground === 'string' && normalizeHex(cardBackground);
   const template = data.template === 'canine' ? defaultTemplate : data.template;
   const style = data.style === 'warm' ? 'classic' : data.style;
   if (data.version !== 1 || !isTemplateId(template) || typeof style !== 'string' ||
     !styles.includes(style as Style) || !record(colors) || !record(locked) || !record(labels) ||
     typeof name !== 'string' || name.length > textLimits.name ||
-    typeof description !== 'string' || description.length > textLimits.description) throw new Error('palette');
+    typeof description !== 'string' || description.length > textLimits.description || !background) throw new Error('palette');
 
-  const palette: Palette = { ...createPalette(template), style: style as Style, name, description };
+  const palette: Palette = { ...createPalette(template), style: style as Style, name, description, cardBackground: background };
   for (const slot of slots) {
     const color = colors[slot], lock = locked[slot], label = labels[slot];
     const hex = typeof color === 'string' && normalizeHex(color);

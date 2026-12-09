@@ -1,17 +1,35 @@
+import '@fontsource/ibm-plex-mono/latin-600.css';
 import { toBlob } from '../image/browser-codec';
+import { contrast, rgb } from '../image/color';
 import { mime, type NativeImageFormat } from '../image/types';
 import { isSlot, templates, type CharacterArt } from './templates';
 import { slots, type Colors, type Palette, type Slot } from './palette';
 
 export const cardSize = { width: 1600, height: 1000 };
-const paper = '#F5F0EA';
-const text = '#282431';
-const muted = '#5D5663';
 const strip = [36, 28, 9, 9, 9, 9];
+const brandHeight = 48;
 const vectorPaths = new WeakMap<CharacterArt, Path2D[]>();
 
-type CardBrand = { symbol: HTMLImageElement; lockup: HTMLImageElement };
+type CardFonts = { text: string; hex: string };
+type CardBrand = { symbol: HTMLImageElement; lockup: HTMLImageElement; canvas: HTMLCanvasElement; color?: string };
 let brandImages: Promise<CardBrand> | undefined;
+
+export function cardFonts(canvas: HTMLCanvasElement): CardFonts {
+  const style = getComputedStyle(canvas);
+  return { text: style.fontFamily, hex: style.getPropertyValue('--fursona-hex-font').trim() };
+}
+
+export function cardInk(background: string) {
+  const paper = rgb(background);
+  const ratio = (ink: string) => contrast(paper, rgb(ink));
+  const dark = '#282431';
+  const light = '#F5F0EA';
+  const lightInk = ratio(light) > ratio(dark);
+  const preferred = lightInk ? light : dark;
+  const text = ratio(preferred) >= 4.5 ? preferred : ratio('#FFFFFF') > ratio('#000000') ? '#FFFFFF' : '#000000';
+  const muted = lightInk ? '#D9D4DE' : '#5D5663';
+  return { text, muted: ratio(muted) >= 4.5 ? muted : text };
+}
 
 export function loadCardBrand() {
   const load = async (url: string) => {
@@ -21,7 +39,7 @@ export function loadCardBrand() {
     return image;
   };
   brandImages ??= Promise.all([load('/brand/tool4furry-symbol.svg'), load('/brand/tool4furry-horizontal.svg')])
-    .then(([symbol, lockup]) => ({ symbol, lockup }))
+    .then(([symbol, lockup]) => ({ symbol, lockup, canvas: document.createElement('canvas') }))
     .catch(error => {
       brandImages = undefined;
       throw error;
@@ -29,19 +47,29 @@ export function loadCardBrand() {
   return brandImages;
 }
 
-function drawBrand(ctx: CanvasRenderingContext2D, { symbol, lockup }: CardBrand, x: number, y: number, height: number) {
-  // Crop the approved horizontal lockup to the wordmark and use the standalone symbol.
-  const width = 269.93794 * height / 72;
-  const crop = 63.5 * height / 72;
-  const wordmarkX = x + height - 4;
-  ctx.save();
-  ctx.globalAlpha = 0.52;
-  ctx.drawImage(symbol, x - 6, y + 4, height - 8, height - 8);
-  ctx.beginPath();
-  ctx.rect(wordmarkX, y, width - crop, height);
-  ctx.clip();
-  ctx.drawImage(lockup, wordmarkX - crop, y, width, height);
-  ctx.restore();
+function drawBrand(ctx: CanvasRenderingContext2D, brand: CardBrand, x: number, y: number, color: string) {
+  const { symbol, lockup, canvas } = brand;
+  if (brand.color !== color) {
+    // Crop the approved lockup to its wordmark, then tint both original vector silhouettes.
+    const width = 269.93794 * brandHeight / 72;
+    const crop = 63.5 * brandHeight / 72;
+    const wordmarkX = brandHeight + 2;
+    canvas.width = Math.ceil(wordmarkX + width - crop);
+    canvas.height = brandHeight;
+    const mark = canvas.getContext('2d')!;
+    mark.drawImage(symbol, 0, 4, brandHeight - 8, brandHeight - 8);
+    mark.save();
+    mark.beginPath();
+    mark.rect(wordmarkX, 0, width - crop, brandHeight);
+    mark.clip();
+    mark.drawImage(lockup, wordmarkX - crop, 0, width, brandHeight);
+    mark.restore();
+    mark.globalCompositeOperation = 'source-in';
+    mark.fillStyle = color;
+    mark.fillRect(0, 0, canvas.width, canvas.height);
+    brand.color = color;
+  }
+  ctx.drawImage(canvas, x - 6, y);
 }
 
 function drawCharacter(ctx: CanvasRenderingContext2D, art: CharacterArt, colors: Colors, x: number, y: number, scale: number) {
@@ -67,9 +95,6 @@ function tile(ctx: CanvasRenderingContext2D, color: string, x: number, y: number
   ctx.roundRect(x, y, w, h, radius);
   ctx.fillStyle = color;
   ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = '#28243126';
-  ctx.stroke();
 }
 
 function wrapLine(ctx: CanvasRenderingContext2D, value: string, width: number, words: Intl.Segmenter, graphemes: Intl.Segmenter) {
@@ -139,11 +164,13 @@ function drawText(ctx: CanvasRenderingContext2D, block: ReturnType<typeof fitTex
   block.lines.forEach((line, index) => ctx.fillText(line, x, y + index * block.step));
 }
 
-export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Record<Slot, string>, font: string, locale: string, brand?: CardBrand) {
+export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Record<Slot, string>, fonts: CardFonts, locale: string, brand?: CardBrand) {
   const ctx = canvas.getContext('2d')!;
+  const { text, muted } = cardInk(palette.cardBackground);
+  const font = fonts.text;
   ctx.save();
   ctx.scale(canvas.width / cardSize.width, canvas.height / cardSize.height);
-  ctx.fillStyle = paper;
+  ctx.fillStyle = palette.cardBackground;
   ctx.fillRect(0, 0, cardSize.width, cardSize.height);
   ctx.textBaseline = 'top';
 
@@ -162,7 +189,6 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
     figureX + (figureWidth - art.view.width * scale) / 2,
     top + (bottom - top - art.view.height * scale) / 2, scale);
 
-  const brandHeight = 48;
   const minContentTop = top + brandHeight + 14;
   const name = palette.name.trim();
   const description = palette.description.trim() ? palette.description : '';
@@ -203,7 +229,7 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   const body = description ? fitText(ctx, description, font, locale, {
     width: infoWidth, size: 32, minSize: 16, weight: 500, maxHeight: textBudget - descriptionOffset,
   }) : undefined;
-  if (brand) drawBrand(ctx, brand, inset, top, brandHeight);
+  if (brand) drawBrand(ctx, brand, inset, top, muted);
 
   const textHeight = body ? descriptionOffset + body.height : (heading?.height ?? 0);
   const textAndGap = textHeight ? textHeight + beforeStrip : 0;
@@ -240,8 +266,8 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
       const labelX = x + labelOffset;
       const labelY = y + (height - label.height - hexSize - rowTextGap) / 2;
       drawText(ctx, label, labelX, labelY, text);
-      ctx.fillStyle = muted;
-      ctx.font = `${hexSize}px monospace`;
+      ctx.fillStyle = text;
+      ctx.font = `600 ${hexSize}px ${fonts.hex}`;
       ctx.fillText(palette.colors[slot], labelX, labelY + label.height + rowTextGap);
     });
     y += height;
@@ -249,18 +275,21 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   ctx.restore();
 }
 
-export async function loadCardFonts(font: string, palette: Palette, labels: Record<Slot, string>) {
+export async function loadCardFonts(fonts: CardFonts, palette: Palette, labels: Record<Slot, string>) {
   const sample = [palette.name, palette.description, ...Object.values(labels)].join(' ');
-  await Promise.all([500, 600, 700].map(weight => document.fonts.load(`${weight} 32px ${font}`, sample)));
+  await Promise.all([
+    ...[500, 600, 700].map(weight => document.fonts.load(`${weight} 32px ${fonts.text}`, sample)),
+    document.fonts.load(`600 36px ${fonts.hex}`, '#0123456789ABCDEF'),
+  ]);
 }
 
-export async function exportCard(palette: Palette, labels: Record<Slot, string>, font: string, locale: string, format: NativeImageFormat, brand: CardBrand) {
+export async function exportCard(palette: Palette, labels: Record<Slot, string>, fonts: CardFonts, locale: string, format: NativeImageFormat, brand: CardBrand) {
   const canvas = document.createElement('canvas');
   canvas.width = cardSize.width;
   canvas.height = cardSize.height;
   try {
-    await loadCardFonts(font, palette, labels);
-    drawCard(canvas, palette, labels, font, locale, brand);
+    await loadCardFonts(fonts, palette, labels);
+    drawCard(canvas, palette, labels, fonts, locale, brand);
     const blob = await toBlob(canvas, mime[format]);
     if (blob.type !== mime[format]) throw new Error('Unsupported palette card format');
     return blob;

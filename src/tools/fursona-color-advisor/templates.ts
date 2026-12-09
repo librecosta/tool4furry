@@ -10,7 +10,9 @@ import { art as lion } from './templates/lion';
 
 type Hex = `#${string}`;
 type PaletteColors = readonly [Hex, Hex, Hex, Hex, Hex, Hex];
-export const styles = ['classic', 'glacier', 'twilight', 'forest', 'pastel', 'dark', 'neon', 'crimson', 'royal', 'tidal'] as const;
+export const presetStyles = ['classic', 'glacier', 'twilight', 'forest', 'pastel', 'dark', 'neon', 'crimson', 'royal', 'tidal'] as const;
+export type PresetStyle = (typeof presetStyles)[number];
+export const styles = [...presetStyles, 'random'] as const;
 export type Style = (typeof styles)[number];
 
 export type Fill = Slot | Hex;
@@ -192,7 +194,7 @@ export const templates = {
   art: CharacterArt;
   name: `fursona-color-advisor.${string}`;
   uses: readonly [Use, Use, Use, Use, Use, Use];
-  palettes: Record<Style, PaletteColors>;
+  palettes: Record<PresetStyle, PaletteColors>;
 }>;
 
 export type TemplateId = keyof typeof templates;

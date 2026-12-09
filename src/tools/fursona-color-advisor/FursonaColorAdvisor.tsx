@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useReducer, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import {
-  ArrowCounterClockwiseIcon, ArrowsLeftRightIcon, ArrowUUpLeftIcon, ArrowUUpRightIcon,
-  CopyIcon, DownloadSimpleIcon, EyedropperIcon, LinkSimpleIcon, LockIcon, LockOpenIcon, ShuffleIcon,
+  ArrowCounterClockwiseIcon, ArrowUUpLeftIcon, ArrowUUpRightIcon, CheckIcon,
+  CopyIcon, DownloadSimpleIcon, EyedropperIcon, LinkSimpleIcon, LockIcon, LockOpenIcon, PaletteIcon, ShuffleIcon,
 } from '@phosphor-icons/react';
 import { translator, type Translate } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
@@ -16,10 +16,10 @@ import { normalizeHex } from '../image/color';
 import { extension, type NativeImageFormat } from '../image/types';
 import { useScreenColorPicker } from '../image/use-screen-color-picker';
 import type { ToolProps } from '../types';
-import { cardSize, drawCard, exportCard, loadCardBrand, loadCardFonts } from './card';
-import { applyPreset, createPalette, initialPalette, paletteFromHash, paletteHistory, regenerate, selectTemplate, setSlotColor,
-  shareUrl, slots, swapFurColors, textLimits, type Edit, type Palette, type Slot } from './palette';
-import { isSlot, styles, templateIds, templates, type TemplateId } from './templates';
+import { cardFonts, cardInk, cardSize, drawCard, exportCard, loadCardBrand, loadCardFonts } from './card';
+import { applyPreset, canRegenerate, cardBackgrounds, createPalette, initialPalette, paletteFromHash, paletteHistory, regenerate,
+  selectTemplate, setCardBackground, setSlotColor, shareUrl, slots, textLimits, type Edit, type Palette, type Slot } from './palette';
+import { isSlot, styles, templateIds, templates, type Style, type TemplateId } from './templates';
 import dragonPortrait from './templates/dragon.webp?url&no-inline';
 import hyenaPortrait from './templates/hyena.webp?url&no-inline';
 import jaguarPortrait from './templates/jaguar.webp?url&no-inline';
@@ -43,6 +43,15 @@ const styleLabels = {
   crimson: 'fursona-color-advisor.crimson',
   royal: 'fursona-color-advisor.royal',
   tidal: 'fursona-color-advisor.tidal',
+  random: 'fursona-color-advisor.random',
+} as const;
+const cardBackgroundLabels = {
+  warmWhite: 'fursona-color-advisor.warmWhite',
+  white: 'fursona-color-advisor.white',
+  mistGray: 'fursona-color-advisor.mistGray',
+  blueGray: 'fursona-color-advisor.blueGray',
+  lavender: 'fursona-color-advisor.lavender',
+  charcoal: 'fursona-color-advisor.charcoal',
 } as const;
 const backgroundLabels = {
   lightBg: 'fursona-color-advisor.lightBg',
@@ -192,6 +201,69 @@ function PaletteSlot({ slot, name, palette, active, t, locale, select, commit, c
   </div>;
 }
 
+function CardBackgroundControl({ preview, t, locale, onPreview, onChange }: {
+  preview: string; t: Translate; locale: string;
+  onPreview: (color?: string) => void;
+  onChange: (color: string) => void;
+}) {
+  const [input, setInput] = useState<string>();
+  const label = t('fursona-color-advisor.cardBackground');
+  const customLabel = t('fursona-color-advisor.customBackground');
+  const custom = !Object.values<string>(cardBackgrounds).includes(preview);
+  const finish = (value?: string) => {
+    setInput(undefined);
+    onPreview();
+    if (value) onChange(value);
+  };
+  return <div className={s.cardBackground}>
+    <span>{label}</span>
+    <div className={s.cardBackgroundChoices} role="group" aria-label={label}>
+      {Object.entries(cardBackgrounds).map(([key, value]) => {
+        const name = t(cardBackgroundLabels[key as keyof typeof cardBackgrounds]);
+        const selected = value === preview;
+        return <Tooltip key={key} content={name}>
+          <IconButton variant="ghost" size="compact" label={name} aria-pressed={selected}
+            onClick={() => finish(value)}>
+            <span aria-hidden className={s.backgroundChip} style={{ backgroundColor: value, color: cardInk(value).text }}>
+              {selected && <CheckIcon size={15} weight="bold" />}
+            </span>
+          </IconButton>
+        </Tooltip>;
+      })}
+      <Popover.Root onOpenChange={open => { if (!open) finish(); }}>
+        <Tooltip content={customLabel}>
+          <Popover.Trigger render={<IconButton variant="ghost" size="compact" label={customLabel} aria-pressed={custom}>
+            <PaletteIcon size={18} aria-hidden />
+          </IconButton>} />
+        </Tooltip>
+        <Popover.Portal>
+          <Popover.Positioner className={s.positioner} sideOffset={8} align="end" collisionPadding={12}>
+            <Popover.Popup className={`${s.popup} ${s.backgroundPopup}`} aria-label={customLabel}>
+              <HexColorPicker color={preview} label={customLabel} lang={locale}
+                onChange={value => onPreview(normalizeHex(value))} onChangeEnd={finish} />
+              <TextField label="HEX" className={s.backgroundHex} value={input ?? preview} maxLength={7}
+                spellCheck={false} autoComplete="off"
+                error={input && !normalizeHex(input) ? t('fursona-color-advisor.invalidHex') : undefined}
+                onChange={value => {
+                  setInput(value);
+                  const hex = normalizeHex(value);
+                  if (hex) onPreview(hex);
+                }}
+                onBlur={() => { if (input !== undefined) finish(normalizeHex(input)); }}
+                onKeyDown={event => {
+                  if (input === undefined || event.nativeEvent.isComposing || (event.key !== 'Enter' && event.key !== 'Escape')) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  finish(event.key === 'Enter' ? normalizeHex(input) : undefined);
+                }} />
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    </div>
+  </div>;
+}
+
 export default function FursonaColorAdvisor({ locale }: ToolProps) {
   const t = translator(locale);
   const { notify } = useToast();
@@ -199,6 +271,7 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
   const [active, setActive] = useState<Slot>();
   const [background, setBackground] = useState<(typeof backgrounds)[number]>('lightBg');
   const [draft, setDraft] = useState<{ slot: Slot; hex: string }>();
+  const [cardBackgroundDraft, setCardBackgroundDraft] = useState<string>();
   const [exporting, setExporting] = useState(false);
   const [format, setFormat] = useState<NativeImageFormat>('png');
   const [brand, setBrand] = useState<Awaited<ReturnType<typeof loadCardBrand>>>();
@@ -209,12 +282,22 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
   const cancelColorEdits = () => {
     cancelPick();
     setDraft(undefined);
+    setCardBackgroundDraft(undefined);
+  };
+  const generate = (style?: 'random') => {
+    // Sample once outside React. Each replay starts from the same rolls.
+    const values = Array.from({ length: 3 + 3 * slots.length }, () => Math.random());
+    commit(current => {
+      let index = 0;
+      return regenerate(style ? { ...current, style } : current, () => values[index++]);
+    });
   };
   const palette = history.present;
   const { art, name, uses } = templates[palette.template];
   const templateName = t(name);
   const names = uses.map(use => t(use));
   const view = draft ? setSlotColor(palette, draft.slot, draft.hex) : palette;
+  const preview = cardBackgroundDraft ? setCardBackground(view, cardBackgroundDraft) : view;
   const labels = Object.fromEntries(slots.map((slot, index) => [slot, palette.labels[slot] || names[index]])) as Record<Slot, string>;
 
   const readHash = useEffectEvent(() => {
@@ -258,10 +341,10 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
     if (!card.current) return;
     setExporting(true);
     try {
-      const font = getComputedStyle(card.current).fontFamily;
+      const fonts = cardFonts(card.current);
       const assets = brand ?? await loadCardBrand();
       if (!brand) setBrand(assets);
-      saveBlob(await exportCard(palette, labels, font, locale, format, assets), `fursona-palette.${extension[format]}`);
+      saveBlob(await exportCard(palette, labels, fonts, locale, format, assets), `fursona-palette.${extension[format]}`);
     } catch {
       notify({ title: t('fursona-color-advisor.exportError'), type: 'error' });
     } finally {
@@ -272,17 +355,16 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
   const paintPreview = useEffectEvent(() => {
     const canvas = card.current;
     if (!canvas) return;
-    const font = getComputedStyle(canvas).fontFamily;
-    drawCard(canvas, view, labels, font, locale, brand);
+    drawCard(canvas, preview, labels, cardFonts(canvas), locale, brand);
   });
   const prepareFonts = useEffectEvent(() => {
     const canvas = card.current;
-    return canvas && loadCardFonts(getComputedStyle(canvas).fontFamily, palette, labels);
+    return canvas && loadCardFonts(cardFonts(canvas), palette, labels);
   });
   useEffect(() => {
     const frame = requestAnimationFrame(() => paintPreview());
     return () => cancelAnimationFrame(frame);
-  }, [palette, draft, locale, brand]);
+  }, [palette, draft, cardBackgroundDraft, locale, brand]);
   useEffect(() => {
     let active = true;
     void loadCardBrand().then(assets => {
@@ -304,18 +386,17 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
         <h2>{t('fursona-color-advisor.style')}</h2>
         <SegmentedControl density="compact" className={s.presets} label={t('fursona-color-advisor.style')}
           value={palette.style} items={styles.map(value => ({ value, label: t(styleLabels[value]) }))}
-          onValueChange={style => {
+          onValueChange={(style: Style) => {
             cancelColorEdits();
-            commit(current => applyPreset(current, style));
+            if (style !== 'random') commit(current => applyPreset(current, style));
+            else if (palette.style !== 'random') generate('random');
           }} />
       </div>
       <div className={s.toolbarActions}>
-        <Button variant="secondary" size="sm" disabled={slots.slice(1).every(slot => palette.locked[slot])}
+        <Button variant="secondary" size="sm" disabled={!canRegenerate(palette)}
           onClick={() => {
             cancelColorEdits();
-            // Fix the random input before dispatch so React can replay the edit.
-            const values = Array.from({ length: 2 * slots.length }, () => Math.random());
-            commit(current => { let index = 0; return regenerate(current, () => values[index++]); });
+            generate();
           }}>
           <ShuffleIcon size={18} aria-hidden />{t('fursona-color-advisor.regenerate')}
         </Button>
@@ -395,12 +476,6 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
               () => notify({ title: t('fursona-color-advisor.pickError'), type: 'error' }),
             );
           } : undefined} />)}
-        <Button size="sm" className={s.swap} disabled={palette.locked.base || palette.locked.secondary} onClick={() => {
-          cancelColorEdits();
-          commit(swapFurColors);
-        }}>
-          <ArrowsLeftRightIcon size={18} aria-hidden />{t('fursona-color-advisor.swap')}
-        </Button>
       </section>
     </div>
 
@@ -419,12 +494,14 @@ export default function FursonaColorAdvisor({ locale }: ToolProps) {
       </div>
       <div className={s.cardLayout}>
         <canvas className={s.card} ref={card} width={cardSize.width} height={cardSize.height} role="img"
-          aria-label={t('fursona-color-advisor.cardPreview')} />
+          aria-label={t('fursona-color-advisor.cardPreview')} style={{ backgroundColor: preview.cardBackground }} />
         <div className={s.details}>
           <TextField label={t('fursona-color-advisor.name')} value={palette.name}
             maxLength={textLimits.name} onChange={name => commit(current => ({ ...current, name }))} />
           <TextAreaField label={t('fursona-color-advisor.description')} value={palette.description}
             maxLength={textLimits.description} rows={3} onChange={description => commit(current => ({ ...current, description }))} />
+          <CardBackgroundControl preview={preview.cardBackground} t={t} locale={locale} onPreview={setCardBackgroundDraft}
+            onChange={color => commit(current => setCardBackground(current, color))} />
           <SegmentedControl layout="fill" label={t('fursona-color-advisor.format')} value={format}
             items={exportFormats} onValueChange={setFormat} />
           <Button variant="primary" loading={exporting} onClick={() => void download()}>
