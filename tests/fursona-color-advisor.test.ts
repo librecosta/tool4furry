@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSlot, templateIds, templates } from '../src/tools/fursona-color-advisor/templates';
+import { isSlot, styles, templateIds, templates } from '../src/tools/fursona-color-advisor/templates';
 import {
   applyPreset, createPalette, initialPalette, paletteFromHash, paletteHistory, regenerate, selectTemplate, setSlotColor,
   shareUrl, slots, swapFurColors, type History,
@@ -12,11 +12,24 @@ describe('fursona palette', () => {
     expect(Object.values(initialPalette.colors)).toEqual(['#C88748', '#F2E1C9', '#654C43', '#E5AF57', '#5596BF', '#443B40']);
     expect(new Set(templateIds.map(id => templates[id].art.paths[0].d)).size).toBe(templateIds.length);
     for (const id of templateIds) {
-      const { art, classic, uses } = templates[id];
+      const { art, palettes, uses } = templates[id];
       expect([...new Set(art.paths.map(shape => shape.fill).filter(isSlot))].sort()).toEqual([...slots].sort());
       expect(new Set(uses).size).toBe(slots.length);
-      expect(Object.values(createPalette(id).colors)).toEqual(classic);
-      expect(Object.values(applyPreset(createPalette(id), 'classic').colors)).toEqual(classic);
+      expect(Object.values(createPalette(id).colors)).toEqual(palettes.classic);
+    }
+  });
+
+  it('selects each species’ own palette for every style', () => {
+    for (const style of styles) {
+      const results = templateIds.map(id => {
+        const result = applyPreset(createPalette(id), style);
+        const colors = slots.map(slot => result.colors[slot]);
+        expect(result.style).toBe(style);
+        expect(colors).toEqual(templates[id].palettes[style]);
+        expect(colors.every(hex => /^#[A-F0-9]{6}$/.test(hex))).toBe(true);
+        return colors.join();
+      });
+      expect(new Set(results).size).toBe(templateIds.length);
     }
   });
 
@@ -37,10 +50,24 @@ describe('fursona palette', () => {
     }
   });
 
+  it('regenerates the same base color against species-specific references', () => {
+    const colorsFor = (id: 'dragon' | 'shark', style: 'glacier' | 'dark') => {
+      const initial = { ...createPalette(id), locked: { ...initialPalette.locked, markings: true } };
+      const palette = setSlotColor(applyPreset(initial, style), 'base', '#607696');
+      const regenerated = regenerate(palette, () => 0.5);
+      expect(regenerated.colors.base).toBe('#607696');
+      expect(regenerated.colors.markings).toBe(initial.colors.markings);
+      return regenerated.colors.accent;
+    };
+    expect(colorsFor('dragon', 'glacier')).not.toBe(colorsFor('shark', 'glacier'));
+    expect(colorsFor('dragon', 'glacier')).not.toBe(colorsFor('dragon', 'dark'));
+  });
+
   it('restores the multiline description and locked slots from a region-preserving fragment', () => {
     for (const id of templateIds) {
       const palette = {
-        ...createPalette(id), name: '霜夜 Ember 🐾', description: '狼 & 狐\n\nFrom the northern forest.',
+        ...setSlotColor(applyPreset(createPalette(id), 'twilight'), 'accent', '#112233'),
+        name: '霜夜 Ember 🐾', description: '狼 & 狐\n\nFrom the northern forest.',
         locked: { ...initialPalette.locked, eyes: true },
         labels: { ...initialPalette.labels, accent: 'Detail color' },
       };

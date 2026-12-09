@@ -67,12 +67,24 @@ function tile(ctx: CanvasRenderingContext2D, color: string, x: number, y: number
   ctx.roundRect(x, y, w, h, radius);
   ctx.fillStyle = color;
   ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#28243126';
+  ctx.stroke();
 }
 
 function wrapLine(ctx: CanvasRenderingContext2D, value: string, width: number, words: Intl.Segmenter, graphemes: Intl.Segmenter) {
+  const segments: string[] = [];
+  for (const { segment } of words.segment(value)) {
+    const last = segments.length - 1;
+    if (last >= 0 && /^[\p{Pe}\p{Pf}.,!?;:%…。、，．：；！？％]+$/u.test(segment)) {
+      segments[last] += segment;
+    } else {
+      segments.push(segment);
+    }
+  }
   const lines: string[] = [];
   let line = '';
-  for (const { segment } of words.segment(value)) {
+  for (const segment of segments) {
     if (ctx.measureText(line + segment).width <= width) {
       line += segment;
       continue;
@@ -151,29 +163,37 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
     top + (bottom - top - art.view.height * scale) / 2, scale);
 
   const brandHeight = 48;
-  const textTop = top + brandHeight + 14;
+  const minContentTop = top + brandHeight + 14;
   const stripHeight = 56;
   const beforeStrip = 22;
   const afterStrip = 18;
-  const minRowHeight = 68;
-  // Reserve room for all six swatches before fitting the optional text.
-  const textLimit = bottom - minRowHeight * slots.length - beforeStrip - stripHeight - afterStrip;
+  const columns = 3;
+  const rowHeight = 108;
+  const gridHeight = Math.ceil(slots.length / columns) * rowHeight;
+  const paletteHeight = stripHeight + afterStrip + gridHeight;
+  const textBudget = bottom - minContentTop - beforeStrip - paletteHeight;
   const name = palette.name.trim();
   const description = palette.description.trim() ? palette.description : '';
   const heading = name ? fitText(ctx, name, font, locale, {
     width: infoWidth, size: 64, minSize: 18, weight: 700, maxLines: 2,
-    maxHeight: description ? 108 : undefined,
+    maxHeight: description ? 124 : textBudget,
   }) : undefined;
-  const descriptionTop = heading ? textTop + heading.height + 10 : textTop;
+  const descriptionOffset = heading ? heading.height + 10 : 0;
   const body = description ? fitText(ctx, description, font, locale, {
-    width: infoWidth, size: 32, minSize: 16, weight: 500, maxHeight: textLimit - descriptionTop,
+    width: infoWidth, size: 32, minSize: 16, weight: 500, maxHeight: textBudget - descriptionOffset,
   }) : undefined;
-  const textBottom = body ? descriptionTop + body.height : heading ? textTop + heading.height : top + brandHeight;
   if (brand) drawBrand(ctx, brand, inset, top, brandHeight);
-  if (heading) drawText(ctx, heading, inset, textTop, text);
-  if (body) drawText(ctx, body, inset, descriptionTop, muted);
 
-  const stripTop = textBottom + beforeStrip;
+  const textHeight = body ? descriptionOffset + body.height : (heading?.height ?? 0);
+  const textAndGap = textHeight ? textHeight + beforeStrip : 0;
+  const contentTop = Math.max(minContentTop, (top + bottom - textAndGap - paletteHeight) / 2);
+  const centerX = inset + infoWidth / 2;
+  ctx.textAlign = 'center';
+  if (heading) drawText(ctx, heading, centerX, contentTop, text);
+  if (body) drawText(ctx, body, centerX, contentTop + descriptionOffset, muted);
+  ctx.textAlign = 'left';
+
+  const stripTop = contentTop + textAndGap;
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(inset, stripTop, infoWidth, stripHeight, 14);
@@ -187,19 +207,22 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   });
   ctx.restore();
 
-  const listTop = stripTop + stripHeight + afterStrip;
-  const rowHeight = Math.min(104, (bottom - listTop) / slots.length);
-  const tileSize = Math.min(64, rowHeight - 14);
-  const labelX = inset + tileSize + 20;
+  const gridTop = stripTop + stripHeight + afterStrip;
+  const cellGap = 20;
+  const cellWidth = (infoWidth - cellGap * (columns - 1)) / columns;
+  const tileSize = 52;
+  const labelOffset = tileSize + 14;
   const hexHeight = 26;
   const rowTextGap = 2;
   slots.forEach((slot, index) => {
-    const y = listTop + index * rowHeight;
-    tile(ctx, palette.colors[slot], inset, y + (rowHeight - tileSize) / 2, tileSize, tileSize, 11);
+    const x = inset + (index % columns) * (cellWidth + cellGap);
+    const y = gridTop + Math.floor(index / columns) * rowHeight;
+    tile(ctx, palette.colors[slot], x, y + (rowHeight - tileSize) / 2, tileSize, tileSize, 11);
     const label = fitText(ctx, labels[slot], font, locale, {
-      width: inset + infoWidth - labelX, size: 32, minSize: 16, maxLines: 2, weight: 600,
-      maxHeight: rowHeight - hexHeight - rowTextGap,
+      width: cellWidth - labelOffset, size: 28, minSize: 16, maxLines: 3, weight: 600,
+      maxHeight: rowHeight - hexHeight - rowTextGap - 12,
     });
+    const labelX = x + labelOffset;
     const labelY = y + (rowHeight - label.height - hexHeight - rowTextGap) / 2;
     drawText(ctx, label, labelX, labelY, text);
     ctx.fillStyle = muted;

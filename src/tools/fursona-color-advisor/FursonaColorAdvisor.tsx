@@ -18,8 +18,8 @@ import { useScreenColorPicker } from '../image/use-screen-color-picker';
 import type { ToolProps } from '../types';
 import { drawCard, exportCard, loadCardBrand, loadCardFonts } from './card';
 import { applyPreset, createPalette, initialPalette, paletteFromHash, paletteHistory, regenerate, selectTemplate, setSlotColor,
-  shareUrl, slots, styles, swapFurColors, textLimits, type Edit, type Palette, type Slot } from './palette';
-import { isSlot, templateIds, templates, type TemplateId } from './templates';
+  shareUrl, slots, swapFurColors, textLimits, type Edit, type Palette, type Slot } from './palette';
+import { isSlot, styles, templateIds, templates, type TemplateId } from './templates';
 import dragonPortrait from './templates/dragon.webp?url&no-inline';
 import hyenaPortrait from './templates/hyena.webp?url&no-inline';
 import jaguarPortrait from './templates/jaguar.webp?url&no-inline';

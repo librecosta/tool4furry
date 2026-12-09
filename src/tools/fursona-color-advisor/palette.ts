@@ -1,19 +1,9 @@
 import { hexColor, normalizeHex, rgb, type RGB } from '../image/color';
-import { defaultTemplate, isTemplateId, templates, type TemplateId } from './templates';
+import { defaultTemplate, isTemplateId, styles, templates, type Style, type TemplateId } from './templates';
 
 export const slots = ['base', 'secondary', 'markings', 'accent', 'eyes', 'nose-pads'] as const;
 export type Slot = (typeof slots)[number];
 export type Colors = Record<Slot, string>;
-export const presets = {
-  glacier: ['#748BA1', '#E7E4DC', '#344658', '#B6CCD7', '#DBA650', '#454852'],
-  twilight: ['#776C9C', '#E5D7E6', '#42384F', '#C68DAB', '#EAC579', '#403643'],
-  forest: ['#737D59', '#E0D8BC', '#3C493A', '#C29D59', '#C5A963', '#454139'],
-  pastel: ['#C1A0BE', '#F2E5E0', '#796A91', '#DFA9A2', '#8AB6C1', '#806A78'],
-  dark: ['#383B48', '#AAA4B2', '#24242E', '#D09A51', '#F0C47D', '#5E535C'],
-  neon: ['#323044', '#D7D9EA', '#52446B', '#F46BB5', '#70E8EA', '#292735'],
-} as const;
-export type Style = 'classic' | keyof typeof presets;
-export const styles: readonly Style[] = ['classic', 'glacier', 'twilight', 'forest', 'pastel', 'dark', 'neon'];
 export const textLimits = { name: 80, description: 400, label: 40 };
 
 export type Palette = {
@@ -36,7 +26,7 @@ export function createPalette(template = defaultTemplate): Palette {
     version: 1,
     template,
     style: 'classic',
-    colors: bySlot((_, index) => templates[template].classic[index]),
+    colors: bySlot((_, index) => templates[template].palettes.classic[index]),
     locked: bySlot(() => false),
     labels: bySlot(() => ''),
     name: '',
@@ -49,10 +39,6 @@ export const initialPalette = createPalette();
 export function selectTemplate(palette: Palette, id: TemplateId): Palette {
   if (palette.template === id) return palette;
   return { ...createPalette(id), name: palette.name, description: palette.description };
-}
-
-function referenceColors(template: TemplateId, style: Style) {
-  return style === 'classic' ? templates[template].classic : presets[style];
 }
 
 export function setSlotColor(palette: Palette, slot: Slot, value: string): Palette {
@@ -68,7 +54,7 @@ export function swapFurColors(palette: Palette): Palette {
 }
 
 export function applyPreset(palette: Palette, style: Style): Palette {
-  const reference = referenceColors(palette.template, style);
+  const reference = templates[palette.template].palettes[style];
   const colors = bySlot((slot, index) => palette.locked[slot] ? palette.colors[slot] : reference[index]);
   return { ...palette, style, colors };
 }
@@ -116,7 +102,7 @@ function fromLch(lightness: number, chroma: number, hue: number) {
 }
 
 export function regenerate(palette: Palette, random = Math.random): Palette {
-  const reference = referenceColors(palette.template, palette.style).map(toLch);
+  const reference = templates[palette.template].palettes[palette.style].map(toLch);
   const [baseL, baseC, baseH] = toLch(palette.colors.base);
   const [refL, refC, refH] = reference[0];
   const warmer = (random() - 0.5) * 0.55;
