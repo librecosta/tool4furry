@@ -12,7 +12,7 @@ export type DiscordEntry = {
   itemId?: number;
   intake?: 'waiting' | 'fetching' | 'reading';
   issue?: ImportIssue;
-  gifTried?: boolean;
+  gifFallback?: 'queued' | 'tried';
   animatedWebp?: boolean;
 };
 
@@ -21,8 +21,8 @@ export class DiscordStickerSession {
   entries: DiscordEntry[] = [];
   private nextLocal = 0;
   private request?: { entry: DiscordEntry; controller: AbortController };
-  private running = false;
-  private dirty = false;
+  private loading = false;
+  private converting = false;
   private disposed = false;
 
   constructor(private readonly change: () => void) {
@@ -34,28 +34,38 @@ export class DiscordStickerSession {
 
   addResources(resources: readonly DiscordResource[]) {
     const existing = new Map(this.entries.map(entry => [entry.key, entry]));
+    let queued = false;
+    let renamed = false;
     for (const resource of resources) {
       const key = resourceKey(resource);
-      const previous = existing.get(key);
-      if (!previous) {
-        this.entries.push({ key, resource, intake: 'waiting' });
+      const entry = existing.get(key);
+      if (!entry) {
+        const added: DiscordEntry = { key, resource, intake: 'waiting' };
+        this.entries.push(added);
+        existing.set(key, added);
+        queued = true;
         continue;
       }
-      previous.resource = mergeResource(previous.resource!, resource);
-      if (!previous.name && resource.name && previous.lane && previous.itemId !== undefined) {
-        this.sessions[previous.lane].rename(previous.itemId, previous.resource.name!);
+      const previous = entry.resource!;
+      entry.resource = mergeResource(previous, resource);
+      if (!entry.name && !previous.name && resource.name) {
+        if (entry.lane && entry.itemId !== undefined) this.sessions[entry.lane].rename(entry.itemId, resource.name);
+        else renamed = true;
       }
-      if (resource.animated && !previous.local && previous.lane === 'static' && !previous.gifTried) {
-        this.detach(previous);
-        previous.intake = 'waiting';
+      if (resource.animated && !entry.local && entry.lane === 'static' && !entry.gifFallback) {
+        this.detach(entry);
+        this.queueGif(entry);
+        queued = true;
       }
     }
-    this.process();
+    if (queued) this.startIntake();
+    else if (renamed) this.change();
   }
 
   addFiles(files: readonly File[]) {
+    if (!files.length) return;
     for (const local of files) this.entries.push({ key: 'local:' + ++this.nextLocal, local, intake: 'waiting' });
-    this.process();
+    this.startIntake();
   }
 
   supplyFile(entry: DiscordEntry, file: File) {
@@ -64,14 +74,14 @@ export class DiscordStickerSession {
     entry.local = file;
     entry.issue = undefined;
     entry.intake = 'waiting';
-    this.process();
+    this.startIntake();
   }
 
   retry(entry: DiscordEntry) {
     entry.issue = undefined;
-    entry.gifTried = false;
+    entry.gifFallback = undefined;
     entry.intake = 'waiting';
-    this.process();
+    this.startIntake();
   }
 
   rename(entry: DiscordEntry, name: string) {
@@ -116,7 +126,31 @@ export class DiscordStickerSession {
     session.rename(entry.itemId, entry.name ?? this.resourceName(entry));
   }
 
-  private async intake(entry: DiscordEntry, gif = false) {
+  private queueGif(entry: DiscordEntry) {
+    entry.gifFallback = 'queued';
+    entry.intake = 'waiting';
+  }
+
+  private startIntake() {
+    if (this.disposed) return;
+    this.change();
+    if (!this.loading) void this.loadImports();
+  }
+
+  private async loadImports() {
+    this.loading = true;
+    try {
+      let entry: DiscordEntry | undefined;
+      while (!this.disposed && (entry = this.entries.find(value => value.intake === 'waiting'))) {
+        await this.intake(entry);
+        this.process();
+      }
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  private async intake(entry: DiscordEntry) {
     const controller = new AbortController();
     const { signal } = controller;
     this.request = { entry, controller };
@@ -127,12 +161,12 @@ export class DiscordStickerSession {
       let input;
       if (file) input = await classifyFile(file);
       else {
-        const resource = entry.resource!;
-        if (gif) entry.gifTried = true;
-        ({ file, input } = await fetchDiscordFile(resource, signal, gif));
+        const gif = entry.gifFallback === 'queued';
+        if (gif) entry.gifFallback = 'tried';
+        ({ file, input } = await fetchDiscordFile(entry.resource!, signal, gif));
         if (!gif && entry.resource?.animated && input.kind !== 'animation') {
-          entry.gifTried = true;
-          ({ file, input } = await fetchDiscordFile(resource, signal, true));
+          entry.gifFallback = 'tried';
+          ({ file, input } = await fetchDiscordFile(entry.resource, signal, true));
         }
       }
       signal.throwIfAborted();
@@ -151,35 +185,38 @@ export class DiscordStickerSession {
   }
 
   process() {
-    if (this.disposed) return;
-    this.dirty = true;
-    this.change();
-    if (!this.running) void this.drain();
+    if (!this.disposed && !this.converting && this.nextLane()) void this.convertQueued();
   }
 
-  private async drain() {
-    this.running = true;
+  private nextLane(): MediaLane | undefined {
+    if (this.sessions.static.view.items.some(item => item.state === 'queued')) return 'static';
+    if (this.sessions.animation.view.items.some(item => item.state === 'queued')) return 'animation';
+  }
+
+  private async convertQueued() {
+    this.converting = true;
     try {
-      do {
-        this.dirty = false;
-        let entry: DiscordEntry | undefined;
-        while (!this.disposed && (entry = this.entries.find(value => value.intake === 'waiting'))) await this.intake(entry);
-        if (this.disposed) break;
-        await this.sessions.static.processPending();
-        if (this.disposed) break;
-        await this.sessions.animation.processPending();
-        const failed = new Set(this.sessions.animation.view.items.filter(item => item.issue === 'mediaDecode').map(item => item.id));
-        for (const entry of this.entries) {
-          if (this.disposed) break;
-          if (entry.lane !== 'animation' || entry.itemId === undefined || !failed.has(entry.itemId) ||
-            !entry.animatedWebp || entry.gifTried || entry.intake) continue;
-          await this.intake(entry, true);
-          this.dirty = true;
-        }
-      } while (this.dirty && !this.disposed);
+      // Intake can publish more files while one conversion lane drains.
+      let lane: MediaLane | undefined;
+      while (!this.disposed && (lane = this.nextLane())) {
+        await this.sessions[lane].processPending();
+        if (lane === 'animation' && !this.disposed) this.queueFailedWebp();
+      }
     } finally {
-      this.running = false;
+      this.converting = false;
     }
+  }
+
+  private queueFailedWebp() {
+    const failed = new Set(this.sessions.animation.view.items.filter(item => item.issue === 'mediaDecode').map(item => item.id));
+    let queued = false;
+    for (const entry of this.entries) {
+      if (entry.lane !== 'animation' || entry.itemId === undefined || !failed.has(entry.itemId) ||
+        !entry.animatedWebp || entry.gifFallback || entry.intake) continue;
+      this.queueGif(entry);
+      queued = true;
+    }
+    if (queued) this.startIntake();
   }
 
   dispose() {

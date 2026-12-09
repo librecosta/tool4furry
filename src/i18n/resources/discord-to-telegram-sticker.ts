@@ -19,7 +19,7 @@ export const en = {
   "discord-to-telegram-sticker.lottie": "Lottie stickers are unsupported.",
   "discord-to-telegram-sticker.invalidInput": "Skipped {count} unrecognized entries. Use Discord CDN links, emoji IDs or emoji codes.",
   "discord-to-telegram-sticker.localInstead": "Use a local file",
-  "discord-to-telegram-sticker.editMore": "Edit further in Telegram Sticker Maker"
+  "discord-to-telegram-sticker.editMore": "Open Telegram Sticker Maker"
 } as const;
 
 const zh = {
@@ -41,7 +41,7 @@ const zh = {
   "discord-to-telegram-sticker.lottie": "暂不支持 Lottie 贴纸。",
   "discord-to-telegram-sticker.invalidInput": "已跳过 {count} 条无法识别的内容。请输入 Discord CDN 链接、表情 ID 或表情代码。",
   "discord-to-telegram-sticker.localInstead": "使用本地文件",
-  "discord-to-telegram-sticker.editMore": "前往 Telegram 贴纸制作进一步编辑"
+  "discord-to-telegram-sticker.editMore": "前往Telegram贴纸工具"
 } satisfies TranslationOverrides;
 
 export const translations = { zh } as const;

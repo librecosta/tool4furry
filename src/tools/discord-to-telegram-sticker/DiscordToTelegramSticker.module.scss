@@ -1,4 +1,5 @@
 @use '../../styles/workbench-recipes' as workbench;
+@use '../../styles/editorial-link';
 
 @layer t4f-tools {
   .intake, .imports {
@@ -48,10 +49,16 @@
   }
 
   .editLink {
-    display: inline-flex;
-    align-items: center;
+    @include editorial-link.action;
     gap: var(--t4f-space-4);
-    justify-self: start;
+    min-height: var(--t4f-compact-button-height, 32px);
+    margin-inline-start: auto;
     font-size: .875rem;
+
+    svg { flex: none; }
+  }
+
+  .editLinkText {
+    @include editorial-link.label;
   }
 }

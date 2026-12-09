@@ -61,31 +61,83 @@ describe('Discord resource intake', () => {
     await expect(fetchDiscordFile({ type: 'emoji', id: '41' }, signal())).rejects.toMatchObject({ issue: 'network' });
   });
 
-  it('queues each lane serially, keeps the original positions, and retries failures independently', async () => {
+  it('starts conversion before intake finishes, keeps conversion serial, and retries failures independently', async () => {
     const order: string[] = [];
+    const artwork = Promise.withResolvers<void>();
+    const lastResponse = Promise.withResolvers<Response>();
     vi.spyOn(StickerSession.prototype, 'processPending').mockImplementation(async function (this: StickerSession) {
-      order.push(this.view.workflow + ':start');
-      await Promise.resolve();
-      order.push(this.view.workflow + ':end');
+      const workflow = this.view.workflow;
+      const ids = new Set(this.view.items.filter(item => item.state === 'queued').map(item => item.id));
+      order.push(workflow + ':start');
+      if (workflow === 'artwork') await artwork.promise;
+      this.cancel(ids);
+      order.push(workflow + ':end');
     });
     const fetcher = vi.fn()
       .mockResolvedValueOnce(new Response(png))
       .mockResolvedValueOnce(new Response(twoFrames))
-      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockReturnValueOnce(lastResponse.promise)
       .mockResolvedValueOnce(new Response(png));
     vi.stubGlobal('fetch', fetcher);
-    const session = new DiscordStickerSession(() => {});
+    const changed = vi.fn();
+    const session = new DiscordStickerSession(changed);
     session.addResources(parseDiscordInput('31 <a:wave:32> 33').resources);
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
+    expect(order).toEqual(['artwork:start']);
+    expect(session.entries[2].intake).toBe('fetching');
+    artwork.resolve();
     await vi.waitFor(() => expect(order).toEqual(['artwork:start', 'artwork:end', 'animation:start', 'animation:end']));
-    expect(session.entries.map(({ resource, lane, issue }) => [resource?.id, lane, issue])).toEqual([
-      ['31', 'static', undefined], ['32', 'animation', undefined], ['33', undefined, 'network'],
-    ]);
+    expect(session.entries[2].intake).toBe('fetching');
+    lastResponse.resolve(new Response(null, { status: 503 }));
+    await vi.waitFor(() => expect(session.entries[2].issue).toBe('network'));
+
     const existing = session.sessions.static.view.items[0];
+    changed.mockClear();
     session.addResources(parseDiscordInput('31 32').resources);
+    expect(changed).not.toHaveBeenCalled();
+    expect(fetcher).toHaveBeenCalledTimes(3);
     session.retry(session.entries[2]);
     await vi.waitFor(() => expect(session.sessions.static.view.items).toHaveLength(2));
     expect(session.sessions.static.view.items[0]).toMatchObject({ id: existing.id, revision: existing.revision, file: existing.file });
     expect(fetcher).toHaveBeenCalledTimes(4);
+    session.dispose();
+  });
+
+  it('uses GIF directly when a later emoji code identifies an imported static rendition as animated', async () => {
+    vi.spyOn(StickerSession.prototype, 'processPending').mockImplementation(async function (this: StickerSession) {
+      this.cancel(new Set(this.view.items.filter(item => item.state === 'queued').map(item => item.id)));
+    });
+    const fetcher = vi.fn().mockResolvedValueOnce(new Response(png)).mockResolvedValueOnce(new Response(twoFrames));
+    vi.stubGlobal('fetch', fetcher);
+    const session = new DiscordStickerSession(() => {});
+    session.addResources(parseDiscordInput('42').resources);
+    await vi.waitFor(() => expect(session.entries[0].lane).toBe('static'));
+    session.addResources(parseDiscordInput('<a:wave:42>').resources);
+    await vi.waitFor(() => expect(session.entries[0].lane).toBe('animation'));
+    expect(session.sessions.static.view.items).toHaveLength(0);
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      'https://cdn.discordapp.com/emojis/42.webp?animated=true', 'https://cdn.discordapp.com/emojis/42.gif',
+    ]);
+    session.dispose();
+  });
+
+  it('aborts a removed download and continues to the next entry', async () => {
+    vi.spyOn(StickerSession.prototype, 'processPending').mockImplementation(async function (this: StickerSession) {
+      this.cancel(new Set(this.view.items.filter(item => item.state === 'queued').map(item => item.id)));
+    });
+    const fetcher = vi.fn()
+      .mockImplementationOnce((_url: string, options: RequestInit) => new Promise((_resolve, reject) => {
+        const request = options.signal!;
+        request.addEventListener('abort', () => reject(request.reason), { once: true });
+      }))
+      .mockResolvedValueOnce(new Response(png));
+    vi.stubGlobal('fetch', fetcher);
+    const session = new DiscordStickerSession(() => {});
+    session.addResources(parseDiscordInput('42 43').resources);
+    session.remove(session.entries[0]);
+    await vi.waitFor(() => expect(session.entries[0]).toMatchObject({ key: 'emoji:43', lane: 'static' }));
+    expect(fetcher.mock.calls[0][1].signal.aborted).toBe(true);
+    expect(session.entries).toHaveLength(1);
     session.dispose();
   });
 });

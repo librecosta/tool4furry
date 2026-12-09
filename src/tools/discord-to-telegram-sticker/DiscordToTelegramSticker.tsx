@@ -83,7 +83,7 @@ function ConversionGroup({ lane, converter, delivery, locale, t, supplyFile, cho
               {trim && !needsClip(item) && <MenuItem label={t('telegram-sticker-maker.chooseClip')} onSelect={trim} />}
               {(item.state === 'processing' || item.state === 'queued') &&
                 <MenuItem label={t('telegram-sticker-maker.cancel')} onSelect={() => session.cancel(ids)} />}
-              {item.state === 'failed' || item.state === 'cancelled' ? <MenuItem label={t('telegram-sticker-maker.retry')} onSelect={() => {
+              {!entry.intake && (item.state === 'failed' || item.state === 'cancelled') ? <MenuItem label={t('telegram-sticker-maker.retry')} onSelect={() => {
                 if (canRetry(item)) { session.retry(ids); converter.process(); }
                 else converter.retry(entry);
               }} /> : null}
@@ -99,7 +99,7 @@ export default function DiscordToTelegramSticker({ region, locale }: ToolProps) 
   const t = translator(locale);
   const [, refresh] = useReducer(value => value + 1, 0);
   const [converter] = useState(() => new DiscordStickerSession(refresh));
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(example);
   const [invalid, setInvalid] = useState(0);
   const [clipId, setClipId] = useState<number>();
   const [playing, setPlaying] = useState<number>();
@@ -130,6 +130,10 @@ export default function DiscordToTelegramSticker({ region, locale }: ToolProps) 
     {animation.view.items.length > 0 && <><link rel="license" href={mediaNotice} /><link rel="license" href={animationNotice} /></>}
     <form className={s.intake} onSubmit={event => { event.preventDefault(); convert(); }}>
       <TextAreaField label={t('discord-to-telegram-sticker.resources')} value={input}
+        labelAction={<a className={s.editLink} href={localizedPath('/tools/telegram-sticker-maker/', region, locale)}>
+          <span className={s.editLinkText}>{t('discord-to-telegram-sticker.editMore')}</span>
+          <ArrowRightIcon size={16} aria-hidden />
+        </a>}
         onChange={value => { setInput(value); setInvalid(0); }} rows={4}
         placeholder={t('discord-to-telegram-sticker.placeholder')} spellCheck={false} autoCapitalize="none" />
       <div className={s.intakeToolbar}>
@@ -149,6 +153,7 @@ export default function DiscordToTelegramSticker({ region, locale }: ToolProps) 
             value={converter.sessions.static.view.target}
             items={targets.map(value => ({ value, label: t(`telegram-sticker-maker.${value}`) }))}
             onValueChange={value => {
+              if (value === converter.sessions.static.view.target) return;
               staticDelivery.job.invalidate();
               videoDelivery.job.invalidate();
               converter.setTarget(value);
@@ -185,9 +190,6 @@ export default function DiscordToTelegramSticker({ region, locale }: ToolProps) 
       setPlaying={setPlaying} />
     <ConversionGroup lane="animation" converter={converter} delivery={videoDelivery} locale={locale} t={t} supplyFile={supplyFile}
       chooseClip={item => setClipId(item.id)} playing={playing} setPlaying={setPlaying} />
-    <a className={s.editLink} href={localizedPath('/tools/telegram-sticker-maker/', region, locale)}>
-      {t('discord-to-telegram-sticker.editMore')}<ArrowRightIcon size={16} aria-hidden />
-    </a>
     <StickerClipDialog item={clipItem} view={animation.view} session={animation} t={t}
       close={() => setClipId(undefined)} onUse={() => { videoDelivery.job.invalidate(); converter.process(); }} />
     <input hidden type="file" multiple ref={fileInput} accept={accept} aria-label={t('discord-to-telegram-sticker.addFiles')}
