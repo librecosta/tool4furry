@@ -7,6 +7,26 @@ export const avatarCropperContent = {
     h1: avatarCropperCopy.en.title,
     description: 'Crop square, round or rounded-square profile pictures. Choose common sizes or platform presets, download one image or export a multi-size avatar pack.',
     intro: 'Frame an image once and prepare avatars for different platforms. Crop square, circular or rounded-square images, preview them at different sizes, and download a single image or a multi-size avatar pack.',
+    features: [
+      '**Three avatar shapes.** Create square, circular and rounded-square avatars using the same framing.',
+      '**Flexible framing.** Move, zoom, rotate and flip your image, with Cover and Padding modes.',
+      '**Live size previews.** Preview avatars from 24px to 184px to see how they look in chat lists and profile views.',
+      '**Platform size presets.** Choose reference dimensions for Discord, Telegram, Steam, GitHub, QQ, WeChat and other platforms.',
+      '**Custom styling.** Adjust corner rounding, border width, border color and background color.',
+      '**Flexible exports.** Download a single profile picture or package multiple shapes and sizes into a ZIP file.',
+    ],
+    steps: [
+      '**Import an image:** Choose, drop or paste a single image into the workspace.',
+      '**Adjust the framing:** Move, zoom or rotate the image to position your subject. Switch to Advanced mode to add padding or customize the background.',
+      '**Set up your avatar:** Choose a square, circular or rounded-square shape and an output size. Check the live previews at different sizes.',
+      '**Download:** Save the current avatar directly or select multiple shapes and sizes to export an avatar pack.',
+    ],
+    limitations: [
+      'Import PNG, JPEG, WebP and static AVIF images supported by your browser. Export as PNG, WebP or JPEG.',
+      'Edit one static image at a time and generate multiple output variants. Animated avatars are not supported.',
+      'PNG and WebP support transparency. JPEG fills transparent areas with the background color.',
+      'Increasing the output dimensions does not add detail to the original image.',
+    ],
     faq: [
       {
         question: 'How do I crop a profile picture online?',
@@ -43,6 +63,26 @@ export const avatarCropperContent = {
     h1: avatarCropperCopy.zh.title,
     description: '在线裁剪圆形、方形和圆角头像，支持常用尺寸、社交平台预设、自定义背景和边框。直接下载单张头像，或一次导出多尺寸 ZIP 素材包。',
     intro: '一次调整构图，生成适合不同平台的头像。支持方形、圆形和圆角方形裁剪、实时尺寸预览，以及单张图片和多规格素材包导出。',
+    features: [
+      '**三种头像形状。** 支持方形、圆形和圆角方形，使用同一构图生成不同形状的头像。',
+      '**灵活构图。** 拖动、缩放、旋转及翻转图片，在填满和留白模式之间自由选择。',
+      '**实时尺寸预览。** 从 24px 到 184px，观察头像在聊天列表和个人资料等场景中的显示效果。',
+      '**平台尺寸预设。** 提供 QQ、微信、Discord、Telegram、Steam、GitHub 等常见平台的参考尺寸。',
+      '**个性化样式。** 自定义圆角、边框宽度、边框颜色和背景颜色。',
+      '**灵活交付。** 直接下载单张头像，或将多种形状与尺寸的头像打包为 ZIP。',
+    ],
+    steps: [
+      '**导入图片：** 选择、拖入或粘贴一张图片。',
+      '**调整构图：** 移动、缩放或旋转图片，使主体处于合适的位置。需要留白或添加背景时，可以切换至高级模式。',
+      '**设置头像：** 选择方形、圆形或圆角方形，再设置输出尺寸。通过实时预览观察不同大小的显示效果。',
+      '**下载头像：** 直接保存当前头像，或选择多种形状和尺寸，一次导出素材包。',
+    ],
+    limitations: [
+      '支持 PNG、JPEG、WebP 及浏览器能够解码的静态 AVIF 图片，可导出 PNG、WebP 或 JPEG。',
+      '每次编辑一张静态图片，可生成多个输出规格，暂不支持动画头像。',
+      'PNG 和 WebP 支持透明通道；JPEG 会使用背景颜色填充透明区域。',
+      '放大输出尺寸不会增加原始图片的细节。',
+    ],
     faq: [
       {
         question: '如何在线裁剪头像？',
