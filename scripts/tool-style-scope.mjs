@@ -59,6 +59,7 @@ export const toolStyleOwners = {
 // Vite names extracted CSS after the owning chunk. Adding a consumer can
 // split a stylesheet or rename it after its shared import instead.
 const alternateStyleNames = {
+  animation: ['TelegramStickerMaker', '_quickWorkspace_'],
   controls: ['UuidGenerator', '--uuid-accent-soft:'],
   Preview: ['SvgConverter', 'compareHandle'],
   HexColorPicker: ['react-colorful', '[data-palette-color-picker]'],

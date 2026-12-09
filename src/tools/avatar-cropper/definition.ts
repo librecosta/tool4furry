@@ -7,7 +7,8 @@ export const avatarCropperDefinition: ToolDefinition = {
   category: 'images',
   group: 'image-processing',
   mode: 'custom',
-  status: 'draft',
+  status: 'published',
   regions: ['cn', 'global'],
+  roles: ['painter', 'operations'],
   copy: localizedToolCopy['avatar-cropper'],
 };

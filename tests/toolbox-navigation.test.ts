@@ -42,11 +42,13 @@ describe('native toolbox selections', () => {
     }
   });
 
-  it('places Background Remover near the image tools for both creator roles', () => {
+  it('places Avatar Cropper and Background Remover after Image Resize & Crop for both creator roles', () => {
     const tool = tools.find(entry => entry.id === 'background-remover')!;
     expect(tool.roles).toEqual(['painter', 'operations']);
     for (const role of roleShowcases.filter(role => tool.roles?.includes(role.id))) {
-      expect(role.toolIds.indexOf('background-remover')).toBe(2);
+      expect(role.toolIds.slice(0, 4)).toEqual([
+        'image-converter', 'image-resize-crop', 'avatar-cropper', 'background-remover',
+      ]);
     }
   });
 

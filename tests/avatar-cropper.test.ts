@@ -4,6 +4,10 @@ import { zipBlob } from '../src/tools/archive/stream-zip';
 import { avatarAppearance, avatarFilename, avatarImageRect, constrainFraming, coverScale, drawAvatar, initialFraming, initialStyle } from '../src/tools/avatar-cropper/avatar';
 import { sourceFilenameStem } from '../src/tools/file-naming';
 import { getAvailableTools } from '../src/tools/registry';
+import { publishedLocales } from '../src/i18n/locale';
+import { auditScopeMessages } from '../src/i18n/tool-messages';
+import { getRelatedTools, getToolPageContent } from '../src/site/tool-content';
+import { avatarCropperDefinition } from '../src/tools/avatar-cropper/definition';
 
 describe('avatar cropper', () => {
   it('keeps a cover crop and its zoom independent of the output size', () => {
@@ -82,11 +86,27 @@ describe('avatar cropper', () => {
     expect(avatarFilename(sourceFilenameStem('浴火/狼.jpg', 120), 'rounded', 184, 'jpeg')).toBe('浴火-狼-rounded-184.jpg');
   });
 
-  it.each(['cn', 'global'] as const)('registers the draft in %s development only', region => {
-    expect(getAvailableTools(region, true).find(tool => tool.id === 'avatar-cropper')).toMatchObject({
-      status: 'draft', copy: { en: { title: 'Avatar Cropper' }, zh: { title: '头像裁剪' } },
+  it.each(['cn', 'global'] as const)('qualifies the published tool and editorial recommendations in %s', region => {
+    expect(getAvailableTools(region, false).find(tool => tool.id === 'avatar-cropper')).toMatchObject({
+      status: 'published', roles: ['painter', 'operations'],
+      copy: { en: { title: 'Avatar Cropper' }, zh: { title: '头像裁剪' } },
     });
-    expect(getAvailableTools(region, false).some(tool => tool.id === 'avatar-cropper')).toBe(false);
+    expect(getRelatedTools(avatarCropperDefinition, region).slice(0, 2).map(tool => tool.id))
+      .toEqual(['image-resize-crop', 'background-remover']);
+  });
+
+  it.each(publishedLocales('global'))('provides a complete %s guide and workbench', locale => {
+    const copy = avatarCropperDefinition.copy[locale];
+    const page = getToolPageContent(avatarCropperDefinition, 'global', undefined, false, locale);
+    expect(copy?.description).toMatch(/\S/);
+    expect(page.h1).toBe(copy?.title);
+    expect(page.features).toHaveLength(6);
+    expect(page.steps).toHaveLength(4);
+    expect(page.limitations).toHaveLength(4);
+    expect(page.faq).toHaveLength(7);
+    const { diagnostics, fallbackKeys } = auditScopeMessages('avatar-cropper', locale);
+    expect(diagnostics).toEqual([]);
+    expect(fallbackKeys).toEqual([]);
   });
 });
 

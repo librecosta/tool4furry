@@ -22,6 +22,7 @@ import { getRoleShowcases, getFeaturedShowcase, roleShowcases, homepageCopy, hom
 import { getHomepageEntries } from '../src/site/catalog';
 import { imageConverterDefinition } from '../src/tools/image-converter/definition';
 import { imageResizeCropDefinition } from '../src/tools/image-resize-crop/definition';
+import { avatarCropperDefinition } from '../src/tools/avatar-cropper/definition';
 import { paletteExtractorDefinition } from '../src/tools/palette-extractor/definition';
 import { imageCompressorDefinition } from '../src/tools/image-compressor/definition';
 import { comicPageOrganizerDefinition } from '../src/tools/comic-page-organizer/definition';
@@ -123,7 +124,7 @@ describe('homepage editorial role projection', () => {
   const regex = tools.find(tool => tool.id === 'regex-tester')!;
   const uuid = tools.find(tool => tool.id === 'uuid-generator')!;
   const associatedRoles = ['painter', 'composer', 'developer', 'animator', 'operations', 'studio'];
-  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, backgroundRemoverDefinition, telegramStickerMakerDefinition, discordStickerDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, qrCodeDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
+  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, avatarCropperDefinition, backgroundRemoverDefinition, telegramStickerMakerDefinition, discordStickerDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, qrCodeDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
   const roleTools = (id: string, list = publishedTools) => {
     const ordered = id === 'operations'
       ? [...list.filter(tool => !['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id)), ...list.filter(tool => ['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id))]
@@ -135,6 +136,7 @@ describe('homepage editorial role projection', () => {
     if (id === 'composer') return list.filter(tool => tool.id === 'audio-trimmer');
     return ordered.filter(tool => !['pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'color-contrast'].includes(tool.id) && (tool.id !== 'palette-extractor' || ['painter', 'animator'].includes(id)) &&
       (tool.id !== 'background-remover' || ['painter', 'operations'].includes(id)) &&
+      (tool.id !== 'avatar-cropper' || ['painter', 'operations'].includes(id)) &&
       (tool.id !== 'telegram-sticker-maker' || ['painter', 'animator', 'operations'].includes(id)) &&
       (tool.id !== 'discord-to-telegram-sticker' || id === 'operations') &&
       (tool.id !== 'comic-page-organizer' || ['painter', 'animator'].includes(id)) &&
