@@ -6,6 +6,8 @@
     @include workbench.panel;
     display: grid;
     gap: var(--t4f-space-16);
+    inline-size: min(calc(100% - clamp(24px, 6vw, 80px)), 1400px);
+    margin-inline: auto;
   }
 
   .header, .file, .viewBar, .tools, .footer, .colorRow {
