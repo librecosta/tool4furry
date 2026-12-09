@@ -13,6 +13,7 @@ import { imageCompressorContent, comicPageOrganizerContent, imageWatermarkConten
 import { localizedToolSeo } from './localized/tool-seo';
 import { avatarCropperContent } from './localized/avatar-cropper-seo';
 import { discordStickerContent } from './localized/discord-sticker-seo';
+import { fursonaColorAdvisorContent } from './localized/fursona-color-advisor-seo';
 import { telegramStickerContent } from './localized/telegram-sticker-seo';
 
 // Astro/build only. Never import this content module from React or the registry.
@@ -36,6 +37,7 @@ const sourceContents: ToolContentMap = {
   'telegram-sticker-maker': telegramStickerContent,
   'discord-to-telegram-sticker': discordStickerContent,
   'avatar-cropper': avatarCropperContent,
+  'fursona-color-advisor': fursonaColorAdvisorContent,
   'image-compressor': imageCompressorContent,
   'comic-page-organizer': comicPageOrganizerContent,
   'image-watermark': imageWatermarkContent,

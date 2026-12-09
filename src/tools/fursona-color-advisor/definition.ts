@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 
 export const fursonaColorAdvisorDefinition: ToolDefinition = {
@@ -8,8 +9,5 @@ export const fursonaColorAdvisorDefinition: ToolDefinition = {
   mode: 'custom',
   status: 'draft',
   regions: ['cn', 'global'],
-  copy: {
-    en: { title: 'Fursona Color Advisor', description: 'Try colors on eight character templates and share your palette as a color reference card.' },
-    zh: { title: '兽设配色助手', description: '在八种角色模板上实时试配颜色，制作可分享的角色配色卡。' },
-  },
+  copy: localizedToolCopy['fursona-color-advisor'],
 };
