@@ -32,9 +32,10 @@ import { exifMetadataDefinition } from './exif-metadata/definition';
 import { backgroundRemoverDefinition } from './background-remover/definition';
 import { telegramStickerMakerDefinition } from './telegram-sticker-maker/definition';
 import { discordStickerDefinition } from './discord-to-telegram-sticker/definition';
+import { avatarCropperDefinition } from './avatar-cropper/definition';
 // Metadata only. Lab demos are intentionally not registered as tools.
 export const tools: readonly ToolDefinition[] = [imageConverterDefinition, imageResizeCropDefinition, paletteExtractorDefinition,
-  imageCompressorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, backgroundRemoverDefinition, telegramStickerMakerDefinition, discordStickerDefinition,
+  imageCompressorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, backgroundRemoverDefinition, telegramStickerMakerDefinition, discordStickerDefinition, avatarCropperDefinition,
   pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, jsonFormatterDefinition, urlBase64Definition, timestampConverterDefinition, qrCodeGeneratorDefinition, colorContrastDefinition, audioTrimmerDefinition,
   markdownEditorDefinition, videoFrameExtractorDefinition, csvJsonConverterDefinition, codeImageGeneratorDefinition, svgConverterDefinition, regexTesterDefinition, uuidGeneratorDefinition];
 export function getPublishedTools(region: Region, registry = tools) {

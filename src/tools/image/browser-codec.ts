@@ -9,6 +9,7 @@ import {
   type ImageInfo,
   type ImageSource,
   type ImageFormat,
+  type NativeImageFormat,
 } from './types';
 import { avifOutputLimits, type ImageLimits } from './limits';
 import { cleanImageMetadata } from './metadata';
@@ -45,16 +46,23 @@ export async function decodeChecked(
   }
   return bitmap;
 }
+export async function readImageSource(
+  file: File,
+  limits: ImageLimits = imageBudget,
+): Promise<ImageSource> {
+  const info = await inspectImage(file, limits.bytes, limits);
+  const blob = file.slice(0, file.size, mime[info.format]);
+  return { file, info, blob, ...orientedSize(info) };
+}
 export async function acceptImage(
   file: File,
   resources: ImageResources,
   limits: ImageLimits = imageBudget,
 ): Promise<ImageSource> {
-  const info = await inspectImage(file, limits.bytes, limits);
-  const blob = file.slice(0, file.size, mime[info.format]);
-  const bitmap = await decodeChecked(blob, info, resources, limits);
+  const source = await readImageSource(file, limits);
+  const bitmap = await decodeChecked(source.blob, source.info, resources, limits);
   resources.close(bitmap);
-  return { file, info, blob, ...orientedSize(info) };
+  return source;
 }
 
 export function toBlob(
@@ -75,6 +83,22 @@ export function toBlob(
     }
   });
 }
+/** Read back a rendered canvas after releasing its working pixels. */
+export async function encodeRenderedImage(
+  canvas: HTMLCanvasElement,
+  { width, height, format, quality }: { width: number; height: number; format: NativeImageFormat; quality: number },
+  resources: ImageResources,
+  limits: ImageLimits,
+) {
+  let blob: Blob;
+  try {
+    blob = await toBlob(canvas, mime[format], format === 'png' ? undefined : quality / 100);
+  } finally {
+    resources.release(canvas);
+  }
+  return validateOutput(blob, format, width, height, resources, limits);
+}
+
 export async function validateOutput(
   blob: Blob,
   format: ImageFormat,

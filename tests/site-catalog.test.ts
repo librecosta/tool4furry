@@ -67,6 +67,7 @@ describe('static tool discovery', () => {
       expect(entries.find(entry => entry.id === 'discord-to-telegram-sticker')).toMatchObject({
         status: 'published', href: '/tools/discord-to-telegram-sticker/',
       });
+      expect(entries.find(entry => entry.id === 'avatar-cropper')).toMatchObject({ status: 'draft', href: '/tools/avatar-cropper/' });
       expect(getCatalogEntries(region)).toEqual(entries.filter(entry => entry.status === 'published'));
       expect(getHomepageEntries(region).map(entry => entry.id)).toEqual([
         'image-converter', 'image-resize-crop', 'qr-code-generator', 'image-compressor', 'background-remover', 'telegram-sticker-maker',
@@ -74,7 +75,7 @@ describe('static tool discovery', () => {
       for (const dev of [false, true]) {
         expect(getCatalogSections(region, undefined, dev).flatMap(section =>
           section.groups.flatMap(group => group.entries.map(entry => entry.id)),
-        )).toEqual(categoryOrder);
+        )).toEqual(dev ? [...categoryOrder.slice(0, 10), 'avatar-cropper', ...categoryOrder.slice(10)] : categoryOrder);
       }
       expect(imageConverterDefinition.status).toBe('published');
       expect(imageResizeCropDefinition.status).toBe('published');
