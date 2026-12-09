@@ -144,8 +144,9 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   const contentWidth = cardSize.width - inset * 2;
   const headerTop = 40;
   const brandHeight = 52;
+  const textInset = inset + 76;
   const textTop = headerTop + brandHeight + 16;
-  const textWidth = 884;
+  const textWidth = 960 - textInset;
   const headerLimit = 444;
   const name = palette.name.trim();
   const description = palette.description.trim() ? palette.description : '';
@@ -168,8 +169,8 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
   ctx.fill();
   drawCanine(ctx, palette.colors, figureX - figureWidth / 2, headerTop, figureHeight);
   if (brand) drawBrand(ctx, brand, inset, headerTop, brandHeight);
-  if (heading) drawText(ctx, heading, inset, textTop, text);
-  if (body) drawText(ctx, body, inset, descriptionTop, muted);
+  if (heading) drawText(ctx, heading, textInset, textTop, text);
+  if (body) drawText(ctx, body, textInset, descriptionTop, muted);
 
   const stripTop = Math.max(textBottom, headerTop + figureHeight) + 26;
   const stripHeight = 84;
@@ -188,24 +189,39 @@ export function drawCard(canvas: HTMLCanvasElement, palette: Palette, labels: Re
 
   const gridTop = stripTop + stripHeight + 24;
   const rowHeight = (cardSize.height - inset / 2 - gridTop) / 3;
+  const gridInset = inset + 44;
   const columnGap = 48;
-  const columnWidth = (contentWidth - columnGap) / 2;
+  const columnWidth = (cardSize.width - 2 * gridInset - columnGap) / 2;
   const tileSize = Math.min(112, rowHeight - 20);
   const labelOffset = tileSize + 24;
   const labelWidth = columnWidth - labelOffset;
-  slots.forEach((slot, index) => {
-    const x = inset + index % 2 * (columnWidth + columnGap);
-    const y = gridTop + Math.floor(index / 2) * rowHeight;
-    tile(ctx, palette.colors[slot], x, y + (rowHeight - tileSize) / 2, tileSize, tileSize, 13);
+  const hexFont = '32px monospace';
+  const usedWidths = [0, 0];
+  const slotLabels = slots.map((slot, index) => {
     ctx.font = `600 40px ${font}`;
     const wraps = ctx.measureText(labels[slot]).width > labelWidth;
     const label = fitText(ctx, labels[slot], font, locale, {
       width: labelWidth, size: wraps ? 30 : 40, minSize: wraps ? 24 : 40, maxLines: wraps ? 2 : 1, weight: 600,
     });
+    const labelExtent = Math.max(...label.lines.map(line => ctx.measureText(line).width));
+    ctx.font = hexFont;
+    const hexExtent = ctx.measureText(palette.colors[slot]).width;
+    const column = index % 2;
+    usedWidths[column] = Math.max(usedWidths[column], labelOffset + Math.max(labelExtent, hexExtent));
+    return label;
+  });
+  // Balance the outer margins against the rendered text instead of the two column boxes.
+  const gutter = gridInset + Math.max(0, columnWidth - Math.max(...usedWidths)) / 2;
+  const columnStarts = [gutter, cardSize.width - gutter - usedWidths[1]];
+  slots.forEach((slot, index) => {
+    const x = columnStarts[index % 2];
+    const y = gridTop + Math.floor(index / 2) * rowHeight;
+    tile(ctx, palette.colors[slot], x, y + (rowHeight - tileSize) / 2, tileSize, tileSize, 13);
+    const label = slotLabels[index];
     const labelY = y + (rowHeight - label.height - 38) / 2;
     drawText(ctx, label, x + labelOffset, labelY, text);
     ctx.fillStyle = muted;
-    ctx.font = '32px monospace';
+    ctx.font = hexFont;
     ctx.fillText(palette.colors[slot], x + labelOffset, labelY + label.height + 6);
   });
   ctx.restore();
