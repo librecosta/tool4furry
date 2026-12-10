@@ -1,6 +1,6 @@
 import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { encodeBadgeQr, faceLayout } from '../src/tools/fursona-badge-workshop/artwork';
+import { faceLayout } from '../src/tools/fursona-badge-workshop/artwork';
 import { extractBadgeContour, insideOutline } from '../src/tools/fursona-badge-workshop/badge-contour';
 import { badgePhysical, initialBadge, type BadgeContour } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeHistory, initialHistory, referencedBadgeImages } from '../src/tools/fursona-badge-workshop/badge-history';
@@ -102,10 +102,11 @@ describe('contour badges', () => {
     const front = faceRect(contour.content, base, 'front');
     const back = faceRect(contour.content, base, 'back');
     expect(back.x + front.x + front.width).toBeCloseTo(base.width);
-    const face = { ...initialBadge.back, info: { ...initialBadge.back.info, name: 'Ready' } };
-    const layout = faceLayout(base, face, encodeBadgeQr('https://example.org'), 'back');
-    expect(layout.qrBox!.x).toBeGreaterThan(back.x);
-    const code = layout.qrBox!;
+    const face = { ...initialBadge.back, content: { name: 'Ready', qr1: 'https://example.org' } };
+    const layout = faceLayout(base, face, 'back');
+    expect(faceLayout(base, { ...face, template: 'minimal' }, 'back')).toEqual(layout);
+    const code = layout.codes!.qr1!;
+    expect(code.x).toBeGreaterThan(back.x);
     expect(insideOutline([1 - (code.x + code.width) / base.width, (code.y + code.height) / base.height],
       contour.points)).toBe(true);
   });

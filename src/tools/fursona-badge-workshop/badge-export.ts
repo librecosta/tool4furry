@@ -9,6 +9,7 @@ import { artPixels, badgeSides, effectiveLanyardPrint, lanyardSides, lanyardSize
   type BadgeExport } from './badge-export-spec';
 import type { BadgeDocument, BadgeSide, ImageReference } from './badge-document';
 import { badgeSurface } from './badge-outline';
+import { faceQrContent } from './badge-template-layout';
 
 export type ExportFile = { blob: Blob; name: string };
 type Bitmap = (reference?: ImageReference) => ImageBitmap | undefined;
@@ -84,14 +85,16 @@ export async function exportArtwork(design: BadgeDocument, options: Exclude<Badg
 
   async function faceImage(side: BadgeSide) {
     const face = design[side];
-    const qr = encodeBadgeQr(face.info.qrLink);
-    const full = face.image && face.imageComposition.placement === 'full';
-    if (qr === null && !full) fail('fursona-badge-workshop.exportQrInvalid');
-    if (!faceQrFits(surface, face, qr, side, pixels)) fail('fursona-badge-workshop.exportQrDensity');
-    await prepareFont(font, full ? '' : faceText(face.info).map(line => line.value).join(' '), [500, 700], signal);
+    const qrs = {
+      qr1: encodeBadgeQr(faceQrContent(face, !!surface.contour, 'qr1')),
+      qr2: encodeBadgeQr(faceQrContent(face, !!surface.contour, 'qr2')),
+    };
+    if (qrs.qr1 === null || qrs.qr2 === null) fail('fursona-badge-workshop.exportQrInvalid');
+    if (!faceQrFits(surface, face, qrs, side, pixels)) fail('fursona-badge-workshop.exportQrDensity');
+    await prepareFont(font, faceText(surface, face, side).map(line => line.value).join(' '), [500, 700], signal);
     return encode(pixels, format, quality, resources => paintArtwork(pixels, resources, canvas => {
-      renderFace(canvas, surface, face, { image: bitmap(face.image), background: bitmap(face.backgroundImage) },
-        qr, font, pixels, side, design.physical.contourSettings.color);
+      renderFace(canvas, surface, face, { image: bitmap(face.image), background: bitmap(face.backgroundImage), logo: bitmap(face.logo) },
+        qrs, font, pixels, side, design.physical.contourSettings.color);
       if (format === 'jpeg') {
         const context = canvas.getContext('2d')!;
         context.globalCompositeOperation = 'destination-over';

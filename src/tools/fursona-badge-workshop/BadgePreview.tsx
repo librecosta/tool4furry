@@ -4,7 +4,7 @@ import { ArrowCounterClockwiseIcon, ArrowsClockwiseIcon, CornersOutIcon, CubeFoc
 import type { Translate } from '../../i18n/runtime';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { CanvasToolButton } from '../image/CanvasToolButton';
-import { faceLayout, faceText, renderFace, renderLanyard, type ArtworkSize, type BadgeQr, type FaceArt } from './artwork';
+import { faceLayout, faceText, renderFace, renderLanyard, type ArtworkSize, type BadgeQrs, type FaceArt } from './artwork';
 import { BadgeAppearanceTools } from './BadgeAppearanceTools';
 import type { BadgeDocument, BadgeFace, BadgeSide, Finish, Lanyard, LanyardPrint, LanyardSide, WorkshopView } from './badge-document';
 import { badgeSurface, faceCutoutCss, type BadgeSurface } from './badge-outline';
@@ -29,14 +29,14 @@ const viewportLabels = {
   lanyard: 'fursona-badge-workshop.lanyard',
 } as const;
 
-function paint(canvas: HTMLCanvasElement, text: string, draw: (font: string) => void) {
+function paint(canvas: HTMLCanvasElement, text: string, draw: (font: string) => void, weights = [700]) {
   const font = getComputedStyle(canvas).fontFamily;
   draw(font);
   // The artwork can introduce glyph subsets the page itself has never shown.
-  const sample = `700 32px ${font}`;
+  const samples = weights.map(weight => `${weight} 32px ${font}`);
   let active = true;
-  if (text && !document.fonts.check(sample, text)) {
-    void document.fonts.load(sample, text).then(() => {
+  if (text && samples.some(sample => !document.fonts.check(sample, text))) {
+    void Promise.all(samples.map(sample => document.fonts.load(sample, text))).then(() => {
       if (active) draw(font);
     }, () => { /* Keep the already-painted font fallback. */ });
   }
@@ -44,18 +44,18 @@ function paint(canvas: HTMLCanvasElement, text: string, draw: (font: string) => 
 }
 
 function useFaceArtwork(side: BadgeSide, target: RefObject<HTMLCanvasElement | null>,
-  scene: RefObject<BadgeScene | null>, surface: BadgeSurface, face: BadgeFace, assets: FaceArt, contourColor?: string,
-  qr?: BadgeQr | null) {
-  const { image, background } = assets;
+  scene: RefObject<BadgeScene | null>, surface: BadgeSurface, face: BadgeFace, assets: FaceArt, qrs: BadgeQrs,
+  contourColor?: string) {
+  const { image, background, logo } = assets;
   useEffect(() => {
     const canvas = target.current;
     if (!canvas) return;
-    const text = face.image && face.imageComposition.placement === 'full' ? '' : faceText(face.info).map(line => line.value).join(' ');
+    const text = faceText(surface, face, side).map(line => line.value).join(' ');
     return paint(canvas, text, font => {
-      renderFace(canvas, surface, face, { image, background }, qr, font, 960, side, contourColor);
+      renderFace(canvas, surface, face, { image, background, logo }, qrs, font, 960, side, contourColor);
       scene.current?.updateArtwork(side);
-    });
-  }, [side, target, scene, surface, face, image, background, contourColor, qr]);
+    }, [500, 700]);
+  }, [side, target, scene, surface, face, image, background, logo, contourColor, qrs]);
 }
 
 function useLanyardArtwork(side: LanyardSide, target: RefObject<HTMLCanvasElement | null>,
@@ -74,7 +74,7 @@ function useLanyardArtwork(side: LanyardSide, target: RefObject<HTMLCanvasElemen
 
 export function BadgePreview({ design, art, qrs, activeView, observation, move, finishMove, patterns, locale, t,
   productCapture, onProductViewport, changeFinish, changeObservation, shapeTools, ribbonSettings, editLanyard, commitPending }: {
-  design: BadgeDocument; art: Record<BadgeSide, FaceArt>; qrs: Record<BadgeSide, BadgeQr | null | undefined>;
+  design: BadgeDocument; art: Record<BadgeSide, FaceArt>; qrs: Record<BadgeSide, BadgeQrs>;
   activeView: WorkshopView;
   observation: BadgeObservation;
   changeFinish: (value: Finish) => void;
@@ -146,8 +146,8 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   useEffect(() => scene.current?.setFinish(finish), [finish]);
   useEffect(() => scene.current?.setLighting(lighting), [lighting]);
   useEffect(() => scene.current?.setBackground(background), [background]);
-  useFaceArtwork('front', front, scene, surface, design.front, art.front, contourColor, qrs.front);
-  useFaceArtwork('back', back, scene, surface, design.back, art.back, contourColor, qrs.back);
+  useFaceArtwork('front', front, scene, surface, design.front, art.front, qrs.front, contourColor);
+  useFaceArtwork('back', back, scene, surface, design.back, art.back, qrs.back, contourColor);
   useLanyardArtwork('outer', outer, repaintRibbon, scene, width, design.lanyard.outer, patterns.outer);
   useLanyardArtwork('inner', inner, repaintRibbon, scene, width, reuseOuter ? null : design.lanyard.inner,
     reuseOuter ? undefined : patterns.inner);
@@ -163,8 +163,9 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   }
 
   function dragFor(side: BadgeSide): ArtworkDrag | undefined {
+    if (!art[side].image) return;
     const face = design[side];
-    const frame = faceLayout(surface, face, qrs[side], side).image;
+    const frame = faceLayout(surface, face, side).image;
     if (!frame) return undefined;
     return {
       frame, x: face.imageComposition.offsetX, y: face.imageComposition.offsetY,

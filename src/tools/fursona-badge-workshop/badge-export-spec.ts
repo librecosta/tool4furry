@@ -1,6 +1,7 @@
 import type { NativeImageFormat } from '../image/types';
 import type { ArtworkSize } from './artwork';
 import type { BadgeDocument, BadgeSide, Lanyard, LanyardSide, Orientation } from './badge-document';
+import { faceDefinition } from './badge-template-layout';
 
 export const exportCategories = ['badge', 'lanyard', 'pdf', 'product'] as const;
 export const artworkDensities = [150, 300, 600] as const;
@@ -59,7 +60,13 @@ export function exportImageReferences(design: BadgeDocument, options: Exclude<Ba
     const print = effectiveLanyardPrint(design.lanyard, side);
     return print.mode === 'pattern' ? print.image : undefined;
   });
-  return badgeSides(options.side).flatMap(side => [design[side].image, design[side].backgroundImage]);
+  const hasContour = design.physical.shape === 'silhouette' && !!design.physical.contour;
+  return badgeSides(options.side).flatMap(side => {
+    const face = design[side];
+    const { fields, backgroundImage } = faceDefinition(face, hasContour);
+    return [fields.includes('image') ? face.image : undefined, fields.includes('logo') ? face.logo : undefined,
+      backgroundImage ? face.backgroundImage : undefined];
+  });
 }
 
 export type PrintSlot = { x: number; y: number; rotated: boolean };

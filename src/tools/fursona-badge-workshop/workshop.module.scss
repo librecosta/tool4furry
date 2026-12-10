@@ -39,6 +39,8 @@
 
   .panelTitle { @include workbench.panel-title; }
 
+  .templateGroups,
+  .templateGroup,
   .templateChoices,
   .themeChoices {
     display: grid;
@@ -48,6 +50,10 @@
   .templateChoices {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--t4f-space-4);
+
+    &[data-side='back'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .artworkChoice > span { align-self: start; }
   }
   .themeChoices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
@@ -85,7 +91,6 @@
 
   .themeStrip {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     block-size: .625rem;
     border-radius: var(--t4f-radius-sm);
     overflow: hidden;

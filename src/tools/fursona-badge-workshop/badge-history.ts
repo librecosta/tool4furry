@@ -62,6 +62,7 @@ export function referencedBadgeImages(history: BadgeHistory) {
       if (face.image) ids.add(face.image.id);
       if (face.originalImage) ids.add(face.originalImage.id);
       if (face.backgroundImage) ids.add(face.backgroundImage.id);
+      if (face.logo) ids.add(face.logo.id);
     }
     for (const print of [document.lanyard.outer, document.lanyard.inner]) {
       if (print.image) ids.add(print.image.id);

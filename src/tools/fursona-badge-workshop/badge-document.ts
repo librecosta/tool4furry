@@ -8,7 +8,7 @@ export type BadgeSize = keyof typeof badgeSizes | 'custom';
 export type Orientation = 'portrait' | 'landscape';
 export type BadgeSide = 'front' | 'back';
 export type WorkshopView = '3d' | BadgeSide | 'lanyard';
-export type ImageSlot = 'image' | 'backgroundImage';
+export type ImageSlot = 'image' | 'backgroundImage' | 'logo';
 export type LanyardSide = 'outer' | 'inner';
 export type BadgeImageTarget = readonly [BadgeSide, ImageSlot] | readonly [LanyardSide, 'pattern'];
 export type Finish = 'glossy' | 'matte' | 'frosted' | 'grain' | 'rubber';
@@ -26,7 +26,7 @@ export type BadgeContour = Readonly<{
   sourceId: string;
 }>;
 export type ContourSettings = Readonly<{ margin: number; smoothing: number; nameplate: boolean; color: string }>;
-export const badgeTemplates = ['portrait', 'showcase', 'profile', 'contact'] as const;
+export const badgeTemplates = ['minimal', 'portrait', 'identity', 'nameplate', 'single-qr', 'dual-qr', 'contact'] as const;
 export type BadgeTemplate = (typeof badgeTemplates)[number];
 
 export const badgeColorFields = ['background', 'decoration', 'accent', 'textColor'] as const;
@@ -34,7 +34,7 @@ export type BadgeColorFieldName = (typeof badgeColorFields)[number];
 type BadgeColors = Readonly<Record<BadgeColorFieldName, string>>;
 
 export const badgeThemes = {
-  classic: { background: '#E6DAC8', decoration: '#B78C65', accent: '#F4E9DA', textColor: '#48382E' },
+  classic: { background: '#F5EFE6', decoration: '#AB8D73', accent: '#E7D7C6', textColor: '#293744' },
   ocean: { background: '#263B52', decoration: '#526E8A', accent: '#72B5BE', textColor: '#C7D9E4' },
   twilight: { background: '#4A405E', decoration: '#9D85B6', accent: '#D2A4A4', textColor: '#E1D4E8' },
   crimson: { background: '#302D35', decoration: '#A83D4C', accent: '#D6A65C', textColor: '#E3D7CE' },
@@ -77,20 +77,17 @@ export type ImagePosition = Readonly<{
   offsetY: number;
 }>;
 export type ImageComposition = ImagePosition & Readonly<{ placement: 'character' | 'full' }>;
-export type BadgeInfo = Readonly<{
-  name: string;
-  species: string;
-  pronouns: string;
-  description: string;
-  social: string;
-  qrLink: string;
-}>;
+export const badgeQrFields = ['qr1', 'qr2'] as const;
+export type BadgeQrField = (typeof badgeQrFields)[number];
+export type FaceTextField = 'name' | 'subtitle' | 'species' | 'description' | 'shortLabel'
+  | 'qr1Title' | 'qr2Title' | 'cardNumber' | 'social1' | 'social2' | 'qrNote';
 export type BadgeFace = BadgeColors & Readonly<{
   template: BadgeTemplate;
   image?: ImageReference;
+  logo?: ImageReference;
   originalImage?: ImageReference;
   backgroundImage?: ImageReference;
-  info: BadgeInfo;
+  content: Readonly<Partial<Record<FaceTextField | BadgeQrField, string>>>;
   imageComposition: ImageComposition;
   alternateComposition?: ImageComposition;
 }>;
@@ -197,8 +194,7 @@ export function placeBadgeImage(face: BadgeFace, placement: ImageComposition['pl
     alternateComposition: face.imageComposition };
 }
 
-const emptyInfo: BadgeInfo = { name: '', species: '', pronouns: '', description: '', social: '', qrLink: '' };
-const defaultFace: BadgeFace = { template: 'portrait', info: emptyInfo, ...badgeThemes.classic, imageComposition: imageComposition() };
+const defaultFace: BadgeFace = { template: 'minimal', content: {}, ...badgeThemes.classic, imageComposition: imageComposition() };
 const defaultOuter: LanyardPrint = {
   mode: 'typography', color: '#64528e', ink: '#f2eafa', text: 'FURSONA', period: 112, textSize: 44,
   direction: 'forward', angle: 0, stripe: 'longitudinal', imagePosition: { fit: 'contain', scale: 1, offsetX: 0, offsetY: 0 },
@@ -207,7 +203,7 @@ const defaultOuter: LanyardPrint = {
 export const initialBadge: BadgeDocument = {
   physical: badgePhysical('art', 'portrait'),
   front: defaultFace,
-  back: { ...defaultFace, template: 'profile' },
+  back: { ...defaultFace, template: 'single-qr' },
   finish: 'glossy',
   lanyard: { visible: true, width: 20, length: 870, hardware: 'ring', hardwareColor: 'silver', reuseOuter: false,
     outer: defaultOuter, inner: { ...defaultOuter, mode: 'solid', text: '' } },

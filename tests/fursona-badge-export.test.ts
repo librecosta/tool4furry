@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { encodeBadgeQr, faceQrFits } from '../src/tools/fursona-badge-workshop/artwork';
-import { initialBadge } from '../src/tools/fursona-badge-workshop/badge-document';
-import { artPixels, badgePrintLayout, duplexBackSlot, effectiveLanyardPrint, lanyardSize, productPixels,
+import { initialBadge, placeBadgeImage, type BadgeFace } from '../src/tools/fursona-badge-workshop/badge-document';
+import { artPixels, badgePrintLayout, duplexBackSlot, effectiveLanyardPrint, exportImageReferences, lanyardSize, productPixels,
   type PrintOptions } from '../src/tools/fursona-badge-workshop/badge-export-spec';
 import { badgeSurface, faceHole } from '../src/tools/fursona-badge-workshop/badge-outline';
 
@@ -28,10 +28,24 @@ describe('badge delivery dimensions', () => {
     expect(productPixels({ width: 800, height: 500 }, 2400)).toEqual({ width: 2400, height: 1500 });
     expect(productPixels({ width: 400, height: 500 }, 1600)).toEqual({ width: 1280, height: 1600 });
     const surface = badgeSurface(initialBadge.physical);
-    const face = { ...initialBadge.back, info: { ...initialBadge.back.info, qrLink: 'https://example.org/badge' } };
-    const qr = encodeBadgeQr(face.info.qrLink);
-    expect(faceQrFits(surface, face, qr, 'back', { width: 10, height: 10 })).toBe(false);
-    expect(faceQrFits(surface, face, qr, 'back', artPixels(surface, 150))).toBe(true);
+    const qr1 = 'https://example.org/badge';
+    const qr2 = 'Other destination';
+    const face: BadgeFace = { ...initialBadge.back, template: 'dual-qr', content: { qr1, qr2 } };
+    const qrs = { qr1: encodeBadgeQr(qr1), qr2: encodeBadgeQr(qr2) };
+    expect(faceQrFits(surface, face, qrs, 'back', { width: 10, height: 10 })).toBe(false);
+    expect(faceQrFits(surface, face, qrs, 'back', artPixels(surface, 150))).toBe(true);
+    expect(faceQrFits(surface, face, { ...qrs, qr2: null }, 'back', artPixels(surface, 300))).toBe(false);
+    expect(faceQrFits(surface, { ...face, template: 'single-qr' }, { ...qrs, qr2: null }, 'back', artPixels(surface, 300))).toBe(true);
+  });
+
+  it('retains the assets rendered by the current template and uses the original design in full artwork mode', () => {
+    const logo = { id: 'logo', name: 'logo.png' };
+    const image = { id: 'image', name: 'artwork.png' };
+    const backgroundImage = { id: 'background', name: 'background.png' };
+    const back: BadgeFace = { ...initialBadge.back, template: 'dual-qr', logo, image, backgroundImage };
+    const options = { kind: 'badge', side: 'back', format: 'png', ppi: 300, quality: 100 } as const;
+    expect(exportImageReferences({ ...initialBadge, back }, options).filter(Boolean)).toEqual([logo]);
+    expect(exportImageReferences({ ...initialBadge, back: placeBadgeImage(back, 'full') }, options).filter(Boolean)).toEqual([image]);
   });
 });
 

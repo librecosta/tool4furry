@@ -1,17 +1,19 @@
 import QRCode from 'qrcode';
-import { relativeLuminance, rgb } from '../image/color';
-import type { BadgeFace, BadgeInfo, BadgeSide, ImagePosition, LanyardPrint } from './badge-document';
+import type { BadgeFace, BadgeQrField, BadgeSide, ImagePosition, LanyardPrint } from './badge-document';
+import { badgeQrFields } from './badge-document';
 import { faceCutout, faceRect, type BadgeSurface } from './badge-outline';
-import { templateLayout, type FaceSize, type Rect } from './badge-template-layout';
+import { faceDefinition, faceLayout, faceQrContent, type Rect, type TextSlot } from './badge-template-layout';
 
+export { faceLayout } from './badge-template-layout';
 export type { Rect } from './badge-template-layout';
 export type BadgeQr = ReturnType<typeof QRCode.create>['modules'];
+export type BadgeQrs = Partial<Record<BadgeQrField, BadgeQr | null>>;
 export type ArtworkSize = Readonly<{ width: number; height: number }>;
 type ArtSource = ImageBitmap | HTMLCanvasElement;
-export type FaceArt = { image?: ArtSource; background?: ArtSource };
+export type FaceArt = { image?: ArtSource; background?: ArtSource; logo?: ArtSource };
 
-export function encodeBadgeQr(link: string) {
-  const text = link.trim();
+export function encodeBadgeQr(content: string) {
+  const text = content.trim();
   if (!text) return undefined;
   try {
     return QRCode.create(text, { errorCorrectionLevel: 'M' }).modules;
@@ -38,28 +40,12 @@ export function positionArtwork(source: Pick<Rect, 'width' | 'height'>, box: Rec
   };
 }
 
-export function faceText(info: BadgeInfo) {
-  return [
-    { value: info.name.trim(), title: true, detail: false },
-    { value: [info.species.trim(), info.pronouns.trim()].filter(Boolean).join(' · '), title: false, detail: false },
-    { value: info.description.trim(), title: false, detail: true },
-    { value: info.social.trim(), title: false, detail: true },
-  ].filter(line => line.value);
-}
-
-type FaceLayout = Partial<ReturnType<typeof templateLayout>> & { text?: ReturnType<typeof faceText> };
-
-export function faceLayout(physical: BadgeSurface, face: BadgeFace, qr?: BadgeQr | null, side: BadgeSide = 'front'): FaceLayout {
-  if (face.image && face.imageComposition.placement === 'full')
-    return { image: { x: 0, y: 0, width: physical.width, height: physical.height } };
-  const text = faceText(face.info);
-  const { contour } = physical;
-  const characterFirst = !!contour && side === 'front';
-  const area = contour && faceRect(characterFirst ? contour.nameplate ?? contour.content : contour.content, physical, side);
-  return { ...templateLayout(physical, face.template, {
-    image: !!face.image && !characterFirst, identity: text.some(line => !line.detail),
-    details: text.some(line => line.detail), qrSize: qr?.size,
-  }, area), ...(characterFirst && face.image ? { image: faceRect(contour.image, physical, side) } : {}), text };
+export function faceText(surface: BadgeSurface, face: BadgeFace, side: BadgeSide) {
+  const definition = faceDefinition(face, !!surface.contour);
+  return (faceLayout(surface, face, side).text ?? []).flatMap(slot => {
+    const value = definition.fields.includes(slot.field) ? face.content[slot.field]?.trim() : undefined;
+    return value ? [{ ...slot, value }] : [];
+  });
 }
 
 function canvasContext(canvas: HTMLCanvasElement, width: number, height: number, alpha = false) {
@@ -114,50 +100,38 @@ function wrappedLines(context: CanvasRenderingContext2D, value: string, width: n
   return lines;
 }
 
-function drawInfo(context: CanvasRenderingContext2D, text: ReturnType<typeof faceText>, area: Rect,
-  font: string, align: 'left' | 'center', face: BadgeFace) {
-  const accentTitle = face.template === 'showcase';
-  const titleColor = relativeLuminance(rgb(face.accent)) > 0.179 ? '#000' : '#fff';
-  const pad = accentTitle ? Math.min(area.width * 0.05, 2) : 0;
-  function layout(size: number) {
-    return text.map(({ value, title }) => {
-      const fontSize = title ? size * 1.6 : size;
-      const style = `${title ? 700 : 500} ${fontSize}px ${font}`;
-      context.font = style;
-      const lines = wrappedLines(context, value, area.width - 2 * pad);
-      const width = lines.reduce((max, line) => Math.max(max, context.measureText(line).width), 0);
-      return { title, style, width, lines, stride: fontSize * 1.24 };
-    });
+function drawFaceText(context: CanvasRenderingContext2D, text: TextSlot & { value: string },
+  shortEdge: number, font: string, color: string) {
+  const { value, field, align, box } = text;
+  const weight = field === 'name' || field === 'qr1Title' || field === 'qr2Title' ? 700 : 500;
+  const oneLine = text.lines === 1;
+  const minimum = Math.min(shortEdge * 0.022, box.height / 1.25);
+  let size = Math.min(shortEdge * text.size, box.height / 1.24);
+  let lines: string[];
+  for (;;) {
+    context.font = weight + ' ' + size + 'px ' + font;
+    lines = oneLine ? [value.replace(/\s+/gu, ' ')] : wrappedLines(context, value, box.width);
+    const widest = Math.max(...lines.map(line => context.measureText(line).width));
+    const lineCount = Math.min(text.lines, Math.max(1, Math.floor(box.height / (size * 1.22))));
+    if (lines.length <= lineCount && widest <= box.width) break;
+    if (size <= minimum) {
+      if (lines.length > lineCount) {
+        lines = lines.slice(0, lineCount);
+        const tail = [...graphemes.segment(lines.at(-1)!)].map(({ segment }) => segment);
+        while (tail.length && context.measureText(tail.join('') + '…').width > box.width) tail.pop();
+        lines[lines.length - 1] = tail.join('').trimEnd() + '…';
+      }
+      break;
+    }
+    size = Math.max(minimum, size * Math.min(0.88, box.width / widest));
   }
-  const measure = (rows: ReturnType<typeof layout>) =>
-    rows.reduce((height, row) => height + row.lines.length * row.stride, 0);
-  const fit = (rows: ReturnType<typeof layout>) =>
-    Math.min(area.height / measure(rows), (area.width - 2 * pad) / Math.max(...rows.map(row => row.width)));
-  let size = Math.min(area.width * 0.095, area.height / 2.4);
-  let rows = layout(size);
-  let ratio = fit(rows);
-  while (ratio < 1) {
-    size *= Math.max(0.15, ratio * 0.98);
-    rows = layout(size);
-    ratio = fit(rows);
-  }
+  const stride = size * 1.22;
+  const x = align === 'center' ? box.x + box.width / 2 : box.x;
+  const y = box.y + (box.height - (lines.length - 1) * stride) / 2;
+  context.fillStyle = color;
   context.textAlign = align;
   context.textBaseline = 'middle';
-  const x = align === 'center' ? area.x + area.width / 2 : area.x + pad;
-  let y = area.y + (area.height - measure(rows)) / 2;
-  for (const row of rows) {
-    const highlighted = accentTitle && row.title;
-    if (highlighted) {
-      context.fillStyle = face.accent;
-      context.fillRect(area.x, y, area.width, row.stride * row.lines.length);
-    }
-    context.font = row.style;
-    context.fillStyle = highlighted ? titleColor : face.textColor;
-    for (const line of row.lines) {
-      context.fillText(line, x, y + row.stride / 2);
-      y += row.stride;
-    }
-  }
+  lines.forEach((line, index) => context.fillText(line, x, y + index * stride, box.width));
 }
 
 function drawImage(context: CanvasRenderingContext2D, bitmap: ArtSource, clip: Rect, positioned: Rect) {
@@ -172,55 +146,20 @@ function drawImage(context: CanvasRenderingContext2D, bitmap: ArtSource, clip: R
 
 const qrQuiet = 4;
 
-function decorateFace(context: CanvasRenderingContext2D, { width, height }: FaceSize, face: BadgeFace, layout: FaceLayout) {
-  const unit = Math.min(width, height) / 100;
-  const image = layout.image;
+function decorateFace(context: CanvasRenderingContext2D, shortEdge: number, face: BadgeFace,
+  marks: NonNullable<ReturnType<typeof faceLayout>['marks']>) {
   context.save();
-  context.fillStyle = face.decoration;
-  context.strokeStyle = face.decoration;
-  context.lineWidth = unit * 0.8;
-  switch (face.template) {
-    case 'portrait':
-      context.globalAlpha = 0.5;
-      context.strokeRect(3 * unit, 3 * unit, width - 6 * unit, height - 6 * unit);
-      context.fillStyle = face.accent;
+  context.lineWidth = shortEdge * 0.004;
+  for (const { box, color, kind, opacity } of marks) {
+    context.globalAlpha = opacity ?? 1;
+    context.fillStyle = context.strokeStyle = face[color];
+    if (kind === 'fill') context.fillRect(box.x, box.y, box.width, box.height);
+    else if (kind === 'frame') context.strokeRect(box.x, box.y, box.width, box.height);
+    else {
       context.beginPath();
-      context.ellipse(width / 2, image ? image.y + image.height / 2 : height / 2,
-        width * 0.33, (image?.height ?? height) * 0.37, 0, 0, Math.PI * 2);
-      context.fill();
-      break;
-    case 'showcase':
-      context.globalAlpha = 0.34;
-      context.beginPath();
-      context.moveTo(width * 0.53, 0);
-      context.lineTo(width, 0);
-      context.lineTo(width, height * 0.66);
-      context.lineTo(0, height * 0.81);
-      context.closePath();
-      context.fill();
-      context.fillStyle = face.accent;
-      context.fillRect(0, height - 3 * unit, width, 3 * unit);
-      break;
-    case 'profile':
-      context.fillRect(0, 0, 2.6 * unit, height);
-      context.fillStyle = face.accent;
-      context.fillRect(0, height - 2.6 * unit, width, 2.6 * unit);
-      if (image) {
-        context.globalAlpha = 0.42;
-        context.fillRect(image.x - unit, image.y - unit, image.width + 2 * unit, image.height + 2 * unit);
-      }
-      break;
-    case 'contact': {
-      const stripe = Math.min(6 * unit, 4);
-      context.fillRect(0, height - stripe, width, stripe);
-      context.fillStyle = face.accent;
-      context.fillRect(width * 0.62, height - stripe, width * 0.38, stripe);
-      if (layout.qrBox) {
-        const { x, y, width: size } = layout.qrBox;
-        context.strokeStyle = face.accent;
-        context.strokeRect(x - unit, y - unit, size + 2 * unit, size + 2 * unit);
-      }
-      break;
+      context.moveTo(box.x, box.y);
+      context.lineTo(box.x + box.width, box.y + box.height);
+      context.stroke();
     }
   }
   context.restore();
@@ -229,9 +168,10 @@ function decorateFace(context: CanvasRenderingContext2D, { width, height }: Face
 export function drawBadgeQr(context: CanvasRenderingContext2D, qr: BadgeQr, box: Rect) {
   const count = qr.size + qrQuiet * 2;
   const { a: scaleX, d: scaleY } = context.getTransform();
-  const module = Math.floor(Math.min(box.width * scaleX, box.height * scaleY) / count);
-  if (module < 1) return;
-  const size = module * count;
+  const size = Math.floor(Math.min(box.width * scaleX, box.height * scaleY));
+  if (size < count) return;
+  // Distribute rounding across the modules so different payloads use the same physical tile size.
+  const edges = Array.from({ length: count + 1 }, (_, index) => Math.round(index * size / count));
   const x = Math.round((box.x + box.width / 2) * scaleX - size / 2);
   const y = Math.round((box.y + box.height / 2) * scaleY - size / 2);
   context.save();
@@ -240,27 +180,39 @@ export function drawBadgeQr(context: CanvasRenderingContext2D, qr: BadgeQr, box:
   context.fillRect(x, y, size, size);
   context.fillStyle = '#000';
   for (let row = 0; row < qr.size; row++)
-    for (let column = 0; column < qr.size; column++)
-      if (qr.get(row, column)) context.fillRect(x + (column + qrQuiet) * module, y + (row + qrQuiet) * module, module, module);
+    for (let column = 0; column < qr.size; column++) {
+      if (!qr.get(row, column)) continue;
+      const left = column + qrQuiet, top = row + qrQuiet;
+      context.fillRect(x + edges[left], y + edges[top], edges[left + 1] - edges[left], edges[top + 1] - edges[top]);
+    }
   context.restore();
 }
 
-export function faceQrFits(surface: BadgeSurface, face: BadgeFace, qr: BadgeQr | null | undefined,
-  side: BadgeSide, pixels: ArtworkSize) {
-  if (!face.info.qrLink.trim() || (face.image && face.imageComposition.placement === 'full')) return true;
-  if (!qr) return false;
-  const box = faceLayout(surface, face, qr, side).qrBox;
-  return !!box && Math.min(box.width * (pixels.width / surface.width), box.height * (pixels.height / surface.height))
-    >= qr.size + qrQuiet * 2;
+export function faceQrFits(surface: BadgeSurface, face: BadgeFace, qrs: BadgeQrs, side: BadgeSide, pixels: ArtworkSize) {
+  const { codes } = faceLayout(surface, face, side);
+  return badgeQrFields.every(field => {
+    if (!faceQrContent(face, !!surface.contour, field)) return true;
+    const qr = qrs[field];
+    if (!qr) return false;
+    const box = codes?.[field];
+    return !!box && Math.min(box.width * pixels.width / surface.width, box.height * pixels.height / surface.height)
+      >= qr.size + qrQuiet * 2;
+  });
 }
 
 export function renderFace(canvas: HTMLCanvasElement, physical: BadgeSurface, face: BadgeFace,
-  assets: FaceArt, qr: BadgeQr | null | undefined, font: string, resolution: number | ArtworkSize,
+  assets: FaceArt, qrs: BadgeQrs, font: string, resolution: number | ArtworkSize,
   side: BadgeSide = 'front', contourColor = face.background) {
   const { width, height } = physical;
-  const layout = faceLayout(physical, face, qr, side);
-  // Dense QR codes on very narrow badges need at least one full pixel per module.
-  const qrDensity = qr && layout.qrBox ? (qr.size + 2 * qrQuiet + 1) / layout.qrBox.width : 0;
+  const layout = faceLayout(physical, face, side);
+  const definition = faceDefinition(face, !!physical.contour);
+  const shortEdge = Math.min(width, height);
+  const codes = badgeQrFields.flatMap(field => {
+    const qr = qrs[field], box = layout.codes?.[field];
+    return qr && box && definition.fields.includes(field) ? [{ qr, box }] : [];
+  });
+  // Preserve all modules in dense QR previews, even on very narrow cards.
+  const qrDensity = Math.max(0, ...codes.map(({ qr, box }) => (qr.size + 2 * qrQuiet + 1) / box.width));
   const density = typeof resolution === 'number' ? Math.max(resolution / Math.max(width, height), qrDensity) : 0;
   const pixels = typeof resolution === 'number'
     ? { width: Math.round(width * density), height: Math.round(height * density) } : resolution;
@@ -271,37 +223,33 @@ export function renderFace(canvas: HTMLCanvasElement, physical: BadgeSurface, fa
   context.clearRect(0, 0, width, height);
   const clip = faceCutout(physical, side);
   context.clip(clip, 'evenodd');
-  const contourFront = !!physical.contour && side === 'front' && !!layout.align;
+  const contourFront = !!physical.contour && side === 'front' && !layout.artwork;
   context.fillStyle = contourFront ? contourColor : face.background;
   context.fillRect(0, 0, width, height);
-  if (assets.background) drawImage(context, assets.background, surface, fitArtwork(assets.background, surface, 'cover'));
+  if (definition.backgroundImage && assets.background)
+    drawImage(context, assets.background, surface, fitArtwork(assets.background, surface, 'cover'));
   if (contourFront && physical.contour?.nameplate) {
     const plate = faceRect(physical.contour.nameplate, physical, side);
     context.fillStyle = face.background;
     context.fillRect(plate.x, plate.y, plate.width, plate.height);
   }
-  if (layout.align && !physical.contour) decorateFace(context, physical, face, layout);
-  if (layout.image && assets.image) {
+  if (layout.marks) decorateFace(context, shortEdge, face, layout.marks);
+  if (definition.fields.includes('image') && layout.image && assets.image)
     drawImage(context, assets.image, layout.image, positionArtwork(assets.image, layout.image, face.imageComposition));
-  }
-  if (layout.align && layout.text) {
-    const { info, details, text, align } = layout;
-    for (const [area, lines] of [
-      [info, details ? text.filter(line => !line.detail) : text],
-      [details, text.filter(line => line.detail)],
-    ] as const) {
-      if (!area || !lines.length) continue;
-      if (assets.background || (physical.contour && side === 'front' && layout.image)) {
-        context.globalAlpha = 0.86;
-        context.fillStyle = face.background;
-        context.fillRect(area.x, area.y, area.width, area.height);
-        context.globalAlpha = 1;
-      }
-      drawInfo(context, lines, area, font, align, face);
+  if (definition.fields.includes('logo') && layout.logo && assets.logo)
+    drawImage(context, assets.logo, layout.logo, fitArtwork(assets.logo, layout.logo, 'contain'));
+  for (const text of faceText(physical, face, side)) {
+    if (contourFront || (definition.backgroundImage && assets.background)) {
+      context.globalAlpha = 0.88;
+      context.fillStyle = face.background;
+      const { x, y, width, height } = text.box;
+      context.fillRect(x, y, width, height);
+      context.globalAlpha = 1;
     }
+    drawFaceText(context, text, shortEdge, font, face.textColor);
   }
-  if (qr && layout.qrBox) drawBadgeQr(context, qr, layout.qrBox);
-  if (layout.align && physical.contour) {
+  for (const { qr, box } of codes) drawBadgeQr(context, qr, box);
+  if (physical.contour && !layout.artwork) {
     context.strokeStyle = contourColor;
     context.lineWidth = 2.4;
     context.stroke(clip);

@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { encodeBadgeQr, faceLayout, faceText, positionArtwork, type Rect } from '../src/tools/fursona-badge-workshop/artwork';
 import {
-  badgePhysical, badgeTemplates, badgeThemes, imageComposition, initialBadge, placeBadgeImage, type BadgeDocument,
+  badgePhysical, badgeTemplates, badgeThemes, imageComposition, initialBadge, placeBadgeImage, type BadgeDocument, type BadgeFace,
 } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeHistory, historyLimit, initialHistory, referencedBadgeImages } from '../src/tools/fursona-badge-workshop/badge-history';
 import { badgeSurface } from '../src/tools/fursona-badge-workshop/badge-outline';
+import { faceDefinition, faceQrContent } from '../src/tools/fursona-badge-workshop/badge-template-layout';
 
 const photo = { id: 'photo', name: 'character.png' };
 const replacement = { id: 'replacement', name: 'new.png' };
 const scenery = { id: 'scenery', name: 'background.png' };
+const logo = { id: 'logo', name: 'logo.png' };
 const changeFront = (current: BadgeDocument, color: string): BadgeDocument =>
   ({ ...current, front: { ...current.front, background: color } });
 
@@ -31,16 +33,16 @@ describe('badge editing history', () => {
     expect(state.future).toHaveLength(1);
   });
 
-  it('keeps assets from both slots until reset and replacement steps are no longer reachable', () => {
+  it('keeps art, logo and background assets until reset and replacement steps are no longer reachable', () => {
     let state = badgeHistory(initialHistory, {
-      type: 'edit', update: d => ({ ...d, front: { ...d.front, image: photo, backgroundImage: scenery } }),
+      type: 'edit', update: d => ({ ...d, front: { ...d.front, image: photo, backgroundImage: scenery, logo } }),
     });
     state = badgeHistory(state, { type: 'edit', update: d => ({ ...d, front: { ...d.front, image: replacement } }) });
     state = badgeHistory(state, { type: 'reset' });
     expect(state.present).toBe(initialBadge);
-    expect(referencedBadgeImages(state)).toEqual(new Set(['photo', 'replacement', 'scenery']));
+    expect(referencedBadgeImages(state)).toEqual(new Set(['photo', 'replacement', 'scenery', 'logo']));
     state = badgeHistory(state, { type: 'undo' });
-    expect(state.present.front).toMatchObject({ image: replacement, backgroundImage: scenery });
+    expect(state.present.front).toMatchObject({ image: replacement, backgroundImage: scenery, logo });
     state = badgeHistory(state, { type: 'undo' });
     expect(state.present.front.image).toBe(photo);
     expect(referencedBadgeImages(state).has('replacement')).toBe(true);
@@ -85,55 +87,66 @@ describe('badge artwork layout', () => {
       .toEqual({ x: 10, y: -10, width: 240, height: 120 });
   });
 
-  it('fills a full artwork frame in either orientation and lays out structured information separately', () => {
-    const face = { ...initialBadge.front, image: photo, info: { ...initialBadge.front.info, name: 'Kiri', species: 'Fox' } };
-    expect(faceText(face.info).map(line => line.value)).toEqual(['Kiri', 'Fox']);
-    const link = encodeBadgeQr('https://example.org/kiri');
-    expect(link?.size).toBeGreaterThanOrEqual(21);
+  it('fills a full artwork frame and hides all template fields and codes', () => {
+    expect(encodeBadgeQr('https://example.org/kiri')?.size).toBeGreaterThanOrEqual(21);
     expect(encodeBadgeQr('  ')).toBeUndefined();
     for (const orientation of ['portrait', 'landscape'] as const) {
       const physical = badgeSurface(badgePhysical('art', orientation));
-      const regular = faceLayout(physical, face, link);
-      expect(regular.qrBox?.width).toBeGreaterThan(0);
-      const full = faceLayout(physical, { ...face, imageComposition: imageComposition('full') }, link);
-      expect(full).toEqual({ image: { x: 0, y: 0, width: physical.width, height: physical.height } });
+      const face: BadgeFace = { ...initialBadge.back, template: 'dual-qr', image: photo, logo,
+        content: { qr1: 'https://example.org', qr2: 'Contact Kiri', qr1Title: 'Portfolio' } };
+      expect(faceText(physical, face, 'back').map(line => line.value)).toEqual(['Portfolio']);
+      const full = placeBadgeImage(face, 'full');
+      expect(faceLayout(physical, full)).toEqual({ artwork: true, image: { x: 0, y: 0, width: physical.width, height: physical.height } });
+      expect(faceText(physical, full, 'back')).toHaveLength(0);
+      expect(faceQrContent(full, false, 'qr1')).toBe('');
+      expect(faceQrContent(full, false, 'qr2')).toBe('');
     }
   });
 
-  it('packs each template without collisions or empty slots at supported sizes and orientations', () => {
-    const link = encodeBadgeQr('https://example.org/kiri');
-    const info = { name: 'Kiri', species: 'Fox', pronouns: 'she/her', description: 'Trail runner', social: '@kiri', qrLink: '' };
-    const blank = initialBadge.front.info;
+  it('gives seven distinct fixed layouts to both orientations and uses the same fields as the editor', () => {
+    const content = {
+      name: 'Kiri', species: 'Fox', subtitle: 'Forest courier', shortLabel: 'Runner', description: 'Trail runner',
+      qr1: 'https://example.org', qr2: 'An independent code', qrNote: 'Scan to say hello',
+      qr1Title: 'Portfolio', qr2Title: 'Contact', cardNumber: '013', social1: '@kiri', social2: 'example.org/kiri',
+    };
     for (const orientation of ['portrait', 'landscape'] as const) {
       for (const edges of [{ short: 30, long: 30 }, { short: 30, long: 250 }, { short: 76.2, long: 101.6 }]) {
         const physical = badgeSurface(badgePhysical('custom', orientation, undefined, edges));
         const distinct = new Set();
         for (const template of badgeTemplates) {
-          for (const image of [undefined, photo]) {
-            for (const content of [blank, { ...blank, name: info.name }, { ...blank, description: info.description }, info]) {
-              for (const qr of [undefined, link]) {
-                const layout = faceLayout(physical, { ...initialBadge.front, template, image, info: content }, qr);
-                const { image: frame, info: identity, details, qrBox } = layout;
-                if (image && qr && content === info) distinct.add(JSON.stringify([frame, identity, details, qrBox]));
-                const boxes = [frame, identity, details, qrBox].filter((box): box is Rect => !!box);
-                expect(!!frame).toBe(!!image);
-                expect(!!qrBox).toBe(!!qr);
-                expect(!!(identity || details)).toBe(content !== blank);
-                for (const [index, box] of boxes.entries()) {
-                  expect(box.x).toBeGreaterThan(0);
-                  expect(box.y).toBeGreaterThan(physical.hole.topInset + physical.hole.radius);
-                  expect(box.width).toBeGreaterThan(0);
-                  expect(box.height).toBeGreaterThan(0);
-                  expect(box.x + box.width).toBeLessThan(physical.width);
-                  expect(box.y + box.height).toBeLessThan(physical.height);
-                  for (const other of boxes.slice(index + 1)) {
-                    const overlapX = Math.min(box.x + box.width, other.x + other.width) - Math.max(box.x, other.x);
-                    const overlapY = Math.min(box.y + box.height, other.y + other.height) - Math.max(box.y, other.y);
-                    expect(Math.min(overlapX, overlapY)).toBeLessThanOrEqual(0);
-                  }
-                }
-              }
+          const face: BadgeFace = { ...initialBadge.front, template, image: photo, logo, content };
+          const definition = faceDefinition(face, false);
+          const layout = faceLayout(physical, face);
+          const { image, logo: logoBox, text, codes } = layout;
+          expect(layout).toEqual(faceLayout(physical, { ...face, content: {} }));
+          expect(faceText(physical, { ...face, content: {} }, 'front')).toHaveLength(0);
+          expect(new Set([
+            ...(image ? ['image'] : []), ...(logoBox ? ['logo'] : []),
+            ...Object.keys(codes ?? {}), ...(text ?? []).map(slot => slot.field),
+          ])).toEqual(new Set(definition.fields));
+          distinct.add(JSON.stringify([image, logoBox, codes, text?.map(slot => slot.box)]));
+          const boxes = [image, logoBox, ...Object.values(codes ?? {}), ...(text ?? []).map(slot => slot.box)]
+            .filter((box): box is Rect => !!box);
+          for (const [index, box] of boxes.entries()) {
+            expect(box.x).toBeGreaterThanOrEqual(0);
+            expect(box.y).toBeGreaterThanOrEqual(0);
+            expect(box.width).toBeGreaterThan(0);
+            expect(box.height).toBeGreaterThan(0);
+            expect(box.x + box.width).toBeLessThanOrEqual(physical.width + 0.0001);
+            expect(box.y + box.height).toBeLessThanOrEqual(physical.height + 0.0001);
+            for (const other of boxes.slice(index + 1)) {
+              const overlapX = Math.min(box.x + box.width, other.x + other.width) - Math.max(box.x, other.x);
+              const overlapY = Math.min(box.y + box.height, other.y + other.height) - Math.max(box.y, other.y);
+              expect(Math.min(overlapX, overlapY)).toBeLessThanOrEqual(0.0001);
             }
+          }
+          for (const box of Object.values(codes ?? {})) {
+            expect(box.y).toBeGreaterThan(physical.hole.topInset + physical.hole.radius);
+          }
+          if (template === 'dual-qr') {
+            expect(codes!.qr1!.width).toBeCloseTo(codes!.qr2!.width);
+            const axis = orientation === 'portrait' ? 'y' : 'x';
+            expect(codes!.qr1![axis]).toBeLessThan(codes!.qr2![axis]);
           }
         }
         expect(distinct.size).toBe(badgeTemplates.length);
@@ -142,7 +155,7 @@ describe('badge artwork layout', () => {
   });
 
   it('restores both image framings when toggling full artwork', () => {
-    const face = { ...initialBadge.front, image: photo, template: 'showcase' as const, ...badgeThemes.ocean,
+    const face = { ...initialBadge.front, image: photo, template: 'portrait' as const, ...badgeThemes.ocean,
       imageComposition: { ...imageComposition(), offsetX: 0.2, scale: 1.4 } };
     const full = placeBadgeImage(face, 'full');
     expect(full.imageComposition).toEqual(imageComposition('full'));

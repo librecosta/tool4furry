@@ -3,17 +3,12 @@ import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import { encodeBadgeQr, renderFace } from './artwork';
 import {
-  badgeColorFields, badgePhysical, badgeTemplates, badgeThemes, initialBadge, type BadgeFace, type BadgeTemplate, type Orientation,
+  badgePhysical, badgeTemplates, badgeThemes, initialBadge, type BadgeColorFieldName, type BadgeFace, type BadgeTemplate, type Orientation,
 } from './badge-document';
-import s from './workshop.module.scss';
 import { badgeSurface } from './badge-outline';
+import { templateDefinitions } from './badge-template-layout';
+import s from './workshop.module.scss';
 
-const templateLabels = {
-  portrait: 'fursona-badge-workshop.templatePortrait',
-  showcase: 'fursona-badge-workshop.templateShowcase',
-  profile: 'fursona-badge-workshop.templateProfile',
-  contact: 'fursona-badge-workshop.templateContact',
-} as const;
 const themeLabels = {
   classic: 'fursona-badge-workshop.themeClassic',
   ocean: 'fursona-badge-workshop.themeOcean',
@@ -23,12 +18,23 @@ const themeLabels = {
   candy: 'fursona-badge-workshop.themeCandy',
 } as const;
 
-const example: BadgeFace = {
+const sampleReference = { id: 'sample', name: 'sample' };
+const example = {
   ...initialBadge.front,
-  image: { id: 'sample', name: 'sample' },
-  info: { name: 'Kiri', species: 'Fox', pronouns: '', description: 'Trail runner', social: '@kiri', qrLink: 'https://example.org/kiri' },
+  image: sampleReference,
+  logo: sampleReference,
+  content: {
+    name: 'Kiri', subtitle: 'Forest courier', species: 'Red fox', shortLabel: 'Trail runner',
+    description: 'A fox who takes the scenic route.', qrNote: 'Scan to say hello',
+    social1: '@kiri', social2: 'kiri.example', cardNumber: '014',
+    qr1Title: 'Portfolio', qr2Title: 'Contact',
+    qr1: 'https://example.org/kiri', qr2: 'https://example.org/contact',
+  },
+} satisfies BadgeFace;
+const exampleQrs = {
+  qr1: encodeBadgeQr(example.content.qr1),
+  qr2: encodeBadgeQr(example.content.qr2),
 };
-const exampleQr = encodeBadgeQr(example.info.qrLink);
 
 function sampleArtwork() {
   const canvas = document.createElement('canvas');
@@ -67,53 +73,67 @@ export function BadgeFaceChoices({ face, orientation, edit, t }: {
   face: BadgeFace; orientation: Orientation; edit: (change: (current: BadgeFace) => BadgeFace) => void; t: Translate;
 }) {
   const templateTitle = useId();
-  const themeTitle = useId();
   const canvases = useRef(new Map<BadgeTemplate, HTMLCanvasElement>());
   useEffect(() => {
     const physical = badgeSurface(badgePhysical('art', orientation));
     const image = sampleArtwork();
     for (const [template, canvas] of canvases.current) {
-      renderFace(canvas, physical, { ...example, template }, { image }, exampleQr, getComputedStyle(canvas).fontFamily, 192);
+      renderFace(canvas, physical, { ...example, template }, { image, logo: image }, exampleQrs, getComputedStyle(canvas).fontFamily, 240);
     }
   }, [orientation]);
 
-  return (
-    <section className={s.panel} aria-labelledby={templateTitle}>
-      <h2 id={templateTitle} className={s.panelTitle}>{t('fursona-badge-workshop.template')}</h2>
-      <div className={s.templateChoices} role="group" aria-labelledby={templateTitle}>
-        {badgeTemplates.map(template => (
-          <Button key={template} className={s.artworkChoice} size="compact" aria-pressed={face.template === template}
-            onClick={() => edit(current => ({ ...current, template }))}>
+  return <>
+    <h2 id={templateTitle} className={s.panelTitle}>{t('fursona-badge-workshop.template')}</h2>
+    <div className={s.templateGroups} role="group" aria-labelledby={templateTitle}>
+      {(['front', 'back'] as const).map(side => {
+        const label = t(side === 'front' ? 'fursona-badge-workshop.templatesFront' : 'fursona-badge-workshop.templatesBack');
+        return <div key={side} className={s.templateGroup} role="group" aria-label={label}>
+          <span className={s.dimensions} aria-hidden="true">{label}</span>
+          <div className={s.templateChoices} data-side={side}>
+            {badgeTemplates.filter(template => templateDefinitions[template].recommended === side).map(template => (
+              <Button key={template} className={s.artworkChoice} size="compact" aria-pressed={face.template === template}
+                onClick={() => edit(current => ({ ...current, template }))}>
+                <span className={s.choiceContent}>
+                  <span className={s.thumbnail}>
+                    <canvas ref={canvas => {
+                      if (canvas) canvases.current.set(template, canvas);
+                      else canvases.current.delete(template);
+                    }} aria-hidden="true" />
+                  </span>
+                  {t(templateDefinitions[template].label)}
+                </span>
+              </Button>
+            ))}
+          </div>
+        </div>;
+      })}
+    </div>
+  </>;
+}
+
+export function BadgeThemeChoices({ face, colors, edit, t }: {
+  face: BadgeFace; colors: readonly BadgeColorFieldName[];
+  edit: (change: (current: BadgeFace) => BadgeFace) => void; t: Translate;
+}) {
+  const themeTitle = useId();
+  return <>
+    <h2 id={themeTitle} className={s.panelTitle}>{t('fursona-badge-workshop.theme')}</h2>
+    <div className={s.themeChoices} role="group" aria-labelledby={themeTitle}>
+      {(Object.keys(badgeThemes) as (keyof typeof badgeThemes)[]).map(theme => {
+        const palette = badgeThemes[theme];
+        const selected = colors.every(field => face[field].toUpperCase() === palette[field]);
+        return (
+          <Button key={theme} className={s.artworkChoice} size="compact" aria-pressed={selected}
+            onClick={() => edit(current => ({ ...current, ...palette }))}>
             <span className={s.choiceContent}>
-              <span className={s.thumbnail}>
-                <canvas ref={canvas => {
-                  if (canvas) canvases.current.set(template, canvas);
-                  else canvases.current.delete(template);
-                }} aria-hidden="true" />
+              <span className={s.themeStrip} style={{ gridTemplateColumns: 'repeat(' + colors.length + ', minmax(0, 1fr))' }} aria-hidden="true">
+                {colors.map(field => <span key={field} style={{ backgroundColor: palette[field] }} />)}
               </span>
-              {t(templateLabels[template])}
+              {t(themeLabels[theme])}
             </span>
           </Button>
-        ))}
-      </div>
-      <h2 id={themeTitle} className={s.panelTitle}>{t('fursona-badge-workshop.theme')}</h2>
-      <div className={s.themeChoices} role="group" aria-labelledby={themeTitle}>
-        {(Object.keys(badgeThemes) as (keyof typeof badgeThemes)[]).map(theme => {
-          const palette = badgeThemes[theme];
-          const selected = badgeColorFields.every(field => face[field].toUpperCase() === palette[field]);
-          return (
-            <Button key={theme} className={s.artworkChoice} size="compact" aria-pressed={selected}
-              onClick={() => edit(current => ({ ...current, ...palette }))}>
-              <span className={s.choiceContent}>
-                <span className={s.themeStrip} aria-hidden="true">
-                  {badgeColorFields.map(field => <span key={field} style={{ backgroundColor: palette[field] }} />)}
-                </span>
-                {t(themeLabels[theme])}
-              </span>
-            </Button>
-          );
-        })}
-      </div>
-    </section>
-  );
+        );
+      })}
+    </div>
+  </>;
 }

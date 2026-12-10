@@ -17,6 +17,7 @@ import { BadgeFaceSettings } from './BadgeFaceSettings';
 import { BadgeExportDialog } from './BadgeExportDialog';
 import { BadgeContourSettings } from './BadgeContourSettings';
 import { badgeHistory, initialHistory, type BadgeHistoryAction } from './badge-history';
+import { faceQrContent } from './badge-template-layout';
 import { BadgePreview } from './BadgePreview';
 import { BadgeShapeTools } from './BadgeShapeTools';
 import { initialObservation, type BadgeScene } from './badge-scene';
@@ -34,6 +35,12 @@ const viewLabels = {
 } as const;
 const faceGroup = (side: BadgeSide, group: string) => `${side}:${group}`;
 const physicalGroup = (group: PhysicalSlider) => `physical:${group}`;
+
+function useFaceQrs(face: BadgeFace, hasContour: boolean) {
+  const first = faceQrContent(face, hasContour, 'qr1');
+  const second = faceQrContent(face, hasContour, 'qr2');
+  return useMemo(() => ({ qr1: encodeBadgeQr(first), qr2: encodeBadgeQr(second) }), [first, second]);
+}
 
 export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const t = translator(locale);
@@ -73,8 +80,8 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       editLanyardPrint(side, print => ({ ...print, image: reference }));
       return;
     }
-    if (slot === 'backgroundImage') {
-      editFace(side, face => ({ ...face, backgroundImage: reference }));
+    if (slot !== 'image') {
+      editFace(side, face => ({ ...face, [slot]: reference }));
       return;
     }
     cutout.sourceChanged(side);
@@ -87,11 +94,13 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const cutout = useBadgeCutout(images, latest, (side, previous, original, image) => {
     editFace(side, face => face.image?.id === previous.id ? { ...face, image, originalImage: original } : face);
   });
-  const frontQr = useMemo(() => encodeBadgeQr(design.front.info.qrLink), [design.front.info.qrLink]);
-  const backQr = useMemo(() => encodeBadgeQr(design.back.info.qrLink), [design.back.info.qrLink]);
+  const hasContour = physical.shape === 'silhouette' && !!physical.contour;
+  const frontQr = useFaceQrs(design.front, hasContour);
+  const backQr = useFaceQrs(design.back, hasContour);
   const qrs = { front: frontQr, back: backQr };
   const imageArt = (side: BadgeSide) => ({
     image: images.bitmap(design[side].image), background: images.bitmap(design[side].backgroundImage),
+    logo: images.bitmap(design[side].logo),
   });
   const canUndo = history.past.length > 0 || !!history.pending;
   const canRedo = history.future.length > 0 && !history.pending;
@@ -228,7 +237,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
 
       {(view === 'front' || view === 'back') && <aside key={view} className={s.settings} aria-label={t('fursona-badge-workshop.parameters')}>
         <BadgeFaceSettings key={view} side={view} face={design[view]}
-          images={images} cutout={cutout} orientation={physical.orientation} qrError={qrs[view] === null} t={t} locale={locale}
+          images={images} cutout={cutout} orientation={physical.orientation} hasContour={hasContour} qrs={qrs[view]} t={t} locale={locale}
           edit={(update, key) => editFace(view, update, key)}
           commit={key => dispatch({ type: 'commit', key: faceGroup(view, key) })} />
       </aside>}
