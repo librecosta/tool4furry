@@ -7,6 +7,8 @@ export const badgeSizes = {
 export type BadgeSize = keyof typeof badgeSizes;
 export type Orientation = 'portrait' | 'landscape';
 export type BadgeSide = 'front' | 'back';
+export type WorkshopView = '3d' | BadgeSide | 'lanyard';
+export type ImageSlot = 'image' | 'backgroundImage';
 export type Finish = 'glossy' | 'matte';
 
 // All lengths in the document and the Three.js scene are in millimeters.
@@ -21,11 +23,29 @@ export type BadgePhysical = Readonly<{
 }>;
 
 export type ImageReference = Readonly<{ id: string; name: string }>;
+export type ImageComposition = Readonly<{
+  placement: 'character' | 'full';
+  fit: 'contain' | 'cover';
+  scale: number;
+  // Offsets are fractions of the image frame dimensions.
+  offsetX: number;
+  offsetY: number;
+}>;
+export type BadgeInfo = Readonly<{
+  name: string;
+  species: string;
+  pronouns: string;
+  description: string;
+  social: string;
+  qrLink: string;
+}>;
 export type BadgeFace = Readonly<{
   image?: ImageReference;
-  text: string;
+  backgroundImage?: ImageReference;
+  info: BadgeInfo;
   background: string;
-  imageComposition: Readonly<{ fit: 'contain' | 'cover' }>;
+  textColor: string;
+  imageComposition: ImageComposition;
 }>;
 
 export type BadgeDocument = Readonly<{
@@ -55,10 +75,17 @@ export function badgePhysical(preset: BadgeSize, orientation: Orientation): Badg
   };
 }
 
+export function imageComposition(placement: ImageComposition['placement'] = 'character'): ImageComposition {
+  return { placement, fit: placement === 'full' ? 'cover' : 'contain', scale: 1, offsetX: 0, offsetY: 0 };
+}
+
+const emptyInfo: BadgeInfo = { name: '', species: '', pronouns: '', description: '', social: '', qrLink: '' };
+const defaultFace: BadgeFace = { info: emptyInfo, background: '#ddd2f1', textColor: '#191821', imageComposition: imageComposition() };
+
 export const initialBadge: BadgeDocument = {
   physical: badgePhysical('art', 'portrait'),
-  front: { text: 'FURSONA', background: '#ddd2f1', imageComposition: { fit: 'contain' } },
-  back: { text: 'SEE YOU AROUND!', background: '#d4e6e3', imageComposition: { fit: 'contain' } },
+  front: defaultFace,
+  back: { ...defaultFace, background: '#d4e6e3' },
   finish: 'glossy',
   lanyard: { visible: true, width: 20, length: 870, color: '#64528e', print: 'FURSONA', printColor: '#f2eafa' },
 };

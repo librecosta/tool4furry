@@ -123,11 +123,12 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   let fittedDistance = 0;
   let pendingFrame: number | undefined;
   let contextLost = false;
+  let active = true;
   const badgeBounds = new Box3();
   const fullBounds = new Box3();
 
   function invalidate() {
-    if (pendingFrame !== undefined || contextLost) return;
+    if (pendingFrame !== undefined || contextLost || !active) return;
     pendingFrame = requestAnimationFrame(() => {
       pendingFrame = undefined;
       renderer.render(scene, camera);
@@ -159,6 +160,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   }
 
   function resize() {
+    if (!active || contextLost) return;
     const { clientWidth: width, clientHeight: height } = viewport;
     if (!width || !height) return;
     const offset = camera.position.clone().sub(controls.target);
@@ -189,6 +191,15 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   resize();
 
   return {
+    setActive(next: boolean) {
+      if (active === next) return;
+      active = next;
+      if (active) resize();
+      else if (pendingFrame !== undefined) {
+        cancelAnimationFrame(pendingFrame);
+        pendingFrame = undefined;
+      }
+    },
     setPhysical(physical: BadgePhysical) {
       if (badge) {
         scene.remove(badge);

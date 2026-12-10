@@ -1,65 +1,90 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { decodeChecked, readImageSource } from '../image/browser-codec';
 import { ImageResources } from '../image/resources';
 import { mime } from '../image/types';
-import type { BadgeSide, ImageReference } from './badge-document';
+import type { BadgeSide, ImageReference, ImageSlot } from './badge-document';
+import { referencedBadgeImages, type BadgeHistory } from './badge-history';
 
 export const badgeImageAccept = `${Object.values(mime).join(',')},.png,.jpg,.jpeg,.webp,.avif`;
 
-type SideResource = { request: number; loaded?: { reference: ImageReference; bitmap: ImageBitmap } };
 type ImageStatus = 'reading' | 'imageError';
+type SlotKey = `${BadgeSide}:${ImageSlot}`;
 
-function clear(side: SideResource, resources: ImageResources) {
-  side.request++;
-  if (side.loaded) resources.close(side.loaded.bitmap);
-  side.loaded = undefined;
-}
-
-export function useBadgeImages(onImageChange: (side: BadgeSide, image?: ImageReference) => void) {
+export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHistory>,
+  onImageChange: (side: BadgeSide, slot: ImageSlot, image?: ImageReference) => void) {
   const [resources] = useState(() => new ImageResources());
-  const sides = useRef<Record<BadgeSide, SideResource>>({ front: { request: 0 }, back: { request: 0 } });
-  const [status, setStatus] = useState<Partial<Record<BadgeSide, ImageStatus>>>({});
+  const assets = useRef(new Map<string, ImageBitmap>());
+  const requests = useRef(new Map<SlotKey, number>());
+  const [status, setStatus] = useState<Partial<Record<SlotKey, ImageStatus>>>({});
 
-  function updateStatus(side: BadgeSide, value?: ImageStatus) {
-    setStatus(current => ({ ...current, [side]: value }));
+  function updateStatus(key: SlotKey, value?: ImageStatus) {
+    setStatus(current => ({ ...current, [key]: value }));
   }
 
-  useEffect(() => () => {
-    for (const side of Object.values(sides.current)) clear(side, resources);
+  useEffect(() => {
+    const bitmaps = assets.current;
+    const pending = requests.current;
+    return () => {
+      pending.clear();
+      for (const bitmap of bitmaps.values()) resources.close(bitmap);
+      bitmaps.clear();
+    };
   }, [resources]);
 
-  async function load(side: BadgeSide, file: File) {
-    const owner = sides.current[side];
-    const request = ++owner.request;
-    updateStatus(side, 'reading');
+  useEffect(() => {
+    const referenced = referencedBadgeImages(history);
+    // A decode may have committed a new snapshot before React paints it.
+    if (latest.current !== history)
+      for (const id of referencedBadgeImages(latest.current)) referenced.add(id);
+    for (const [id, bitmap] of assets.current) {
+      if (referenced.has(id)) continue;
+      resources.close(bitmap);
+      assets.current.delete(id);
+    }
+  }, [history, latest, resources]);
+
+  const serial = useRef(0);
+  async function load(side: BadgeSide, slot: ImageSlot, file: File) {
+    const key: SlotKey = `${side}:${slot}`;
+    const request = ++serial.current;
+    requests.current.set(key, request);
+    updateStatus(key, 'reading');
     try {
       const source = await readImageSource(file);
-      if (request !== owner.request) return;
+      if (requests.current.get(key) !== request) return;
       const bitmap = await decodeChecked(source.blob, source.info, resources);
-      if (request !== owner.request) {
+      if (requests.current.get(key) !== request) {
         resources.close(bitmap);
         return;
       }
-      if (owner.loaded) resources.close(owner.loaded.bitmap);
-      const reference = { id: `${side}:${request}`, name: file.name };
-      owner.loaded = { reference, bitmap };
-      onImageChange(side, reference);
-      updateStatus(side);
+      const reference = { id: `${key}:${request}`, name: file.name };
+      assets.current.set(reference.id, bitmap);
+      requests.current.delete(key);
+      onImageChange(side, slot, reference);
+      updateStatus(key);
     } catch {
-      if (request === owner.request) updateStatus(side, 'imageError');
+      if (requests.current.get(key) === request) {
+        requests.current.delete(key);
+        updateStatus(key, 'imageError');
+      }
     }
   }
 
-  function remove(side: BadgeSide) {
-    clear(sides.current[side], resources);
-    onImageChange(side);
-    updateStatus(side);
+  function remove(side: BadgeSide, slot: ImageSlot) {
+    const key: SlotKey = `${side}:${slot}`;
+    requests.current.delete(key);
+    onImageChange(side, slot);
+    updateStatus(key);
   }
 
-  function bitmap(side: BadgeSide, reference: ImageReference | undefined) {
-    const loaded = sides.current[side].loaded;
-    return loaded && loaded.reference.id === reference?.id ? loaded.bitmap : undefined;
+  function cancelPending() {
+    requests.current.clear();
+    setStatus({});
   }
 
-  return { load, remove, bitmap, status };
+  return { load, remove, cancelPending, status,
+    bitmap: (reference?: ImageReference) => reference && assets.current.get(reference.id),
+  };
 }
+
+export type BadgeImages = ReturnType<typeof useBadgeImages>;

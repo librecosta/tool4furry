@@ -3,10 +3,11 @@ import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import { InlineAlert } from '../../ui/InlineAlert';
-import { renderFace, renderLanyard } from './artwork';
-import type { BadgeDocument, BadgeFace, BadgePhysical, BadgeSide } from './badge-document';
+import { faceLayout, faceText, renderFace, renderLanyard, type BadgeQr, type FaceArt } from './artwork';
+import type { BadgeDocument, BadgeFace, BadgePhysical, BadgeSide, WorkshopView } from './badge-document';
 import { cameraViews, createBadgeScene, type BadgeScene, type CameraView } from './badge-scene';
 import { printPeriod } from './geometry';
+import { FlatArtwork, type ArtworkDrag } from './FlatArtwork';
 import s from './workshop.module.scss';
 
 const viewLabels = {
@@ -31,19 +32,25 @@ function paint(canvas: HTMLCanvasElement, text: string, draw: (font: string) => 
 }
 
 function useFaceArtwork(side: BadgeSide, target: RefObject<HTMLCanvasElement | null>,
-  scene: RefObject<BadgeScene | null>, physical: BadgePhysical, face: BadgeFace, bitmap?: ImageBitmap) {
+  scene: RefObject<BadgeScene | null>, physical: BadgePhysical, face: BadgeFace, assets: FaceArt, qr?: BadgeQr | null) {
+  const { image, background } = assets;
   useEffect(() => {
     const canvas = target.current;
     if (!canvas) return;
-    return paint(canvas, face.text, font => {
-      renderFace(canvas, physical, face, bitmap, font, 960);
+    const text = face.image && face.imageComposition.placement === 'full' ? '' : faceText(face.info).map(line => line.value).join(' ');
+    return paint(canvas, text, font => {
+      renderFace(canvas, physical, face, { image, background }, qr, font, 960);
       scene.current?.updateArtwork(side);
     });
-  }, [side, target, scene, physical, face, bitmap]);
+  }, [side, target, scene, physical, face, image, background, qr]);
 }
 
-export function BadgePreview({ design, frontImage, backImage, t }: {
-  design: BadgeDocument; frontImage?: ImageBitmap; backImage?: ImageBitmap; t: Translate;
+export function BadgePreview({ design, art, qrs, activeView, move, finishMove, t }: {
+  design: BadgeDocument; art: Record<BadgeSide, FaceArt>; qrs: Record<BadgeSide, BadgeQr | null | undefined>;
+  activeView: WorkshopView;
+  move: (side: BadgeSide, x: number, y: number, preview: boolean) => void;
+  finishMove: (side: BadgeSide, cancel: boolean) => void;
+  t: Translate;
 }) {
   const mount = useRef<HTMLDivElement>(null);
   const front = useRef<HTMLCanvasElement>(null);
@@ -75,8 +82,8 @@ export function BadgePreview({ design, frontImage, backImage, t }: {
   useEffect(() => scene.current?.setLanyardShape(width, length), [width, length]);
   useEffect(() => scene.current?.setLanyardVisible(visible), [visible]);
   useEffect(() => scene.current?.setFinish(finish), [finish]);
-  useFaceArtwork('front', front, scene, physical, design.front, frontImage);
-  useFaceArtwork('back', back, scene, physical, design.back, backImage);
+  useFaceArtwork('front', front, scene, physical, design.front, art.front, qrs.front);
+  useFaceArtwork('back', back, scene, physical, design.back, art.back, qrs.back);
   useEffect(() => {
     const canvas = lanyard.current;
     if (!canvas) return;
@@ -85,15 +92,27 @@ export function BadgePreview({ design, frontImage, backImage, t }: {
       scene.current?.updateArtwork('lanyard', color);
     });
   }, [color, print, printColor, width]);
+  useEffect(() => scene.current?.setActive(activeView === '3d'), [activeView]);
 
   function chooseView(next: CameraView) {
     setView(next);
     scene.current?.setView(next);
   }
 
+  function dragFor(side: BadgeSide): ArtworkDrag | undefined {
+    const face = design[side];
+    const frame = faceLayout(physical, face, qrs[side]).image;
+    if (!frame) return undefined;
+    return {
+      frame, x: face.imageComposition.offsetX, y: face.imageComposition.offsetY,
+      move: (x, y, preview) => move(side, x, y, preview),
+      finish: cancel => finishMove(side, cancel),
+    };
+  }
+
   return (
     <div className={s.previews}>
-      <section className={s.stage} aria-label={t('fursona-badge-workshop.viewport')}>
+      <section className={s.stage} hidden={activeView !== '3d'} aria-label={t('fursona-badge-workshop.viewport')}>
         <div className={s.viewport}>
           <div ref={mount} className={s.renderer} data-badge-viewport />
           {unavailable && <div className={s.viewportError}><InlineAlert tone="danger" announce="polite">
@@ -113,20 +132,12 @@ export function BadgePreview({ design, frontImage, backImage, t }: {
           </Button>
         </div>
       </section>
-      <section className={s.flat} aria-label={t('fursona-badge-workshop.flat')}>
-        <h2>{t('fursona-badge-workshop.flat')}</h2>
-        <div className={s.pair}>
-          <figure>
-            <canvas ref={front} data-badge-face="front" aria-label={t('fursona-badge-workshop.front')} role="img" />
-            <figcaption>{t('fursona-badge-workshop.front')}</figcaption>
-          </figure>
-          <figure>
-            <canvas ref={back} data-badge-face="back" aria-label={t('fursona-badge-workshop.back')} role="img" />
-            <figcaption>{t('fursona-badge-workshop.back')}</figcaption>
-          </figure>
-        </div>
-      </section>
-      <canvas ref={lanyard} hidden />
+      <FlatArtwork id="front" canvas={front} label={t('fursona-badge-workshop.front')} active={activeView === 'front'}
+        width={physical.width} height={physical.height} drag={dragFor('front')} t={t} />
+      <FlatArtwork id="back" canvas={back} label={t('fursona-badge-workshop.back')} active={activeView === 'back'}
+        width={physical.width} height={physical.height} drag={dragFor('back')} t={t} />
+      <FlatArtwork id="lanyard" canvas={lanyard} label={t('fursona-badge-workshop.lanyard')} active={activeView === 'lanyard'}
+        width={printPeriod} height={width} t={t} />
     </div>
   );
 }

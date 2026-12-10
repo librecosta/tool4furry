@@ -1,26 +1,32 @@
-import { useId, useState } from 'react';
-import { Popover } from '@base-ui/react/popover';
+import { useMemo, useRef, useState } from 'react';
+import { ArrowCounterClockwiseIcon, ArrowUUpLeftIcon, ArrowUUpRightIcon } from '@phosphor-icons/react';
 import { translator } from '../../i18n/runtime';
-import { Button } from '../../ui/Button';
-import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
-import { FileDropzone } from '../../ui/FileDropzone';
-import { InlineAlert } from '../../ui/InlineAlert';
+import { IconButton } from '../../ui/Button';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { SwitchField } from '../../ui/SwitchField';
-import { TextAreaField, TextField } from '../../ui/TextField';
-import { normalizeHex } from '../image/color';
+import { TextField } from '../../ui/TextField';
+import { useToast } from '../../ui/Toast';
+import { Tooltip } from '../../ui/Tooltip';
 import type { ToolProps } from '../types';
+import { encodeBadgeQr } from './artwork';
+import { BadgeColorField } from './BadgeColorField';
 import {
-  badgePhysical, badgeSizes, initialBadge, type BadgeDocument, type BadgeFace, type BadgeSide,
-  type BadgeSize, type Finish, type ImageReference, type Orientation,
+  badgePhysical, badgeSizes, imageComposition, type BadgeDocument, type BadgeFace, type BadgeSide,
+  type BadgeSize, type Finish, type Orientation, type WorkshopView,
 } from './badge-document';
+import { BadgeFaceSettings } from './BadgeFaceSettings';
+import { badgeHistory, initialHistory, type BadgeHistoryAction } from './badge-history';
 import { BadgePreview } from './BadgePreview';
-import { badgeImageAccept, useBadgeImages } from './use-badge-images';
+import { useBadgeImages } from './use-badge-images';
 import threeLicense from './three.NOTICE.txt?url&no-inline';
 import s from './workshop.module.scss';
 
-const sides = ['front', 'back'] as const;
-const sizes = Object.keys(badgeSizes) as BadgeSize[];
+const viewLabels = {
+  '3d': 'fursona-badge-workshop.viewport',
+  front: 'fursona-badge-workshop.front',
+  back: 'fursona-badge-workshop.back',
+  lanyard: 'fursona-badge-workshop.lanyard',
+} as const;
 const orientationLabels = {
   portrait: 'fursona-badge-workshop.portrait', landscape: 'fursona-badge-workshop.landscape',
 } as const;
@@ -30,147 +36,138 @@ const sizeLabels = {
 const finishLabels = {
   glossy: 'fursona-badge-workshop.glossy', matte: 'fursona-badge-workshop.matte',
 } as const;
-
-function ColorField({ label, hexLabel, color, onChange, locale }: {
-  label: string; hexLabel: string; color: string; onChange: (color: string) => void; locale: string;
-}) {
-  const [draft, setDraft] = useState<string>();
-  return (
-    <div className={s.colorField}>
-      <span>{label}</span>
-      <Popover.Root onOpenChange={open => { if (!open) setDraft(undefined); }}>
-        <Popover.Trigger render={
-          <Button variant="secondary" size="compact" aria-label={label}>
-            <span className={s.swatch} style={{ backgroundColor: color }} aria-hidden="true" />
-            <span className={s.hex}>{color.toUpperCase()}</span>
-          </Button>
-        } />
-        <Popover.Portal>
-          <Popover.Positioner sideOffset={8} align="end" className={s.positioner}>
-            <Popover.Popup className={s.colorPopup}>
-              <HexColorPicker label={label} color={color} lang={locale} onChange={next => {
-                setDraft(undefined);
-                onChange(next);
-              }} />
-              <TextField label={hexLabel} value={draft ?? color.toUpperCase()} onChange={next => {
-                setDraft(next);
-                const valid = normalizeHex(next);
-                if (valid) onChange(valid);
-              }} onBlur={() => setDraft(undefined)} spellCheck={false} />
-            </Popover.Popup>
-          </Popover.Positioner>
-        </Popover.Portal>
-      </Popover.Root>
-    </div>
-  );
-}
+const faceGroup = (side: BadgeSide, group: string) => `${side}:${group}`;
 
 export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const t = translator(locale);
-  const [design, setDesign] = useState(initialBadge);
-  const [side, setSide] = useState<BadgeSide>('front');
-  const imageInput = useId();
+  const { notify } = useToast();
+  const [history, setHistory] = useState(initialHistory);
+  const latest = useRef(history);
+  const [view, setView] = useState<WorkshopView>('3d');
+  const design = history.present;
   const { physical, finish, lanyard } = design;
-  const face = design[side];
-  const images = useBadgeImages((target: BadgeSide, image?: ImageReference) => {
-    setDesign(current => ({ ...current, [target]: { ...current[target], image } }));
+
+  function dispatch(action: BadgeHistoryAction) {
+    const next = badgeHistory(latest.current, action);
+    latest.current = next;
+    setHistory(next);
+  }
+
+  function editFace(side: BadgeSide, change: (face: BadgeFace) => BadgeFace, group?: string) {
+    const update = (current: BadgeDocument) => ({ ...current, [side]: change(current[side]) });
+    dispatch(group ? { type: 'preview', key: faceGroup(side, group), update } : { type: 'edit', update });
+  }
+
+  const images = useBadgeImages(history, latest, (side, slot, reference) => {
+    editFace(side, face => ({
+      ...face, [slot]: reference,
+      imageComposition: slot === 'image'
+        ? { ...imageComposition(face.imageComposition.placement), fit: face.imageComposition.fit }
+        : face.imageComposition,
+    }));
   });
-  const imageStatus = images.status[side];
-  const updateFace = (changes: Partial<BadgeFace>) => {
-    setDesign(current => ({ ...current, [side]: { ...current[side], ...changes } }));
-  };
-  const updateLanyard = (changes: Partial<BadgeDocument['lanyard']>) => {
-    setDesign(current => ({ ...current, lanyard: { ...current.lanyard, ...changes } }));
-  };
-  const setOrientation = (orientation: Orientation) => {
-    setDesign(current => current.physical.orientation === orientation ? current :
-      { ...current, physical: badgePhysical(current.physical.preset, orientation) });
-  };
-  const setSize = (size: BadgeSize) => {
-    setDesign(current => current.physical.preset === size ? current :
-      { ...current, physical: badgePhysical(size, current.physical.orientation) });
-  };
-  const setFinish = (finish: Finish) => setDesign(current => ({ ...current, finish }));
+  const frontQr = useMemo(() => encodeBadgeQr(design.front.info.qrLink), [design.front.info.qrLink]);
+  const backQr = useMemo(() => encodeBadgeQr(design.back.info.qrLink), [design.back.info.qrLink]);
+  const qrs = { front: frontQr, back: backQr };
+  const imageArt = (side: BadgeSide) => ({
+    image: images.bitmap(design[side].image), background: images.bitmap(design[side].backgroundImage),
+  });
   const dimensions = new Intl.NumberFormat(locale);
-  const colorProps = { locale, hexLabel: t('fursona-badge-workshop.hex') };
+  const canUndo = history.past.length > 0 || !!history.pending;
+  const canRedo = history.future.length > 0 && !history.pending;
+
+  function replay(type: 'undo' | 'redo' | 'reset') {
+    images.cancelPending();
+    const before = latest.current.present;
+    dispatch({ type });
+    if (type === 'reset' && before !== latest.current.present)
+      notify({ title: t('fursona-badge-workshop.resetDone'), type: 'success' });
+  }
+
+  function switchView(next: WorkshopView) {
+    const pending = latest.current.pending;
+    if (pending) dispatch({ type: 'commit', key: pending.key });
+    setView(next);
+  }
+
+  function editLanyard(changes: Partial<BadgeDocument['lanyard']>, group?: string) {
+    const update = (current: BadgeDocument) => ({ ...current, lanyard: { ...current.lanyard, ...changes } });
+    dispatch(group ? { type: 'preview', key: group, update } : { type: 'edit', update });
+  }
+
+  const undo = t('fursona-badge-workshop.undo');
+  const redo = t('fursona-badge-workshop.redo');
+  const reset = t('fursona-badge-workshop.resetDesign');
 
   return (
-    <section className={s.workshop} aria-label={t('general.toolWorkspace')} data-three-license={threeLicense}>
-      <BadgePreview design={design} frontImage={images.bitmap('front', design.front.image)}
-        backImage={images.bitmap('back', design.back.image)} t={t} />
+    <section className={s.workshop} aria-label={t('general.toolWorkspace')} data-three-license={threeLicense}
+      onKeyDown={event => {
+        if (!(event.ctrlKey || event.metaKey) || event.altKey ||
+          (event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable="true"]'))) return;
+        const key = event.key.toLowerCase();
+        const operation = key === 'z' ? event.shiftKey ? 'redo' : 'undo' : key === 'y' ? 'redo' : undefined;
+        if (!operation) return;
+        event.preventDefault();
+        if (operation === 'undo' ? canUndo : canRedo) replay(operation);
+      }}>
+      <div className={s.toolbar}>
+        <SegmentedControl label={t('fursona-badge-workshop.workView')} value={view}
+          items={(Object.keys(viewLabels) as WorkshopView[]).map(value => ({ value, label: t(viewLabels[value]) }))}
+          layout="fill" onValueChange={switchView} />
+        <div className={s.actions}>
+          <Tooltip content={undo}><IconButton label={undo} size="compact" variant="ghost" disabled={!canUndo}
+            onClick={() => replay('undo')}><ArrowUUpLeftIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
+          <Tooltip content={redo}><IconButton label={redo} size="compact" variant="ghost" disabled={!canRedo}
+            onClick={() => replay('redo')}><ArrowUUpRightIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
+          <Tooltip content={reset}><IconButton label={reset} size="compact" variant="ghost"
+            onClick={() => replay('reset')}><ArrowCounterClockwiseIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
+        </div>
+      </div>
+
+      <BadgePreview design={design} art={{ front: imageArt('front'), back: imageArt('back') }} qrs={qrs} activeView={view} t={t}
+        move={(side, offsetX, offsetY, preview) => editFace(side, face => ({
+          ...face, imageComposition: { ...face.imageComposition, offsetX, offsetY },
+        }), preview ? 'position' : undefined)}
+        finishMove={(side, cancel) => dispatch({ type: cancel ? 'cancel' : 'commit', key: faceGroup(side, 'position') })} />
 
       <div className={s.settings}>
-        <section className={s.panel} aria-labelledby="badge-shape">
-          <h2 id="badge-shape">{t('fursona-badge-workshop.badge')}</h2>
-          <SegmentedControl label={t('fursona-badge-workshop.orientation')} value={physical.orientation}
-            layout="fill" items={(Object.keys(orientationLabels) as Orientation[]).map(value => ({ value, label: t(orientationLabels[value]) }))}
-            onValueChange={setOrientation} />
-          <SegmentedControl label={t('fursona-badge-workshop.size')} value={physical.preset}
-            layout="fill" items={sizes.map(value => ({
-              value, label: t(sizeLabels[value]),
-            }))} onValueChange={setSize} />
+        {view === '3d' && <section className={s.panel} aria-label={t('fursona-badge-workshop.badge')}>
+          <SegmentedControl label={t('fursona-badge-workshop.orientation')} value={physical.orientation} layout="fill"
+            items={(Object.keys(orientationLabels) as Orientation[]).map(value => ({ value, label: t(orientationLabels[value]) }))}
+            onValueChange={orientation => dispatch({
+              type: 'edit', update: current => ({ ...current, physical: badgePhysical(current.physical.preset, orientation) }),
+            })} />
+          <SegmentedControl label={t('fursona-badge-workshop.size')} value={physical.preset} layout="fill"
+            items={(Object.keys(badgeSizes) as BadgeSize[]).map(value => ({ value, label: t(sizeLabels[value]) }))}
+            onValueChange={size => dispatch({
+              type: 'edit', update: current => ({ ...current, physical: badgePhysical(size, current.physical.orientation) }),
+            })} />
           <output className={s.dimensions} aria-label={t('fursona-badge-workshop.size')}>
             {dimensions.format(physical.width)} × {dimensions.format(physical.height)} mm
           </output>
-        </section>
-
-        <section className={s.panel} aria-labelledby="badge-side">
-          <h2 id="badge-side">{t('fursona-badge-workshop.editSide')}</h2>
-          <SegmentedControl label={t('fursona-badge-workshop.editSide')} value={side} layout="fill"
-            items={sides.map(value => ({ value, label: t(`fursona-badge-workshop.${value}`) }))}
-            onValueChange={setSide} />
-          <div className={s.faceControls} key={side}>
-            <FileDropzone id={imageInput} appearance="condensed" accept={badgeImageAccept}
-              label={t(face.image ? 'fursona-badge-workshop.replaceImage' : 'fursona-badge-workshop.importImage')}
-              hint={t('fursona-badge-workshop.imageFormats')}
-              issueMessages={{
-                type: t('general.unsupportedFileType'), count: t('general.tooManyFiles'), size: t('general.fileIsTooLarge'),
-              }}
-              onFilesSelected={([file]) => { if (file) void images.load(side, file); }} />
-            {face.image && <div className={s.filename}>
-              <span title={face.image.name}>{face.image.name}</span>
-              <Button size="compact" variant="ghost" onClick={() => {
-                images.remove(side);
-                document.getElementById(`${imageInput}-button`)?.focus();
-              }}>
-                {t('fursona-badge-workshop.removeImage')}
-              </Button>
-            </div>}
-            {imageStatus === 'reading' && <p className={s.dimensions} role="status">{t('fursona-badge-workshop.reading')}</p>}
-            {imageStatus === 'imageError' && <InlineAlert tone="danger" announce="polite">
-              {t('fursona-badge-workshop.imageError')}
-            </InlineAlert>}
-            {side === 'front' ? (
-              <TextField label={t('fursona-badge-workshop.name')} value={face.text} onChange={text => updateFace({ text })} />
-            ) : (
-              <TextAreaField label={t('fursona-badge-workshop.backText')} value={face.text} rows={2}
-                onChange={text => updateFace({ text })} />
-            )}
-            <ColorField {...colorProps} label={t('fursona-badge-workshop.background')}
-              color={face.background} onChange={background => updateFace({ background })} />
-          </div>
-        </section>
-
-        <section className={s.panel} aria-labelledby="badge-finish">
-          <h2 id="badge-finish">{t('fursona-badge-workshop.finish')}</h2>
           <SegmentedControl label={t('fursona-badge-workshop.finish')} value={finish} layout="fill"
             items={(Object.keys(finishLabels) as Finish[]).map(value => ({ value, label: t(finishLabels[value]) }))}
-            onValueChange={setFinish} />
-        </section>
-
-        <section className={s.panel} aria-labelledby="badge-lanyard">
-          <h2 id="badge-lanyard">{t('fursona-badge-workshop.lanyard')}</h2>
+            onValueChange={next => dispatch({ type: 'edit', update: current => ({ ...current, finish: next }) })} />
           <SwitchField label={t('fursona-badge-workshop.showLanyard')} checked={lanyard.visible}
-            onCheckedChange={visible => updateLanyard({ visible })} />
-          {lanyard.visible && <>
-            <ColorField {...colorProps} label={t('fursona-badge-workshop.lanyardColor')}
-              color={lanyard.color} onChange={color => updateLanyard({ color })} />
-            <TextField label={t('fursona-badge-workshop.printText')} value={lanyard.print}
-              onChange={print => updateLanyard({ print })} />
-            <ColorField {...colorProps} label={t('fursona-badge-workshop.printColor')}
-              color={lanyard.printColor} onChange={printColor => updateLanyard({ printColor })} />
-          </>}
-        </section>
+            onCheckedChange={visible => editLanyard({ visible })} />
+        </section>}
+
+        {(view === 'front' || view === 'back') && <BadgeFaceSettings key={view} side={view} face={design[view]}
+          images={images} qrError={qrs[view] === null} t={t} locale={locale}
+          edit={(update, key) => editFace(view, update, key)}
+          commit={key => dispatch({ type: 'commit', key: faceGroup(view, key) })} />}
+
+        {view === 'lanyard' && <section className={s.panel} aria-label={t('fursona-badge-workshop.lanyard')}>
+          <BadgeColorField label={t('fursona-badge-workshop.lanyardColor')} locale={locale} t={t} color={lanyard.color}
+            change={color => editLanyard({ color }, 'lanyard-color')}
+            commit={() => dispatch({ type: 'commit', key: 'lanyard-color' })} />
+          <TextField label={t('fursona-badge-workshop.printText')} value={lanyard.print}
+            onChange={print => editLanyard({ print }, 'lanyard-print')}
+            onBlur={() => dispatch({ type: 'commit', key: 'lanyard-print' })} />
+          <BadgeColorField label={t('fursona-badge-workshop.printColor')} locale={locale} t={t} color={lanyard.printColor}
+            change={printColor => editLanyard({ printColor }, 'lanyard-print-color')}
+            commit={() => dispatch({ type: 'commit', key: 'lanyard-print-color' })} />
+        </section>}
       </div>
     </section>
   );
