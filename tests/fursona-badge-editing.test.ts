@@ -4,6 +4,7 @@ import {
   badgePhysical, badgeTemplates, badgeThemes, imageComposition, initialBadge, placeBadgeImage, type BadgeDocument,
 } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeHistory, historyLimit, initialHistory, referencedBadgeImages } from '../src/tools/fursona-badge-workshop/badge-history';
+import { badgeSurface } from '../src/tools/fursona-badge-workshop/badge-outline';
 
 const photo = { id: 'photo', name: 'character.png' };
 const replacement = { id: 'replacement', name: 'new.png' };
@@ -91,7 +92,7 @@ describe('badge artwork layout', () => {
     expect(link?.size).toBeGreaterThanOrEqual(21);
     expect(encodeBadgeQr('  ')).toBeUndefined();
     for (const orientation of ['portrait', 'landscape'] as const) {
-      const physical = badgePhysical('art', orientation);
+      const physical = badgeSurface(badgePhysical('art', orientation));
       const regular = faceLayout(physical, face, link);
       expect(regular.qrBox?.width).toBeGreaterThan(0);
       const full = faceLayout(physical, { ...face, imageComposition: imageComposition('full') }, link);
@@ -105,7 +106,7 @@ describe('badge artwork layout', () => {
     const blank = initialBadge.front.info;
     for (const orientation of ['portrait', 'landscape'] as const) {
       for (const edges of [{ short: 30, long: 30 }, { short: 30, long: 250 }, { short: 76.2, long: 101.6 }]) {
-        const physical = badgePhysical('custom', orientation, undefined, edges);
+        const physical = badgeSurface(badgePhysical('custom', orientation, undefined, edges));
         const distinct = new Set();
         for (const template of badgeTemplates) {
           for (const image of [undefined, photo]) {

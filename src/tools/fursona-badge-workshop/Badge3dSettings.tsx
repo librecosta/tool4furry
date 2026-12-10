@@ -4,10 +4,12 @@ import { SegmentedControl } from '../../ui/SegmentedControl';
 import { SliderField } from '../../ui/SliderField';
 import { SwitchField } from '../../ui/SwitchField';
 import {
-  badgeHoleLimits, badgeLimits, badgePhysical, setBadgeHole, type BadgeEdges, type BadgePhysical, type BadgeSize,
+  badgeHoleLimits, badgeLimits, badgePhysical, setBadgeHole, type BadgeEdges, type BadgePhysical, type BadgeShape, type BadgeSize,
   type Finish, type Orientation,
 } from './badge-document';
 import type { BadgeObservation } from './badge-scene';
+import { badgeSurface } from './badge-outline';
+import { BadgeContourSettings, type ContourStatus } from './BadgeContourSettings';
 import s from './workshop.module.scss';
 
 const orientationLabels = {
@@ -31,10 +33,11 @@ const edgeLabels = {
   short: 'fursona-badge-workshop.shortEdge', long: 'fursona-badge-workshop.longEdge',
 } as const;
 
-export type PhysicalSlider = 'thickness' | 'cornerRadius' | 'holeDiameter' | 'holeInset';
+export type PhysicalSlider = 'thickness' | 'cornerRadius' | 'holeDiameter' | 'holeInset' |
+  'contourColor' | 'contourMargin' | 'contourSmoothing' | 'contourLength';
 
 export function Badge3dSettings({ physical, finish, observation, showLanyard, editPhysical, commitPhysical,
-  changeFinish, changeObservation, changeLanyard, locale, t }: {
+  changeFinish, changeObservation, changeLanyard, shape, selectShape, contourSource, contourStatus, generateContour, locale, t }: {
   physical: BadgePhysical;
   finish: Finish;
   observation: BadgeObservation;
@@ -44,10 +47,16 @@ export function Badge3dSettings({ physical, finish, observation, showLanyard, ed
   changeFinish: (value: Finish) => void;
   changeObservation: (change: Partial<BadgeObservation>) => void;
   changeLanyard: (visible: boolean) => void;
+  shape: BadgeShape;
+  selectShape: (shape: BadgeShape) => void;
+  contourSource?: string;
+  contourStatus?: ContourStatus;
+  generateContour: () => void;
   locale: string;
   t: Translate;
 }) {
   const dimensions = new Intl.NumberFormat(locale);
+  const surface = badgeSurface(physical);
   const sizeLabel = t('fursona-badge-workshop.size');
   const { customSize } = physical;
   const { diameter, inset } = badgeHoleLimits(physical, physical.hole.radius);
@@ -59,6 +68,14 @@ export function Badge3dSettings({ physical, finish, observation, showLanyard, ed
     <>
       <section className={s.panel} aria-label={t('fursona-badge-workshop.specifications')}>
         <h2 className={s.panelTitle}>{t('fursona-badge-workshop.specifications')}</h2>
+        <SegmentedControl label={t('fursona-badge-workshop.shape')} value={shape} layout="fill"
+          items={[
+            { value: 'rectangle', label: t('fursona-badge-workshop.rectangle') },
+            { value: 'silhouette', label: t('fursona-badge-workshop.silhouette') },
+            { value: 'crest', label: t('fursona-badge-workshop.crest') },
+          ]} onValueChange={selectShape} />
+        {shape === 'silhouette' ? <BadgeContourSettings physical={physical} sourceId={contourSource} status={contourStatus}
+          generate={generateContour} edit={editPhysical} commit={commitPhysical} t={t} locale={locale} /> : <>
         <SegmentedControl label={t('fursona-badge-workshop.orientation')} value={physical.orientation} layout="fill"
           items={(Object.keys(orientationLabels) as Orientation[]).map(value => ({ value, label: t(orientationLabels[value]) }))}
           onValueChange={orientation => editPhysical(current => badgePhysical(current.preset, orientation, current))} />
@@ -82,15 +99,17 @@ export function Badge3dSettings({ physical, finish, observation, showLanyard, ed
             })}
           </div>
         )}
+        </>}
         <output className={s.dimensions} aria-label={sizeLabel}>
-          {dimensions.format(physical.width)} × {dimensions.format(physical.height)} mm
+          {dimensions.format(surface.width)} × {dimensions.format(surface.height)} mm
         </output>
         <SliderField label={t('fursona-badge-workshop.thickness')} value={physical.thickness}
           {...badgeLimits.thickness} unit=" mm" onValueChange={previewPhysical('thickness')}
           onValueCommitted={() => commitPhysical('thickness')} />
-        <SliderField label={t('fursona-badge-workshop.cornerRadius')} value={Math.min(physical.cornerRadius, cornerMax)}
+        {shape === 'rectangle' && <SliderField label={t('fursona-badge-workshop.cornerRadius')} value={Math.min(physical.cornerRadius, cornerMax)}
           min={0} max={cornerMax} step={0.1} unit=" mm" onValueChange={previewPhysical('cornerRadius')}
-          onValueCommitted={() => commitPhysical('cornerRadius')} />
+          onValueCommitted={() => commitPhysical('cornerRadius')} />}
+        {shape !== 'silhouette' && <>
         <SliderField label={t('fursona-badge-workshop.holeDiameter')} value={physical.hole.radius * 2}
           {...diameter} step={0.2} unit=" mm"
           onValueChange={value => editPhysical(current => setBadgeHole(current, { radius: value / 2 }), 'holeDiameter')}
@@ -99,6 +118,7 @@ export function Badge3dSettings({ physical, finish, observation, showLanyard, ed
           {...inset} step={0.1} unit=" mm"
           onValueChange={value => editPhysical(current => setBadgeHole(current, { topInset: value }), 'holeInset')}
           onValueCommitted={() => commitPhysical('holeInset')} />
+        </>}
       </section>
 
       <section className={s.panel} aria-label={t('fursona-badge-workshop.finish')}>

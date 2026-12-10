@@ -2,13 +2,14 @@ import { Box3, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { fitArtwork } from '../src/tools/fursona-badge-workshop/artwork';
 import { badgePhysical, badgeSizes, type BadgeSize } from '../src/tools/fursona-badge-workshop/badge-document';
+import { badgeSurface } from '../src/tools/fursona-badge-workshop/badge-outline';
 import { badgeGeometry, badgeHardware, lanyardGeometry } from '../src/tools/fursona-badge-workshop/geometry';
 
 describe('badge and lanyard geometry', () => {
   it.each(Object.keys(badgeSizes) as BadgeSize[])('makes a solid %s badge with a through-hole in either orientation', preset => {
     for (const orientation of ['portrait', 'landscape'] as const) {
       const physical = badgePhysical(preset, orientation);
-      const geometry = badgeGeometry(physical);
+      const geometry = badgeGeometry(badgeSurface(physical), physical.thickness);
       geometry.computeBoundingBox();
       const size = geometry.boundingBox!.getSize(new Vector3());
       expect(size.toArray()).toEqual([physical.width, physical.height, physical.thickness]
@@ -33,7 +34,7 @@ describe('badge and lanyard geometry', () => {
 
   it('keeps the artwork upright in screen coordinates on both caps', () => {
     const physical = badgePhysical('art', 'landscape');
-    const geometry = badgeGeometry(physical);
+    const geometry = badgeGeometry(badgeSurface(physical), physical.thickness);
     const { position, uv } = geometry.attributes;
     for (const { start, count, materialIndex } of geometry.groups) {
       if (materialIndex === 2) continue;

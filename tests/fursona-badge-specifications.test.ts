@@ -2,6 +2,7 @@ import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { badgePhysical, setBadgeHole, type BadgeDocument } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeHistory, initialHistory } from '../src/tools/fursona-badge-workshop/badge-history';
+import { badgeSurface } from '../src/tools/fursona-badge-workshop/badge-outline';
 import { badgeGeometry, badgeHardware } from '../src/tools/fursona-badge-workshop/geometry';
 import { badgeBumpMap, finishPresets } from '../src/tools/fursona-badge-workshop/surface-finishes';
 
@@ -21,8 +22,8 @@ describe('custom badge specifications', () => {
   it('builds a square corner and keeps the existing ring through the hole at 5 mm thickness', () => {
     const physical = { ...badgePhysical('custom', 'portrait', undefined, { short: 30, long: 30 }),
       thickness: 5, cornerRadius: 0 };
-    const square = badgeGeometry(physical);
-    const rounded = badgeGeometry({ ...physical, cornerRadius: 12 });
+    const square = badgeGeometry(badgeSurface(physical), physical.thickness);
+    const rounded = badgeGeometry(badgeSurface({ ...physical, cornerRadius: 12 }), physical.thickness);
     square.computeBoundingBox();
     expect(square.boundingBox!.getSize(new Vector3()).toArray()).toEqual([30, 30, 5]);
     const material = new MeshBasicMaterial();

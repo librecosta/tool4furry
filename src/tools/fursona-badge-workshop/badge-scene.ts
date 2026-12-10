@@ -4,9 +4,10 @@ import {
   PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { hardwareColors, type BadgePhysical, type BadgeSide, type Finish, type HardwareColor,
+import { hardwareColors, type BadgeSide, type Finish, type HardwareColor,
   type HardwareType, type LanyardSide } from './badge-document';
 import { badgeGeometry, badgeHardware, lanyardGeometry } from './geometry';
+import type { BadgeSurface } from './badge-outline';
 import { badgeBumpMap, bumpTileMm, finishPresets } from './surface-finishes';
 
 export const cameraViews = ['front', 'back', 'focus', 'full'] as const;
@@ -249,15 +250,15 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
         pendingFrame = undefined;
       }
     },
-    setPhysical(physical: BadgePhysical) {
+    setPhysical(surface: BadgeSurface, thickness: number) {
       if (badge) {
         scene.remove(badge);
         badge.geometry.dispose();
       }
-      badge = new Mesh(badgeGeometry(physical), [front, back, edge]);
+      badge = new Mesh(badgeGeometry(surface, thickness), [front, back, edge]);
       scene.add(badge);
-      for (const texture of Object.values(bumpMaps)) texture.repeat.set(physical.width / bumpTileMm, physical.height / bumpTileMm);
-      attachment.position.y = physical.height / 2 - physical.hole.topInset;
+      for (const texture of Object.values(bumpMaps)) texture.repeat.set(surface.width / bumpTileMm, surface.height / bumpTileMm);
+      attachment.position.set(surface.hole.x, surface.height / 2 - surface.hole.topInset, 0);
       updateBounds();
     },
     setLanyardShape(width: number, length: number) {

@@ -24,13 +24,13 @@ function square(area: Rect, scale = 1): Rect {
   return { x: area.x + (area.width - size) / 2, y: area.y + (area.height - size) / 2, width: size, height: size };
 }
 
-export function templateLayout(physical: FaceSize, template: BadgeTemplate, content: Content): TemplateLayout {
+export function templateLayout(physical: FaceSize, template: BadgeTemplate, content: Content, area?: Rect): TemplateLayout {
   const { width, height, hole, orientation } = physical;
   const edge = Math.min(width, height);
   const margin = Math.min(7, Math.max(4.2, edge * 0.065));
   const top = Math.max(margin, hole.topInset + hole.radius + margin * 0.55);
-  const safe = { x: margin, y: top, width: width - 2 * margin, height: height - top - margin };
-  const gap = Math.min(4, edge * 0.043);
+  const safe = area ?? { x: margin, y: top, width: width - 2 * margin, height: height - top - margin };
+  const gap = Math.min(4, edge * 0.043, safe.width * 0.09, safe.height * 0.09);
   const wide = orientation === 'landscape';
   const { image, identity, details, qrSize } = content;
   const text = identity || details;

@@ -6,6 +6,7 @@ import {
   badgeColorFields, badgePhysical, badgeTemplates, badgeThemes, initialBadge, type BadgeFace, type BadgeTemplate, type Orientation,
 } from './badge-document';
 import s from './workshop.module.scss';
+import { badgeSurface } from './badge-outline';
 
 const templateLabels = {
   portrait: 'fursona-badge-workshop.templatePortrait',
@@ -69,7 +70,7 @@ export function BadgeFaceChoices({ face, orientation, edit, t }: {
   const themeTitle = useId();
   const canvases = useRef(new Map<BadgeTemplate, HTMLCanvasElement>());
   useEffect(() => {
-    const physical = badgePhysical('art', orientation);
+    const physical = badgeSurface(badgePhysical('art', orientation));
     const image = sampleArtwork();
     for (const [template, canvas] of canvases.current) {
       renderFace(canvas, physical, { ...example, template }, { image }, exampleQr, getComputedStyle(canvas).fontFamily, 192);

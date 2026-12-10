@@ -2,7 +2,8 @@ import {
   BoxGeometry, BufferGeometry, CatmullRomCurve3, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, Group,
   Mesh, Path, Shape, TorusGeometry, Vector3, type Material,
 } from 'three';
-import type { BadgePhysical, HardwareType } from './badge-document';
+import type { HardwareType } from './badge-document';
+import type { BadgeSurface } from './badge-outline';
 
 function roundedOutline(path: Path, halfWidth: number, halfHeight: number, radius: number) {
   if (radius === 0) {
@@ -25,11 +26,18 @@ function roundedOutline(path: Path, halfWidth: number, halfHeight: number, radiu
   path.closePath();
 }
 
-export function badgeGeometry({ width, height, thickness, cornerRadius, hole }: BadgePhysical) {
+export function badgeGeometry({ width, height, cornerRadius, hole, outline }: BadgeSurface, thickness: number) {
   const shape = new Shape();
-  roundedOutline(shape, width / 2, height / 2, Math.max(0, Math.min(cornerRadius, width / 2, height / 2)));
+  if (outline) {
+    outline.forEach(([x, y], index) => {
+      const column = (x - 0.5) * width, row = (0.5 - y) * height;
+      if (index === 0) shape.moveTo(column, row);
+      else shape.lineTo(column, row);
+    });
+    shape.closePath();
+  } else roundedOutline(shape, width / 2, height / 2, cornerRadius);
   const opening = new Path();
-  opening.absarc(0, height / 2 - hole.topInset, hole.radius, 0, Math.PI * 2, true);
+  opening.absarc(hole.x, height / 2 - hole.topInset, hole.radius, 0, Math.PI * 2, true);
   shape.holes.push(opening);
 
   const geometry = new ExtrudeGeometry(shape, {

@@ -248,11 +248,11 @@ const stickerTools = [
   ['telegram-sticker-maker', 'TelegramStickerMaker', 'data-telegram-sticker-maker'],
   ['discord-to-telegram-sticker', 'DiscordToTelegramSticker', 'data-discord-sticker'],
 ].filter(([id]) => published.some(tool => tool.id === id));
-const removalAvailable = published.some(tool => tool.id === 'background-remover');
-const removalModelsAvailable = removalAvailable || stickerTools.some(([id]) => id === 'telegram-sticker-maker');
+const removalModelsAvailable = published.some(tool =>
+  ['background-remover', 'telegram-sticker-maker', 'fursona-badge-workshop'].includes(tool.id));
 if (removalModelsAvailable) await verifyRemovalAssets(resolve(root, removalAssetPrefix));
 else assert.deepEqual(removalAssets, [], 'Model assets require a published tool with background removal');
-if (!removalAvailable && !stickerTools.length)
+if (!removalModelsAvailable && !stickerTools.length)
   assert(!files.some(file => /(?:color|inference)\.worker/.test(file)),
     'Shared Workers require a published consumer');
 console.log(`${region}: ${fileCount} static files, ${totalBytes} bytes`);

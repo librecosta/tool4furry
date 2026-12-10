@@ -4,6 +4,7 @@ import { SegmentedControl } from '../../ui/SegmentedControl';
 import { SliderField } from '../../ui/SliderField';
 import { TextAreaField, TextField } from '../../ui/TextField';
 import { BadgeColorField } from './BadgeColorField';
+import { BadgeCutoutSettings } from './BadgeCutoutSettings';
 import { BadgeFaceChoices } from './BadgeFaceChoices';
 import { BadgeImageImport } from './BadgeImageImport';
 import {
@@ -11,6 +12,7 @@ import {
   type BadgeSide, type ImageComposition, type Orientation,
 } from './badge-document';
 import type { BadgeImages } from './use-badge-images';
+import type { BadgeCutoutControls } from './use-badge-cutout';
 import s from './workshop.module.scss';
 
 const colorLabels = {
@@ -20,8 +22,9 @@ const colorLabels = {
   textColor: 'fursona-badge-workshop.textColor',
 } as const;
 
-export function BadgeFaceSettings({ side, face, images, orientation, qrError, edit, commit, locale, t }: {
+export function BadgeFaceSettings({ side, face, images, cutout, orientation, qrError, edit, commit, locale, t }: {
   side: BadgeSide; face: BadgeFace; images: BadgeImages; orientation: Orientation; qrError: boolean;
+  cutout: BadgeCutoutControls;
   edit: (update: (face: BadgeFace) => BadgeFace, group?: string) => void;
   commit: (group: string) => void;
   locale: string; t: Translate;
@@ -45,6 +48,8 @@ export function BadgeFaceSettings({ side, face, images, orientation, qrError, ed
       <BadgeFaceChoices face={face} orientation={orientation} edit={edit} t={t} />
       <section className={s.panel} aria-label={t('fursona-badge-workshop.artwork')}>
         <BadgeImageImport target={[side, 'image']} reference={face.image} images={images} t={t} />
+        {(face.image && placement === 'character' || cutout.status) &&
+          <BadgeCutoutSettings key={side} cutout={cutout} side={side} t={t} locale={locale} />}
         {face.image && <>
           <SegmentedControl label={t('fursona-badge-workshop.imagePlacement')} value={placement} layout="fill"
             items={[

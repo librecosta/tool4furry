@@ -12,6 +12,20 @@ export type ImageSlot = 'image' | 'backgroundImage';
 export type LanyardSide = 'outer' | 'inner';
 export type BadgeImageTarget = readonly [BadgeSide, ImageSlot] | readonly [LanyardSide, 'pattern'];
 export type Finish = 'glossy' | 'matte' | 'frosted' | 'grain';
+export type BadgeShape = 'rectangle' | 'silhouette' | 'crest';
+export type OutlinePoint = readonly [x: number, y: number];
+export type OutlineRect = Readonly<{ x: number; y: number; width: number; height: number }>;
+export type BadgeContour = Readonly<{
+  aspect: number;
+  points: readonly OutlinePoint[];
+  image: OutlineRect;
+  content: OutlineRect;
+  nameplate?: OutlineRect;
+  hole: OutlinePoint;
+  holeClearance: number;
+  sourceId: string;
+}>;
+export type ContourSettings = Readonly<{ margin: number; smoothing: number; nameplate: boolean; color: string }>;
 export const badgeTemplates = ['portrait', 'showcase', 'profile', 'contact'] as const;
 export type BadgeTemplate = (typeof badgeTemplates)[number];
 
@@ -38,6 +52,7 @@ export type BadgeEdges = Readonly<{ short: number; long: number }>;
 
 // All lengths in the document and the Three.js scene are in millimeters.
 export type BadgePhysical = Readonly<{
+  shape: BadgeShape;
   preset: BadgeSize;
   orientation: Orientation;
   width: number;
@@ -46,6 +61,9 @@ export type BadgePhysical = Readonly<{
   thickness: number;
   cornerRadius: number;
   hole: Readonly<{ radius: number; topInset: number }>;
+  contour?: BadgeContour;
+  contourLength?: number;
+  contourSettings: ContourSettings;
 }>;
 
 export type ImageReference = Readonly<{ id: string; name: string }>;
@@ -68,6 +86,7 @@ export type BadgeInfo = Readonly<{
 export type BadgeFace = BadgeColors & Readonly<{
   template: BadgeTemplate;
   image?: ImageReference;
+  originalImage?: ImageReference;
   backgroundImage?: ImageReference;
   info: BadgeInfo;
   imageComposition: ImageComposition;
@@ -113,7 +132,10 @@ export type BadgeDocument = Readonly<{
   lanyard: Lanyard;
 }>;
 
-const defaultDetails = { thickness: 1.2, cornerRadius: 4, hole: { radius: 2.6, topInset: 7 } };
+const defaultDetails = {
+  shape: 'rectangle' as const, thickness: 1.2, cornerRadius: 4, hole: { radius: 2.6, topInset: 7 },
+  contourSettings: { margin: 3, smoothing: 2, nameplate: true, color: '#E6DAC8' },
+};
 const holeMargin = 2;
 
 export function badgeHoleLimits({ width, height }: Pick<BadgePhysical, 'width' | 'height'>, radius: number) {

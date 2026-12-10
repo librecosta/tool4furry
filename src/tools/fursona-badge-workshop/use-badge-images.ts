@@ -9,6 +9,7 @@ export const badgeImageAccept = `${Object.values(mime).join(',')},.png,.jpg,.jpe
 
 type ImageStatus = 'reading' | 'imageError';
 type SlotKey = `${BadgeSide}:${ImageSlot}` | `${LanyardSide}:pattern`;
+type ImageAsset = { bitmap: ImageBitmap; blob?: Blob };
 
 export function imageTargetKey([side, slot]: BadgeImageTarget): SlotKey {
   return `${side}:${slot}` as SlotKey;
@@ -17,7 +18,8 @@ export function imageTargetKey([side, slot]: BadgeImageTarget): SlotKey {
 export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHistory>,
   onImageChange: (target: BadgeImageTarget, image?: ImageReference) => void) {
   const [resources] = useState(() => new ImageResources());
-  const assets = useRef(new Map<string, ImageBitmap>());
+  const assets = useRef(new Map<string, ImageAsset>());
+  const inUse = useRef(new Set<string>());
   const requests = useRef(new Map<SlotKey, number>());
   const [status, setStatus] = useState<Partial<Record<SlotKey, ImageStatus>>>({});
 
@@ -30,22 +32,23 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
     const pending = requests.current;
     return () => {
       pending.clear();
-      for (const bitmap of bitmaps.values()) resources.close(bitmap);
+      for (const { bitmap } of bitmaps.values()) resources.close(bitmap);
       bitmaps.clear();
     };
   }, [resources]);
 
-  useEffect(() => {
+  function releaseUnused() {
     const referenced = referencedBadgeImages(history);
     // A decode may have committed a new snapshot before React paints it.
     if (latest.current !== history)
       for (const id of referencedBadgeImages(latest.current)) referenced.add(id);
-    for (const [id, bitmap] of assets.current) {
-      if (referenced.has(id)) continue;
+    for (const [id, { bitmap }] of assets.current) {
+      if (referenced.has(id) || inUse.current.has(id)) continue;
       resources.close(bitmap);
       assets.current.delete(id);
     }
-  }, [history, latest, resources]);
+  }
+  useEffect(releaseUnused, [history, latest, resources]);
 
   const serial = useRef(0);
   async function load(target: BadgeImageTarget, file: File) {
@@ -62,7 +65,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
         return;
       }
       const reference = { id: `${key}:${request}`, name: file.name };
-      assets.current.set(reference.id, bitmap);
+      assets.current.set(reference.id, { bitmap, blob: target[1] === 'image' ? source.blob : undefined });
       requests.current.delete(key);
       onImageChange(target, reference);
       updateStatus(key);
@@ -86,8 +89,25 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
     setStatus({});
   }
 
+  function hold(reference: ImageReference) {
+    const asset = assets.current.get(reference.id);
+    if (!asset?.blob) return undefined;
+    inUse.current.add(reference.id);
+    return { bitmap: asset.bitmap, blob: asset.blob, release: () => {
+      inUse.current.delete(reference.id);
+      releaseUnused();
+    } };
+  }
+
+  function addDerived(source: ImageReference, bitmap: ImageBitmap): ImageReference {
+    const reference = { id: `cutout:${++serial.current}`, name: source.name };
+    assets.current.set(reference.id, { bitmap });
+    return reference;
+  }
+
   return { load, remove, cancelPending, status,
-    bitmap: (reference?: ImageReference) => reference && assets.current.get(reference.id),
+    hold, addDerived, replacing: (side: BadgeSide) => requests.current.has(`${side}:image`),
+    bitmap: (reference?: ImageReference) => reference && assets.current.get(reference.id)?.bitmap,
   };
 }
 

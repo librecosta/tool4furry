@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import { relativeLuminance, rgb } from '../image/color';
-import type { BadgeFace, BadgeInfo, ImagePosition, LanyardPrint } from './badge-document';
+import type { BadgeFace, BadgeInfo, BadgeSide, ImagePosition, LanyardPrint } from './badge-document';
+import { faceCutout, faceRect, type BadgeSurface } from './badge-outline';
 import { templateLayout, type FaceSize, type Rect } from './badge-template-layout';
 
 export type { Rect } from './badge-template-layout';
@@ -47,20 +48,28 @@ export function faceText(info: BadgeInfo) {
 
 type FaceLayout = Partial<ReturnType<typeof templateLayout>> & { text?: ReturnType<typeof faceText> };
 
-export function faceLayout(physical: FaceSize, face: BadgeFace, qr?: BadgeQr | null): FaceLayout {
+export function faceLayout(physical: BadgeSurface, face: BadgeFace, qr?: BadgeQr | null, side: BadgeSide = 'front'): FaceLayout {
   if (face.image && face.imageComposition.placement === 'full')
     return { image: { x: 0, y: 0, width: physical.width, height: physical.height } };
   const text = faceText(face.info);
+  const { contour, shape, width, height, hole } = physical;
+  let area: Rect | undefined;
+  const characterFirst = !!contour && side === 'front';
+  if (contour) area = faceRect(characterFirst ? contour.nameplate ?? contour.content : contour.content, physical, side);
+  else if (shape === 'crest') {
+    const top = Math.max(0.14 * height, hole.topInset + hole.radius + 2);
+    area = { x: width * 0.255, y: top, width: width * 0.49, height: height * 0.79 - top };
+  }
   return { ...templateLayout(physical, face.template, {
-    image: !!face.image, identity: text.some(line => !line.detail),
+    image: !!face.image && !characterFirst, identity: text.some(line => !line.detail),
     details: text.some(line => line.detail), qrSize: qr?.size,
-  }), text };
+  }, area), ...(characterFirst && face.image ? { image: faceRect(contour.image, physical, side) } : {}), text };
 }
 
-function canvasContext(canvas: HTMLCanvasElement, width: number, height: number) {
+function canvasContext(canvas: HTMLCanvasElement, width: number, height: number, alpha = false) {
   if (canvas.width !== width) canvas.width = width;
   if (canvas.height !== height) canvas.height = height;
-  const context = canvas.getContext('2d', { alpha: false });
+  const context = canvas.getContext('2d', { alpha });
   if (!context) throw new Error('Canvas 2D is unavailable');
   return context;
 }
@@ -240,20 +249,31 @@ export function drawBadgeQr(context: CanvasRenderingContext2D, qr: BadgeQr, box:
   context.restore();
 }
 
-export function renderFace(canvas: HTMLCanvasElement, physical: FaceSize, face: BadgeFace,
-  assets: FaceArt, qr: BadgeQr | null | undefined, font: string, resolution: number) {
+export function renderFace(canvas: HTMLCanvasElement, physical: BadgeSurface, face: BadgeFace,
+  assets: FaceArt, qr: BadgeQr | null | undefined, font: string, resolution: number,
+  side: BadgeSide = 'front', contourColor = face.background) {
   const { width, height } = physical;
-  const layout = faceLayout(physical, face, qr);
+  const layout = faceLayout(physical, face, qr, side);
   // Dense QR codes on very narrow badges need at least one full pixel per module.
   const qrDensity = qr && layout.qrBox ? (qr.size + 2 * qrQuiet + 1) / layout.qrBox.width : 0;
   const density = Math.max(resolution / Math.max(width, height), qrDensity);
-  const context = canvasContext(canvas, Math.round(width * density), Math.round(height * density));
+  const context = canvasContext(canvas, Math.round(width * density), Math.round(height * density), true);
+  context.save();
   context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
   const surface = { x: 0, y: 0, width, height };
-  context.fillStyle = face.background;
+  context.clearRect(0, 0, width, height);
+  const clip = faceCutout(physical, side);
+  context.clip(clip, 'evenodd');
+  const contourFront = !!physical.contour && side === 'front' && !!layout.align;
+  context.fillStyle = contourFront ? contourColor : face.background;
   context.fillRect(0, 0, width, height);
   if (assets.background) drawImage(context, assets.background, surface, fitArtwork(assets.background, surface, 'cover'));
-  if (layout.align) decorateFace(context, physical, face, layout);
+  if (contourFront && physical.contour?.nameplate) {
+    const plate = faceRect(physical.contour.nameplate, physical, side);
+    context.fillStyle = face.background;
+    context.fillRect(plate.x, plate.y, plate.width, plate.height);
+  }
+  if (layout.align && !physical.contour) decorateFace(context, physical, face, layout);
   if (layout.image && assets.image) {
     drawImage(context, assets.image, layout.image, positionArtwork(assets.image, layout.image, face.imageComposition));
   }
@@ -264,7 +284,7 @@ export function renderFace(canvas: HTMLCanvasElement, physical: FaceSize, face: 
       [details, text.filter(line => line.detail)],
     ] as const) {
       if (!area || !lines.length) continue;
-      if (assets.background) {
+      if (assets.background || (physical.contour && side === 'front' && layout.image)) {
         context.globalAlpha = 0.86;
         context.fillStyle = face.background;
         context.fillRect(area.x, area.y, area.width, area.height);
@@ -274,6 +294,12 @@ export function renderFace(canvas: HTMLCanvasElement, physical: FaceSize, face: 
     }
   }
   if (qr && layout.qrBox) drawBadgeQr(context, qr, layout.qrBox);
+  if (layout.align && physical.contour) {
+    context.strokeStyle = contourColor;
+    context.lineWidth = 2.4;
+    context.stroke(clip);
+  }
+  context.restore();
 }
 
 export function renderLanyard(canvas: HTMLCanvasElement, print: LanyardPrint, width: number,

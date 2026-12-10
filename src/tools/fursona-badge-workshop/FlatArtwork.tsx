@@ -63,9 +63,9 @@ function ImageFrame({ drag, width, height, t }: { drag: ArtworkDrag; width: numb
   );
 }
 
-export function FlatArtwork({ canvas, id, label, active, width, height, drag, t }: {
+export function FlatArtwork({ canvas, id, label, active, width, height, clipPath, drag, t }: {
   canvas: RefObject<HTMLCanvasElement | null>; id: 'front' | 'back' | 'lanyard'; label: string; active: boolean;
-  width: number; height: number; drag?: ArtworkDrag; t: Translate;
+  width: number; height: number; clipPath?: string; drag?: ArtworkDrag; t: Translate;
 }) {
   const [zoom, setZoom] = useState(100);
   const out = t('fursona-badge-workshop.zoomOut');
@@ -74,7 +74,7 @@ export function FlatArtwork({ canvas, id, label, active, width, height, drag, t 
   return (
     <section className={s.stage} hidden={!active} aria-label={label}>
       <div className={s.flatViewport} data-badge-flat={id}>
-        <div className={s.artboard} style={{ '--badge-aspect': width / height, '--badge-zoom': zoom / 100 } as CSSProperties}>
+        <div className={s.artboard} style={{ '--badge-aspect': width / height, '--badge-zoom': zoom / 100, clipPath } as CSSProperties}>
           <canvas ref={canvas} data-badge-face={id} role="img" aria-label={label} />
           {drag && <ImageFrame drag={drag} width={width} height={height} t={t} />}
         </div>

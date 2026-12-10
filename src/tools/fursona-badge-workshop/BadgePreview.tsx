@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { faceLayout, faceText, renderFace, renderLanyard, type BadgeQr, type FaceArt } from './artwork';
-import type { BadgeDocument, BadgeFace, BadgePhysical, BadgeSide, LanyardPrint, LanyardSide, WorkshopView } from './badge-document';
+import type { BadgeDocument, BadgeFace, BadgeSide, LanyardPrint, LanyardSide, WorkshopView } from './badge-document';
+import { badgeSurface, faceCutoutCss, type BadgeSurface } from './badge-outline';
 import { cameraViews, createBadgeScene, type BadgeObservation, type BadgeScene, type CameraView } from './badge-scene';
 import { FlatArtwork, type ArtworkDrag } from './FlatArtwork';
 import s from './workshop.module.scss';
@@ -31,18 +32,18 @@ function paint(canvas: HTMLCanvasElement, text: string, draw: (font: string) => 
 }
 
 function useFaceArtwork(side: BadgeSide, target: RefObject<HTMLCanvasElement | null>,
-  scene: RefObject<BadgeScene | null>, physical: BadgePhysical, face: BadgeFace, assets: FaceArt, qr?: BadgeQr | null) {
+  scene: RefObject<BadgeScene | null>, surface: BadgeSurface, face: BadgeFace, assets: FaceArt, contourColor?: string,
+  qr?: BadgeQr | null) {
   const { image, background } = assets;
-  const { width, height, orientation, hole } = physical;
   useEffect(() => {
     const canvas = target.current;
     if (!canvas) return;
     const text = face.image && face.imageComposition.placement === 'full' ? '' : faceText(face.info).map(line => line.value).join(' ');
     return paint(canvas, text, font => {
-      renderFace(canvas, { width, height, orientation, hole }, face, { image, background }, qr, font, 960);
+      renderFace(canvas, surface, face, { image, background }, qr, font, 960, side, contourColor);
       scene.current?.updateArtwork(side);
     });
-  }, [side, target, scene, width, height, orientation, hole, face, image, background, qr]);
+  }, [side, target, scene, surface, face, image, background, contourColor, qr]);
 }
 
 const repeatCount = 3;
@@ -92,9 +93,13 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   const [unavailable, setUnavailable] = useState(false);
   const [view, setView] = useState<CameraView>('focus');
   const { physical, finish } = design;
+  const { width: badgeWidth, height: badgeHeight, orientation, shape, cornerRadius, thickness, hole, contour, contourLength } = physical;
+  const surface = useMemo(() => badgeSurface({ width: badgeWidth, height: badgeHeight, orientation,
+    shape, cornerRadius, hole, contour, contourLength }), [badgeWidth, badgeHeight, orientation, shape, cornerRadius, hole, contour, contourLength]);
+  const contourColor = surface.contour ? physical.contourSettings.color : undefined;
   const { lighting, background } = observation;
   const { width, length, visible, hardware, hardwareColor, reuseOuter } = design.lanyard;
-  const { topInset } = physical.hole;
+  const { topInset } = surface.hole;
   const effectiveSide = reuseOuter ? 'outer' : lanyardSide;
   const shown = useRef<LanyardSide>(effectiveSide);
   const { period } = design.lanyard[effectiveSide];
@@ -118,7 +123,7 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
     }
   }, []);
 
-  useEffect(() => scene.current?.setPhysical(physical), [physical]);
+  useEffect(() => scene.current?.setPhysical(surface, thickness), [surface, thickness]);
   useEffect(() => scene.current?.setLanyardShape(width, length), [width, length]);
   useEffect(() => scene.current?.setHardware(width, hardware, topInset), [width, hardware, topInset]);
   useEffect(() => scene.current?.setHardwareColor(hardwareColor), [hardwareColor]);
@@ -127,8 +132,8 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   useEffect(() => scene.current?.setFinish(finish), [finish]);
   useEffect(() => scene.current?.setLighting(lighting), [lighting]);
   useEffect(() => scene.current?.setBackground(background), [background]);
-  useFaceArtwork('front', front, scene, physical, design.front, art.front, qrs.front);
-  useFaceArtwork('back', back, scene, physical, design.back, art.back, qrs.back);
+  useFaceArtwork('front', front, scene, surface, design.front, art.front, contourColor, qrs.front);
+  useFaceArtwork('back', back, scene, surface, design.back, art.back, contourColor, qrs.back);
   useEffect(() => {
     shown.current = effectiveSide;
     previewRepeats((effectiveSide === 'outer' ? outer : inner).current, repeats.current);
@@ -145,7 +150,7 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
 
   function dragFor(side: BadgeSide): ArtworkDrag | undefined {
     const face = design[side];
-    const frame = faceLayout(physical, face, qrs[side]).image;
+    const frame = faceLayout(surface, face, qrs[side], side).image;
     if (!frame) return undefined;
     return {
       frame, x: face.imageComposition.offsetX, y: face.imageComposition.offsetY,
@@ -177,9 +182,9 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
         </div>
       </section>
       <FlatArtwork id="front" canvas={front} label={t('fursona-badge-workshop.front')} active={activeView === 'front'}
-        width={physical.width} height={physical.height} drag={dragFor('front')} t={t} />
+        width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'front')} drag={dragFor('front')} t={t} />
       <FlatArtwork id="back" canvas={back} label={t('fursona-badge-workshop.back')} active={activeView === 'back'}
-        width={physical.width} height={physical.height} drag={dragFor('back')} t={t} />
+        width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'back')} drag={dragFor('back')} t={t} />
       <section className={s.stage} hidden={activeView !== 'lanyard'} aria-label={t('fursona-badge-workshop.lanyardPreview')}>
         <div className={s.printPanel}>
           <h2 className={s.panelTitle}>{t('fursona-badge-workshop.printUnit')}</h2>

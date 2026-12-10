@@ -22,7 +22,7 @@ const fontProfiles = preview =>
   [...regions[region].publishedLocales, ...(preview?.locales ?? [])].map(locale => locales[locale].fontProfile);
 const localeFonts = localeFontDelivery(fontProfiles(isolatedPreview), fontProfiles(getPageLocalePreview(region, true)));
 const toolDefines = toolBuildDefines(tools, region);
-const removalModelsAvailable = ['background-remover', 'telegram-sticker-maker']
+const removalModelsAvailable = ['background-remover', 'telegram-sticker-maker', 'fursona-badge-workshop']
   .some(id => toolDefines[toolAvailabilityConstant(id)] === 'true');
 const removalRuntimeAvailable = removalModelsAvailable ||
   toolDefines[toolAvailabilityConstant('discord-to-telegram-sticker')] === 'true';

@@ -9,15 +9,17 @@ import type { ToolProps } from '../types';
 import { encodeBadgeQr } from './artwork';
 import { Badge3dSettings, type PhysicalSlider } from './Badge3dSettings';
 import {
-  imageComposition, type BadgeDocument, type BadgeFace, type BadgePhysical, type BadgeSide,
+  imageComposition, type BadgeDocument, type BadgeFace, type BadgePhysical, type BadgeShape, type BadgeSide,
   type Lanyard, type LanyardPrint, type LanyardSide, type WorkshopView,
 } from './badge-document';
 import { BadgeFaceSettings } from './BadgeFaceSettings';
+import type { ContourStatus } from './BadgeContourSettings';
 import { badgeHistory, initialHistory, type BadgeHistoryAction } from './badge-history';
 import { BadgePreview } from './BadgePreview';
 import { initialObservation } from './badge-scene';
 import { LanyardSettings } from './LanyardSettings';
 import { useBadgeImages } from './use-badge-images';
+import { useBadgeCutout } from './use-badge-cutout';
 import threeLicense from './three.NOTICE.txt?url&no-inline';
 import s from './workshop.module.scss';
 
@@ -38,8 +40,13 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const [view, setView] = useState<WorkshopView>('3d');
   const [lanyardSide, setLanyardSide] = useState<LanyardSide>('outer');
   const [observation, setObservation] = useState(initialObservation);
+  const [pendingSilhouette, setPendingSilhouette] = useState(false);
+  const [contourStatus, setContourStatus] = useState<ContourStatus>();
+  const contourRequest = useRef(0);
   const design = history.present;
   const { physical, finish, lanyard } = design;
+  const shape = pendingSilhouette ? 'silhouette' : physical.shape;
+  const contourSource = design.front.imageComposition.placement === 'character' ? design.front.image?.id : undefined;
 
   function dispatch(action: BadgeHistoryAction) {
     const next = badgeHistory(latest.current, action);
@@ -57,13 +64,22 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       editLanyardPrint(side, print => ({ ...print, image: reference }));
       return;
     }
+    if (slot === 'image') {
+      cutout.sourceChanged(side);
+      if (side === 'front') cancelContour();
+    }
     editFace(side, face => ({
       ...face, [slot]: reference,
       imageComposition: slot === 'image'
         ? { ...imageComposition(face.imageComposition.placement), fit: face.imageComposition.fit }
         : face.imageComposition,
       alternateComposition: slot === 'image' ? undefined : face.alternateComposition,
+      originalImage: slot === 'image' ? undefined : face.originalImage,
     }));
+  });
+  const cutout = useBadgeCutout(images, latest, (side, previous, original, image) => {
+    if (side === 'front') cancelContour();
+    editFace(side, face => face.image?.id === previous.id ? { ...face, image, originalImage: original } : face);
   });
   const frontQr = useMemo(() => encodeBadgeQr(design.front.info.qrLink), [design.front.info.qrLink]);
   const backQr = useMemo(() => encodeBadgeQr(design.back.info.qrLink), [design.back.info.qrLink]);
@@ -76,6 +92,9 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
 
   function replay(type: 'undo' | 'redo' | 'reset') {
     images.cancelPending();
+    cutout.cancel();
+    cancelContour();
+    if (type === 'reset') setPendingSilhouette(false);
     const before = latest.current.present;
     dispatch({ type });
     if (type === 'reset' && before !== latest.current.present)
@@ -99,6 +118,47 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   function editPhysical(change: (physical: BadgePhysical) => BadgePhysical, group?: PhysicalSlider) {
     const update = (current: BadgeDocument) => ({ ...current, physical: change(current.physical) });
     dispatch(group ? { type: 'preview', key: physicalGroup(group), update } : { type: 'edit', update });
+  }
+
+  function cancelContour() {
+    contourRequest.current++;
+    setContourStatus(undefined);
+  }
+
+  function selectShape(next: BadgeShape) {
+    cancelContour();
+    if (next === 'silhouette' && !latest.current.present.physical.contour) {
+      setPendingSilhouette(true);
+      return;
+    }
+    setPendingSilhouette(false);
+    editPhysical(current => ({ ...current, shape: next }));
+  }
+
+  async function generateContour() {
+    const start = latest.current.present.front;
+    const source = start.image;
+    if (!source || start.imageComposition.placement !== 'character' || images.replacing('front')) return;
+    const request = ++contourRequest.current;
+    setContourStatus('working');
+    try {
+      const { contourFromImage } = await import('./badge-contour');
+      if (request !== contourRequest.current) return;
+      const { physical, front } = latest.current.present;
+      const bitmap = images.bitmap(source);
+      if (!bitmap || front.image?.id !== source.id || front.imageComposition.placement !== 'character' || images.replacing('front')) {
+        setContourStatus(undefined);
+        return;
+      }
+      const contourLength = physical.contourLength ?? Math.max(physical.width, physical.height);
+      const contour = contourFromImage(bitmap, physical.contourSettings, contourLength, source.id);
+      if (!contour) { setContourStatus('unusable'); return; }
+      editPhysical(current => ({ ...current, shape: 'silhouette', contour, contourLength }));
+      setPendingSilhouette(false);
+      setContourStatus(undefined);
+    } catch {
+      if (request === contourRequest.current) setContourStatus('unusable');
+    }
   }
 
   const undo = t('fursona-badge-workshop.undo');
@@ -141,13 +201,15 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       <div className={s.settings}>
         {view === '3d' && <Badge3dSettings physical={physical} finish={finish} observation={observation}
           showLanyard={lanyard.visible} t={t} locale={locale} editPhysical={editPhysical}
+          shape={shape} selectShape={selectShape} contourSource={contourSource} contourStatus={contourStatus}
+          generateContour={() => void generateContour()}
           commitPhysical={group => dispatch({ type: 'commit', key: physicalGroup(group) })}
           changeFinish={next => dispatch({ type: 'edit', update: current => ({ ...current, finish: next }) })}
           changeObservation={change => setObservation(current => ({ ...current, ...change }))}
           changeLanyard={visible => editLanyard(current => ({ ...current, visible }))} />}
 
         {(view === 'front' || view === 'back') && <BadgeFaceSettings key={view} side={view} face={design[view]}
-          images={images} orientation={physical.orientation} qrError={qrs[view] === null} t={t} locale={locale}
+          images={images} cutout={cutout} orientation={physical.orientation} qrError={qrs[view] === null} t={t} locale={locale}
           edit={(update, key) => editFace(view, update, key)}
           commit={key => dispatch({ type: 'commit', key: faceGroup(view, key) })} />}
 
