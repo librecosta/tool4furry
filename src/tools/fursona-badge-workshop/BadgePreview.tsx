@@ -73,13 +73,14 @@ function useLanyardArtwork(side: LanyardSide, target: RefObject<HTMLCanvasElemen
 }
 
 export function BadgePreview({ design, art, qrs, activeView, observation, move, finishMove, patterns, locale, t,
-  productCapture, onProductViewport, changeFinish, changeObservation, shapeTools, ribbonSettings, editLanyard, commitPending }: {
+  productCapture, onProductViewport, changeFinish, changeObservation, shapeTools, faceTools, ribbonSettings, editLanyard, commitPending }: {
   design: BadgeDocument; art: Record<BadgeSide, FaceArt>; qrs: Record<BadgeSide, BadgeQrs>;
   activeView: WorkshopView;
   observation: BadgeObservation;
   changeFinish: (value: Finish) => void;
   changeObservation: (change: Partial<BadgeObservation>) => void;
   shapeTools: ReactNode;
+  faceTools: ReactNode;
   ribbonSettings: Record<'size' | LanyardSide, ReactNode>;
   editLanyard: (changes: Partial<Lanyard>) => void;
   commitPending: () => void;
@@ -197,9 +198,11 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
         {shapeTools}
       </>}
       <FlatArtwork id="front" canvas={front} label={t('fursona-badge-workshop.front')} active={activeView === 'front'}
-        width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'front')} drag={dragFor('front')} t={t} />
+        width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'front')} drag={dragFor('front')}
+        settings={activeView === 'front' ? faceTools : undefined} t={t} />
       <FlatArtwork id="back" canvas={back} label={t('fursona-badge-workshop.back')} active={activeView === 'back'}
-        width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'back')} drag={dragFor('back')} t={t} />
+        width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'back')} drag={dragFor('back')}
+        settings={activeView === 'back' ? faceTools : undefined} t={t} />
       {activeView === 'lanyard' && <>
         <div className={`${s.viewportTools} ${s.lanyardObjects}`} role="group" aria-label={t('fursona-badge-workshop.lanyardObject')}>
           <CanvasToolButton label={t('fursona-badge-workshop.ribbon')} icon={LassoIcon}

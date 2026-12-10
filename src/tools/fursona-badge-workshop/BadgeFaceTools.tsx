@@ -1,0 +1,113 @@
+import { Popover } from '@base-ui/react/popover';
+import { ArrowCounterClockwiseIcon, ImagesIcon, LayoutIcon, PaletteIcon, ScissorsIcon } from '@phosphor-icons/react';
+import { useRef, useState } from 'react';
+import type { Translate } from '../../i18n/runtime';
+import { SegmentedControl } from '../../ui/SegmentedControl';
+import { SliderField } from '../../ui/SliderField';
+import { CanvasToolButton } from '../image/CanvasToolButton';
+import { BadgeColorField } from './BadgeColorField';
+import { BadgeCutoutSettings } from './BadgeCutoutSettings';
+import { BadgeFaceChoices, BadgeThemeChoices } from './BadgeFaceChoices';
+import { BadgeImageImport } from './BadgeImageImport';
+import { imageComposition, type BadgeFace, type BadgeSide, type ImageComposition, type Orientation } from './badge-document';
+import type { FaceDefinition } from './badge-template-layout';
+import type { BadgeCutoutControls } from './use-badge-cutout';
+import type { BadgeImages } from './use-badge-images';
+import s from './workshop.module.scss';
+
+const faceTools = [
+  { value: 'template', label: 'fursona-badge-workshop.template', icon: LayoutIcon },
+  { value: 'assets', label: 'fursona-badge-workshop.imageAssets', icon: ImagesIcon },
+  { value: 'appearance', label: 'fursona-badge-workshop.appearance', icon: PaletteIcon },
+] as const;
+
+const colorLabels = {
+  background: 'fursona-badge-workshop.background',
+  decoration: 'fursona-badge-workshop.decoration',
+  accent: 'fursona-badge-workshop.accent',
+  textColor: 'fursona-badge-workshop.textColor',
+} as const;
+
+type FaceSettings = {
+  side: BadgeSide; face: BadgeFace; definition: FaceDefinition; images: BadgeImages; cutout: BadgeCutoutControls;
+  edit: (update: (face: BadgeFace) => BadgeFace, group?: string) => void;
+  commit: (group: string) => void;
+  locale: string; t: Translate;
+};
+
+function FaceAssets({ side, face, definition, images, cutout, edit, commit, locale, t }: FaceSettings) {
+  const [showCutout, setShowCutout] = useState(() => cutout.failed === side || cutout.status?.side === side);
+  const { placement, fit, scale } = face.imageComposition;
+  const full = placement === 'full';
+  const ownCutout = cutout.status?.side === side;
+  const cutoutOpen = showCutout || ownCutout;
+  const composition = (changes: Partial<ImageComposition>, group?: string) =>
+    edit(current => ({ ...current, imageComposition: { ...current.imageComposition, ...changes } }), group);
+
+  return <>
+    {definition.fields.includes('image') && <>
+      <BadgeImageImport compact target={[side, 'image']} reference={face.image} images={images} t={t}
+        label={full ? 'fursona-badge-workshop.importFullArt' : definition.imageKind === 'avatar'
+          ? 'fursona-badge-workshop.importAvatar' : 'fursona-badge-workshop.importCharacter'} />
+      {face.image && <>
+        <SegmentedControl label={t('fursona-badge-workshop.imageFit')} value={fit} layout="fill" density="compact"
+          items={[
+            { value: 'contain', label: t('fursona-badge-workshop.contain') },
+            { value: 'cover', label: t('fursona-badge-workshop.cover') },
+          ]} onValueChange={value => composition({ fit: value })} />
+        <SliderField label={t('fursona-badge-workshop.imageScale')} min={25} max={300} unit="%"
+          value={Math.round(scale * 100)} onValueChange={value => composition({ scale: value / 100 }, 'scale')}
+          onValueCommitted={() => commit('scale')} />
+        <div className={s.assetActions}>
+          <CanvasToolButton label={t('fursona-badge-workshop.resetComposition')} icon={ArrowCounterClockwiseIcon}
+            onClick={() => composition(imageComposition(placement))} />
+          {!full && <CanvasToolButton label={t('fursona-badge-workshop.cutoutSettings')} icon={ScissorsIcon}
+            pressed={cutoutOpen} disabled={!!cutout.status} onClick={() => setShowCutout(!showCutout)} />}
+        </div>
+        {!full && cutoutOpen && (!cutout.status || ownCutout) &&
+          <BadgeCutoutSettings cutout={cutout} side={side} t={t} locale={locale} />}
+      </>}
+    </>}
+    {definition.fields.includes('logo') &&
+      <BadgeImageImport compact target={[side, 'logo']} reference={face.logo} images={images} t={t} />}
+  </>;
+}
+
+export function BadgeFaceTools({ orientation, hasContour, commitPending, ...settings }: FaceSettings & {
+  orientation: Orientation; hasContour: boolean; commitPending: () => void;
+}) {
+  const { definition, side, face, images, edit, commit, locale, t } = settings;
+  const toolbar = useRef<HTMLDivElement>(null);
+  const hasAssets = definition.fields.includes('image') || definition.fields.includes('logo');
+
+  return <Popover.Root<(typeof faceTools)[number]> onOpenChange={commitPending}>
+    {({ payload: menu }) => <>
+      <div ref={toolbar} className={`${s.viewportTools} ${s.shapeTools} ${s.faceToolbar}`} role="group"
+        aria-label={t('fursona-badge-workshop.faceSettings')}>
+        {faceTools.map(tool => (tool.value !== 'assets' || hasAssets) &&
+          <CanvasToolButton key={tool.value} label={t(tool.label)} icon={tool.icon}
+            render={button => <Popover.Trigger payload={tool} render={button} />} />)}
+      </div>
+      <Popover.Portal>
+        <Popover.Positioner anchor={toolbar} side="bottom" align="end" sideOffset={8} collisionPadding={12}
+          collisionAvoidance={{ side: 'flip', align: 'shift', fallbackAxisSide: 'none' }} className={s.positioner}>
+          <Popover.Popup className={`${s.shapePopup} ${s.facePopup}`}>
+            {menu && <Popover.Title className={s.panelTitle}>{t(menu.label)}</Popover.Title>}
+            {menu?.value === 'template' &&
+              <BadgeFaceChoices side={side} face={face} orientation={orientation} hasContour={hasContour} edit={edit} t={t} />}
+            {menu?.value === 'assets' && hasAssets && <FaceAssets {...settings} />}
+            {menu?.value === 'appearance' && <>
+              {face.imageComposition.placement !== 'full' &&
+                <BadgeThemeChoices face={face} colors={definition.colors} edit={edit} t={t} />}
+              {definition.colors.map(field => <BadgeColorField key={field} label={t(colorLabels[field])}
+                t={t} locale={locale} color={face[field]}
+                change={value => edit(current => ({ ...current, [field]: value }), field)} commit={() => commit(field)} />)}
+              {definition.backgroundImage &&
+                <BadgeImageImport compact target={[side, 'backgroundImage']} reference={face.backgroundImage} images={images} t={t} />}
+            </>}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </>}
+  </Popover.Root>;
+}

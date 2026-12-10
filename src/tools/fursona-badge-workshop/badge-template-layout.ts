@@ -17,7 +17,7 @@ type Layout = {
 };
 
 type LayoutInput = { safe: Rect; page: Rect; wide: boolean; hasImage: boolean };
-type FaceDefinition = {
+export type FaceDefinition = {
   fields: readonly Field[];
   colors: readonly BadgeColorFieldName[];
   backgroundImage?: true;
@@ -178,7 +178,7 @@ export const templateDefinitions = {
   'single-qr': { label: 'fursona-badge-workshop.templateSingleQr', recommended: 'back',
     fields: ['qr1', 'qrNote', 'cardNumber'], colors: ruledColors, layout: singleQr },
   'dual-qr': { label: 'fursona-badge-workshop.templateDualQr', recommended: 'back',
-    fields: ['qr1', 'qr1Title', 'qr2', 'qr2Title', 'logo'], colors: ruledColors, layout: dualQr },
+    fields: ['qr1Title', 'qr1', 'qr2Title', 'qr2', 'logo'], colors: ruledColors, layout: dualQr },
   contact: { label: 'fursona-badge-workshop.templateContact', recommended: 'back',
     fields: ['qr1', 'description', 'social1', 'social2', 'cardNumber'], colors: styledColors, layout: contact },
 } as const satisfies Record<BadgeTemplate, TemplateDefinition>;

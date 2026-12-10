@@ -14,10 +14,11 @@ import {
   type Lanyard, type LanyardPrint, type LanyardSide, type WorkshopView,
 } from './badge-document';
 import { BadgeFaceSettings } from './BadgeFaceSettings';
+import { BadgeFaceTools } from './BadgeFaceTools';
 import { BadgeExportDialog } from './BadgeExportDialog';
 import { BadgeContourSettings } from './BadgeContourSettings';
 import { badgeHistory, initialHistory, type BadgeHistoryAction } from './badge-history';
-import { faceQrContent } from './badge-template-layout';
+import { faceDefinition, faceQrContent } from './badge-template-layout';
 import { BadgePreview } from './BadgePreview';
 import { BadgeShapeTools } from './BadgeShapeTools';
 import { initialObservation, type BadgeScene } from './badge-scene';
@@ -178,9 +179,20 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
     edit: (changes: Partial<Lanyard>, group?: string) => editLanyard(current => ({ ...current, ...changes }), group),
     commit: (group: string) => dispatch({ type: 'commit', key: `lanyard:${group}` }),
   };
+  const side = view === 'front' || view === 'back' ? view : undefined;
+  const face = side ? design[side] : undefined;
+  const definition = face && faceDefinition(face, hasContour);
+  const showFaceContent = definition?.fields.some(field => field !== 'image' && field !== 'logo');
+  const editCurrentFace = (update: (face: BadgeFace) => BadgeFace, group?: string) => {
+    if (side) editFace(side, update, group);
+  };
+  const commitCurrentFace = (group: string) => {
+    if (side) dispatch({ type: 'commit', key: faceGroup(side, group) });
+  };
 
   return (
-    <section ref={workspace} className={s.workshop} aria-label={t('general.toolWorkspace')} data-view={view} data-three-license={threeLicense}
+    <section ref={workspace} className={s.workshop} aria-label={t('general.toolWorkspace')} data-view={view}
+      data-face-content={showFaceContent || undefined} data-three-license={threeLicense}
       onKeyDown={event => {
         if (!(event.ctrlKey || event.metaKey) || event.altKey ||
           (event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable="true"], [role="dialog"]'))) return;
@@ -209,6 +221,9 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       <BadgePreview design={design} art={{ front: imageArt('front'), back: imageArt('back') }} qrs={qrs} activeView={view}
         observation={observation} locale={locale} t={t}
         productCapture={productCapture} onProductViewport={setProductViewport}
+        faceTools={side && face && definition && <BadgeFaceTools side={side} face={face} definition={definition}
+          orientation={physical.orientation} hasContour={hasContour} images={images} cutout={cutout}
+          edit={editCurrentFace} commit={commitCurrentFace} commitPending={commitPending} locale={locale} t={t} />}
         editLanyard={lanyardSettings.edit} commitPending={commitPending} ribbonSettings={{
           size: <LanyardSizeSettings {...lanyardSettings} />,
           outer: <LanyardPrintSettings {...lanyardSettings} side="outer" images={images} editPrint={editLanyardPrint} />,
@@ -235,12 +250,8 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
         }), preview ? 'position' : undefined)}
         finishMove={(side, cancel) => dispatch({ type: cancel ? 'cancel' : 'commit', key: faceGroup(side, 'position') })} />
 
-      {(view === 'front' || view === 'back') && <aside key={view} className={s.settings} aria-label={t('fursona-badge-workshop.parameters')}>
-        <BadgeFaceSettings key={view} side={view} face={design[view]}
-          images={images} cutout={cutout} orientation={physical.orientation} hasContour={hasContour} qrs={qrs[view]} t={t} locale={locale}
-          edit={(update, key) => editFace(view, update, key)}
-          commit={key => dispatch({ type: 'commit', key: faceGroup(view, key) })} />
-      </aside>}
+      {side && face && definition && showFaceContent && <BadgeFaceSettings key={side} face={face}
+        fields={definition.fields} qrs={qrs[side]} t={t} edit={editCurrentFace} commit={commitCurrentFace} />}
     </section>
   );
 }
