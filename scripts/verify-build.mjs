@@ -1827,6 +1827,14 @@ for (const [id, marker] of [
   if (published.some(tool => tool.id === id))
     assert(new RegExp('\\.' + '_?' + marker + '[_-]').test(combinedCSS), `Published ${id} delivers its local CSS`);
 }
+if (!published.some(tool => tool.id === 'auto-wasm')) {
+  assert(!files.some(file => /auto-wasm|automba|wasm_exec/i.test(file)),
+    'Draft AutoWASM engine module, runtime glue and Worker stay private');
+  for (const file of files.filter(file => /\.(?:js|css)$/.test(file))) {
+    const text = await readFile(resolve(root, file), 'utf8');
+    assert(!/data-auto-wasm|t4f-auto-wasm|autoWasmApi|autoWasmReady/.test(text), `Draft AutoWASM implementation leaked: ${file}`);
+  }
+}
 if (!published.some(tool => tool.id === 'file-hash')) {
   assert(!files.some(file => /hash\.worker|hash-wasm\.NOTICE|FileHash/.test(file)), 'Draft File Hash worker, implementation and notice stay private');
   const hashNotice = (await readFile('src/tools/file-hash/hash-wasm.NOTICE.txt')).toString('base64');

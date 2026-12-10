@@ -48,6 +48,7 @@ describe('Registry compile-time availability projection', () => {
       'import.meta.env.T4F_TOOL_SVG_CONVERTER_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_REGEX_TESTER_AVAILABLE': 'true',
       'import.meta.env.T4F_TOOL_QR_CODE_GENERATOR_AVAILABLE': 'true',
+      'import.meta.env.T4F_TOOL_AUTO_WASM_AVAILABLE': 'false',
     });
   });
   it.each(['cn', 'global'] as const)('projects every registered id in %s without runtime flags', region => {

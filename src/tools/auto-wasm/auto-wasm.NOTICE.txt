@@ -1,0 +1,84 @@
+AutoWASM bundles third-party material. This notice accompanies the compiled
+WebAssembly engine at src/tools/auto-wasm/wasm/auto-wasm.wasm, the vendored Go
+runtime glue at src/tools/auto-wasm/go/wasm_exec.js and the Go source under
+src/tools/auto-wasm/go/.
+
+================================================================================
+1. AutoMBA — the simplification engine
+================================================================================
+
+Upstream: https://github.com/MoHanFox/AutoMBA
+Snapshot: v1.0.0, commit 67742181f80b3e34de3ba23d2d725d20eae2e75c
+Source: internal/mba in the upstream repository, copied to
+src/tools/auto-wasm/go/internal/mba.
+
+Local changes relative to that snapshot (see go/README.md for the full list):
+
+- The Z3 / SMT equivalence mode is absent: smt.go, smt_flow.go and their tests
+  were not carried over, so no external solver, temporary files or subprocesses
+  exist in this build.
+- Engine diagnostics (errors, warnings, trace reasons and sampled-verification
+  results) are stable codes with optional values instead of Chinese prose, so
+  the interface can localize them.
+- The WebView desktop entry point, configuration persistence and the C
+  preprocessor/CLI wrappers were replaced by a small js/wasm entry point that
+  accepts and returns JSON.
+
+MIT License
+
+Copyright (c) 2026 MoHanFox
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+2. Go runtime and wasm_exec.js — the WebAssembly runtime that hosts the engine
+================================================================================
+
+wasm_exec.js is copied from the Go 1.27.4 distribution
+(GOROOT/lib/wasm/wasm_exec.js); the only local difference is one leading
+`// @ts-nocheck` comment line, which keeps the repository type check from
+linting vendor code. The compiled module contains the Go runtime.
+
+Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

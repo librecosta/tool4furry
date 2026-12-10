@@ -75,4 +75,6 @@ export const toolLoaders: Readonly<Partial<Record<string, ToolLoader>>> = {
   'image-converter': import.meta.env.DEV || import.meta.env.T4F_TOOL_IMAGE_CONVERTER_AVAILABLE
     ? () => import('./image-converter/ImageConverter')
     : undefined,
+  'auto-wasm': import.meta.env.DEV || import.meta.env.T4F_TOOL_AUTO_WASM_AVAILABLE
+    ? () => import('./auto-wasm/AutoWasm') : undefined,
 };

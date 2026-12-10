@@ -20,6 +20,7 @@ import { definition as timestampConverterDefinition } from './timestamp-converte
 import { definition as qrCodeGeneratorDefinition } from './qr-code-generator/definition';
 import { definition as colorContrastDefinition } from './color-contrast/definition';
 import { definition as audioTrimmerDefinition } from './audio-trimmer/definition';
+import { definition as autoWasmDefinition } from './auto-wasm/definition';
 import type { Region } from '../config/region';
 import type { ToolDefinition } from './types';
 import { imageConverterDefinition } from './image-converter/definition';
@@ -39,7 +40,7 @@ export const tools: readonly ToolDefinition[] = [imageConverterDefinition, image
   imageCompressorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, backgroundRemoverDefinition, telegramStickerMakerDefinition, discordStickerDefinition, avatarCropperDefinition,
   pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, jsonFormatterDefinition, urlBase64Definition, timestampConverterDefinition, qrCodeGeneratorDefinition, colorContrastDefinition, audioTrimmerDefinition,
   markdownEditorDefinition, videoFrameExtractorDefinition, csvJsonConverterDefinition, codeImageGeneratorDefinition, svgConverterDefinition, regexTesterDefinition, uuidGeneratorDefinition,
-  fursonaColorAdvisorDefinition];
+  fursonaColorAdvisorDefinition, autoWasmDefinition];
 export function getPublishedTools(region: Region, registry = tools) {
   return getAvailableTools(region, false, registry);
 }
