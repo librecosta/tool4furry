@@ -2,7 +2,7 @@ import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { faceLayout } from '../src/tools/fursona-badge-workshop/artwork';
 import { extractBadgeContour, insideOutline } from '../src/tools/fursona-badge-workshop/badge-contour';
-import { badgePhysical, initialBadge, type BadgeContour } from '../src/tools/fursona-badge-workshop/badge-document';
+import { badgePhysical, defaultBadgeBackground, defaultBadgeCharacter, initialBadge, type BadgeContour } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeHistory, initialHistory, referencedBadgeImages } from '../src/tools/fursona-badge-workshop/badge-history';
 import { badgeSurface, faceRect } from '../src/tools/fursona-badge-workshop/badge-outline';
 import { badgeGeometry } from '../src/tools/fursona-badge-workshop/geometry';
@@ -118,7 +118,7 @@ describe('contour badges', () => {
     state = badgeHistory(state, { type: 'edit', update: d => ({
       ...d, front: { ...d.front, image: derived, originalImage: image },
     }) });
-    expect(referencedBadgeImages(state)).toEqual(new Set(['original', 'cutout']));
+    expect(referencedBadgeImages(state)).toEqual(new Set([defaultBadgeBackground.id, defaultBadgeCharacter.id, 'original', 'cutout']));
     state = badgeHistory(state, { type: 'undo' });
     expect(state.present.front.image).toBe(image);
     state = badgeHistory(state, { type: 'redo' });

@@ -10,13 +10,13 @@ import { SliderField } from '../../ui/SliderField';
 import { Tooltip } from '../../ui/Tooltip';
 import { CanvasToolButton } from '../image/CanvasToolButton';
 import { ImageThumbnail } from './BadgeImageImport';
-import type { BadgeSide, ImageReference } from './badge-document';
+import { defaultBadgeBackground, type BadgeSide, type ImageReference } from './badge-document';
 import { badgeImageAccept, type BadgeImages } from './use-badge-images';
 import s from './workshop.module.scss';
 
 const CreativeAssetPicker = lazy(() => import('../../ui/creative-assets/CreativeAssetPicker'));
 
-export function BadgeBackgroundSettings({ side, reference, opacity, images, changeOpacity, commitOpacity, locale, t }: {
+export function BadgeBackgroundSettings({ side, reference: source, opacity, images, changeOpacity, commitOpacity, locale, t }: {
   side: BadgeSide; reference?: ImageReference; opacity: number; images: BadgeImages;
   changeOpacity: (value: number) => void; commitOpacity: () => void; locale: Locale; t: Translate;
 }) {
@@ -25,13 +25,15 @@ export function BadgeBackgroundSettings({ side, reference, opacity, images, chan
   const trigger = useRef<HTMLButtonElement>(null);
   const target = [side, 'backgroundImage'] as const;
   const status = images.status[`${side}:backgroundImage`];
+  const reference = images.visibleReference(source);
+  const name = reference?.id === defaultBadgeBackground.id ? t('ui-creative-assets.title.coral-gradient') : reference?.name;
   const label = t(reference ? 'fursona-badge-workshop.replaceBackground' : 'ui-creative-assets.chooseBackgroundImage');
 
   return <>
     <div className={reference ? `${s.filename} ${s.compactAsset}` : undefined}>
       {reference && <>
         <ImageThumbnail bitmap={images.bitmap(reference)} />
-        <span title={reference.name}>{reference.name}</span>
+        <span title={name}>{name}</span>
       </>}
       <Tooltip content={label}>
         <Button ref={trigger} size="compact" variant={reference ? 'ghost' : 'secondary'}

@@ -4,7 +4,8 @@ import type { Locale } from '../../i18n/locale';
 import { decodeChecked, readImageSource } from '../image/browser-codec';
 import { ImageResources } from '../image/resources';
 import { mime } from '../image/types';
-import type { BadgeImageTarget, BadgeSide, ImageReference, ImageSlot, LanyardSide } from './badge-document';
+import { defaultBadgeBackground, defaultBadgeCharacter, isDefaultBadgeImage, type BadgeImageTarget, type BadgeSide,
+  type ImageReference, type ImageSlot, type LanyardSide } from './badge-document';
 import { referencedBadgeImages, type BadgeHistory } from './badge-history';
 
 export const badgeImageAccept = `${Object.values(mime).join(',')},.png,.jpg,.jpeg,.webp,.avif`;
@@ -12,6 +13,16 @@ export const badgeImageAccept = `${Object.values(mime).join(',')},.png,.jpg,.jpe
 type ImageStatus = 'reading' | 'imageError';
 type SlotKey = `${BadgeSide}:${ImageSlot}` | `${LanyardSide}:pattern`;
 type ImageAsset = { bitmap: ImageBitmap; blob?: Blob };
+
+async function creativeBackgroundBlob(asset: CreativeAsset, signal: AbortSignal) {
+  const { creativeImageUrl } = await import('../../assets/creative/image-urls');
+  const url = await creativeImageUrl(asset);
+  signal.throwIfAborted();
+  if (!url) throw new Error('Background image is unavailable.');
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error('Background image is unavailable.');
+  return response.blob();
+}
 
 export function imageTargetKey([side, slot]: BadgeImageTarget): SlotKey {
   return `${side}:${slot}` as SlotKey;
@@ -24,6 +35,8 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
   const inUse = useRef(new Map<string, number>());
   const requests = useRef(new Map<SlotKey, AbortController>());
   const [status, setStatus] = useState<Partial<Record<SlotKey, ImageStatus>>>({});
+  const defaultsReady = useRef<Promise<void>>(null);
+  const [defaultsPending, setDefaultsPending] = useState(true);
 
   function updateStatus(key: SlotKey, value?: ImageStatus) {
     setStatus(current => ({ ...current, [key]: value }));
@@ -32,7 +45,28 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
   useEffect(() => {
     const bitmaps = assets.current;
     const pending = requests.current;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function loadDefault(reference: ImageReference, file: Promise<Blob>) {
+      const blob = await file;
+      signal.throwIfAborted();
+      const bitmap = await resources.bitmap(blob);
+      if (signal.aborted) resources.close(bitmap);
+      else bitmaps.set(reference.id, { bitmap, blob });
+    }
+    defaultsReady.current = Promise.allSettled([
+      loadDefault(defaultBadgeBackground, import('../../assets/creative').then(({ getCreativeAsset }) => {
+        const asset = getCreativeAsset(defaultBadgeBackground.creativeId);
+        if (!asset) throw new Error('Background image is unavailable.');
+        return creativeBackgroundBlob(asset, signal);
+      })),
+      loadDefault(defaultBadgeCharacter, import('./default-character').then(({ defaultCharacterBlob }) =>
+        defaultCharacterBlob(resources, signal))),
+    ]).then(() => {
+      if (!signal.aborted) setDefaultsPending(false);
+    });
     return () => {
+      controller.abort();
       for (const request of pending.values()) request.abort();
       pending.clear();
       for (const { bitmap } of bitmaps.values()) resources.close(bitmap);
@@ -43,7 +77,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
   function releaseUnused() {
     const referenced = referencedBadgeImages(latest.current);
     for (const [id, { bitmap }] of assets.current) {
-      if (referenced.has(id) || inUse.current.has(id)) continue;
+      if (isDefaultBadgeImage(id) || referenced.has(id) || inUse.current.has(id)) continue;
       resources.close(bitmap);
       assets.current.delete(id);
     }
@@ -89,13 +123,8 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
 
   function loadCreativeBackground(side: BadgeSide, asset: CreativeAsset, locale: Locale) {
     return loadSource([side, 'backgroundImage'], async signal => {
-      const { creativeImageUrl, getAssetTitle } = await import('../../assets/creative');
-      const url = await creativeImageUrl(asset);
-      signal.throwIfAborted();
-      if (!url) throw new Error('Background image is unavailable.');
-      const response = await fetch(url, { signal });
-      if (!response.ok) throw new Error('Background image is unavailable.');
-      const blob = await response.blob();
+      const { getAssetTitle } = await import('../../assets/creative');
+      const blob = await creativeBackgroundBlob(asset, signal);
       return new File([blob], getAssetTitle(asset, locale), { type: blob.type });
     }, undefined, asset.id);
   }
@@ -125,6 +154,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
     for (const reference of references) {
       if (!reference || bitmaps.has(reference.id)) continue;
       const asset = assets.current.get(reference.id);
+      if (!asset && isDefaultBadgeImage(reference.id)) continue;
       if (!asset) throw new Error('Badge image is unavailable.');
       bitmaps.set(reference.id, asset.bitmap);
     }
@@ -146,7 +176,9 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
     return reference;
   }
 
-  return { load, loadCreativeBackground, remove, cancelPending, status,
+  return { load, loadCreativeBackground, remove, cancelPending, status, defaultsReady,
+    visibleReference: (reference?: ImageReference) =>
+      reference && (defaultsPending || !isDefaultBadgeImage(reference.id) || assets.current.has(reference.id)) ? reference : undefined,
     hold, retain, addDerived, replacing: (side: BadgeSide) => requests.current.has(`${side}:image`),
     bitmap: (reference?: ImageReference) => reference && assets.current.get(reference.id)?.bitmap,
   };

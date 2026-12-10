@@ -5,7 +5,8 @@ import { badgeQrStyleIds } from '../src/tools/fursona-badge-workshop/badge-qr-st
 import { createStyleSample } from '../src/tools/qr-code-generator/recipe/creative';
 import { serializeArtwork } from '../src/tools/qr-code-generator/rendering/artwork';
 import {
-  badgePhysical, badgeTemplates, badgeThemes, imageComposition, initialBadge, placeBadgeImage, type BadgeDocument, type BadgeFace,
+  badgePhysical, badgeTemplates, badgeThemes, defaultBadgeBackground, defaultBadgeCharacter, imageComposition, initialBadge,
+  placeBadgeImage, type BadgeDocument, type BadgeFace,
 } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeHistory, historyLimit, initialHistory, referencedBadgeImages } from '../src/tools/fursona-badge-workshop/badge-history';
 import { badgeSurface } from '../src/tools/fursona-badge-workshop/badge-outline';
@@ -15,6 +16,7 @@ const photo = { id: 'photo', name: 'character.png' };
 const replacement = { id: 'replacement', name: 'new.png' };
 const scenery = { id: 'scenery', name: 'background.png' };
 const logo = { id: 'logo', name: 'logo.png' };
+const defaultImageIds = [defaultBadgeCharacter.id, defaultBadgeBackground.id];
 const changeFront = (current: BadgeDocument, color: string): BadgeDocument =>
   ({ ...current, front: { ...current.front, background: color } });
 
@@ -44,7 +46,7 @@ describe('badge editing history', () => {
     state = badgeHistory(state, { type: 'edit', update: d => ({ ...d, front: { ...d.front, image: replacement } }) });
     state = badgeHistory(state, { type: 'reset' });
     expect(state.present).toBe(initialBadge);
-    expect(referencedBadgeImages(state)).toEqual(new Set(['photo', 'replacement', 'scenery', 'logo']));
+    expect(referencedBadgeImages(state)).toEqual(new Set([...defaultImageIds, 'photo', 'replacement', 'scenery', 'logo']));
     state = badgeHistory(state, { type: 'undo' });
     expect(state.present.front).toMatchObject({ image: replacement, backgroundImage: scenery, logo });
     state = badgeHistory(state, { type: 'undo' });
@@ -57,7 +59,7 @@ describe('badge editing history', () => {
       state = badgeHistory(state, { type: 'edit', update: d => changeFront(d, `#${String(i).padStart(6, '0')}`) });
     }
     expect(state.past).toHaveLength(historyLimit);
-    expect(referencedBadgeImages(state).size).toBe(0);
+    expect(referencedBadgeImages(state)).toEqual(new Set(defaultImageIds));
   });
 
   it('retains both pattern references through reuse, replacement, removal and undo', () => {
@@ -70,14 +72,25 @@ describe('badge editing history', () => {
     state = badgeHistory(state, { type: 'edit', update: d => ({
       ...d, lanyard: { ...d.lanyard, inner: { ...d.lanyard.inner, image: undefined } },
     }) });
-    expect(referencedBadgeImages(state)).toEqual(new Set(['photo', 'replacement']));
+    expect(referencedBadgeImages(state)).toEqual(new Set([...defaultImageIds, 'photo', 'replacement']));
     state = badgeHistory(state, { type: 'undo' });
     expect(state.present.lanyard.inner.image).toBe(photo);
     state = badgeHistory(state, { type: 'undo' });
     expect(state.present.lanyard.outer.image).toBe(photo);
     expect(state.present.lanyard.reuseOuter).toBe(false);
     state = badgeHistory(state, { type: 'reset' });
-    expect(referencedBadgeImages(state)).toEqual(new Set(['photo']));
+    expect(referencedBadgeImages(state)).toEqual(new Set([...defaultImageIds, 'photo']));
+  });
+
+  it('restores an independent QR halftone image after removal', () => {
+    const work = badgeHistory(initialHistory, { type: 'edit', update: d => ({
+      ...d, back: { ...d.back, qrAppearance: { qr1: { style: 'c2', image: photo }, qr2: { style: 'c2', image: replacement } } },
+    }) });
+    const cleared = badgeHistory(work, { type: 'edit', update: d => ({
+      ...d, back: { ...d.back, qrAppearance: { ...d.back.qrAppearance, qr1: { style: 'c2' } } },
+    }) });
+    expect(referencedBadgeImages(cleared)).toEqual(new Set([...defaultImageIds, 'photo', 'replacement']));
+    expect(badgeHistory(cleared, { type: 'undo' }).present).toBe(work.present);
   });
 });
 

@@ -1,10 +1,11 @@
 import type { Translate } from '../../i18n/runtime';
 import { TextAreaField, TextField } from '../../ui/TextField';
-import type { BadgeFace, BadgeQrField } from './badge-document';
+import { badgeQrFields, type BadgeFace, type BadgeSide } from './badge-document';
 import type { BadgeQrs } from './badge-qr';
 import { defaultBadgeQr } from './badge-qr-styles';
 import type { FaceDefinition } from './badge-template-layout';
 import { BadgeQrSettings } from './BadgeQrSettings';
+import type { BadgeImages } from './use-badge-images';
 import s from './workshop.module.scss';
 
 const labels = {
@@ -14,14 +15,15 @@ const labels = {
   qr1Title: 'fursona-badge-workshop.qr1Title', qr2Title: 'fursona-badge-workshop.qr2Title',
 } as const;
 
-export function BadgeFaceSettings({ face, definition, qrs, scanFailures, edit, commit, locale, t }: {
+export function BadgeFaceSettings({ face, definition, qrs, side, images, edit, commit, locale, t }: {
   face: BadgeFace; definition: FaceDefinition; qrs: BadgeQrs;
-  scanFailures: readonly BadgeQrField[];
+  side: BadgeSide; images: BadgeImages;
   edit: (update: (face: BadgeFace) => BadgeFace, group?: string) => void;
   commit: (group: string) => void;
   locale: string; t: Translate;
 }) {
   const { fields, textLabels } = definition;
+  const hintField = badgeQrFields.find(field => fields.includes(field) && qrs[field]);
   return (
     <aside className={s.settings} aria-label={t('fursona-badge-workshop.characterInfo')}>
       {fields.map(field => {
@@ -40,10 +42,10 @@ export function BadgeFaceSettings({ face, definition, qrs, scanFailures, edit, c
           const styleLabel = field === 'qr2' ? 'fursona-badge-workshop.qr2Style'
             : fields.includes('qr2') ? 'fursona-badge-workshop.qr1Style' : 'fursona-badge-workshop.qrStyle';
           return <TextField key={field} {...input}
-            error={qrs[field] === null ? t('fursona-badge-workshop.qrError')
-              : qrs[field] && scanFailures.includes(field) ? t('qr-code-generator.qrPreviewCouldNotBeRead') : undefined}
+            error={qrs[field] === null ? t('fursona-badge-workshop.qrError') : undefined}
+            hint={field === hintField ? t('fursona-badge-workshop.qrScanHint') : undefined}
             labelAction={<BadgeQrSettings label={t(styleLabel)}
-              setting={face.qrAppearance?.[field] ?? defaultBadgeQr} locale={locale} t={t}
+              setting={face.qrAppearance?.[field] ?? defaultBadgeQr} side={side} field={field} images={images} locale={locale} t={t}
               change={(update, grouped) => edit(current => ({ ...current, qrAppearance: {
                 ...current.qrAppearance, [field]: { ...(current.qrAppearance?.[field] ?? defaultBadgeQr), ...update },
               } }), grouped ? group : undefined)} commit={() => commit(group)} />} />;

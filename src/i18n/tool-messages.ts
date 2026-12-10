@@ -20,7 +20,7 @@ const sharedScopes = {
 
 const badgeQrMessages = [
   ...badgeQrStyleIds.map(id => qrStyleLabels[id]),
-  'qr-code-generator.startColor', 'qr-code-generator.endColor', 'qr-code-generator.qrPreviewCouldNotBeRead',
+  'qr-code-generator.startColor', 'qr-code-generator.endColor',
 ] as const;
 
 export function projectToolMessages(tool: string, locale: Locale): MessageProjection {

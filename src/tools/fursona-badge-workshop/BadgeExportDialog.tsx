@@ -10,12 +10,11 @@ import { NumberStepper } from '../../ui/NumberStepper';
 import { SegmentedControl, type SegmentedControlProps } from '../../ui/SegmentedControl';
 import { SliderField } from '../../ui/SliderField';
 import { SwitchField } from '../../ui/SwitchField';
-import { useToast } from '../../ui/Toast';
 import { fail } from '../general/bounds';
 import { useJob } from '../general/use-job';
 import { saveBlob } from '../general/ui';
 import type { ArtworkSize } from './artwork';
-import type { BadgeDocument, WorkshopView } from './badge-document';
+import { isDefaultBadgeImage, type BadgeDocument, type WorkshopView } from './badge-document';
 import { artworkDensities, artPixels, badgePrintLayout, exportCategories, exportImageReferences, lanyardSides, lanyardSize,
   maxPrintCopies, productPixels, productResolutions, type BadgeExport, type ExportCategory } from './badge-export-spec';
 import type { BadgeHistory } from './badge-history';
@@ -59,7 +58,6 @@ export function BadgeExportDialog({ design, latest, images, view, viewport, capt
   });
   const [resolution, setResolution] = useState<Extract<BadgeExport, { kind: 'product' }>['resolution']>(1600);
   const job = useJob<void>(locale);
-  const { notify } = useToast();
   const label = t('fursona-badge-workshop.export');
   const surface = badgeSurface(design.physical);
   const pdfPlan = kind === 'pdf' ? badgePrintLayout(surface, print) : undefined;
@@ -112,14 +110,16 @@ export function BadgeExportDialog({ design, latest, images, view, viewport, capt
         return;
       }
       const snapshot = latest.current.present;
-      const held = images.retain(exportImageReferences(snapshot, options));
+      const references = exportImageReferences(snapshot, options);
+      if (references.some(reference => reference && isDefaultBadgeImage(reference.id))) await images.defaultsReady.current;
+      signal.throwIfAborted();
+      const held = images.retain(references);
       try {
         const font = fontSource.current ? getComputedStyle(fontSource.current).fontFamily : 'sans-serif';
         const { exportArtwork } = await import('./badge-export');
         const file = await exportArtwork(snapshot, options, held.bitmap, font, signal);
         signal.throwIfAborted();
         saveBlob(file.blob, file.name);
-        if (file.qrScanWarning) notify({ title: t('fursona-badge-workshop.qrExportScanWarning'), type: 'warning' });
       } finally {
         held.release();
       }

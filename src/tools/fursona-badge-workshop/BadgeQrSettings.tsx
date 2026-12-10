@@ -7,7 +7,10 @@ import { Tooltip } from '../../ui/Tooltip';
 import { renderStyleThumbnail } from '../qr-code-generator/rendering/artwork';
 import { styleRegistry } from '../qr-code-generator/styles/catalog';
 import { BadgeColorField } from './BadgeColorField';
+import { BadgeImageImport } from './BadgeImageImport';
+import type { BadgeQrField, BadgeSide } from './badge-document';
 import { badgeQrStyleIds, type BadgeQrAppearance, type BadgeQrStyle } from './badge-qr-styles';
+import type { BadgeImages } from './use-badge-images';
 import s from './workshop.module.scss';
 
 const thumbnails = new Map<BadgeQrStyle, string>();
@@ -22,8 +25,9 @@ function thumbnail(style: BadgeQrStyle) {
   return url;
 }
 
-export function BadgeQrSettings({ label, setting, change, commit, locale, t }: {
+export function BadgeQrSettings({ label, setting, side, field, images, change, commit, locale, t }: {
   label: string; setting: BadgeQrAppearance; locale: string; t: Translate;
+  side: BadgeSide; field: BadgeQrField; images: BadgeImages;
   change: (update: Partial<BadgeQrAppearance>, grouped?: boolean) => void; commit: () => void;
 }) {
   const paint = styleRegistry[setting.style].defaults().appearance.body;
@@ -57,6 +61,8 @@ export function BadgeQrSettings({ label, setting, change, commit, locale, t }: {
             <BadgeColorField label={t('qr-code-generator.endColor')} color={setting.to ?? paint.to}
               change={to => change({ to }, true)} commit={commit} locale={locale} t={t} />
           </>}
+          {setting.style === 'c2' && <BadgeImageImport compact target={[side, field]} reference={setting.image}
+            images={images} label="fursona-badge-workshop.importQrImage" t={t} />}
         </Popover.Popup>
       </Popover.Positioner>
     </Popover.Portal>

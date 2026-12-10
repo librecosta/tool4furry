@@ -10,7 +10,7 @@ export type BadgeSize = keyof typeof badgeSizes | 'custom';
 export type Orientation = 'portrait' | 'landscape';
 export type BadgeSide = 'front' | 'back';
 export type WorkshopView = '3d' | BadgeSide | 'lanyard';
-export type ImageSlot = 'image' | 'backgroundImage' | 'logo';
+export type ImageSlot = 'image' | 'backgroundImage' | 'logo' | BadgeQrField;
 export type LanyardSide = 'outer' | 'inner';
 export type BadgeImageTarget = readonly [BadgeSide, ImageSlot] | readonly [LanyardSide, 'pattern'];
 export type Finish = 'glossy' | 'matte' | 'frosted' | 'grain' | 'rubber';
@@ -69,6 +69,11 @@ export type BadgePhysical = Readonly<{
 }>;
 
 export type ImageReference = Readonly<{ id: string; name: string; creativeId?: string }>;
+export const defaultBadgeBackground = { id: 'default:coral-gradient', name: 'Coral Gradient', creativeId: 'coral-gradient' } as const;
+export const defaultBadgeCharacter = { id: 'default:tiger-neon', name: 'Tiger · Neon' } as const;
+export function isDefaultBadgeImage(id: string) {
+  return id === defaultBadgeBackground.id || id === defaultBadgeCharacter.id;
+}
 export type ImagePosition = Readonly<{
   fit: 'contain' | 'cover';
   scale: number;
@@ -200,7 +205,10 @@ export function placeBadgeImage(face: BadgeFace, placement: ImageComposition['pl
     alternateComposition: face.imageComposition };
 }
 
-const defaultFace: BadgeFace = { template: 'minimal', content: {}, ...badgeThemes.paper, imageComposition: imageComposition() };
+const defaultFace: BadgeFace = {
+  template: 'minimal', content: {}, ...badgeThemes.paper,
+  backgroundImage: defaultBadgeBackground, imageComposition: imageComposition(),
+};
 const defaultOuter: LanyardPrint = {
   mode: 'typography', color: '#64528e', ink: '#f2eafa', text: 'FURSONA', period: 112, textSize: 44,
   direction: 'forward', angle: 0, stripe: 'longitudinal', imagePosition: { fit: 'contain', scale: 1, offsetX: 0, offsetY: 0 },
@@ -208,7 +216,7 @@ const defaultOuter: LanyardPrint = {
 
 export const initialBadge: BadgeDocument = {
   physical: badgePhysical('art', 'portrait'),
-  front: defaultFace,
+  front: { ...defaultFace, image: defaultBadgeCharacter },
   back: { ...defaultFace, template: 'single-qr' },
   finish: 'glossy',
   lanyard: { visible: true, width: 20, length: 870, hardware: 'ring', hardwareColor: 'silver', reuseOuter: false,

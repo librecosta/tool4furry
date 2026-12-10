@@ -190,20 +190,19 @@ export async function renderFace(canvas: HTMLCanvasElement, physical: BadgeSurfa
   const definition = faceDefinition(face, !!physical.contour);
   const codes = badgeQrFields.flatMap(field => {
     const qr = qrs[field], box = layout.codes?.[field];
-    return qr && box && definition.fields.includes(field) ? [{ field, qr, box }] : [];
+    return qr && box && definition.fields.includes(field) ? [{ qr, box }] : [];
   });
   // Preserve all modules in dense QR previews, even on very narrow cards.
   const qrDensity = Math.max(0, ...codes.map(({ qr, box }) => (qr.minimumPixels + 1) / Math.min(box.width, box.height)));
   const density = typeof resolution === 'number' ? Math.max(resolution / Math.max(width, height), qrDensity) : 0;
   const pixels = typeof resolution === 'number'
     ? { width: Math.round(width * density), height: Math.round(height * density) } : resolution;
-  const tiles = codes.map(({ field, qr, box }) => ({ field, qr, ...qrTile(box, pixels.width / width, pixels.height / height) }));
+  const tiles = codes.map(({ qr, box }) => ({ qr, ...qrTile(box, pixels.width / width, pixels.height / height) }));
   const prepared: Array<Awaited<ReturnType<typeof badgeQrImage>>> = [];
   try {
     for (const { qr, size } of tiles) prepared.push(await badgeQrImage(qr, size, signal));
     signal.throwIfAborted();
     paintFace(canvas, physical, face, assets, font, pixels, side, contourColor, { layout, definition }, tiles, prepared);
-    return tiles;
   } finally {
     for (const { dispose } of prepared) dispose();
   }

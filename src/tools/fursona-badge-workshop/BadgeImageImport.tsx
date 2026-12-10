@@ -6,7 +6,7 @@ import { FileDropzone } from '../../ui/FileDropzone';
 import { validateFiles } from '../../ui/file-constraints';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { CanvasToolButton } from '../image/CanvasToolButton';
-import type { BadgeSide, ImageReference, LanyardSide } from './badge-document';
+import { defaultBadgeCharacter, type BadgeSide, type BadgeQrField, type ImageReference, type LanyardSide } from './badge-document';
 import { badgeImageAccept, imageTargetKey, type BadgeImages } from './use-badge-images';
 import s from './workshop.module.scss';
 
@@ -44,8 +44,8 @@ export function ImageThumbnail({ bitmap }: { bitmap?: ImageBitmap }) {
   return <canvas className={s.assetThumbnail} ref={canvas} width={size} height={size} aria-hidden="true" />;
 }
 
-export function BadgeImageImport({ target, reference, images, asCharacter, compact, label, t }: {
-  target: readonly [BadgeSide, 'image' | 'logo'] | readonly [LanyardSide, 'pattern'];
+export function BadgeImageImport({ target, reference: source, images, asCharacter, compact, label, t }: {
+  target: readonly [BadgeSide, 'image' | 'logo' | BadgeQrField] | readonly [LanyardSide, 'pattern'];
   reference?: ImageReference; images: BadgeImages; asCharacter?: boolean;
   compact?: boolean; label?: PlainMessageKey; t: Translate;
 }) {
@@ -54,7 +54,10 @@ export function BadgeImageImport({ target, reference, images, asCharacter, compa
   const focusAfterRemoval = useRef(false);
   const [rejectedName, setRejectedName] = useState<string>();
   const status = images.status[imageTargetKey(target)];
-  const labels = importLabels[target[1]];
+  const slot = target[1];
+  const labels = importLabels[slot === 'qr1' || slot === 'qr2' ? 'image' : slot];
+  const reference = images.visibleReference(source);
+  const name = reference?.id === defaultBadgeCharacter.id ? t('fursona-badge-workshop.sampleTiger') : reference?.name;
   const remove = () => {
     focusAfterRemoval.current = true;
     setRejectedName(undefined);
@@ -70,7 +73,7 @@ export function BadgeImageImport({ target, reference, images, asCharacter, compa
     <div className={s.imageImport}>
       {compact && reference ? <div className={`${s.filename} ${s.compactAsset}`}>
         <ImageThumbnail bitmap={images.bitmap(reference)} />
-        <span title={reference.name}>{reference.name}</span>
+        <span title={name}>{name}</span>
         <input ref={input} type="file" hidden accept={badgeImageAccept} aria-label={t(labels.replace)}
           onChange={event => {
             const field = event.currentTarget;
@@ -93,7 +96,7 @@ export function BadgeImageImport({ target, reference, images, asCharacter, compa
         }}
         onFilesSelected={([file]) => { if (file) void images.load(target, file, asCharacter); }} />}
       {!compact && reference && <div className={s.filename}>
-        <span title={reference.name}>{reference.name}</span>
+        <span title={name}>{name}</span>
         <Button size="compact" variant="ghost" onClick={remove}>
           {t(labels.remove)}
         </Button>

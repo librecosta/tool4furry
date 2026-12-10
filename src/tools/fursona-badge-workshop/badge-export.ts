@@ -9,10 +9,10 @@ import { artPixels, badgeSides, effectiveLanyardPrint, lanyardSides, lanyardSize
   type BadgeExport } from './badge-export-spec';
 import type { BadgeDocument, BadgeSide, ImageReference } from './badge-document';
 import { badgeSurface } from './badge-outline';
-import { encodeBadgeQr, scanBadgeQrs } from './badge-qr';
+import { encodeBadgeQr } from './badge-qr';
 import { faceQrContent } from './badge-template-layout';
 
-export type ExportFile = { blob: Blob; name: string; qrScanWarning?: boolean };
+export type ExportFile = { blob: Blob; name: string };
 type Bitmap = (reference?: ImageReference) => ImageBitmap | undefined;
 const basename = 'fursona-badge';
 
@@ -83,21 +83,19 @@ export async function exportArtwork(design: BadgeDocument, options: Exclude<Badg
   const pixels = artPixels(surface, options.ppi);
   const format = options.kind === 'pdf' ? 'png' : options.format;
   const quality = options.kind === 'pdf' ? 100 : options.quality;
-  let qrScanWarning = false;
 
   async function faceImage(side: BadgeSide) {
     const face = design[side];
     const qrs = {
-      qr1: encodeBadgeQr(faceQrContent(face, !!surface.contour, 'qr1'), face.qrAppearance?.qr1, face.textColor),
-      qr2: encodeBadgeQr(faceQrContent(face, !!surface.contour, 'qr2'), face.qrAppearance?.qr2, face.textColor),
+      qr1: encodeBadgeQr(faceQrContent(face, !!surface.contour, 'qr1'), face.qrAppearance?.qr1, face.textColor, bitmap(face.qrAppearance?.qr1?.image)),
+      qr2: encodeBadgeQr(faceQrContent(face, !!surface.contour, 'qr2'), face.qrAppearance?.qr2, face.textColor, bitmap(face.qrAppearance?.qr2?.image)),
     };
     if (qrs.qr1 === null || qrs.qr2 === null) fail('fursona-badge-workshop.exportQrInvalid');
     if (!faceQrFits(surface, face, qrs, side, pixels)) fail('fursona-badge-workshop.exportQrDensity');
     await prepareFont(font, faceText(surface, face, side).map(line => line.value).join(' '), [500, 700], signal);
     return encode(pixels, format, quality, resources => paintArtwork(pixels, resources, async canvas => {
-      const tiles = await renderFace(canvas, surface, face, { image: bitmap(face.image), background: bitmap(face.backgroundImage), logo: bitmap(face.logo) },
+      await renderFace(canvas, surface, face, { image: bitmap(face.image), background: bitmap(face.backgroundImage), logo: bitmap(face.logo) },
         qrs, font, pixels, side, signal, design.physical.contourSettings.color);
-      if (tiles.length && (await scanBadgeQrs(canvas, tiles, signal)).length) qrScanWarning = true;
       if (format === 'jpeg') {
         const context = canvas.getContext('2d')!;
         context.globalCompositeOperation = 'destination-over';
@@ -110,15 +108,14 @@ export async function exportArtwork(design: BadgeDocument, options: Exclude<Badg
   if (options.kind === 'pdf') {
     const { printBadge } = await import('./badge-print');
     signal.throwIfAborted();
-    const blob = await printBadge(surface, options, faceImage, signal);
-    return { blob, name: `${basename}-print.pdf`, qrScanWarning };
+    return { blob: await printBadge(surface, options, faceImage, signal), name: `${basename}-print.pdf` };
   }
   for (const side of badgeSides(options.side)) {
     const blob = await faceImage(side);
     signal.throwIfAborted();
     files.push({ blob, name: `${basename}-${side}.${extension[options.format]}` });
   }
-  return { ...(await deliver(files, `${basename}-artwork.zip`, signal)), qrScanWarning };
+  return deliver(files, `${basename}-artwork.zip`, signal);
 }
 
 export async function exportProduct(canvas: HTMLCanvasElement): Promise<ExportFile> {

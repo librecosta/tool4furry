@@ -43,9 +43,12 @@ describe('badge delivery dimensions', () => {
     const logo = { id: 'logo', name: 'logo.png' };
     const image = { id: 'image', name: 'artwork.png' };
     const backgroundImage = { id: 'background', name: 'background.png' };
-    const back: BadgeFace = { ...initialBadge.back, template: 'dual-qr', logo, image, backgroundImage };
+    const halftone = { id: 'halftone', name: 'halftone.png' };
+    const back: BadgeFace = { ...initialBadge.back, template: 'dual-qr', logo, image, backgroundImage,
+      content: { qr1: 'Example', qr2: 'Second example' },
+      qrAppearance: { qr1: { style: 'c2', image: halftone }, qr2: { style: 'standard', image: logo } } };
     const options = { kind: 'badge', side: 'back', format: 'png', ppi: 300, quality: 100 } as const;
-    expect(exportImageReferences({ ...initialBadge, back }, options).filter(Boolean)).toEqual([logo, backgroundImage]);
+    expect(exportImageReferences({ ...initialBadge, back }, options).filter(Boolean)).toEqual([logo, backgroundImage, halftone]);
     expect(exportImageReferences({ ...initialBadge, back: placeBadgeImage(back, 'full') }, options).filter(Boolean)).toEqual([image]);
   });
 });

@@ -1,4 +1,4 @@
-import { initialBadge, type BadgeDocument } from './badge-document';
+import { badgeQrFields, initialBadge, type BadgeDocument } from './badge-document';
 
 export const historyLimit = 40;
 export type BadgeUpdate = (document: BadgeDocument) => BadgeDocument;
@@ -63,6 +63,10 @@ export function referencedBadgeImages(history: BadgeHistory) {
       if (face.originalImage) ids.add(face.originalImage.id);
       if (face.backgroundImage) ids.add(face.backgroundImage.id);
       if (face.logo) ids.add(face.logo.id);
+      for (const field of badgeQrFields) {
+        const image = face.qrAppearance?.[field]?.image;
+        if (image) ids.add(image.id);
+      }
     }
     for (const print of [document.lanyard.outer, document.lanyard.inner]) {
       if (print.image) ids.add(print.image.id);

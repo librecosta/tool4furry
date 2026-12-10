@@ -1,6 +1,6 @@
 import type { NativeImageFormat } from '../image/types';
 import type { ArtworkSize } from './artwork';
-import type { BadgeDocument, BadgeSide, Lanyard, LanyardSide, Orientation } from './badge-document';
+import { badgeQrFields, type BadgeDocument, type BadgeSide, type Lanyard, type LanyardSide, type Orientation } from './badge-document';
 import { faceDefinition } from './badge-template-layout';
 
 export const exportCategories = ['badge', 'lanyard', 'pdf', 'product'] as const;
@@ -65,7 +65,10 @@ export function exportImageReferences(design: BadgeDocument, options: Exclude<Ba
     const face = design[side];
     const { fields, backgroundImage } = faceDefinition(face, hasContour);
     return [fields.includes('image') ? face.image : undefined, fields.includes('logo') ? face.logo : undefined,
-      backgroundImage ? face.backgroundImage : undefined];
+      backgroundImage ? face.backgroundImage : undefined, ...badgeQrFields.flatMap(field => {
+        const setting = face.qrAppearance?.[field];
+        return fields.includes(field) && face.content[field]?.trim() && setting?.style === 'c2' && setting.image ? [setting.image] : [];
+      })];
   });
 }
 

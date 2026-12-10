@@ -1,5 +1,5 @@
 import type { PlainMessageKey } from '../../i18n/runtime';
-import { defaultImageWindow, posterInk, type BadgeColorFieldName, type BadgeFace, type BadgeQrField, type BadgeSide,
+import { defaultBadgeCharacter, defaultImageWindow, posterInk, type BadgeColorFieldName, type BadgeFace, type BadgeQrField, type BadgeSide,
   type BadgeTemplate, type FaceTextField, type ImagePosition, type ImageWindow } from './badge-document';
 import { faceRect, type BadgeSurface } from './badge-outline';
 
@@ -247,7 +247,8 @@ export function faceDefinition(face: BadgeFace, hasContour: boolean): FaceDefini
 }
 
 export function faceImagePosition(face: BadgeFace, definition: FaceDefinition): ImagePosition {
-  return { ...face.imageComposition, fit: face.imageComposition.fit ?? definition.imageFit ?? 'contain' };
+  const sample = face.image?.id === defaultBadgeCharacter.id && definition === templateDefinitions.minimal;
+  return { ...face.imageComposition, fit: face.imageComposition.fit ?? (sample ? 'contain' : definition.imageFit ?? 'contain') };
 }
 
 export function faceTextColor(face: BadgeFace, definition: FaceDefinition) {

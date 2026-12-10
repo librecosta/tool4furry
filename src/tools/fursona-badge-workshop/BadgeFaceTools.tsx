@@ -57,7 +57,7 @@ function FaceAssets({ side, face, definition, images, cutout, edit, commit, loca
     {definition.fields.includes('image') && <>
       <BadgeImageImport compact target={[side, 'image']} reference={face.image} images={images} t={t}
         label={full ? 'fursona-badge-workshop.importFullArt' : 'fursona-badge-workshop.importCharacter'} />
-      {face.image && <>
+      {images.visibleReference(face.image) && <>
         <SegmentedControl label={t('fursona-badge-workshop.imageFit')} value={fit} layout="fill" density="compact"
           items={[
             { value: 'contain', label: t('fursona-badge-workshop.contain') },

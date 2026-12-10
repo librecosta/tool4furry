@@ -2,8 +2,9 @@ import '@fontsource/ibm-plex-mono/latin-600.css';
 import { toBlob } from '../image/browser-codec';
 import { contrast, rgb } from '../image/color';
 import { mime, type NativeImageFormat } from '../image/types';
-import { isSlot, type CharacterArt } from './templates';
-import { slots, type Colors, type Palette, type Slot } from './palette';
+import { drawCharacter } from './character-art';
+import type { CharacterArt } from './templates';
+import { slots, type Palette, type Slot } from './palette';
 
 export const cardSize = { width: 1600, height: 1000 };
 const strip = [36, 28, 9, 9, 9, 9];
@@ -14,7 +15,6 @@ const bottom = cardSize.height - top;
 const gap = 48;
 const columnWidth = cardSize.width - inset * 2 - gap;
 const infoWidth = Math.round(columnWidth * 0.56);
-const vectorPaths = new WeakMap<CharacterArt, Path2D[]>();
 type CardCopy = Pick<Palette, 'name' | 'description'>;
 type CardContent = CardCopy & Pick<Palette, 'cardBackground' | 'colors'>;
 type CardLabels = Record<Slot, string>;
@@ -83,24 +83,6 @@ function drawBrand(ctx: CanvasRenderingContext2D, brand: CardBrand, x: number, y
     brand.color = color;
   }
   ctx.drawImage(canvas, x - 6, y);
-}
-
-function drawCharacter(ctx: CanvasRenderingContext2D, art: CharacterArt, colors: Colors, x: number, y: number, scale: number) {
-  let paths = vectorPaths.get(art);
-  if (!paths) {
-    paths = art.paths.map(shape => new Path2D(shape.d));
-    vectorPaths.set(art, paths);
-  }
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  for (const [index, { fill, opacity }] of art.paths.entries()) {
-    const path = paths[index];
-    ctx.globalAlpha = opacity ?? 1;
-    ctx.fillStyle = isSlot(fill) ? colors[fill] : fill;
-    ctx.fill(path, 'evenodd');
-  }
-  ctx.restore();
 }
 
 function tile(ctx: CanvasRenderingContext2D, color: string, x: number, y: number, w: number, h: number, radius: number) {
