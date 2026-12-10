@@ -6,9 +6,22 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { BadgePhysical, BadgeSide, Finish } from './badge-document';
 import { badgeGeometry, badgeHardware, lanyardGeometry } from './geometry';
+import { badgeBumpMap, bumpTileMm, finishPresets } from './surface-finishes';
 
 export const cameraViews = ['front', 'back', 'focus', 'full'] as const;
 export type CameraView = (typeof cameraViews)[number];
+
+const lightingPresets = {
+  studio: { ambient: 0.65, key: 0.76, keyPosition: [-170, 280, 260], fill: 0.5, fillPosition: [130, 180, -190], environment: 0.73 },
+  soft: { ambient: 1.02, key: 0.49, keyPosition: [-85, 185, 340], fill: 0.49, fillPosition: [85, 185, -340], environment: 0.55 },
+  side: { ambient: 0.38, key: 1.55, keyPosition: [-440, 75, 130], fill: 0.24, fillPosition: [160, 130, -225], environment: 0.91 },
+} as const;
+const sceneBackgrounds = { light: '#e5e7eb', gray: '#777982', dark: '#2d2e34' } as const;
+export type BadgeObservation = Readonly<{
+  lighting: keyof typeof lightingPresets;
+  background: keyof typeof sceneBackgrounds;
+}>;
+export const initialObservation: BadgeObservation = { lighting: 'studio', background: 'dark' };
 
 const directions: Record<CameraView, Vector3> = {
   front: new Vector3(0, 0, 1),
@@ -85,20 +98,31 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   }
 
   const scene = new Scene();
-  scene.background = new Color('#2d2e34');
+  const background = new Color(sceneBackgrounds[initialObservation.background]);
+  scene.background = background;
   scene.environment = environment.texture;
-  scene.environmentIntensity = 0.73;
-  scene.add(new HemisphereLight('#f9f9ff', '#aaa4ab', 0.65));
-  const key = new DirectionalLight('#fffaf6', 0.76);
-  key.position.set(-170, 280, 260);
-  const fill = new DirectionalLight('#eef0ff', 0.5);
-  fill.position.set(130, 180, -190);
-  scene.add(key, fill);
+  const ambient = new HemisphereLight('#f9f9ff', '#aaa4ab');
+  const key = new DirectionalLight('#fffaf6');
+  const fill = new DirectionalLight('#eef0ff');
+  scene.add(ambient, key, fill);
+
+  function applyLighting(light: BadgeObservation['lighting']) {
+    const settings = lightingPresets[light];
+    ambient.intensity = settings.ambient;
+    key.intensity = settings.key;
+    key.position.fromArray(settings.keyPosition);
+    fill.intensity = settings.fill;
+    fill.position.fromArray(settings.fillPosition);
+    scene.environmentIntensity = settings.environment;
+  }
+
+  applyLighting(initialObservation.lighting);
 
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const front = new MeshPhysicalMaterial();
   const back = new MeshPhysicalMaterial();
   const edge = new MeshPhysicalMaterial({ color: '#c8c5cd' });
+  const bumpMaps = { frosted: badgeBumpMap('frosted'), grain: badgeBumpMap('grain') };
   const metal = new MeshStandardMaterial({ color: '#a6a8b2', metalness: 0.9, roughness: 0.3 });
   const print = new MeshStandardMaterial({ roughness: 0.88 });
   const fabric = new MeshStandardMaterial({ side: BackSide, roughness: 0.88 });
@@ -147,6 +171,16 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     invalidate();
   }
 
+  function refit() {
+    if (!fittedDistance) {
+      frame();
+      return;
+    }
+    const offset = camera.position.clone().sub(controls.target);
+    const zoom = offset.length() / fittedDistance;
+    frame(offset.normalize(), zoom);
+  }
+
   function updateBounds() {
     badgeBounds.makeEmpty();
     fullBounds.makeEmpty();
@@ -156,19 +190,18 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     if (attachment.visible) badgeBounds.expandByObject(hardware);
     fullBounds.copy(badgeBounds);
     if (attachment.visible && ribbon) fullBounds.expandByObject(ribbon);
-    frame();
+    refit();
   }
 
   function resize() {
     if (!active || contextLost) return;
     const { clientWidth: width, clientHeight: height } = viewport;
     if (!width || !height) return;
-    const offset = camera.position.clone().sub(controls.target);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(width, height, false);
-    if (fittedDistance) frame(offset.clone().normalize(), offset.length() / fittedDistance);
+    if (fittedDistance) refit();
     invalidate();
   }
 
@@ -207,6 +240,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       }
       badge = new Mesh(badgeGeometry(physical), [front, back, edge]);
       scene.add(badge);
+      for (const texture of Object.values(bumpMaps)) texture.repeat.set(physical.width / bumpTileMm, physical.height / bumpTileMm);
       attachment.position.y = physical.height / 2;
       updateBounds();
     },
@@ -226,12 +260,29 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       updateBounds();
     },
     setFinish(finish: Finish) {
-      const glossy = finish === 'glossy';
+      const preset = finishPresets[finish];
+      const bump = preset.bump ? bumpMaps[preset.bump] : null;
       for (const material of [front, back, edge]) {
-        material.roughness = glossy ? 0.23 : 0.86;
-        material.clearcoat = glossy ? 0.9 : 0;
-        material.clearcoatRoughness = glossy ? 0.08 : 0.8;
+        material.roughness = preset.roughness;
+        material.clearcoat = preset.clearcoat;
+        material.clearcoatRoughness = preset.clearcoatRoughness;
+        // The cap UVs follow the physical size. The unprinted cut edge
+        // keeps its own UVs and the finish's roughness.
+        const map = material === edge ? null : bump;
+        if (material.bumpMap !== map) {
+          material.bumpMap = map;
+          material.needsUpdate = true;
+        }
+        material.bumpScale = map ? preset.bumpScale : 0;
       }
+      invalidate();
+    },
+    setLighting(light: BadgeObservation['lighting']) {
+      applyLighting(light);
+      invalidate();
+    },
+    setBackground(color: BadgeObservation['background']) {
+      background.set(sceneBackgrounds[color]);
       invalidate();
     },
     updateArtwork(side: BadgeSide | 'lanyard', lanyardColor?: string) {
@@ -265,6 +316,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       clearHardware();
       for (const material of [front, back, edge, metal, print, fabric]) material.dispose();
       Object.values(printed).forEach(material => material.map?.dispose());
+      Object.values(bumpMaps).forEach(texture => texture.dispose());
       environment.dispose();
       scene.clear();
       renderer.dispose();

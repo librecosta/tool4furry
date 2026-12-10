@@ -4,6 +4,7 @@ import type { BadgeFace, BadgeInfo, BadgePhysical, ImageComposition } from './ba
 export type Rect = Readonly<{ x: number; y: number; width: number; height: number }>;
 export type BadgeQr = ReturnType<typeof QRCode.create>['modules'];
 export type FaceArt = { image?: ImageBitmap; background?: ImageBitmap };
+type FaceSize = Pick<BadgePhysical, 'width' | 'height' | 'orientation'>;
 
 export function encodeBadgeQr(link: string) {
   const text = link.trim();
@@ -42,7 +43,7 @@ export function faceText(info: BadgeInfo) {
   ].filter(line => line.value);
 }
 
-export function faceLayout(physical: BadgePhysical, face: BadgeFace, qr?: BadgeQr | null) {
+export function faceLayout(physical: FaceSize, face: BadgeFace, qr?: BadgeQr | null) {
   const { width, height, orientation } = physical;
   const box = (x: number, y: number, w: number, h: number): Rect =>
     ({ x: x * width, y: y * height, width: w * width, height: h * height });
@@ -180,7 +181,7 @@ export function drawBadgeQr(context: CanvasRenderingContext2D, qr: BadgeQr, box:
   context.restore();
 }
 
-export function renderFace(canvas: HTMLCanvasElement, physical: BadgePhysical, face: BadgeFace,
+export function renderFace(canvas: HTMLCanvasElement, physical: FaceSize, face: BadgeFace,
   assets: FaceArt, qr: BadgeQr | null | undefined, font: string, resolution: number) {
   const { width, height } = physical;
   const density = resolution / Math.max(width, height);

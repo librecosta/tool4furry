@@ -5,7 +5,7 @@ import { Button } from '../../ui/Button';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { faceLayout, faceText, renderFace, renderLanyard, type BadgeQr, type FaceArt } from './artwork';
 import type { BadgeDocument, BadgeFace, BadgePhysical, BadgeSide, WorkshopView } from './badge-document';
-import { cameraViews, createBadgeScene, type BadgeScene, type CameraView } from './badge-scene';
+import { cameraViews, createBadgeScene, type BadgeObservation, type BadgeScene, type CameraView } from './badge-scene';
 import { printPeriod } from './geometry';
 import { FlatArtwork, type ArtworkDrag } from './FlatArtwork';
 import s from './workshop.module.scss';
@@ -34,20 +34,22 @@ function paint(canvas: HTMLCanvasElement, text: string, draw: (font: string) => 
 function useFaceArtwork(side: BadgeSide, target: RefObject<HTMLCanvasElement | null>,
   scene: RefObject<BadgeScene | null>, physical: BadgePhysical, face: BadgeFace, assets: FaceArt, qr?: BadgeQr | null) {
   const { image, background } = assets;
+  const { width, height, orientation } = physical;
   useEffect(() => {
     const canvas = target.current;
     if (!canvas) return;
     const text = face.image && face.imageComposition.placement === 'full' ? '' : faceText(face.info).map(line => line.value).join(' ');
     return paint(canvas, text, font => {
-      renderFace(canvas, physical, face, { image, background }, qr, font, 960);
+      renderFace(canvas, { width, height, orientation }, face, { image, background }, qr, font, 960);
       scene.current?.updateArtwork(side);
     });
-  }, [side, target, scene, physical, face, image, background, qr]);
+  }, [side, target, scene, width, height, orientation, face, image, background, qr]);
 }
 
-export function BadgePreview({ design, art, qrs, activeView, move, finishMove, t }: {
+export function BadgePreview({ design, art, qrs, activeView, observation, move, finishMove, t }: {
   design: BadgeDocument; art: Record<BadgeSide, FaceArt>; qrs: Record<BadgeSide, BadgeQr | null | undefined>;
   activeView: WorkshopView;
+  observation: BadgeObservation;
   move: (side: BadgeSide, x: number, y: number, preview: boolean) => void;
   finishMove: (side: BadgeSide, cancel: boolean) => void;
   t: Translate;
@@ -60,6 +62,7 @@ export function BadgePreview({ design, art, qrs, activeView, move, finishMove, t
   const [unavailable, setUnavailable] = useState(false);
   const [view, setView] = useState<CameraView>('focus');
   const { physical, finish } = design;
+  const { lighting, background } = observation;
   const { width, length, visible, color, print, printColor } = design.lanyard;
 
   useEffect(() => {
@@ -82,6 +85,8 @@ export function BadgePreview({ design, art, qrs, activeView, move, finishMove, t
   useEffect(() => scene.current?.setLanyardShape(width, length), [width, length]);
   useEffect(() => scene.current?.setLanyardVisible(visible), [visible]);
   useEffect(() => scene.current?.setFinish(finish), [finish]);
+  useEffect(() => scene.current?.setLighting(lighting), [lighting]);
+  useEffect(() => scene.current?.setBackground(background), [background]);
   useFaceArtwork('front', front, scene, physical, design.front, art.front, qrs.front);
   useFaceArtwork('back', back, scene, physical, design.back, art.back, qrs.back);
   useEffect(() => {

@@ -4,12 +4,20 @@ export const badgeSizes = {
   large: [101.6, 152.4],
 } as const;
 
-export type BadgeSize = keyof typeof badgeSizes;
+export type BadgeSize = keyof typeof badgeSizes | 'custom';
 export type Orientation = 'portrait' | 'landscape';
 export type BadgeSide = 'front' | 'back';
 export type WorkshopView = '3d' | BadgeSide | 'lanyard';
 export type ImageSlot = 'image' | 'backgroundImage';
-export type Finish = 'glossy' | 'matte';
+export type Finish = 'glossy' | 'matte' | 'frosted' | 'grain';
+
+export const badgeLimits = {
+  dimension: { min: 30, max: 250 },
+  thickness: { min: 0.5, max: 5, step: 0.1 },
+  cornerRadius: 12,
+} as const;
+
+export type BadgeEdges = Readonly<{ short: number; long: number }>;
 
 // All lengths in the document and the Three.js scene are in millimeters.
 export type BadgePhysical = Readonly<{
@@ -17,6 +25,7 @@ export type BadgePhysical = Readonly<{
   orientation: Orientation;
   width: number;
   height: number;
+  customSize?: BadgeEdges;
   thickness: number;
   cornerRadius: number;
   hole: Readonly<{ radius: number; topInset: number }>;
@@ -63,15 +72,32 @@ export type BadgeDocument = Readonly<{
   }>;
 }>;
 
-export function badgePhysical(preset: BadgeSize, orientation: Orientation): BadgePhysical {
-  const [short, long] = badgeSizes[preset];
+const defaultDetails = { thickness: 1.2, cornerRadius: 4, hole: { radius: 2.6, topInset: 7 } };
+
+function customEdges(previous?: BadgePhysical, requested?: BadgeEdges): BadgeEdges {
+  const source = requested ?? previous?.customSize ?? {
+    short: previous ? Math.min(previous.width, previous.height) : badgeSizes.art[0],
+    long: previous ? Math.max(previous.width, previous.height) : badgeSizes.art[1],
+  };
+  const { min, max } = badgeLimits.dimension;
+  const clamp = (value: number) => Math.min(Math.max(value, min), max);
+  return { short: clamp(Math.min(source.short, source.long)), long: clamp(Math.max(source.short, source.long)) };
+}
+
+export function badgePhysical(preset: BadgeSize, orientation: Orientation, previous?: BadgePhysical, requested?: BadgeEdges): BadgePhysical {
+  let customSize = previous?.customSize;
+  let sides: readonly [number, number];
+  if (preset === 'custom') {
+    customSize = customEdges(previous, requested);
+    sides = [customSize.short, customSize.long];
+  } else {
+    sides = badgeSizes[preset];
+  }
+  const [short, long] = sides;
   return {
-    preset, orientation,
+    ...(previous ?? defaultDetails), preset, orientation, customSize,
     width: orientation === 'portrait' ? short : long,
     height: orientation === 'portrait' ? long : short,
-    thickness: 1.2,
-    cornerRadius: 4,
-    hole: { radius: 2.6, topInset: 7 },
   };
 }
 

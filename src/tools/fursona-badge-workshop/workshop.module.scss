@@ -23,6 +23,8 @@
     @include workbench.field-stack;
   }
 
+  .panelTitle { @include workbench.panel-title; }
+
   .toolbar {
     @include workbench.panel(var(--t4f-space-8));
     @include workbench.toolbar;

@@ -5,6 +5,14 @@ import {
 import type { BadgePhysical } from './badge-document';
 
 function roundedOutline(path: Path, halfWidth: number, halfHeight: number, radius: number) {
+  if (radius === 0) {
+    path.moveTo(-halfWidth, -halfHeight);
+    path.lineTo(halfWidth, -halfHeight);
+    path.lineTo(halfWidth, halfHeight);
+    path.lineTo(-halfWidth, halfHeight);
+    path.closePath();
+    return;
+  }
   path.moveTo(-halfWidth + radius, -halfHeight);
   path.lineTo(halfWidth - radius, -halfHeight);
   path.absarc(halfWidth - radius, -halfHeight + radius, radius, -Math.PI / 2, 0);
@@ -19,7 +27,7 @@ function roundedOutline(path: Path, halfWidth: number, halfHeight: number, radiu
 
 export function badgeGeometry({ width, height, thickness, cornerRadius, hole }: BadgePhysical) {
   const shape = new Shape();
-  roundedOutline(shape, width / 2, height / 2, cornerRadius);
+  roundedOutline(shape, width / 2, height / 2, Math.max(0, Math.min(cornerRadius, width / 2, height / 2)));
   const opening = new Path();
   opening.absarc(0, height / 2 - hole.topInset, hole.radius, 0, Math.PI * 2, true);
   shape.holes.push(opening);
