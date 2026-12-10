@@ -5,7 +5,8 @@ import type { Translate } from '../../i18n/runtime';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { CanvasToolButton } from '../image/CanvasToolButton';
 import { faceLayout, faceText, renderFace, renderLanyard, type ArtworkSize, type BadgeQr, type FaceArt } from './artwork';
-import type { BadgeDocument, BadgeFace, BadgeSide, LanyardPrint, LanyardSide, WorkshopView } from './badge-document';
+import { BadgeAppearanceTools } from './BadgeAppearanceTools';
+import type { BadgeDocument, BadgeFace, BadgeSide, Finish, LanyardPrint, LanyardSide, WorkshopView } from './badge-document';
 import { badgeSurface, faceCutoutCss, type BadgeSurface } from './badge-outline';
 import { cameraViews, createBadgeScene, type BadgeObservation, type BadgeScene, type CameraMode, type CameraView } from './badge-scene';
 import { FlatArtwork, type ArtworkDrag } from './FlatArtwork';
@@ -84,10 +85,13 @@ function useLanyardArtwork(side: LanyardSide, target: RefObject<HTMLCanvasElemen
 }
 
 export function BadgePreview({ design, art, qrs, activeView, observation, move, finishMove, lanyardSide, patterns, locale, t,
-  productCapture, onProductViewport }: {
+  productCapture, onProductViewport, changeFinish, changeObservation, toggleLanyard }: {
   design: BadgeDocument; art: Record<BadgeSide, FaceArt>; qrs: Record<BadgeSide, BadgeQr | null | undefined>;
   activeView: WorkshopView;
   observation: BadgeObservation;
+  changeFinish: (value: Finish) => void;
+  changeObservation: (change: Partial<BadgeObservation>) => void;
+  toggleLanyard: () => void;
   move: (side: BadgeSide, x: number, y: number, preview: boolean) => void;
   finishMove: (side: BadgeSide, cancel: boolean) => void;
   lanyardSide: LanyardSide; patterns: Record<LanyardSide, ImageBitmap | undefined>; locale: string; t: Translate;
@@ -187,18 +191,18 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
         {unavailable && <div className={s.viewportError}><InlineAlert tone="danger" announce="polite">
           {t('fursona-badge-workshop.webgl')}
         </InlineAlert></div>}
-        <div className={`${s.viewportTools} ${s.viewportModes}`} role="group" aria-label={t('fursona-badge-workshop.cameraMode')}>
+        <div className={`${s.cornerTools} ${s.cameraCorner}`} role="group" aria-label={t('fursona-badge-workshop.cameraMode')}>
           <CanvasToolButton label={t('fursona-badge-workshop.rotate')} icon={ArrowsClockwiseIcon}
             pressed={mode === 'rotate'} disabled={unavailable} onClick={() => chooseMode('rotate')} />
           <CanvasToolButton label={t('fursona-badge-workshop.pan')} icon={HandPalmIcon}
             pressed={mode === 'pan'} disabled={unavailable} onClick={() => chooseMode('pan')} />
-        </div>
-        <div className={`${s.viewportTools} ${s.viewportActions}`} role="group" aria-label={t('fursona-badge-workshop.camera')}>
           {cameraViews.map(next => <CanvasToolButton key={next} label={t(cameraActions[next].label)} icon={cameraActions[next].icon}
             pressed={view === next} disabled={unavailable} onClick={() => chooseView(next)} />)}
           <CanvasToolButton label={t('fursona-badge-workshop.reset')} icon={ArrowCounterClockwiseIcon}
             disabled={unavailable} onClick={() => scene.current?.setView(view)} />
         </div>
+        <BadgeAppearanceTools finish={finish} observation={observation} lanyardVisible={visible}
+          changeFinish={changeFinish} changeObservation={changeObservation} toggleLanyard={toggleLanyard} t={t} />
       </>}
       <FlatArtwork id="front" canvas={front} label={t('fursona-badge-workshop.front')} active={activeView === 'front'}
         width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'front')} drag={dragFor('front')} t={t} />

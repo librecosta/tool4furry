@@ -231,9 +231,68 @@
     border-radius: var(--t4f-radius-md);
   }
 
-  .viewportModes {
+  .cornerTools {
+    --tool-size: var(--t4f-compact-button-height, 34px);
+    --rail-size: calc(var(--tool-size) + 2 * var(--t4f-space-4));
+    --rail-corner: var(--t4f-radius-sm);
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    grid-auto-rows: var(--tool-size);
+    gap: var(--t4f-space-4);
+    padding: var(--t4f-space-4);
+    isolation: isolate;
+    pointer-events: none;
+    filter: drop-shadow(var(--t4f-shadow-soft));
+
+    // One surface for the whole L. The empty cells still accept canvas gestures.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: var(--t4f-radius-md);
+      background-color: var(--t4f-surface-floating);
+      clip-path: polygon(
+        0 0, 100% 0, 100% calc(var(--rail-size) - var(--rail-corner)),
+        calc(100% - var(--rail-corner)) var(--rail-size),
+        calc(var(--rail-size) + var(--rail-corner)) var(--rail-size),
+        var(--rail-size) calc(var(--rail-size) + var(--rail-corner)),
+        var(--rail-size) calc(100% - var(--rail-corner)),
+        calc(var(--rail-size) - var(--rail-corner)) 100%, 0 100%
+      );
+    }
+
+    > button { pointer-events: auto; }
+
+    @media (max-width: 22rem) { --t4f-compact-button-height: 30px; }
+  }
+
+  .cameraCorner {
     inset-block-start: var(--t4f-space-12);
-    inset-inline-start: var(--t4f-space-12);
+    left: var(--t4f-space-12);
+    grid-template-columns: repeat(2, var(--tool-size));
+
+    > button { grid-column: 1; }
+    > button:nth-child(2) { grid-area: 1 / 2; }
+  }
+
+  .appearanceCorner {
+    inset-block-end: var(--t4f-space-12);
+    right: var(--t4f-space-12);
+    grid-template-columns: repeat(6, var(--tool-size));
+
+    &::before { transform: rotate(180deg); }
+    > button:nth-child(-n + 5) { grid-column: 6; }
+    > button:nth-child(n + 6) { grid-row: 6; }
+  }
+
+  .sceneSwatch {
+    inline-size: 18px;
+    block-size: 18px;
+    border: 1px solid var(--t4f-border-strong);
+    border-radius: var(--t4f-radius-sm);
+    forced-color-adjust: none;
   }
   .viewportActions {
     inset-block-end: var(--t4f-space-12);

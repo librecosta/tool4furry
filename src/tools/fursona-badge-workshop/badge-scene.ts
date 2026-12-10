@@ -20,7 +20,7 @@ const lightingPresets = {
   soft: { ambient: 1.02, key: 0.49, keyPosition: [-85, 185, 340], fill: 0.49, fillPosition: [85, 185, -340], environment: 0.55 },
   side: { ambient: 0.38, key: 1.55, keyPosition: [-440, 75, 130], fill: 0.24, fillPosition: [160, 130, -225], environment: 0.91 },
 } as const;
-const sceneBackgrounds = { light: '#e5e7eb', gray: '#777982', dark: '#2d2e34' } as const;
+export const sceneBackgrounds = { light: '#e5e7eb', gray: '#777982', dark: '#2d2e34' } as const;
 export type BadgeObservation = Readonly<{
   lighting: keyof typeof lightingPresets;
   background: keyof typeof sceneBackgrounds;

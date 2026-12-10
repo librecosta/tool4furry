@@ -1,10 +1,11 @@
 import type { Icon } from '@phosphor-icons/react';
+import { isValidElement, type ReactElement } from 'react';
 import { IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
 
 export function CanvasToolButton({ label, icon: Icon, onClick, pressed, disabled, shortcut, size = 'compact' }: {
   label: string;
-  icon: Icon;
+  icon: Icon | ReactElement;
   onClick: () => void;
   pressed?: boolean;
   disabled?: boolean;
@@ -15,7 +16,7 @@ export function CanvasToolButton({ label, icon: Icon, onClick, pressed, disabled
   return <Tooltip content={key ? <>{label} · <kbd>{key.label}</kbd></> : label}>
     <IconButton label={label} size={size} variant="ghost" onClick={onClick} aria-pressed={pressed}
       aria-keyshortcuts={key?.aria} disabled={disabled}>
-      <Icon size={size === 'sm' ? 20 : 18} aria-hidden />
+      {isValidElement(Icon) ? Icon : <Icon size={size === 'sm' ? 20 : 18} aria-hidden />}
     </IconButton>
   </Tooltip>;
 }

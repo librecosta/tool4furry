@@ -48,7 +48,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const [contourStatus, setContourStatus] = useState<ContourStatus>();
   const contourRequest = useRef(0);
   const design = history.present;
-  const { physical, finish, lanyard } = design;
+  const { physical, lanyard } = design;
   const shape = pendingSilhouette ? 'silhouette' : physical.shape;
   const contourSource = design.front.imageComposition.placement === 'character' ? design.front.image?.id : undefined;
 
@@ -199,6 +199,9 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       <BadgePreview design={design} art={{ front: imageArt('front'), back: imageArt('back') }} qrs={qrs} activeView={view}
         observation={observation} lanyardSide={lanyardSide} locale={locale} t={t}
         productCapture={productCapture} onProductViewport={setProductViewport}
+        changeFinish={next => dispatch({ type: 'edit', update: current => ({ ...current, finish: next }) })}
+        changeObservation={change => setObservation(current => ({ ...current, ...change }))}
+        toggleLanyard={() => editLanyard(current => ({ ...current, visible: !current.visible }))}
         patterns={{ outer: images.bitmap(lanyard.outer.image), inner: images.bitmap(lanyard.inner.image) }}
         move={(side, offsetX, offsetY, preview) => editFace(side, face => ({
           ...face, imageComposition: { ...face.imageComposition, offsetX, offsetY },
@@ -206,14 +209,10 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
         finishMove={(side, cancel) => dispatch({ type: cancel ? 'cancel' : 'commit', key: faceGroup(side, 'position') })} />
 
       <aside key={view} className={s.settings} aria-label={t('fursona-badge-workshop.parameters')}>
-        {view === '3d' && <Badge3dSettings physical={physical} finish={finish} observation={observation}
-          showLanyard={lanyard.visible} t={t} locale={locale} editPhysical={editPhysical}
+        {view === '3d' && <Badge3dSettings physical={physical} t={t} locale={locale} editPhysical={editPhysical}
           shape={shape} selectShape={selectShape} contourSource={contourSource} contourStatus={contourStatus}
           generateContour={() => void generateContour()}
-          commitPhysical={group => dispatch({ type: 'commit', key: physicalGroup(group) })}
-          changeFinish={next => dispatch({ type: 'edit', update: current => ({ ...current, finish: next }) })}
-          changeObservation={change => setObservation(current => ({ ...current, ...change }))}
-          changeLanyard={visible => editLanyard(current => ({ ...current, visible }))} />}
+          commitPhysical={group => dispatch({ type: 'commit', key: physicalGroup(group) })} />}
 
         {(view === 'front' || view === 'back') && <BadgeFaceSettings key={view} side={view} face={design[view]}
           images={images} cutout={cutout} orientation={physical.orientation} qrError={qrs[view] === null} t={t} locale={locale}
