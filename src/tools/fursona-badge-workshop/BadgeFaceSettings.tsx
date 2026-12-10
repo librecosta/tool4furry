@@ -7,7 +7,11 @@ import { SegmentedControl } from '../../ui/SegmentedControl';
 import { SliderField } from '../../ui/SliderField';
 import { TextAreaField, TextField } from '../../ui/TextField';
 import { BadgeColorField } from './BadgeColorField';
-import { imageComposition, type BadgeFace, type BadgeInfo, type BadgeSide, type ImageComposition, type ImageSlot } from './badge-document';
+import { BadgeFaceChoices } from './BadgeFaceChoices';
+import {
+  badgeColorFields, imageComposition, placeBadgeImage, type BadgeColorFieldName, type BadgeFace, type BadgeInfo,
+  type BadgeSide, type ImageComposition, type ImageSlot, type Orientation,
+} from './badge-document';
 import { badgeImageAccept, type BadgeImages } from './use-badge-images';
 import s from './workshop.module.scss';
 
@@ -22,6 +26,12 @@ const importLabels = {
     replace: 'fursona-badge-workshop.replaceBackground',
     remove: 'fursona-badge-workshop.removeBackground',
   },
+} as const;
+const colorLabels = {
+  background: 'fursona-badge-workshop.background',
+  decoration: 'fursona-badge-workshop.decoration',
+  accent: 'fursona-badge-workshop.accent',
+  textColor: 'fursona-badge-workshop.textColor',
 } as const;
 
 function ImageImport({ side, face, slot, images, t }: {
@@ -56,8 +66,8 @@ function ImageImport({ side, face, slot, images, t }: {
   );
 }
 
-export function BadgeFaceSettings({ side, face, images, qrError, edit, commit, locale, t }: {
-  side: BadgeSide; face: BadgeFace; images: BadgeImages; qrError: boolean;
+export function BadgeFaceSettings({ side, face, images, orientation, qrError, edit, commit, locale, t }: {
+  side: BadgeSide; face: BadgeFace; images: BadgeImages; orientation: Orientation; qrError: boolean;
   edit: (update: (face: BadgeFace) => BadgeFace, group?: string) => void;
   commit: (group: string) => void;
   locale: string; t: Translate;
@@ -71,13 +81,14 @@ export function BadgeFaceSettings({ side, face, images, qrError, edit, commit, l
     onChange: (value: string) => edit(current => ({ ...current, info: { ...current.info, [field]: value } }), field),
     onBlur: () => commit(field),
   });
-  const color = (field: 'background' | 'textColor') => ({
+  const color = (field: BadgeColorFieldName) => ({
     t, locale, color: face[field],
     change: (value: string) => edit(current => ({ ...current, [field]: value }), field),
     commit: () => commit(field),
   });
   return (
     <>
+      <BadgeFaceChoices face={face} orientation={orientation} edit={edit} t={t} />
       <section className={s.panel} aria-label={t('fursona-badge-workshop.artwork')}>
         <ImageImport side={side} face={face} slot="image" images={images} t={t} />
         {face.image && <>
@@ -86,9 +97,7 @@ export function BadgeFaceSettings({ side, face, images, qrError, edit, commit, l
               { value: 'character', label: t('fursona-badge-workshop.characterImage') },
               { value: 'full', label: t('fursona-badge-workshop.fullArtwork') },
             ]}
-            onValueChange={value => {
-              if (value !== placement) edit(current => ({ ...current, imageComposition: imageComposition(value) }));
-            }} />
+            onValueChange={value => edit(current => placeBadgeImage(current, value))} />
           <SegmentedControl label={t('fursona-badge-workshop.imageFit')} value={fit} layout="fill"
             items={[
               { value: 'contain', label: t('fursona-badge-workshop.contain') },
@@ -114,8 +123,8 @@ export function BadgeFaceSettings({ side, face, images, qrError, edit, commit, l
           error={qrError ? t('fursona-badge-workshop.qrError') : undefined} />
       </section>}
       <section className={s.panel} aria-label={t('fursona-badge-workshop.appearance')}>
-        <BadgeColorField label={t('fursona-badge-workshop.background')} {...color('background')} />
-        {showInfo && <BadgeColorField label={t('fursona-badge-workshop.textColor')} {...color('textColor')} />}
+        {badgeColorFields.map(field =>
+          <BadgeColorField key={field} label={t(colorLabels[field])} {...color(field)} />)}
         <ImageImport side={side} face={face} slot="backgroundImage" images={images} t={t} />
       </section>
     </>

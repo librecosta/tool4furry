@@ -57,6 +57,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       imageComposition: slot === 'image'
         ? { ...imageComposition(face.imageComposition.placement), fit: face.imageComposition.fit }
         : face.imageComposition,
+      alternateComposition: slot === 'image' ? undefined : face.alternateComposition,
     }));
   });
   const frontQr = useMemo(() => encodeBadgeQr(design.front.info.qrLink), [design.front.info.qrLink]);
@@ -137,7 +138,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
           changeLanyard={visible => editLanyard({ visible })} />}
 
         {(view === 'front' || view === 'back') && <BadgeFaceSettings key={view} side={view} face={design[view]}
-          images={images} qrError={qrs[view] === null} t={t} locale={locale}
+          images={images} orientation={physical.orientation} qrError={qrs[view] === null} t={t} locale={locale}
           edit={(update, key) => editFace(view, update, key)}
           commit={key => dispatch({ type: 'commit', key: faceGroup(view, key) })} />}
 

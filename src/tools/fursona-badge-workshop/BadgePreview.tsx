@@ -34,16 +34,16 @@ function paint(canvas: HTMLCanvasElement, text: string, draw: (font: string) => 
 function useFaceArtwork(side: BadgeSide, target: RefObject<HTMLCanvasElement | null>,
   scene: RefObject<BadgeScene | null>, physical: BadgePhysical, face: BadgeFace, assets: FaceArt, qr?: BadgeQr | null) {
   const { image, background } = assets;
-  const { width, height, orientation } = physical;
+  const { width, height, orientation, hole } = physical;
   useEffect(() => {
     const canvas = target.current;
     if (!canvas) return;
     const text = face.image && face.imageComposition.placement === 'full' ? '' : faceText(face.info).map(line => line.value).join(' ');
     return paint(canvas, text, font => {
-      renderFace(canvas, { width, height, orientation }, face, { image, background }, qr, font, 960);
+      renderFace(canvas, { width, height, orientation, hole }, face, { image, background }, qr, font, 960);
       scene.current?.updateArtwork(side);
     });
-  }, [side, target, scene, width, height, orientation, face, image, background, qr]);
+  }, [side, target, scene, width, height, orientation, hole, face, image, background, qr]);
 }
 
 export function BadgePreview({ design, art, qrs, activeView, observation, move, finishMove, t }: {

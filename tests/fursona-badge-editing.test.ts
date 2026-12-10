@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { encodeBadgeQr, faceLayout, faceText, positionArtwork } from '../src/tools/fursona-badge-workshop/artwork';
-import { badgePhysical, imageComposition, initialBadge, type BadgeDocument } from '../src/tools/fursona-badge-workshop/badge-document';
+import { encodeBadgeQr, faceLayout, faceText, positionArtwork, type Rect } from '../src/tools/fursona-badge-workshop/artwork';
+import {
+  badgePhysical, badgeTemplates, badgeThemes, imageComposition, initialBadge, placeBadgeImage, type BadgeDocument,
+} from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeHistory, historyLimit, initialHistory, referencedBadgeImages } from '../src/tools/fursona-badge-workshop/badge-history';
 
 const photo = { id: 'photo', name: 'character.png' };
@@ -75,5 +77,57 @@ describe('badge artwork layout', () => {
       const full = faceLayout(physical, { ...face, imageComposition: imageComposition('full') }, link);
       expect(full).toEqual({ image: { x: 0, y: 0, width: physical.width, height: physical.height } });
     }
+  });
+
+  it('packs each template without collisions or empty slots at supported sizes and orientations', () => {
+    const link = encodeBadgeQr('https://example.org/kiri');
+    const info = { name: 'Kiri', species: 'Fox', pronouns: 'she/her', description: 'Trail runner', social: '@kiri', qrLink: '' };
+    const blank = initialBadge.front.info;
+    for (const orientation of ['portrait', 'landscape'] as const) {
+      for (const edges of [{ short: 30, long: 30 }, { short: 30, long: 250 }, { short: 76.2, long: 101.6 }]) {
+        const physical = badgePhysical('custom', orientation, undefined, edges);
+        const distinct = new Set();
+        for (const template of badgeTemplates) {
+          for (const image of [undefined, photo]) {
+            for (const content of [blank, { ...blank, name: info.name }, { ...blank, description: info.description }, info]) {
+              for (const qr of [undefined, link]) {
+                const layout = faceLayout(physical, { ...initialBadge.front, template, image, info: content }, qr);
+                const { image: frame, info: identity, details, qrBox } = layout;
+                if (image && qr && content === info) distinct.add(JSON.stringify([frame, identity, details, qrBox]));
+                const boxes = [frame, identity, details, qrBox].filter((box): box is Rect => !!box);
+                expect(!!frame).toBe(!!image);
+                expect(!!qrBox).toBe(!!qr);
+                expect(!!(identity || details)).toBe(content !== blank);
+                for (const [index, box] of boxes.entries()) {
+                  expect(box.x).toBeGreaterThan(0);
+                  expect(box.y).toBeGreaterThan(physical.hole.topInset + physical.hole.radius);
+                  expect(box.width).toBeGreaterThan(0);
+                  expect(box.height).toBeGreaterThan(0);
+                  expect(box.x + box.width).toBeLessThan(physical.width);
+                  expect(box.y + box.height).toBeLessThan(physical.height);
+                  for (const other of boxes.slice(index + 1)) {
+                    const overlapX = Math.min(box.x + box.width, other.x + other.width) - Math.max(box.x, other.x);
+                    const overlapY = Math.min(box.y + box.height, other.y + other.height) - Math.max(box.y, other.y);
+                    expect(Math.min(overlapX, overlapY)).toBeLessThanOrEqual(0);
+                  }
+                }
+              }
+            }
+          }
+        }
+        expect(distinct.size).toBe(badgeTemplates.length);
+      }
+    }
+  });
+
+  it('restores both image framings when toggling full artwork', () => {
+    const face = { ...initialBadge.front, image: photo, template: 'showcase' as const, ...badgeThemes.ocean,
+      imageComposition: { ...imageComposition(), offsetX: 0.2, scale: 1.4 } };
+    const full = placeBadgeImage(face, 'full');
+    expect(full.imageComposition).toEqual(imageComposition('full'));
+    const customized = { ...full, imageComposition: { ...full.imageComposition, offsetY: 0.35 } };
+    const returned = placeBadgeImage(customized, 'character');
+    expect(returned).toMatchObject(face);
+    expect(placeBadgeImage(returned, 'full')).toEqual(customized);
   });
 });
