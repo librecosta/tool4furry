@@ -295,7 +295,7 @@ export function renderLanyard(canvas: HTMLCanvasElement, print: LanyardPrint, wi
 
   context.fillStyle = print.ink;
   if (mode === 'stripe' && print.stripe === 'longitudinal') {
-    context.fillRect(0, width * 0.34, length, width * 0.32);
+    drawStripes(context, print, width, length);
     return;
   }
   // Draw each repeat in physical coordinates so fractional pixels never accumulate between tiles.
@@ -311,7 +311,7 @@ function drawPrintUnit(context: CanvasRenderingContext2D, print: LanyardPrint, w
   image: ImageBitmap | undefined, font: string) {
   const { period, mode } = print;
   if (mode === 'stripe') {
-    context.fillRect(period * 0.36, 0, period * 0.28, width);
+    drawStripes(context, print, width, period);
     return;
   }
   // Keep each repeat inside its physical cell, including when it crosses the edge of a partial strip.
@@ -337,5 +337,16 @@ function drawPrintUnit(context: CanvasRenderingContext2D, print: LanyardPrint, w
     const { x, y, width: drawnWidth, height } = positionArtwork(image, tile, print.imagePosition);
     context.imageSmoothingQuality = 'high';
     context.drawImage(image, x, y, drawnWidth, height);
+  }
+}
+
+function drawStripes(context: CanvasRenderingContext2D, { stripe, stripeCount }: LanyardPrint, width: number, length: number) {
+  const along = stripe === 'longitudinal';
+  const spacing = (along ? width : length) / stripeCount;
+  const band = spacing * (along ? 0.32 : 0.28);
+  for (let index = 0; index < stripeCount; index++) {
+    const start = (index + 0.5) * spacing - band / 2;
+    if (along) context.fillRect(0, start, length, band);
+    else context.fillRect(start, 0, band, width);
   }
 }

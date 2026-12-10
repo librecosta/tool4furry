@@ -4,9 +4,10 @@ import { SegmentedControl } from '../../ui/SegmentedControl';
 import { SliderField } from '../../ui/SliderField';
 import { SwitchField } from '../../ui/SwitchField';
 import { TextField } from '../../ui/TextField';
+import controls from '../../ui/controls.module.scss';
 import { BadgeColorField } from './BadgeColorField';
 import { BadgeImageImport } from './BadgeImageImport';
-import { lanyardLimits, type ImagePosition, type Lanyard,
+import { lanyardLimits, lanyardStripeCounts, type ImagePosition, type Lanyard,
   type LanyardPrint, type LanyardSide } from './badge-document';
 import type { BadgeImages } from './use-badge-images';
 import s from './workshop.module.scss';
@@ -62,6 +63,7 @@ export function LanyardPrintSettings({ lanyard, side, edit, editPrint, commit, i
   });
   const showPeriod = mode !== 'solid' && (mode !== 'stripe' || print.stripe === 'transverse');
   const editInside = side === 'inner';
+  const stripeCountLabel = t('fursona-badge-workshop.stripeCount');
 
   return (
     <>
@@ -77,11 +79,19 @@ export function LanyardPrintSettings({ lanyard, side, edit, editPrint, commit, i
         <BadgeColorField key={side + ':base'} label={t('fursona-badge-workshop.lanyardColor')} {...color('color')} />
         {(mode === 'stripe' || mode === 'typography') &&
           <BadgeColorField key={side + ':ink'} label={t('fursona-badge-workshop.printColor')} {...color('ink')} />}
-        {mode === 'stripe' && <SegmentedControl label={t('fursona-badge-workshop.stripeDirection')} layout="fill"
-          value={print.stripe} items={[
-            { value: 'longitudinal', label: t('fursona-badge-workshop.longitudinal') },
-            { value: 'transverse', label: t('fursona-badge-workshop.transverse') },
-          ]} onValueChange={stripe => change({ stripe })} />}
+        {mode === 'stripe' && <>
+          <SegmentedControl label={t('fursona-badge-workshop.stripeDirection')} layout="fill"
+            value={print.stripe} items={[
+              { value: 'longitudinal', label: t('fursona-badge-workshop.longitudinal') },
+              { value: 'transverse', label: t('fursona-badge-workshop.transverse') },
+            ]} onValueChange={stripe => change({ stripe })} />
+          <div className={controls.field}>
+            <span aria-hidden="true">{stripeCountLabel}</span>
+            <SegmentedControl label={stripeCountLabel} layout="fill" density="compact"
+              value={print.stripeCount} items={lanyardStripeCounts.map(value => ({ value, label: value }))}
+              onValueChange={stripeCount => change({ stripeCount })} />
+          </div>
+        </>}
         {mode === 'typography' && <>
           <TextField label={t('fursona-badge-workshop.printText')} value={print.text}
             onChange={text => change({ text }, 'text')} onBlur={() => commitPrint('text')} />

@@ -106,6 +106,7 @@ export type BadgeFace = BadgeColors & Readonly<{
 export const hardwareColors = { silver: '#A6A8B2', black: '#34343C', gold: '#C7A467' } as const;
 export type HardwareColor = keyof typeof hardwareColors;
 export type HardwareType = 'ring' | 'swivel' | 'lobster';
+export const lanyardStripeCounts = [1, 2, 3, 4] as const;
 export type LanyardPrint = Readonly<{
   mode: 'solid' | 'stripe' | 'typography' | 'pattern';
   color: string;
@@ -113,6 +114,7 @@ export type LanyardPrint = Readonly<{
   text: string;
   textSize: number;
   stripe: 'longitudinal' | 'transverse';
+  stripeCount: (typeof lanyardStripeCounts)[number];
   image?: ImageReference;
   imagePosition: ImagePosition;
   period: number;
@@ -205,20 +207,32 @@ export function placeBadgeImage(face: BadgeFace, placement: ImageComposition['pl
     alternateComposition: face.imageComposition };
 }
 
-const defaultFace: BadgeFace = {
-  template: 'minimal', content: {}, ...badgeThemes.paper,
+const defaultFace = {
+  ...badgeThemes.paper,
   backgroundImage: defaultBadgeBackground, imageComposition: imageComposition(),
 };
-const defaultOuter: LanyardPrint = {
-  mode: 'typography', color: '#64528e', ink: '#f2eafa', text: 'FURSONA', period: 112, textSize: 44,
-  direction: 'forward', angle: 0, stripe: 'longitudinal', imagePosition: { fit: 'contain', scale: 1, offsetX: 0, offsetY: 0 },
+const defaultPrint: LanyardPrint = {
+  mode: 'stripe', color: '#64528e', ink: '#f2eafa', text: 'FURSONA', period: 112, textSize: 44,
+  direction: 'forward', angle: 0, stripe: 'longitudinal', stripeCount: 2,
+  imagePosition: { fit: 'contain', scale: 1, offsetX: 0, offsetY: 0 },
 };
 
 export const initialBadge: BadgeDocument = {
   physical: badgePhysical('art', 'portrait'),
-  front: { ...defaultFace, image: defaultBadgeCharacter },
-  back: { ...defaultFace, template: 'single-qr' },
+  front: {
+    ...defaultFace, template: 'character', image: defaultBadgeCharacter,
+    content: { name: 'Black Tiger', text1: 'Living freely, loving deeply, staying curious.' },
+  },
+  back: {
+    ...defaultFace, template: 'dual-qr',
+    content: {
+      qr1Title: 'Tool4Furry INTL', qr1: 'https://tool4furry.com',
+      qr2Title: 'Tool4Furry CN', qr2: 'https://tool4furry.cn',
+      text1: 'Whether you have a suggestion, a partnership inquiry, or a question about using Tool4Furry, we welcome your feedback.',
+    },
+    qrAppearance: { qr1: { style: 'a2' }, qr2: { style: 'a1p' } },
+  },
   finish: 'glossy',
   lanyard: { visible: true, width: 20, length: 870, hardware: 'ring', hardwareColor: 'silver', reuseOuter: false,
-    outer: defaultOuter, inner: { ...defaultOuter, mode: 'solid', text: '' } },
+    outer: defaultPrint, inner: { ...defaultPrint, text: '' } },
 };
