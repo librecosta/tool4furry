@@ -1,4 +1,4 @@
-import { Box3, Euler, Mesh, MeshBasicMaterial, Quaternion, Raycaster, Vector3 } from 'three';
+import { Box3, DoubleSide, Euler, Mesh, MeshBasicMaterial, Quaternion, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { fitArtwork } from '../src/tools/fursona-badge-workshop/artwork';
 import { badgePhysical, badgeSizes, type BadgeSize } from '../src/tools/fursona-badge-workshop/badge-document';
@@ -105,6 +105,46 @@ describe('badge and lanyard geometry', () => {
     for (const child of group.children) if (child instanceof Mesh) child.geometry.dispose();
     material.dispose();
     geometry.dispose();
+  });
+
+  it.each([10, 20, 30])('folds %s mm webbing around the crossbar without cutting through the metal', width => {
+    const material = new MeshBasicMaterial({ side: DoubleSide });
+    const { group, lanyardAnchor } = badgeHardware(width, 'ring', { radius: 2.6, topInset: 7 }, 1.2, material);
+    const fitting = ['Strap yoke', 'Strap crossbar'].map(name => group.getObjectByName(name)! as Mesh);
+    group.updateMatrixWorld(true);
+
+    const ray = new Raycaster();
+    ray.near = 0.0001;
+    const start = new Vector3(), end = new Vector3(), direction = new Vector3();
+    function crosses(source: Mesh, targets: Mesh[]) {
+      const { index, attributes: { position } } = source.geometry;
+      const count = index?.count ?? position.count;
+      for (let vertex = 0; vertex < count; vertex++) {
+        const next = vertex % 3 === 2 ? vertex - 2 : vertex + 1;
+        start.fromBufferAttribute(position, index?.getX(vertex) ?? vertex).applyMatrix4(source.matrixWorld);
+        end.fromBufferAttribute(position, index?.getX(next) ?? next).applyMatrix4(source.matrixWorld);
+        if (Math.min(start.y, end.y) > lanyardAnchor.y + 3 || Math.max(start.y, end.y) < lanyardAnchor.y - 3) continue;
+        direction.subVectors(end, start);
+        const length = direction.length();
+        if (length < 0.0002) continue;
+        ray.far = length - 0.0001;
+        ray.set(start, direction.divideScalar(length));
+        if (ray.intersectObjects(targets, false).length) return true;
+      }
+      return false;
+    }
+
+    for (const length of [600, 870, 1200]) {
+      const geometry = lanyardGeometry(width, length);
+      const ribbon = new Mesh(geometry, material);
+      ribbon.position.copy(lanyardAnchor);
+      ribbon.updateMatrixWorld(true);
+      expect(crosses(ribbon, fitting), `ribbon edges at ${length} mm`).toBe(false);
+      expect(fitting.some(part => crosses(part, [ribbon])), `metal edges at ${length} mm`).toBe(false);
+      geometry.dispose();
+    }
+    for (const child of group.children) if (child instanceof Mesh) child.geometry.dispose();
+    material.dispose();
   });
 });
 

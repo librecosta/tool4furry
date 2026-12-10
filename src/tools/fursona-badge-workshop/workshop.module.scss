@@ -263,9 +263,14 @@
     inset-inline-start: var(--t4f-space-12);
   }
 
-  .hardwareCameraTools {
+  .lanyardCameraTools {
     inset-block-end: var(--t4f-space-12);
     inset-inline-start: var(--t4f-space-12);
+
+    @media (max-width: 26rem) {
+      display: grid;
+      grid-template-columns: repeat(3, max-content);
+    }
   }
 
   .shapePopup {

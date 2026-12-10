@@ -8,9 +8,10 @@ import { faceLayout, faceText, renderFace, renderLanyard, type ArtworkSize, type
 import { BadgeAppearanceTools } from './BadgeAppearanceTools';
 import type { BadgeDocument, BadgeFace, BadgeSide, Finish, Lanyard, LanyardPrint, LanyardSide, WorkshopView } from './badge-document';
 import { badgeSurface, faceCutoutCss, type BadgeSurface } from './badge-outline';
-import { cameraViews, createBadgeScene, type BadgeObservation, type BadgeScene, type CameraMode, type CameraView } from './badge-scene';
+import { cameraViews, createBadgeScene, type BadgeObservation, type BadgeScene, type CameraMode, type CameraView,
+  type LanyardCameraView } from './badge-scene';
 import { FlatArtwork, type ArtworkDrag } from './FlatArtwork';
-import { LanyardHardwareTools } from './LanyardHardwareTools';
+import { LanyardAssemblyTools } from './LanyardAssemblyTools';
 import { LanyardRibbon, type RibbonPreviewMode } from './LanyardRibbon';
 import s from './workshop.module.scss';
 
@@ -97,12 +98,13 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   const [unavailable, setUnavailable] = useState(false);
   const [view, setView] = useState<CameraView>('focus');
   const [mode, setMode] = useState<CameraMode>('rotate');
-  const [hardwareMode, setHardwareMode] = useState<CameraMode>('rotate');
-  const [lanyardObject, setLanyardObject] = useState<'ribbon' | 'hardware'>('ribbon');
+  const [lanyardMode, setLanyardMode] = useState<CameraMode>('rotate');
+  const [lanyardView, setLanyardView] = useState<LanyardCameraView>('focus');
+  const [lanyardObject, setLanyardObject] = useState<'ribbon' | 'assembly'>('ribbon');
   const [ribbonMode, setRibbonMode] = useState<RibbonPreviewMode>('repeat');
-  const hardwareView = activeView === 'lanyard' && lanyardObject === 'hardware';
-  const showScene = activeView === '3d' || hardwareView;
-  const activeMode = hardwareView ? hardwareMode : mode;
+  const assemblyView = activeView === 'lanyard' && lanyardObject === 'assembly';
+  const showScene = activeView === '3d' || assemblyView;
+  const activeMode = assemblyView ? lanyardMode : mode;
   const { physical, finish } = design;
   const { width: badgeWidth, height: badgeHeight, orientation, shape, cornerRadius, thickness, hole, contour, contourLength } = physical;
   const surface = useMemo(() => badgeSurface({ width: badgeWidth, height: badgeHeight, orientation,
@@ -150,10 +152,10 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   useLanyardArtwork('inner', inner, repaintRibbon, scene, width, reuseOuter ? null : design.lanyard.inner,
     reuseOuter ? undefined : patterns.inner);
   useEffect(() => {
-    scene.current?.setHardwarePreview(hardwareView);
+    scene.current?.setLanyardPreview(assemblyView);
     scene.current?.setMode(activeMode);
     scene.current?.setActive(showScene);
-  }, [hardwareView, activeMode, showScene]);
+  }, [assemblyView, activeMode, showScene]);
 
   function chooseView(next: CameraView) {
     setView(next);
@@ -200,12 +202,15 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
       {activeView === 'lanyard' && <>
         <div className={`${s.viewportTools} ${s.lanyardObjects}`} role="group" aria-label={t('fursona-badge-workshop.lanyardObject')}>
           <CanvasToolButton label={t('fursona-badge-workshop.ribbon')} icon={LassoIcon}
-            pressed={!hardwareView} onClick={() => { commitPending(); setLanyardObject('ribbon'); }} />
-          <CanvasToolButton label={t('fursona-badge-workshop.hardware')} icon={LinkSimpleIcon}
-            pressed={hardwareView} onClick={() => { commitPending(); setLanyardObject('hardware'); }} />
+            pressed={!assemblyView} onClick={() => { commitPending(); setLanyardObject('ribbon'); }} />
+          <CanvasToolButton label={t('fursona-badge-workshop.lanyardAssembly')} icon={LinkSimpleIcon}
+            pressed={assemblyView} onClick={() => { commitPending(); setLanyardObject('assembly'); }} />
         </div>
-        {hardwareView ? <LanyardHardwareTools lanyard={design.lanyard} edit={editLanyard} mode={hardwareMode}
-          chooseMode={setHardwareMode} reset={() => scene.current?.resetHardwareView()} unavailable={unavailable} t={t} />
+        {assemblyView ? <LanyardAssemblyTools lanyard={design.lanyard} edit={editLanyard} mode={lanyardMode}
+          chooseMode={setLanyardMode} view={lanyardView} chooseView={next => {
+            setLanyardView(next);
+            scene.current?.setLanyardView(next);
+          }} unavailable={unavailable} t={t} />
           : <LanyardRibbon lanyard={design.lanyard} outerTexture={outer} innerTexture={inner} repaint={repaintRibbon}
             mode={ribbonMode} setMode={setRibbonMode} settings={ribbonSettings} commitPending={commitPending} locale={locale} t={t} />}
       </>}
