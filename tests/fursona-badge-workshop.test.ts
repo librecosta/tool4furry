@@ -2,7 +2,7 @@ import { Box3, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { fitArtwork } from '../src/tools/fursona-badge-workshop/artwork';
 import { badgePhysical, badgeSizes, type BadgeSize } from '../src/tools/fursona-badge-workshop/badge-document';
-import { badgeGeometry, badgeHardware, claspTop, lanyardGeometry, printPeriod } from '../src/tools/fursona-badge-workshop/geometry';
+import { badgeGeometry, badgeHardware, lanyardGeometry } from '../src/tools/fursona-badge-workshop/geometry';
 
 describe('badge and lanyard geometry', () => {
   it.each(Object.keys(badgeSizes) as BadgeSize[])('makes a solid %s badge with a through-hole in either orientation', preset => {
@@ -46,26 +46,48 @@ describe('badge and lanyard geometry', () => {
     geometry.dispose();
   });
 
-  it('keeps the print proportional to traveled distance and both ends on the clasp', () => {
-    const geometry = lanyardGeometry(20, 870);
-    const { position, uv } = geometry.attributes;
+  it.each([[10, 600, 'ring'], [20, 870, 'swivel'], [30, 1200, 'lobster']] as const)(
+    'keeps a %s × %s mm strip and its two readable UV directions connected to %s', (width, length, type) => {
+    const geometry = lanyardGeometry(width, length);
+    const { position, uv, uv1, normal } = geometry.attributes;
     const material = new MeshBasicMaterial();
-    const hardware = badgeHardware(20, material);
-    const clasp = new Box3().setFromObject(hardware.children[1]);
+    const topInset = 16;
+    const { group, lanyardAnchor } = badgeHardware(width, type, topInset, material);
+    const clasp = new Box3().setFromObject(group.children.at(-1)!);
     const center = (index: number) => new Vector3().fromBufferAttribute(position, index)
       .lerp(new Vector3().fromBufferAttribute(position, index + 1), 0.5);
-    expect(center(0).y).toBeCloseTo(claspTop);
-    expect(clasp.containsPoint(center(0))).toBe(true);
-    expect(clasp.containsPoint(center(position.count - 2))).toBe(true);
+    expect(center(0).y).toBeCloseTo(0);
+    expect(clasp.containsPoint(center(0).add(lanyardAnchor))).toBe(true);
+    expect(clasp.containsPoint(center(position.count - 2).add(lanyardAnchor))).toBe(true);
+    const across = (index: number) => new Vector3().fromBufferAttribute(position, index)
+      .sub(new Vector3().fromBufferAttribute(position, index + 1));
     for (let index = 2; index < position.count; index += 2) {
-      expect((uv.getX(index) - uv.getX(index - 2)) * printPeriod)
-        .toBeCloseTo(center(index).distanceTo(center(index - 2)), 3);
-      expect(new Vector3().fromBufferAttribute(position, index)
-        .distanceTo(new Vector3().fromBufferAttribute(position, index + 1))).toBeCloseTo(20, 3);
+      const tangent = center(index).sub(center(index - 2));
+      expect(uv.getX(index) - uv.getX(index - 2)).toBeCloseTo(tangent.length(), 3);
+      expect(uv1.getX(index - 2) - uv1.getX(index)).toBeCloseTo(tangent.length(), 3);
+      const face = new Vector3().fromBufferAttribute(normal, index);
+      expect(tangent.clone().cross(across(index)).dot(face)).toBeGreaterThan(0);
+      expect(tangent.clone().negate().cross(across(index)).dot(face.negate())).toBeGreaterThan(0);
+      expect(uv.getY(index)).toBeGreaterThan(uv.getY(index + 1));
+      expect(uv1.getY(index)).toBeGreaterThan(uv1.getY(index + 1));
+      expect(across(index).length()).toBeCloseTo(width, 3);
     }
-    expect(uv.getX(position.count - 1) * printPeriod).toBeCloseTo(870, -1);
+    expect(Math.abs(uv.getX(position.count - 1) - length)).toBeLessThan(0.5);
+    expect(uv1.getX(position.count - 1)).toBe(0);
     expect(geometry.groups.map(group => group.materialIndex)).toEqual([0, 1]);
-    for (const child of hardware.children) if (child instanceof Mesh) child.geometry.dispose();
+    const hook = group.children[0] as Mesh;
+    group.updateMatrixWorld(true);
+    const ring = hook.geometry.attributes.position;
+    const point = new Vector3();
+    let throughHole = 0;
+    for (let i = 0; i < ring.count; i++) {
+      point.fromBufferAttribute(ring, i).applyMatrix4(hook.matrixWorld);
+      if (Math.abs(point.z) > 2.5 || point.y > topInset) continue;
+      throughHole++;
+      expect(Math.hypot(point.x, point.y)).toBeLessThan(2);
+    }
+    expect(throughHole).toBeGreaterThan(0);
+    for (const child of group.children) if (child instanceof Mesh) child.geometry.dispose();
     material.dispose();
     geometry.dispose();
   });

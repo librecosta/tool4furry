@@ -102,6 +102,38 @@
 
   .stage[hidden] { display: none; }
 
+  .printPanel {
+    @include workbench.field-stack;
+    padding: var(--t4f-space-8);
+    min-inline-size: 0;
+  }
+
+  .printUnit,
+  .printRepeats {
+    padding: var(--t4f-space-12);
+    border-radius: var(--t4f-radius-md);
+    background: var(--t4f-workspace);
+
+    canvas {
+      display: block;
+      margin-inline: auto;
+      block-size: auto;
+    }
+
+    canvas[hidden] { display: none; }
+  }
+
+  .printUnit canvas { inline-size: min(100%, calc(var(--tile-ratio) * 10rem)); }
+
+  .printRepeats {
+    overflow-x: auto;
+
+    canvas {
+      inline-size: clamp(calc(var(--strip-ratio) * 1.75rem), 100%, calc(var(--strip-ratio) * 5rem));
+      max-inline-size: none;
+    }
+  }
+
   .viewport,
   .flatViewport {
     block-size: clamp(21rem, 52vh, 36rem);
@@ -218,6 +250,12 @@
     block-size: 1rem;
     border: 1px solid var(--t4f-border);
     border-radius: .25rem;
+  }
+
+  .hardwareOption {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--t4f-space-4);
   }
 
   .hex { font-family: var(--t4f-font-mono); }

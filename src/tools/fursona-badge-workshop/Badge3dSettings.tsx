@@ -4,7 +4,8 @@ import { SegmentedControl } from '../../ui/SegmentedControl';
 import { SliderField } from '../../ui/SliderField';
 import { SwitchField } from '../../ui/SwitchField';
 import {
-  badgeLimits, badgePhysical, type BadgeEdges, type BadgePhysical, type BadgeSize, type Finish, type Orientation,
+  badgeHoleLimits, badgeLimits, badgePhysical, setBadgeHole, type BadgeEdges, type BadgePhysical, type BadgeSize,
+  type Finish, type Orientation,
 } from './badge-document';
 import type { BadgeObservation } from './badge-scene';
 import s from './workshop.module.scss';
@@ -30,7 +31,7 @@ const edgeLabels = {
   short: 'fursona-badge-workshop.shortEdge', long: 'fursona-badge-workshop.longEdge',
 } as const;
 
-export type PhysicalSlider = 'thickness' | 'cornerRadius';
+export type PhysicalSlider = 'thickness' | 'cornerRadius' | 'holeDiameter' | 'holeInset';
 
 export function Badge3dSettings({ physical, finish, observation, showLanyard, editPhysical, commitPhysical,
   changeFinish, changeObservation, changeLanyard, locale, t }: {
@@ -49,8 +50,9 @@ export function Badge3dSettings({ physical, finish, observation, showLanyard, ed
   const dimensions = new Intl.NumberFormat(locale);
   const sizeLabel = t('fursona-badge-workshop.size');
   const { customSize } = physical;
+  const { diameter, inset } = badgeHoleLimits(physical, physical.hole.radius);
   const cornerMax = Math.min(badgeLimits.cornerRadius, physical.width / 2, physical.height / 2);
-  const previewPhysical = (field: PhysicalSlider) => (value: number) =>
+  const previewPhysical = (field: 'thickness' | 'cornerRadius') => (value: number) =>
     editPhysical(current => ({ ...current, [field]: value }), field);
 
   return (
@@ -89,6 +91,14 @@ export function Badge3dSettings({ physical, finish, observation, showLanyard, ed
         <SliderField label={t('fursona-badge-workshop.cornerRadius')} value={Math.min(physical.cornerRadius, cornerMax)}
           min={0} max={cornerMax} step={0.1} unit=" mm" onValueChange={previewPhysical('cornerRadius')}
           onValueCommitted={() => commitPhysical('cornerRadius')} />
+        <SliderField label={t('fursona-badge-workshop.holeDiameter')} value={physical.hole.radius * 2}
+          {...diameter} step={0.2} unit=" mm"
+          onValueChange={value => editPhysical(current => setBadgeHole(current, { radius: value / 2 }), 'holeDiameter')}
+          onValueCommitted={() => commitPhysical('holeDiameter')} />
+        <SliderField label={t('fursona-badge-workshop.holeInset')} value={physical.hole.topInset}
+          {...inset} step={0.1} unit=" mm"
+          onValueChange={value => editPhysical(current => setBadgeHole(current, { topInset: value }), 'holeInset')}
+          onValueCommitted={() => commitPhysical('holeInset')} />
       </section>
 
       <section className={s.panel} aria-label={t('fursona-badge-workshop.finish')}>

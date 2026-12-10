@@ -2,16 +2,20 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { decodeChecked, readImageSource } from '../image/browser-codec';
 import { ImageResources } from '../image/resources';
 import { mime } from '../image/types';
-import type { BadgeSide, ImageReference, ImageSlot } from './badge-document';
+import type { BadgeImageTarget, BadgeSide, ImageReference, ImageSlot, LanyardSide } from './badge-document';
 import { referencedBadgeImages, type BadgeHistory } from './badge-history';
 
 export const badgeImageAccept = `${Object.values(mime).join(',')},.png,.jpg,.jpeg,.webp,.avif`;
 
 type ImageStatus = 'reading' | 'imageError';
-type SlotKey = `${BadgeSide}:${ImageSlot}`;
+type SlotKey = `${BadgeSide}:${ImageSlot}` | `${LanyardSide}:pattern`;
+
+export function imageTargetKey([side, slot]: BadgeImageTarget): SlotKey {
+  return `${side}:${slot}` as SlotKey;
+}
 
 export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHistory>,
-  onImageChange: (side: BadgeSide, slot: ImageSlot, image?: ImageReference) => void) {
+  onImageChange: (target: BadgeImageTarget, image?: ImageReference) => void) {
   const [resources] = useState(() => new ImageResources());
   const assets = useRef(new Map<string, ImageBitmap>());
   const requests = useRef(new Map<SlotKey, number>());
@@ -44,8 +48,8 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
   }, [history, latest, resources]);
 
   const serial = useRef(0);
-  async function load(side: BadgeSide, slot: ImageSlot, file: File) {
-    const key: SlotKey = `${side}:${slot}`;
+  async function load(target: BadgeImageTarget, file: File) {
+    const key = imageTargetKey(target);
     const request = ++serial.current;
     requests.current.set(key, request);
     updateStatus(key, 'reading');
@@ -60,7 +64,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
       const reference = { id: `${key}:${request}`, name: file.name };
       assets.current.set(reference.id, bitmap);
       requests.current.delete(key);
-      onImageChange(side, slot, reference);
+      onImageChange(target, reference);
       updateStatus(key);
     } catch {
       if (requests.current.get(key) === request) {
@@ -70,10 +74,10 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
     }
   }
 
-  function remove(side: BadgeSide, slot: ImageSlot) {
-    const key: SlotKey = `${side}:${slot}`;
+  function remove(target: BadgeImageTarget) {
+    const key = imageTargetKey(target);
     requests.current.delete(key);
-    onImageChange(side, slot);
+    onImageChange(target);
     updateStatus(key);
   }
 

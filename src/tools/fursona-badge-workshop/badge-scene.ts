@@ -4,7 +4,8 @@ import {
   PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { BadgePhysical, BadgeSide, Finish } from './badge-document';
+import { hardwareColors, type BadgePhysical, type BadgeSide, type Finish, type HardwareColor,
+  type HardwareType, type LanyardSide } from './badge-document';
 import { badgeGeometry, badgeHardware, lanyardGeometry } from './geometry';
 import { badgeBumpMap, bumpTileMm, finishPresets } from './surface-finishes';
 
@@ -83,7 +84,7 @@ function distanceToFit(box: Box3, center: Vector3, direction: Vector3, camera: P
   return distance;
 }
 
-export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSide | 'lanyard', HTMLCanvasElement>,
+export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSide | LanyardSide, HTMLCanvasElement>,
   onContextLost: () => void) {
   const renderer = new WebGLRenderer({ alpha: false, antialias: true });
   renderer.outputColorSpace = SRGBColorSpace;
@@ -123,10 +124,10 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   const back = new MeshPhysicalMaterial();
   const edge = new MeshPhysicalMaterial({ color: '#c8c5cd' });
   const bumpMaps = { frosted: badgeBumpMap('frosted'), grain: badgeBumpMap('grain') };
-  const metal = new MeshStandardMaterial({ color: '#a6a8b2', metalness: 0.9, roughness: 0.3 });
+  const metal = new MeshStandardMaterial({ color: hardwareColors.silver, metalness: 0.9, roughness: 0.3 });
   const print = new MeshStandardMaterial({ roughness: 0.88 });
   const fabric = new MeshStandardMaterial({ side: BackSide, roughness: 0.88 });
-  const printed = { front, back, lanyard: print };
+  const printed = { front, back, outer: print, inner: fabric };
   const textureSizes: Partial<Record<keyof typeof printed, string>> = {};
   const camera = new PerspectiveCamera(36, 1, 0.5, 5000);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -143,6 +144,8 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   scene.add(attachment);
   let badge: Mesh | undefined;
   let ribbon: Mesh | undefined;
+  const lanyardAnchor = new Vector3();
+  let reuseOuter = false;
   let view: CameraView = 'focus';
   let fittedDistance = 0;
   let pendingFrame: number | undefined;
@@ -217,6 +220,19 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     hardware.clear();
   }
 
+  function syncSharedPrint() {
+    if (!reuseOuter || !print.map) return;
+    // A second UV channel requires a separate texture wrapper, but copies share the canvas and GPU source.
+    if (fabric.map?.source !== print.map.source) {
+      fabric.map?.dispose();
+      fabric.map = print.map.clone();
+      fabric.map.channel = 1;
+      fabric.needsUpdate = true;
+    }
+    fabric.map.repeat.copy(print.map.repeat);
+    fabric.map.needsUpdate = true;
+  }
+
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(viewport);
   controls.addEventListener('change', invalidate);
@@ -241,7 +257,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       badge = new Mesh(badgeGeometry(physical), [front, back, edge]);
       scene.add(badge);
       for (const texture of Object.values(bumpMaps)) texture.repeat.set(physical.width / bumpTileMm, physical.height / bumpTileMm);
-      attachment.position.y = physical.height / 2;
+      attachment.position.y = physical.height / 2 - physical.hole.topInset;
       updateBounds();
     },
     setLanyardShape(width: number, length: number) {
@@ -250,10 +266,31 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
         ribbon.geometry.dispose();
       }
       ribbon = new Mesh(lanyardGeometry(width, length), [print, fabric]);
-      clearHardware();
-      hardware.add(badgeHardware(width, metal));
+      ribbon.position.copy(lanyardAnchor);
       attachment.add(ribbon);
       updateBounds();
+    },
+    setHardware(width: number, type: HardwareType, topInset: number) {
+      clearHardware();
+      const next = badgeHardware(width, type, topInset, metal);
+      hardware.add(next.group);
+      lanyardAnchor.copy(next.lanyardAnchor);
+      ribbon?.position.copy(lanyardAnchor);
+      updateBounds();
+    },
+    setHardwareColor(color: HardwareColor) {
+      metal.color.set(hardwareColors[color]);
+      invalidate();
+    },
+    setInsideReuse(reuse: boolean) {
+      if (reuseOuter === reuse) return;
+      reuseOuter = reuse;
+      fabric.map?.dispose();
+      fabric.map = null;
+      fabric.needsUpdate = true;
+      delete textureSizes.inner;
+      syncSharedPrint();
+      invalidate();
     },
     setLanyardVisible(visible: boolean) {
       attachment.visible = visible;
@@ -285,20 +322,26 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       background.set(sceneBackgrounds[color]);
       invalidate();
     },
-    updateArtwork(side: BadgeSide | 'lanyard', lanyardColor?: string) {
+    updateArtwork(side: BadgeSide | LanyardSide, period = 1) {
+      if (reuseOuter && side === 'inner') return;
       const canvas = canvases[side];
       const material = printed[side];
+      const ribbonSide = side === 'inner' || side === 'outer';
       const size = `${canvas.width}x${canvas.height}`;
       if (!material.map || textureSizes[side] !== size) {
         material.map?.dispose();
         material.map = artworkTexture(canvas, anisotropy);
-        if (side === 'lanyard') material.map.wrapS = RepeatWrapping;
+        if (ribbonSide) {
+          material.map.wrapS = RepeatWrapping;
+          material.map.channel = side === 'inner' ? 1 : 0;
+        }
         material.needsUpdate = true;
         textureSizes[side] = size;
       } else {
         material.map.needsUpdate = true;
       }
-      if (lanyardColor) fabric.color.set(lanyardColor);
+      if (ribbonSide) material.map.repeat.x = 1 / period;
+      if (side === 'outer') syncSharedPrint();
       invalidate();
     },
     setView(next: CameraView) {

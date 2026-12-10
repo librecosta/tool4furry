@@ -15,10 +15,12 @@ interface NumberStepperProps {
   locale?: string;
   disabled?: boolean;
   onValueChange: (value: number) => void;
+  onValueCommitted?: () => void;
 }
 
 export function NumberStepper({
-  label, decreaseLabel, increaseLabel, value, min, max, step = 1, fractionDigits = 0, locale, disabled, onValueChange,
+  label, decreaseLabel, increaseLabel, value, min, max, step = 1, fractionDigits = 0, locale, disabled,
+  onValueChange, onValueCommitted,
 }: NumberStepperProps) {
   const id = useId();
   const [clearedAt, setClearedAt] = useState<number>();
@@ -33,7 +35,10 @@ export function NumberStepper({
         if (next !== value) onValueChange(next);
       }
     }}
-    onValueCommitted={next => { if (next === null) setClearedAt(undefined); }}>
+    onValueCommitted={next => {
+      if (next === null) setClearedAt(undefined);
+      onValueCommitted?.();
+    }}>
     <label htmlFor={id} className={s.label}>{label}</label>
     <NumberField.Group className={s.group}>
       <NumberField.Decrement className={s.step} aria-label={decreaseLabel}>

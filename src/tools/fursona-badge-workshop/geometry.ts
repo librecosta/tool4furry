@@ -1,8 +1,8 @@
 import {
-  BufferGeometry, CatmullRomCurve3, ExtrudeGeometry, Float32BufferAttribute, Group,
+  BoxGeometry, BufferGeometry, CatmullRomCurve3, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, Group,
   Mesh, Path, Shape, TorusGeometry, Vector3, type Material,
 } from 'three';
-import type { BadgePhysical } from './badge-document';
+import type { BadgePhysical, HardwareType } from './badge-document';
 
 function roundedOutline(path: Path, halfWidth: number, halfHeight: number, radius: number) {
   if (radius === 0) {
@@ -59,17 +59,7 @@ export function badgeGeometry({ width, height, thickness, cornerRadius, hole }: 
   return geometry;
 }
 
-export const claspTop = 24;
-export const printPeriod = 112;
-
-export function badgeHardware(width: number, material: Material) {
-  const group = new Group();
-  const ring = new Mesh(new TorusGeometry(8, 0.95, 12, 48), material);
-  // The ring passes through the badge's aperture in the YZ plane.
-  ring.rotation.y = Math.PI / 2;
-  ring.position.y = 1;
-  group.add(ring);
-
+function lanyardFrame(width: number, top: number) {
   const frame = new Shape();
   roundedOutline(frame, width / 2 + 0.8, 8.5, 3.4);
   const opening = new Path();
@@ -79,9 +69,55 @@ export function badgeHardware(width: number, material: Material) {
     depth: 1.6, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35,
     bevelSegments: 2, curveSegments: 8, steps: 1,
   });
-  clasp.translate(0, claspTop - 8.5, -0.8);
-  group.add(new Mesh(clasp, material));
-  return group;
+  return clasp.translate(0, top - 8.5, -0.8);
+}
+
+// Local origin is the through-hole center. The returned anchor is where the two sewn ends meet the upper bar.
+export function badgeHardware(width: number, type: HardwareType, topInset: number, material: Material) {
+  const group = new Group();
+  const radius = Math.max(8, (topInset + 5) / 2);
+  const arc = type === 'swivel' ? 1.65 * Math.PI : 2 * Math.PI;
+  const ring = new Mesh(new TorusGeometry(radius, 0.95, 12, 48, arc), material);
+  ring.rotation.y = Math.PI / 2;
+  ring.position.y = radius;
+  group.add(ring);
+
+  const joint = 2 * radius;
+  let frameTop = joint + 15;
+  if (type === 'swivel') {
+    const hinge = new Vector3(0, radius, -radius);
+    const tip = new Vector3(0, radius * (1 + Math.sin(arc)), -radius * Math.cos(arc));
+    const gateAxis = tip.clone().sub(hinge);
+    const gate = new Mesh(new CylinderGeometry(0.63, 0.63, gateAxis.length(), 10), material);
+    gate.position.copy(hinge).lerp(tip, 0.5);
+    gate.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), gateAxis.normalize());
+    const pin = new Mesh(new CylinderGeometry(1.3, 1.3, 9, 12), material);
+    const barrel = new Mesh(new CylinderGeometry(2.8, 2.8, 5, 12), material);
+    pin.position.y = barrel.position.y = joint + 3;
+    group.add(gate, pin, barrel);
+    frameTop = joint + 23;
+  } else if (type === 'lobster') {
+    const outline = new Shape();
+    outline.moveTo(-2.4, 0);
+    outline.quadraticCurveTo(-7, 4, -6.1, 10);
+    outline.quadraticCurveTo(-5, 17, 0, 17);
+    outline.quadraticCurveTo(5.4, 17, 5.4, 11);
+    outline.lineTo(3.2, 10);
+    outline.lineTo(2.1, 3);
+    outline.quadraticCurveTo(1.1, 0, -2.4, 0);
+    const opening = new Path();
+    opening.absellipse(-1.25, 9, 2.4, 4.9, 0, Math.PI * 2, true, -0.18);
+    outline.holes.push(opening);
+    const body = new ExtrudeGeometry(outline, { depth: 2, bevelEnabled: false, curveSegments: 10 });
+    group.add(new Mesh(body.translate(0, joint - 1, -1), material));
+    const latch = new Mesh(new BoxGeometry(1.4, 8, 1.5), material);
+    latch.position.set(3.65, joint + 6.8, 0.4);
+    latch.rotation.z = -0.28;
+    group.add(latch);
+    frameTop = joint + 31;
+  }
+  group.add(new Mesh(lanyardFrame(width, frameTop), material));
+  return { group, lanyardAnchor: new Vector3(0, frameTop - 0.65, 0) };
 }
 
 // The two sewn ends meet the clasp's upper bar. The rest is a single open
@@ -95,14 +131,16 @@ const drape = [
 export function lanyardGeometry(width: number, length: number) {
   const scale = length / 870;
   const points = drape.map(([x, y, z]) => new Vector3(x * scale, y * scale, z * scale));
-  const curve = new CatmullRomCurve3(points);
-  // Keep the sewn ends at the clasp while matching the nominal centerline length.
-  const stretch = length / curve.getLength();
-  for (const point of points) point.multiplyScalar(stretch);
   points[0].set(-width / 5, 0, -0.95);
   points[points.length - 1].set(width / 5, 0, 0.95);
+  const curve = new CatmullRomCurve3(points);
   curve.arcLengthDivisions = 512;
-  curve.updateArcLengths();
+  // Match the nominal full arc without moving the pinned ends in the clasp.
+  for (let pass = 0; pass < 3; pass++) {
+    const stretch = length / curve.getLength();
+    for (const point of points.slice(1, -1)) point.multiplyScalar(stretch);
+    curve.updateArcLengths();
+  }
 
   const positions: number[] = [];
   const uv: number[] = [];
@@ -124,9 +162,9 @@ export function lanyardGeometry(width: number, length: number) {
     previous.copy(point);
     for (const across of [-1, 1]) {
       positions.push(point.x + across * side.x * width / 2,
-        claspTop + point.y + across * side.y * width / 2,
+        point.y + across * side.y * width / 2,
         point.z + across * side.z * width / 2);
-      uv.push(traveled / printPeriod, (1 - across) / 2);
+      uv.push(traveled, (1 - across) / 2);
     }
     if (index < segments) {
       const first = 2 * index;
@@ -136,9 +174,12 @@ export function lanyardGeometry(width: number, length: number) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  // Each surface reads normally from its own side. U is traveled millimeters;
+  // the inner side starts at the opposite sewn end and uses its own repeat scale.
+  geometry.setAttribute('uv1', new Float32BufferAttribute(uv.map((value, index) => index % 2 ? value : traveled - value), 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  // One shared strip with separate material passes for the printed and plain faces.
+  // One shared strip with separate material passes for the two surfaces.
   geometry.addGroup(0, indices.length, 0);
   geometry.addGroup(0, indices.length, 1);
   return geometry;

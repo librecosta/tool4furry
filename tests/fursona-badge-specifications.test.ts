@@ -1,6 +1,6 @@
 import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { badgePhysical, type BadgeDocument } from '../src/tools/fursona-badge-workshop/badge-document';
+import { badgePhysical, setBadgeHole, type BadgeDocument } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeHistory, initialHistory } from '../src/tools/fursona-badge-workshop/badge-history';
 import { badgeGeometry, badgeHardware } from '../src/tools/fursona-badge-workshop/geometry';
 import { badgeBumpMap, finishPresets } from '../src/tools/fursona-badge-workshop/surface-finishes';
@@ -30,8 +30,8 @@ describe('custom badge specifications', () => {
     expect(cap.intersectObject(new Mesh(square, [material, material, material])).length).toBeGreaterThan(0);
     expect(cap.intersectObject(new Mesh(rounded, [material, material, material]))).toHaveLength(0);
 
-    const hardware = badgeHardware(20, material);
-    hardware.position.y = physical.height / 2;
+    const { group: hardware } = badgeHardware(20, 'ring', physical.hole.topInset, material);
+    hardware.position.y = physical.height / 2 - physical.hole.topInset;
     hardware.updateMatrixWorld(true);
     const ring = hardware.children[0] as Mesh;
     const vertices = ring.geometry.attributes.position;
@@ -49,6 +49,16 @@ describe('custom badge specifications', () => {
     material.dispose();
     square.dispose();
     rounded.dispose();
+  });
+
+  it('constrains diameter and center inset as the card changes size and orientation', () => {
+    const changed = setBadgeHole(badgePhysical('art', 'portrait'), { radius: 15, topInset: 60 });
+    expect(changed.hole).toEqual({ radius: 5, topInset: 16 });
+    const tall = badgePhysical('custom', 'portrait', changed, { short: 30, long: 110 });
+    expect(tall.hole).toBe(changed.hole);
+    const short = badgePhysical('custom', 'landscape', tall);
+    expect(short.hole).toEqual({ radius: 5, topInset: 9 });
+    expect(setBadgeHole(short, { topInset: 0 }).hole.topInset).toBe(7);
   });
 
   it('records a physical slider gesture once and can undo or redo a finish independently', () => {

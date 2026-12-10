@@ -9,6 +9,8 @@ export type Orientation = 'portrait' | 'landscape';
 export type BadgeSide = 'front' | 'back';
 export type WorkshopView = '3d' | BadgeSide | 'lanyard';
 export type ImageSlot = 'image' | 'backgroundImage';
+export type LanyardSide = 'outer' | 'inner';
+export type BadgeImageTarget = readonly [BadgeSide, ImageSlot] | readonly [LanyardSide, 'pattern'];
 export type Finish = 'glossy' | 'matte' | 'frosted' | 'grain';
 export const badgeTemplates = ['portrait', 'showcase', 'profile', 'contact'] as const;
 export type BadgeTemplate = (typeof badgeTemplates)[number];
@@ -47,14 +49,14 @@ export type BadgePhysical = Readonly<{
 }>;
 
 export type ImageReference = Readonly<{ id: string; name: string }>;
-export type ImageComposition = Readonly<{
-  placement: 'character' | 'full';
+export type ImagePosition = Readonly<{
   fit: 'contain' | 'cover';
   scale: number;
   // Offsets are fractions of the image frame dimensions.
   offsetX: number;
   offsetY: number;
 }>;
+export type ImageComposition = ImagePosition & Readonly<{ placement: 'character' | 'full' }>;
 export type BadgeInfo = Readonly<{
   name: string;
   species: string;
@@ -72,22 +74,65 @@ export type BadgeFace = BadgeColors & Readonly<{
   alternateComposition?: ImageComposition;
 }>;
 
+export const hardwareColors = { silver: '#A6A8B2', black: '#34343C', gold: '#C7A467' } as const;
+export type HardwareColor = keyof typeof hardwareColors;
+export type HardwareType = 'ring' | 'swivel' | 'lobster';
+export type LanyardPrint = Readonly<{
+  mode: 'solid' | 'stripe' | 'typography' | 'pattern';
+  color: string;
+  ink: string;
+  text: string;
+  textSize: number;
+  stripe: 'longitudinal' | 'transverse';
+  image?: ImageReference;
+  imagePosition: ImagePosition;
+  period: number;
+  direction: 'forward' | 'reverse';
+}>;
+export type Lanyard = Readonly<{
+  visible: boolean;
+  width: number;
+  length: number;
+  hardware: HardwareType;
+  hardwareColor: HardwareColor;
+  reuseOuter: boolean;
+  outer: LanyardPrint;
+  inner: LanyardPrint;
+}>;
+export const lanyardLimits = {
+  width: { min: 10, max: 30 },
+  length: { min: 600, max: 1200 },
+  period: { min: 30, max: 250 },
+};
+
 export type BadgeDocument = Readonly<{
   physical: BadgePhysical;
   front: BadgeFace;
   back: BadgeFace;
   finish: Finish;
-  lanyard: Readonly<{
-    visible: boolean;
-    width: number;
-    length: number;
-    color: string;
-    print: string;
-    printColor: string;
-  }>;
+  lanyard: Lanyard;
 }>;
 
 const defaultDetails = { thickness: 1.2, cornerRadius: 4, hole: { radius: 2.6, topInset: 7 } };
+const holeMargin = 2;
+
+export function badgeHoleLimits({ width, height }: Pick<BadgePhysical, 'width' | 'height'>, radius: number) {
+  // Keep the opening and its margin inside the top half, even on short cards.
+  const maxRadius = Math.floor(Math.min(5, width / 2 - holeMargin, (height / 2 - holeMargin - 1) / 2) * 10) / 10;
+  return {
+    diameter: { min: 4, max: 2 * maxRadius },
+    inset: { min: radius + holeMargin, max: Math.floor(Math.min(16, height / 2 - radius - 1) * 10) / 10 },
+  };
+}
+
+export function setBadgeHole(physical: BadgePhysical, changes: Partial<BadgePhysical['hole']>): BadgePhysical {
+  const { diameter } = badgeHoleLimits(physical, physical.hole.radius);
+  const radius = Math.min(diameter.max / 2, Math.max(diameter.min / 2, changes.radius ?? physical.hole.radius));
+  const { inset } = badgeHoleLimits(physical, radius);
+  const topInset = Math.min(inset.max, Math.max(inset.min, changes.topInset ?? physical.hole.topInset));
+  if (radius === physical.hole.radius && topInset === physical.hole.topInset) return physical;
+  return { ...physical, hole: { radius, topInset } };
+}
 
 function customEdges(previous?: BadgePhysical, requested?: BadgeEdges): BadgeEdges {
   const source = requested ?? previous?.customSize ?? {
@@ -109,11 +154,11 @@ export function badgePhysical(preset: BadgeSize, orientation: Orientation, previ
     sides = badgeSizes[preset];
   }
   const [short, long] = sides;
-  return {
+  return setBadgeHole({
     ...(previous ?? defaultDetails), preset, orientation, customSize,
     width: orientation === 'portrait' ? short : long,
     height: orientation === 'portrait' ? long : short,
-  };
+  }, {});
 }
 
 export function imageComposition(placement: ImageComposition['placement'] = 'character'): ImageComposition {
@@ -128,11 +173,16 @@ export function placeBadgeImage(face: BadgeFace, placement: ImageComposition['pl
 
 const emptyInfo: BadgeInfo = { name: '', species: '', pronouns: '', description: '', social: '', qrLink: '' };
 const defaultFace: BadgeFace = { template: 'portrait', info: emptyInfo, ...badgeThemes.classic, imageComposition: imageComposition() };
+const defaultOuter: LanyardPrint = {
+  mode: 'typography', color: '#64528e', ink: '#f2eafa', text: 'FURSONA', period: 112, textSize: 44,
+  direction: 'forward', stripe: 'longitudinal', imagePosition: { fit: 'contain', scale: 1, offsetX: 0, offsetY: 0 },
+};
 
 export const initialBadge: BadgeDocument = {
   physical: badgePhysical('art', 'portrait'),
   front: defaultFace,
   back: { ...defaultFace, template: 'profile' },
   finish: 'glossy',
-  lanyard: { visible: true, width: 20, length: 870, color: '#64528e', print: 'FURSONA', printColor: '#f2eafa' },
+  lanyard: { visible: true, width: 20, length: 870, hardware: 'ring', hardwareColor: 'silver', reuseOuter: false,
+    outer: defaultOuter, inner: { ...defaultOuter, mode: 'solid', text: '' } },
 };

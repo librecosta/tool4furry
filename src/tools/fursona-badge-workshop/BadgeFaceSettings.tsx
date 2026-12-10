@@ -1,70 +1,24 @@
-import { useId } from 'react';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
-import { FileDropzone } from '../../ui/FileDropzone';
-import { InlineAlert } from '../../ui/InlineAlert';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { SliderField } from '../../ui/SliderField';
 import { TextAreaField, TextField } from '../../ui/TextField';
 import { BadgeColorField } from './BadgeColorField';
 import { BadgeFaceChoices } from './BadgeFaceChoices';
+import { BadgeImageImport } from './BadgeImageImport';
 import {
   badgeColorFields, imageComposition, placeBadgeImage, type BadgeColorFieldName, type BadgeFace, type BadgeInfo,
-  type BadgeSide, type ImageComposition, type ImageSlot, type Orientation,
+  type BadgeSide, type ImageComposition, type Orientation,
 } from './badge-document';
-import { badgeImageAccept, type BadgeImages } from './use-badge-images';
+import type { BadgeImages } from './use-badge-images';
 import s from './workshop.module.scss';
 
-const importLabels = {
-  image: {
-    add: 'fursona-badge-workshop.importImage',
-    replace: 'fursona-badge-workshop.replaceImage',
-    remove: 'fursona-badge-workshop.removeImage',
-  },
-  backgroundImage: {
-    add: 'fursona-badge-workshop.importBackground',
-    replace: 'fursona-badge-workshop.replaceBackground',
-    remove: 'fursona-badge-workshop.removeBackground',
-  },
-} as const;
 const colorLabels = {
   background: 'fursona-badge-workshop.background',
   decoration: 'fursona-badge-workshop.decoration',
   accent: 'fursona-badge-workshop.accent',
   textColor: 'fursona-badge-workshop.textColor',
 } as const;
-
-function ImageImport({ side, face, slot, images, t }: {
-  side: BadgeSide; face: BadgeFace; slot: ImageSlot; images: BadgeImages; t: Translate;
-}) {
-  const id = useId();
-  const reference = face[slot];
-  const status = images.status[`${side}:${slot}`];
-  const labels = importLabels[slot];
-  return (
-    <div className={s.imageImport}>
-      <FileDropzone id={id} appearance="condensed" accept={badgeImageAccept}
-        label={t(reference ? labels.replace : labels.add)}
-        issueMessages={{
-          type: t('general.unsupportedFileType'), count: t('general.tooManyFiles'), size: t('general.fileIsTooLarge'),
-        }}
-        onFilesSelected={([file]) => { if (file) void images.load(side, slot, file); }} />
-      {reference && <div className={s.filename}>
-        <span title={reference.name}>{reference.name}</span>
-        <Button size="compact" variant="ghost" onClick={() => {
-          images.remove(side, slot);
-          document.getElementById(`${id}-button`)?.focus();
-        }}>
-          {t(labels.remove)}
-        </Button>
-      </div>}
-      {status === 'reading' && <p className={s.dimensions} role="status">{t('fursona-badge-workshop.reading')}</p>}
-      {status === 'imageError' && <InlineAlert tone="danger" announce="polite">
-        {t('fursona-badge-workshop.imageError')}
-      </InlineAlert>}
-    </div>
-  );
-}
 
 export function BadgeFaceSettings({ side, face, images, orientation, qrError, edit, commit, locale, t }: {
   side: BadgeSide; face: BadgeFace; images: BadgeImages; orientation: Orientation; qrError: boolean;
@@ -90,7 +44,7 @@ export function BadgeFaceSettings({ side, face, images, orientation, qrError, ed
     <>
       <BadgeFaceChoices face={face} orientation={orientation} edit={edit} t={t} />
       <section className={s.panel} aria-label={t('fursona-badge-workshop.artwork')}>
-        <ImageImport side={side} face={face} slot="image" images={images} t={t} />
+        <BadgeImageImport target={[side, 'image']} reference={face.image} images={images} t={t} />
         {face.image && <>
           <SegmentedControl label={t('fursona-badge-workshop.imagePlacement')} value={placement} layout="fill"
             items={[
@@ -125,7 +79,7 @@ export function BadgeFaceSettings({ side, face, images, orientation, qrError, ed
       <section className={s.panel} aria-label={t('fursona-badge-workshop.appearance')}>
         {badgeColorFields.map(field =>
           <BadgeColorField key={field} label={t(colorLabels[field])} {...color(field)} />)}
-        <ImageImport side={side} face={face} slot="backgroundImage" images={images} t={t} />
+        <BadgeImageImport target={[side, 'backgroundImage']} reference={face.backgroundImage} images={images} t={t} />
       </section>
     </>
   );

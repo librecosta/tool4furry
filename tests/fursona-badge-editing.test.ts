@@ -52,6 +52,26 @@ describe('badge editing history', () => {
     expect(state.past).toHaveLength(historyLimit);
     expect(referencedBadgeImages(state).size).toBe(0);
   });
+
+  it('retains both pattern references through reuse, replacement, removal and undo', () => {
+    let state = badgeHistory(initialHistory, { type: 'edit', update: d => ({
+      ...d, lanyard: { ...d.lanyard, outer: { ...d.lanyard.outer, image: photo }, inner: { ...d.lanyard.inner, image: photo } },
+    }) });
+    state = badgeHistory(state, { type: 'edit', update: d => ({
+      ...d, lanyard: { ...d.lanyard, reuseOuter: true, outer: { ...d.lanyard.outer, image: replacement } },
+    }) });
+    state = badgeHistory(state, { type: 'edit', update: d => ({
+      ...d, lanyard: { ...d.lanyard, inner: { ...d.lanyard.inner, image: undefined } },
+    }) });
+    expect(referencedBadgeImages(state)).toEqual(new Set(['photo', 'replacement']));
+    state = badgeHistory(state, { type: 'undo' });
+    expect(state.present.lanyard.inner.image).toBe(photo);
+    state = badgeHistory(state, { type: 'undo' });
+    expect(state.present.lanyard.outer.image).toBe(photo);
+    expect(state.present.lanyard.reuseOuter).toBe(false);
+    state = badgeHistory(state, { type: 'reset' });
+    expect(referencedBadgeImages(state)).toEqual(new Set(['photo']));
+  });
 });
 
 describe('badge artwork layout', () => {

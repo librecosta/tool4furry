@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 import { relativeLuminance, rgb } from '../image/color';
-import type { BadgeFace, BadgeInfo, ImageComposition } from './badge-document';
+import type { BadgeFace, BadgeInfo, ImagePosition, LanyardPrint } from './badge-document';
 import { templateLayout, type FaceSize, type Rect } from './badge-template-layout';
 
 export type { Rect } from './badge-template-layout';
@@ -25,7 +25,7 @@ export function fitArtwork(source: Pick<Rect, 'width' | 'height'>, box: Rect, fi
   return { x: box.x + (box.width - width) / 2, y: box.y + (box.height - height) / 2, width, height };
 }
 
-export function positionArtwork(source: Pick<Rect, 'width' | 'height'>, box: Rect, composition: ImageComposition): Rect {
+export function positionArtwork(source: Pick<Rect, 'width' | 'height'>, box: Rect, composition: ImagePosition): Rect {
   const base = fitArtwork(source, box, composition.fit);
   const width = base.width * composition.scale;
   const height = base.height * composition.scale;
@@ -276,14 +276,34 @@ export function renderFace(canvas: HTMLCanvasElement, physical: FaceSize, face: 
   if (qr && layout.qrBox) drawBadgeQr(context, qr, layout.qrBox);
 }
 
-export function renderLanyard(canvas: HTMLCanvasElement,
-  { color, print, printColor }: { color: string; print: string; printColor: string },
-  font: string, repeatLength: number, physicalWidth: number) {
-  const width = 768;
-  const height = Math.round(width * physicalWidth / repeatLength);
-  const context = canvasContext(canvas, width, height);
-  context.fillStyle = color;
-  context.fillRect(0, 0, width, height);
-  context.fillStyle = printColor;
-  drawText(context, print, { x: width * 0.11, y: 0, width: width * 0.78, height }, height * 0.44, font);
+export function renderLanyard(canvas: HTMLCanvasElement, print: LanyardPrint, width: number,
+  image: ImageBitmap | undefined, font: string, resolution: number) {
+  const { period, mode } = print;
+  const density = resolution / Math.max(period, width);
+  const context = canvasContext(canvas, Math.round(period * density), Math.round(width * density));
+  context.setTransform(canvas.width / period, 0, 0, canvas.height / width, 0, 0);
+  context.fillStyle = print.color;
+  context.fillRect(0, 0, period, width);
+  if (mode === 'solid') return;
+
+  context.fillStyle = print.ink;
+  if (mode === 'stripe') {
+    if (print.stripe === 'longitudinal') context.fillRect(0, width * 0.34, period, width * 0.32);
+    else context.fillRect(period * 0.36, 0, period * 0.28, width);
+    return;
+  }
+  context.save();
+  // A reverse print is an end-for-end rotation of the artwork on the strip.
+  if (print.direction === 'reverse') {
+    context.translate(period, width);
+    context.scale(-1, -1);
+  }
+  if (mode === 'typography') {
+    drawText(context, print.text, { x: period * 0.11, y: 0, width: period * 0.78, height: width },
+      width * print.textSize / 100, font);
+  } else if (image) {
+    const tile = { x: 0, y: 0, width: period, height: width };
+    drawImage(context, image, tile, positionArtwork(image, tile, print.imagePosition));
+  }
+  context.restore();
 }

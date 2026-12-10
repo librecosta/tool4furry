@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { faceLayout, faceText, renderFace, renderLanyard, type BadgeQr, type FaceArt } from './artwork';
-import type { BadgeDocument, BadgeFace, BadgePhysical, BadgeSide, WorkshopView } from './badge-document';
+import type { BadgeDocument, BadgeFace, BadgePhysical, BadgeSide, LanyardPrint, LanyardSide, WorkshopView } from './badge-document';
 import { cameraViews, createBadgeScene, type BadgeObservation, type BadgeScene, type CameraView } from './badge-scene';
-import { printPeriod } from './geometry';
 import { FlatArtwork, type ArtworkDrag } from './FlatArtwork';
 import s from './workshop.module.scss';
 
@@ -46,30 +45,68 @@ function useFaceArtwork(side: BadgeSide, target: RefObject<HTMLCanvasElement | n
   }, [side, target, scene, width, height, orientation, hole, face, image, background, qr]);
 }
 
-export function BadgePreview({ design, art, qrs, activeView, observation, move, finishMove, t }: {
+const repeatCount = 3;
+
+function previewRepeats(unit: HTMLCanvasElement | null, output: HTMLCanvasElement | null) {
+  if (!unit || !output) return;
+  output.width = unit.width * repeatCount;
+  output.height = unit.height;
+  const context = output.getContext('2d', { alpha: false });
+  if (!context) return;
+  for (let index = 0; index < repeatCount; index++) context.drawImage(unit, unit.width * index, 0);
+}
+
+function useLanyardArtwork(side: LanyardSide, target: RefObject<HTMLCanvasElement | null>,
+  repeats: RefObject<HTMLCanvasElement | null>, shown: RefObject<LanyardSide>, scene: RefObject<BadgeScene | null>,
+  width: number, print: LanyardPrint | null, image?: ImageBitmap) {
+  useEffect(() => {
+    const canvas = target.current;
+    if (!canvas) return;
+    if (!print) {
+      canvas.width = canvas.height = 1;
+      return;
+    }
+    return paint(canvas, print.mode === 'typography' ? print.text : '', font => {
+      renderLanyard(canvas, print, width, image, font, 768);
+      scene.current?.updateArtwork(side, print.period);
+      if (shown.current === side) previewRepeats(canvas, repeats.current);
+    });
+  }, [side, target, repeats, shown, scene, width, print, image]);
+}
+
+export function BadgePreview({ design, art, qrs, activeView, observation, move, finishMove, lanyardSide, patterns, locale, t }: {
   design: BadgeDocument; art: Record<BadgeSide, FaceArt>; qrs: Record<BadgeSide, BadgeQr | null | undefined>;
   activeView: WorkshopView;
   observation: BadgeObservation;
   move: (side: BadgeSide, x: number, y: number, preview: boolean) => void;
   finishMove: (side: BadgeSide, cancel: boolean) => void;
-  t: Translate;
+  lanyardSide: LanyardSide; patterns: Record<LanyardSide, ImageBitmap | undefined>; locale: string; t: Translate;
 }) {
   const mount = useRef<HTMLDivElement>(null);
   const front = useRef<HTMLCanvasElement>(null);
   const back = useRef<HTMLCanvasElement>(null);
-  const lanyard = useRef<HTMLCanvasElement>(null);
+  const outer = useRef<HTMLCanvasElement>(null);
+  const inner = useRef<HTMLCanvasElement>(null);
+  const repeats = useRef<HTMLCanvasElement>(null);
   const scene = useRef<BadgeScene>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [view, setView] = useState<CameraView>('focus');
   const { physical, finish } = design;
   const { lighting, background } = observation;
-  const { width, length, visible, color, print, printColor } = design.lanyard;
+  const { width, length, visible, hardware, hardwareColor, reuseOuter } = design.lanyard;
+  const { topInset } = physical.hole;
+  const effectiveSide = reuseOuter ? 'outer' : lanyardSide;
+  const shown = useRef<LanyardSide>(effectiveSide);
+  const { period } = design.lanyard[effectiveSide];
+  const unitRatio = period / width;
+  const format = new Intl.NumberFormat(locale);
 
   useEffect(() => {
     const viewport = mount.current;
-    if (!viewport || !front.current || !back.current || !lanyard.current) return;
+    if (!viewport || !front.current || !back.current || !outer.current || !inner.current) return;
     try {
-      const instance = createBadgeScene(viewport, { front: front.current, back: back.current, lanyard: lanyard.current },
+      const instance = createBadgeScene(viewport, { front: front.current, back: back.current,
+        outer: outer.current, inner: inner.current },
         () => setUnavailable(true));
       scene.current = instance;
       return () => {
@@ -83,6 +120,9 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
 
   useEffect(() => scene.current?.setPhysical(physical), [physical]);
   useEffect(() => scene.current?.setLanyardShape(width, length), [width, length]);
+  useEffect(() => scene.current?.setHardware(width, hardware, topInset), [width, hardware, topInset]);
+  useEffect(() => scene.current?.setHardwareColor(hardwareColor), [hardwareColor]);
+  useEffect(() => scene.current?.setInsideReuse(reuseOuter), [reuseOuter]);
   useEffect(() => scene.current?.setLanyardVisible(visible), [visible]);
   useEffect(() => scene.current?.setFinish(finish), [finish]);
   useEffect(() => scene.current?.setLighting(lighting), [lighting]);
@@ -90,13 +130,12 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   useFaceArtwork('front', front, scene, physical, design.front, art.front, qrs.front);
   useFaceArtwork('back', back, scene, physical, design.back, art.back, qrs.back);
   useEffect(() => {
-    const canvas = lanyard.current;
-    if (!canvas) return;
-    return paint(canvas, print, font => {
-      renderLanyard(canvas, { color, print, printColor }, font, printPeriod, width);
-      scene.current?.updateArtwork('lanyard', color);
-    });
-  }, [color, print, printColor, width]);
+    shown.current = effectiveSide;
+    previewRepeats((effectiveSide === 'outer' ? outer : inner).current, repeats.current);
+  }, [effectiveSide]);
+  useLanyardArtwork('outer', outer, repeats, shown, scene, width, design.lanyard.outer, patterns.outer);
+  useLanyardArtwork('inner', inner, repeats, shown, scene, width, reuseOuter ? null : design.lanyard.inner,
+    reuseOuter ? undefined : patterns.inner);
   useEffect(() => scene.current?.setActive(activeView === '3d'), [activeView]);
 
   function chooseView(next: CameraView) {
@@ -141,8 +180,24 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
         width={physical.width} height={physical.height} drag={dragFor('front')} t={t} />
       <FlatArtwork id="back" canvas={back} label={t('fursona-badge-workshop.back')} active={activeView === 'back'}
         width={physical.width} height={physical.height} drag={dragFor('back')} t={t} />
-      <FlatArtwork id="lanyard" canvas={lanyard} label={t('fursona-badge-workshop.lanyard')} active={activeView === 'lanyard'}
-        width={printPeriod} height={width} t={t} />
+      <section className={s.stage} hidden={activeView !== 'lanyard'} aria-label={t('fursona-badge-workshop.lanyardPreview')}>
+        <div className={s.printPanel}>
+          <h2 className={s.panelTitle}>{t('fursona-badge-workshop.printUnit')}</h2>
+          <div className={s.printUnit} style={{ '--tile-ratio': unitRatio } as CSSProperties}>
+            <canvas ref={outer} hidden={effectiveSide !== 'outer'} data-lanyard-print="outer" role="img"
+              aria-label={t('fursona-badge-workshop.printUnit')} />
+            <canvas ref={inner} hidden={effectiveSide !== 'inner'} data-lanyard-print="inner" role="img"
+              aria-label={t('fursona-badge-workshop.printUnit')} />
+          </div>
+          <h2 className={s.panelTitle}>{t('fursona-badge-workshop.repeatedPrint')}</h2>
+          <div className={s.printRepeats} style={{ '--strip-ratio': unitRatio * repeatCount } as CSSProperties}>
+            <canvas ref={repeats} data-lanyard-repeat role="img" aria-label={t('fursona-badge-workshop.repeatedPrint')} />
+          </div>
+          <p className={s.dimensions}>{t('fursona-badge-workshop.printMeasurements', {
+            period: format.format(period), width: format.format(width), length: format.format(length),
+          })}</p>
+        </div>
+      </section>
     </div>
   );
 }

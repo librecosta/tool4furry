@@ -3,20 +3,20 @@ import { ArrowCounterClockwiseIcon, ArrowUUpLeftIcon, ArrowUUpRightIcon } from '
 import { translator } from '../../i18n/runtime';
 import { IconButton } from '../../ui/Button';
 import { SegmentedControl } from '../../ui/SegmentedControl';
-import { TextField } from '../../ui/TextField';
 import { useToast } from '../../ui/Toast';
 import { Tooltip } from '../../ui/Tooltip';
 import type { ToolProps } from '../types';
 import { encodeBadgeQr } from './artwork';
 import { Badge3dSettings, type PhysicalSlider } from './Badge3dSettings';
-import { BadgeColorField } from './BadgeColorField';
 import {
-  imageComposition, type BadgeDocument, type BadgeFace, type BadgePhysical, type BadgeSide, type WorkshopView,
+  imageComposition, type BadgeDocument, type BadgeFace, type BadgePhysical, type BadgeSide,
+  type Lanyard, type LanyardPrint, type LanyardSide, type WorkshopView,
 } from './badge-document';
 import { BadgeFaceSettings } from './BadgeFaceSettings';
 import { badgeHistory, initialHistory, type BadgeHistoryAction } from './badge-history';
 import { BadgePreview } from './BadgePreview';
 import { initialObservation } from './badge-scene';
+import { LanyardSettings } from './LanyardSettings';
 import { useBadgeImages } from './use-badge-images';
 import threeLicense from './three.NOTICE.txt?url&no-inline';
 import s from './workshop.module.scss';
@@ -36,6 +36,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const [history, setHistory] = useState(initialHistory);
   const latest = useRef(history);
   const [view, setView] = useState<WorkshopView>('3d');
+  const [lanyardSide, setLanyardSide] = useState<LanyardSide>('outer');
   const [observation, setObservation] = useState(initialObservation);
   const design = history.present;
   const { physical, finish, lanyard } = design;
@@ -51,7 +52,11 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
     dispatch(group ? { type: 'preview', key: faceGroup(side, group), update } : { type: 'edit', update });
   }
 
-  const images = useBadgeImages(history, latest, (side, slot, reference) => {
+  const images = useBadgeImages(history, latest, ([side, slot], reference) => {
+    if (slot === 'pattern') {
+      editLanyardPrint(side, print => ({ ...print, image: reference }));
+      return;
+    }
     editFace(side, face => ({
       ...face, [slot]: reference,
       imageComposition: slot === 'image'
@@ -77,15 +82,18 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       notify({ title: t('fursona-badge-workshop.resetDone'), type: 'success' });
   }
 
-  function switchView(next: WorkshopView) {
+  function commitPending() {
     const pending = latest.current.pending;
     if (pending) dispatch({ type: 'commit', key: pending.key });
-    setView(next);
   }
 
-  function editLanyard(changes: Partial<BadgeDocument['lanyard']>, group?: string) {
-    const update = (current: BadgeDocument) => ({ ...current, lanyard: { ...current.lanyard, ...changes } });
-    dispatch(group ? { type: 'preview', key: group, update } : { type: 'edit', update });
+  function editLanyard(change: (lanyard: Lanyard) => Lanyard, group?: string) {
+    const update = (current: BadgeDocument) => ({ ...current, lanyard: change(current.lanyard) });
+    dispatch(group ? { type: 'preview', key: `lanyard:${group}`, update } : { type: 'edit', update });
+  }
+
+  function editLanyardPrint(side: LanyardSide, change: (print: LanyardPrint) => LanyardPrint, group?: string) {
+    editLanyard(current => ({ ...current, [side]: change(current[side]) }), group);
   }
 
   function editPhysical(change: (physical: BadgePhysical) => BadgePhysical, group?: PhysicalSlider) {
@@ -111,7 +119,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       <div className={s.toolbar}>
         <SegmentedControl label={t('fursona-badge-workshop.workView')} value={view}
           items={(Object.keys(viewLabels) as WorkshopView[]).map(value => ({ value, label: t(viewLabels[value]) }))}
-          layout="fill" onValueChange={switchView} />
+          layout="fill" onValueChange={next => { commitPending(); setView(next); }} />
         <div className={s.actions}>
           <Tooltip content={undo}><IconButton label={undo} size="compact" variant="ghost" disabled={!canUndo}
             onClick={() => replay('undo')}><ArrowUUpLeftIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
@@ -123,7 +131,8 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       </div>
 
       <BadgePreview design={design} art={{ front: imageArt('front'), back: imageArt('back') }} qrs={qrs} activeView={view}
-        observation={observation} t={t}
+        observation={observation} lanyardSide={lanyardSide} locale={locale} t={t}
+        patterns={{ outer: images.bitmap(lanyard.outer.image), inner: images.bitmap(lanyard.inner.image) }}
         move={(side, offsetX, offsetY, preview) => editFace(side, face => ({
           ...face, imageComposition: { ...face.imageComposition, offsetX, offsetY },
         }), preview ? 'position' : undefined)}
@@ -135,24 +144,18 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
           commitPhysical={group => dispatch({ type: 'commit', key: physicalGroup(group) })}
           changeFinish={next => dispatch({ type: 'edit', update: current => ({ ...current, finish: next }) })}
           changeObservation={change => setObservation(current => ({ ...current, ...change }))}
-          changeLanyard={visible => editLanyard({ visible })} />}
+          changeLanyard={visible => editLanyard(current => ({ ...current, visible }))} />}
 
         {(view === 'front' || view === 'back') && <BadgeFaceSettings key={view} side={view} face={design[view]}
           images={images} orientation={physical.orientation} qrError={qrs[view] === null} t={t} locale={locale}
           edit={(update, key) => editFace(view, update, key)}
           commit={key => dispatch({ type: 'commit', key: faceGroup(view, key) })} />}
 
-        {view === 'lanyard' && <section className={s.panel} aria-label={t('fursona-badge-workshop.lanyard')}>
-          <BadgeColorField label={t('fursona-badge-workshop.lanyardColor')} locale={locale} t={t} color={lanyard.color}
-            change={color => editLanyard({ color }, 'lanyard-color')}
-            commit={() => dispatch({ type: 'commit', key: 'lanyard-color' })} />
-          <TextField label={t('fursona-badge-workshop.printText')} value={lanyard.print}
-            onChange={print => editLanyard({ print }, 'lanyard-print')}
-            onBlur={() => dispatch({ type: 'commit', key: 'lanyard-print' })} />
-          <BadgeColorField label={t('fursona-badge-workshop.printColor')} locale={locale} t={t} color={lanyard.printColor}
-            change={printColor => editLanyard({ printColor }, 'lanyard-print-color')}
-            commit={() => dispatch({ type: 'commit', key: 'lanyard-print-color' })} />
-        </section>}
+        {view === 'lanyard' && <LanyardSettings lanyard={lanyard} side={lanyardSide} images={images} locale={locale} t={t}
+          selectSide={side => { commitPending(); setLanyardSide(side); }}
+          edit={(changes, group) => editLanyard(current => ({ ...current, ...changes }), group)}
+          editPrint={editLanyardPrint}
+          commit={group => dispatch({ type: 'commit', key: `lanyard:${group}` })} />}
       </div>
     </section>
   );
