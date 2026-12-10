@@ -1,13 +1,14 @@
 import {
   BackSide, Box3, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight,
-  Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MOUSE, NeutralToneMapping, PerspectiveCamera,
+  MathUtils, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MOUSE, NeutralToneMapping, PerspectiveCamera,
   PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { ArtworkSize } from './artwork';
-import { hardwareColors, type BadgeSide, type Finish, type HardwareColor,
+import { hardwareColors, type BadgePhysical, type BadgeSide, type Finish, type HardwareColor,
   type HardwareType, type LanyardSide } from './badge-document';
-import { badgeGeometry, badgeHardware, lanyardGeometry } from './geometry';
+import { badgeHardware, badgePivotHeight } from './badge-hardware';
+import { badgeGeometry, lanyardGeometry } from './geometry';
 import type { BadgeSurface } from './badge-outline';
 import { badgeBumpMap, bumpTileMm, finishPresets } from './surface-finishes';
 
@@ -34,6 +35,7 @@ const directions: Record<CameraView, Vector3> = {
   full: new Vector3(0.22, 0.04, 1),
 };
 const hardwareDirection = new Vector3(0.8, 0.18, 1);
+export const badgeSwingLimits = { pitch: 0.038, roll: 0.054 } as const;
 
 function cameraFrame(camera: PerspectiveCamera, minDistance: number) {
   return { camera, minDistance, target: new Vector3(), center: new Vector3(), distance: 0, bounds: new Box3() };
@@ -152,7 +154,8 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   const attachment = new Group();
   const hardware = new Group();
   attachment.add(hardware);
-  scene.add(attachment);
+  const hanger = new Group();
+  scene.add(attachment, hanger);
   let badge: Mesh | undefined;
   let ribbon: Mesh | undefined;
   const lanyardAnchor = new Vector3();
@@ -168,12 +171,58 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   const fullBounds = new Box3();
   const hardwareBounds = new Box3();
   const activeFrame = () => inspectingHardware ? hardwareFrame : productFrame;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const swingVelocity = new Vector2();
+  let swingTime: number | undefined;
+  let dragging = false;
+  const lastAim = new Vector3(), lastTarget = new Vector3();
+  const aim = new Vector3(), pan = new Vector3(), right = new Vector3(), up = new Vector3();
+
+  function stopSwing() {
+    swingTime = undefined;
+    swingVelocity.set(0, 0);
+    hanger.rotation.set(0, 0, 0);
+  }
+
+  function kick(pitch: number, roll: number) {
+    if (!active || inspectingHardware || !lanyardVisible || reducedMotion.matches) return;
+    if (Math.abs(pitch) + Math.abs(roll) < 0.0001) return;
+    swingVelocity.x = MathUtils.clamp(swingVelocity.x + pitch, -0.37, 0.37);
+    swingVelocity.y = MathUtils.clamp(swingVelocity.y + roll, -0.52, 0.52);
+    swingTime ??= performance.now();
+    invalidate();
+  }
+
+  function advanceSwing(now: number) {
+    if (swingTime === undefined) return false;
+    const step = MathUtils.clamp((now - swingTime) / 1000, 0, 0.032);
+    swingTime = now;
+    const angle = hanger.rotation;
+    // Restoring torque, followed by viscous damping. The small stops keep the link clear of the plate.
+    const damping = Math.exp(-5.4 * step);
+    swingVelocity.x = (swingVelocity.x - 44 * angle.x * step) * damping;
+    swingVelocity.y = (swingVelocity.y - 42 * angle.z * step) * damping;
+    angle.x = MathUtils.clamp(angle.x + swingVelocity.x * step, -badgeSwingLimits.pitch, badgeSwingLimits.pitch);
+    angle.z = MathUtils.clamp(angle.z + swingVelocity.y * step, -badgeSwingLimits.roll, badgeSwingLimits.roll);
+    if (swingVelocity.lengthSq() > 0.003 ** 2 || Math.abs(angle.x) + Math.abs(angle.z) > 0.0005) return true;
+    stopSwing();
+    return false;
+  }
+
+  function motionPreferenceChanged() {
+    if (reducedMotion.matches) {
+      stopSwing();
+      invalidate();
+    }
+  }
 
   function invalidate() {
     if (pendingFrame !== undefined || contextLost || !active) return;
-    pendingFrame = requestAnimationFrame(() => {
+    pendingFrame = requestAnimationFrame(now => {
       pendingFrame = undefined;
+      const swinging = advanceSwing(now);
       renderer.render(scene, activeFrame().camera);
+      if (swinging) invalidate();
     });
   }
 
@@ -207,9 +256,28 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   }
 
   function cameraChanged() {
+    if (dragging && !inspectingHardware) {
+      aim.subVectors(camera.position, controls.target).normalize();
+      pan.subVectors(controls.target, lastTarget).multiplyScalar(1 / Math.max(1, controls.getDistance()));
+      right.set(1, 0, 0).applyQuaternion(camera.quaternion);
+      up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+      lastAim.subVectors(aim, lastAim);
+      kick(0.9 * lastAim.dot(up) + 2.4 * pan.dot(up), -1.3 * lastAim.dot(right) - 3.2 * pan.dot(right));
+      lastAim.copy(aim);
+      lastTarget.copy(controls.target);
+    }
     activeFrame().target.copy(controls.target);
     invalidate();
   }
+
+  function beginObservation() {
+    dragging = !inspectingHardware;
+    if (!dragging) return;
+    lastAim.subVectors(camera.position, controls.target).normalize();
+    lastTarget.copy(controls.target);
+  }
+
+  function endObservation() { dragging = false; }
 
   function applyVisibility(hardwareOnly: boolean) {
     if (badge) badge.visible = !hardwareOnly;
@@ -221,7 +289,8 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     badgeBounds.makeEmpty();
     fullBounds.makeEmpty();
     if (!badge) return;
-    badgeBounds.setFromObject(badge);
+    // Frame the product around the resting pose while the card is moving.
+    badgeBounds.copy(badge.geometry.boundingBox!);
     attachment.updateMatrixWorld(true);
     hardwareBounds.setFromObject(hardware);
     if (lanyardVisible) badgeBounds.union(hardwareBounds);
@@ -285,6 +354,9 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(viewport);
   controls.addEventListener('change', cameraChanged);
+  controls.addEventListener('start', beginObservation);
+  controls.addEventListener('end', endObservation);
+  reducedMotion.addEventListener('change', motionPreferenceChanged);
   renderer.domElement.addEventListener('webglcontextlost', loseContext);
   resize();
 
@@ -323,18 +395,25 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       if (active) {
         resize();
         invalidate();
-      } else if (pendingFrame !== undefined) {
-        cancelAnimationFrame(pendingFrame);
+      } else {
+        endObservation();
+        stopSwing();
+        if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame);
         pendingFrame = undefined;
       }
     },
     setPhysical(surface: BadgeSurface, thickness: number) {
       if (badge) {
-        scene.remove(badge);
+        hanger.remove(badge);
         badge.geometry.dispose();
       }
-      badge = new Mesh(badgeGeometry(surface, thickness), [front, back, edge]);
-      scene.add(badge);
+      const geometry = badgeGeometry(surface, thickness);
+      geometry.computeBoundingBox();
+      badge = new Mesh(geometry, [front, back, edge]);
+      const pivotHeight = surface.height / 2 - surface.hole.topInset + badgePivotHeight(surface.hole.radius);
+      hanger.position.set(surface.hole.x, pivotHeight, 0);
+      badge.position.copy(hanger.position).negate();
+      hanger.add(badge);
       applyVisibility(inspectingHardware);
       for (const texture of Object.values(bumpMaps)) texture.repeat.set(surface.width / bumpTileMm, surface.height / bumpTileMm);
       attachment.position.set(surface.hole.x, surface.height / 2 - surface.hole.topInset, 0);
@@ -351,9 +430,9 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       applyVisibility(inspectingHardware);
       updateBounds();
     },
-    setHardware(width: number, type: HardwareType, topInset: number) {
+    setHardware(width: number, type: HardwareType, hole: BadgePhysical['hole'], thickness: number) {
       clearHardware();
-      const next = badgeHardware(width, type, topInset, metal);
+      const next = badgeHardware(width, type, hole, thickness, metal);
       hardware.add(next.group);
       lanyardAnchor.copy(next.lanyardAnchor);
       ribbon?.position.copy(lanyardAnchor);
@@ -375,6 +454,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     },
     setLanyardVisible(visible: boolean) {
       lanyardVisible = visible;
+      if (!visible) stopSwing();
       applyVisibility(inspectingHardware);
       updateBounds();
     },
@@ -428,12 +508,17 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       invalidate();
     },
     setView(next: CameraView) {
+      const changingView = view !== next;
+      endObservation();
       view = next;
       frame(productFrame);
+      if (changingView) kick(0.19, next === 'back' ? -0.35 : 0.35);
     },
     setHardwarePreview(next: boolean) {
       if (inspectingHardware === next) return;
       inspectingHardware = next;
+      endObservation();
+      stopSwing();
       applyVisibility(next);
       syncControls(activeFrame());
       invalidate();
@@ -448,6 +533,9 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame);
       resizeObserver.disconnect();
       controls.removeEventListener('change', cameraChanged);
+      controls.removeEventListener('start', beginObservation);
+      controls.removeEventListener('end', endObservation);
+      reducedMotion.removeEventListener('change', motionPreferenceChanged);
       controls.dispose();
       renderer.domElement.removeEventListener('webglcontextlost', loseContext);
       badge?.geometry.dispose();

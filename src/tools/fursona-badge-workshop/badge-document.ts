@@ -109,6 +109,7 @@ export type LanyardPrint = Readonly<{
   imagePosition: ImagePosition;
   period: number;
   direction: 'forward' | 'reverse';
+  angle: number;
 }>;
 export type Lanyard = Readonly<{
   visible: boolean;
@@ -124,6 +125,7 @@ export const lanyardLimits = {
   width: { min: 10, max: 30 },
   length: { min: 600, max: 1200 },
   period: { min: 30, max: 250 },
+  angle: { min: -60, max: 60 },
 };
 
 export type BadgeDocument = Readonly<{
@@ -199,7 +201,7 @@ const emptyInfo: BadgeInfo = { name: '', species: '', pronouns: '', description:
 const defaultFace: BadgeFace = { template: 'portrait', info: emptyInfo, ...badgeThemes.classic, imageComposition: imageComposition() };
 const defaultOuter: LanyardPrint = {
   mode: 'typography', color: '#64528e', ink: '#f2eafa', text: 'FURSONA', period: 112, textSize: 44,
-  direction: 'forward', stripe: 'longitudinal', imagePosition: { fit: 'contain', scale: 1, offsetX: 0, offsetY: 0 },
+  direction: 'forward', angle: 0, stripe: 'longitudinal', imagePosition: { fit: 'contain', scale: 1, offsetX: 0, offsetY: 0 },
 };
 
 export const initialBadge: BadgeDocument = {

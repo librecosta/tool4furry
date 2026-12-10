@@ -343,16 +343,28 @@ function drawPrintUnit(context: CanvasRenderingContext2D, print: LanyardPrint, w
     context.fillRect(period * 0.36, 0, period * 0.28, width);
     return;
   }
+  // Keep each repeat inside its physical cell, including when it crosses the edge of a partial strip.
+  context.beginPath();
+  context.rect(0, 0, period, width);
+  context.clip();
   // A reverse print is an end-for-end rotation of the artwork on the strip.
   if (print.direction === 'reverse') {
     context.translate(period, width);
     context.scale(-1, -1);
+  }
+  const angle = print.angle ?? 0;
+  if (angle) {
+    context.translate(period / 2, width / 2);
+    context.rotate(angle * Math.PI / 180);
+    context.translate(-period / 2, -width / 2);
   }
   if (mode === 'typography') {
     drawText(context, print.text, { x: period * 0.11, y: 0, width: period * 0.78, height: width },
       width * print.textSize / 100, font);
   } else if (image) {
     const tile = { x: 0, y: 0, width: period, height: width };
-    drawImage(context, image, tile, positionArtwork(image, tile, print.imagePosition));
+    const { x, y, width: drawnWidth, height } = positionArtwork(image, tile, print.imagePosition);
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(image, x, y, drawnWidth, height);
   }
 }

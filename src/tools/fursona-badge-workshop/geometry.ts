@@ -1,11 +1,9 @@
 import {
-  BoxGeometry, BufferGeometry, CatmullRomCurve3, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, Group,
-  Mesh, Path, Shape, TorusGeometry, Vector3, type Material,
+  BufferGeometry, CatmullRomCurve3, ExtrudeGeometry, Float32BufferAttribute, Path, Shape, Vector3,
 } from 'three';
-import type { HardwareType } from './badge-document';
 import type { BadgeSurface } from './badge-outline';
 
-function roundedOutline(path: Path, halfWidth: number, halfHeight: number, radius: number) {
+export function roundedOutline(path: Path, halfWidth: number, halfHeight: number, radius: number) {
   if (radius === 0) {
     path.moveTo(-halfWidth, -halfHeight);
     path.lineTo(halfWidth, -halfHeight);
@@ -67,86 +65,30 @@ export function badgeGeometry({ width, height, cornerRadius, hole, outline }: Ba
   return geometry;
 }
 
-function lanyardFrame(width: number, top: number) {
-  const frame = new Shape();
-  roundedOutline(frame, width / 2 + 0.8, 8.5, 3.4);
-  const opening = new Path();
-  roundedOutline(opening, width / 2 - 1.4, 6.3, 2.8);
-  frame.holes.push(opening);
-  const clasp = new ExtrudeGeometry(frame, {
-    depth: 1.6, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35,
-    bevelSegments: 2, curveSegments: 8, steps: 1,
-  });
-  return clasp.translate(0, top - 8.5, -0.8);
-}
+export const webbingBarRadius = 1.35;
+const webbingFoldRadius = webbingBarRadius + 0.16;
 
-// Local origin is the through-hole center. The returned anchor is where the two sewn ends meet the upper bar.
-export function badgeHardware(width: number, type: HardwareType, topInset: number, material: Material) {
-  const group = new Group();
-  const radius = Math.max(8, (topInset + 5) / 2);
-  const arc = type === 'swivel' ? 1.65 * Math.PI : 2 * Math.PI;
-  const ring = new Mesh(new TorusGeometry(radius, 0.95, 12, 48, arc), material);
-  ring.rotation.y = Math.PI / 2;
-  ring.position.y = radius;
-  group.add(ring);
-
-  const joint = 2 * radius;
-  let frameTop = joint + 15;
-  if (type === 'swivel') {
-    const hinge = new Vector3(0, radius, -radius);
-    const tip = new Vector3(0, radius * (1 + Math.sin(arc)), -radius * Math.cos(arc));
-    const gateAxis = tip.clone().sub(hinge);
-    const gate = new Mesh(new CylinderGeometry(0.63, 0.63, gateAxis.length(), 10), material);
-    gate.position.copy(hinge).lerp(tip, 0.5);
-    gate.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), gateAxis.normalize());
-    const pin = new Mesh(new CylinderGeometry(1.3, 1.3, 9, 12), material);
-    const barrel = new Mesh(new CylinderGeometry(2.8, 2.8, 5, 12), material);
-    pin.position.y = barrel.position.y = joint + 3;
-    group.add(gate, pin, barrel);
-    frameTop = joint + 23;
-  } else if (type === 'lobster') {
-    const outline = new Shape();
-    outline.moveTo(-2.4, 0);
-    outline.quadraticCurveTo(-7, 4, -6.1, 10);
-    outline.quadraticCurveTo(-5, 17, 0, 17);
-    outline.quadraticCurveTo(5.4, 17, 5.4, 11);
-    outline.lineTo(3.2, 10);
-    outline.lineTo(2.1, 3);
-    outline.quadraticCurveTo(1.1, 0, -2.4, 0);
-    const opening = new Path();
-    opening.absellipse(-1.25, 9, 2.4, 4.9, 0, Math.PI * 2, true, -0.18);
-    outline.holes.push(opening);
-    const body = new ExtrudeGeometry(outline, { depth: 2, bevelEnabled: false, curveSegments: 10 });
-    group.add(new Mesh(body.translate(0, joint - 1, -1), material));
-    const latch = new Mesh(new BoxGeometry(1.4, 8, 1.5), material);
-    latch.position.set(3.65, joint + 6.8, 0.4);
-    latch.rotation.z = -0.28;
-    group.add(latch);
-    frameTop = joint + 31;
-  }
-  group.add(new Mesh(lanyardFrame(width, frameTop), material));
-  return { group, lanyardAnchor: new Vector3(0, frameTop - 0.65, 0) };
-}
-
-// The two sewn ends meet the clasp's upper bar. The rest is a single open
-// strip folded into a loose loop. These points describe its drape at 870 mm.
+// Coordinates of the loose ribbon at 870 mm. The short sewn sections wrap the crossbar.
 const drape = [
-  [-4, 0, -1.5], [-24, 45, -9], [-76, 142, 8], [-105, 250, 3],
+  [-24, 45, -9], [-76, 142, 8], [-105, 250, 3],
   [-83, 332, -15], [-15, 376, -28], [58, 360, -22], [102, 298, 5],
-  [100, 218, 6], [69, 130, -4], [28, 51, 13], [4, 0, 1.5],
+  [100, 218, 6], [69, 130, -4], [28, 51, 13],
 ] as const;
 
 export function lanyardGeometry(width: number, length: number) {
   const scale = length / 870;
-  const points = drape.map(([x, y, z]) => new Vector3(x * scale, y * scale, z * scale));
-  points[0].set(-width / 5, 0, -0.95);
-  points[points.length - 1].set(width / 5, 0, 0.95);
+  const loose = drape.map(([x, y, z]) => new Vector3(x * scale, y * scale, z * scale));
+  const points = [
+    new Vector3(0, 0, -webbingFoldRadius), new Vector3(0, 6, -webbingFoldRadius), ...loose,
+    new Vector3(0, 6, webbingFoldRadius), new Vector3(0, 0, webbingFoldRadius),
+  ];
   const curve = new CatmullRomCurve3(points);
   curve.arcLengthDivisions = 512;
-  // Match the nominal full arc without moving the pinned ends in the clasp.
+  // Account for the two folds in the nominal length without moving the sewn sections.
+  const looseLength = length - Math.PI * webbingFoldRadius;
   for (let pass = 0; pass < 3; pass++) {
-    const stretch = length / curve.getLength();
-    for (const point of points.slice(1, -1)) point.multiplyScalar(stretch);
+    const stretch = looseLength / curve.getLength();
+    for (const point of loose) point.multiplyScalar(stretch);
     curve.updateArcLengths();
   }
 
@@ -154,19 +96,28 @@ export function lanyardGeometry(width: number, length: number) {
   const uv: number[] = [];
   const indices: number[] = [];
   const segments = 192;
+  const foldSegments = 8;
   const tangent = new Vector3();
   const side = new Vector3();
   const point = new Vector3();
   const forward = new Vector3(0, 0, 1);
   const previous = new Vector3();
   let traveled = 0;
-  for (let index = 0; index <= segments; index++) {
-    const t = index / segments;
-    curve.getPointAt(t, point);
-    curve.getTangentAt(t, tangent);
-    side.crossVectors(tangent, forward).normalize();
-    side.applyAxisAngle(tangent, 0.48 * Math.sin(t * 2 * Math.PI) + 0.17 * Math.sin(t * 4 * Math.PI));
-    if (index > 0) traveled += point.distanceTo(previous);
+  for (let index = -foldSegments; index <= segments + foldSegments; index++) {
+    if (index < 0 || index > segments) {
+      const outgoing = index < 0;
+      const fraction = outgoing ? (index + foldSegments) / foldSegments : (segments + foldSegments - index) / foldSegments;
+      const angle = fraction * Math.PI / 2;
+      point.set(0, -webbingFoldRadius * Math.cos(angle), (outgoing ? -1 : 1) * webbingFoldRadius * Math.sin(angle));
+      side.set(outgoing ? 1 : -1, 0, 0);
+    } else {
+      const t = index / segments;
+      curve.getPointAt(t, point);
+      curve.getTangentAt(t, tangent);
+      side.crossVectors(tangent, forward).normalize();
+      side.applyAxisAngle(tangent, 0.48 * Math.sin(t * 2 * Math.PI) + 0.17 * Math.sin(t * 4 * Math.PI));
+    }
+    if (index > -foldSegments) traveled += point.distanceTo(previous);
     previous.copy(point);
     for (const across of [-1, 1]) {
       positions.push(point.x + across * side.x * width / 2,
@@ -174,8 +125,8 @@ export function lanyardGeometry(width: number, length: number) {
         point.z + across * side.z * width / 2);
       uv.push(traveled, (1 - across) / 2);
     }
-    if (index < segments) {
-      const first = 2 * index;
+    if (index < segments + foldSegments) {
+      const first = 2 * (index + foldSegments);
       indices.push(first, first + 1, first + 2, first + 1, first + 3, first + 2);
     }
   }

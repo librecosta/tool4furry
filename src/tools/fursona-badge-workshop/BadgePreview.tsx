@@ -110,7 +110,7 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   const contourColor = surface.contour ? physical.contourSettings.color : undefined;
   const { lighting, background } = observation;
   const { width, length, visible, hardware, hardwareColor, reuseOuter } = design.lanyard;
-  const { topInset } = surface.hole;
+  const { radius: holeRadius, topInset } = surface.hole;
 
   useEffect(() => {
     const viewport = mount.current;
@@ -136,7 +136,8 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
 
   useEffect(() => scene.current?.setPhysical(surface, thickness), [surface, thickness]);
   useEffect(() => scene.current?.setLanyardShape(width, length), [width, length]);
-  useEffect(() => scene.current?.setHardware(width, hardware, topInset), [width, hardware, topInset]);
+  useEffect(() => scene.current?.setHardware(width, hardware, { radius: holeRadius, topInset }, thickness),
+    [width, hardware, holeRadius, topInset, thickness]);
   useEffect(() => scene.current?.setHardwareColor(hardwareColor), [hardwareColor]);
   useEffect(() => scene.current?.setInsideReuse(reuseOuter), [reuseOuter]);
   useEffect(() => scene.current?.setLanyardVisible(visible), [visible]);

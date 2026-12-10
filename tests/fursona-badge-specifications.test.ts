@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { badgePhysical, setBadgeHole, type BadgeDocument } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeHistory, initialHistory } from '../src/tools/fursona-badge-workshop/badge-history';
 import { badgeSurface } from '../src/tools/fursona-badge-workshop/badge-outline';
-import { badgeGeometry, badgeHardware } from '../src/tools/fursona-badge-workshop/geometry';
+import { badgeGeometry } from '../src/tools/fursona-badge-workshop/geometry';
 import { badgeBumpMap, finishPresets } from '../src/tools/fursona-badge-workshop/surface-finishes';
 
 describe('custom badge specifications', () => {
@@ -19,7 +19,7 @@ describe('custom badge specifications', () => {
     expect(restored).toMatchObject({ width: 30, height: 250, thickness: 3.2, cornerRadius: 11, hole: art.hole });
   });
 
-  it('builds a square corner and keeps the existing ring through the hole at 5 mm thickness', () => {
+  it('builds a square corner at 5 mm thickness', () => {
     const physical = { ...badgePhysical('custom', 'portrait', undefined, { short: 30, long: 30 }),
       thickness: 5, cornerRadius: 0 };
     const square = badgeGeometry(badgeSurface(physical), physical.thickness);
@@ -31,22 +31,6 @@ describe('custom badge specifications', () => {
     expect(cap.intersectObject(new Mesh(square, [material, material, material])).length).toBeGreaterThan(0);
     expect(cap.intersectObject(new Mesh(rounded, [material, material, material]))).toHaveLength(0);
 
-    const { group: hardware } = badgeHardware(20, 'ring', physical.hole.topInset, material);
-    hardware.position.y = physical.height / 2 - physical.hole.topInset;
-    hardware.updateMatrixWorld(true);
-    const ring = hardware.children[0] as Mesh;
-    const vertices = ring.geometry.attributes.position;
-    const point = new Vector3();
-    let traversing = 0;
-    for (let i = 0; i < vertices.count; i++) {
-      point.fromBufferAttribute(vertices, i).applyMatrix4(ring.matrixWorld);
-      if (Math.abs(point.z) > physical.thickness / 2 || point.y > physical.height / 2) continue;
-      traversing++;
-      expect(Math.hypot(point.x, point.y - (physical.height / 2 - physical.hole.topInset)))
-        .toBeLessThan(physical.hole.radius);
-    }
-    expect(traversing).toBeGreaterThan(0);
-    for (const child of hardware.children) if (child instanceof Mesh) child.geometry.dispose();
     material.dispose();
     square.dispose();
     rounded.dispose();

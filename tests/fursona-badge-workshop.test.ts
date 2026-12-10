@@ -1,9 +1,11 @@
-import { Box3, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { Box3, Euler, Mesh, MeshBasicMaterial, Quaternion, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { fitArtwork } from '../src/tools/fursona-badge-workshop/artwork';
 import { badgePhysical, badgeSizes, type BadgeSize } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeSurface } from '../src/tools/fursona-badge-workshop/badge-outline';
-import { badgeGeometry, badgeHardware, lanyardGeometry } from '../src/tools/fursona-badge-workshop/geometry';
+import { badgeHardware, badgePivotHeight } from '../src/tools/fursona-badge-workshop/badge-hardware';
+import { badgeSwingLimits } from '../src/tools/fursona-badge-workshop/badge-scene';
+import { badgeGeometry, lanyardGeometry, webbingBarRadius } from '../src/tools/fursona-badge-workshop/geometry';
 
 describe('badge and lanyard geometry', () => {
   it.each(Object.keys(badgeSizes) as BadgeSize[])('makes a solid %s badge with a through-hole in either orientation', preset => {
@@ -52,14 +54,16 @@ describe('badge and lanyard geometry', () => {
     const geometry = lanyardGeometry(width, length);
     const { position, uv, uv1, normal } = geometry.attributes;
     const material = new MeshBasicMaterial();
-    const topInset = 16;
-    const { group, lanyardAnchor } = badgeHardware(width, type, topInset, material);
-    const clasp = new Box3().setFromObject(group.children.at(-1)!);
+    const hole = { radius: 2, topInset: 16 };
+    const thickness = 5;
+    const { group, lanyardAnchor } = badgeHardware(width, type, hole, thickness, material);
+    const bar = new Box3().setFromObject(group.getObjectByName('Strap crossbar')!);
     const center = (index: number) => new Vector3().fromBufferAttribute(position, index)
       .lerp(new Vector3().fromBufferAttribute(position, index + 1), 0.5);
-    expect(center(0).y).toBeCloseTo(0);
-    expect(clasp.containsPoint(center(0).add(lanyardAnchor))).toBe(true);
-    expect(clasp.containsPoint(center(position.count - 2).add(lanyardAnchor))).toBe(true);
+    expect(center(0).y).toBeLessThan(-webbingBarRadius);
+    expect(center(0).distanceTo(center(position.count - 2))).toBeCloseTo(0);
+    expect(bar.getCenter(new Vector3()).toArray()).toEqual(lanyardAnchor.toArray().map(value => expect.closeTo(value, 5)));
+    expect(bar.getSize(new Vector3()).x).toBeGreaterThan(width);
     const across = (index: number) => new Vector3().fromBufferAttribute(position, index)
       .sub(new Vector3().fromBufferAttribute(position, index + 1));
     for (let index = 2; index < position.count; index += 2) {
@@ -76,18 +80,28 @@ describe('badge and lanyard geometry', () => {
     expect(Math.abs(uv.getX(position.count - 1) - length)).toBeLessThan(0.5);
     expect(uv1.getX(position.count - 1)).toBe(0);
     expect(geometry.groups.map(group => group.materialIndex)).toEqual([0, 1]);
-    const hook = group.children[0] as Mesh;
     group.updateMatrixWorld(true);
-    const ring = hook.geometry.attributes.position;
-    const point = new Vector3();
-    let throughHole = 0;
-    for (let i = 0; i < ring.count; i++) {
-      point.fromBufferAttribute(ring, i).applyMatrix4(hook.matrixWorld);
-      if (Math.abs(point.z) > 2.5 || point.y > topInset) continue;
-      throughHole++;
-      expect(Math.hypot(point.x, point.y)).toBeLessThan(2);
+    const pivot = new Vector3(0, badgePivotHeight(hole.radius), 0);
+    const point = new Vector3(), reverse = new Quaternion();
+    for (const pitch of [-badgeSwingLimits.pitch, 0, badgeSwingLimits.pitch]) {
+      for (const roll of [-badgeSwingLimits.roll, 0, badgeSwingLimits.roll]) {
+        reverse.setFromEuler(new Euler(pitch, 0, roll)).invert();
+        let throughHole = 0;
+        let span = 0;
+        for (const part of group.children as Mesh[]) {
+          const vertices = part.geometry.attributes.position;
+          for (let i = 0; i < vertices.count; i++) {
+            point.fromBufferAttribute(vertices, i).applyMatrix4(part.matrixWorld)
+              .sub(pivot).applyQuaternion(reverse).add(pivot);
+            if (Math.abs(point.z) > thickness / 2 || point.y > hole.topInset) continue;
+            throughHole++;
+            span = Math.max(span, Math.hypot(point.x, point.y));
+          }
+        }
+        expect(throughHole).toBeGreaterThan(0);
+        expect(span).toBeLessThan(hole.radius);
+      }
     }
-    expect(throughHole).toBeGreaterThan(0);
     for (const child of group.children) if (child instanceof Mesh) child.geometry.dispose();
     material.dispose();
     geometry.dispose();

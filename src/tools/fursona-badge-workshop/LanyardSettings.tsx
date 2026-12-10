@@ -15,6 +15,7 @@ const measurements = [
   { field: 'width', label: 'fursona-badge-workshop.ribbonWidth', presets: [10, 15, 20, 25, 30], step: 0.1 },
   { field: 'length', label: 'fursona-badge-workshop.ribbonLength', presets: [600, 750, 870, 900, 1000], step: 1 },
 ] as const;
+const printAngles = [-45, -30, -15, 0, 15, 30, 45];
 type LanyardFields = {
   lanyard: Lanyard;
   edit: (changes: Partial<Lanyard>, group?: string) => void;
@@ -103,11 +104,18 @@ export function LanyardPrintSettings({ lanyard, side, edit, editPrint, commit, i
         {showPeriod && <SliderField label={t('fursona-badge-workshop.printPeriod')} {...lanyardLimits.period} step={1}
           unit=" mm" value={print.period} onValueChange={period => change({ period }, 'period')}
           onValueCommitted={() => commitPrint('period')} />}
-        {(mode === 'typography' || mode === 'pattern') &&
+        {(mode === 'typography' || mode === 'pattern') && <>
+          <SliderField label={t('fursona-badge-workshop.printAngle')} {...lanyardLimits.angle} unit="°" zeroOrigin density="compact"
+            value={print.angle ?? 0} onValueChange={angle => change({ angle }, 'angle')}
+            onValueCommitted={() => commitPrint('angle')} />
+          <SegmentedControl label={t('fursona-badge-workshop.printAnglePresets')} layout="fill" density="compact"
+            value={print.angle ?? 0} items={printAngles.map(value => ({ value, label: value + '°' }))}
+            onValueChange={angle => change({ angle })} />
           <SegmentedControl label={t('fursona-badge-workshop.printDirection')} layout="fill" value={print.direction} items={[
             { value: 'forward', label: t('fursona-badge-workshop.forward') },
             { value: 'reverse', label: t('fursona-badge-workshop.reverse') },
-          ]} onValueChange={direction => change({ direction })} />}
+          ]} onValueChange={direction => change({ direction })} />
+        </>}
       </>}
     </>
   );
