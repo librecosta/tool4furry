@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { encodeBadgeQr, faceLayout, faceText, positionArtwork, type Rect } from '../src/tools/fursona-badge-workshop/artwork';
+import { badgeQrColors, encodeBadgeQr, faceLayout, faceText, positionArtwork, type Rect } from '../src/tools/fursona-badge-workshop/artwork';
 import {
   badgePhysical, badgeTemplates, badgeThemes, imageComposition, initialBadge, placeBadgeImage, type BadgeDocument, type BadgeFace,
 } from '../src/tools/fursona-badge-workshop/badge-document';
@@ -106,12 +106,12 @@ describe('badge artwork layout', () => {
   it('gives each template a distinct fixed layout in both orientations and uses the same fields as the editor', () => {
     const content = {
       name: 'Kiri', text1: 'Forest courier', text2: 'Trail runner', description: 'Trail runner',
-      qr1: 'https://example.org', qr2: 'An independent code', qrNote: 'Scan to say hello',
-      qr1Title: 'Portfolio', qr2Title: 'Contact', cardNumber: '013', social1: '@kiri', social2: 'example.org/kiri',
+      qr1: 'https://example.org', qr2: 'An independent code',
+      qr1Title: 'Portfolio', qr2Title: 'Contact',
     };
     for (const orientation of ['portrait', 'landscape'] as const) {
       for (const edges of [{ short: 30, long: 30 }, { short: 30, long: 250 }, { short: 76.2, long: 101.6 }]) {
-        const physical = badgeSurface(badgePhysical('custom', orientation, undefined, edges));
+        const physical = badgeSurface({ ...badgePhysical('custom', orientation, undefined, edges), cornerRadius: 12 });
         const distinct = new Set();
         for (const template of badgeTemplates) {
           const face: BadgeFace = { ...initialBadge.front, template, image: photo, logo, content };
@@ -146,12 +146,29 @@ describe('badge artwork layout', () => {
           if (template === 'dual-qr') {
             expect(codes!.qr1!.width).toBeCloseTo(codes!.qr2!.width);
             const axis = orientation === 'portrait' ? 'y' : 'x';
+            const aligned = axis === 'x' ? 'y' : 'x';
             expect(codes!.qr1![axis]).toBeLessThan(codes!.qr2![axis]);
+            expect(codes!.qr1![aligned]).toBeCloseTo(codes!.qr2![aligned]);
+          }
+          if (template === 'contact') {
+            expect(codes!.qr1!.x + codes!.qr1!.width / 2).toBeCloseTo(physical.width / 2);
+            expect(groups[0].box.x + groups[0].box.width / 2).toBeCloseTo(physical.width / 2);
+            expect(groups[0].box.y + groups[0].box.height).toBeLessThan(codes!.qr1!.y);
           }
         }
         expect(distinct.size).toBe(badgeTemplates.length);
       }
     }
+  });
+
+  it('uses matching light stock for QR codes with strong contrast and isolates other codes on white', () => {
+    for (const theme of [badgeThemes.paper, badgeThemes.slate, badgeThemes.lavender]) {
+      expect(badgeQrColors(theme.background, theme.textColor, false)).toEqual({ background: theme.background, ink: theme.textColor });
+    }
+    const blackOnWhite = { background: '#FFFFFF', ink: '#000000' };
+    expect(badgeQrColors(badgeThemes.paper.background, badgeThemes.paper.textColor, true)).toEqual(blackOnWhite);
+    expect(badgeQrColors(badgeThemes.charcoal.background, badgeThemes.charcoal.textColor, false)).toEqual(blackOnWhite);
+    expect(badgeQrColors('#F7F4ED', '#CBC7C2', false)).toEqual(blackOnWhite);
   });
 
   it('crops portrait and identity windows independently and leaves their copy outside the image', () => {

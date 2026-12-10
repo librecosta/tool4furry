@@ -39,6 +39,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--t4f-space-4);
 
+    &[data-side='back'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
     .artworkChoice > span { align-self: start; }
   }
 

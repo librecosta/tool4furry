@@ -26,8 +26,7 @@ const example = {
   logo: sampleReference,
   content: {
     name: 'Kiri', text1: 'Forest courier', text2: 'Always taking the scenic route.',
-    description: 'A fox who takes the scenic route.', qrNote: 'Scan to say hello',
-    social1: '@kiri', social2: 'kiri.example', cardNumber: '014',
+    description: 'A fox who takes the scenic route.',
     qr1Title: 'Portfolio', qr2Title: 'Contact',
     qr1: 'https://example.org/kiri', qr2: 'https://example.org/contact',
   },
@@ -119,7 +118,7 @@ export function BadgeFaceChoices({ side, face, orientation, hasContour, edit, t 
     }
   }, [orientation, side, hasContour]);
 
-  return <div className={s.templateChoices} role="group" aria-label={t('fursona-badge-workshop.template')}>
+  return <div className={s.templateChoices} data-side={side} role="group" aria-label={t('fursona-badge-workshop.template')}>
     {templates.map(template => <Button key={template} className={s.artworkChoice} size="compact"
       aria-pressed={!full && face.template === template}
       onClick={() => edit(current => {

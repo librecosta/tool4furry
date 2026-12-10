@@ -6,8 +6,7 @@ import { faceRect, type BadgeSurface } from './badge-outline';
 export type Rect = Readonly<{ x: number; y: number; width: number; height: number }>;
 type Field = FaceTextField | BadgeQrField | 'image' | 'logo';
 type Alignment = 'left' | 'center';
-type Mark = { box: Rect; color: 'accent' | 'decoration'; kind: 'fill' | 'rule'; opacity?: number };
-export type TextStyle = { field: FaceTextField; size: number; lines: number };
+export type TextStyle = { field: FaceTextField; size: number; lines: number; weight?: 500 | 700 };
 type TextSlot = TextStyle & { box: Rect; align: Alignment };
 type TextGroup = { box: Rect; align: Alignment; vertical: 'top' | 'center' | 'bottom'; styles: readonly TextStyle[] };
 type Layout = {
@@ -18,10 +17,9 @@ type Layout = {
   text?: readonly TextSlot[];
   groups?: readonly TextGroup[];
   codes?: Partial<Record<BadgeQrField, Rect>>;
-  marks?: readonly Mark[];
 };
 
-type LayoutInput = { safe: Rect; page: Rect; wide: boolean; window: ImageWindow };
+type LayoutInput = { safe: Rect; page: Rect; wide: boolean; window: ImageWindow; cornerRadius: number };
 export type FaceDefinition = {
   fields: readonly Field[];
   colors: readonly BadgeColorFieldName[];
@@ -29,6 +27,7 @@ export type FaceDefinition = {
   imageFit?: ImagePosition['fit'];
   imageWindow?: true;
   poster?: true;
+  textLabels?: Partial<Record<FaceTextField, PlainMessageKey>>;
 };
 type TemplateDefinition = FaceDefinition & {
   label: PlainMessageKey;
@@ -40,16 +39,14 @@ function region(area: Rect, x: number, y: number, width: number, height: number)
   return { x: area.x + x * area.width, y: area.y + y * area.height, width: width * area.width, height: height * area.height };
 }
 
-function square(area: Rect): Rect {
-  const size = Math.min(area.width, area.height);
+function square(area: Rect, preferred = Infinity): Rect {
+  const size = Math.min(area.width, area.height, preferred);
   return { x: area.x + (area.width - size) / 2, y: area.y + (area.height - size) / 2, width: size, height: size };
 }
 
 function type(field: FaceTextField, box: Rect, size: number, align: Alignment = 'left', lines = 1): TextSlot {
   return { field, box, size, align, lines };
 }
-
-function line(box: Rect): Mark { return { box, color: 'decoration', kind: 'rule' }; }
 
 function lettering(nameSize: number, textSize: number, secondSize?: number): readonly TextStyle[] {
   const styles: TextStyle[] = [
@@ -141,60 +138,80 @@ function character({ safe, page, wide }: LayoutInput): Layout {
   };
 }
 
-function singleQr({ safe, wide }: LayoutInput): Layout {
-  const qr = square(wide ? region(safe, 0.50, 0.11, 0.46, 0.78) : region(safe, 0.12, 0.21, 0.76, 0.61));
-  const copy = wide ? region(safe, 0.06, 0.12, 0.39, 0.76) : safe;
+function singleQr({ safe, page, wide }: LayoutInput): Layout {
+  const styles: readonly TextStyle[] = [
+    { field: 'text1', size: 0.106, lines: 3, weight: 700 },
+    { field: 'text2', size: 0.060, lines: 3 },
+  ];
+  if (wide) return {
+    codes: { qr1: square(region(safe, 0, 0, 0.50, 1), page.height * 110 / 180) },
+    groups: [{ box: region(safe, 0.51, 0, 0.49, 1), align: 'center', vertical: 'center', styles }],
+  };
+  const qr = square(region(safe, 0, 0.13, 1, 0.65), page.width * 128 / 180);
+  const gap = page.height * 0.016;
+  const below = qr.y + qr.height + gap;
   return {
     codes: { qr1: qr },
-    marks: [line(wide ? region(copy, 0, 0.68, 0.36, 0) : region(safe, 0.34, 0.865, 0.32, 0))],
-    text: [
-      type('qrNote', region(copy, wide ? 0 : 0.10, wide ? 0.17 : 0.03, wide ? 1 : 0.80, wide ? 0.44 : 0.16),
-        0.073, wide ? 'left' : 'center', 3),
-      type('cardNumber', region(copy, wide ? 0 : 0.12, wide ? 0.75 : 0.90, wide ? 1 : 0.76, 0.10),
-        0.045, wide ? 'left' : 'center'),
+    groups: [
+      { box: { ...safe, height: qr.y - safe.y - gap }, align: 'center', vertical: 'center', styles: styles.slice(0, 1) },
+      { box: { ...safe, y: below, height: safe.y + safe.height - below },
+        align: 'center', vertical: 'top', styles: styles.slice(1) },
     ],
   };
 }
 
-function dualQr({ safe, wide }: LayoutInput): Layout {
-  const first = wide ? region(safe, 0.12, 0.085, 0.34, 0.83) : region(safe, 0.18, 0.065, 0.64, 0.40);
-  const second = wide ? region(safe, 0.54, 0.085, 0.34, 0.83) : region(safe, 0.18, 0.555, 0.64, 0.40);
+function dualQr({ safe, page, wide, cornerRadius }: LayoutInput): Layout {
+  const short = Math.min(page.width, page.height);
+  const side = Math.min(wide ? page.width * 91 / 240 : page.width * 77 / 180,
+    safe.width * (wide ? 0.44 : 1), safe.height * (wide ? 0.62 : 0.385));
+  const rows = wide ? 1 : 2;
+  const free = safe.height - side * rows;
+  const titleHeight = Math.min(free * (wide ? 0.36 : 0.23), short * 0.11);
+  const gap = Math.min(free * (wide ? 0.1 : 0.22), short * 0.10);
+  const remainder = free - titleHeight * rows - gap * (rows - 1) - gap * 0.35;
+  const footerHeight = Math.min(remainder, short * 0.24);
+  const y1 = safe.y + (remainder - footerHeight) / 2 + titleHeight;
+  const y2 = wide ? y1 : y1 + side + gap + titleHeight;
+  const qr1 = { x: page.width * (wide ? 0.27 : 0.5) - side / 2, y: y1, width: side, height: side };
+  const qr2 = { ...qr1, x: page.width * (wide ? 0.73 : 0.5) - side / 2, y: y2 };
+  const captionWidth = page.width * (wide ? 0.27 : 0.6);
+  const title = (field: 'qr1Title' | 'qr2Title', qr: Rect): TextGroup => ({
+    box: { x: qr.x + (side - captionWidth) / 2, y: qr.y - titleHeight, width: captionWidth, height: titleHeight * 0.88 },
+    align: 'center', vertical: 'bottom', styles: [{ field, size: 0.090, lines: 1 }],
+  });
+  const footer = qr2.y + side + gap * 0.35;
+  const cornerInset = cornerRadius * (1 - Math.SQRT1_2);
+  const logoSize = Math.min(page.width * 0.075, page.height * 0.105);
   return {
-    logo: square(wide ? region(safe, 0, 0.015, 0.09, 0.15) : region(safe, 0, 0.015, 0.16, 0.13)),
-    codes: {
-      qr1: square(region(first, 0.02, 0.20, 0.96, 0.80)),
-      qr2: square(region(second, 0.02, 0.20, 0.96, 0.80)),
+    codes: { qr1, qr2 },
+    logo: {
+      x: Math.max(page.width * 0.055, cornerInset), y: Math.max(page.height * 0.045, cornerInset),
+      width: logoSize, height: logoSize,
     },
-    marks: [line(wide ? region(safe, 0.50, 0.22, 0, 0.61) : region(safe, 0.16, 0.51, 0.68, 0))],
-    text: [
-      type('qr1Title', region(first, 0, 0.02, 1, 0.15), 0.061, 'center'),
-      type('qr2Title', region(second, 0, 0.02, 1, 0.15), 0.061, 'center'),
+    groups: [
+      title('qr1Title', qr1),
+      title('qr2Title', qr2),
+      { box: { ...safe, y: footer, height: footerHeight }, align: 'center', vertical: 'center',
+        styles: [{ field: 'text1', size: 0.072, lines: 3 }] },
     ],
   };
 }
 
-function contact({ safe, wide }: LayoutInput): Layout {
-  const copy = wide ? region(safe, 0.065, 0.13, 0.47, 0.76) : region(safe, 0.10, 0.03, 0.80, 0.40);
-  const qr = square(wide ? region(safe, 0.59, 0.16, 0.36, 0.68) : region(safe, 0.16, 0.48, 0.68, 0.41));
-  const align = wide ? 'left' : 'center';
+function contact({ safe, page, wide }: LayoutInput): Layout {
+  const side = Math.min(wide ? page.height * 85 / 180 : page.width * 110 / 180, safe.width, safe.height * 0.65);
+  const height = Math.min(safe.height * 0.965, Math.min(page.width, page.height) * 1.28);
+  const top = safe.y + (safe.height * 0.965 - height) / 2;
+  const y = top + height - side;
   return {
-    codes: { qr1: qr },
-    marks: [
-      { box: region(copy, -0.055, 0.40, 1.11, 0.43), kind: 'fill', color: 'accent', opacity: 0.62 },
-      line(region(copy, 0, 0.64, 1, 0)),
-    ],
-    text: [
-      type('description', region(copy, 0, 0, 1, 0.35), 0.068, align, 3),
-      type('social1', region(copy, 0, 0.47, 1, 0.13), 0.056, align),
-      type('social2', region(copy, 0, 0.68, 1, 0.13), 0.056, align),
-      type('cardNumber', wide ? region(copy, 0, 0.87, 1, 0.13) : region(safe, 0.12, 0.915, 0.76, 0.075), 0.043, align),
-    ],
+    codes: { qr1: { x: (page.width - side) / 2, y, width: side, height: side } },
+    groups: [{
+      box: { ...safe, y: top, height: y - top - page.height * 0.018 }, align: 'center', vertical: 'center',
+      styles: lettering(wide ? 25 / 180 : 30 / 180, 0.068, 0.068),
+    }],
   };
 }
 
 const simpleColors = ['background', 'textColor'] as const;
-const ruledColors = ['background', 'decoration', 'textColor'] as const;
-const styledColors = ['background', 'decoration', 'accent', 'textColor'] as const;
 
 export const templateDefinitions = {
   minimal: { label: 'fursona-badge-workshop.templateMinimal', recommended: 'front',
@@ -210,11 +227,13 @@ export const templateDefinitions = {
   character: { label: 'fursona-badge-workshop.templateCharacter', recommended: 'front',
     fields: ['image', 'name', 'text1'], colors: simpleColors, backgroundImage: true, layout: character },
   'single-qr': { label: 'fursona-badge-workshop.templateSingleQr', recommended: 'back',
-    fields: ['qr1', 'qrNote', 'cardNumber'], colors: ruledColors, layout: singleQr },
+    fields: ['qr1', 'text1', 'text2'], colors: simpleColors, backgroundImage: true, layout: singleQr },
   'dual-qr': { label: 'fursona-badge-workshop.templateDualQr', recommended: 'back',
-    fields: ['qr1Title', 'qr1', 'qr2Title', 'qr2', 'logo'], colors: ruledColors, layout: dualQr },
+    fields: ['qr1', 'qr1Title', 'qr2', 'qr2Title', 'text1', 'logo'], colors: simpleColors, backgroundImage: true,
+    textLabels: { text1: 'fursona-badge-workshop.sharedText' }, layout: dualQr },
   contact: { label: 'fursona-badge-workshop.templateContact', recommended: 'back',
-    fields: ['qr1', 'description', 'social1', 'social2', 'cardNumber'], colors: styledColors, layout: contact },
+    fields: ['name', 'text1', 'text2', 'qr1'], colors: simpleColors, backgroundImage: true,
+    textLabels: { name: 'fursona-badge-workshop.title' }, layout: contact },
 } as const satisfies Record<BadgeTemplate, TemplateDefinition>;
 
 const contourDefinition: FaceDefinition = {
@@ -274,9 +293,11 @@ export function faceLayout(surface: BadgeSurface, face: BadgeFace, side: BadgeSi
   if (face.imageComposition.placement === 'full') return { artwork: true, image: page };
   if (surface.contour) return contourLayout(surface, face, side);
   const margin = Math.min(6, Math.min(width, height) * 0.068);
-  const top = Math.max(margin, hole.topInset + hole.radius + margin * 0.52);
+  const template = templateDefinitions[face.template];
+  const top = Math.max(margin, hole.topInset + hole.radius + margin * (template.recommended === 'back' ? 0.22 : 0.52));
   const safe = { x: margin, y: top, width: width - 2 * margin, height: height - top - margin };
-  return templateDefinitions[face.template].layout({
+  return template.layout({
     safe, page, wide: surface.orientation === 'landscape', window: face.imageWindow ?? defaultImageWindow,
+    cornerRadius: surface.cornerRadius,
   });
 }

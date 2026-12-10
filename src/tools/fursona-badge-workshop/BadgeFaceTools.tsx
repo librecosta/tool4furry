@@ -1,10 +1,12 @@
 import { Popover } from '@base-ui/react/popover';
 import { ArrowCounterClockwiseIcon, ImagesIcon, LayoutIcon, PaletteIcon, ScissorsIcon } from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
+import type { Locale } from '../../i18n/locale';
 import type { Translate } from '../../i18n/runtime';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { SliderField } from '../../ui/SliderField';
 import { CanvasToolButton } from '../image/CanvasToolButton';
+import { BadgeBackgroundSettings } from './BadgeBackgroundSettings';
 import { BadgeColorField } from './BadgeColorField';
 import { BadgeCutoutSettings } from './BadgeCutoutSettings';
 import { BadgeFaceChoices, BadgeThemeChoices } from './BadgeFaceChoices';
@@ -38,7 +40,7 @@ type FaceSettings = {
   side: BadgeSide; face: BadgeFace; definition: FaceDefinition; images: BadgeImages; cutout: BadgeCutoutControls;
   edit: (update: (face: BadgeFace) => BadgeFace, group?: string) => void;
   commit: (group: string) => void;
-  locale: string; t: Translate;
+  locale: Locale; t: Translate;
 };
 
 function FaceAssets({ side, face, definition, images, cutout, edit, commit, locale, t }: FaceSettings) {
@@ -119,7 +121,10 @@ export function BadgeFaceTools({ orientation, hasContour, commitPending, ...sett
                   ...current, [definition.poster && field === 'textColor' ? 'posterTextColor' : field]: value,
                 }), field)} commit={() => commit(field)} />)}
               {definition.backgroundImage &&
-                <BadgeImageImport compact target={[side, 'backgroundImage']} reference={face.backgroundImage} images={images} t={t} />}
+                <BadgeBackgroundSettings side={side} reference={face.backgroundImage} opacity={face.backgroundOpacity ?? 100}
+                  images={images} locale={locale} t={t}
+                  changeOpacity={value => edit(current => ({ ...current, backgroundOpacity: value }), 'backgroundOpacity')}
+                  commitOpacity={() => commit('backgroundOpacity')} />}
             </>}
           </Popover.Popup>
         </Popover.Positioner>

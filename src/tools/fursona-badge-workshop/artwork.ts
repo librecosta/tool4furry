@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import type { BadgeFace, BadgeQrField, BadgeSide, ImagePosition, LanyardPrint } from './badge-document';
 import { badgeQrFields } from './badge-document';
+import { contrast, relativeLuminance, rgb } from '../image/color';
 import { faceCutout, faceRect, type BadgeSurface } from './badge-outline';
 import { faceDefinition, faceImagePosition, faceLayout, faceQrContent, faceTextColor,
   type FaceDefinition, type Rect, type TextStyle } from './badge-template-layout';
@@ -110,7 +111,7 @@ function wrappedLines(context: CanvasRenderingContext2D, value: string, width: n
 function measureFaceText(context: CanvasRenderingContext2D, text: FilledText,
   box: Rect, shortEdge: number, font: string) {
   const { value, field } = text;
-  const weight = field === 'name' || field === 'qr1Title' || field === 'qr2Title' ? 700 : 500;
+  const weight = text.weight ?? (field === 'name' || field === 'qr1Title' || field === 'qr2Title' ? 700 : 500);
   const oneLine = text.lines === 1;
   const minimum = Math.min(shortEdge * 0.022, box.height / 1.25);
   let size = Math.min(shortEdge * text.size, box.height / 1.24);
@@ -177,26 +178,18 @@ function drawImage(context: CanvasRenderingContext2D, bitmap: ArtSource, clip: R
 }
 
 const qrQuiet = 4;
+const standardQrColors = { background: '#FFFFFF', ink: '#000000' };
 
-function decorateFace(context: CanvasRenderingContext2D, shortEdge: number, face: BadgeFace,
-  marks: NonNullable<ReturnType<typeof faceLayout>['marks']>) {
-  context.save();
-  context.lineWidth = shortEdge * 0.004;
-  for (const { box, color, kind, opacity } of marks) {
-    context.globalAlpha = opacity ?? 1;
-    context.fillStyle = context.strokeStyle = face[color];
-    if (kind === 'fill') context.fillRect(box.x, box.y, box.width, box.height);
-    else {
-      context.beginPath();
-      context.moveTo(box.x, box.y);
-      context.lineTo(box.x + box.width, box.y + box.height);
-      context.stroke();
-    }
-  }
-  context.restore();
+export function badgeQrColors(background: string, ink: string, hasImage: boolean) {
+  if (hasImage) return standardQrColors;
+  const paper = rgb(background);
+  const modules = rgb(ink);
+  // Only use tinted stock for a light face with clearly darker modules.
+  return relativeLuminance(paper) >= 0.55 && relativeLuminance(paper) > relativeLuminance(modules) && contrast(paper, modules) >= 7
+    ? { background, ink } : standardQrColors;
 }
 
-export function drawBadgeQr(context: CanvasRenderingContext2D, qr: BadgeQr, box: Rect) {
+function drawBadgeQr(context: CanvasRenderingContext2D, qr: BadgeQr, box: Rect, colors: ReturnType<typeof badgeQrColors>) {
   const count = qr.size + qrQuiet * 2;
   const { a: scaleX, d: scaleY } = context.getTransform();
   const size = Math.floor(Math.min(box.width * scaleX, box.height * scaleY));
@@ -207,9 +200,9 @@ export function drawBadgeQr(context: CanvasRenderingContext2D, qr: BadgeQr, box:
   const y = Math.round((box.y + box.height / 2) * scaleY - size / 2);
   context.save();
   context.resetTransform();
-  context.fillStyle = '#fff';
+  context.fillStyle = colors.background;
   context.fillRect(x, y, size, size);
-  context.fillStyle = '#000';
+  context.fillStyle = colors.ink;
   for (let row = 0; row < qr.size; row++)
     for (let column = 0; column < qr.size; column++) {
       if (!qr.get(row, column)) continue;
@@ -255,23 +248,28 @@ export function renderFace(canvas: HTMLCanvasElement, physical: BadgeSurface, fa
   const clip = faceCutout(physical, side);
   context.clip(clip, 'evenodd');
   const contourFront = !!physical.contour && side === 'front' && !layout.artwork;
-  context.fillStyle = contourFront ? contourColor : face.background;
+  const base = contourFront ? contourColor : face.background;
+  const background = definition.backgroundImage ? assets.background : undefined;
+  context.fillStyle = base;
   context.fillRect(0, 0, width, height);
-  if (definition.backgroundImage && assets.background)
-    drawImage(context, assets.background, surface, fitArtwork(assets.background, surface, 'cover'));
+  if (background) {
+    context.save();
+    context.globalAlpha = (face.backgroundOpacity ?? 100) / 100;
+    drawImage(context, background, surface, fitArtwork(background, surface, 'cover'));
+    context.restore();
+  }
   if (contourFront && physical.contour?.nameplate) {
     const plate = faceRect(physical.contour.nameplate, physical, side);
     context.fillStyle = face.background;
     context.fillRect(plate.x, plate.y, plate.width, plate.height);
   }
-  if (layout.marks) decorateFace(context, shortEdge, face, layout.marks);
   if (definition.fields.includes('image') && layout.image && assets.image)
     drawImage(context, assets.image, layout.image, positionArtwork(assets.image, layout.image, faceImagePosition(face, definition)),
       layout.imageRadius);
   if (definition.fields.includes('logo') && layout.logo && assets.logo)
     drawImage(context, assets.logo, layout.logo, fitArtwork(assets.logo, layout.logo, 'contain'));
   for (const text of filledText(layout.text ?? [], face, definition)) {
-    if (contourFront || (definition.backgroundImage && assets.background)) {
+    if (contourFront || background) {
       context.globalAlpha = 0.88;
       context.fillStyle = face.background;
       const { x, y, width, height } = text.box;
@@ -294,7 +292,10 @@ export function renderFace(canvas: HTMLCanvasElement, physical: BadgeSurface, fa
     }
     drawTextGroup(context, group, text, shortEdge, font, faceTextColor(face, definition));
   }
-  for (const { qr, box } of codes) drawBadgeQr(context, qr, box);
+  if (codes.length) {
+    const colors = badgeQrColors(base, face.textColor, !!background);
+    for (const { qr, box } of codes) drawBadgeQr(context, qr, box, colors);
+  }
   if (physical.contour && !layout.artwork) {
     context.strokeStyle = contourColor;
     context.lineWidth = 2.4;

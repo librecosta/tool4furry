@@ -82,7 +82,9 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       return;
     }
     if (slot !== 'image') {
-      editFace(side, face => ({ ...face, [slot]: reference }));
+      editFace(side, face => slot === 'backgroundImage'
+        ? { ...face, backgroundImage: reference, backgroundOpacity: reference ? face.backgroundOpacity : undefined }
+        : { ...face, [slot]: reference });
       return;
     }
     cutout.sourceChanged(side);
@@ -251,7 +253,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
         finishMove={(side, cancel) => dispatch({ type: cancel ? 'cancel' : 'commit', key: faceGroup(side, 'position') })} />
 
       {side && face && definition && showFaceContent && <BadgeFaceSettings key={side} face={face}
-        fields={definition.fields} qrs={qrs[side]} t={t} edit={editCurrentFace} commit={commitCurrentFace} />}
+        definition={definition} qrs={qrs[side]} t={t} edit={editCurrentFace} commit={commitCurrentFace} />}
     </section>
   );
 }

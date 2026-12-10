@@ -6,7 +6,7 @@ import { FileDropzone } from '../../ui/FileDropzone';
 import { validateFiles } from '../../ui/file-constraints';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { CanvasToolButton } from '../image/CanvasToolButton';
-import type { BadgeImageTarget, ImageReference } from './badge-document';
+import type { BadgeSide, ImageReference, LanyardSide } from './badge-document';
 import { badgeImageAccept, imageTargetKey, type BadgeImages } from './use-badge-images';
 import s from './workshop.module.scss';
 
@@ -15,11 +15,6 @@ const importLabels = {
     add: 'fursona-badge-workshop.importImage',
     replace: 'fursona-badge-workshop.replaceImage',
     remove: 'fursona-badge-workshop.removeImage',
-  },
-  backgroundImage: {
-    add: 'fursona-badge-workshop.importBackground',
-    replace: 'fursona-badge-workshop.replaceBackground',
-    remove: 'fursona-badge-workshop.removeBackground',
   },
   logo: {
     add: 'fursona-badge-workshop.importLogo',
@@ -33,7 +28,7 @@ const importLabels = {
   },
 } as const;
 
-function ImageThumbnail({ bitmap }: { bitmap?: ImageBitmap }) {
+export function ImageThumbnail({ bitmap }: { bitmap?: ImageBitmap }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const size = 64;
   useEffect(() => {
@@ -50,7 +45,8 @@ function ImageThumbnail({ bitmap }: { bitmap?: ImageBitmap }) {
 }
 
 export function BadgeImageImport({ target, reference, images, asCharacter, compact, label, t }: {
-  target: BadgeImageTarget; reference?: ImageReference; images: BadgeImages; asCharacter?: boolean;
+  target: readonly [BadgeSide, 'image' | 'logo'] | readonly [LanyardSide, 'pattern'];
+  reference?: ImageReference; images: BadgeImages; asCharacter?: boolean;
   compact?: boolean; label?: PlainMessageKey; t: Translate;
 }) {
   const id = useId();

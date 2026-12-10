@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import type { CreativeAsset } from '../../assets/creative';
+import type { Locale } from '../../i18n/locale';
 import { decodeChecked, readImageSource } from '../image/browser-codec';
 import { ImageResources } from '../image/resources';
 import { mime } from '../image/types';
@@ -20,7 +22,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
   const [resources] = useState(() => new ImageResources());
   const assets = useRef(new Map<string, ImageAsset>());
   const inUse = useRef(new Map<string, number>());
-  const requests = useRef(new Map<SlotKey, number>());
+  const requests = useRef(new Map<SlotKey, AbortController>());
   const [status, setStatus] = useState<Partial<Record<SlotKey, ImageStatus>>>({});
 
   function updateStatus(key: SlotKey, value?: ImageStatus) {
@@ -31,6 +33,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
     const bitmaps = assets.current;
     const pending = requests.current;
     return () => {
+      for (const request of pending.values()) request.abort();
       pending.clear();
       for (const { bitmap } of bitmaps.values()) resources.close(bitmap);
       bitmaps.clear();
@@ -48,12 +51,17 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
   useEffect(releaseUnused, [history, latest, resources]);
 
   const serial = useRef(0);
-  async function load(target: BadgeImageTarget, file: File, asCharacter?: boolean) {
+  async function loadSource(target: BadgeImageTarget, fileFor: (signal: AbortSignal) => File | Promise<File>,
+    asCharacter?: boolean, creativeId?: string) {
     const key = imageTargetKey(target);
-    const request = ++serial.current;
+    const id = ++serial.current;
+    const request = new AbortController();
+    requests.current.get(key)?.abort();
     requests.current.set(key, request);
     updateStatus(key, 'reading');
     try {
+      const file = await fileFor(request.signal);
+      if (requests.current.get(key) !== request) return;
       const source = await readImageSource(file);
       if (requests.current.get(key) !== request) return;
       const bitmap = await decodeChecked(source.blob, source.info, resources);
@@ -61,7 +69,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
         resources.close(bitmap);
         return;
       }
-      const reference = { id: `${key}:${request}`, name: file.name };
+      const reference = { id: `${key}:${id}`, name: file.name, creativeId };
       assets.current.set(reference.id, { bitmap, blob: target[1] === 'image' ? source.blob : undefined });
       requests.current.delete(key);
       onImageChange(target, reference, asCharacter);
@@ -75,14 +83,33 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
     }
   }
 
+  function load(target: BadgeImageTarget, file: File, asCharacter?: boolean) {
+    return loadSource(target, () => file, asCharacter);
+  }
+
+  function loadCreativeBackground(side: BadgeSide, asset: CreativeAsset, locale: Locale) {
+    return loadSource([side, 'backgroundImage'], async signal => {
+      const { creativeImageUrl, getAssetTitle } = await import('../../assets/creative');
+      const url = await creativeImageUrl(asset);
+      signal.throwIfAborted();
+      if (!url) throw new Error('Background image is unavailable.');
+      const response = await fetch(url, { signal });
+      if (!response.ok) throw new Error('Background image is unavailable.');
+      const blob = await response.blob();
+      return new File([blob], getAssetTitle(asset, locale), { type: blob.type });
+    }, undefined, asset.id);
+  }
+
   function remove(target: BadgeImageTarget) {
     const key = imageTargetKey(target);
+    requests.current.get(key)?.abort();
     requests.current.delete(key);
     onImageChange(target);
     updateStatus(key);
   }
 
   function cancelPending() {
+    for (const request of requests.current.values()) request.abort();
     requests.current.clear();
     setStatus({});
   }
@@ -119,7 +146,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
     return reference;
   }
 
-  return { load, remove, cancelPending, status,
+  return { load, loadCreativeBackground, remove, cancelPending, status,
     hold, retain, addDerived, replacing: (side: BadgeSide) => requests.current.has(`${side}:image`),
     bitmap: (reference?: ImageReference) => reference && assets.current.get(reference.id)?.bitmap,
   };

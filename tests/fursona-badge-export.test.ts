@@ -44,7 +44,7 @@ describe('badge delivery dimensions', () => {
     const backgroundImage = { id: 'background', name: 'background.png' };
     const back: BadgeFace = { ...initialBadge.back, template: 'dual-qr', logo, image, backgroundImage };
     const options = { kind: 'badge', side: 'back', format: 'png', ppi: 300, quality: 100 } as const;
-    expect(exportImageReferences({ ...initialBadge, back }, options).filter(Boolean)).toEqual([logo]);
+    expect(exportImageReferences({ ...initialBadge, back }, options).filter(Boolean)).toEqual([logo, backgroundImage]);
     expect(exportImageReferences({ ...initialBadge, back: placeBadgeImage(back, 'full') }, options).filter(Boolean)).toEqual([image]);
   });
 });

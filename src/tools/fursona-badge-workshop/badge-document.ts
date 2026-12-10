@@ -66,7 +66,7 @@ export type BadgePhysical = Readonly<{
   contourSettings: ContourSettings;
 }>;
 
-export type ImageReference = Readonly<{ id: string; name: string }>;
+export type ImageReference = Readonly<{ id: string; name: string; creativeId?: string }>;
 export type ImagePosition = Readonly<{
   fit: 'contain' | 'cover';
   scale: number;
@@ -80,14 +80,14 @@ export type ImageWindow = Readonly<typeof defaultImageWindow>;
 export const posterInk = '#F7F4ED';
 export const badgeQrFields = ['qr1', 'qr2'] as const;
 export type BadgeQrField = (typeof badgeQrFields)[number];
-export type FaceTextField = 'name' | 'text1' | 'text2' | 'species' | 'description'
-  | 'qr1Title' | 'qr2Title' | 'cardNumber' | 'social1' | 'social2' | 'qrNote';
+export type FaceTextField = 'name' | 'text1' | 'text2' | 'species' | 'description' | 'qr1Title' | 'qr2Title';
 export type BadgeFace = BadgeColors & Readonly<{
   template: BadgeTemplate;
   image?: ImageReference;
   logo?: ImageReference;
   originalImage?: ImageReference;
   backgroundImage?: ImageReference;
+  backgroundOpacity?: number;
   content: Readonly<Partial<Record<FaceTextField | BadgeQrField, string>>>;
   imageComposition: ImageComposition;
   alternateComposition?: ImageComposition;

@@ -9,22 +9,23 @@ const labels = {
   name: 'fursona-badge-workshop.name', text1: 'fursona-badge-workshop.text', text2: 'fursona-badge-workshop.text2',
   species: 'fursona-badge-workshop.species', description: 'fursona-badge-workshop.description',
   qr1: 'fursona-badge-workshop.qrContent', qr2: 'fursona-badge-workshop.qr2Content',
-  qr1Title: 'fursona-badge-workshop.qr1Title', qr2Title: 'fursona-badge-workshop.qr2Title', qrNote: 'fursona-badge-workshop.qrNote',
-  cardNumber: 'fursona-badge-workshop.cardNumber', social1: 'fursona-badge-workshop.social1', social2: 'fursona-badge-workshop.social2',
+  qr1Title: 'fursona-badge-workshop.qr1Title', qr2Title: 'fursona-badge-workshop.qr2Title',
 } as const;
 
-export function BadgeFaceSettings({ face, fields, qrs, edit, commit, t }: {
-  face: BadgeFace; fields: FaceDefinition['fields']; qrs: BadgeQrs;
+export function BadgeFaceSettings({ face, definition, qrs, edit, commit, t }: {
+  face: BadgeFace; definition: FaceDefinition; qrs: BadgeQrs;
   edit: (update: (face: BadgeFace) => BadgeFace, group?: string) => void;
   commit: (group: string) => void;
   t: Translate;
 }) {
+  const { fields, textLabels } = definition;
   return (
     <aside className={s.settings} aria-label={t('fursona-badge-workshop.characterInfo')}>
       {fields.map(field => {
         if (field === 'image' || field === 'logo') return null;
         const label = field === 'qr1' && fields.includes('qr2') ? 'fursona-badge-workshop.qr1Content'
-          : field === 'text1' && fields.includes('text2') ? 'fursona-badge-workshop.text1' : labels[field];
+          : field === 'qr1' || field === 'qr2' ? labels[field]
+          : textLabels?.[field] ?? (field === 'text1' && fields.includes('text2') ? 'fursona-badge-workshop.text1' : labels[field]);
         const input = {
           label: t(label),
           value: face.content[field] ?? '',
