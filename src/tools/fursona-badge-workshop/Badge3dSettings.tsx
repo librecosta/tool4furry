@@ -18,7 +18,7 @@ const edgeLabels = {
   short: 'fursona-badge-workshop.shortEdge', long: 'fursona-badge-workshop.longEdge',
 } as const;
 
-export type PhysicalSlider = 'thickness' | 'cornerRadius' | 'holeDiameter' | 'holeInset' | 'contourColor' | 'nameplateColor';
+export type PhysicalSlider = 'thickness' | 'cornerRadius' | 'holeDiameter' | 'holeInset' | 'contourColor';
 type PhysicalControls = {
   physical: BadgePhysical;
   editPhysical: (update: (physical: BadgePhysical) => BadgePhysical, group?: PhysicalSlider) => void;

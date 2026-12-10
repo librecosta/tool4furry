@@ -7,7 +7,7 @@ import { packZip, ZipFailure } from '../image-converter/zip';
 import { faceQrFits, faceText, renderFace, renderLanyard, type ArtworkSize } from './artwork';
 import { artPixels, badgeSides, effectiveLanyardPrint, lanyardSides, lanyardSize,
   type BadgeExport } from './badge-export-spec';
-import { faceBackgroundReference, faceImageReference, type BadgeDocument, type BadgeSide, type ImageReference } from './badge-document';
+import { faceImageReference, type BadgeDocument, type BadgeSide, type ImageReference } from './badge-document';
 import { badgeSurface } from './badge-outline';
 import { encodeBadgeQr } from './badge-qr';
 import { faceQrContent } from './badge-template-layout';
@@ -95,8 +95,8 @@ export async function exportArtwork(design: BadgeDocument, options: Exclude<Badg
     await prepareFont(font, faceText(surface, face, side).map(line => line.value).join(' '), [500, 700], signal);
     return encode(pixels, format, quality, resources => paintArtwork(pixels, resources, async canvas => {
       await renderFace(canvas, surface, face,
-        { image: bitmap(faceImageReference(face)), background: bitmap(faceBackgroundReference(face, !!surface.contour)), logo: bitmap(face.logo) },
-        qrs, font, pixels, side, signal, design.physical.contourSettings);
+        { image: bitmap(faceImageReference(face)), background: bitmap(face.backgroundImage), logo: bitmap(face.logo) },
+        qrs, font, pixels, side, signal, design.physical.contourSettings.color);
       if (format === 'jpeg') {
         const context = canvas.getContext('2d')!;
         context.globalCompositeOperation = 'destination-over';

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowCounterClockwiseIcon, ArrowUUpLeftIcon, ArrowUUpRightIcon } from '@phosphor-icons/react';
 import { translator } from '../../i18n/runtime';
 import { IconButton } from '../../ui/Button';
@@ -11,8 +11,8 @@ import type { ArtworkSize } from './artwork';
 import { BadgeRectangleSettings, BadgeSharedSettings, type PhysicalSlider } from './Badge3dSettings';
 import { contourFromImage } from './badge-contour';
 import {
-  contourSource, defaultBadgeCharacter, faceBackgroundReference, faceImageReference, imageComposition, placeBadgeImage,
-  type BadgeDocument, type BadgeFace, type BadgePhysical, type BadgeShape, type BadgeSide,
+  badgeSizes, contourSource, defaultBadgeCharacter, faceImageReference, imageComposition, initialBadge, placeBadgeImage,
+  type BadgeContour, type BadgeDocument, type BadgeFace, type BadgePhysical, type BadgeShape, type BadgeSide,
   type Lanyard, type LanyardPrint, type LanyardSide, type WorkshopView,
 } from './badge-document';
 import { BadgeFaceSettings } from './BadgeFaceSettings';
@@ -59,7 +59,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const latest = useRef(history);
   const workspace = useRef<HTMLElement>(null);
   const productCapture = useRef<ProductCapture>(null);
-  const shapeSelection = useRef(0);
+  const defaultContour = useRef<BadgeContour | null | undefined>(undefined);
   const [productViewport, setProductViewport] = useState<ArtworkSize>();
   const [view, setView] = useState<WorkshopView>('3d');
   const [observation, setObservation] = useState(initialObservation);
@@ -122,23 +122,38 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const cutout = useBadgeCutout(images, latest, (side, previous, original, image) => {
     editFace(side, face => face.image?.id === previous.id ? { ...face, image, originalImage: original } : face);
   });
-  const hasContour = physical.shape === 'silhouette' && !!physical.contour;
+  const { defaultCharacter } = images;
+  useEffect(() => {
+    if (defaultCharacter === undefined || defaultContour.current !== undefined) return;
+    let contour: BadgeContour | null = null;
+    try {
+      if (defaultCharacter) {
+        const result = contourFromImage(defaultCharacter, initialBadge.physical.contourSettings, badgeSizes.art[1], defaultBadgeCharacter.id);
+        if ('contour' in result) contour = result.contour;
+      }
+    } catch { /* Keep the workspace usable if the default image cannot be sampled. */ }
+    defaultContour.current = contour;
+    dispatch({ type: 'prepareDefaultContour', contour });
+  }, [defaultCharacter]);
+
+  const pendingContour = physical.shape === 'silhouette' && !physical.contour && !physical.contourIssue &&
+    contourSource(design.front)?.id === defaultBadgeCharacter.id;
+  const hasContour = physical.shape === 'silhouette' && (!!physical.contour || pendingContour);
   const frontQr = useFaceQrs(design.front, hasContour, 'front', images);
   const backQr = useFaceQrs(design.back, hasContour, 'back', images);
   const qrs = { front: frontQr, back: backQr };
   const imageArt = (side: BadgeSide) => ({
-    image: images.bitmap(faceImageReference(design[side])), background: images.bitmap(faceBackgroundReference(design[side], hasContour)),
+    image: images.bitmap(faceImageReference(design[side])), background: images.bitmap(design[side].backgroundImage),
     logo: images.bitmap(design[side].logo),
   });
   const canUndo = history.past.length > 0 || !!history.pending;
   const canRedo = history.future.length > 0 && !history.pending;
 
   function replay(type: 'undo' | 'redo' | 'reset') {
-    shapeSelection.current++;
     images.cancelPending();
     cutout.cancel();
     const before = latest.current.present;
-    dispatch({ type });
+    dispatch(type === 'reset' ? { type, contour: defaultContour.current } : { type });
     if (type === 'reset' && before !== latest.current.present)
       notify({ title: t('fursona-badge-workshop.resetDone'), type: 'success' });
   }
@@ -167,20 +182,12 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   }
 
   function selectShape(next: BadgeShape) {
-    const selection = ++shapeSelection.current;
-    const current = latest.current.present;
-    if (current.physical.shape === next) return;
+    if (latest.current.present.physical.shape === next) return;
     if (next === 'rectangle') {
       editPhysical(physical => ({ ...physical, shape: next, contour: undefined, contourIssue: undefined }));
       return;
     }
-    const source = contourSource(current.front);
-    const chooseContour = () => editContour(physical => ({ ...physical, shape: next }));
-    if (source?.id === defaultBadgeCharacter.id && !images.bitmap(source) && images.defaultsReady.current) {
-      void images.defaultsReady.current.then(() => {
-        if (shapeSelection.current === selection) chooseContour();
-      });
-    } else chooseContour();
+    editContour(physical => ({ ...physical, shape: next }));
   }
 
   function editContour(edit: (physical: BadgePhysical) => BadgePhysical) {
@@ -196,6 +203,8 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
     if (!source) return { ...next, physical: { ...physical, contour: undefined, contourIssue: undefined } };
 
     const bitmap = images.bitmap(source);
+    if (!bitmap && source.id === defaultBadgeCharacter.id && images.defaultCharacter === undefined)
+      return { ...next, physical: { ...physical, contour: undefined, contourIssue: undefined } };
     const length = physical.contourLength ?? Math.max(physical.width, physical.height);
     // Keep the source, settings and outline in the same history operation.
     // Decode and cutout apply against the latest document before reaching here.
@@ -257,12 +266,12 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
             onClick={() => replay('redo')}><ArrowUUpRightIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
           <Tooltip content={reset}><IconButton label={reset} size="compact" variant="ghost"
             onClick={() => replay('reset')}><ArrowCounterClockwiseIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
-          <BadgeExportDialog design={design} latest={latest} images={images} view={view}
+          <BadgeExportDialog design={design} latest={latest} images={images} view={view} pendingContour={pendingContour}
             viewport={productViewport} capture={productCapture} fontSource={workspace} commitPending={commitPending} locale={locale} t={t} />
         </div>
       </header>
 
-      <BadgePreview design={design} art={{ front: imageArt('front'), back: imageArt('back') }} qrs={qrs} activeView={view}
+      <BadgePreview design={design} art={{ front: imageArt('front'), back: imageArt('back') }} qrs={qrs} activeView={view} pendingContour={pendingContour}
         observation={observation} locale={locale} t={t}
         productCapture={productCapture} onProductViewport={setProductViewport}
         faceTools={side && face && definition && <BadgeFaceTools side={side} face={face} definition={definition}

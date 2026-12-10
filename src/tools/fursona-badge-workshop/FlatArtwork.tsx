@@ -66,9 +66,9 @@ function ImageFrame({ drag, width, height, t }: { drag: ArtworkDrag; width: numb
   );
 }
 
-export function FlatArtwork({ canvas, id, label, active, width, height, clipPath, drag, settings, t }: {
+export function FlatArtwork({ canvas, id, label, active, pending, width, height, clipPath, drag, settings, t }: {
   canvas: RefObject<HTMLCanvasElement | null>; id: 'front' | 'back'; label: string; active: boolean;
-  width: number; height: number; clipPath?: string; drag?: ArtworkDrag; settings?: ReactNode; t: Translate;
+  width: number; height: number; pending: boolean; clipPath?: string; drag?: ArtworkDrag; settings?: ReactNode; t: Translate;
 }) {
   const [zoom, setZoom] = useState(100);
   const [panning, setPanning] = useState(false);
@@ -104,6 +104,7 @@ export function FlatArtwork({ canvas, id, label, active, width, height, clipPath
         }}>
         <div className={s.artboard} style={{
           '--badge-aspect': width / height, '--badge-zoom': zoom / 100, clipPath,
+          visibility: pending ? 'hidden' : undefined,
           translate: `${pan.x}px ${pan.y}px`,
         } as CSSProperties}>
           <canvas ref={canvas} data-badge-face={id} role="img" aria-label={label} />

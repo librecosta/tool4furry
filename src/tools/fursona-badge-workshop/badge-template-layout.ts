@@ -13,7 +13,6 @@ type Layout = {
   image?: Rect;
   imageRadius?: number;
   logo?: Rect;
-  nameplate?: Rect;
   groups?: readonly TextGroup[];
   codes?: Partial<Record<BadgeQrField, Rect>>;
 };
@@ -264,7 +263,6 @@ function contourFront(surface: BadgeSurface): Layout {
     : region(faceRect(contour.content, surface, 'front'), 0.04, 0.74, 0.92, 0.26);
   return {
     image: faceRect(contour.image, surface, 'front'),
-    nameplate,
     groups: [{ box, align: 'center', vertical: 'center', styles: [{ field: 'name', size: 0.17, lines: 2 }] }],
   };
 }

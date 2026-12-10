@@ -42,10 +42,10 @@ function ExportSegments<Value extends string | number>(props: SegmentedControlPr
 }
 
 export function BadgeExportDialog({ design, latest, images, view, viewport, capture, fontSource,
-  commitPending, locale, t }: {
+  commitPending, locale, t, pendingContour }: {
   design: BadgeDocument; latest: RefObject<BadgeHistory>; images: BadgeImages; view: WorkshopView;
   viewport?: ArtworkSize; capture: RefObject<ProductCapture | null>; fontSource: RefObject<HTMLElement | null>;
-  commitPending: () => void; locale: Locale; t: Translate;
+  commitPending: () => void; locale: Locale; t: Translate; pendingContour: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<ExportCategory>('badge');
@@ -132,7 +132,7 @@ export function BadgeExportDialog({ design, latest, images, view, viewport, capt
   const ppi = kind === 'pdf' ? print.ppi : encoding.ppi;
   const copiesLabel = t('fursona-badge-workshop.exportCopies');
   return <Dialog.Root open={open} onOpenChange={changeOpen}>
-    <Dialog.Trigger render={<Button variant="primary" size="compact" />}>
+    <Dialog.Trigger render={<Button variant="primary" size="compact" disabled={pendingContour} />}>
       <DownloadSimpleIcon size={16} aria-hidden />{label}
     </Dialog.Trigger>
     <Dialog.Portal>
@@ -145,7 +145,7 @@ export function BadgeExportDialog({ design, latest, images, view, viewport, capt
           </IconButton>} />
         </header>
         <form className={s.exportForm} onChange={() => job.setError(undefined)}
-          onSubmit={event => { event.preventDefault(); if (!paperTooSmall && !fileUnavailable) download(); }}>
+          onSubmit={event => { event.preventDefault(); if (!pendingContour && !paperTooSmall && !fileUnavailable) download(); }}>
           <SegmentedControl label={t('fursona-badge-workshop.exportCategory')} value={kind} items={exportCategories.map(choice)}
             onValueChange={next => { setKind(next); job.setError(undefined); }}
             disabled={job.busy} className={s.exportCategories} density="compact" layout="fill" />
@@ -217,7 +217,7 @@ export function BadgeExportDialog({ design, latest, images, view, viewport, capt
               <span className={s.dimensions} role="status">{t('fursona-badge-workshop.exportWorking')}</span>
               <Button onClick={job.invalidate}>{t('fursona-badge-workshop.exportCancel')}</Button>
             </>}
-            <Button type="submit" variant="primary" loading={job.busy} disabled={paperTooSmall || fileUnavailable}>
+            <Button type="submit" variant="primary" loading={job.busy} disabled={pendingContour || paperTooSmall || fileUnavailable}>
               {t('fursona-badge-workshop.exportDownload')}
             </Button>
           </footer>

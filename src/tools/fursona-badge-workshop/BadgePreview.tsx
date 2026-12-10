@@ -49,20 +49,19 @@ function paint(canvas: HTMLCanvasElement, text: string, draw: (font: string) => 
 
 function useFaceArtwork(side: BadgeSide, target: RefObject<HTMLCanvasElement | null>,
   scene: RefObject<BadgeScene | null>, surface: BadgeSurface, face: BadgeFace, assets: FaceArt, qrs: BadgeQrs,
-  color?: string, nameplateColor?: string) {
+  pendingContour: boolean, contourColor?: string) {
   const pending = useRef<Promise<void>>(null);
   const { image, background, logo } = assets;
   useEffect(() => {
     const canvas = target.current;
-    if (!canvas) return;
+    if (!canvas || pendingContour) return;
     let controller: AbortController | undefined;
     const text = faceText(surface, face, side).map(line => line.value).join(' ');
     const stopFonts = paint(canvas, text, font => {
       controller?.abort();
       controller = new AbortController();
       const { signal } = controller;
-      pending.current = renderFace(canvas, surface, face, { image, background, logo }, qrs, font, 960, side, signal,
-        { color, nameplateColor })
+      pending.current = renderFace(canvas, surface, face, { image, background, logo }, qrs, font, 960, side, signal, contourColor)
         .then(() => {
           if (!signal.aborted) scene.current?.updateArtwork(side);
         }, () => {});
@@ -71,7 +70,7 @@ function useFaceArtwork(side: BadgeSide, target: RefObject<HTMLCanvasElement | n
       stopFonts();
       controller?.abort();
     };
-  }, [side, target, scene, surface, face, image, background, logo, color, nameplateColor, qrs]);
+  }, [side, target, scene, surface, face, image, background, logo, pendingContour, contourColor, qrs]);
   return pending;
 }
 
@@ -89,11 +88,11 @@ function useLanyardArtwork(side: LanyardSide, target: RefObject<HTMLCanvasElemen
   }, [side, target, repaint, scene, width, print, image]);
 }
 
-export function BadgePreview({ design, art, qrs, activeView, observation, move, finishMove, patterns, locale, t,
+export function BadgePreview({ design, art, qrs, activeView, pendingContour, observation, move, finishMove, patterns, locale, t,
   productCapture, onProductViewport, changeFinish, changeObservation, shapeTools, faceTools, ribbonSettings, editLanyard,
   commitPending }: {
   design: BadgeDocument; art: Record<BadgeSide, FaceArt>; qrs: Record<BadgeSide, BadgeQrs>;
-  activeView: WorkshopView;
+  activeView: WorkshopView; pendingContour: boolean;
   observation: BadgeObservation;
   changeFinish: (value: Finish) => void;
   changeObservation: (change: Partial<BadgeObservation>) => void;
@@ -122,13 +121,13 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   const [lanyardObject, setLanyardObject] = useState<'ribbon' | 'assembly'>('ribbon');
   const [ribbonMode, setRibbonMode] = useState<RibbonPreviewMode>('repeat');
   const assemblyView = activeView === 'lanyard' && lanyardObject === 'assembly';
-  const showScene = activeView === '3d' || assemblyView;
+  const showScene = (activeView === '3d' && !pendingContour) || assemblyView;
   const activeMode = assemblyView ? lanyardMode : mode;
   const { physical, finish } = design;
   const { width: badgeWidth, height: badgeHeight, orientation, shape, cornerRadius, thickness, hole, contour, contourLength } = physical;
   const surface = useMemo(() => badgeSurface({ width: badgeWidth, height: badgeHeight, orientation,
     shape, cornerRadius, hole, contour, contourLength }), [badgeWidth, badgeHeight, orientation, shape, cornerRadius, hole, contour, contourLength]);
-  const contourColors = surface.contour ? physical.contourSettings : undefined;
+  const contourColor = surface.contour ? physical.contourSettings.color : undefined;
   const { lighting, background } = observation;
   const { width, length, visible, hardware, hardwareColor, reuseOuter } = design.lanyard;
   const { radius: holeRadius, topInset } = surface.hole;
@@ -159,7 +158,9 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
     }
   }, [onProductViewport, productCapture]);
 
-  useEffect(() => scene.current?.setPhysical(surface, thickness), [surface, thickness]);
+  useEffect(() => {
+    if (!pendingContour) scene.current?.setPhysical(surface, thickness);
+  }, [surface, thickness, pendingContour]);
   useEffect(() => scene.current?.setLanyardShape(width, length), [width, length]);
   useEffect(() => scene.current?.setHardware(width, hardware, { radius: holeRadius, topInset }, thickness),
     [width, hardware, holeRadius, topInset, thickness]);
@@ -169,9 +170,8 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   useEffect(() => scene.current?.setFinish(finish), [finish]);
   useEffect(() => scene.current?.setLighting(lighting), [lighting]);
   useEffect(() => scene.current?.setBackground(background), [background]);
-  const frontPaint = useFaceArtwork('front', front, scene, surface, design.front, art.front, qrs.front, contourColors?.color,
-    contourColors?.nameplateColor);
-  const backPaint = useFaceArtwork('back', back, scene, surface, design.back, art.back, qrs.back, contourColors?.color);
+  const frontPaint = useFaceArtwork('front', front, scene, surface, design.front, art.front, qrs.front, pendingContour, contourColor);
+  const backPaint = useFaceArtwork('back', back, scene, surface, design.back, art.back, qrs.back, pendingContour, contourColor);
   useLanyardArtwork('outer', outer, repaintRibbon, scene, width, design.lanyard.outer, patterns.outer);
   useLanyardArtwork('inner', inner, repaintRibbon, scene, width, reuseOuter ? null : design.lanyard.inner,
     reuseOuter ? undefined : patterns.inner);
@@ -187,7 +187,7 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   }
 
   function dragFor(side: BadgeSide): ArtworkDrag | undefined {
-    if (!art[side].image) return;
+    if (pendingContour || !art[side].image) return;
     const face = design[side];
     const { image: frame, imageRadius } = faceLayout(surface, face, side);
     if (!frame) return undefined;
@@ -218,17 +218,17 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
         </div>
         <BadgeAppearanceTools finish={finish} observation={observation}
           changeFinish={changeFinish} changeObservation={changeObservation} t={t} />
-        {!unavailable && <p className={s.viewportHint} data-camera>
+        {!unavailable && showScene && <p className={s.viewportHint} data-camera>
           {mode === 'rotate' && <span>{t('fursona-badge-workshop.rotateHint')}</span>}
           <span>{t('fursona-badge-workshop.panHint')}</span>
           <span>{t('fursona-badge-workshop.zoomHint')}</span>
         </p>}
         {shapeTools}
       </>}
-      <FlatArtwork id="front" canvas={front} label={t('fursona-badge-workshop.front')} active={activeView === 'front'}
+      <FlatArtwork id="front" canvas={front} label={t('fursona-badge-workshop.front')} active={activeView === 'front'} pending={pendingContour}
         width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'front')} drag={dragFor('front')}
         settings={activeView === 'front' ? faceTools : undefined} t={t} />
-      <FlatArtwork id="back" canvas={back} label={t('fursona-badge-workshop.back')} active={activeView === 'back'}
+      <FlatArtwork id="back" canvas={back} label={t('fursona-badge-workshop.back')} active={activeView === 'back'} pending={pendingContour}
         width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'back')} drag={dragFor('back')}
         settings={activeView === 'back' ? faceTools : undefined} t={t} />
       {activeView === 'lanyard' && <>

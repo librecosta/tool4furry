@@ -240,32 +240,69 @@ function fitContent({ width, height }: Grid, points: readonly OutlinePoint[], fi
   return best;
 }
 
-function placeNameplate(pixels: readonly OutlinePoint[], subject: OutlineRect, plate: Pick<OutlineRect, 'width' | 'height'>,
-  [nx, ny]: OutlinePoint, inset: number, [holeX, holeY]: OutlinePoint, tab: number): OutlineRect | undefined {
+function rayExit([x, y]: OutlinePoint, [dx, dy]: OutlinePoint, { left, right, top, bottom }: Bounds) {
+  if ((!dx && (x < left || x > right)) || (!dy && (y < top || y > bottom))) return -Infinity;
+  const a = dx ? (left - x) / dx : -Infinity, b = dx ? (right - x) / dx : Infinity;
+  const c = dy ? (top - y) / dy : -Infinity, d = dy ? (bottom - y) / dy : Infinity;
+  const entry = Math.max(0, Math.min(a, b), Math.min(c, d));
+  const exit = Math.min(Math.max(a, b), Math.max(c, d));
+  return entry <= exit ? exit : -Infinity;
+}
+
+function placeNameplate(grid: Grid, pixels: readonly OutlinePoint[], subject: Bounds,
+  plate: Pick<OutlineRect, 'width' | 'height'>, [nx, ny]: OutlinePoint, overlap: number,
+  [holeX, holeY]: OutlinePoint, tab: number): OutlineRect | undefined {
   const { width, height } = plate;
-  const x = subject.x + subject.width * (1 + nx) / 2 - width / 2;
-  const y = subject.y + subject.height * (1 + ny) / 2 - height / 2 + ny * (height / 2 - inset);
-  let closest = Infinity;
-  let position: OutlinePoint | undefined;
-  // The plate may approach the tab from either side or below, with solid overlap into the subject.
-  for (const [minX, maxX, minY] of [
-    [-Infinity, Infinity, holeY + tab],
-    [-Infinity, holeX - tab - width, -Infinity],
-    [holeX + tab, Infinity, -Infinity],
-  ]) {
-    for (const [px, py] of pixels) {
-      const left = Math.max(minX, px - width + inset), right = Math.min(maxX, px - inset);
-      const top = Math.max(minY, py - height + inset), bottom = py - inset;
-      if (left > right || top > bottom) continue;
-      const nextX = Math.max(left, Math.min(right, x)), nextY = Math.max(top, Math.min(bottom, y));
-      const distance = (nextX - x) ** 2 + (nextY - y) ** 2;
-      if (distance >= closest) continue;
-      if (distance === 0) return { x, y, width, height };
-      closest = distance;
-      position = [nextX, nextY];
+  const origin: OutlinePoint = [(subject.left + subject.right) / 2, (subject.top + subject.bottom) / 2];
+  const length = Math.hypot(nx, ny);
+  const direction: OutlinePoint = length ? [nx / length, ny / length] : [0, 0];
+  const inset = Math.min(overlap, width / 3, height / 3);
+  const support = Math.max(1, Math.round(inset / 2));
+  const solid = new Uint8Array(grid.width * grid.height);
+  for (const [x, y] of pixels) solid[y * grid.width + x] = 1;
+  const inside = (x: number, y: number) =>
+    x >= 0 && x < grid.width && y >= 0 && y < grid.height && solid[y * grid.width + x];
+
+  // A valid center puts an interior patch of the original subject inside the plate.
+  // Keep the plate clear of the hanging tab, including when approaching it from either side.
+  const regions = [
+    [-Infinity, Infinity, holeY + tab + height / 2],
+    [-Infinity, holeX - tab - width / 2, -Infinity],
+    [holeX + tab + width / 2, Infinity, -Infinity],
+  ];
+  function visitCenters(visit: (box: Bounds) => boolean) {
+    for (const [x, y] of pixels) {
+      if (!inside(x - support, y) || !inside(x + support, y) ||
+          !inside(x, y - support) || !inside(x, y + support)) continue;
+      for (const [minX, maxX, minY] of regions) {
+        const left = Math.max(minX, x - width / 2 + inset), right = Math.min(maxX, x + width / 2 - inset);
+        const top = Math.max(minY, y - height / 2 + inset), bottom = y + height / 2 - inset;
+        if (left <= right && top <= bottom && visit({ left, right, top, bottom })) return;
+      }
     }
   }
-  return position && { x: position[0], y: position[1], width, height };
+
+  let reach = -Infinity;
+  if (length) visitCenters(box => {
+    reach = Math.max(reach, rayExit(origin, direction, box));
+    return false;
+  });
+  const distance = length * (Number.isFinite(reach) ? reach
+    : Math.hypot(subject.right - subject.left + width, subject.bottom - subject.top + height) / 2);
+  const x = origin[0] + direction[0] * distance, y = origin[1] + direction[1] * distance;
+  let closest = Infinity;
+  let center: OutlinePoint | undefined;
+  // For an irregular subject, the intermediate point may need to slide around a gap.
+  visitCenters(({ left, right, top, bottom }) => {
+    const nextX = Math.max(left, Math.min(right, x)), nextY = Math.max(top, Math.min(bottom, y));
+    const error = (nextX - x) ** 2 + (nextY - y) ** 2;
+    if (error < closest) {
+      closest = error;
+      center = [nextX, nextY];
+    }
+    return error === 0;
+  });
+  return center && { x: center[0] - width / 2, y: center[1] - height / 2, width, height };
 }
 
 export function extractBadgeContour(grid: Grid, settings: ContourSettings, size: number, sourceId: string): BadgeContour | undefined {
@@ -274,7 +311,8 @@ export function extractBadgeContour(grid: Grid, settings: ContourSettings, size:
   const pixelScale = Math.max(1, Math.max(grid.width, grid.height) / 320);
   const pixels = subject(grid);
   if (pixels.length < 24 * pixelScale ** 2) return;
-  const { left, top, right, bottom } = bounds(pixels);
+  const subjectBounds = bounds(pixels);
+  const { left, top, right, bottom } = subjectBounds;
   const w = right - left + 1, h = bottom - top + 1;
   const unit = Math.max(w, h) / Math.max(12, size - settings.margin * 2 - (settings.nameplate ? 18 : 8));
   const margin = Math.max(Math.round(pixelScale), Math.round(settings.margin * unit));
@@ -282,27 +320,27 @@ export function extractBadgeContour(grid: Grid, settings: ContourSettings, size:
   const plateHeight = Math.ceil(unit * 13);
   const plateWidth = Math.max(w * 0.72, 27 * unit);
   const padding = Math.ceil(4 * pixelScale);
-  const pad = Math.ceil(margin + tab * 2 + plateWidth / 2 + padding);
-  const width = w + 2 * pad, height = h + 2 * pad + plateHeight;
-  const raster: Grid = { width, height, pixels: new Uint8ClampedArray(width * height) };
-  const dx = pad - left, dy = pad - top;
-  let upper = pixels[0];
   const center = (left + right) / 2;
-  const distance = (x: number) => Math.abs(x - center) * 0.22;
-  for (const [x, y] of pixels) {
-    raster.pixels[(y + dy) * width + x + dx] = 255;
-    if (y + distance(x) < upper[1] + distance(upper[0])) upper = [x, y];
-  }
-  const hole: OutlinePoint = [upper[0] + dx + 0.5, upper[1] + dy - tab * 0.58];
-  let nameplate: OutlineRect | undefined;
-  if (settings.nameplate) {
-    const plate = placeNameplate(pixels, { x: left, y: top, width: w, height: h },
-      { width: plateWidth, height: plateHeight }, settings.nameplatePosition,
-      Math.max(2 * pixelScale, 2 * unit), [hole[0] - dx, hole[1] - dy], tab);
-    if (!plate) return;
-    nameplate = { ...plate, x: plate.x + dx, y: plate.y + dy };
-    fill(raster, nameplate);
-  }
+  const heightAtTop = ([x, y]: OutlinePoint) => y + Math.abs(x - center) * 0.22;
+  const upper = pixels.reduce((best, point) => heightAtTop(point) < heightAtTop(best) ? point : best);
+  const holeX = upper[0] + 0.5, holeY = upper[1] - tab * 0.58;
+  const plate = settings.nameplate ? placeNameplate(grid, pixels, subjectBounds,
+    { width: plateWidth, height: plateHeight }, settings.nameplatePosition,
+    Math.max(2 * pixelScale, 2 * unit), [holeX, holeY], tab) : undefined;
+  if (settings.nameplate && !plate) return;
+
+  const pad = Math.ceil(margin + padding + 2);
+  const minX = Math.floor(Math.min(left, holeX - tab, plate?.x ?? Infinity));
+  const minY = Math.floor(Math.min(top, holeY - tab, plate?.y ?? Infinity));
+  const maxX = Math.ceil(Math.max(right + 1, holeX + tab, plate ? plate.x + plate.width : -Infinity));
+  const maxY = Math.ceil(Math.max(bottom + 1, holeY + tab, plate ? plate.y + plate.height : -Infinity));
+  const width = maxX - minX + 2 * pad, height = maxY - minY + 2 * pad;
+  const raster: Grid = { width, height, pixels: new Uint8ClampedArray(width * height) };
+  const dx = pad - minX, dy = pad - minY;
+  for (const [x, y] of pixels) raster.pixels[(y + dy) * width + x + dx] = 255;
+  const hole: OutlinePoint = [holeX + dx, holeY + dy];
+  const nameplate = plate && { ...plate, x: plate.x + dx, y: plate.y + dy };
+  if (nameplate) fill(raster, nameplate);
   // Add the tab before tracing so the hole and the bridge belong to the same extrusion.
   fill(raster, { x: hole[0] - tab, y: hole[1] - tab, width: tab * 2, height: tab * 2 }, true);
   raster.pixels = outlineCoverage(raster.pixels, width, height, margin);

@@ -32,10 +32,9 @@ export type ContourSettings = Readonly<{
   smoothing: number;
   color: string;
   nameplate: boolean;
-  nameplateColor: string;
   nameplatePosition: OutlinePoint;
 }>;
-export const defaultNameplatePosition: OutlinePoint = [0, 1];
+export const defaultNameplatePosition: OutlinePoint = [0.7907, 0.6122];
 export const defaultContourQr = { position: [0, 0] as OutlinePoint, size: 85 };
 export const badgeTemplates = ['minimal', 'portrait', 'identity', 'poster', 'character', 'single-qr', 'dual-qr', 'contact'] as const;
 export type BadgeTemplate = (typeof badgeTemplates)[number];
@@ -161,7 +160,7 @@ const defaultDetails = {
   shape: 'rectangle' as const, thickness: 1.2, cornerRadius: 4, hole: { radius: 2.6, topInset: 7 },
   contourSettings: {
     margin: 3, smoothing: badgeLimits.contourSmoothing.initial, color: '#FFFFFF',
-    nameplate: true, nameplateColor: '#FFFFFF', nameplatePosition: defaultNameplatePosition,
+    nameplate: true, nameplatePosition: defaultNameplatePosition,
   },
 };
 const holeMargin = 2;
@@ -230,11 +229,6 @@ export function faceImageReference(face: BadgeFace) {
   return faceImageSlot(face) === 'fullArtwork' ? face.fullArtwork?.image : face.image;
 }
 
-export function faceBackgroundReference(face: BadgeFace, hasContour: boolean) {
-  const reference = face.backgroundImage;
-  return hasContour && reference?.id === defaultBadgeBackground.id ? undefined : reference;
-}
-
 export function contourSource(front: BadgeFace) {
   return front.imageComposition.placement === 'character' || front.fullArtwork ? front.image : undefined;
 }
@@ -250,7 +244,7 @@ const defaultPrint: LanyardPrint = {
 };
 
 export const initialBadge: BadgeDocument = {
-  physical: badgePhysical('art', 'portrait'),
+  physical: { ...badgePhysical('art', 'portrait'), shape: 'silhouette', contourLength: badgeSizes.art[1] },
   front: {
     ...defaultFace, template: 'character', image: defaultBadgeCharacter,
     content: { name: 'Black Tiger', text1: 'Living freely, loving deeply, staying curious.' },
@@ -261,10 +255,11 @@ export const initialBadge: BadgeDocument = {
       qr1Title: 'Tool4Furry INTL', qr1: 'https://tool4furry.com',
       qr2Title: 'Tool4Furry CN', qr2: 'https://tool4furry.cn',
       text1: 'Whether you have a suggestion, a partnership inquiry, or a question about using Tool4Furry, we welcome your feedback.',
+      contourText: 'Tool4Furry INTL',
     },
     qrAppearance: { qr1: { style: 'a2' }, qr2: { style: 'a1p' } },
   },
   finish: 'glossy',
-  lanyard: { visible: true, width: 20, length: 870, hardware: 'ring', hardwareColor: 'silver', reuseOuter: false,
+  lanyard: { visible: true, width: 20, length: 870, hardware: 'lobster', hardwareColor: 'silver', reuseOuter: false,
     outer: defaultPrint, inner: { ...defaultPrint, text: '' } },
 };

@@ -80,16 +80,10 @@ export function BadgeContourSettings({ physical, front, images, cutout, useChara
         commit={() => commitPhysical('contourColor')} />
       <SwitchField label={t('fursona-badge-workshop.contourNameplate')} checked={settings.nameplate}
         onCheckedChange={nameplate => update(current => ({ ...current, contourSettings: { ...current.contourSettings, nameplate } }))} />
-      {settings.nameplate && <>
-        <BadgePositionPad label={t('fursona-badge-workshop.nameplatePosition')} value={settings.nameplatePosition}
-          initial={defaultNameplatePosition} t={t} change={nameplatePosition => update(current => ({
-            ...current, contourSettings: { ...current.contourSettings, nameplatePosition },
-          }))} />
-        <BadgeColorField label={t('fursona-badge-workshop.nameplateColor')} color={settings.nameplateColor} t={t} locale={locale}
-          change={nameplateColor => editPhysical(current => ({
-            ...current, contourSettings: { ...current.contourSettings, nameplateColor },
-          }), 'nameplateColor')} commit={() => commitPhysical('nameplateColor')} />
-      </>}
+      {settings.nameplate && <BadgePositionPad label={t('fursona-badge-workshop.nameplatePosition')} value={settings.nameplatePosition}
+        initial={defaultNameplatePosition} t={t} change={nameplatePosition => update(current => ({
+          ...current, contourSettings: { ...current.contourSettings, nameplatePosition },
+        }))} />}
     </>}
   </>;
 }

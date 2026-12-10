@@ -11,7 +11,7 @@ import { BadgeColorField } from './BadgeColorField';
 import { BadgeCutoutSettings } from './BadgeCutoutSettings';
 import { BadgeFaceChoices, BadgeThemeChoices } from './BadgeFaceChoices';
 import { BadgeImageImport } from './BadgeImageImport';
-import { defaultImageWindow, faceBackgroundReference, faceImageReference, faceImageSlot, imageComposition, type BadgeFace, type BadgeSide,
+import { defaultImageWindow, faceImageReference, faceImageSlot, imageComposition, type BadgeFace, type BadgeSide,
   type ImageComposition, type Orientation } from './badge-document';
 import { faceImagePosition, faceTextColor, type FaceDefinition } from './badge-template-layout';
 import type { BadgeCutoutControls } from './use-badge-cutout';
@@ -123,7 +123,7 @@ export function BadgeFaceTools({ orientation, hasContour, commitPending, ...sett
                   ...current, [definition.poster && field === 'textColor' ? 'posterTextColor' : field]: value,
                 }), field)} commit={() => commit(field)} />)}
               {definition.backgroundImage &&
-                <BadgeBackgroundSettings side={side} reference={faceBackgroundReference(face, hasContour)} opacity={face.backgroundOpacity ?? 100}
+                <BadgeBackgroundSettings side={side} reference={face.backgroundImage} opacity={face.backgroundOpacity ?? 100}
                   images={images} locale={locale} t={t}
                   changeOpacity={value => edit(current => ({ ...current, backgroundOpacity: value }), 'backgroundOpacity')}
                   commitOpacity={() => commit('backgroundOpacity')} />}

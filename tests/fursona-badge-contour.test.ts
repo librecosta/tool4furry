@@ -2,8 +2,9 @@ import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { faceLayout, faceText } from '../src/tools/fursona-badge-workshop/artwork';
 import { extractBadgeContour, insideOutline } from '../src/tools/fursona-badge-workshop/badge-contour';
-import { badgePhysical, contourSource, defaultBadgeBackground, defaultBadgeCharacter, faceBackgroundReference, faceImageReference, initialBadge,
+import { badgePhysical, contourSource, defaultBadgeBackground, defaultBadgeCharacter, faceImageReference, initialBadge,
   placeBadgeImage, type BadgeContour, type OutlinePoint } from '../src/tools/fursona-badge-workshop/badge-document';
+import { exportImageReferences } from '../src/tools/fursona-badge-workshop/badge-export-spec';
 import { badgeHistory, initialHistory, referencedBadgeImages } from '../src/tools/fursona-badge-workshop/badge-history';
 import { badgeSurface, faceRect } from '../src/tools/fursona-badge-workshop/badge-outline';
 import { badgeGeometry } from '../src/tools/fursona-badge-workshop/geometry';
@@ -80,7 +81,8 @@ describe('contour badges', () => {
   });
 
   it('anchors the plate to source coordinates and keeps the hole clear at extreme positions', () => {
-    const positions: OutlinePoint[] = [[0, 1], [0, -1], [0, 0], [-1, 0], [1, 0]];
+    const d = Math.SQRT1_2;
+    const positions: OutlinePoint[] = [[0, 1], [0, -1], [0, 0], [-1, 0], [1, 0], [d, d], [0.5, 0]];
     const base = extractBadgeContour(grid, settings, 100, 'original')!;
     const plates = positions.map(nameplatePosition => {
       const contour = extractBadgeContour(grid, { ...settings, nameplatePosition }, 100, 'original')!;
@@ -92,13 +94,20 @@ describe('contour badges', () => {
       expect(contour.holeClearance * 100).toBeGreaterThan(3.5);
       expect((hole[0] - image.x) / image.width).toBeCloseTo((base.hole[0] - base.image.x) / base.image.width);
       expect((hole[1] - image.y) / image.height).toBeCloseTo((base.hole[1] - base.image.y) / base.image.height);
-      expect(y).toBeGreaterThan(hole[1]);
-      return [(x + width / 2 - image.x) / image.width, (y + height / 2 - image.y) / image.height];
+      const sourceX = (px: number) => (px - image.x) / image.width * grid.width;
+      const sourceY = (py: number) => (py - image.y) / image.height * grid.height;
+      return { x: sourceX(x + width / 2), y: sourceY(y + height / 2), top: sourceY(y), bottom: sourceY(y + height) };
     });
-    expect(plates[0][1]).toBeGreaterThan(plates[2][1]);
-    expect(plates[1][1]).toBeLessThan(plates[2][1]);
-    expect(plates[3][0]).toBeLessThan(plates[2][0]);
-    expect(plates[4][0]).toBeGreaterThan(plates[2][0]);
+    const [bottom, top, center, left, right, diagonal, halfway] = plates;
+    expect(bottom.top).toBeGreaterThan(84);
+    expect(bottom.top).toBeLessThan(91);
+    expect(bottom.bottom).toBeGreaterThan(91);
+    expect(top.y).toBeLessThan(center.y);
+    expect(left.x).toBeLessThan(23);
+    expect(right.x).toBeGreaterThan(77);
+    expect(diagonal.x).toBeGreaterThan(center.x);
+    expect(diagonal.bottom).toBeGreaterThan(91);
+    expect(halfway.x).toBeCloseTo((center.x + right.x) / 2);
   });
 
   it('lays out only the contour fields and keeps the readable back group inside the shared outline', () => {
@@ -107,7 +116,7 @@ describe('contour badges', () => {
     const { front, back } = initialBadge;
     expect(faceText(surface, front, 'front').map(item => item.value)).toEqual(['Black Tiger']);
     expect(faceLayout(surface, front, 'front').codes).toBeUndefined();
-    expect(faceText(surface, back, 'back')).toEqual([]);
+    expect(faceText(surface, back, 'back').map(item => item.value)).toEqual(['Tool4Furry INTL']);
     const initialCode = faceLayout(surface, back, 'back').codes!.qr1!;
     const copy = { ...back, content: { ...back.content, contourText: 'Independent caption' } };
     const shifted = { ...copy, contourQr: { size: 60, position: [1, 0] as const } };
@@ -188,11 +197,36 @@ describe('contour badges', () => {
       new Set([defaultBadgeBackground.id, 'character', 'full']));
   });
 
-  it('uses the solid contour default and still accepts a user-selected Coral background', () => {
-    const { front } = initialBadge;
-    expect(faceBackgroundReference(front, false)).toBe(defaultBadgeBackground);
-    expect(faceBackgroundReference(front, true)).toBeUndefined();
-    const selected = { ...defaultBadgeBackground, id: 'chosen-coral' };
-    expect(faceBackgroundReference({ ...front, backgroundImage: selected }, true)).toBe(selected);
+  it('keeps both default Coral backgrounds in flat exports for either shape', () => {
+    const contour = extractBadgeContour(grid, settings, 101.6, defaultBadgeCharacter.id)!;
+    const options = { kind: 'badge', side: 'both', ppi: 300, format: 'png', quality: 100 } as const;
+    const ready = badgeHistory(initialHistory, { type: 'prepareDefaultContour', contour });
+    const rectangle = { ...ready.present, physical: badgePhysical('art', 'portrait') };
+    for (const design of [ready.present, rectangle])
+      expect(exportImageReferences(design, options).filter(Boolean)).toEqual(
+        [defaultBadgeCharacter, defaultBadgeBackground, defaultBadgeBackground]);
+  });
+
+  it('hydrates the default silhouette without adding history or overwriting edits made during decode', () => {
+    const contour = extractBadgeContour(grid, settings, 101.6, defaultBadgeCharacter.id)!;
+    const prepare = { type: 'prepareDefaultContour', contour } as const;
+    const clean = badgeHistory(initialHistory, prepare);
+    expect(clean.past).toEqual([]);
+    expect(clean.present.physical.contour).toBe(contour);
+    expect(clean.present.physical.contourSettings.nameplatePosition).toEqual([0.7907, 0.6122]);
+    expect(Math.max(badgeSurface(clean.present.physical).width, badgeSurface(clean.present.physical).height)).toBe(101.6);
+    expect(clean.present.lanyard).toMatchObject({ hardware: 'lobster', hardwareColor: 'silver' });
+    const started = badgeHistory(initialHistory, { type: 'edit', update: doc => ({
+      ...doc, physical: { ...doc.physical, shape: 'rectangle' },
+      front: { ...doc.front, content: { ...doc.front.content, name: 'Edited while loading' } },
+    }) });
+    const loaded = badgeHistory(started, prepare);
+    expect(loaded.present).toBe(started.present);
+    expect(loaded.past).toHaveLength(1);
+    expect(badgeHistory(loaded, { type: 'undo' }).present.physical.contour).toBe(contour);
+    const reset = badgeHistory(loaded, { type: 'reset', contour });
+    expect(reset.present).toEqual(clean.present);
+    expect(badgeHistory(reset, { type: 'undo' }).present).toBe(loaded.present);
+    expect(badgeHistory(badgeHistory(reset, { type: 'undo' }), { type: 'redo' }).present).toBe(reset.present);
   });
 });

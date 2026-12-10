@@ -37,6 +37,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
   const [status, setStatus] = useState<Partial<Record<SlotKey, ImageStatus>>>({});
   const defaultsReady = useRef<Promise<void>>(null);
   const [defaultsPending, setDefaultsPending] = useState(true);
+  const [defaultCharacter, setDefaultCharacter] = useState<ImageBitmap | null>();
 
   function updateStatus(key: SlotKey, value?: ImageStatus) {
     setStatus(current => ({ ...current, [key]: value }));
@@ -51,8 +52,12 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
       const blob = await file;
       signal.throwIfAborted();
       const bitmap = await resources.bitmap(blob);
-      if (signal.aborted) resources.close(bitmap);
-      else bitmaps.set(reference.id, { bitmap, blob });
+      if (signal.aborted) {
+        resources.close(bitmap);
+        signal.throwIfAborted();
+      }
+      bitmaps.set(reference.id, { bitmap, blob });
+      return bitmap;
     }
     defaultsReady.current = Promise.allSettled([
       loadDefault(defaultBadgeBackground, import('../../assets/creative').then(({ getCreativeAsset }) => {
@@ -61,7 +66,11 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
         return creativeBackgroundBlob(asset, signal);
       })),
       loadDefault(defaultBadgeCharacter, import('./default-character').then(({ defaultCharacterBlob }) =>
-        defaultCharacterBlob(resources, signal))),
+        defaultCharacterBlob(resources, signal))).then(bitmap => {
+        if (!signal.aborted) setDefaultCharacter(bitmap);
+      }, () => {
+        if (!signal.aborted) setDefaultCharacter(null);
+      }),
     ]).then(() => {
       if (!signal.aborted) setDefaultsPending(false);
     });
@@ -176,7 +185,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
     return reference;
   }
 
-  return { load, loadCreativeBackground, remove, cancelPending, status, defaultsReady,
+  return { load, loadCreativeBackground, remove, cancelPending, status, defaultsReady, defaultCharacter,
     visibleReference: (reference?: ImageReference) =>
       reference && (defaultsPending || !isDefaultBadgeImage(reference.id) || assets.current.has(reference.id)) ? reference : undefined,
     hold, retain, addDerived, replacing: (side: BadgeSide) => requests.current.has(`${side}:image`),
