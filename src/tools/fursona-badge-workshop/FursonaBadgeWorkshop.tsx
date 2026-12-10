@@ -6,17 +6,18 @@ import { SegmentedControl } from '../../ui/SegmentedControl';
 import { useToast } from '../../ui/Toast';
 import { Tooltip } from '../../ui/Tooltip';
 import type { ToolProps } from '../types';
-import { encodeBadgeQr } from './artwork';
+import { encodeBadgeQr, type ArtworkSize } from './artwork';
 import { Badge3dSettings, type PhysicalSlider } from './Badge3dSettings';
 import {
   imageComposition, type BadgeDocument, type BadgeFace, type BadgePhysical, type BadgeShape, type BadgeSide,
   type Lanyard, type LanyardPrint, type LanyardSide, type WorkshopView,
 } from './badge-document';
 import { BadgeFaceSettings } from './BadgeFaceSettings';
+import { BadgeExportDialog } from './BadgeExportDialog';
 import type { ContourStatus } from './BadgeContourSettings';
 import { badgeHistory, initialHistory, type BadgeHistoryAction } from './badge-history';
 import { BadgePreview } from './BadgePreview';
-import { initialObservation } from './badge-scene';
+import { initialObservation, type BadgeScene } from './badge-scene';
 import { LanyardSettings } from './LanyardSettings';
 import { useBadgeImages } from './use-badge-images';
 import { useBadgeCutout } from './use-badge-cutout';
@@ -37,6 +38,9 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const { notify } = useToast();
   const [history, setHistory] = useState(initialHistory);
   const latest = useRef(history);
+  const workspace = useRef<HTMLElement>(null);
+  const productCapture = useRef<BadgeScene['capture']>(null);
+  const [productViewport, setProductViewport] = useState<ArtworkSize>();
   const [view, setView] = useState<WorkshopView>('3d');
   const [lanyardSide, setLanyardSide] = useState<LanyardSide>('outer');
   const [observation, setObservation] = useState(initialObservation);
@@ -166,10 +170,10 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const reset = t('fursona-badge-workshop.resetDesign');
 
   return (
-    <section className={s.workshop} aria-label={t('general.toolWorkspace')} data-three-license={threeLicense}
+    <section ref={workspace} className={s.workshop} aria-label={t('general.toolWorkspace')} data-three-license={threeLicense}
       onKeyDown={event => {
         if (!(event.ctrlKey || event.metaKey) || event.altKey ||
-          (event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable="true"]'))) return;
+          (event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable="true"], [role="dialog"]'))) return;
         const key = event.key.toLowerCase();
         const operation = key === 'z' ? event.shiftKey ? 'redo' : 'undo' : key === 'y' ? 'redo' : undefined;
         if (!operation) return;
@@ -187,11 +191,14 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
             onClick={() => replay('redo')}><ArrowUUpRightIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
           <Tooltip content={reset}><IconButton label={reset} size="compact" variant="ghost"
             onClick={() => replay('reset')}><ArrowCounterClockwiseIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
+          <BadgeExportDialog design={design} latest={latest} images={images} view={view} lanyardSide={lanyardSide}
+            viewport={productViewport} capture={productCapture} fontSource={workspace} commitPending={commitPending} locale={locale} t={t} />
         </div>
       </div>
 
       <BadgePreview design={design} art={{ front: imageArt('front'), back: imageArt('back') }} qrs={qrs} activeView={view}
         observation={observation} lanyardSide={lanyardSide} locale={locale} t={t}
+        productCapture={productCapture} onProductViewport={setProductViewport}
         patterns={{ outer: images.bitmap(lanyard.outer.image), inner: images.bitmap(lanyard.inner.image) }}
         move={(side, offsetX, offsetY, preview) => editFace(side, face => ({
           ...face, imageComposition: { ...face.imageComposition, offsetX, offsetY },

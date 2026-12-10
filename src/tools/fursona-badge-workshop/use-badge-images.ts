@@ -19,7 +19,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
   onImageChange: (target: BadgeImageTarget, image?: ImageReference) => void) {
   const [resources] = useState(() => new ImageResources());
   const assets = useRef(new Map<string, ImageAsset>());
-  const inUse = useRef(new Set<string>());
+  const inUse = useRef(new Map<string, number>());
   const requests = useRef(new Map<SlotKey, number>());
   const [status, setStatus] = useState<Partial<Record<SlotKey, ImageStatus>>>({});
 
@@ -38,10 +38,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
   }, [resources]);
 
   function releaseUnused() {
-    const referenced = referencedBadgeImages(history);
-    // A decode may have committed a new snapshot before React paints it.
-    if (latest.current !== history)
-      for (const id of referencedBadgeImages(latest.current)) referenced.add(id);
+    const referenced = referencedBadgeImages(latest.current);
     for (const [id, { bitmap }] of assets.current) {
       if (referenced.has(id) || inUse.current.has(id)) continue;
       resources.close(bitmap);
@@ -92,9 +89,25 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
   function hold(reference: ImageReference) {
     const asset = assets.current.get(reference.id);
     if (!asset?.blob) return undefined;
-    inUse.current.add(reference.id);
-    return { bitmap: asset.bitmap, blob: asset.blob, release: () => {
-      inUse.current.delete(reference.id);
+    return { bitmap: asset.bitmap, blob: asset.blob, release: retain([reference]).release };
+  }
+
+  function retain(references: readonly (ImageReference | undefined)[]) {
+    const bitmaps = new Map<string, ImageBitmap>();
+    for (const reference of references) {
+      if (!reference || bitmaps.has(reference.id)) continue;
+      const asset = assets.current.get(reference.id);
+      if (!asset) throw new Error('Badge image is unavailable.');
+      bitmaps.set(reference.id, asset.bitmap);
+    }
+    for (const id of bitmaps.keys()) inUse.current.set(id, (inUse.current.get(id) ?? 0) + 1);
+    return { bitmap: (reference?: ImageReference) => reference ? bitmaps.get(reference.id) : undefined, release: () => {
+      for (const id of bitmaps.keys()) {
+        const count = inUse.current.get(id) ?? 0;
+        if (count <= 1) inUse.current.delete(id);
+        else inUse.current.set(id, count - 1);
+      }
+      bitmaps.clear();
       releaseUnused();
     } };
   }
@@ -106,7 +119,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
   }
 
   return { load, remove, cancelPending, status,
-    hold, addDerived, replacing: (side: BadgeSide) => requests.current.has(`${side}:image`),
+    hold, retain, addDerived, replacing: (side: BadgeSide) => requests.current.has(`${side}:image`),
     bitmap: (reference?: ImageReference) => reference && assets.current.get(reference.id)?.bitmap,
   };
 }

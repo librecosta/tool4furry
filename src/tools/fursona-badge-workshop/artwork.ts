@@ -6,6 +6,7 @@ import { templateLayout, type FaceSize, type Rect } from './badge-template-layou
 
 export type { Rect } from './badge-template-layout';
 export type BadgeQr = ReturnType<typeof QRCode.create>['modules'];
+export type ArtworkSize = Readonly<{ width: number; height: number }>;
 type ArtSource = ImageBitmap | HTMLCanvasElement;
 export type FaceArt = { image?: ArtSource; background?: ArtSource };
 
@@ -249,15 +250,26 @@ export function drawBadgeQr(context: CanvasRenderingContext2D, qr: BadgeQr, box:
   context.restore();
 }
 
+export function faceQrFits(surface: BadgeSurface, face: BadgeFace, qr: BadgeQr | null | undefined,
+  side: BadgeSide, pixels: ArtworkSize) {
+  if (!face.info.qrLink.trim() || (face.image && face.imageComposition.placement === 'full')) return true;
+  if (!qr) return false;
+  const box = faceLayout(surface, face, qr, side).qrBox;
+  return !!box && Math.min(box.width * (pixels.width / surface.width), box.height * (pixels.height / surface.height))
+    >= qr.size + qrQuiet * 2;
+}
+
 export function renderFace(canvas: HTMLCanvasElement, physical: BadgeSurface, face: BadgeFace,
-  assets: FaceArt, qr: BadgeQr | null | undefined, font: string, resolution: number,
+  assets: FaceArt, qr: BadgeQr | null | undefined, font: string, resolution: number | ArtworkSize,
   side: BadgeSide = 'front', contourColor = face.background) {
   const { width, height } = physical;
   const layout = faceLayout(physical, face, qr, side);
   // Dense QR codes on very narrow badges need at least one full pixel per module.
   const qrDensity = qr && layout.qrBox ? (qr.size + 2 * qrQuiet + 1) / layout.qrBox.width : 0;
-  const density = Math.max(resolution / Math.max(width, height), qrDensity);
-  const context = canvasContext(canvas, Math.round(width * density), Math.round(height * density), true);
+  const density = typeof resolution === 'number' ? Math.max(resolution / Math.max(width, height), qrDensity) : 0;
+  const pixels = typeof resolution === 'number'
+    ? { width: Math.round(width * density), height: Math.round(height * density) } : resolution;
+  const context = canvasContext(canvas, pixels.width, pixels.height, true);
   context.save();
   context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
   const surface = { x: 0, y: 0, width, height };
@@ -303,22 +315,39 @@ export function renderFace(canvas: HTMLCanvasElement, physical: BadgeSurface, fa
 }
 
 export function renderLanyard(canvas: HTMLCanvasElement, print: LanyardPrint, width: number,
-  image: ImageBitmap | undefined, font: string, resolution: number) {
+  image: ImageBitmap | undefined, font: string, resolution: number | { pixels: ArtworkSize; length: number }) {
   const { period, mode } = print;
-  const density = resolution / Math.max(period, width);
-  const context = canvasContext(canvas, Math.round(period * density), Math.round(width * density));
-  context.setTransform(canvas.width / period, 0, 0, canvas.height / width, 0, 0);
+  const length = typeof resolution === 'number' ? period : resolution.length;
+  const density = typeof resolution === 'number' ? resolution / Math.max(period, width) : 0;
+  const pixels = typeof resolution === 'number'
+    ? { width: Math.round(period * density), height: Math.round(width * density) } : resolution.pixels;
+  const context = canvasContext(canvas, pixels.width, pixels.height);
+  context.setTransform(canvas.width / length, 0, 0, canvas.height / width, 0, 0);
   context.fillStyle = print.color;
-  context.fillRect(0, 0, period, width);
+  context.fillRect(0, 0, length, width);
   if (mode === 'solid') return;
 
   context.fillStyle = print.ink;
-  if (mode === 'stripe') {
-    if (print.stripe === 'longitudinal') context.fillRect(0, width * 0.34, period, width * 0.32);
-    else context.fillRect(period * 0.36, 0, period * 0.28, width);
+  if (mode === 'stripe' && print.stripe === 'longitudinal') {
+    context.fillRect(0, width * 0.34, length, width * 0.32);
     return;
   }
-  context.save();
+  // Draw each repeat in physical coordinates so fractional pixels never accumulate between tiles.
+  for (let index = 0; index * period < length; index++) {
+    context.save();
+    context.translate(index * period, 0);
+    drawPrintUnit(context, print, width, image, font);
+    context.restore();
+  }
+}
+
+function drawPrintUnit(context: CanvasRenderingContext2D, print: LanyardPrint, width: number,
+  image: ImageBitmap | undefined, font: string) {
+  const { period, mode } = print;
+  if (mode === 'stripe') {
+    context.fillRect(period * 0.36, 0, period * 0.28, width);
+    return;
+  }
   // A reverse print is an end-for-end rotation of the artwork on the strip.
   if (print.direction === 'reverse') {
     context.translate(period, width);
@@ -331,5 +360,4 @@ export function renderLanyard(canvas: HTMLCanvasElement, print: LanyardPrint, wi
     const tile = { x: 0, y: 0, width: period, height: width };
     drawImage(context, image, tile, positionArtwork(image, tile, print.imagePosition));
   }
-  context.restore();
 }

@@ -3,7 +3,7 @@ import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import { InlineAlert } from '../../ui/InlineAlert';
-import { faceLayout, faceText, renderFace, renderLanyard, type BadgeQr, type FaceArt } from './artwork';
+import { faceLayout, faceText, renderFace, renderLanyard, type ArtworkSize, type BadgeQr, type FaceArt } from './artwork';
 import type { BadgeDocument, BadgeFace, BadgeSide, LanyardPrint, LanyardSide, WorkshopView } from './badge-document';
 import { badgeSurface, faceCutoutCss, type BadgeSurface } from './badge-outline';
 import { cameraViews, createBadgeScene, type BadgeObservation, type BadgeScene, type CameraView } from './badge-scene';
@@ -75,13 +75,15 @@ function useLanyardArtwork(side: LanyardSide, target: RefObject<HTMLCanvasElemen
   }, [side, target, repeats, shown, scene, width, print, image]);
 }
 
-export function BadgePreview({ design, art, qrs, activeView, observation, move, finishMove, lanyardSide, patterns, locale, t }: {
+export function BadgePreview({ design, art, qrs, activeView, observation, move, finishMove, lanyardSide, patterns, locale, t,
+  productCapture, onProductViewport }: {
   design: BadgeDocument; art: Record<BadgeSide, FaceArt>; qrs: Record<BadgeSide, BadgeQr | null | undefined>;
   activeView: WorkshopView;
   observation: BadgeObservation;
   move: (side: BadgeSide, x: number, y: number, preview: boolean) => void;
   finishMove: (side: BadgeSide, cancel: boolean) => void;
   lanyardSide: LanyardSide; patterns: Record<LanyardSide, ImageBitmap | undefined>; locale: string; t: Translate;
+  productCapture: RefObject<BadgeScene['capture'] | null>; onProductViewport: (size?: ArtworkSize) => void;
 }) {
   const mount = useRef<HTMLDivElement>(null);
   const front = useRef<HTMLCanvasElement>(null);
@@ -112,16 +114,21 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
     try {
       const instance = createBadgeScene(viewport, { front: front.current, back: back.current,
         outer: outer.current, inner: inner.current },
-        () => setUnavailable(true));
+        () => {
+          setUnavailable(true);
+          onProductViewport(undefined);
+        }, onProductViewport);
       scene.current = instance;
+      productCapture.current = instance.capture;
       return () => {
         instance.dispose();
         scene.current = null;
+        productCapture.current = null;
       };
     } catch {
       setUnavailable(true);
     }
-  }, []);
+  }, [onProductViewport, productCapture]);
 
   useEffect(() => scene.current?.setPhysical(surface, thickness), [surface, thickness]);
   useEffect(() => scene.current?.setLanyardShape(width, length), [width, length]);

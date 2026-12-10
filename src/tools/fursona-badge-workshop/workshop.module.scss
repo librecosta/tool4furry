@@ -94,6 +94,54 @@
     @include workbench.toolbar(var(--t4f-space-4));
   }
 
+  .exportBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--t4f-layer-dialog);
+    background: var(--t4f-overlay);
+  }
+
+  .exportDialog {
+    @include overlay.surface;
+    @include workbench.field-stack;
+    position: fixed;
+    z-index: var(--t4f-layer-dialog);
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    inline-size: min(37rem, calc(100vw - 2rem));
+    max-block-size: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--t4f-radius-xl);
+    padding: var(--t4f-space-24);
+  }
+
+  .exportHeader,
+  .exportActions {
+    @include workbench.wrap-actions;
+    align-items: center;
+  }
+
+  .exportHeader { justify-content: space-between; }
+  .exportActions { justify-content: flex-end; }
+  .exportForm { @include workbench.field-stack; }
+
+  .exportField {
+    display: grid;
+    gap: var(--t4f-space-4);
+    font-size: .875rem;
+    min-inline-size: 0;
+  }
+
+  .exportCategories {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    @media (max-width: 36rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   .stage {
     @include workbench.panel(var(--t4f-space-8));
     display: grid;

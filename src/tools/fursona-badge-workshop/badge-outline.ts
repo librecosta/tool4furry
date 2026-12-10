@@ -57,20 +57,28 @@ export function faceRect(rect: OutlineRect, { width, height }: Pick<BadgeSurface
     width: rect.width * width, height: rect.height * height };
 }
 
+export function faceOutline({ outline, width, height }: BadgeSurface, side: BadgeSide) {
+  return outline?.map(([x, y]) => [(side === 'front' ? x : 1 - x) * width, y * height] as const);
+}
+
+export function faceHole({ width, hole }: BadgeSurface, side: BadgeSide) {
+  return { x: width / 2 + (side === 'front' ? hole.x : -hole.x), y: hole.topInset, radius: hole.radius };
+}
+
 export function faceCutout(surface: BadgeSurface, side: BadgeSide) {
-  const { outline, width, height, cornerRadius, hole } = surface;
+  const { width, height, cornerRadius } = surface;
+  const outline = faceOutline(surface, side);
   const path = new Path2D();
   if (outline) {
     outline.forEach(([x, y], index) => {
-      const column = (side === 'front' ? x : 1 - x) * width;
-      if (index === 0) path.moveTo(column, y * height);
-      else path.lineTo(column, y * height);
+      if (index === 0) path.moveTo(x, y);
+      else path.lineTo(x, y);
     });
     path.closePath();
   } else path.roundRect(0, 0, width, height, cornerRadius);
-  const holeX = width / 2 + (side === 'front' ? hole.x : -hole.x);
-  path.moveTo(holeX + hole.radius, hole.topInset);
-  path.arc(holeX, hole.topInset, hole.radius, 0, Math.PI * 2);
+  const hole = faceHole(surface, side);
+  path.moveTo(hole.x + hole.radius, hole.y);
+  path.arc(hole.x, hole.y, hole.radius, 0, Math.PI * 2);
   return path;
 }
 

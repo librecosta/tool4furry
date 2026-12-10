@@ -1,9 +1,10 @@
 import {
   BackSide, Box3, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight,
   Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera,
-  PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
+  PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { ArtworkSize } from './artwork';
 import { hardwareColors, type BadgeSide, type Finish, type HardwareColor,
   type HardwareType, type LanyardSide } from './badge-document';
 import { badgeGeometry, badgeHardware, lanyardGeometry } from './geometry';
@@ -86,7 +87,7 @@ function distanceToFit(box: Box3, center: Vector3, direction: Vector3, camera: P
 }
 
 export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSide | LanyardSide, HTMLCanvasElement>,
-  onContextLost: () => void) {
+  onContextLost: () => void, onViewport: (size: ArtworkSize) => void) {
   const renderer = new WebGLRenderer({ alpha: false, antialias: true });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NeutralToneMapping;
@@ -205,6 +206,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(width, height, false);
+    onViewport({ width, height });
     if (fittedDistance) refit();
     invalidate();
   }
@@ -241,6 +243,31 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   resize();
 
   return {
+    capture({ width, height }: ArtworkSize) {
+      if (contextLost || renderer.getContext().isContextLost()) throw new Error('WebGL is unavailable.');
+      const size = renderer.getSize(new Vector2());
+      const ratio = renderer.getPixelRatio();
+      const output = document.createElement('canvas');
+      output.width = width;
+      output.height = height;
+      try {
+        const context = output.getContext('2d', { alpha: false });
+        if (!context) throw new Error('Canvas 2D is unavailable.');
+        renderer.setPixelRatio(1);
+        renderer.setSize(width, height, false);
+        renderer.render(scene, camera);
+        // Copy in the same task before the default framebuffer is discarded.
+        context.drawImage(renderer.domElement, 0, 0);
+        return output;
+      } catch (error) {
+        output.width = output.height = 0;
+        throw error;
+      } finally {
+        renderer.setSize(size.x, size.y, false);
+        renderer.setPixelRatio(ratio);
+        invalidate();
+      }
+    },
     setActive(next: boolean) {
       if (active === next) return;
       active = next;
