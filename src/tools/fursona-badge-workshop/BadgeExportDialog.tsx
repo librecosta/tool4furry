@@ -14,7 +14,7 @@ import { fail } from '../general/bounds';
 import { useJob } from '../general/use-job';
 import { saveBlob } from '../general/ui';
 import type { ArtworkSize } from './artwork';
-import type { BadgeDocument, LanyardSide, WorkshopView } from './badge-document';
+import type { BadgeDocument, WorkshopView } from './badge-document';
 import { artworkDensities, artPixels, badgePrintLayout, exportCategories, exportImageReferences, lanyardSides, lanyardSize,
   maxPrintCopies, productPixels, productResolutions, type BadgeExport, type ExportCategory } from './badge-export-spec';
 import type { BadgeHistory } from './badge-history';
@@ -41,16 +41,16 @@ function ExportSegments<Value extends string | number>(props: SegmentedControlPr
   </div>;
 }
 
-export function BadgeExportDialog({ design, latest, images, view, lanyardSide, viewport, capture, fontSource,
+export function BadgeExportDialog({ design, latest, images, view, viewport, capture, fontSource,
   commitPending, locale, t }: {
-  design: BadgeDocument; latest: RefObject<BadgeHistory>; images: BadgeImages; view: WorkshopView; lanyardSide: LanyardSide;
+  design: BadgeDocument; latest: RefObject<BadgeHistory>; images: BadgeImages; view: WorkshopView;
   viewport?: ArtworkSize; capture: RefObject<BadgeScene['capture'] | null>; fontSource: RefObject<HTMLElement | null>;
   commitPending: () => void; locale: Locale; t: Translate;
 }) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<ExportCategory>('badge');
   const [face, setFace] = useState<Extract<BadgeExport, { kind: 'badge' }>['side']>('both');
-  const [ribbon, setRibbon] = useState<Extract<BadgeExport, { kind: 'lanyard' }>['side']>('outer');
+  const [ribbon, setRibbon] = useState<Extract<BadgeExport, { kind: 'lanyard' }>['side']>('both');
   const [strip, setStrip] = useState<Extract<BadgeExport, { kind: 'lanyard' }>['output']>('unit');
   const [print, setPrint] = useState<Extract<BadgeExport, { kind: 'pdf' }>>(printDefaults);
   const [encoding, setEncoding] = useState<Pick<Extract<BadgeExport, { kind: 'badge' }>, 'format' | 'ppi' | 'quality'>>({
@@ -80,7 +80,7 @@ export function BadgeExportDialog({ design, latest, images, view, lanyardSide, v
       commitPending();
       setKind(view === '3d' ? 'product' : view === 'lanyard' ? 'lanyard' : 'badge');
       setFace(view === 'front' || view === 'back' ? view : 'both');
-      setRibbon(lanyardSide);
+      setRibbon('both');
     } else job.invalidate();
     setOpen(next);
   }

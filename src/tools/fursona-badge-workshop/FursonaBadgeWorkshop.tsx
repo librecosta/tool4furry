@@ -20,7 +20,7 @@ import { badgeHistory, initialHistory, type BadgeHistoryAction } from './badge-h
 import { BadgePreview } from './BadgePreview';
 import { BadgeShapeTools } from './BadgeShapeTools';
 import { initialObservation, type BadgeScene } from './badge-scene';
-import { LanyardSettings } from './LanyardSettings';
+import { LanyardPrintSettings, LanyardSizeSettings } from './LanyardSettings';
 import { useBadgeImages } from './use-badge-images';
 import { useBadgeCutout } from './use-badge-cutout';
 import threeLicense from './three.NOTICE.txt?url&no-inline';
@@ -44,7 +44,6 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const productCapture = useRef<BadgeScene['capture']>(null);
   const [productViewport, setProductViewport] = useState<ArtworkSize>();
   const [view, setView] = useState<WorkshopView>('3d');
-  const [lanyardSide, setLanyardSide] = useState<LanyardSide>('outer');
   const [observation, setObservation] = useState(initialObservation);
   const design = history.present;
   const { physical, lanyard } = design;
@@ -165,6 +164,11 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const undo = t('fursona-badge-workshop.undo');
   const redo = t('fursona-badge-workshop.redo');
   const reset = t('fursona-badge-workshop.resetDesign');
+  const lanyardSettings = {
+    lanyard, locale, t,
+    edit: (changes: Partial<Lanyard>, group?: string) => editLanyard(current => ({ ...current, ...changes }), group),
+    commit: (group: string) => dispatch({ type: 'commit', key: `lanyard:${group}` }),
+  };
 
   return (
     <section ref={workspace} className={s.workshop} aria-label={t('general.toolWorkspace')} data-view={view} data-three-license={threeLicense}
@@ -188,14 +192,19 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
             onClick={() => replay('redo')}><ArrowUUpRightIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
           <Tooltip content={reset}><IconButton label={reset} size="compact" variant="ghost"
             onClick={() => replay('reset')}><ArrowCounterClockwiseIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
-          <BadgeExportDialog design={design} latest={latest} images={images} view={view} lanyardSide={lanyardSide}
+          <BadgeExportDialog design={design} latest={latest} images={images} view={view}
             viewport={productViewport} capture={productCapture} fontSource={workspace} commitPending={commitPending} locale={locale} t={t} />
         </div>
       </header>
 
       <BadgePreview design={design} art={{ front: imageArt('front'), back: imageArt('back') }} qrs={qrs} activeView={view}
-        observation={observation} lanyardSide={lanyardSide} locale={locale} t={t}
+        observation={observation} locale={locale} t={t}
         productCapture={productCapture} onProductViewport={setProductViewport}
+        editLanyard={lanyardSettings.edit} commitPending={commitPending} ribbonSettings={{
+          size: <LanyardSizeSettings {...lanyardSettings} />,
+          outer: <LanyardPrintSettings {...lanyardSettings} side="outer" images={images} editPrint={editLanyardPrint} />,
+          inner: <LanyardPrintSettings {...lanyardSettings} side="inner" images={images} editPrint={editLanyardPrint} />,
+        }}
         shapeTools={<BadgeShapeTools shape={physical.shape} selectShape={selectShape} commitPending={commitPending} t={t} settings={{
           rectangle: <BadgeRectangleSettings physical={physical} t={t} locale={locale} editPhysical={editPhysical} commitPhysical={commitPhysical} />,
           silhouette: <BadgeContourSettings physical={physical} front={design.front} images={images} cutout={cutout}
@@ -217,17 +226,11 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
         }), preview ? 'position' : undefined)}
         finishMove={(side, cancel) => dispatch({ type: cancel ? 'cancel' : 'commit', key: faceGroup(side, 'position') })} />
 
-      {view !== '3d' && <aside key={view} className={s.settings} aria-label={t('fursona-badge-workshop.parameters')}>
-        {(view === 'front' || view === 'back') && <BadgeFaceSettings key={view} side={view} face={design[view]}
+      {(view === 'front' || view === 'back') && <aside key={view} className={s.settings} aria-label={t('fursona-badge-workshop.parameters')}>
+        <BadgeFaceSettings key={view} side={view} face={design[view]}
           images={images} cutout={cutout} orientation={physical.orientation} qrError={qrs[view] === null} t={t} locale={locale}
           edit={(update, key) => editFace(view, update, key)}
-          commit={key => dispatch({ type: 'commit', key: faceGroup(view, key) })} />}
-
-        {view === 'lanyard' && <LanyardSettings lanyard={lanyard} side={lanyardSide} images={images} locale={locale} t={t}
-          selectSide={side => { commitPending(); setLanyardSide(side); }}
-          edit={(changes, group) => editLanyard(current => ({ ...current, ...changes }), group)}
-          editPrint={editLanyardPrint}
-          commit={group => dispatch({ type: 'commit', key: `lanyard:${group}` })} />}
+          commit={key => dispatch({ type: 'commit', key: faceGroup(view, key) })} />
       </aside>}
     </section>
   );

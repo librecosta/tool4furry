@@ -33,6 +33,11 @@ const directions: Record<CameraView, Vector3> = {
   focus: new Vector3(0.38, 0.12, 1),
   full: new Vector3(0.22, 0.04, 1),
 };
+const hardwareDirection = new Vector3(0.8, 0.18, 1);
+
+function cameraFrame(camera: PerspectiveCamera, minDistance: number) {
+  return { camera, minDistance, target: new Vector3(), center: new Vector3(), distance: 0, bounds: new Box3() };
+}
 
 function artworkTexture(canvas: HTMLCanvasElement, anisotropy: number) {
   const texture = new CanvasTexture(canvas);
@@ -134,6 +139,8 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   const textureSizes: Partial<Record<keyof typeof printed, string>> = {};
   const camera = new PerspectiveCamera(36, 1, 0.5, 5000);
   const controls = new OrbitControls(camera, renderer.domElement);
+  const productFrame = cameraFrame(camera, 18);
+  const hardwareFrame = cameraFrame(camera.clone(), 5);
   // Let the viewport stylesheet own the cursor in both interaction modes.
   renderer.domElement.style.removeProperty('cursor');
   controls.minPolarAngle = 0.03;
@@ -150,43 +157,64 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   let ribbon: Mesh | undefined;
   const lanyardAnchor = new Vector3();
   let reuseOuter = false;
+  let lanyardVisible = true;
+  let inspectingHardware = false;
   let view: CameraView = 'focus';
-  let fittedDistance = 0;
   let pendingFrame: number | undefined;
   let contextLost = false;
   let active = true;
   let viewportSize: ArtworkSize | undefined;
   const badgeBounds = new Box3();
   const fullBounds = new Box3();
-  const fittedBounds = new Box3();
-  const fitCenter = new Vector3();
+  const hardwareBounds = new Box3();
+  const activeFrame = () => inspectingHardware ? hardwareFrame : productFrame;
 
   function invalidate() {
     if (pendingFrame !== undefined || contextLost || !active) return;
     pendingFrame = requestAnimationFrame(() => {
       pendingFrame = undefined;
-      renderer.render(scene, camera);
+      renderer.render(scene, activeFrame().camera);
     });
   }
 
-  function frame(preservePose = false) {
-    const bounds = view === 'full' ? fullBounds : badgeBounds;
+  function syncControls(framing: ReturnType<typeof cameraFrame>) {
+    controls.object = framing.camera;
+    controls.target.copy(framing.target);
+    controls.minDistance = framing.minDistance;
+    controls.maxDistance = framing.distance ? framing.distance * 4 : Infinity;
+    controls.update();
+  }
+
+  function frame(framing: ReturnType<typeof cameraFrame>, preservePose = false) {
+    const isHardware = framing === hardwareFrame;
+    const bounds = isHardware ? hardwareBounds : view === 'full' ? fullBounds : badgeBounds;
     if (bounds.isEmpty()) return;
     // Measure pan from the former fit center so resizing keeps the user's framing offset.
-    const offset = preservePose && fittedDistance ? camera.position.clone().sub(controls.target) : undefined;
-    const zoom = offset ? offset.length() / fittedDistance : 1;
-    const pan = offset ? controls.target.clone().sub(fitCenter) : undefined;
-    const direction = (offset ?? directions[view].clone()).normalize();
-    fittedBounds.copy(bounds);
-    bounds.getCenter(fitCenter);
-    fittedDistance = distanceToFit(bounds, fitCenter, direction, camera);
-    controls.target.copy(fitCenter);
-    if (pan) controls.target.add(pan);
-    controls.maxDistance = fittedDistance * 4;
-    const distance = Math.max(controls.minDistance, Math.min(controls.maxDistance, fittedDistance * zoom));
-    camera.position.copy(controls.target).addScaledVector(direction, distance);
-    controls.update();
+    const offset = preservePose && framing.distance ? framing.camera.position.clone().sub(framing.target) : undefined;
+    const zoom = offset ? offset.length() / framing.distance : 1;
+    const pan = offset ? framing.target.clone().sub(framing.center) : undefined;
+    const direction = (offset ?? (isHardware ? hardwareDirection : directions[view]).clone()).normalize();
+    framing.bounds.copy(bounds);
+    bounds.getCenter(framing.center);
+    framing.distance = distanceToFit(bounds, framing.center, direction, framing.camera);
+    framing.target.copy(framing.center);
+    if (pan) framing.target.add(pan);
+    const distance = Math.max(framing.minDistance, Math.min(framing.distance * 4, framing.distance * zoom));
+    framing.camera.position.copy(framing.target).addScaledVector(direction, distance);
+    if (framing === activeFrame()) syncControls(framing);
+    else framing.camera.lookAt(framing.target);
     invalidate();
+  }
+
+  function cameraChanged() {
+    activeFrame().target.copy(controls.target);
+    invalidate();
+  }
+
+  function applyVisibility(hardwareOnly: boolean) {
+    if (badge) badge.visible = !hardwareOnly;
+    if (ribbon) ribbon.visible = !hardwareOnly;
+    attachment.visible = hardwareOnly || lanyardVisible;
   }
 
   function updateBounds() {
@@ -195,12 +223,14 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     if (!badge) return;
     badgeBounds.setFromObject(badge);
     attachment.updateMatrixWorld(true);
-    if (attachment.visible) badgeBounds.expandByObject(hardware);
+    hardwareBounds.setFromObject(hardware);
+    if (lanyardVisible) badgeBounds.union(hardwareBounds);
     fullBounds.copy(badgeBounds);
-    if (attachment.visible && ribbon) fullBounds.expandByObject(ribbon);
+    if (lanyardVisible && ribbon) fullBounds.expandByObject(ribbon);
     const bounds = view === 'full' ? fullBounds : badgeBounds;
-    if (!bounds.equals(fittedBounds)) frame(true);
-    else invalidate();
+    if (!bounds.equals(productFrame.bounds)) frame(productFrame, true);
+    if (!hardwareBounds.equals(hardwareFrame.bounds)) frame(hardwareFrame, true);
+    invalidate();
   }
 
   function resize() {
@@ -218,10 +248,11 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       onViewport(viewportSize);
     }
     const aspect = width / height;
-    if (camera.aspect !== aspect) {
-      camera.aspect = aspect;
-      camera.updateProjectionMatrix();
-      if (fittedDistance) frame(true);
+    for (const framing of [productFrame, hardwareFrame]) {
+      if (framing.camera.aspect === aspect) continue;
+      framing.camera.aspect = aspect;
+      framing.camera.updateProjectionMatrix();
+      if (framing.distance) frame(framing, true);
     }
     invalidate();
   }
@@ -253,7 +284,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(viewport);
-  controls.addEventListener('change', invalidate);
+  controls.addEventListener('change', cameraChanged);
   renderer.domElement.addEventListener('webglcontextlost', loseContext);
   resize();
 
@@ -268,6 +299,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       try {
         const context = output.getContext('2d', { alpha: false });
         if (!context) throw new Error('Canvas 2D is unavailable.');
+        applyVisibility(false);
         renderer.setPixelRatio(1);
         renderer.setSize(width, height, false);
         renderer.render(scene, camera);
@@ -278,6 +310,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
         output.width = output.height = 0;
         throw error;
       } finally {
+        applyVisibility(inspectingHardware);
         renderer.setSize(size.x, size.y, false);
         renderer.setPixelRatio(ratio);
         invalidate();
@@ -302,6 +335,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       }
       badge = new Mesh(badgeGeometry(surface, thickness), [front, back, edge]);
       scene.add(badge);
+      applyVisibility(inspectingHardware);
       for (const texture of Object.values(bumpMaps)) texture.repeat.set(surface.width / bumpTileMm, surface.height / bumpTileMm);
       attachment.position.set(surface.hole.x, surface.height / 2 - surface.hole.topInset, 0);
       updateBounds();
@@ -314,6 +348,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       ribbon = new Mesh(lanyardGeometry(width, length), [print, fabric]);
       ribbon.position.copy(lanyardAnchor);
       attachment.add(ribbon);
+      applyVisibility(inspectingHardware);
       updateBounds();
     },
     setHardware(width: number, type: HardwareType, topInset: number) {
@@ -339,7 +374,8 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       invalidate();
     },
     setLanyardVisible(visible: boolean) {
-      attachment.visible = visible;
+      lanyardVisible = visible;
+      applyVisibility(inspectingHardware);
       updateBounds();
     },
     setFinish(finish: Finish) {
@@ -393,7 +429,17 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     },
     setView(next: CameraView) {
       view = next;
-      frame();
+      frame(productFrame);
+    },
+    setHardwarePreview(next: boolean) {
+      if (inspectingHardware === next) return;
+      inspectingHardware = next;
+      applyVisibility(next);
+      syncControls(activeFrame());
+      invalidate();
+    },
+    resetHardwareView() {
+      frame(hardwareFrame);
     },
     setMode(mode: CameraMode) {
       controls.mouseButtons.LEFT = mode === 'pan' ? MOUSE.PAN : MOUSE.ROTATE;
@@ -401,7 +447,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     dispose() {
       if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame);
       resizeObserver.disconnect();
-      controls.removeEventListener('change', invalidate);
+      controls.removeEventListener('change', cameraChanged);
       controls.dispose();
       renderer.domElement.removeEventListener('webglcontextlost', loseContext);
       badge?.geometry.dispose();

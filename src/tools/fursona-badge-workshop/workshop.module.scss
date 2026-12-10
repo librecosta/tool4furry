@@ -11,7 +11,8 @@
     margin: 0 auto var(--t4f-space-32);
     overflow: hidden;
 
-    &[data-view='3d'] { grid-template-columns: minmax(0, 1fr); }
+    &[data-view='3d'],
+    &[data-view='lanyard'] { grid-template-columns: minmax(0, 1fr); }
   }
 
   .settings {
@@ -174,34 +175,53 @@
     inset: 0;
   }
 
-  .printPanel {
-    @include workbench.field-stack;
+  .ribbonStage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--t4f-space-8);
+    inline-size: min(100%, 64rem);
+    margin-inline: auto;
+    padding: calc(var(--t4f-space-32) + var(--t4f-space-24)) var(--t4f-space-12) var(--t4f-space-12);
+    text-align: center;
+  }
+
+  .ribbonScroll {
+    container-type: inline-size;
+    display: grid;
     align-content: safe center;
-    block-size: 100%;
     overflow: auto;
-    padding: var(--t4f-space-16);
+    text-align: start;
   }
 
-  .printUnit,
-  .printRepeats {
-    canvas {
-      display: block;
-      margin-inline: auto;
-      block-size: auto;
-    }
-
-    canvas[hidden] { display: none; }
+  .ribbonTrack {
+    @include workbench.field-stack;
+    inline-size: max-content;
+    min-inline-size: 100%;
   }
 
-  .printUnit canvas { inline-size: min(100%, calc(var(--tile-ratio) * 8rem)); }
+  .ribbonRow {
+    display: grid;
+    justify-items: start;
+    gap: var(--t4f-space-4);
+  }
 
-  .printRepeats {
-    overflow-x: auto;
+  .ribbonRowHeader {
+    position: sticky;
+    inset-inline-start: 0;
+    inline-size: 100cqi;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--t4f-workspace);
+  }
 
-    canvas {
-      inline-size: clamp(calc(var(--strip-ratio) * 1.75rem), 100%, calc(var(--strip-ratio) * 5rem));
-      max-inline-size: none;
-    }
+  .ribbonCanvas {
+    display: block;
+    inline-size: calc(var(--ribbon-span) * 2.5px);
+    block-size: calc(var(--ribbon-width) * 2.5px);
+    max-inline-size: none;
   }
 
   .renderer canvas {
@@ -236,6 +256,16 @@
   .shapeTools {
     inset-block-start: var(--t4f-space-12);
     inset-inline-end: var(--t4f-space-12);
+  }
+
+  .lanyardObjects {
+    inset-block-start: var(--t4f-space-12);
+    inset-inline-start: var(--t4f-space-12);
+  }
+
+  .hardwareCameraTools {
+    inset-block-end: var(--t4f-space-12);
+    inset-inline-start: var(--t4f-space-12);
   }
 
   .shapePopup {
@@ -410,12 +440,6 @@
     border-radius: .25rem;
   }
 
-  .hardwareOption {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--t4f-space-4);
-  }
-
   .hex { font-family: var(--t4f-font-mono); }
 
   .positioner { z-index: var(--t4f-layer-floating); }
@@ -432,7 +456,8 @@
       --viewport-height: clamp(17rem, 46dvh, 27rem);
       grid-template-columns: minmax(0, 1fr);
 
-      &[data-view='3d'] { --viewport-height: clamp(25.5rem, 69dvh, 40.5rem); }
+      &[data-view='3d'],
+      &[data-view='lanyard'] { --viewport-height: clamp(25.5rem, 69dvh, 40.5rem); }
     }
 
     .settings {
