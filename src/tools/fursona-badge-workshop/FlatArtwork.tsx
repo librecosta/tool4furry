@@ -9,6 +9,7 @@ import s from './workshop.module.scss';
 
 export type ArtworkDrag = {
   frame: Rect;
+  radius?: number;
   x: number;
   y: number;
   move: (x: number, y: number, preview: boolean) => void;
@@ -24,7 +25,7 @@ function localPoint(event: PointerEvent<HTMLDivElement>) {
 
 function ImageFrame({ drag, width, height, t }: { drag: ArtworkDrag; width: number; height: number; t: Translate }) {
   const pointer = useRef<{ id: number; startX: number; startY: number; x: number; y: number }>(null);
-  const { frame } = drag;
+  const { frame, radius = 0 } = drag;
   const label = t('fursona-badge-workshop.moveImage');
 
   function finish(event: PointerEvent<HTMLDivElement>, cancel: boolean) {
@@ -37,7 +38,8 @@ function ImageFrame({ drag, width, height, t }: { drag: ArtworkDrag; width: numb
     <div className={s.imageFrame} role="group" tabIndex={0} aria-label={label}
       aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
       style={{ left: `${100 * frame.x / width}%`, top: `${100 * frame.y / height}%`,
-        width: `${100 * frame.width / width}%`, height: `${100 * frame.height / height}%` }}
+        width: `${100 * frame.width / width}%`, height: `${100 * frame.height / height}%`,
+        borderRadius: `${100 * radius / frame.width}% / ${100 * radius / frame.height}%` }}
       onPointerDown={event => {
         if (pointer.current || event.button !== 0) return;
         const point = localPoint(event);

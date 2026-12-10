@@ -9,8 +9,8 @@ import { BadgeColorField } from './BadgeColorField';
 import { BadgeCutoutSettings } from './BadgeCutoutSettings';
 import { BadgeFaceChoices, BadgeThemeChoices } from './BadgeFaceChoices';
 import { BadgeImageImport } from './BadgeImageImport';
-import { imageComposition, type BadgeFace, type BadgeSide, type ImageComposition, type Orientation } from './badge-document';
-import type { FaceDefinition } from './badge-template-layout';
+import { defaultImageWindow, imageComposition, type BadgeFace, type BadgeSide, type ImageComposition, type Orientation } from './badge-document';
+import { faceImagePosition, faceTextColor, type FaceDefinition } from './badge-template-layout';
 import type { BadgeCutoutControls } from './use-badge-cutout';
 import type { BadgeImages } from './use-badge-images';
 import s from './workshop.module.scss';
@@ -28,6 +28,12 @@ const colorLabels = {
   textColor: 'fursona-badge-workshop.textColor',
 } as const;
 
+const imageWindowFields = [
+  { field: 'width', label: 'fursona-badge-workshop.imageWindowWidth', min: 60, max: 120 },
+  { field: 'height', label: 'fursona-badge-workshop.imageWindowHeight', min: 60, max: 120 },
+  { field: 'radius', label: 'fursona-badge-workshop.imageWindowRadius', min: 0, max: 50 },
+] as const;
+
 type FaceSettings = {
   side: BadgeSide; face: BadgeFace; definition: FaceDefinition; images: BadgeImages; cutout: BadgeCutoutControls;
   edit: (update: (face: BadgeFace) => BadgeFace, group?: string) => void;
@@ -37,7 +43,8 @@ type FaceSettings = {
 
 function FaceAssets({ side, face, definition, images, cutout, edit, commit, locale, t }: FaceSettings) {
   const [showCutout, setShowCutout] = useState(() => cutout.failed === side || cutout.status?.side === side);
-  const { placement, fit, scale } = face.imageComposition;
+  const { placement, scale } = face.imageComposition;
+  const { fit } = faceImagePosition(face, definition);
   const full = placement === 'full';
   const ownCutout = cutout.status?.side === side;
   const cutoutOpen = showCutout || ownCutout;
@@ -47,8 +54,7 @@ function FaceAssets({ side, face, definition, images, cutout, edit, commit, loca
   return <>
     {definition.fields.includes('image') && <>
       <BadgeImageImport compact target={[side, 'image']} reference={face.image} images={images} t={t}
-        label={full ? 'fursona-badge-workshop.importFullArt' : definition.imageKind === 'avatar'
-          ? 'fursona-badge-workshop.importAvatar' : 'fursona-badge-workshop.importCharacter'} />
+        label={full ? 'fursona-badge-workshop.importFullArt' : 'fursona-badge-workshop.importCharacter'} />
       {face.image && <>
         <SegmentedControl label={t('fursona-badge-workshop.imageFit')} value={fit} layout="fill" density="compact"
           items={[
@@ -58,9 +64,17 @@ function FaceAssets({ side, face, definition, images, cutout, edit, commit, loca
         <SliderField label={t('fursona-badge-workshop.imageScale')} min={25} max={300} unit="%"
           value={Math.round(scale * 100)} onValueChange={value => composition({ scale: value / 100 }, 'scale')}
           onValueCommitted={() => commit('scale')} />
+        {definition.imageWindow && imageWindowFields.map(({ field, label, min, max }) =>
+          <SliderField key={field} label={t(label)} min={min} max={max} unit="%"
+            value={(face.imageWindow ?? defaultImageWindow)[field]}
+            onValueChange={value => edit(current => ({ ...current,
+              imageWindow: { ...(current.imageWindow ?? defaultImageWindow), [field]: value },
+            }), label)} onValueCommitted={() => commit(label)} />)}
         <div className={s.assetActions}>
           <CanvasToolButton label={t('fursona-badge-workshop.resetComposition')} icon={ArrowCounterClockwiseIcon}
-            onClick={() => composition(imageComposition(placement))} />
+            onClick={() => edit(current => ({ ...current, imageComposition: imageComposition(placement),
+              imageWindow: definition.imageWindow ? undefined : current.imageWindow,
+            }))} />
           {!full && <CanvasToolButton label={t('fursona-badge-workshop.cutoutSettings')} icon={ScissorsIcon}
             pressed={cutoutOpen} disabled={!!cutout.status} onClick={() => setShowCutout(!showCutout)} />}
         </div>
@@ -98,10 +112,12 @@ export function BadgeFaceTools({ orientation, hasContour, commitPending, ...sett
             {menu?.value === 'assets' && hasAssets && <FaceAssets {...settings} />}
             {menu?.value === 'appearance' && <>
               {face.imageComposition.placement !== 'full' &&
-                <BadgeThemeChoices face={face} colors={definition.colors} edit={edit} t={t} />}
+                <BadgeThemeChoices face={face} definition={definition} edit={edit} t={t} />}
               {definition.colors.map(field => <BadgeColorField key={field} label={t(colorLabels[field])}
-                t={t} locale={locale} color={face[field]}
-                change={value => edit(current => ({ ...current, [field]: value }), field)} commit={() => commit(field)} />)}
+                t={t} locale={locale} color={field === 'textColor' ? faceTextColor(face, definition) : face[field]}
+                change={value => edit(current => ({
+                  ...current, [definition.poster && field === 'textColor' ? 'posterTextColor' : field]: value,
+                }), field)} commit={() => commit(field)} />)}
               {definition.backgroundImage &&
                 <BadgeImageImport compact target={[side, 'backgroundImage']} reference={face.backgroundImage} images={images} t={t} />}
             </>}

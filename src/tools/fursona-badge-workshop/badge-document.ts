@@ -26,7 +26,7 @@ export type BadgeContour = Readonly<{
   sourceId: string;
 }>;
 export type ContourSettings = Readonly<{ margin: number; smoothing: number; nameplate: boolean; color: string }>;
-export const badgeTemplates = ['minimal', 'portrait', 'identity', 'nameplate', 'single-qr', 'dual-qr', 'contact'] as const;
+export const badgeTemplates = ['minimal', 'portrait', 'identity', 'poster', 'character', 'single-qr', 'dual-qr', 'contact'] as const;
 export type BadgeTemplate = (typeof badgeTemplates)[number];
 
 export const badgeColorFields = ['background', 'decoration', 'accent', 'textColor'] as const;
@@ -74,10 +74,13 @@ export type ImagePosition = Readonly<{
   offsetX: number;
   offsetY: number;
 }>;
-export type ImageComposition = ImagePosition & Readonly<{ placement: 'character' | 'full' }>;
+export type ImageComposition = Omit<ImagePosition, 'fit'> & Readonly<{ placement: 'character' | 'full'; fit?: ImagePosition['fit'] }>;
+export const defaultImageWindow = { width: 100, height: 100, radius: 5 };
+export type ImageWindow = Readonly<typeof defaultImageWindow>;
+export const posterInk = '#F7F4ED';
 export const badgeQrFields = ['qr1', 'qr2'] as const;
 export type BadgeQrField = (typeof badgeQrFields)[number];
-export type FaceTextField = 'name' | 'subtitle' | 'species' | 'description' | 'shortLabel'
+export type FaceTextField = 'name' | 'text1' | 'text2' | 'species' | 'description'
   | 'qr1Title' | 'qr2Title' | 'cardNumber' | 'social1' | 'social2' | 'qrNote';
 export type BadgeFace = BadgeColors & Readonly<{
   template: BadgeTemplate;
@@ -88,6 +91,8 @@ export type BadgeFace = BadgeColors & Readonly<{
   content: Readonly<Partial<Record<FaceTextField | BadgeQrField, string>>>;
   imageComposition: ImageComposition;
   alternateComposition?: ImageComposition;
+  imageWindow?: ImageWindow;
+  posterTextColor?: string;
 }>;
 
 export const hardwareColors = { silver: '#A6A8B2', black: '#34343C', gold: '#C7A467' } as const;
@@ -183,7 +188,7 @@ export function badgePhysical(preset: BadgeSize, orientation: Orientation, previ
 }
 
 export function imageComposition(placement: ImageComposition['placement'] = 'character'): ImageComposition {
-  return { placement, fit: placement === 'full' ? 'cover' : 'contain', scale: 1, offsetX: 0, offsetY: 0 };
+  return { placement, scale: 1, offsetX: 0, offsetY: 0 };
 }
 
 export function placeBadgeImage(face: BadgeFace, placement: ImageComposition['placement']): BadgeFace {

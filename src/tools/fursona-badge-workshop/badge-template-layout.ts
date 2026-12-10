@@ -1,27 +1,34 @@
 import type { PlainMessageKey } from '../../i18n/runtime';
-import type { BadgeColorFieldName, BadgeFace, BadgeQrField, BadgeSide, BadgeTemplate, FaceTextField } from './badge-document';
+import { defaultImageWindow, posterInk, type BadgeColorFieldName, type BadgeFace, type BadgeQrField, type BadgeSide,
+  type BadgeTemplate, type FaceTextField, type ImagePosition, type ImageWindow } from './badge-document';
 import { faceRect, type BadgeSurface } from './badge-outline';
 
 export type Rect = Readonly<{ x: number; y: number; width: number; height: number }>;
 type Field = FaceTextField | BadgeQrField | 'image' | 'logo';
 type Alignment = 'left' | 'center';
-type Mark = { box: Rect; color: 'accent' | 'decoration'; kind: 'fill' | 'frame' | 'rule'; opacity?: number };
-export type TextSlot = { field: FaceTextField; box: Rect; size: number; align: Alignment; lines: number };
+type Mark = { box: Rect; color: 'accent' | 'decoration'; kind: 'fill' | 'rule'; opacity?: number };
+export type TextStyle = { field: FaceTextField; size: number; lines: number };
+type TextSlot = TextStyle & { box: Rect; align: Alignment };
+type TextGroup = { box: Rect; align: Alignment; vertical: 'top' | 'center' | 'bottom'; styles: readonly TextStyle[] };
 type Layout = {
   artwork?: true;
   image?: Rect;
+  imageRadius?: number;
   logo?: Rect;
   text?: readonly TextSlot[];
+  groups?: readonly TextGroup[];
   codes?: Partial<Record<BadgeQrField, Rect>>;
   marks?: readonly Mark[];
 };
 
-type LayoutInput = { safe: Rect; page: Rect; wide: boolean; hasImage: boolean };
+type LayoutInput = { safe: Rect; page: Rect; wide: boolean; window: ImageWindow };
 export type FaceDefinition = {
   fields: readonly Field[];
   colors: readonly BadgeColorFieldName[];
   backgroundImage?: true;
-  imageKind?: 'avatar';
+  imageFit?: ImagePosition['fit'];
+  imageWindow?: true;
+  poster?: true;
 };
 type TemplateDefinition = FaceDefinition & {
   label: PlainMessageKey;
@@ -44,70 +51,93 @@ function type(field: FaceTextField, box: Rect, size: number, align: Alignment = 
 
 function line(box: Rect): Mark { return { box, color: 'decoration', kind: 'rule' }; }
 
+function lettering(nameSize: number, textSize: number, secondSize?: number): readonly TextStyle[] {
+  const styles: TextStyle[] = [
+    { field: 'name', size: nameSize, lines: 1 },
+    { field: 'text1', size: textSize, lines: 3 },
+  ];
+  if (secondSize) styles.push({ field: 'text2', size: secondSize, lines: 4 });
+  return styles;
+}
+
+// Image window dimensions are percentages of the template's reference rectangle.
+function resizeWindow(base: Rect, safe: Rect, bottom: number, window: ImageWindow,
+  centerX: boolean, centerY: boolean): Rect {
+  const top = centerY ? safe.y : Math.max(base.y, safe.y);
+  const width = Math.min(base.width * window.width / 100, centerX ? safe.width : safe.x + safe.width - base.x);
+  const height = Math.min(base.height * window.height / 100, bottom - top);
+  const x = centerX ? base.x + (base.width - width) / 2 : base.x;
+  const y = centerY ? Math.max(top, Math.min(base.y + (base.height - height) / 2, bottom - height)) : top;
+  return { x, y, width, height };
+}
+
+function cornerRadius(image: Rect, window: ImageWindow) {
+  return Math.min(image.width, image.height) * window.radius / 100;
+}
+
 function minimal({ safe, page, wide }: LayoutInput): Layout {
-  const copy = wide ? region(safe, 0.62, 0, 0.37, 1) : region(page, 0.085, 0.775, 0.83, 0.185);
   return {
-    image: wide ? region(page, 0, 0, 0.57, 1) : region(page, 0, 0, 1, 0.75),
-    text: [
-      type('name', region(copy, 0, wide ? 0.26 : 0, 1, wide ? 0.31 : 0.58), 0.18, 'center'),
-      type('subtitle', region(copy, 0, wide ? 0.59 : 0.62, 1, wide ? 0.14 : 0.32), 0.057, 'center'),
+    image: wide ? region(page, 0, 0, 0.62, 1) : region(page, 0, 0, 1, 0.765),
+    groups: [{
+      box: wide ? { x: page.width * 0.65, y: safe.y, width: page.width * 0.32, height: page.height * 0.94 - safe.y }
+        : region(page, 0.08, 0.765, 0.84, 0.225),
+      align: 'center', vertical: 'center', styles: lettering(0.155, 0.052),
+    }],
+  };
+}
+
+function portrait({ safe, page, wide, window }: LayoutInput): Layout {
+  const base = wide ? region(page, 17 / 240, 30 / 180, 104 / 240, 132 / 180)
+    : region(page, 25 / 180, 29 / 240, 130 / 180, 126 / 240);
+  const image = resizeWindow(base, safe, page.height * (wide ? 0.94 : 0.74), window, !wide, wide);
+  const x = image.x + image.width + page.width * 0.035;
+  const y = image.y + image.height + page.height * 0.021;
+  const copy = wide ? { x, y: safe.y, width: page.width * 0.955 - x, height: page.height * 0.92 - safe.y }
+    : { x: page.width * 0.095, y, width: page.width * 0.81, height: page.height * 0.955 - y };
+  return {
+    image, imageRadius: cornerRadius(image, window),
+    groups: [{ box: copy, align: 'center', vertical: wide ? 'center' : 'top', styles: lettering(0.135, 0.052, 0.052) }],
+  };
+}
+
+function identity({ safe, page, wide, window }: LayoutInput): Layout {
+  const base = wide ? region(page, 16 / 240, 35 / 180, 91 / 240, 122 / 180)
+    : region(page, 15 / 180, 59 / 240, 69 / 180, 91 / 240);
+  const image = resizeWindow(base, safe, page.height * (wide ? 0.945 : 0.72), window, false, wide);
+  const x = image.x + image.width + page.width * (wide ? 17 / 240 : 10 / 180);
+  const y = image.y + image.height + page.height * 0.041;
+  const title = { x, y: image.y, width: page.width * 0.945 - x, height: image.height };
+  const styles = lettering(0.135, 0.059, 0.058);
+  return {
+    image, imageRadius: cornerRadius(image, window),
+    groups: wide ? [{ box: title, align: 'left', vertical: 'center', styles }] : [
+      { box: title, align: 'left', vertical: 'center', styles: styles.slice(0, 2) },
+      { box: { x: image.x, y, width: page.width * 0.835, height: page.height * 0.94 - y },
+        align: 'left', vertical: 'top', styles: styles.slice(2) },
     ],
   };
 }
 
-function portrait({ safe, wide }: LayoutInput): Layout {
-  const frame = wide ? region(safe, 0.035, 0.065, 0.455, 0.86) : region(safe, 0.13, 0.025, 0.74, 0.60);
-  const copy = wide ? region(safe, 0.55, 0.13, 0.41, 0.74) : region(safe, 0.12, 0.655, 0.76, 0.30);
-  const align = wide ? 'left' : 'center';
+function poster({ page, wide }: LayoutInput): Layout {
   return {
-    image: region(frame, 0.045, 0.045, 0.91, 0.91),
-    marks: [
-      { box: frame, color: 'accent', kind: 'fill', opacity: 0.54 },
-      { box: frame, color: 'decoration', kind: 'frame' },
-      { box: region(frame, 0.035, 0.035, 0.93, 0.93), color: 'decoration', kind: 'frame', opacity: 0.52 },
-      line(region(copy, wide ? 0 : 0.32, 0.41, 0.36, 0)),
-    ],
-    text: [
-      type('name', region(copy, 0, 0, 1, 0.37), 0.145, align),
-      type('species', region(copy, 0, 0.46, 1, 0.16), 0.055, align),
-      type('description', region(copy, 0, 0.66, 1, 0.34), 0.048, align, 3),
-    ],
+    image: page,
+    groups: [{
+      box: region(page, 0.07, wide ? 0.64 : 0.68, 0.86, wide ? 0.27 : 0.265),
+      align: 'left', vertical: 'bottom', styles: lettering(0.16, 0.061),
+    }],
   };
 }
 
-function identity({ safe, wide }: LayoutInput): Layout {
-  const profile = wide ? region(safe, 0.025, 0.05, 0.39, 0.87) : region(safe, 0.025, 0.025, 0.41, 0.43);
-  const avatar = square(profile);
-  const head = wide ? region(safe, 0.48, 0.08, 0.47, 0.38) : region(safe, 0.49, 0.035, 0.47, 0.40);
-  const bio = wide ? region(safe, 0.48, 0.59, 0.465, 0.33) : region(safe, 0.08, 0.59, 0.84, 0.29);
+function character({ safe, page, wide }: LayoutInput): Layout {
+  const top = Math.max(page.height * 0.08, safe.y);
+  const split = Math.max(page.height * 0.28, top + page.height * 0.15);
+  const image = wide
+    ? { x: page.width * 0.44, y: top, width: page.width * 0.515, height: page.height * 0.96 - top }
+    : { x: page.width * 0.12, y: split, width: page.width * 0.83, height: page.height * 0.97 - split };
+  const copy = wide ? region(page, 0.07, 0.12, 0.355, 0.76)
+    : { x: page.width * 0.09, y: top, width: page.width * 0.82, height: split - top - page.height * 0.02 };
   return {
-    image: region(avatar, 0.045, 0.045, 0.91, 0.91),
-    marks: [
-      { box: avatar, kind: 'fill', color: 'accent' },
-      { box: region(bio, 0, -0.21, 1, 0), kind: 'rule', color: 'decoration' },
-    ],
-    text: [
-      type('name', region(head, 0, 0.14, 1, 0.48), 0.135),
-      type('species', region(head, 0, 0.67, 1, 0.20), 0.056),
-      type('description', bio, 0.071, 'left', 4),
-    ],
-  };
-}
-
-function nameplate({ safe, wide, hasImage }: LayoutInput): Layout {
-  const band = wide ? region(safe, 0.015, 0.18, 0.97, 0.66) : region(safe, 0.03, 0.36, 0.94, 0.39);
-  const copy = wide && hasImage ? region(band, 0.055, 0.03, 0.65, 0.94) : region(band, 0.065, 0.03, 0.87, 0.94);
-  return {
-    image: square(wide ? region(band, 0.75, 0.13, 0.22, 0.74) : region(safe, 0.33, 0.035, 0.34, 0.265)),
-    marks: [
-      { box: band, kind: 'fill', color: 'accent' },
-      { box: region(band, 0.045, 0.095, 0.91, 0), kind: 'rule', color: 'decoration', opacity: 0.7 },
-      { box: region(band, 0.045, 0.905, 0.91, 0), kind: 'rule', color: 'decoration', opacity: 0.7 },
-    ],
-    text: [
-      type('name', region(copy, 0, 0.18, 1, 0.50), wide ? 0.32 : 0.26, 'center'),
-      type('shortLabel', region(copy, 0, 0.68, 1, 0.15), 0.062, 'center'),
-    ],
+    image, groups: [{ box: copy, align: 'left', vertical: wide ? 'center' : 'top', styles: lettering(0.16, 0.054) }],
   };
 }
 
@@ -168,13 +198,17 @@ const styledColors = ['background', 'decoration', 'accent', 'textColor'] as cons
 
 export const templateDefinitions = {
   minimal: { label: 'fursona-badge-workshop.templateMinimal', recommended: 'front',
-    fields: ['image', 'name', 'subtitle'], colors: simpleColors, backgroundImage: true, layout: minimal },
+    fields: ['image', 'name', 'text1'], colors: simpleColors, backgroundImage: true, imageFit: 'cover', layout: minimal },
   portrait: { label: 'fursona-badge-workshop.templatePortrait', recommended: 'front',
-    fields: ['image', 'name', 'species', 'description'], colors: styledColors, backgroundImage: true, layout: portrait },
+    fields: ['image', 'name', 'text1', 'text2'], colors: simpleColors, backgroundImage: true,
+    imageFit: 'cover', imageWindow: true, layout: portrait },
   identity: { label: 'fursona-badge-workshop.templateIdentity', recommended: 'front',
-    fields: ['image', 'name', 'species', 'description'], colors: styledColors, backgroundImage: true, imageKind: 'avatar', layout: identity },
-  nameplate: { label: 'fursona-badge-workshop.templateNameplate', recommended: 'front',
-    fields: ['name', 'image', 'shortLabel'], colors: styledColors, backgroundImage: true, imageKind: 'avatar', layout: nameplate },
+    fields: ['image', 'name', 'text1', 'text2'], colors: simpleColors, backgroundImage: true,
+    imageFit: 'cover', imageWindow: true, layout: identity },
+  poster: { label: 'fursona-badge-workshop.templatePoster', recommended: 'front',
+    fields: ['image', 'name', 'text1'], colors: simpleColors, backgroundImage: true, imageFit: 'cover', poster: true, layout: poster },
+  character: { label: 'fursona-badge-workshop.templateCharacter', recommended: 'front',
+    fields: ['image', 'name', 'text1'], colors: simpleColors, backgroundImage: true, layout: character },
   'single-qr': { label: 'fursona-badge-workshop.templateSingleQr', recommended: 'back',
     fields: ['qr1', 'qrNote', 'cardNumber'], colors: ruledColors, layout: singleQr },
   'dual-qr': { label: 'fursona-badge-workshop.templateDualQr', recommended: 'back',
@@ -186,11 +220,19 @@ export const templateDefinitions = {
 const contourDefinition: FaceDefinition = {
   fields: ['image', 'name', 'species', 'description', 'qr1'], colors: simpleColors, backgroundImage: true,
 };
-const artworkDefinition: FaceDefinition = { fields: ['image'], colors: ['background'] };
+const artworkDefinition: FaceDefinition = { fields: ['image'], colors: ['background'], imageFit: 'cover' };
 
 export function faceDefinition(face: BadgeFace, hasContour: boolean): FaceDefinition {
   if (face.imageComposition.placement === 'full') return artworkDefinition;
   return hasContour ? contourDefinition : templateDefinitions[face.template];
+}
+
+export function faceImagePosition(face: BadgeFace, definition: FaceDefinition): ImagePosition {
+  return { ...face.imageComposition, fit: face.imageComposition.fit ?? definition.imageFit ?? 'contain' };
+}
+
+export function faceTextColor(face: BadgeFace, definition: FaceDefinition) {
+  return definition.poster ? face.posterTextColor ?? posterInk : face.textColor;
 }
 
 export function faceQrContent(face: BadgeFace, hasContour: boolean, field: BadgeQrField) {
@@ -234,5 +276,7 @@ export function faceLayout(surface: BadgeSurface, face: BadgeFace, side: BadgeSi
   const margin = Math.min(6, Math.min(width, height) * 0.068);
   const top = Math.max(margin, hole.topInset + hole.radius + margin * 0.52);
   const safe = { x: margin, y: top, width: width - 2 * margin, height: height - top - margin };
-  return templateDefinitions[face.template].layout({ safe, page, wide: surface.orientation === 'landscape', hasImage: !!face.image });
+  return templateDefinitions[face.template].layout({
+    safe, page, wide: surface.orientation === 'landscape', window: face.imageWindow ?? defaultImageWindow,
+  });
 }

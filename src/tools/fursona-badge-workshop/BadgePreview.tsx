@@ -166,10 +166,10 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   function dragFor(side: BadgeSide): ArtworkDrag | undefined {
     if (!art[side].image) return;
     const face = design[side];
-    const frame = faceLayout(surface, face, side).image;
+    const { image: frame, imageRadius } = faceLayout(surface, face, side);
     if (!frame) return undefined;
     return {
-      frame, x: face.imageComposition.offsetX, y: face.imageComposition.offsetY,
+      frame, radius: imageRadius, x: face.imageComposition.offsetX, y: face.imageComposition.offsetY,
       move: (x, y, preview) => move(side, x, y, preview),
       finish: cancel => finishMove(side, cancel),
     };

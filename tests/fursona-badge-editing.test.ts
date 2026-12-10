@@ -5,7 +5,7 @@ import {
 } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeHistory, historyLimit, initialHistory, referencedBadgeImages } from '../src/tools/fursona-badge-workshop/badge-history';
 import { badgeSurface } from '../src/tools/fursona-badge-workshop/badge-outline';
-import { faceDefinition, faceQrContent } from '../src/tools/fursona-badge-workshop/badge-template-layout';
+import { faceDefinition, faceImagePosition, faceQrContent, faceTextColor } from '../src/tools/fursona-badge-workshop/badge-template-layout';
 
 const photo = { id: 'photo', name: 'character.png' };
 const replacement = { id: 'replacement', name: 'new.png' };
@@ -80,7 +80,7 @@ describe('badge editing history', () => {
 describe('badge artwork layout', () => {
   it('stores image displacement relative to its frame and scales both dimensions together', () => {
     const input = { width: 600, height: 300 };
-    const composition = { ...imageComposition(), scale: 1.5, offsetX: 0.25, offsetY: -0.125 };
+    const composition = { ...imageComposition(), fit: 'contain' as const, scale: 1.5, offsetX: 0.25, offsetY: -0.125 };
     const placed = positionArtwork(input, { x: 5, y: 10, width: 80, height: 40 }, composition);
     expect(placed).toEqual({ x: 5, y: -5, width: 120, height: 60 });
     expect(positionArtwork(input, { x: 10, y: 20, width: 160, height: 80 }, composition))
@@ -103,9 +103,9 @@ describe('badge artwork layout', () => {
     }
   });
 
-  it('gives seven distinct fixed layouts to both orientations and uses the same fields as the editor', () => {
+  it('gives each template a distinct fixed layout in both orientations and uses the same fields as the editor', () => {
     const content = {
-      name: 'Kiri', species: 'Fox', subtitle: 'Forest courier', shortLabel: 'Runner', description: 'Trail runner',
+      name: 'Kiri', text1: 'Forest courier', text2: 'Trail runner', description: 'Trail runner',
       qr1: 'https://example.org', qr2: 'An independent code', qrNote: 'Scan to say hello',
       qr1Title: 'Portfolio', qr2Title: 'Contact', cardNumber: '013', social1: '@kiri', social2: 'example.org/kiri',
     };
@@ -117,15 +117,15 @@ describe('badge artwork layout', () => {
           const face: BadgeFace = { ...initialBadge.front, template, image: photo, logo, content };
           const definition = faceDefinition(face, false);
           const layout = faceLayout(physical, face);
-          const { image, logo: logoBox, text, codes } = layout;
+          const { image, logo: logoBox, text, codes, groups = [] } = layout;
           expect(layout).toEqual(faceLayout(physical, { ...face, content: {} }));
           expect(faceText(physical, { ...face, content: {} }, 'front')).toHaveLength(0);
           expect(new Set([
             ...(image ? ['image'] : []), ...(logoBox ? ['logo'] : []),
-            ...Object.keys(codes ?? {}), ...(text ?? []).map(slot => slot.field),
+            ...Object.keys(codes ?? {}), ...(text ?? []).map(slot => slot.field), ...groups.flatMap(group => group.styles.map(style => style.field)),
           ])).toEqual(new Set(definition.fields));
-          distinct.add(JSON.stringify([image, logoBox, codes, text?.map(slot => slot.box)]));
-          const boxes = [image, logoBox, ...Object.values(codes ?? {}), ...(text ?? []).map(slot => slot.box)]
+          distinct.add(JSON.stringify([image, logoBox, codes, text?.map(slot => slot.box), groups.map(group => group.box)]));
+          const boxes = [image, logoBox, ...Object.values(codes ?? {}), ...(text ?? []).map(slot => slot.box), ...groups.map(group => group.box)]
             .filter((box): box is Rect => !!box);
           for (const [index, box] of boxes.entries()) {
             expect(box.x).toBeGreaterThanOrEqual(0);
@@ -134,7 +134,7 @@ describe('badge artwork layout', () => {
             expect(box.height).toBeGreaterThan(0);
             expect(box.x + box.width).toBeLessThanOrEqual(physical.width + 0.0001);
             expect(box.y + box.height).toBeLessThanOrEqual(physical.height + 0.0001);
-            for (const other of boxes.slice(index + 1)) {
+            for (const other of definition.poster && box === image ? [] : boxes.slice(index + 1)) {
               const overlapX = Math.min(box.x + box.width, other.x + other.width) - Math.max(box.x, other.x);
               const overlapY = Math.min(box.y + box.height, other.y + other.height) - Math.max(box.y, other.y);
               expect(Math.min(overlapX, overlapY)).toBeLessThanOrEqual(0.0001);
@@ -152,6 +152,33 @@ describe('badge artwork layout', () => {
         expect(distinct.size).toBe(badgeTemplates.length);
       }
     }
+  });
+
+  it('crops portrait and identity windows independently and leaves their copy outside the image', () => {
+    for (const orientation of ['portrait', 'landscape'] as const) {
+      const surface = badgeSurface(badgePhysical('art', orientation));
+      for (const template of ['portrait', 'identity'] as const) {
+        const face = { ...initialBadge.front, template };
+        const baseline = faceLayout(surface, face).image!;
+        const adjusted = faceLayout(surface, { ...face, imageWindow: { width: 110, height: 80, radius: 50 } });
+        const image = adjusted.image!;
+        expect(image.width).toBeCloseTo(baseline.width * 1.1);
+        expect(image.height).toBeCloseTo(baseline.height * 0.8);
+        expect(adjusted.imageRadius).toBeCloseTo(Math.min(image.width, image.height) / 2);
+        for (const { box } of adjusted.groups!)
+          expect(box.x > image.x + image.width || box.y > image.y + image.height).toBe(true);
+      }
+    }
+  });
+
+  it('resolves full-bleed poster and character framing defaults through their template contracts', () => {
+    const poster = { ...initialBadge.front, template: 'poster' as const };
+    const character = { ...initialBadge.front, template: 'character' as const };
+    expect(faceImagePosition(poster, faceDefinition(poster, false)).fit).toBe('cover');
+    expect(faceImagePosition(character, faceDefinition(character, false)).fit).toBe('contain');
+    expect(faceImagePosition(poster, faceDefinition(poster, true)).fit).toBe('contain');
+    expect(faceTextColor(poster, faceDefinition(poster, false))).toBe(badgeThemes.paper.background);
+    expect(faceTextColor(character, faceDefinition(character, false))).toBe(badgeThemes.paper.textColor);
   });
 
   it('restores both image framings when toggling full artwork', () => {

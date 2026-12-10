@@ -5,11 +5,11 @@ import { Button } from '../../ui/Button';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { encodeBadgeQr, renderFace } from './artwork';
 import {
-  badgePhysical, badgeTemplates, badgeThemes, initialBadge, placeBadgeImage,
+  badgePhysical, badgeTemplates, badgeThemes, initialBadge, placeBadgeImage, posterInk,
   type BadgeColorFieldName, type BadgeFace, type BadgeSide, type BadgeTemplate, type Orientation,
 } from './badge-document';
 import { badgeSurface } from './badge-outline';
-import { templateDefinitions } from './badge-template-layout';
+import { faceTextColor, templateDefinitions, type FaceDefinition } from './badge-template-layout';
 import s from './workshop.module.scss';
 
 const themeLabels = {
@@ -25,7 +25,7 @@ const example = {
   image: sampleReference,
   logo: sampleReference,
   content: {
-    name: 'Kiri', subtitle: 'Forest courier', species: 'Red fox', shortLabel: 'Trail runner',
+    name: 'Kiri', text1: 'Forest courier', text2: 'Always taking the scenic route.',
     description: 'A fox who takes the scenic route.', qrNote: 'Scan to say hello',
     social1: '@kiri', social2: 'kiri.example', cardNumber: '014',
     qr1Title: 'Portfolio', qr2Title: 'Contact',
@@ -70,6 +70,38 @@ function sampleArtwork() {
   return canvas;
 }
 
+function sampleDisplay(head: HTMLCanvasElement, poster: boolean, wide: boolean) {
+  const canvas = document.createElement('canvas');
+  canvas.width = poster && wide ? 288 : 144;
+  canvas.height = 216;
+  const context = canvas.getContext('2d');
+  if (!context) return head;
+  if (poster) {
+    context.fillStyle = '#839499';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  context.translate((canvas.width - 144) / 2, 0);
+  context.fillStyle = '#99593F';
+  context.beginPath();
+  context.moveTo(54, 95);
+  context.quadraticCurveTo(29, 115, 25, 152);
+  context.lineTo(42, 158);
+  context.lineTo(51, 132);
+  context.lineTo(47, 203);
+  context.lineTo(65, 203);
+  context.lineTo(72, 166);
+  context.lineTo(82, 203);
+  context.lineTo(99, 203);
+  context.lineTo(95, 150);
+  context.quadraticCurveTo(125, 145, 130, 115);
+  context.quadraticCurveTo(137, 172, 98, 174);
+  context.lineTo(90, 95);
+  context.closePath();
+  context.fill();
+  context.drawImage(head, 15, 6, 114, 114);
+  return canvas;
+}
+
 export function BadgeFaceChoices({ side, face, orientation, hasContour, edit, t }: {
   side: BadgeSide; face: BadgeFace; orientation: Orientation; hasContour: boolean;
   edit: (change: (current: BadgeFace) => BadgeFace) => void; t: Translate;
@@ -81,14 +113,19 @@ export function BadgeFaceChoices({ side, face, orientation, hasContour, edit, t 
     const physical = badgeSurface(badgePhysical('art', orientation));
     const image = sampleArtwork();
     for (const [template, canvas] of canvases.current) {
-      renderFace(canvas, physical, { ...example, template }, { image, logo: image }, exampleQrs, getComputedStyle(canvas).fontFamily, 240);
+      const art = template === 'poster' || template === 'character'
+        ? sampleDisplay(image, template === 'poster', orientation === 'landscape') : image;
+      renderFace(canvas, physical, { ...example, template }, { image: art, logo: image }, exampleQrs, getComputedStyle(canvas).fontFamily, 240);
     }
   }, [orientation, side, hasContour]);
 
   return <div className={s.templateChoices} role="group" aria-label={t('fursona-badge-workshop.template')}>
     {templates.map(template => <Button key={template} className={s.artworkChoice} size="compact"
       aria-pressed={!full && face.template === template}
-      onClick={() => edit(current => placeBadgeImage(current.template === template ? current : { ...current, template }, 'character'))}>
+      onClick={() => edit(current => {
+        const face = placeBadgeImage(current, 'character');
+        return face.template === template ? face : { ...face, template, imageComposition: { ...face.imageComposition, fit: undefined } };
+      })}>
       <span className={s.choiceContent}>
         <span className={s.thumbnail}>
           <canvas ref={canvas => {
@@ -116,22 +153,29 @@ export function BadgeFaceChoices({ side, face, orientation, hasContour, edit, t 
   </div>;
 }
 
-export function BadgeThemeChoices({ face, colors, edit, t }: {
-  face: BadgeFace; colors: readonly BadgeColorFieldName[];
+export function BadgeThemeChoices({ face, definition, edit, t }: {
+  face: BadgeFace; definition: FaceDefinition;
   edit: (change: (current: BadgeFace) => BadgeFace) => void; t: Translate;
 }) {
   type Theme = keyof typeof badgeThemes;
+  const { colors, poster } = definition;
   const themes = Object.keys(badgeThemes) as Theme[];
-  const selected = themes.find(theme => colors.every(field => face[field].toUpperCase() === badgeThemes[theme][field]));
+  const swatch = (theme: Theme, field: BadgeColorFieldName) => poster && field === 'textColor' ? posterInk : badgeThemes[theme][field];
+  const selected = themes.find(theme => colors.every(field => {
+    const value = field === 'textColor' ? faceTextColor(face, definition) : face[field];
+    return value.toUpperCase() === swatch(theme, field);
+  }));
   return <SegmentedControl<Theme | 'custom'> label={t('fursona-badge-workshop.theme')} value={selected ?? 'custom'}
     density="compact" layout="fill"
     items={themes.map(theme => ({
       value: theme, tooltip: t(themeLabels[theme]),
       label: <span className={s.themeStrip} aria-hidden="true">
-        {colors.map(field => <span key={field} style={{ backgroundColor: badgeThemes[theme][field] }} />)}
+        {colors.map(field => <span key={field} style={{ backgroundColor: swatch(theme, field) }} />)}
       </span>,
     }))}
     onValueChange={theme => {
-      if (theme !== 'custom') edit(current => ({ ...current, ...badgeThemes[theme] }));
+      if (theme !== 'custom') edit(current => ({ ...current, ...badgeThemes[theme],
+        posterTextColor: poster ? undefined : current.posterTextColor,
+      }));
     }} />;
 }
