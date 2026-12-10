@@ -25,12 +25,11 @@ export type PhysicalSlider = 'thickness' | 'cornerRadius' | 'holeDiameter' | 'ho
   'contourColor' | 'contourMargin' | 'contourSmoothing' | 'contourLength';
 
 export function Badge3dSettings({ physical, editPhysical, commitPhysical,
-  shape, selectShape, contourSource, contourStatus, generateContour, locale, t }: {
+  shape, contourSource, contourStatus, generateContour, locale, t }: {
   physical: BadgePhysical;
   editPhysical: (update: (physical: BadgePhysical) => BadgePhysical, group?: PhysicalSlider) => void;
   commitPhysical: (group: PhysicalSlider) => void;
   shape: BadgeShape;
-  selectShape: (shape: BadgeShape) => void;
   contourSource?: string;
   contourStatus?: ContourStatus;
   generateContour: () => void;
@@ -47,14 +46,7 @@ export function Badge3dSettings({ physical, editPhysical, commitPhysical,
     editPhysical(current => ({ ...current, [field]: value }), field);
 
   return (
-      <section className={s.panel} aria-label={t('fursona-badge-workshop.specifications')}>
-        <h2 className={s.panelTitle}>{t('fursona-badge-workshop.specifications')}</h2>
-        <SegmentedControl label={t('fursona-badge-workshop.shape')} value={shape} layout="fill"
-          items={[
-            { value: 'rectangle', label: t('fursona-badge-workshop.rectangle') },
-            { value: 'silhouette', label: t('fursona-badge-workshop.silhouette') },
-            { value: 'crest', label: t('fursona-badge-workshop.crest') },
-          ]} onValueChange={selectShape} />
+      <div className={s.panel}>
         {shape === 'silhouette' ? <BadgeContourSettings physical={physical} sourceId={contourSource} status={contourStatus}
           generate={generateContour} edit={editPhysical} commit={commitPhysical} t={t} locale={locale} /> : <>
         <SegmentedControl label={t('fursona-badge-workshop.orientation')} value={physical.orientation} layout="fill"
@@ -100,6 +92,6 @@ export function Badge3dSettings({ physical, editPhysical, commitPhysical,
           onValueChange={value => editPhysical(current => setBadgeHole(current, { topInset: value }), 'holeInset')}
           onValueCommitted={() => commitPhysical('holeInset')} />
         </>}
-      </section>
+      </div>
   );
 }

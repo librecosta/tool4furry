@@ -17,6 +17,7 @@ import { BadgeExportDialog } from './BadgeExportDialog';
 import type { ContourStatus } from './BadgeContourSettings';
 import { badgeHistory, initialHistory, type BadgeHistoryAction } from './badge-history';
 import { BadgePreview } from './BadgePreview';
+import { BadgeShapeTools } from './BadgeShapeTools';
 import { initialObservation, type BadgeScene } from './badge-scene';
 import { LanyardSettings } from './LanyardSettings';
 import { useBadgeImages } from './use-badge-images';
@@ -170,7 +171,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const reset = t('fursona-badge-workshop.resetDesign');
 
   return (
-    <section ref={workspace} className={s.workshop} aria-label={t('general.toolWorkspace')} data-three-license={threeLicense}
+    <section ref={workspace} className={s.workshop} aria-label={t('general.toolWorkspace')} data-view={view} data-three-license={threeLicense}
       onKeyDown={event => {
         if (!(event.ctrlKey || event.metaKey) || event.altKey ||
           (event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable="true"], [role="dialog"]'))) return;
@@ -199,6 +200,11 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       <BadgePreview design={design} art={{ front: imageArt('front'), back: imageArt('back') }} qrs={qrs} activeView={view}
         observation={observation} lanyardSide={lanyardSide} locale={locale} t={t}
         productCapture={productCapture} onProductViewport={setProductViewport}
+        shapeTools={<BadgeShapeTools shape={shape} selectShape={selectShape} commitPending={commitPending} t={t}>
+          <Badge3dSettings physical={physical} t={t} locale={locale} editPhysical={editPhysical}
+            shape={shape} contourSource={contourSource} contourStatus={contourStatus} generateContour={() => void generateContour()}
+            commitPhysical={group => dispatch({ type: 'commit', key: physicalGroup(group) })} />
+        </BadgeShapeTools>}
         changeFinish={next => dispatch({ type: 'edit', update: current => ({ ...current, finish: next }) })}
         changeObservation={change => setObservation(current => ({ ...current, ...change }))}
         toggleLanyard={() => editLanyard(current => ({ ...current, visible: !current.visible }))}
@@ -208,12 +214,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
         }), preview ? 'position' : undefined)}
         finishMove={(side, cancel) => dispatch({ type: cancel ? 'cancel' : 'commit', key: faceGroup(side, 'position') })} />
 
-      <aside key={view} className={s.settings} aria-label={t('fursona-badge-workshop.parameters')}>
-        {view === '3d' && <Badge3dSettings physical={physical} t={t} locale={locale} editPhysical={editPhysical}
-          shape={shape} selectShape={selectShape} contourSource={contourSource} contourStatus={contourStatus}
-          generateContour={() => void generateContour()}
-          commitPhysical={group => dispatch({ type: 'commit', key: physicalGroup(group) })} />}
-
+      {view !== '3d' && <aside key={view} className={s.settings} aria-label={t('fursona-badge-workshop.parameters')}>
         {(view === 'front' || view === 'back') && <BadgeFaceSettings key={view} side={view} face={design[view]}
           images={images} cutout={cutout} orientation={physical.orientation} qrError={qrs[view] === null} t={t} locale={locale}
           edit={(update, key) => editFace(view, update, key)}
@@ -224,7 +225,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
           edit={(changes, group) => editLanyard(current => ({ ...current, ...changes }), group)}
           editPrint={editLanyardPrint}
           commit={group => dispatch({ type: 'commit', key: `lanyard:${group}` })} />}
-      </aside>
+      </aside>}
     </section>
   );
 }

@@ -10,6 +10,8 @@
     inline-size: min(calc(100% - 2rem), 77rem);
     margin: 0 auto var(--t4f-space-32);
     overflow: hidden;
+
+    &[data-view='3d'] { grid-template-columns: minmax(0, 1fr); }
   }
 
   .settings {
@@ -231,6 +233,23 @@
     border-radius: var(--t4f-radius-md);
   }
 
+  .shapeTools {
+    inset-block-start: var(--t4f-space-12);
+    inset-inline-end: var(--t4f-space-12);
+  }
+
+  .shapePopup {
+    @include overlay.surface;
+    @include workbench.field-stack;
+    inline-size: 22rem;
+    max-inline-size: min(calc(100dvw - 24px), var(--available-width));
+    max-block-size: var(--available-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--t4f-space-12);
+    border-radius: var(--t4f-radius-lg);
+  }
+
   .cornerTools {
     --tool-size: var(--t4f-compact-button-height, 34px);
     --rail-size: calc(var(--tool-size) + 2 * var(--t4f-space-4));
@@ -404,6 +423,8 @@
     .workshop {
       --viewport-height: clamp(17rem, 46dvh, 27rem);
       grid-template-columns: minmax(0, 1fr);
+
+      &[data-view='3d'] { --viewport-height: clamp(25.5rem, 69dvh, 40.5rem); }
     }
 
     .settings {
