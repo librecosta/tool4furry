@@ -5,6 +5,7 @@ import type { ExportSpec } from '../delivery/spec';
 import type { Payload } from '../matrix/creative-matrix';
 import { maxArtworkSvgBytes, maxHalftoneSvgBytes, maxSvgBytes, qrMaxPixels, QrOutputError, readEmbeddedPhoto } from '../rendering/artwork';
 import { bodyClipId, bodyPaintId, bodyPatternId, finderMaskId, finderPaintId, type HexColor } from '../rendering/paint';
+import { loadSvgImage } from '../rendering/svg-image';
 import { verifyPixels } from './scan';
 
 const svgMime = 'image/svg+xml';
@@ -31,29 +32,12 @@ async function withCanvas<T>(size: number, use: (canvas: HTMLCanvasElement, cont
 }
 
 async function withSvgImage<T>(blob: Blob, size: number, signal: AbortSignal, use: (image: HTMLImageElement) => T | Promise<T>) {
-  signal.throwIfAborted();
-  const url = URL.createObjectURL(blob);
-  const image = new Image();
+  const { image, dispose } = await loadSvgImage(blob, size, signal);
   try {
-    await new Promise<void>((resolve, reject) => {
-      const abort = () => finish(signal.reason);
-      const finish = (error?: unknown) => {
-        signal.removeEventListener('abort', abort);
-        image.onload = image.onerror = null;
-        if (error) reject(error);
-        else resolve();
-      };
-      signal.addEventListener('abort', abort, { once: true });
-      image.onload = () => finish();
-      image.onerror = () => finish(new QrOutputError('deliveryFailed'));
-      image.src = url;
-    });
     signal.throwIfAborted();
-    if (image.naturalWidth !== size || image.naturalHeight !== size) throw new QrOutputError('deliveryFailed');
     return await use(image);
   } finally {
-    URL.revokeObjectURL(url);
-    image.removeAttribute('src');
+    dispose();
   }
 }
 

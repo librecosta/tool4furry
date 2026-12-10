@@ -11,7 +11,7 @@ export type TextFieldProps = Controlled &
   Omit<
     ComponentProps<'input'>,
     keyof Controlled | 'onChange' | 'defaultValue' | 'type'
-  > & { type?: 'text' | 'email' | 'url' | 'password' | 'search' | 'tel' | 'date' | 'time' };
+  > & { type?: 'text' | 'email' | 'url' | 'password' | 'search' | 'tel' | 'date' | 'time'; labelAction?: ReactNode };
 export type TextAreaFieldProps = Controlled &
   Omit<
     ComponentProps<'textarea'>,
@@ -19,6 +19,7 @@ export type TextAreaFieldProps = Controlled &
   > & { labelAction?: ReactNode };
 export function TextField({
   label,
+  labelAction,
   hint,
   error,
   id,
@@ -31,7 +32,7 @@ export function TextField({
   const field = { label, hint, error, id, required };
   const ids = useField(field);
   return (
-    <FieldFrame {...field} ids={ids}>
+    <FieldFrame {...field} ids={ids} labelAction={labelAction}>
       <input
         {...props}
         className={[controls.input, className].filter(Boolean).join(' ')}

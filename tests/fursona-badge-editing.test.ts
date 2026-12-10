@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { badgeQrColors, encodeBadgeQr, faceLayout, faceText, positionArtwork, type Rect } from '../src/tools/fursona-badge-workshop/artwork';
+import { faceLayout, faceText, positionArtwork, type Rect } from '../src/tools/fursona-badge-workshop/artwork';
+import { encodeBadgeQr } from '../src/tools/fursona-badge-workshop/badge-qr';
+import { badgeQrStyleIds } from '../src/tools/fursona-badge-workshop/badge-qr-styles';
+import { createStyleSample } from '../src/tools/qr-code-generator/recipe/creative';
+import { serializeArtwork } from '../src/tools/qr-code-generator/rendering/artwork';
 import {
   badgePhysical, badgeTemplates, badgeThemes, imageComposition, initialBadge, placeBadgeImage, type BadgeDocument, type BadgeFace,
 } from '../src/tools/fursona-badge-workshop/badge-document';
@@ -88,7 +92,7 @@ describe('badge artwork layout', () => {
   });
 
   it('fills a full artwork frame and hides all template fields and codes', () => {
-    expect(encodeBadgeQr('https://example.org/kiri')?.size).toBeGreaterThanOrEqual(21);
+    expect(encodeBadgeQr('https://example.org/kiri')?.matrix.size).toBeGreaterThanOrEqual(21);
     expect(encodeBadgeQr('  ')).toBeUndefined();
     for (const orientation of ['portrait', 'landscape'] as const) {
       const physical = badgeSurface(badgePhysical('art', orientation));
@@ -161,14 +165,25 @@ describe('badge artwork layout', () => {
     }
   });
 
-  it('uses matching light stock for QR codes with strong contrast and isolates other codes on white', () => {
-    for (const theme of [badgeThemes.paper, badgeThemes.slate, badgeThemes.lavender]) {
-      expect(badgeQrColors(theme.background, theme.textColor, false)).toEqual({ background: theme.background, ink: theme.textColor });
+  it('uses all nine registered defaults and serializes only transparent QR artwork', () => {
+    const svgs = new Set<string>();
+    for (const style of badgeQrStyleIds) {
+      const preset = createStyleSample(style);
+      const qr = encodeBadgeQr(preset.content.value, { style })!;
+      expect(qr.matrix.quietZone).toBe(4);
+      expect(qr.matrix.ecc).toBe(preset.encoding.ecc);
+      if (preset.encoding.version !== 'auto') expect(qr.matrix.version).toBe(preset.encoding.version);
+      const svg = serializeArtwork(qr.artwork, 260, { onlyQr: true, fitSymbol: true });
+      expect(svg).not.toMatch(/<rect width="\d+" height="\d+" fill="#[0-9a-f]+"/i);
+      svgs.add(svg);
     }
-    const blackOnWhite = { background: '#FFFFFF', ink: '#000000' };
-    expect(badgeQrColors(badgeThemes.paper.background, badgeThemes.paper.textColor, true)).toEqual(blackOnWhite);
-    expect(badgeQrColors(badgeThemes.charcoal.background, badgeThemes.charcoal.textColor, false)).toEqual(blackOnWhite);
-    expect(badgeQrColors('#F7F4ED', '#CBC7C2', false)).toEqual(blackOnWhite);
+    expect(svgs.size).toBe(9);
+    const lightDots = encodeBadgeQr('https://example.com', { style: 'a1c', followText: false, ink: '#235678' })!.artwork;
+    expect(lightDots.creative).toMatchObject({ opacity: 0.5, paint: { color: '#235678' } });
+    expect(lightDots.finders?.ink).toBe('#235678');
+    const gradient = encodeBadgeQr('https://example.com', { style: 'g1', from: '#102030', to: '#405060' })!.artwork;
+    expect(gradient.creative?.paint).toMatchObject({ angle: 45, from: '#102030', to: '#405060' });
+    expect(gradient.finders?.paint).toEqual(gradient.creative?.paint);
   });
 
   it('crops portrait and identity windows independently and leaves their copy outside the image', () => {

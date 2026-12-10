@@ -76,6 +76,18 @@
     }
   }
 
+  .qrThumbnail {
+    display: grid;
+    place-items: center;
+
+    img {
+      inline-size: min(100%, 3.375rem);
+      block-size: auto;
+      background: #f7f4ed;
+      border-radius: var(--t4f-radius-sm);
+    }
+  }
+
   .themeStrip {
     display: flex;
     inline-size: 100%;

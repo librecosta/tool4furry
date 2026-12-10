@@ -1,4 +1,6 @@
 import type { Locale } from './locale';
+import { badgeQrStyleIds } from '../tools/fursona-badge-workshop/badge-qr-styles';
+import { qrStyleLabels } from '../tools/qr-code-generator/labels';
 import { auditMessages, projectMessages, type TranslationOverrides } from './projection';
 import { resources } from './resources';
 import type { MessageProjection, MessageSource } from './translator';
@@ -16,11 +18,19 @@ const sharedScopes = {
   'ui-date-time': ['timestamp-converter', 'qr-code-generator', 'lab'],
 } satisfies Partial<Record<Scope, readonly string[] | undefined>>;
 
+const badgeQrMessages = [
+  ...badgeQrStyleIds.map(id => qrStyleLabels[id]),
+  'qr-code-generator.startColor', 'qr-code-generator.endColor', 'qr-code-generator.qrPreviewCouldNotBeRead',
+] as const;
+
 export function projectToolMessages(tool: string, locale: Locale): MessageProjection {
   const scopes = [...Object.entries(sharedScopes).filter(([, consumers]) => !consumers || consumers.includes(tool)).map(([scope]) => scope), tool];
-  return Object.assign({}, ...scopes.flatMap(scope =>
+  const messages = Object.assign({}, ...scopes.flatMap(scope =>
     Object.hasOwn(resources, scope) ? [projectScope(scope as Scope, locale)] : [],
-  ));
+  )) as MessageProjection;
+  if (tool !== 'fursona-badge-workshop') return messages;
+  const qrMessages = projectScope('qr-code-generator', locale);
+  return { ...messages, ...Object.fromEntries(badgeQrMessages.map(key => [key, qrMessages[key]])) };
 }
 
 function projectScope(scope: Scope, locale: Locale): MessageProjection {

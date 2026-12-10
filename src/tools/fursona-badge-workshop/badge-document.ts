@@ -1,3 +1,5 @@
+import type { BadgeQrAppearance } from './badge-qr-styles';
+
 export const badgeSizes = {
   standard: [54, 86],
   art: [76.2, 101.6],
@@ -89,6 +91,7 @@ export type BadgeFace = BadgeColors & Readonly<{
   backgroundImage?: ImageReference;
   backgroundOpacity?: number;
   content: Readonly<Partial<Record<FaceTextField | BadgeQrField, string>>>;
+  qrAppearance?: Readonly<Partial<Record<BadgeQrField, BadgeQrAppearance>>>;
   imageComposition: ImageComposition;
   alternateComposition?: ImageComposition;
   imageWindow?: ImageWindow;

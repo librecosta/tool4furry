@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { encodeBadgeQr, faceQrFits } from '../src/tools/fursona-badge-workshop/artwork';
+import { faceQrFits } from '../src/tools/fursona-badge-workshop/artwork';
+import { encodeBadgeQr } from '../src/tools/fursona-badge-workshop/badge-qr';
 import { initialBadge, placeBadgeImage, type BadgeFace } from '../src/tools/fursona-badge-workshop/badge-document';
 import { artPixels, badgePrintLayout, duplexBackSlot, effectiveLanyardPrint, exportImageReferences, lanyardSize, productPixels,
   type PrintOptions } from '../src/tools/fursona-badge-workshop/badge-export-spec';

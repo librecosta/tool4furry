@@ -10,6 +10,7 @@ import { NumberStepper } from '../../ui/NumberStepper';
 import { SegmentedControl, type SegmentedControlProps } from '../../ui/SegmentedControl';
 import { SliderField } from '../../ui/SliderField';
 import { SwitchField } from '../../ui/SwitchField';
+import { useToast } from '../../ui/Toast';
 import { fail } from '../general/bounds';
 import { useJob } from '../general/use-job';
 import { saveBlob } from '../general/ui';
@@ -19,7 +20,7 @@ import { artworkDensities, artPixels, badgePrintLayout, exportCategories, export
   maxPrintCopies, productPixels, productResolutions, type BadgeExport, type ExportCategory } from './badge-export-spec';
 import type { BadgeHistory } from './badge-history';
 import { badgeSurface } from './badge-outline';
-import type { BadgeScene } from './badge-scene';
+import type { ProductCapture } from './BadgePreview';
 import type { BadgeImages } from './use-badge-images';
 import s from './workshop.module.scss';
 
@@ -44,7 +45,7 @@ function ExportSegments<Value extends string | number>(props: SegmentedControlPr
 export function BadgeExportDialog({ design, latest, images, view, viewport, capture, fontSource,
   commitPending, locale, t }: {
   design: BadgeDocument; latest: RefObject<BadgeHistory>; images: BadgeImages; view: WorkshopView;
-  viewport?: ArtworkSize; capture: RefObject<BadgeScene['capture'] | null>; fontSource: RefObject<HTMLElement | null>;
+  viewport?: ArtworkSize; capture: RefObject<ProductCapture | null>; fontSource: RefObject<HTMLElement | null>;
   commitPending: () => void; locale: Locale; t: Translate;
 }) {
   const [open, setOpen] = useState(false);
@@ -58,6 +59,7 @@ export function BadgeExportDialog({ design, latest, images, view, viewport, capt
   });
   const [resolution, setResolution] = useState<Extract<BadgeExport, { kind: 'product' }>['resolution']>(1600);
   const job = useJob<void>(locale);
+  const { notify } = useToast();
   const label = t('fursona-badge-workshop.export');
   const surface = badgeSurface(design.physical);
   const pdfPlan = kind === 'pdf' ? badgePrintLayout(surface, print) : undefined;
@@ -94,7 +96,7 @@ export function BadgeExportDialog({ design, latest, images, view, viewport, capt
         if (!capture.current || !productSize) fail('fursona-badge-workshop.webgl');
         let canvas: HTMLCanvasElement;
         try {
-          canvas = capture.current(productSize);
+          canvas = await capture.current(productSize, signal);
         } catch {
           fail('fursona-badge-workshop.exportRenderError');
         }
@@ -117,6 +119,7 @@ export function BadgeExportDialog({ design, latest, images, view, viewport, capt
         const file = await exportArtwork(snapshot, options, held.bitmap, font, signal);
         signal.throwIfAborted();
         saveBlob(file.blob, file.name);
+        if (file.qrScanWarning) notify({ title: t('fursona-badge-workshop.qrExportScanWarning'), type: 'warning' });
       } finally {
         held.release();
       }

@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'react';
 import type { PlainMessageKey, Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import { SegmentedControl } from '../../ui/SegmentedControl';
-import { encodeBadgeQr, renderFace } from './artwork';
+import { renderFace } from './artwork';
+import { encodeBadgeQr } from './badge-qr';
 import {
   badgePhysical, badgeTemplates, badgeThemes, initialBadge, placeBadgeImage, posterInk,
   type BadgeColorFieldName, type BadgeFace, type BadgeSide, type BadgeTemplate, type Orientation,
@@ -32,8 +33,8 @@ const example = {
   },
 } satisfies BadgeFace;
 const exampleQrs = {
-  qr1: encodeBadgeQr(example.content.qr1),
-  qr2: encodeBadgeQr(example.content.qr2),
+  qr1: encodeBadgeQr(example.content.qr1, undefined, example.textColor),
+  qr2: encodeBadgeQr(example.content.qr2, undefined, example.textColor),
 };
 
 function sampleArtwork() {
@@ -109,13 +110,16 @@ export function BadgeFaceChoices({ side, face, orientation, hasContour, edit, t 
   const templates = hasContour ? [] : badgeTemplates.filter(template => templateDefinitions[template].recommended === side);
   const canvases = useRef(new Map<BadgeTemplate, HTMLCanvasElement>());
   useEffect(() => {
+    const controller = new AbortController();
     const physical = badgeSurface(badgePhysical('art', orientation));
     const image = sampleArtwork();
     for (const [template, canvas] of canvases.current) {
       const art = template === 'poster' || template === 'character'
         ? sampleDisplay(image, template === 'poster', orientation === 'landscape') : image;
-      renderFace(canvas, physical, { ...example, template }, { image: art, logo: image }, exampleQrs, getComputedStyle(canvas).fontFamily, 240);
+      void renderFace(canvas, physical, { ...example, template }, { image: art, logo: image }, exampleQrs,
+        getComputedStyle(canvas).fontFamily, 240, side, controller.signal).catch(() => {});
     }
+    return () => controller.abort();
   }, [orientation, side, hasContour]);
 
   return <div className={s.templateChoices} data-side={side} role="group" aria-label={t('fursona-badge-workshop.template')}>
