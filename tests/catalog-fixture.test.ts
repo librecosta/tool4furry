@@ -7,11 +7,13 @@ import { tools } from '../src/tools/registry';
 
 describe('catalog-only DEV samples', () => {
   it.each(['cn', 'global'] as const)('defaults to real tools under the %s publication gate in both locales', region => {
+    const published = ['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker', 'discord-to-telegram-sticker', 'avatar-cropper', 'pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner', 'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter',
+      'qr-code-generator', 'color-contrast', 'audio-trimmer', 'markdown-editor', 'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester', 'uuid-generator',
+      'fursona-color-advisor'];
     for (const locale of ['zh', 'en'] as const) for (const dev of [false, true]) {
       const real = getCatalogEntries(region, tools, dev, locale), sections = getCatalogSections(region, tools, dev, locale);
-      expect(real.map(entry => entry.id)).toEqual(['image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker', 'discord-to-telegram-sticker', 'avatar-cropper', 'pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner', 'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter',
-        'qr-code-generator', 'color-contrast', 'audio-trimmer', 'markdown-editor', 'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter', 'regex-tester', 'uuid-generator',
-        'fursona-color-advisor']);
+      // Draft implementations join the DEV catalog only.
+      expect(real.map(entry => entry.id)).toEqual(dev ? [...published, 'auto-wasm'] : published);
       expect(addCatalogFixture(real, sections, locale)).toEqual({ entries: real, sections, fixtureCount: 0 });
       expect(addCatalogFixture(real, sections, locale, 'off')).toEqual({ entries: real, sections, fixtureCount: 0 });
     }

@@ -1,0 +1,117 @@
+@layer t4f-tools {
+  .workspace {
+    display: grid;
+    gap: var(--t4f-space-16);
+    min-width: 0;
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(160px, 220px) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--t4f-space-12) var(--t4f-space-16);
+    min-width: 0;
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .fieldLabel {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--t4f-text-primary);
+  }
+  .toggles {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--t4f-space-8) var(--t4f-space-24);
+    margin: 0;
+    padding: var(--t4f-space-12) var(--t4f-space-16);
+    border: 0;
+    border-radius: var(--t4f-radius-lg);
+    background: var(--t4f-surface-panel);
+  }
+  .toggles legend {
+    padding: 0 var(--t4f-space-8);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t4f-space-8) var(--t4f-space-16);
+  }
+  .modeNote {
+    flex: 1 1 320px;
+    min-width: 0;
+    margin: 0;
+    color: var(--t4f-text-secondary);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .modeName {
+    color: var(--t4f-text-primary);
+    font-weight: 600;
+  }
+  .icon {
+    min-width: 36px;
+    min-height: 36px;
+    padding: var(--t4f-space-8);
+    border: 0;
+    background: var(--t4f-surface);
+  }
+  .list {
+    margin: var(--t4f-space-8) 0 0;
+    padding-inline-start: var(--t4f-space-16);
+    display: grid;
+    gap: 4px;
+  }
+  .trace {
+    display: grid;
+    gap: var(--t4f-space-8);
+    min-width: 0;
+  }
+  .note {
+    margin: 0 0 var(--t4f-space-8);
+    color: var(--t4f-text-secondary);
+    font-size: 13px;
+  }
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .table th,
+  .table td {
+    padding: 6px 8px;
+    text-align: start;
+    vertical-align: top;
+    border-bottom: 1px solid var(--t4f-border);
+  }
+  .table th {
+    font-weight: 600;
+    color: var(--t4f-text-secondary);
+    white-space: nowrap;
+  }
+  .table code {
+    font-family: var(--t4f-font-mono);
+    overflow-wrap: anywhere;
+  }
+  .table tr[data-removed] td {
+    color: var(--t4f-text-secondary);
+  }
+  .feedback {
+    margin: 0;
+    color: var(--t4f-text-secondary);
+    font-size: 13px;
+  }
+  @media (max-width: 900px) {
+    .toolbar {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

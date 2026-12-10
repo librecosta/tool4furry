@@ -1,4 +1,5 @@
 import type { en as audioTrimmer } from './resources/audio-trimmer';
+import type { en as autoWasm } from './resources/auto-wasm';
 import type { en as backgroundRemover } from './resources/background-remover';
 import type { en as batchFileRenamer } from './resources/batch-file-renamer';
 import type { en as codeImageGenerator } from './resources/code-image-generator';
@@ -41,6 +42,7 @@ import type { en as zipManager } from './resources/zip-manager';
 
 export type Source =
   typeof audioTrimmer
+  & typeof autoWasm
   & typeof backgroundRemover
   & typeof batchFileRenamer
   & typeof codeImageGenerator

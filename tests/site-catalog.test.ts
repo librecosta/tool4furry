@@ -75,10 +75,13 @@ describe('static tool discovery', () => {
       expect(getHomepageEntries(region).map(entry => entry.id)).toEqual([
         'image-converter', 'image-resize-crop', 'qr-code-generator', 'background-remover', 'telegram-sticker-maker', 'fursona-color-advisor',
       ]);
+      // DEV additionally shows Draft implementations in registry order.
+      const devOrder = [...categoryOrder];
+      devOrder.splice(devOrder.indexOf('uuid-generator') + 1, 0, 'auto-wasm');
       for (const dev of [false, true]) {
         expect(getCatalogSections(region, undefined, dev).flatMap(section =>
           section.groups.flatMap(group => group.entries.map(entry => entry.id)),
-        )).toEqual(categoryOrder);
+        )).toEqual(dev ? devOrder : categoryOrder);
       }
       expect(imageConverterDefinition.status).toBe('published');
       expect(imageResizeCropDefinition.status).toBe('published');
