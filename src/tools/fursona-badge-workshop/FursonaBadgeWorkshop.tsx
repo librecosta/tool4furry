@@ -180,7 +180,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
         event.preventDefault();
         if (operation === 'undo' ? canUndo : canRedo) replay(operation);
       }}>
-      <div className={s.toolbar}>
+      <header className={s.workspaceHeader}>
         <SegmentedControl label={t('fursona-badge-workshop.workView')} value={view}
           items={(Object.keys(viewLabels) as WorkshopView[]).map(value => ({ value, label: t(viewLabels[value]) }))}
           layout="fill" onValueChange={next => { commitPending(); setView(next); }} />
@@ -194,7 +194,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
           <BadgeExportDialog design={design} latest={latest} images={images} view={view} lanyardSide={lanyardSide}
             viewport={productViewport} capture={productCapture} fontSource={workspace} commitPending={commitPending} locale={locale} t={t} />
         </div>
-      </div>
+      </header>
 
       <BadgePreview design={design} art={{ front: imageArt('front'), back: imageArt('back') }} qrs={qrs} activeView={view}
         observation={observation} lanyardSide={lanyardSide} locale={locale} t={t}
@@ -205,7 +205,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
         }), preview ? 'position' : undefined)}
         finishMove={(side, cancel) => dispatch({ type: cancel ? 'cancel' : 'commit', key: faceGroup(side, 'position') })} />
 
-      <div className={s.settings}>
+      <aside key={view} className={s.settings} aria-label={t('fursona-badge-workshop.parameters')}>
         {view === '3d' && <Badge3dSettings physical={physical} finish={finish} observation={observation}
           showLanyard={lanyard.visible} t={t} locale={locale} editPhysical={editPhysical}
           shape={shape} selectShape={selectShape} contourSource={contourSource} contourStatus={contourStatus}
@@ -225,7 +225,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
           edit={(changes, group) => editLanyard(current => ({ ...current, ...changes }), group)}
           editPrint={editLanyardPrint}
           commit={group => dispatch({ type: 'commit', key: `lanyard:${group}` })} />}
-      </div>
+      </aside>
     </section>
   );
 }

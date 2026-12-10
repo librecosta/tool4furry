@@ -1,20 +1,28 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon, ArrowsClockwiseIcon, CornersOutIcon, CubeFocusIcon, FlipHorizontalIcon,
+  HandPalmIcon, IdentificationBadgeIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
-import { Button } from '../../ui/Button';
 import { InlineAlert } from '../../ui/InlineAlert';
+import { CanvasToolButton } from '../image/CanvasToolButton';
 import { faceLayout, faceText, renderFace, renderLanyard, type ArtworkSize, type BadgeQr, type FaceArt } from './artwork';
 import type { BadgeDocument, BadgeFace, BadgeSide, LanyardPrint, LanyardSide, WorkshopView } from './badge-document';
 import { badgeSurface, faceCutoutCss, type BadgeSurface } from './badge-outline';
-import { cameraViews, createBadgeScene, type BadgeObservation, type BadgeScene, type CameraView } from './badge-scene';
+import { cameraViews, createBadgeScene, type BadgeObservation, type BadgeScene, type CameraMode, type CameraView } from './badge-scene';
 import { FlatArtwork, type ArtworkDrag } from './FlatArtwork';
 import s from './workshop.module.scss';
 
-const viewLabels = {
-  front: 'fursona-badge-workshop.frontView',
-  back: 'fursona-badge-workshop.backView',
-  focus: 'fursona-badge-workshop.focus',
-  full: 'fursona-badge-workshop.full',
+const cameraActions = {
+  front: { label: 'fursona-badge-workshop.frontView', icon: IdentificationBadgeIcon },
+  back: { label: 'fursona-badge-workshop.backView', icon: FlipHorizontalIcon },
+  focus: { label: 'fursona-badge-workshop.focus', icon: CubeFocusIcon },
+  full: { label: 'fursona-badge-workshop.full', icon: CornersOutIcon },
+} as const;
+
+const viewportLabels = {
+  '3d': 'fursona-badge-workshop.viewport',
+  front: 'fursona-badge-workshop.front',
+  back: 'fursona-badge-workshop.back',
+  lanyard: 'fursona-badge-workshop.lanyardPreview',
 } as const;
 
 function paint(canvas: HTMLCanvasElement, text: string, draw: (font: string) => void) {
@@ -94,6 +102,7 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   const scene = useRef<BadgeScene>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [view, setView] = useState<CameraView>('focus');
+  const [mode, setMode] = useState<CameraMode>('rotate');
   const { physical, finish } = design;
   const { width: badgeWidth, height: badgeHeight, orientation, shape, cornerRadius, thickness, hole, contour, contourLength } = physical;
   const surface = useMemo(() => badgeSurface({ width: badgeWidth, height: badgeHeight, orientation,
@@ -155,6 +164,11 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
     scene.current?.setView(next);
   }
 
+  function chooseMode(next: CameraMode) {
+    setMode(next);
+    scene.current?.setMode(next);
+  }
+
   function dragFor(side: BadgeSide): ArtworkDrag | undefined {
     const face = design[side];
     const frame = faceLayout(surface, face, qrs[side], side).image;
@@ -167,32 +181,30 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   }
 
   return (
-    <div className={s.previews}>
-      <section className={s.stage} hidden={activeView !== '3d'} aria-label={t('fursona-badge-workshop.viewport')}>
-        <div className={s.viewport}>
-          <div ref={mount} className={s.renderer} data-badge-viewport />
-          {unavailable && <div className={s.viewportError}><InlineAlert tone="danger" announce="polite">
-            {t('fursona-badge-workshop.webgl')}
-          </InlineAlert></div>}
+    <section className={s.viewport} aria-label={t(viewportLabels[activeView])}>
+      <div ref={mount} className={s.renderer} data-badge-viewport data-mode={mode} data-inactive={activeView !== '3d' || undefined} />
+      {activeView === '3d' && <>
+        {unavailable && <div className={s.viewportError}><InlineAlert tone="danger" announce="polite">
+          {t('fursona-badge-workshop.webgl')}
+        </InlineAlert></div>}
+        <div className={`${s.viewportTools} ${s.viewportModes}`} role="group" aria-label={t('fursona-badge-workshop.cameraMode')}>
+          <CanvasToolButton label={t('fursona-badge-workshop.rotate')} icon={ArrowsClockwiseIcon}
+            pressed={mode === 'rotate'} disabled={unavailable} onClick={() => chooseMode('rotate')} />
+          <CanvasToolButton label={t('fursona-badge-workshop.pan')} icon={HandPalmIcon}
+            pressed={mode === 'pan'} disabled={unavailable} onClick={() => chooseMode('pan')} />
         </div>
-        <div className={s.camera} role="group" aria-label={t('fursona-badge-workshop.camera')}>
-          {cameraViews.map(next => (
-            <Button key={next} size="compact" variant={view === next ? 'secondary' : 'ghost'}
-              aria-pressed={view === next} disabled={unavailable} onClick={() => chooseView(next)}>
-              {t(viewLabels[next])}
-            </Button>
-          ))}
-          <Button size="compact" variant="ghost" disabled={unavailable} onClick={() => scene.current?.setView(view)}>
-            <ArrowCounterClockwiseIcon size={16} aria-hidden="true" />
-            {t('fursona-badge-workshop.reset')}
-          </Button>
+        <div className={`${s.viewportTools} ${s.viewportActions}`} role="group" aria-label={t('fursona-badge-workshop.camera')}>
+          {cameraViews.map(next => <CanvasToolButton key={next} label={t(cameraActions[next].label)} icon={cameraActions[next].icon}
+            pressed={view === next} disabled={unavailable} onClick={() => chooseView(next)} />)}
+          <CanvasToolButton label={t('fursona-badge-workshop.reset')} icon={ArrowCounterClockwiseIcon}
+            disabled={unavailable} onClick={() => scene.current?.setView(view)} />
         </div>
-      </section>
+      </>}
       <FlatArtwork id="front" canvas={front} label={t('fursona-badge-workshop.front')} active={activeView === 'front'}
         width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'front')} drag={dragFor('front')} t={t} />
       <FlatArtwork id="back" canvas={back} label={t('fursona-badge-workshop.back')} active={activeView === 'back'}
         width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'back')} drag={dragFor('back')} t={t} />
-      <section className={s.stage} hidden={activeView !== 'lanyard'} aria-label={t('fursona-badge-workshop.lanyardPreview')}>
+      <div className={s.viewportLayer} hidden={activeView !== 'lanyard'}>
         <div className={s.printPanel}>
           <h2 className={s.panelTitle}>{t('fursona-badge-workshop.printUnit')}</h2>
           <div className={s.printUnit} style={{ '--tile-ratio': unitRatio } as CSSProperties}>
@@ -209,7 +221,7 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
             period: format.format(period), width: format.format(width), length: format.format(length),
           })}</p>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

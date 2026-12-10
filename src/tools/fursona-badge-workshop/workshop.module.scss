@@ -3,24 +3,35 @@
 
 @layer t4f-tools {
   .workshop {
+    @include workbench.panel(0);
+    --viewport-height: clamp(23rem, 62dvh, 40rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(18rem, 23rem);
-    align-items: start;
-    gap: var(--t4f-space-24);
     inline-size: min(calc(100% - 2rem), 77rem);
     margin: 0 auto var(--t4f-space-32);
+    overflow: hidden;
   }
 
-  .previews,
-  .settings,
+  .settings {
+    @include workbench.field-stack;
+    min-inline-size: 0;
+    align-content: start;
+    block-size: var(--viewport-height);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    border-inline-start: 1px solid var(--t4f-border);
+    padding: var(--t4f-space-16);
+  }
+
+  .panel,
   .imageImport {
     @include workbench.field-stack;
     min-inline-size: 0;
   }
 
-  .panel {
-    @include workbench.panel;
-    @include workbench.field-stack;
+  .panel + .panel {
+    border-block-start: 1px solid var(--t4f-border);
+    padding-block-start: var(--t4f-space-16);
   }
 
   .panelTitle { @include workbench.panel-title; }
@@ -77,16 +88,19 @@
     overflow: hidden;
   }
 
-  .toolbar {
-    @include workbench.panel(var(--t4f-space-8));
+  .workspaceHeader {
     @include workbench.toolbar;
     grid-column: 1 / -1;
     justify-content: space-between;
+    padding: var(--t4f-space-8) var(--t4f-space-12);
+    border-block-end: 1px solid var(--t4f-border);
 
     > :first-child {
       flex: 1 1 19rem;
       min-width: 0;
       max-width: 30rem;
+
+      > button { line-height: 1.2; white-space: normal; }
     }
   }
 
@@ -142,26 +156,32 @@
     }
   }
 
-  .stage {
-    @include workbench.panel(var(--t4f-space-8));
-    display: grid;
-    gap: var(--t4f-space-8);
+  .viewport {
+    position: relative;
+    min-inline-size: 0;
+    block-size: var(--viewport-height);
+    overflow: hidden;
+    isolation: isolate;
+    background-color: var(--t4f-workspace);
   }
 
-  .stage[hidden] { display: none; }
+  .viewportLayer,
+  .renderer,
+  .viewportError {
+    position: absolute;
+    inset: 0;
+  }
 
   .printPanel {
     @include workbench.field-stack;
-    padding: var(--t4f-space-8);
-    min-inline-size: 0;
+    align-content: safe center;
+    block-size: 100%;
+    overflow: auto;
+    padding: var(--t4f-space-16);
   }
 
   .printUnit,
   .printRepeats {
-    padding: var(--t4f-space-12);
-    border-radius: var(--t4f-radius-md);
-    background: var(--t4f-workspace);
-
     canvas {
       display: block;
       margin-inline: auto;
@@ -171,7 +191,7 @@
     canvas[hidden] { display: none; }
   }
 
-  .printUnit canvas { inline-size: min(100%, calc(var(--tile-ratio) * 10rem)); }
+  .printUnit canvas { inline-size: min(100%, calc(var(--tile-ratio) * 8rem)); }
 
   .printRepeats {
     overflow-x: auto;
@@ -180,24 +200,6 @@
       inline-size: clamp(calc(var(--strip-ratio) * 1.75rem), 100%, calc(var(--strip-ratio) * 5rem));
       max-inline-size: none;
     }
-  }
-
-  .viewport,
-  .flatViewport {
-    block-size: clamp(21rem, 52vh, 36rem);
-    border-radius: var(--t4f-radius-md);
-    background: var(--t4f-workspace);
-  }
-
-  .viewport {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .renderer,
-  .viewportError {
-    position: absolute;
-    inset: 0;
   }
 
   .renderer canvas {
@@ -209,21 +211,43 @@
     &:active { cursor: grabbing; }
   }
 
+  // Keep the renderer's bounds current for the product export in any work view.
+  .renderer[data-inactive] { visibility: hidden; }
+  .renderer[data-mode='pan'] canvas { cursor: move; }
+
   .viewportError {
     display: grid;
     place-items: center;
     padding: var(--t4f-space-16);
   }
 
-  .camera {
+  .viewportTools {
+    @include overlay.surface;
     @include workbench.toolbar(var(--t4f-space-4));
+    position: absolute;
+    z-index: 1;
+    flex-wrap: nowrap;
+    padding: var(--t4f-space-4);
+    border-radius: var(--t4f-radius-md);
   }
+
+  .viewportModes {
+    inset-block-start: var(--t4f-space-12);
+    inset-inline-start: var(--t4f-space-12);
+  }
+  .viewportActions {
+    inset-block-end: var(--t4f-space-12);
+    inset-inline-end: var(--t4f-space-12);
+  }
+  .zoomValue { font-variant-numeric: tabular-nums; }
 
   .flatViewport {
     container-type: size;
+    block-size: 100%;
     overflow: auto;
     display: grid;
     place-items: safe center;
+    padding-block-end: calc(var(--t4f-control-height-compact) + var(--t4f-space-16));
   }
 
   .artboard {
@@ -317,22 +341,19 @@
     border-radius: var(--t4f-radius-lg);
   }
 
-  @media (min-width: 54.01rem) and (min-height: 42rem) {
-    .toolbar {
-      position: sticky;
-      inset-block-start: var(--t4f-space-8);
-      z-index: 1;
-    }
-
-    .previews {
-      position: sticky;
-      inset-block-start: 4.75rem;
-    }
-  }
-
   @media (max-width: 54rem) {
-    .workshop { grid-template-columns: minmax(0, 1fr); }
-    .viewport,
-    .flatViewport { block-size: clamp(17rem, 46vh, 27rem); }
+    .workshop {
+      --viewport-height: clamp(17rem, 46dvh, 27rem);
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settings {
+      block-size: auto;
+      overflow: visible;
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--t4f-border);
+    }
+
+    .actions { margin-inline-start: auto; }
   }
 }

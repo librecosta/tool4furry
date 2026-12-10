@@ -1,6 +1,6 @@
 import {
   BackSide, Box3, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight,
-  Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera,
+  Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MOUSE, NeutralToneMapping, PerspectiveCamera,
   PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -13,6 +13,7 @@ import { badgeBumpMap, bumpTileMm, finishPresets } from './surface-finishes';
 
 export const cameraViews = ['front', 'back', 'focus', 'full'] as const;
 export type CameraView = (typeof cameraViews)[number];
+export type CameraMode = 'rotate' | 'pan';
 
 const lightingPresets = {
   studio: { ambient: 0.65, key: 0.76, keyPosition: [-170, 280, 260], fill: 0.5, fillPosition: [130, 180, -190], environment: 0.73 },
@@ -133,7 +134,8 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   const textureSizes: Partial<Record<keyof typeof printed, string>> = {};
   const camera = new PerspectiveCamera(36, 1, 0.5, 5000);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enablePan = false;
+  // Let the viewport stylesheet own the cursor in both interaction modes.
+  renderer.domElement.style.removeProperty('cursor');
   controls.minPolarAngle = 0.03;
   controls.maxPolarAngle = Math.PI - 0.03;
   controls.minDistance = 18;
@@ -153,8 +155,11 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   let pendingFrame: number | undefined;
   let contextLost = false;
   let active = true;
+  let viewportSize: ArtworkSize | undefined;
   const badgeBounds = new Box3();
   const fullBounds = new Box3();
+  const fittedBounds = new Box3();
+  const fitCenter = new Vector3();
 
   function invalidate() {
     if (pendingFrame !== undefined || contextLost || !active) return;
@@ -164,26 +169,24 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     });
   }
 
-  function frame(direction = directions[view].clone().normalize(), zoom = 1) {
+  function frame(preservePose = false) {
     const bounds = view === 'full' ? fullBounds : badgeBounds;
     if (bounds.isEmpty()) return;
-    bounds.getCenter(controls.target);
-    fittedDistance = distanceToFit(bounds, controls.target, direction, camera);
+    // Measure pan from the former fit center so resizing keeps the user's framing offset.
+    const offset = preservePose && fittedDistance ? camera.position.clone().sub(controls.target) : undefined;
+    const zoom = offset ? offset.length() / fittedDistance : 1;
+    const pan = offset ? controls.target.clone().sub(fitCenter) : undefined;
+    const direction = (offset ?? directions[view].clone()).normalize();
+    fittedBounds.copy(bounds);
+    bounds.getCenter(fitCenter);
+    fittedDistance = distanceToFit(bounds, fitCenter, direction, camera);
+    controls.target.copy(fitCenter);
+    if (pan) controls.target.add(pan);
     controls.maxDistance = fittedDistance * 4;
     const distance = Math.max(controls.minDistance, Math.min(controls.maxDistance, fittedDistance * zoom));
     camera.position.copy(controls.target).addScaledVector(direction, distance);
     controls.update();
     invalidate();
-  }
-
-  function refit() {
-    if (!fittedDistance) {
-      frame();
-      return;
-    }
-    const offset = camera.position.clone().sub(controls.target);
-    const zoom = offset.length() / fittedDistance;
-    frame(offset.normalize(), zoom);
   }
 
   function updateBounds() {
@@ -195,19 +198,31 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     if (attachment.visible) badgeBounds.expandByObject(hardware);
     fullBounds.copy(badgeBounds);
     if (attachment.visible && ribbon) fullBounds.expandByObject(ribbon);
-    refit();
+    const bounds = view === 'full' ? fullBounds : badgeBounds;
+    if (!bounds.equals(fittedBounds)) frame(true);
+    else invalidate();
   }
 
   function resize() {
-    if (!active || contextLost) return;
+    if (contextLost) return;
     const { clientWidth: width, clientHeight: height } = viewport;
     if (!width || !height) return;
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    renderer.setSize(width, height, false);
-    onViewport({ width, height });
-    if (fittedDistance) refit();
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.75);
+    const sizeChanged = viewportSize?.width !== width || viewportSize.height !== height;
+    const ratioChanged = renderer.getPixelRatio() !== ratio;
+    if (!sizeChanged && !ratioChanged) return;
+    if (ratioChanged) renderer.setPixelRatio(ratio);
+    if (sizeChanged) {
+      renderer.setSize(width, height, false);
+      viewportSize = { width, height };
+      onViewport(viewportSize);
+    }
+    const aspect = width / height;
+    if (camera.aspect !== aspect) {
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+      if (fittedDistance) frame(true);
+    }
     invalidate();
   }
 
@@ -271,8 +286,11 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     setActive(next: boolean) {
       if (active === next) return;
       active = next;
-      if (active) resize();
-      else if (pendingFrame !== undefined) {
+      controls.enabled = next;
+      if (active) {
+        resize();
+        invalidate();
+      } else if (pendingFrame !== undefined) {
         cancelAnimationFrame(pendingFrame);
         pendingFrame = undefined;
       }
@@ -375,6 +393,9 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     setView(next: CameraView) {
       view = next;
       frame();
+    },
+    setMode(mode: CameraMode) {
+      controls.mouseButtons.LEFT = mode === 'pan' ? MOUSE.PAN : MOUSE.ROTATE;
     },
     dispose() {
       if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame);

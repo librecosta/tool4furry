@@ -1,8 +1,9 @@
 import { useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from 'react';
 import { ArrowsOutCardinalIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
-import { Button, IconButton } from '../../ui/Button';
+import { Button } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
+import { CanvasToolButton } from '../image/CanvasToolButton';
 import type { Rect } from './artwork';
 import s from './workshop.module.scss';
 
@@ -64,7 +65,7 @@ function ImageFrame({ drag, width, height, t }: { drag: ArtworkDrag; width: numb
 }
 
 export function FlatArtwork({ canvas, id, label, active, width, height, clipPath, drag, t }: {
-  canvas: RefObject<HTMLCanvasElement | null>; id: 'front' | 'back' | 'lanyard'; label: string; active: boolean;
+  canvas: RefObject<HTMLCanvasElement | null>; id: 'front' | 'back'; label: string; active: boolean;
   width: number; height: number; clipPath?: string; drag?: ArtworkDrag; t: Translate;
 }) {
   const [zoom, setZoom] = useState(100);
@@ -72,22 +73,20 @@ export function FlatArtwork({ canvas, id, label, active, width, height, clipPath
   const reset = t('fursona-badge-workshop.resetZoom');
   const inside = t('fursona-badge-workshop.zoomIn');
   return (
-    <section className={s.stage} hidden={!active} aria-label={label}>
+    <div className={s.viewportLayer} hidden={!active}>
       <div className={s.flatViewport} data-badge-flat={id}>
         <div className={s.artboard} style={{ '--badge-aspect': width / height, '--badge-zoom': zoom / 100, clipPath } as CSSProperties}>
           <canvas ref={canvas} data-badge-face={id} role="img" aria-label={label} />
           {drag && <ImageFrame drag={drag} width={width} height={height} t={t} />}
         </div>
       </div>
-      <div className={s.camera} role="group" aria-label={t('fursona-badge-workshop.canvasZoom')}>
-        <Tooltip content={out}><IconButton label={out} variant="ghost" size="compact" disabled={zoom === 100}
-          onClick={() => setZoom(value => value - 25)}><MinusIcon size={16} aria-hidden="true" /></IconButton></Tooltip>
-        <Tooltip content={reset}><Button aria-label={reset} variant="ghost" size="compact" onClick={() => setZoom(100)}>
+      <div className={`${s.viewportTools} ${s.viewportActions}`} role="group" aria-label={t('fursona-badge-workshop.canvasZoom')}>
+        <CanvasToolButton label={out} icon={MinusIcon} disabled={zoom === 100} onClick={() => setZoom(value => value - 25)} />
+        <Tooltip content={reset}><Button aria-label={reset} variant="ghost" size="compact" className={s.zoomValue} onClick={() => setZoom(100)}>
           {zoom}%
         </Button></Tooltip>
-        <Tooltip content={inside}><IconButton label={inside} variant="ghost" size="compact" disabled={zoom === 250}
-          onClick={() => setZoom(value => value + 25)}><PlusIcon size={16} aria-hidden="true" /></IconButton></Tooltip>
+        <CanvasToolButton label={inside} icon={PlusIcon} disabled={zoom === 250} onClick={() => setZoom(value => value + 25)} />
       </div>
-    </section>
+    </div>
   );
 }
