@@ -11,7 +11,8 @@ import type { ArtworkSize } from './artwork';
 import { BadgeRectangleSettings, BadgeSharedSettings, type PhysicalSlider } from './Badge3dSettings';
 import { contourFromImage } from './badge-contour';
 import {
-  imageComposition, placeBadgeImage, type BadgeDocument, type BadgeFace, type BadgePhysical, type BadgeShape, type BadgeSide,
+  contourSource, defaultBadgeCharacter, faceBackgroundReference, faceImageReference, imageComposition, placeBadgeImage,
+  type BadgeDocument, type BadgeFace, type BadgePhysical, type BadgeShape, type BadgeSide,
   type Lanyard, type LanyardPrint, type LanyardSide, type WorkshopView,
 } from './badge-document';
 import { BadgeFaceSettings } from './BadgeFaceSettings';
@@ -40,9 +41,9 @@ const viewLabels = {
 const faceGroup = (side: BadgeSide, group: string) => `${side}:${group}`;
 const physicalGroup = (group: PhysicalSlider) => `physical:${group}`;
 
-function useFaceQrs(face: BadgeFace, hasContour: boolean, images: BadgeImages) {
-  const first = faceQrContent(face, hasContour, 'qr1');
-  const second = faceQrContent(face, hasContour, 'qr2');
+function useFaceQrs(face: BadgeFace, hasContour: boolean, side: BadgeSide, images: BadgeImages) {
+  const first = faceQrContent(face, hasContour, side, 'qr1');
+  const second = faceQrContent(face, hasContour, side, 'qr2');
   const { qrAppearance, textColor } = face;
   const image1 = images.bitmap(qrAppearance?.qr1?.image);
   const image2 = images.bitmap(qrAppearance?.qr2?.image);
@@ -58,6 +59,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   const latest = useRef(history);
   const workspace = useRef<HTMLElement>(null);
   const productCapture = useRef<ProductCapture>(null);
+  const shapeSelection = useRef(0);
   const [productViewport, setProductViewport] = useState<ArtworkSize>();
   const [view, setView] = useState<WorkshopView>('3d');
   const [observation, setObservation] = useState(initialObservation);
@@ -76,7 +78,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       const next = change(face);
       const edited = { ...current, [side]: next };
       if (side === 'front' && current.physical.shape === 'silhouette' &&
-        (face.image?.id !== next.image?.id || face.imageComposition.placement !== next.imageComposition.placement)) {
+        contourSource(face)?.id !== contourSource(next)?.id) {
         return updateContour(current, edited);
       }
       return edited;
@@ -95,6 +97,14 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
       } }));
       return;
     }
+    if (slot === 'fullArtwork') {
+      editFace(side, face => ({ ...face, fullArtwork: { image: reference },
+        imageComposition: face.imageComposition.placement === 'full'
+          ? { ...imageComposition('full'), fit: face.imageComposition.fit } : face.imageComposition,
+        alternateComposition: face.alternateComposition?.placement === 'full'
+          ? { ...imageComposition('full'), fit: face.alternateComposition.fit } : face.alternateComposition }));
+      return;
+    }
     if (slot !== 'image') {
       editFace(side, face => slot === 'backgroundImage'
         ? { ...face, backgroundImage: reference, backgroundOpacity: reference ? face.backgroundOpacity : undefined }
@@ -103,26 +113,28 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
     }
     cutout.sourceChanged(side);
     editFace(side, face => {
-      const { placement, fit } = (asCharacter ? placeBadgeImage(face, 'character') : face).imageComposition;
-      return { ...face, image: reference, imageComposition: { ...imageComposition(placement), fit },
-        alternateComposition: undefined, originalImage: undefined };
+      const placed = asCharacter ? placeBadgeImage(face, 'character') : face;
+      const { placement, fit } = placed.imageComposition;
+      return { ...placed, image: reference, imageComposition: { ...imageComposition(placement), fit },
+        alternateComposition: placed.fullArtwork ? placed.alternateComposition : undefined, originalImage: undefined };
     });
   });
   const cutout = useBadgeCutout(images, latest, (side, previous, original, image) => {
     editFace(side, face => face.image?.id === previous.id ? { ...face, image, originalImage: original } : face);
   });
   const hasContour = physical.shape === 'silhouette' && !!physical.contour;
-  const frontQr = useFaceQrs(design.front, hasContour, images);
-  const backQr = useFaceQrs(design.back, hasContour, images);
+  const frontQr = useFaceQrs(design.front, hasContour, 'front', images);
+  const backQr = useFaceQrs(design.back, hasContour, 'back', images);
   const qrs = { front: frontQr, back: backQr };
   const imageArt = (side: BadgeSide) => ({
-    image: images.bitmap(design[side].image), background: images.bitmap(design[side].backgroundImage),
+    image: images.bitmap(faceImageReference(design[side])), background: images.bitmap(faceBackgroundReference(design[side], hasContour)),
     logo: images.bitmap(design[side].logo),
   });
   const canUndo = history.past.length > 0 || !!history.pending;
   const canRedo = history.future.length > 0 && !history.pending;
 
   function replay(type: 'undo' | 'redo' | 'reset') {
+    shapeSelection.current++;
     images.cancelPending();
     cutout.cancel();
     const before = latest.current.present;
@@ -155,17 +167,32 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   }
 
   function selectShape(next: BadgeShape) {
-    if (next === 'rectangle') editPhysical(current => ({ ...current, shape: next, contour: undefined, contourIssue: undefined }));
-    else editContour(current => ({ ...current, shape: next }));
+    const selection = ++shapeSelection.current;
+    const current = latest.current.present;
+    if (current.physical.shape === next) return;
+    if (next === 'rectangle') {
+      editPhysical(physical => ({ ...physical, shape: next, contour: undefined, contourIssue: undefined }));
+      return;
+    }
+    const source = contourSource(current.front);
+    const chooseContour = () => editContour(physical => ({ ...physical, shape: next }));
+    if (source?.id === defaultBadgeCharacter.id && !images.bitmap(source) && images.defaultsReady.current) {
+      void images.defaultsReady.current.then(() => {
+        if (shapeSelection.current === selection) chooseContour();
+      });
+    } else chooseContour();
   }
 
   function editContour(edit: (physical: BadgePhysical) => BadgePhysical) {
-    dispatch({ type: 'edit', update: current => updateContour(current, { ...current, physical: edit(current.physical) }) });
+    dispatch({ type: 'edit', update: current => {
+      const physical = edit(current.physical);
+      return physical === current.physical ? current : updateContour(current, { ...current, physical });
+    } });
   }
 
   function updateContour(previous: BadgeDocument, next: BadgeDocument): BadgeDocument {
     const { front, physical } = next;
-    const source = front.imageComposition.placement === 'character' ? front.image : undefined;
+    const source = contourSource(front);
     if (!source) return { ...next, physical: { ...physical, contour: undefined, contourIssue: undefined } };
 
     const bitmap = images.bitmap(source);
@@ -197,7 +224,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
   };
   const side = view === 'front' || view === 'back' ? view : undefined;
   const face = side ? design[side] : undefined;
-  const definition = face && faceDefinition(face, hasContour);
+  const definition = side && face && faceDefinition(face, hasContour, side);
   const showFaceContent = definition?.fields.some(field => field !== 'image' && field !== 'logo');
   const editCurrentFace = (update: (face: BadgeFace) => BadgeFace, group?: string) => {
     if (side) editFace(side, update, group);

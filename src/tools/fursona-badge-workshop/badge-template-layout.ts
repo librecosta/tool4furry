@@ -1,5 +1,5 @@
 import type { PlainMessageKey } from '../../i18n/runtime';
-import { defaultBadgeCharacter, defaultImageWindow, posterInk, type BadgeColorFieldName, type BadgeFace, type BadgeQrField, type BadgeSide,
+import { defaultBadgeCharacter, defaultContourQr, defaultImageWindow, posterInk, type BadgeColorFieldName, type BadgeFace, type BadgeQrField, type BadgeSide,
   type BadgeTemplate, type FaceTextField, type ImagePosition, type ImageWindow } from './badge-document';
 import { faceRect, type BadgeSurface } from './badge-outline';
 
@@ -7,14 +7,13 @@ export type Rect = Readonly<{ x: number; y: number; width: number; height: numbe
 type Field = FaceTextField | BadgeQrField | 'image' | 'logo';
 type Alignment = 'left' | 'center';
 export type TextStyle = { field: FaceTextField; size: number; lines: number; weight?: 500 | 700 };
-type TextSlot = TextStyle & { box: Rect; align: Alignment };
 type TextGroup = { box: Rect; align: Alignment; vertical: 'top' | 'center' | 'bottom'; styles: readonly TextStyle[] };
 type Layout = {
   artwork?: true;
   image?: Rect;
   imageRadius?: number;
   logo?: Rect;
-  text?: readonly TextSlot[];
+  nameplate?: Rect;
   groups?: readonly TextGroup[];
   codes?: Partial<Record<BadgeQrField, Rect>>;
 };
@@ -42,10 +41,6 @@ function region(area: Rect, x: number, y: number, width: number, height: number)
 function square(area: Rect, preferred = Infinity): Rect {
   const size = Math.min(area.width, area.height, preferred);
   return { x: area.x + (area.width - size) / 2, y: area.y + (area.height - size) / 2, width: size, height: size };
-}
-
-function type(field: FaceTextField, box: Rect, size: number, align: Alignment = 'left', lines = 1): TextSlot {
-  return { field, box, size, align, lines };
 }
 
 function lettering(nameSize: number, textSize: number, secondSize?: number): readonly TextStyle[] {
@@ -236,14 +231,17 @@ export const templateDefinitions = {
     textLabels: { name: 'fursona-badge-workshop.title' }, layout: contact },
 } as const satisfies Record<BadgeTemplate, TemplateDefinition>;
 
-const contourDefinition: FaceDefinition = {
-  fields: ['image', 'name', 'species', 'description', 'qr1'], colors: simpleColors, backgroundImage: true,
+const contourDefinitions: Record<BadgeSide, FaceDefinition> = {
+  front: { fields: ['image', 'name'], colors: ['textColor'], backgroundImage: true,
+    textLabels: { name: 'fursona-badge-workshop.text' } },
+  back: { fields: ['qr1', 'contourText'], colors: simpleColors, backgroundImage: true,
+    textLabels: { contourText: 'fursona-badge-workshop.text' } },
 };
 const artworkDefinition: FaceDefinition = { fields: ['image'], colors: ['background'], imageFit: 'cover' };
 
-export function faceDefinition(face: BadgeFace, hasContour: boolean): FaceDefinition {
+export function faceDefinition(face: BadgeFace, hasContour: boolean, side: BadgeSide): FaceDefinition {
   if (face.imageComposition.placement === 'full') return artworkDefinition;
-  return hasContour ? contourDefinition : templateDefinitions[face.template];
+  return hasContour ? contourDefinitions[side] : templateDefinitions[face.template];
 }
 
 export function faceImagePosition(face: BadgeFace, definition: FaceDefinition): ImagePosition {
@@ -255,36 +253,39 @@ export function faceTextColor(face: BadgeFace, definition: FaceDefinition) {
   return definition.poster ? face.posterTextColor ?? posterInk : face.textColor;
 }
 
-export function faceQrContent(face: BadgeFace, hasContour: boolean, field: BadgeQrField) {
-  return faceDefinition(face, hasContour).fields.includes(field) ? face.content[field]?.trim() ?? '' : '';
+export function faceQrContent(face: BadgeFace, hasContour: boolean, side: BadgeSide, field: BadgeQrField) {
+  return faceDefinition(face, hasContour, side).fields.includes(field) ? face.content[field]?.trim() ?? '' : '';
 }
 
-function contourLayout(surface: BadgeSurface, face: BadgeFace, side: BadgeSide): Layout {
+function contourFront(surface: BadgeSurface): Layout {
   const contour = surface.contour!;
-  const front = side === 'front';
-  const hasQr = !!faceQrContent(face, true, 'qr1');
-  // The content rectangle is fitted to the final outline below the hole.
-  const area = faceRect((front && !hasQr && contour.nameplate) || contour.content, surface, side);
-  let copy = area;
-  let image = front ? faceRect(contour.image, surface, side) : undefined;
-  if (!front && face.image) {
-    image = square(region(copy, 0, 0.06, 0.28, 0.88));
-    copy = region(copy, 0.33, 0, 0.67, 1);
-  }
-  let qr: Rect | undefined;
-  if (hasQr) {
-    const hasCopy = [face.content.name, face.content.species, face.content.description].some(value => value?.trim());
-    qr = square(hasCopy ? region(copy, 0.53, 0.04, 0.45, 0.92) : region(copy, 0.04, 0.04, 0.92, 0.92));
-    if (hasCopy) copy = region(copy, 0.03, 0, 0.46, 1);
-  }
+  const nameplate = contour.nameplate && faceRect(contour.nameplate, surface, 'front');
+  const box = nameplate ? region(nameplate, 0.08, 0.09, 0.84, 0.82)
+    : region(faceRect(contour.content, surface, 'front'), 0.04, 0.74, 0.92, 0.26);
   return {
-    image,
-    codes: qr ? { qr1: qr } : undefined,
-    text: [
-      type('name', region(copy, 0, 0.05, 1, 0.34), 0.13, front ? 'center' : 'left'),
-      type('species', region(copy, 0, 0.41, 1, 0.18), 0.067, front ? 'center' : 'left'),
-      type('description', region(copy, 0, 0.63, 1, 0.32), 0.062, front ? 'center' : 'left', 3),
-    ],
+    image: faceRect(contour.image, surface, 'front'),
+    nameplate,
+    groups: [{ box, align: 'center', vertical: 'center', styles: [{ field: 'name', size: 0.17, lines: 2 }] }],
+  };
+}
+
+function contourBack(surface: BadgeSurface, face: BadgeFace): Layout {
+  const area = faceRect(surface.contour!.content, surface, 'back');
+  const hasQr = !!faceQrContent(face, true, 'back', 'qr1');
+  const hasText = !!face.content.contourText?.trim();
+  const { position: [nx, ny], size } = face.contourQr ?? defaultContourQr;
+  const captionSpace = hasText ? 0.33 : 0;
+  const qrSize = hasQr ? Math.min(area.width, area.height / (1 + captionSpace)) * size / 100 : 0;
+  const gap = qrSize * (hasText ? 0.045 : 0);
+  const textHeight = hasText ? (hasQr ? qrSize * captionSpace - gap : area.height * 0.28) : 0;
+  const width = hasText ? Math.max(qrSize, area.width * 0.82) : qrSize;
+  const height = qrSize + gap + textHeight;
+  const x = area.x + (area.width - width) * (1 + nx) / 2;
+  const y = area.y + (area.height - height) * (1 + ny) / 2;
+  return {
+    codes: hasQr ? { qr1: { x: x + (width - qrSize) / 2, y, width: qrSize, height: qrSize } } : undefined,
+    groups: hasText ? [{ box: { x, y: y + qrSize + gap, width, height: textHeight },
+      align: 'center', vertical: 'top', styles: [{ field: 'contourText', size: 0.075, lines: 3 }] }] : undefined,
   };
 }
 
@@ -292,7 +293,7 @@ export function faceLayout(surface: BadgeSurface, face: BadgeFace, side: BadgeSi
   const { width, height, hole } = surface;
   const page = { x: 0, y: 0, width, height };
   if (face.imageComposition.placement === 'full') return { artwork: true, image: page };
-  if (surface.contour) return contourLayout(surface, face, side);
+  if (surface.contour) return side === 'front' ? contourFront(surface) : contourBack(surface, face);
   const margin = Math.min(6, Math.min(width, height) * 0.068);
   const template = templateDefinitions[face.template];
   const top = Math.max(margin, hole.topInset + hole.radius + margin * (template.recommended === 'back' ? 0.22 : 0.52));

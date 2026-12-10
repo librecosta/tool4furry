@@ -60,6 +60,7 @@ export function referencedBadgeImages(history: BadgeHistory) {
   for (const document of documents) {
     for (const face of [document.front, document.back]) {
       if (face.image) ids.add(face.image.id);
+      if (face.fullArtwork?.image) ids.add(face.fullArtwork.image.id);
       if (face.originalImage) ids.add(face.originalImage.id);
       if (face.backgroundImage) ids.add(face.backgroundImage.id);
       if (face.logo) ids.add(face.logo.id);

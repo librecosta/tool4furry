@@ -1,6 +1,6 @@
-import type { BadgeFace, BadgeSide, ImagePosition, LanyardPrint } from './badge-document';
+import type { BadgeFace, BadgeSide, ContourSettings, ImagePosition, LanyardPrint } from './badge-document';
 import { badgeQrFields } from './badge-document';
-import { faceCutout, faceRect, type BadgeSurface } from './badge-outline';
+import { faceCutout, type BadgeSurface } from './badge-outline';
 import { badgeQrImage, type BadgeQrs } from './badge-qr';
 import { faceDefinition, faceImagePosition, faceLayout, faceQrContent, faceTextColor,
   type FaceDefinition, type Rect, type TextStyle } from './badge-template-layout';
@@ -11,6 +11,7 @@ export type ArtworkSize = Readonly<{ width: number; height: number }>;
 type ArtSource = ImageBitmap | HTMLCanvasElement;
 type FilledText = TextStyle & { value: string };
 export type FaceArt = { image?: ArtSource; background?: ArtSource; logo?: ArtSource };
+type ContourColors = Partial<Pick<ContourSettings, 'color' | 'nameplateColor'>>;
 
 export function fitArtwork(source: Pick<Rect, 'width' | 'height'>, box: Rect, fit: 'contain' | 'cover'): Rect {
   const scale = (fit === 'contain' ? Math.min : Math.max)(box.width / source.width, box.height / source.height);
@@ -39,8 +40,7 @@ function filledText<T extends TextStyle>(slots: readonly T[], face: BadgeFace, d
 
 export function faceText(surface: BadgeSurface, face: BadgeFace, side: BadgeSide) {
   const layout = faceLayout(surface, face, side);
-  return filledText([...(layout.text ?? []), ...(layout.groups ?? []).flatMap(group => group.styles)],
-    face, faceDefinition(face, !!surface.contour));
+  return filledText((layout.groups ?? []).flatMap(group => group.styles), face, faceDefinition(face, !!surface.contour, side));
 }
 
 function canvasContext(canvas: HTMLCanvasElement, width: number, height: number, alpha = false) {
@@ -174,7 +174,7 @@ function qrTile(box: Rect, scaleX: number, scaleY: number) {
 export function faceQrFits(surface: BadgeSurface, face: BadgeFace, qrs: BadgeQrs, side: BadgeSide, pixels: ArtworkSize) {
   const { codes } = faceLayout(surface, face, side);
   return badgeQrFields.every(field => {
-    if (!faceQrContent(face, !!surface.contour, field)) return true;
+    if (!faceQrContent(face, !!surface.contour, side, field)) return true;
     const qr = qrs[field];
     if (!qr) return false;
     const box = codes?.[field];
@@ -184,10 +184,10 @@ export function faceQrFits(surface: BadgeSurface, face: BadgeFace, qrs: BadgeQrs
 
 export async function renderFace(canvas: HTMLCanvasElement, physical: BadgeSurface, face: BadgeFace,
   assets: FaceArt, qrs: BadgeQrs, font: string, resolution: number | ArtworkSize,
-  side: BadgeSide, signal: AbortSignal, contourColor = face.background) {
+  side: BadgeSide, signal: AbortSignal, contourColors?: ContourColors) {
   const { width, height } = physical;
   const layout = faceLayout(physical, face, side);
-  const definition = faceDefinition(face, !!physical.contour);
+  const definition = faceDefinition(face, !!physical.contour, side);
   const codes = badgeQrFields.flatMap(field => {
     const qr = qrs[field], box = layout.codes?.[field];
     return qr && box && definition.fields.includes(field) ? [{ qr, box }] : [];
@@ -202,14 +202,14 @@ export async function renderFace(canvas: HTMLCanvasElement, physical: BadgeSurfa
   try {
     for (const { qr, size } of tiles) prepared.push(await badgeQrImage(qr, size, signal));
     signal.throwIfAborted();
-    paintFace(canvas, physical, face, assets, font, pixels, side, contourColor, { layout, definition }, tiles, prepared);
+    paintFace(canvas, physical, face, assets, font, pixels, side, contourColors, { layout, definition }, tiles, prepared);
   } finally {
     for (const { dispose } of prepared) dispose();
   }
 }
 
 function paintFace(canvas: HTMLCanvasElement, physical: BadgeSurface, face: BadgeFace, assets: FaceArt, font: string,
-  pixels: ArtworkSize, side: BadgeSide, contourColor: string,
+  pixels: ArtworkSize, side: BadgeSide, contourColors: ContourColors | undefined,
   { layout, definition }: { layout: ReturnType<typeof faceLayout>; definition: FaceDefinition },
   tiles: readonly { x: number; y: number; size: number }[], images: readonly { image: HTMLImageElement }[]) {
   const { width, height } = physical;
@@ -222,6 +222,7 @@ function paintFace(canvas: HTMLCanvasElement, physical: BadgeSurface, face: Badg
   const clip = faceCutout(physical, side);
   context.clip(clip, 'evenodd');
   const contourFront = !!physical.contour && side === 'front' && !layout.artwork;
+  const contourColor = contourColors?.color ?? face.background;
   const base = contourFront ? contourColor : face.background;
   const background = definition.backgroundImage ? assets.background : undefined;
   context.fillStyle = base;
@@ -232,26 +233,16 @@ function paintFace(canvas: HTMLCanvasElement, physical: BadgeSurface, face: Badg
     drawImage(context, background, surface, fitArtwork(background, surface, 'cover'));
     context.restore();
   }
-  if (contourFront && physical.contour?.nameplate) {
-    const plate = faceRect(physical.contour.nameplate, physical, side);
-    context.fillStyle = face.background;
-    context.fillRect(plate.x, plate.y, plate.width, plate.height);
-  }
   if (definition.fields.includes('image') && layout.image && assets.image)
     drawImage(context, assets.image, layout.image, positionArtwork(assets.image, layout.image, faceImagePosition(face, definition)),
       layout.imageRadius);
+  if (layout.nameplate) {
+    const { x, y, width, height } = layout.nameplate;
+    context.fillStyle = contourColors?.nameplateColor ?? '#FFFFFF';
+    context.fillRect(x, y, width, height);
+  }
   if (definition.fields.includes('logo') && layout.logo && assets.logo)
     drawImage(context, assets.logo, layout.logo, fitArtwork(assets.logo, layout.logo, 'contain'));
-  for (const text of filledText(layout.text ?? [], face, definition)) {
-    if (contourFront || background) {
-      context.globalAlpha = 0.88;
-      context.fillStyle = face.background;
-      const { x, y, width, height } = text.box;
-      context.fillRect(x, y, width, height);
-      context.globalAlpha = 1;
-    }
-    drawFaceText(context, measureFaceText(context, text, text.box, shortEdge, font), text.box, text.align, font, face.textColor);
-  }
   for (const group of layout.groups ?? []) {
     const text = filledText(group.styles, face, definition);
     if (!text.length) continue;

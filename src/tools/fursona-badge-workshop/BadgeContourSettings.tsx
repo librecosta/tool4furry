@@ -9,8 +9,9 @@ import { BadgeDimensions, type PhysicalSlider } from './Badge3dSettings';
 import { BadgeColorField } from './BadgeColorField';
 import { BadgeCutoutSettings } from './BadgeCutoutSettings';
 import { BadgeImageImport } from './BadgeImageImport';
-import { badgeLimits, type BadgeFace, type BadgePhysical } from './badge-document';
+import { badgeLimits, contourSource, defaultNameplatePosition, type BadgeFace, type BadgePhysical } from './badge-document';
 import { badgeSurface, contourMinimumLength } from './badge-outline';
+import { BadgePositionPad } from './BadgePositionPad';
 import type { BadgeCutoutControls } from './use-badge-cutout';
 import type { BadgeImages } from './use-badge-images';
 import s from './workshop.module.scss';
@@ -33,8 +34,7 @@ export function BadgeContourSettings({ physical, front, images, cutout, useChara
 }) {
   const [draft, setDraft] = useState<{ field: NumericSetting; value: number }>();
   const { contour, contourIssue, contourSettings: settings } = physical;
-  const isCharacter = front.imageComposition.placement === 'character';
-  const image = isCharacter ? front.image : undefined;
+  const image = contourSource(front);
   const canEditContour = image && contour?.sourceId === image.id && !contourIssue;
   const label = t('fursona-badge-workshop.contourLength');
   const length = physical.contourLength ?? Math.max(physical.width, physical.height);
@@ -50,7 +50,7 @@ export function BadgeContourSettings({ physical, front, images, cutout, useChara
 
   return <>
     <BadgeImageImport target={['front', 'image']} reference={image} images={images} asCharacter t={t} />
-    {!isCharacter && front.image && <Button size="compact" onClick={useCharacter}>
+    {!image && !front.fullArtwork && front.image && <Button size="compact" onClick={useCharacter}>
       {t('fursona-badge-workshop.useCharacterImage')}
     </Button>}
     {image && contourIssue && <>
@@ -80,6 +80,16 @@ export function BadgeContourSettings({ physical, front, images, cutout, useChara
         commit={() => commitPhysical('contourColor')} />
       <SwitchField label={t('fursona-badge-workshop.contourNameplate')} checked={settings.nameplate}
         onCheckedChange={nameplate => update(current => ({ ...current, contourSettings: { ...current.contourSettings, nameplate } }))} />
+      {settings.nameplate && <>
+        <BadgePositionPad label={t('fursona-badge-workshop.nameplatePosition')} value={settings.nameplatePosition}
+          initial={defaultNameplatePosition} t={t} change={nameplatePosition => update(current => ({
+            ...current, contourSettings: { ...current.contourSettings, nameplatePosition },
+          }))} />
+        <BadgeColorField label={t('fursona-badge-workshop.nameplateColor')} color={settings.nameplateColor} t={t} locale={locale}
+          change={nameplateColor => editPhysical(current => ({
+            ...current, contourSettings: { ...current.contourSettings, nameplateColor },
+          }), 'nameplateColor')} commit={() => commitPhysical('nameplateColor')} />
+      </>}
     </>}
   </>;
 }

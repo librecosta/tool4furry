@@ -240,6 +240,34 @@ function fitContent({ width, height }: Grid, points: readonly OutlinePoint[], fi
   return best;
 }
 
+function placeNameplate(pixels: readonly OutlinePoint[], subject: OutlineRect, plate: Pick<OutlineRect, 'width' | 'height'>,
+  [nx, ny]: OutlinePoint, inset: number, [holeX, holeY]: OutlinePoint, tab: number): OutlineRect | undefined {
+  const { width, height } = plate;
+  const x = subject.x + subject.width * (1 + nx) / 2 - width / 2;
+  const y = subject.y + subject.height * (1 + ny) / 2 - height / 2 + ny * (height / 2 - inset);
+  let closest = Infinity;
+  let position: OutlinePoint | undefined;
+  // The plate may approach the tab from either side or below, with solid overlap into the subject.
+  for (const [minX, maxX, minY] of [
+    [-Infinity, Infinity, holeY + tab],
+    [-Infinity, holeX - tab - width, -Infinity],
+    [holeX + tab, Infinity, -Infinity],
+  ]) {
+    for (const [px, py] of pixels) {
+      const left = Math.max(minX, px - width + inset), right = Math.min(maxX, px - inset);
+      const top = Math.max(minY, py - height + inset), bottom = py - inset;
+      if (left > right || top > bottom) continue;
+      const nextX = Math.max(left, Math.min(right, x)), nextY = Math.max(top, Math.min(bottom, y));
+      const distance = (nextX - x) ** 2 + (nextY - y) ** 2;
+      if (distance >= closest) continue;
+      if (distance === 0) return { x, y, width, height };
+      closest = distance;
+      position = [nextX, nextY];
+    }
+  }
+  return position && { x: position[0], y: position[1], width, height };
+}
+
 export function extractBadgeContour(grid: Grid, settings: ContourSettings, size: number, sourceId: string): BadgeContour | undefined {
   // Scale the old raster floors and padding with the alpha sample density.
   // The physical margin and hole tab still use the same mm-to-pixel conversion.
@@ -258,21 +286,22 @@ export function extractBadgeContour(grid: Grid, settings: ContourSettings, size:
   const width = w + 2 * pad, height = h + 2 * pad + plateHeight;
   const raster: Grid = { width, height, pixels: new Uint8ClampedArray(width * height) };
   const dx = pad - left, dy = pad - top;
-  let upper = pixels[0], lower = pixels[0];
+  let upper = pixels[0];
   const center = (left + right) / 2;
   const distance = (x: number) => Math.abs(x - center) * 0.22;
   for (const [x, y] of pixels) {
     raster.pixels[(y + dy) * width + x + dx] = 255;
     if (y + distance(x) < upper[1] + distance(upper[0])) upper = [x, y];
-    if (y - distance(x) > lower[1] - distance(lower[0])) lower = [x, y];
   }
   const hole: OutlinePoint = [upper[0] + dx + 0.5, upper[1] + dy - tab * 0.58];
   let nameplate: OutlineRect | undefined;
   if (settings.nameplate) {
-    const x = lower[0] + dx - plateWidth / 2;
-    const y = lower[1] + dy - Math.max(2 * pixelScale, 2 * unit);
-    fill(raster, { x, y, width: plateWidth, height: plateHeight });
-    nameplate = { x: x + 3 * unit, y: y + 3 * unit, width: plateWidth - 6 * unit, height: plateHeight - 5 * unit };
+    const plate = placeNameplate(pixels, { x: left, y: top, width: w, height: h },
+      { width: plateWidth, height: plateHeight }, settings.nameplatePosition,
+      Math.max(2 * pixelScale, 2 * unit), [hole[0] - dx, hole[1] - dy], tab);
+    if (!plate) return;
+    nameplate = { ...plate, x: plate.x + dx, y: plate.y + dy };
+    fill(raster, nameplate);
   }
   // Add the tab before tracing so the hole and the bridge belong to the same extrusion.
   fill(raster, { x: hole[0] - tab, y: hole[1] - tab, width: tab * 2, height: tab * 2 }, true);

@@ -27,7 +27,6 @@ const example = {
   logo: sampleReference,
   content: {
     name: 'Kiri', text1: 'Forest courier', text2: 'Always taking the scenic route.',
-    description: 'A fox who takes the scenic route.',
     qr1Title: 'Portfolio', qr2Title: 'Contact',
     qr1: 'https://example.org/kiri', qr2: 'https://example.org/contact',
   },
@@ -147,7 +146,7 @@ export function BadgeFaceChoices({ side, face, orientation, hasContour, edit, t 
       </span>
     </Button>}
     <Button className={s.artworkChoice} size="compact" aria-pressed={full}
-      onClick={() => edit(current => placeBadgeImage(current, 'full'))}>
+      onClick={() => edit(current => placeBadgeImage(current, 'full', hasContour && side === 'front'))}>
       <span className={s.choiceContent}>
         <span className={s.thumbnail}><ImageSquareIcon size={28} aria-hidden /></span>
         {t('fursona-badge-workshop.fullArtwork')}

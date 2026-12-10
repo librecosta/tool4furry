@@ -312,6 +312,78 @@
     gap: var(--t4f-space-4);
   }
 
+  .positionField {
+    display: grid;
+    justify-items: center;
+    gap: var(--t4f-space-8);
+    padding-block-end: var(--t4f-space-8);
+  }
+
+  .positionHeader {
+    inline-size: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t4f-space-4);
+  }
+
+  .positionPad {
+    position: relative;
+    inline-size: min(5.75rem, 100%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    cursor: crosshair;
+    touch-action: none;
+
+    &:focus-visible { outline: 2px solid var(--t4f-focus); }
+  }
+
+  .positionPlane {
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: var(--t4f-control-selected);
+    pointer-events: none;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      background: var(--t4f-border-strong);
+      pointer-events: none;
+    }
+
+    &::before { inset: 50% 0 auto; block-size: 1px; }
+    &::after { inset: 0 auto 0 50%; inline-size: 1px; }
+  }
+
+  .positionOrigin,
+  .positionThumb {
+    position: absolute;
+    border-radius: 50%;
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  .positionOrigin {
+    inset: 50% auto auto 50%;
+    z-index: 1;
+    inline-size: 5px;
+    block-size: 5px;
+    background: var(--t4f-text-secondary);
+  }
+
+  .positionThumb {
+    z-index: 2;
+    inline-size: 14px;
+    block-size: 14px;
+    border: 2px solid var(--t4f-surface-floating);
+    background: var(--t4f-text-secondary);
+    box-shadow: var(--t4f-shadow-soft);
+
+    @media (forced-colors: active) { background: Highlight; forced-color-adjust: none; }
+  }
+
   .cornerTools {
     --tool-size: var(--t4f-compact-button-height, 34px);
     --rail-size: calc(var(--tool-size) + 2 * var(--t4f-space-4));
@@ -358,7 +430,7 @@
     > button:nth-child(2) { grid-area: 1 / 2; }
   }
 
-  .cameraHint {
+  .viewportHint {
     position: absolute;
     inset-block-end: var(--t4f-space-12);
     left: var(--t4f-space-12);
@@ -372,7 +444,10 @@
     line-height: 1.45;
     pointer-events: none;
 
-    @media (max-width: 36rem) { inset-block-end: 3.625rem; }
+    @media (max-width: 36rem) {
+      &[data-camera] { inset-block-end: 3.625rem; }
+      &:not([data-camera]) { max-inline-size: min(55%, 13rem); }
+    }
   }
 
   .appearanceCorner {

@@ -10,7 +10,7 @@ export type BadgeSize = keyof typeof badgeSizes | 'custom';
 export type Orientation = 'portrait' | 'landscape';
 export type BadgeSide = 'front' | 'back';
 export type WorkshopView = '3d' | BadgeSide | 'lanyard';
-export type ImageSlot = 'image' | 'backgroundImage' | 'logo' | BadgeQrField;
+export type ImageSlot = 'image' | 'fullArtwork' | 'backgroundImage' | 'logo' | BadgeQrField;
 export type LanyardSide = 'outer' | 'inner';
 export type BadgeImageTarget = readonly [BadgeSide, ImageSlot] | readonly [LanyardSide, 'pattern'];
 export type Finish = 'glossy' | 'matte' | 'frosted' | 'grain' | 'rubber';
@@ -27,7 +27,16 @@ export type BadgeContour = Readonly<{
   holeClearance: number;
   sourceId: string;
 }>;
-export type ContourSettings = Readonly<{ margin: number; smoothing: number; nameplate: boolean; color: string }>;
+export type ContourSettings = Readonly<{
+  margin: number;
+  smoothing: number;
+  color: string;
+  nameplate: boolean;
+  nameplateColor: string;
+  nameplatePosition: OutlinePoint;
+}>;
+export const defaultNameplatePosition: OutlinePoint = [0, 1];
+export const defaultContourQr = { position: [0, 0] as OutlinePoint, size: 85 };
 export const badgeTemplates = ['minimal', 'portrait', 'identity', 'poster', 'character', 'single-qr', 'dual-qr', 'contact'] as const;
 export type BadgeTemplate = (typeof badgeTemplates)[number];
 
@@ -87,16 +96,18 @@ export type ImageWindow = Readonly<typeof defaultImageWindow>;
 export const posterInk = '#F7F4ED';
 export const badgeQrFields = ['qr1', 'qr2'] as const;
 export type BadgeQrField = (typeof badgeQrFields)[number];
-export type FaceTextField = 'name' | 'text1' | 'text2' | 'species' | 'description' | 'qr1Title' | 'qr2Title';
+export type FaceTextField = 'name' | 'text1' | 'text2' | 'contourText' | 'qr1Title' | 'qr2Title';
 export type BadgeFace = BadgeColors & Readonly<{
   template: BadgeTemplate;
   image?: ImageReference;
+  fullArtwork?: Readonly<{ image?: ImageReference }>;
   logo?: ImageReference;
   originalImage?: ImageReference;
   backgroundImage?: ImageReference;
   backgroundOpacity?: number;
   content: Readonly<Partial<Record<FaceTextField | BadgeQrField, string>>>;
   qrAppearance?: Readonly<Partial<Record<BadgeQrField, BadgeQrAppearance>>>;
+  contourQr?: Readonly<typeof defaultContourQr>;
   imageComposition: ImageComposition;
   alternateComposition?: ImageComposition;
   imageWindow?: ImageWindow;
@@ -148,7 +159,10 @@ export type BadgeDocument = Readonly<{
 
 const defaultDetails = {
   shape: 'rectangle' as const, thickness: 1.2, cornerRadius: 4, hole: { radius: 2.6, topInset: 7 },
-  contourSettings: { margin: 3, smoothing: badgeLimits.contourSmoothing.initial, nameplate: false, color: '#E6DAC8' },
+  contourSettings: {
+    margin: 3, smoothing: badgeLimits.contourSmoothing.initial, color: '#FFFFFF',
+    nameplate: true, nameplateColor: '#FFFFFF', nameplatePosition: defaultNameplatePosition,
+  },
 };
 const holeMargin = 2;
 
@@ -201,10 +215,28 @@ export function imageComposition(placement: ImageComposition['placement'] = 'cha
   return { placement, scale: 1, offsetX: 0, offsetY: 0 };
 }
 
-export function placeBadgeImage(face: BadgeFace, placement: ImageComposition['placement']): BadgeFace {
+export function placeBadgeImage(face: BadgeFace, placement: ImageComposition['placement'], keepCharacter = false): BadgeFace {
   if (face.imageComposition.placement === placement) return face;
   return { ...face, imageComposition: face.alternateComposition ?? imageComposition(placement),
-    alternateComposition: face.imageComposition };
+    alternateComposition: face.imageComposition,
+    fullArtwork: keepCharacter && placement === 'full' ? face.fullArtwork ?? { image: face.image } : face.fullArtwork };
+}
+
+export function faceImageSlot(face: BadgeFace) {
+  return face.imageComposition.placement === 'full' && face.fullArtwork ? 'fullArtwork' : 'image';
+}
+
+export function faceImageReference(face: BadgeFace) {
+  return faceImageSlot(face) === 'fullArtwork' ? face.fullArtwork?.image : face.image;
+}
+
+export function faceBackgroundReference(face: BadgeFace, hasContour: boolean) {
+  const reference = face.backgroundImage;
+  return hasContour && reference?.id === defaultBadgeBackground.id ? undefined : reference;
+}
+
+export function contourSource(front: BadgeFace) {
+  return front.imageComposition.placement === 'character' || front.fullArtwork ? front.image : undefined;
 }
 
 const defaultFace = {

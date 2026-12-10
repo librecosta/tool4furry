@@ -7,7 +7,7 @@ import { packZip, ZipFailure } from '../image-converter/zip';
 import { faceQrFits, faceText, renderFace, renderLanyard, type ArtworkSize } from './artwork';
 import { artPixels, badgeSides, effectiveLanyardPrint, lanyardSides, lanyardSize,
   type BadgeExport } from './badge-export-spec';
-import type { BadgeDocument, BadgeSide, ImageReference } from './badge-document';
+import { faceBackgroundReference, faceImageReference, type BadgeDocument, type BadgeSide, type ImageReference } from './badge-document';
 import { badgeSurface } from './badge-outline';
 import { encodeBadgeQr } from './badge-qr';
 import { faceQrContent } from './badge-template-layout';
@@ -87,15 +87,16 @@ export async function exportArtwork(design: BadgeDocument, options: Exclude<Badg
   async function faceImage(side: BadgeSide) {
     const face = design[side];
     const qrs = {
-      qr1: encodeBadgeQr(faceQrContent(face, !!surface.contour, 'qr1'), face.qrAppearance?.qr1, face.textColor, bitmap(face.qrAppearance?.qr1?.image)),
-      qr2: encodeBadgeQr(faceQrContent(face, !!surface.contour, 'qr2'), face.qrAppearance?.qr2, face.textColor, bitmap(face.qrAppearance?.qr2?.image)),
+      qr1: encodeBadgeQr(faceQrContent(face, !!surface.contour, side, 'qr1'), face.qrAppearance?.qr1, face.textColor, bitmap(face.qrAppearance?.qr1?.image)),
+      qr2: encodeBadgeQr(faceQrContent(face, !!surface.contour, side, 'qr2'), face.qrAppearance?.qr2, face.textColor, bitmap(face.qrAppearance?.qr2?.image)),
     };
     if (qrs.qr1 === null || qrs.qr2 === null) fail('fursona-badge-workshop.exportQrInvalid');
     if (!faceQrFits(surface, face, qrs, side, pixels)) fail('fursona-badge-workshop.exportQrDensity');
     await prepareFont(font, faceText(surface, face, side).map(line => line.value).join(' '), [500, 700], signal);
     return encode(pixels, format, quality, resources => paintArtwork(pixels, resources, async canvas => {
-      await renderFace(canvas, surface, face, { image: bitmap(face.image), background: bitmap(face.backgroundImage), logo: bitmap(face.logo) },
-        qrs, font, pixels, side, signal, design.physical.contourSettings.color);
+      await renderFace(canvas, surface, face,
+        { image: bitmap(faceImageReference(face)), background: bitmap(faceBackgroundReference(face, !!surface.contour)), logo: bitmap(face.logo) },
+        qrs, font, pixels, side, signal, design.physical.contourSettings);
       if (format === 'jpeg') {
         const context = canvas.getContext('2d')!;
         context.globalCompositeOperation = 'destination-over';

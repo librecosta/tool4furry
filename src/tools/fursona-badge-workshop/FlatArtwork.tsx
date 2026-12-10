@@ -116,6 +116,9 @@ export function FlatArtwork({ canvas, id, label, active, width, height, clipPath
         <CanvasToolButton label={panLabel} icon={HandPalmIcon} pressed={panning} onClick={() => setPanning(true)} />
       </div>
       {settings}
+      {id === 'front' && active && drag && !panning && <p className={s.viewportHint}>
+        {t('fursona-badge-workshop.imageDragHint')}
+      </p>}
       <div className={`${s.viewportTools} ${s.viewportActions}`} role="group" aria-label={t('fursona-badge-workshop.canvasZoom')}>
         <CanvasToolButton label={out} icon={MinusIcon} disabled={zoom === 100} onClick={() => setZoom(value => value - 25)} />
         <Tooltip content={reset}><Button aria-label={reset} variant="ghost" size="compact" className={s.zoomValue} onClick={() => {

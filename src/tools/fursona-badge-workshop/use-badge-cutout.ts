@@ -59,7 +59,8 @@ export function useBadgeCutout(images: BadgeImages, latest: RefObject<BadgeHisto
         }
       });
       const current = latest.current.present[side];
-      if (signal.aborted || current.image?.id !== previous.id || current.imageComposition.placement !== 'character' ||
+      if (signal.aborted || current.image?.id !== previous.id ||
+        (current.imageComposition.placement !== 'character' && !current.fullArtwork) ||
         images.replacing(side)) {
         next.close();
         return;

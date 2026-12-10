@@ -45,7 +45,7 @@ export function ImageThumbnail({ bitmap }: { bitmap?: ImageBitmap }) {
 }
 
 export function BadgeImageImport({ target, reference: source, images, asCharacter, compact, label, t }: {
-  target: readonly [BadgeSide, 'image' | 'logo' | BadgeQrField] | readonly [LanyardSide, 'pattern'];
+  target: readonly [BadgeSide, 'image' | 'fullArtwork' | 'logo' | BadgeQrField] | readonly [LanyardSide, 'pattern'];
   reference?: ImageReference; images: BadgeImages; asCharacter?: boolean;
   compact?: boolean; label?: PlainMessageKey; t: Translate;
 }) {
@@ -55,7 +55,7 @@ export function BadgeImageImport({ target, reference: source, images, asCharacte
   const [rejectedName, setRejectedName] = useState<string>();
   const status = images.status[imageTargetKey(target)];
   const slot = target[1];
-  const labels = importLabels[slot === 'qr1' || slot === 'qr2' ? 'image' : slot];
+  const labels = importLabels[slot === 'pattern' || slot === 'logo' ? slot : 'image'];
   const reference = images.visibleReference(source);
   const name = reference?.id === defaultBadgeCharacter.id ? t('fursona-badge-workshop.sampleTiger') : reference?.name;
   const remove = () => {

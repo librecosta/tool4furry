@@ -49,7 +49,7 @@ function paint(canvas: HTMLCanvasElement, text: string, draw: (font: string) => 
 
 function useFaceArtwork(side: BadgeSide, target: RefObject<HTMLCanvasElement | null>,
   scene: RefObject<BadgeScene | null>, surface: BadgeSurface, face: BadgeFace, assets: FaceArt, qrs: BadgeQrs,
-  contourColor?: string) {
+  color?: string, nameplateColor?: string) {
   const pending = useRef<Promise<void>>(null);
   const { image, background, logo } = assets;
   useEffect(() => {
@@ -61,7 +61,8 @@ function useFaceArtwork(side: BadgeSide, target: RefObject<HTMLCanvasElement | n
       controller?.abort();
       controller = new AbortController();
       const { signal } = controller;
-      pending.current = renderFace(canvas, surface, face, { image, background, logo }, qrs, font, 960, side, signal, contourColor)
+      pending.current = renderFace(canvas, surface, face, { image, background, logo }, qrs, font, 960, side, signal,
+        { color, nameplateColor })
         .then(() => {
           if (!signal.aborted) scene.current?.updateArtwork(side);
         }, () => {});
@@ -70,7 +71,7 @@ function useFaceArtwork(side: BadgeSide, target: RefObject<HTMLCanvasElement | n
       stopFonts();
       controller?.abort();
     };
-  }, [side, target, scene, surface, face, image, background, logo, contourColor, qrs]);
+  }, [side, target, scene, surface, face, image, background, logo, color, nameplateColor, qrs]);
   return pending;
 }
 
@@ -127,7 +128,7 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   const { width: badgeWidth, height: badgeHeight, orientation, shape, cornerRadius, thickness, hole, contour, contourLength } = physical;
   const surface = useMemo(() => badgeSurface({ width: badgeWidth, height: badgeHeight, orientation,
     shape, cornerRadius, hole, contour, contourLength }), [badgeWidth, badgeHeight, orientation, shape, cornerRadius, hole, contour, contourLength]);
-  const contourColor = surface.contour ? physical.contourSettings.color : undefined;
+  const contourColors = surface.contour ? physical.contourSettings : undefined;
   const { lighting, background } = observation;
   const { width, length, visible, hardware, hardwareColor, reuseOuter } = design.lanyard;
   const { radius: holeRadius, topInset } = surface.hole;
@@ -168,8 +169,9 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
   useEffect(() => scene.current?.setFinish(finish), [finish]);
   useEffect(() => scene.current?.setLighting(lighting), [lighting]);
   useEffect(() => scene.current?.setBackground(background), [background]);
-  const frontPaint = useFaceArtwork('front', front, scene, surface, design.front, art.front, qrs.front, contourColor);
-  const backPaint = useFaceArtwork('back', back, scene, surface, design.back, art.back, qrs.back, contourColor);
+  const frontPaint = useFaceArtwork('front', front, scene, surface, design.front, art.front, qrs.front, contourColors?.color,
+    contourColors?.nameplateColor);
+  const backPaint = useFaceArtwork('back', back, scene, surface, design.back, art.back, qrs.back, contourColors?.color);
   useLanyardArtwork('outer', outer, repaintRibbon, scene, width, design.lanyard.outer, patterns.outer);
   useLanyardArtwork('inner', inner, repaintRibbon, scene, width, reuseOuter ? null : design.lanyard.inner,
     reuseOuter ? undefined : patterns.inner);
@@ -216,10 +218,11 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
         </div>
         <BadgeAppearanceTools finish={finish} observation={observation}
           changeFinish={changeFinish} changeObservation={changeObservation} t={t} />
-        <p className={s.cameraHint}>
-          <span>{t('fursona-badge-workshop.rotateHint')}</span>
+        {!unavailable && <p className={s.viewportHint} data-camera>
+          {mode === 'rotate' && <span>{t('fursona-badge-workshop.rotateHint')}</span>}
           <span>{t('fursona-badge-workshop.panHint')}</span>
-        </p>
+          <span>{t('fursona-badge-workshop.zoomHint')}</span>
+        </p>}
         {shapeTools}
       </>}
       <FlatArtwork id="front" canvas={front} label={t('fursona-badge-workshop.front')} active={activeView === 'front'}

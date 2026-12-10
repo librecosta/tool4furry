@@ -115,8 +115,8 @@ describe('badge artwork layout', () => {
       const full = placeBadgeImage(face, 'full');
       expect(faceLayout(physical, full)).toEqual({ artwork: true, image: { x: 0, y: 0, width: physical.width, height: physical.height } });
       expect(faceText(physical, full, 'back')).toHaveLength(0);
-      expect(faceQrContent(full, false, 'qr1')).toBe('');
-      expect(faceQrContent(full, false, 'qr2')).toBe('');
+      expect(faceQrContent(full, false, 'back', 'qr1')).toBe('');
+      expect(faceQrContent(full, false, 'back', 'qr2')).toBe('');
     }
   });
 
@@ -132,17 +132,17 @@ describe('badge artwork layout', () => {
         const distinct = new Set();
         for (const template of badgeTemplates) {
           const face: BadgeFace = { ...initialBadge.front, template, image: photo, logo, content };
-          const definition = faceDefinition(face, false);
+          const definition = faceDefinition(face, false, 'front');
           const layout = faceLayout(physical, face);
-          const { image, logo: logoBox, text, codes, groups = [] } = layout;
+          const { image, logo: logoBox, codes, groups = [] } = layout;
           expect(layout).toEqual(faceLayout(physical, { ...face, content: {} }));
           expect(faceText(physical, { ...face, content: {} }, 'front')).toHaveLength(0);
           expect(new Set([
             ...(image ? ['image'] : []), ...(logoBox ? ['logo'] : []),
-            ...Object.keys(codes ?? {}), ...(text ?? []).map(slot => slot.field), ...groups.flatMap(group => group.styles.map(style => style.field)),
+            ...Object.keys(codes ?? {}), ...groups.flatMap(group => group.styles.map(style => style.field)),
           ])).toEqual(new Set(definition.fields));
-          distinct.add(JSON.stringify([image, logoBox, codes, text?.map(slot => slot.box), groups.map(group => group.box)]));
-          const boxes = [image, logoBox, ...Object.values(codes ?? {}), ...(text ?? []).map(slot => slot.box), ...groups.map(group => group.box)]
+          distinct.add(JSON.stringify([image, logoBox, codes, groups.map(group => group.box)]));
+          const boxes = [image, logoBox, ...Object.values(codes ?? {}), ...groups.map(group => group.box)]
             .filter((box): box is Rect => !!box);
           for (const [index, box] of boxes.entries()) {
             expect(box.x).toBeGreaterThanOrEqual(0);
@@ -219,11 +219,11 @@ describe('badge artwork layout', () => {
   it('resolves full-bleed poster and character framing defaults through their template contracts', () => {
     const poster = { ...initialBadge.front, template: 'poster' as const };
     const character = { ...initialBadge.front, template: 'character' as const };
-    expect(faceImagePosition(poster, faceDefinition(poster, false)).fit).toBe('cover');
-    expect(faceImagePosition(character, faceDefinition(character, false)).fit).toBe('contain');
-    expect(faceImagePosition(poster, faceDefinition(poster, true)).fit).toBe('contain');
-    expect(faceTextColor(poster, faceDefinition(poster, false))).toBe(badgeThemes.paper.background);
-    expect(faceTextColor(character, faceDefinition(character, false))).toBe(badgeThemes.paper.textColor);
+    expect(faceImagePosition(poster, faceDefinition(poster, false, 'front')).fit).toBe('cover');
+    expect(faceImagePosition(character, faceDefinition(character, false, 'front')).fit).toBe('contain');
+    expect(faceImagePosition(poster, faceDefinition(poster, true, 'front')).fit).toBe('contain');
+    expect(faceTextColor(poster, faceDefinition(poster, false, 'front'))).toBe(badgeThemes.paper.background);
+    expect(faceTextColor(character, faceDefinition(character, false, 'front'))).toBe(badgeThemes.paper.textColor);
   });
 
   it('restores both image framings when toggling full artwork', () => {

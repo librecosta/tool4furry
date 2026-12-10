@@ -1,5 +1,6 @@
 import { Popover } from '@base-ui/react/popover';
 import { QrCodeIcon } from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
 import type { Translate } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
 import { SwitchField } from '../../ui/SwitchField';
@@ -25,10 +26,10 @@ function thumbnail(style: BadgeQrStyle) {
   return url;
 }
 
-export function BadgeQrSettings({ label, setting, side, field, images, change, commit, locale, t }: {
+export function BadgeQrSettings({ label, setting, side, field, images, change, commit, locale, t, children }: {
   label: string; setting: BadgeQrAppearance; locale: string; t: Translate;
   side: BadgeSide; field: BadgeQrField; images: BadgeImages;
-  change: (update: Partial<BadgeQrAppearance>, grouped?: boolean) => void; commit: () => void;
+  change: (update: Partial<BadgeQrAppearance>, grouped?: boolean) => void; commit: () => void; children?: ReactNode;
 }) {
   const paint = styleRegistry[setting.style].defaults().appearance.body;
   return <Popover.Root>
@@ -63,6 +64,7 @@ export function BadgeQrSettings({ label, setting, side, field, images, change, c
           </>}
           {setting.style === 'c2' && <BadgeImageImport compact target={[side, field]} reference={setting.image}
             images={images} label="fursona-badge-workshop.importQrImage" t={t} />}
+          {children}
         </Popover.Popup>
       </Popover.Positioner>
     </Popover.Portal>

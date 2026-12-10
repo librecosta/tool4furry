@@ -30,7 +30,7 @@ export function BadgeShapeTools({ shape, selectShape, commitPending, t, settings
     const next = shapeTools.find(tool => triggerId(tool.value) === details.trigger?.id);
     if (!next) return;
     setMenu(next);
-    if (next.value !== 'shared' && next.value !== shape) selectShape(next.value);
+    if (next.value !== 'shared') selectShape(next.value);
   }}>
     <div ref={toolbar} className={`${s.viewportTools} ${s.shapeTools}`} role="group"
       aria-label={t('fursona-badge-workshop.shape')}>

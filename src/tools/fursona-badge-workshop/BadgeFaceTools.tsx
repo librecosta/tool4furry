@@ -11,7 +11,8 @@ import { BadgeColorField } from './BadgeColorField';
 import { BadgeCutoutSettings } from './BadgeCutoutSettings';
 import { BadgeFaceChoices, BadgeThemeChoices } from './BadgeFaceChoices';
 import { BadgeImageImport } from './BadgeImageImport';
-import { defaultImageWindow, imageComposition, type BadgeFace, type BadgeSide, type ImageComposition, type Orientation } from './badge-document';
+import { defaultImageWindow, faceBackgroundReference, faceImageReference, faceImageSlot, imageComposition, type BadgeFace, type BadgeSide,
+  type ImageComposition, type Orientation } from './badge-document';
 import { faceImagePosition, faceTextColor, type FaceDefinition } from './badge-template-layout';
 import type { BadgeCutoutControls } from './use-badge-cutout';
 import type { BadgeImages } from './use-badge-images';
@@ -48,6 +49,7 @@ function FaceAssets({ side, face, definition, images, cutout, edit, commit, loca
   const { placement, scale } = face.imageComposition;
   const { fit } = faceImagePosition(face, definition);
   const full = placement === 'full';
+  const image = faceImageReference(face);
   const ownCutout = cutout.status?.side === side;
   const cutoutOpen = showCutout || ownCutout;
   const composition = (changes: Partial<ImageComposition>, group?: string) =>
@@ -55,9 +57,9 @@ function FaceAssets({ side, face, definition, images, cutout, edit, commit, loca
 
   return <>
     {definition.fields.includes('image') && <>
-      <BadgeImageImport compact target={[side, 'image']} reference={face.image} images={images} t={t}
+      <BadgeImageImport compact target={[side, faceImageSlot(face)]} reference={image} images={images} t={t}
         label={full ? 'fursona-badge-workshop.importFullArt' : 'fursona-badge-workshop.importCharacter'} />
-      {images.visibleReference(face.image) && <>
+      {images.visibleReference(image) && <>
         <SegmentedControl label={t('fursona-badge-workshop.imageFit')} value={fit} layout="fill" density="compact"
           items={[
             { value: 'contain', label: t('fursona-badge-workshop.contain') },
@@ -121,7 +123,7 @@ export function BadgeFaceTools({ orientation, hasContour, commitPending, ...sett
                   ...current, [definition.poster && field === 'textColor' ? 'posterTextColor' : field]: value,
                 }), field)} commit={() => commit(field)} />)}
               {definition.backgroundImage &&
-                <BadgeBackgroundSettings side={side} reference={face.backgroundImage} opacity={face.backgroundOpacity ?? 100}
+                <BadgeBackgroundSettings side={side} reference={faceBackgroundReference(face, hasContour)} opacity={face.backgroundOpacity ?? 100}
                   images={images} locale={locale} t={t}
                   changeOpacity={value => edit(current => ({ ...current, backgroundOpacity: value }), 'backgroundOpacity')}
                   commitOpacity={() => commit('backgroundOpacity')} />}
