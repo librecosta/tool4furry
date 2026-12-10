@@ -13,8 +13,8 @@ export type BadgeSurface = {
   contour?: BadgeContour;
 };
 
-export function contourMinimumLength(contour: BadgeContour) {
-  return Math.max(30, Math.ceil(3.5 / contour.holeClearance));
+export function contourMinimumLength({ holeClearance }: Pick<BadgeContour, 'holeClearance'>) {
+  return Math.max(30, Math.ceil(3.5 / holeClearance));
 }
 
 export function badgeSurface(input: BadgeOutlineInput): BadgeSurface {

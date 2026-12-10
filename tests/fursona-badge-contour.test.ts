@@ -2,7 +2,7 @@ import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { encodeBadgeQr, faceLayout } from '../src/tools/fursona-badge-workshop/artwork';
 import { extractBadgeContour, insideOutline } from '../src/tools/fursona-badge-workshop/badge-contour';
-import { badgePhysical, initialBadge } from '../src/tools/fursona-badge-workshop/badge-document';
+import { badgePhysical, initialBadge, type BadgeContour } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeHistory, initialHistory, referencedBadgeImages } from '../src/tools/fursona-badge-workshop/badge-history';
 import { badgeSurface, faceRect } from '../src/tools/fursona-badge-workshop/badge-outline';
 import { badgeGeometry } from '../src/tools/fursona-badge-workshop/geometry';
@@ -37,6 +37,44 @@ describe('contour badges', () => {
     expect(extractBadgeContour(grid, { ...settings, nameplate: true }, 100, 'original')?.nameplate).toBeDefined();
     expect(extractBadgeContour({ ...grid, pixels: new Uint8ClampedArray(width * height).fill(255) },
       settings, 100, 'opaque')).toBeUndefined();
+  });
+
+  it('rounds sharp corners progressively without changing the longest edge or losing the attachment hole', () => {
+    const subject = [[0.16, 0.43], [0.14, 0.1], [0.4, 0.38], [0.57, 0.34], [0.83, 0.08], [0.78, 0.44],
+      [0.89, 0.56], [0.75, 0.61], [0.85, 0.71], [0.72, 0.75], [0.59, 0.92], [0.37, 0.87],
+      [0.17, 0.76], [0.11, 0.63], [0.24, 0.56]] as const;
+    function sample(edge: number) {
+      return { width: edge, height: edge, pixels: Uint8ClampedArray.from({ length: edge ** 2 }, (_, index) =>
+        insideOutline([(index % edge + 0.5) / edge, (Math.floor(index / edge) + 0.5) / edge], subject) ? 255 : 0) };
+    }
+    const highResolution = sample(640);
+    const maxTurn = (contour: BadgeContour) => Math.max(...contour.points.map(([x, y], i) => {
+      const [ax, ay] = contour.points.at(i - 1)!;
+      const [bx, by] = contour.points[(i + 1) % contour.points.length];
+      const dx = (x - ax) * contour.aspect, dy = y - ay;
+      const nextX = (bx - x) * contour.aspect, nextY = by - y;
+      return Math.abs(Math.atan2(dx * nextY - dy * nextX, dx * nextX + dy * nextY));
+    }));
+    const contours = [0, 5, 10, 20].map(smoothing => extractBadgeContour(highResolution, { ...settings, smoothing }, 100, 'sharp')!);
+    const turns = contours.map(maxTurn);
+    for (const contour of contours) {
+      expect(contour.points.length).toBeGreaterThan(20);
+      expect(contour.points.length).toBeLessThanOrEqual(1024);
+      expect(contour.holeClearance * 100).toBeGreaterThan(3.5);
+      expect(insideOutline(contour.hole, contour.points)).toBe(true);
+      const { x, y, width, height } = contour.content;
+      expect(insideOutline([x, y], contour.points)).toBe(true);
+      expect(insideOutline([x + width, y + height], contour.points)).toBe(true);
+      const surface = badgeSurface({ ...initialBadge.physical, shape: 'silhouette', contour, contourLength: 100 });
+      expect(Math.max(surface.width, surface.height)).toBe(100);
+    }
+    expect(new Set(contours.map(contour => JSON.stringify(contour.points))).size).toBe(4);
+    expect(turns[1]).toBeLessThan(turns[0]);
+    expect(turns[2]).toBeLessThan(turns[0]);
+    expect(turns[3]).toBeLessThan(turns[0] / 2);
+    const lowResolution = extractBadgeContour(sample(320), settings, 100, 'sharp')!;
+    expect(Math.abs(lowResolution.aspect - contours[1].aspect)).toBeLessThan(0.02);
+    expect(Math.abs(lowResolution.holeClearance - contours[1].holeClearance) * 100).toBeLessThan(0.5);
   });
 
   it('extrudes silhouette caps, reflects the back and leaves a real through-hole', () => {

@@ -73,7 +73,8 @@ export function BadgeContourSettings({ physical, front, images, cutout, useChara
       <SliderField label={t('fursona-badge-workshop.contourMargin')} value={valueOf('margin', settings.margin)}
         min={1} max={6} step={0.5} unit=" mm" onValueChange={changeNumber('margin')} onValueCommitted={commitNumber('margin')} />
       <SliderField label={t('fursona-badge-workshop.contourSmoothing')} value={valueOf('smoothing', settings.smoothing)}
-        min={0} max={5} step={1} onValueChange={changeNumber('smoothing')} onValueCommitted={commitNumber('smoothing')} />
+        min={badgeLimits.contourSmoothing.min} max={badgeLimits.contourSmoothing.max} step={badgeLimits.contourSmoothing.step}
+        onValueChange={changeNumber('smoothing')} onValueCommitted={commitNumber('smoothing')} />
       <BadgeColorField label={t('fursona-badge-workshop.contourColor')} color={settings.color} t={t} locale={locale}
         change={color => editPhysical(current => ({ ...current, contourSettings: { ...current.contourSettings, color } }), 'contourColor')}
         commit={() => commitPhysical('contourColor')} />

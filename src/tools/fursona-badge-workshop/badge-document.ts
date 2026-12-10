@@ -46,6 +46,7 @@ export const badgeLimits = {
   dimension: { min: 30, max: 250 },
   thickness: { min: 0.5, max: 5, step: 0.1 },
   cornerRadius: 12,
+  contourSmoothing: { min: 0, max: 20, step: 1, initial: 5 },
 } as const;
 
 export type BadgeEdges = Readonly<{ short: number; long: number }>;
@@ -135,7 +136,7 @@ export type BadgeDocument = Readonly<{
 
 const defaultDetails = {
   shape: 'rectangle' as const, thickness: 1.2, cornerRadius: 4, hole: { radius: 2.6, topInset: 7 },
-  contourSettings: { margin: 3, smoothing: 2, nameplate: false, color: '#E6DAC8' },
+  contourSettings: { margin: 3, smoothing: badgeLimits.contourSmoothing.initial, nameplate: false, color: '#E6DAC8' },
 };
 const holeMargin = 2;
 

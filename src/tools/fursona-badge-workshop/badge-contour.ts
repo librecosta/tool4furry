@@ -1,9 +1,11 @@
 import { blurAlpha, outlineCoverage } from '../telegram-sticker-maker/alpha-effects';
-import type { BadgeContour, ContourSettings, OutlinePoint, OutlineRect } from './badge-document';
+import { badgeLimits, type BadgeContour, type ContourSettings, type OutlinePoint, type OutlineRect } from './badge-document';
 import { contourMinimumLength } from './badge-outline';
 
 type Grid = { pixels: Uint8ClampedArray; width: number; height: number };
 type Bounds = { left: number; top: number; right: number; bottom: number };
+const sampleLongEdge = 640;
+const maxPathSamples = 1024;
 
 function bounds(points: readonly OutlinePoint[]): Bounds {
   return points.reduce((box, [x, y]) => ({ left: Math.min(x, box.left), top: Math.min(y, box.top),
@@ -130,6 +132,44 @@ function simplify(points: readonly OutlinePoint[], tolerance: number) {
   return [...reduce(points.slice(0, pivot + 1)), ...reduce([...points.slice(pivot), points[0]])];
 }
 
+function smoothPath(points: readonly OutlinePoint[], radius: number): OutlinePoint[] {
+  const lengths = [0];
+  for (let i = 0; i < points.length; i++) {
+    const [x, y] = points[i];
+    const [nextX, nextY] = points[(i + 1) % points.length];
+    lengths.push(lengths[i] + Math.hypot(nextX - x, nextY - y));
+  }
+  const perimeter = lengths[points.length];
+  const count = Math.min(maxPathSamples, Math.max(points.length, Math.ceil(perimeter / 1.5)));
+  const step = perimeter / count;
+  const reach = Math.floor(radius / step);
+  if (reach === 0) return [...points];
+
+  // Sample by arc length so the same smoothing radius applies to every corner,
+  // regardless of the spacing left by the raster trace and simplification.
+  let segment = 0;
+  const samples = Array.from({ length: count }, (_, i): OutlinePoint => {
+    const distance = i * step;
+    while (distance >= lengths[segment + 1]) segment++;
+    const [x, y] = points[segment];
+    const [nextX, nextY] = points[(segment + 1) % points.length];
+    const fraction = (distance - lengths[segment]) / (lengths[segment + 1] - lengths[segment]);
+    return [x + fraction * (nextX - x), y + fraction * (nextY - y)];
+  });
+
+  const weights = Array.from({ length: reach + 1 }, (_, i) => 1 - i * step / radius);
+  const total = 2 * weights.reduce((sum, weight) => sum + weight, 0) - 1;
+  return samples.map(([x, y], index) => {
+    for (let offset = 1; offset <= reach; offset++) {
+      const before = samples[(index - offset + count) % count];
+      const after = samples[(index + offset) % count];
+      x += (before[0] + after[0]) * weights[offset];
+      y += (before[1] + after[1]) * weights[offset];
+    }
+    return [x / total, y / total];
+  });
+}
+
 function crossing(a: OutlinePoint, b: OutlinePoint, c: OutlinePoint, d: OutlinePoint) {
   const turn = ([x, y]: OutlinePoint, [u, v]: OutlinePoint, [p, q]: OutlinePoint) => (u - x) * (q - y) - (v - y) * (p - x);
   for (const axis of [0, 1] as const) {
@@ -159,14 +199,34 @@ export function insideOutline([x, y]: OutlinePoint, points: readonly OutlinePoin
   return inside;
 }
 
-function fitContent(grid: Grid, firstRow: number, padding: number): OutlineRect {
-  const { width, height, pixels } = grid;
+function measureOutline(points: readonly OutlinePoint[], hole: OutlinePoint, size: number) {
+  if (!validOutline(points) || !insideOutline(hole, points)) return;
+  const extent = bounds(points);
+  const width = extent.right - extent.left, height = extent.bottom - extent.top;
+  const longest = Math.max(width, height);
+  const clearance = Math.sqrt(points.reduce((closest, p, i) =>
+    Math.min(closest, distanceSquared(hole, p, points[(i + 1) % points.length])), Infinity));
+  const holeClearance = clearance / longest;
+  if (contourMinimumLength({ holeClearance }) <= size) return { extent, width, height, longest, clearance, holeClearance };
+}
+
+function fitContent({ width, height }: Grid, points: readonly OutlinePoint[], firstRow: number, padding: number): OutlineRect {
   const heights = new Int32Array(width + 1);
   let best = { x: 0, y: 0, width: 0, height: 0 };
   for (let y = Math.max(0, firstRow); y < height; y++) {
+    // Measure usable artwork space against the final path after smoothing.
+    const row = y + 0.5;
+    const intersections: number[] = [];
+    for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+      const [ax, ay] = points[i], [bx, by] = points[j];
+      if ((ay > row) !== (by > row)) intersections.push(ax + (row - ay) * (bx - ax) / (by - ay));
+    }
+    intersections.sort((a, b) => a - b);
+    let boundary = 0;
     const stack: number[] = [];
     for (let x = 0; x <= width; x++) {
-      heights[x] = x < width && pixels[y * width + x] ? heights[x] + 1 : 0;
+      while (boundary < intersections.length && intersections[boundary] <= x + 0.5) boundary++;
+      heights[x] = x < width && boundary % 2 ? heights[x] + 1 : 0;
       while (stack.length && heights[stack.at(-1)!] > heights[x]) {
         const h = heights[stack.pop()!];
         const left = (stack.at(-1) ?? -1) + 1;
@@ -181,16 +241,20 @@ function fitContent(grid: Grid, firstRow: number, padding: number): OutlineRect 
 }
 
 export function extractBadgeContour(grid: Grid, settings: ContourSettings, size: number, sourceId: string): BadgeContour | undefined {
+  // Scale the old raster floors and padding with the alpha sample density.
+  // The physical margin and hole tab still use the same mm-to-pixel conversion.
+  const pixelScale = Math.max(1, Math.max(grid.width, grid.height) / 320);
   const pixels = subject(grid);
-  if (pixels.length < 24) return;
+  if (pixels.length < 24 * pixelScale ** 2) return;
   const { left, top, right, bottom } = bounds(pixels);
   const w = right - left + 1, h = bottom - top + 1;
   const unit = Math.max(w, h) / Math.max(12, size - settings.margin * 2 - (settings.nameplate ? 18 : 8));
-  const margin = Math.max(1, Math.round(settings.margin * unit));
-  const tab = Math.max(5, 5.3 * unit);
+  const margin = Math.max(Math.round(pixelScale), Math.round(settings.margin * unit));
+  const tab = Math.max(5 * pixelScale, 5.3 * unit);
   const plateHeight = Math.ceil(unit * 13);
   const plateWidth = Math.max(w * 0.72, 27 * unit);
-  const pad = Math.ceil(margin + tab * 2 + plateWidth / 2 + 4);
+  const padding = Math.ceil(4 * pixelScale);
+  const pad = Math.ceil(margin + tab * 2 + plateWidth / 2 + padding);
   const width = w + 2 * pad, height = h + 2 * pad + plateHeight;
   const raster: Grid = { width, height, pixels: new Uint8ClampedArray(width * height) };
   const dx = pad - left, dy = pad - top;
@@ -206,41 +270,56 @@ export function extractBadgeContour(grid: Grid, settings: ContourSettings, size:
   let nameplate: OutlineRect | undefined;
   if (settings.nameplate) {
     const x = lower[0] + dx - plateWidth / 2;
-    const y = lower[1] + dy - Math.max(2, 2 * unit);
+    const y = lower[1] + dy - Math.max(2 * pixelScale, 2 * unit);
     fill(raster, { x, y, width: plateWidth, height: plateHeight });
     nameplate = { x: x + 3 * unit, y: y + 3 * unit, width: plateWidth - 6 * unit, height: plateHeight - 5 * unit };
   }
   // Add the tab before tracing so the hole and the bridge belong to the same extrusion.
   fill(raster, { x: hole[0] - tab, y: hole[1] - tab, width: tab * 2, height: tab * 2 }, true);
   raster.pixels = outlineCoverage(raster.pixels, width, height, margin);
-  raster.pixels = blurAlpha(raster.pixels, width, height, Math.min(3, Math.round(settings.smoothing / 2)));
+  raster.pixels = blurAlpha(raster.pixels, width, height, 1);
   const outline = outerBoundary(raster);
-  let points = simplify(outline, 0.9 + settings.smoothing * 0.4);
-  if (!validOutline(points)) points = simplify(outline, 0.6);
-  if (!validOutline(points) || !insideOutline(hole, points)) return;
-  const extent = bounds(points);
-  const fullW = extent.right - extent.left, fullH = extent.bottom - extent.top;
-  const longest = Math.max(fullW, fullH);
-  const clearance = Math.sqrt(points.reduce((closest, p, i) =>
-    Math.min(closest, distanceSquared(hole, p, points[(i + 1) % points.length])), Infinity));
-  const content = fitContent(raster, Math.ceil(hole[1] + clearance + 1), 4);
+  // Remove raster-scale noise before applying the adjustable path smoothing.
+  let points = simplify(outline, 1.1);
+  let measured = measureOutline(points, hole, size);
+  if (!measured) {
+    points = simplify(outline, 0.6);
+    measured = measureOutline(points, hole, size);
+  }
+  if (!measured) return;
+
+  if (settings.smoothing > 0) {
+    const strength = settings.smoothing / badgeLimits.contourSmoothing.max;
+    const radius = Math.min(8, size * 0.09) * measured.longest / size * strength ** 1.25;
+    // Reduce rounding if a tight bend or the attachment tab cannot take it.
+    for (const factor of [1, 0.5]) {
+      const smoothed = simplify(smoothPath(points, radius * factor), 0.45);
+      const valid = measureOutline(smoothed, hole, size);
+      if (!valid) continue;
+      points = smoothed;
+      measured = valid;
+      break;
+    }
+  }
+
+  const { extent, width: fullW, height: fullH, clearance, holeClearance } = measured;
+  const content = fitContent(raster, points, Math.ceil(hole[1] + clearance + pixelScale), padding);
   if (!content.width || !content.height) return;
   const normalize = ([x, y]: OutlinePoint): OutlinePoint => [(x - extent.left) / fullW, (y - extent.top) / fullH];
   const rect = (box: OutlineRect) => {
     const [x, y] = normalize([box.x, box.y]);
     return { x, y, width: box.width / fullW, height: box.height / fullH };
   };
-  const contour: BadgeContour = {
+  return {
     aspect: fullW / fullH, points: points.map(normalize),
     image: rect({ x: dx, y: dy, width: grid.width, height: grid.height }), content: rect(content),
-    nameplate: nameplate && rect(nameplate), hole: normalize(hole), holeClearance: clearance / longest, sourceId,
+    nameplate: nameplate && rect(nameplate), hole: normalize(hole), holeClearance, sourceId,
   };
-  return contourMinimumLength(contour) <= size ? contour : undefined;
 }
 
 export function contourFromImage(bitmap: ImageBitmap, settings: ContourSettings, size: number, sourceId: string):
   { contour: BadgeContour } | { issue: 'opaque' | 'unusable' } {
-  const scale = 320 / Math.max(bitmap.width, bitmap.height);
+  const scale = sampleLongEdge / Math.max(bitmap.width, bitmap.height);
   const width = Math.max(1, Math.round(bitmap.width * scale)), height = Math.max(1, Math.round(bitmap.height * scale));
   const canvas = document.createElement('canvas');
   canvas.width = width;
