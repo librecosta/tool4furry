@@ -1,49 +1,84 @@
+import { useState } from 'react';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { NumberStepper } from '../../ui/NumberStepper';
 import { SliderField } from '../../ui/SliderField';
 import { SwitchField } from '../../ui/SwitchField';
+import { BadgeDimensions, type PhysicalSlider } from './Badge3dSettings';
 import { BadgeColorField } from './BadgeColorField';
-import type { PhysicalSlider } from './Badge3dSettings';
-import { badgeLimits, type BadgePhysical, type ContourSettings } from './badge-document';
-import { contourMinimumLength } from './badge-outline';
+import { BadgeCutoutSettings } from './BadgeCutoutSettings';
+import { BadgeImageImport } from './BadgeImageImport';
+import { badgeLimits, type BadgeFace, type BadgePhysical } from './badge-document';
+import { badgeSurface, contourMinimumLength } from './badge-outline';
+import type { BadgeCutoutControls } from './use-badge-cutout';
+import type { BadgeImages } from './use-badge-images';
 import s from './workshop.module.scss';
 
-export type ContourStatus = 'working' | 'unusable';
+type NumericSetting = 'length' | 'margin' | 'smoothing';
 
-export function BadgeContourSettings({ physical, sourceId, status, generate, edit, commit, t, locale }: {
-  physical: BadgePhysical; sourceId?: string; status?: ContourStatus; generate: () => void;
-  edit: (update: (physical: BadgePhysical) => BadgePhysical, group?: PhysicalSlider) => void;
-  commit: (group: PhysicalSlider) => void; t: Translate; locale: string;
+export function BadgeContourSettings({ physical, front, images, cutout, useCharacter, restoreOriginal, update,
+  editPhysical, commitPhysical, t, locale }: {
+  physical: BadgePhysical;
+  front: BadgeFace;
+  images: BadgeImages;
+  cutout: BadgeCutoutControls;
+  useCharacter: () => void;
+  restoreOriginal: () => void;
+  update: (edit: (physical: BadgePhysical) => BadgePhysical) => void;
+  editPhysical: (edit: (physical: BadgePhysical) => BadgePhysical, group: PhysicalSlider) => void;
+  commitPhysical: (group: PhysicalSlider) => void;
+  t: Translate;
+  locale: string;
 }) {
-  const { contour, contourSettings: settings } = physical;
+  const [draft, setDraft] = useState<{ field: NumericSetting; value: number }>();
+  const { contour, contourIssue, contourSettings: settings } = physical;
+  const isCharacter = front.imageComposition.placement === 'character';
+  const image = isCharacter ? front.image : undefined;
+  const canEditContour = image && contour?.sourceId === image.id && !contourIssue;
   const label = t('fursona-badge-workshop.contourLength');
-  const change = (values: Partial<ContourSettings>, group?: PhysicalSlider) =>
-    edit(current => ({ ...current, contourSettings: { ...current.contourSettings, ...values } }), group);
+  const length = physical.contourLength ?? Math.max(physical.width, physical.height);
+  const valueOf = (field: NumericSetting, value: number) => draft?.field === field ? draft.value : value;
+  const changeNumber = (field: NumericSetting) => (value: number) => setDraft({ field, value });
+  const commitNumber = (field: NumericSetting) => (value: number | null) => {
+    setDraft(undefined);
+    if (value === null || value === (field === 'length' ? length : settings[field])) return;
+    update(current => field === 'length' ? { ...current, contourLength: value }
+      : { ...current, contourSettings: { ...current.contourSettings, [field]: value } });
+  };
+  const surface = canEditContour ? badgeSurface(physical) : undefined;
+
   return <>
-    <NumberStepper label={label} locale={locale} step={0.1} fractionDigits={1}
-      value={physical.contourLength ?? Math.max(physical.width, physical.height)}
-      min={contour ? contourMinimumLength(contour) : badgeLimits.dimension.min} max={badgeLimits.dimension.max}
-      decreaseLabel={t('fursona-badge-workshop.decreaseDimension', { label })}
-      increaseLabel={t('fursona-badge-workshop.increaseDimension', { label })}
-      onValueChange={contourLength => edit(current => ({ ...current, contourLength }), 'contourLength')}
-      onValueCommitted={() => commit('contourLength')} />
-    <SliderField label={t('fursona-badge-workshop.contourMargin')} value={settings.margin} min={1} max={6} step={0.5} unit=" mm"
-      onValueChange={margin => change({ margin }, 'contourMargin')} onValueCommitted={() => commit('contourMargin')} />
-    <SliderField label={t('fursona-badge-workshop.contourSmoothing')} value={settings.smoothing} min={0} max={5} step={1}
-      onValueChange={smoothing => change({ smoothing }, 'contourSmoothing')}
-      onValueCommitted={() => commit('contourSmoothing')} />
-    <SwitchField label={t('fursona-badge-workshop.contourNameplate')} checked={settings.nameplate}
-      onCheckedChange={nameplate => change({ nameplate })} />
-    <BadgeColorField label={t('fursona-badge-workshop.contourColor')} color={settings.color} t={t} locale={locale}
-      change={color => change({ color }, 'contourColor')} commit={() => commit('contourColor')} />
-    <Button size="compact" variant="primary" loading={status === 'working'} disabled={!sourceId} onClick={generate}>
-      {t(contour ? 'fursona-badge-workshop.regenerateContour' : 'fursona-badge-workshop.generateContour')}
-    </Button>
-    {sourceId && contour && <p className={s.dimensions}>{t(contour.sourceId === sourceId
-      ? 'fursona-badge-workshop.contourUpdate' : 'fursona-badge-workshop.contourSourceChanged')}</p>}
-    {!sourceId && <p className={s.dimensions}>{t('fursona-badge-workshop.contourNeedsImage')}</p>}
-    {status === 'unusable' && <InlineAlert tone="danger" announce="polite">{t('fursona-badge-workshop.contourInvalid')}</InlineAlert>}
+    <BadgeImageImport target={['front', 'image']} reference={image} images={images} asCharacter t={t} />
+    {!isCharacter && front.image && <Button size="compact" onClick={useCharacter}>
+      {t('fursona-badge-workshop.useCharacterImage')}
+    </Button>}
+    {image && contourIssue && <>
+      {contourIssue === 'opaque'
+        ? <p className={s.dimensions}>{t('fursona-badge-workshop.contourNeedsCutout')}</p>
+        : <InlineAlert tone="danger" announce="polite">{t('fursona-badge-workshop.contourInvalid')}</InlineAlert>}
+      {(!cutout.status || cutout.status.side === 'front') &&
+        <BadgeCutoutSettings side="front" cutout={cutout} t={t} locale={locale} />}
+    </>}
+    {image && front.originalImage && <Button size="compact" disabled={!!cutout.status} onClick={restoreOriginal}>
+      {t('fursona-badge-workshop.restoreOriginalImage')}
+    </Button>}
+    {canEditContour && surface && <>
+      <NumberStepper label={label} locale={locale} step={0.1} fractionDigits={1}
+        value={valueOf('length', length)} min={contourMinimumLength(contour)} max={badgeLimits.dimension.max}
+        decreaseLabel={t('fursona-badge-workshop.decreaseDimension', { label })}
+        increaseLabel={t('fursona-badge-workshop.increaseDimension', { label })}
+        onValueChange={changeNumber('length')} onValueCommitted={commitNumber('length')} />
+      <BadgeDimensions width={surface.width} height={surface.height} locale={locale} label={t('fursona-badge-workshop.size')} />
+      <SliderField label={t('fursona-badge-workshop.contourMargin')} value={valueOf('margin', settings.margin)}
+        min={1} max={6} step={0.5} unit=" mm" onValueChange={changeNumber('margin')} onValueCommitted={commitNumber('margin')} />
+      <SliderField label={t('fursona-badge-workshop.contourSmoothing')} value={valueOf('smoothing', settings.smoothing)}
+        min={0} max={5} step={1} onValueChange={changeNumber('smoothing')} onValueCommitted={commitNumber('smoothing')} />
+      <BadgeColorField label={t('fursona-badge-workshop.contourColor')} color={settings.color} t={t} locale={locale}
+        change={color => editPhysical(current => ({ ...current, contourSettings: { ...current.contourSettings, color } }), 'contourColor')}
+        commit={() => commitPhysical('contourColor')} />
+      <SwitchField label={t('fursona-badge-workshop.contourNameplate')} checked={settings.nameplate}
+        onCheckedChange={nameplate => update(current => ({ ...current, contourSettings: { ...current.contourSettings, nameplate } }))} />
+    </>}
   </>;
 }

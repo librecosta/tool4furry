@@ -13,23 +13,6 @@ export type BadgeSurface = {
   contour?: BadgeContour;
 };
 
-const crest: OutlinePoint[] = [[0.03, 0], [0.97, 0]];
-function crestCurve(a: OutlinePoint, b: OutlinePoint, c: OutlinePoint, d: OutlinePoint) {
-  for (let step = 1; step <= 14; step++) {
-    const t = step / 14;
-    const v = 1 - t;
-    const at = (axis: 0 | 1) => v ** 3 * a[axis] + 3 * v * v * t * b[axis] + 3 * v * t * t * c[axis] + t ** 3 * d[axis];
-    crest.push([at(0), at(1)]);
-  }
-}
-crestCurve([0.97, 0], [1.01, 0.18], [1.01, 0.39], [0.97, 0.55]);
-crestCurve([0.97, 0.55], [0.90, 0.79], [0.68, 0.93], [0.5, 1]);
-crestCurve([0.5, 1], [0.32, 0.93], [0.10, 0.79], [0.03, 0.55]);
-crestCurve([0.03, 0.55], [-0.01, 0.39], [-0.01, 0.18], [0.03, 0]);
-crest.pop();
-const crestEdge = Math.min(...crest.map(point => point[0]));
-const crestOutline = crest.map(([x, y]) => [(x - crestEdge) / (1 - 2 * crestEdge), y] as const);
-
 export function contourMinimumLength(contour: BadgeContour) {
   return Math.max(30, Math.ceil(3.5 / contour.holeClearance));
 }
@@ -46,10 +29,8 @@ export function badgeSurface(input: BadgeOutlineInput): BadgeSurface {
         radius: Math.min(2.6, contour.holeClearance * longest - 1.5) },
     };
   }
-  const isCrest = input.shape === 'crest';
-  return { shape: isCrest ? 'crest' : 'rectangle', width, height, orientation,
-    cornerRadius: isCrest ? 0 : Math.min(cornerRadius, width / 2, height / 2),
-    hole: { ...hole, x: 0 }, outline: isCrest ? crestOutline : undefined };
+  return { shape: 'rectangle', width, height, orientation,
+    cornerRadius: Math.min(cornerRadius, width / 2, height / 2), hole: { ...hole, x: 0 } };
 }
 
 export function faceRect(rect: OutlineRect, { width, height }: Pick<BadgeSurface, 'width' | 'height'>, side: BadgeSide) {

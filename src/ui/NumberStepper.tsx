@@ -15,7 +15,7 @@ interface NumberStepperProps {
   locale?: string;
   disabled?: boolean;
   onValueChange: (value: number) => void;
-  onValueCommitted?: () => void;
+  onValueCommitted?: (value: number | null) => void;
 }
 
 export function NumberStepper({
@@ -37,7 +37,7 @@ export function NumberStepper({
     }}
     onValueCommitted={next => {
       if (next === null) setClearedAt(undefined);
-      onValueCommitted?.();
+      onValueCommitted?.(next);
     }}>
     <label htmlFor={id} className={s.label}>{label}</label>
     <NumberField.Group className={s.group}>

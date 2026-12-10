@@ -25,8 +25,8 @@ const importLabels = {
   },
 } as const;
 
-export function BadgeImageImport({ target, reference, images, t }: {
-  target: BadgeImageTarget; reference?: ImageReference; images: BadgeImages; t: Translate;
+export function BadgeImageImport({ target, reference, images, asCharacter, t }: {
+  target: BadgeImageTarget; reference?: ImageReference; images: BadgeImages; asCharacter?: boolean; t: Translate;
 }) {
   const id = useId();
   const status = images.status[imageTargetKey(target)];
@@ -34,11 +34,11 @@ export function BadgeImageImport({ target, reference, images, t }: {
   return (
     <div className={s.imageImport}>
       <FileDropzone id={id} appearance="condensed" accept={badgeImageAccept}
-        label={t(reference ? labels.replace : labels.add)}
+        label={t(reference ? labels.replace : asCharacter ? 'fursona-badge-workshop.importCharacter' : labels.add)}
         issueMessages={{
           type: t('general.unsupportedFileType'), count: t('general.tooManyFiles'), size: t('general.fileIsTooLarge'),
         }}
-        onFilesSelected={([file]) => { if (file) void images.load(target, file); }} />
+        onFilesSelected={([file]) => { if (file) void images.load(target, file, asCharacter); }} />
       {reference && <div className={s.filename}>
         <span title={reference.name}>{reference.name}</span>
         <Button size="compact" variant="ghost" onClick={() => {

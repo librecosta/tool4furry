@@ -16,7 +16,7 @@ export function imageTargetKey([side, slot]: BadgeImageTarget): SlotKey {
 }
 
 export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHistory>,
-  onImageChange: (target: BadgeImageTarget, image?: ImageReference) => void) {
+  onImageChange: (target: BadgeImageTarget, image?: ImageReference, asCharacter?: boolean) => void) {
   const [resources] = useState(() => new ImageResources());
   const assets = useRef(new Map<string, ImageAsset>());
   const inUse = useRef(new Map<string, number>());
@@ -48,7 +48,7 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
   useEffect(releaseUnused, [history, latest, resources]);
 
   const serial = useRef(0);
-  async function load(target: BadgeImageTarget, file: File) {
+  async function load(target: BadgeImageTarget, file: File, asCharacter?: boolean) {
     const key = imageTargetKey(target);
     const request = ++serial.current;
     requests.current.set(key, request);
@@ -64,7 +64,8 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
       const reference = { id: `${key}:${request}`, name: file.name };
       assets.current.set(reference.id, { bitmap, blob: target[1] === 'image' ? source.blob : undefined });
       requests.current.delete(key);
-      onImageChange(target, reference);
+      onImageChange(target, reference, asCharacter);
+      releaseUnused();
       updateStatus(key);
     } catch {
       if (requests.current.get(key) === request) {

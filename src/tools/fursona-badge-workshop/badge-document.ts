@@ -11,8 +11,8 @@ export type WorkshopView = '3d' | BadgeSide | 'lanyard';
 export type ImageSlot = 'image' | 'backgroundImage';
 export type LanyardSide = 'outer' | 'inner';
 export type BadgeImageTarget = readonly [BadgeSide, ImageSlot] | readonly [LanyardSide, 'pattern'];
-export type Finish = 'glossy' | 'matte' | 'frosted' | 'grain';
-export type BadgeShape = 'rectangle' | 'silhouette' | 'crest';
+export type Finish = 'glossy' | 'matte' | 'frosted' | 'grain' | 'rubber';
+export type BadgeShape = 'rectangle' | 'silhouette';
 export type OutlinePoint = readonly [x: number, y: number];
 export type OutlineRect = Readonly<{ x: number; y: number; width: number; height: number }>;
 export type BadgeContour = Readonly<{
@@ -62,6 +62,7 @@ export type BadgePhysical = Readonly<{
   cornerRadius: number;
   hole: Readonly<{ radius: number; topInset: number }>;
   contour?: BadgeContour;
+  contourIssue?: 'opaque' | 'unusable';
   contourLength?: number;
   contourSettings: ContourSettings;
 }>;
@@ -134,7 +135,7 @@ export type BadgeDocument = Readonly<{
 
 const defaultDetails = {
   shape: 'rectangle' as const, thickness: 1.2, cornerRadius: 4, hole: { radius: 2.6, topInset: 7 },
-  contourSettings: { margin: 3, smoothing: 2, nameplate: true, color: '#E6DAC8' },
+  contourSettings: { margin: 3, smoothing: 2, nameplate: false, color: '#E6DAC8' },
 };
 const holeMargin = 2;
 

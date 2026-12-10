@@ -6,11 +6,13 @@ export const bumpTileMm = 64;
 
 export const finishPresets: Record<Finish, {
   roughness: number; clearcoat: number; clearcoatRoughness: number; bumpScale: number; bump?: TexturedFinish;
+  specularIntensity?: number;
 }> = {
   glossy: { roughness: 0.23, clearcoat: 0.9, clearcoatRoughness: 0.08, bumpScale: 0 },
   matte: { roughness: 0.86, clearcoat: 0, clearcoatRoughness: 0.8, bumpScale: 0 },
   frosted: { roughness: 0.56, clearcoat: 0.16, clearcoatRoughness: 0.43, bumpScale: 0.21, bump: 'frosted' },
   grain: { roughness: 0.73, clearcoat: 0, clearcoatRoughness: 0.8, bumpScale: 0.83, bump: 'grain' },
+  rubber: { roughness: 0.94, clearcoat: 0, clearcoatRoughness: 1, specularIntensity: 0.38, bumpScale: 0.11, bump: 'frosted' },
 };
 
 export function badgeBumpMap(finish: TexturedFinish) {

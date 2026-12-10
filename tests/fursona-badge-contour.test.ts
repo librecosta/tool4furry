@@ -33,34 +33,31 @@ describe('contour badges', () => {
     ] as const;
     expect(insideOutline(registered(2, 2), contour.points)).toBe(false);
     expect(insideOutline(registered(43, 52), contour.points)).toBe(true);
-    expect(contour.nameplate).toBeDefined();
-    expect(extractBadgeContour(grid, { ...settings, nameplate: false }, 100, 'original')?.nameplate).toBeUndefined();
+    expect(contour.nameplate).toBeUndefined();
+    expect(extractBadgeContour(grid, { ...settings, nameplate: true }, 100, 'original')?.nameplate).toBeDefined();
     expect(extractBadgeContour({ ...grid, pixels: new Uint8ClampedArray(width * height).fill(255) },
       settings, 100, 'opaque')).toBeUndefined();
   });
 
-  it('extrudes crest and silhouette caps, reflects the back and leaves a real through-hole', () => {
+  it('extrudes silhouette caps, reflects the back and leaves a real through-hole', () => {
     const contour = extractBadgeContour(grid, settings, 100, 'original')!;
     const physical = { ...badgePhysical('art', 'landscape'), contour, contourLength: 100 };
-    for (const shape of ['crest', 'silhouette'] as const) {
-      const surface = badgeSurface({ ...physical, shape });
-      const geometry = badgeGeometry(surface, 4);
-      geometry.computeBoundingBox();
-      const size = geometry.boundingBox!.getSize(new Vector3());
-      expect(size.toArray()).toEqual([surface.width, surface.height, 4].map(value => expect.closeTo(value, 4)));
-      const material = new MeshBasicMaterial();
-      const mesh = new Mesh(geometry, [material, material, material]);
-      const { hole } = surface;
-      const point = new Vector3(hole.x, surface.height / 2 - hole.topInset, 10);
-      expect(new Raycaster(point, new Vector3(0, 0, -1)).intersectObject(mesh)).toHaveLength(0);
-      expect(new Set(geometry.groups.map(group => group.materialIndex))).toEqual(new Set([0, 1, 2]));
-      const back = geometry.groups.find(group => group.materialIndex === 1)!;
-      const { uv, position } = geometry.attributes;
-      expect(uv.getX(back.start)).toBeCloseTo(0.5 - position.getX(back.start) / surface.width);
-      geometry.dispose();
-      material.dispose();
-    }
     const base = badgeSurface({ ...physical, shape: 'silhouette' });
+    const geometry = badgeGeometry(base, 4);
+    geometry.computeBoundingBox();
+    const size = geometry.boundingBox!.getSize(new Vector3());
+    expect(size.toArray()).toEqual([base.width, base.height, 4].map(value => expect.closeTo(value, 4)));
+    const material = new MeshBasicMaterial();
+    const mesh = new Mesh(geometry, [material, material, material]);
+    const { hole } = base;
+    const point = new Vector3(hole.x, base.height / 2 - hole.topInset, 10);
+    expect(new Raycaster(point, new Vector3(0, 0, -1)).intersectObject(mesh)).toHaveLength(0);
+    expect(new Set(geometry.groups.map(group => group.materialIndex))).toEqual(new Set([0, 1, 2]));
+    const backGroup = geometry.groups.find(group => group.materialIndex === 1)!;
+    const { uv, position } = geometry.attributes;
+    expect(uv.getX(backGroup.start)).toBeCloseTo(0.5 - position.getX(backGroup.start) / base.width);
+    geometry.dispose();
+    material.dispose();
     const resized = badgeSurface({ ...physical, shape: 'silhouette', contourLength: 200 });
     expect(resized.width / resized.height).toBeCloseTo(contour.aspect);
     expect(resized.width).toBeCloseTo(base.width * 2);

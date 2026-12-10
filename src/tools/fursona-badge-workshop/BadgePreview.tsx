@@ -85,13 +85,12 @@ function useLanyardArtwork(side: LanyardSide, target: RefObject<HTMLCanvasElemen
 }
 
 export function BadgePreview({ design, art, qrs, activeView, observation, move, finishMove, lanyardSide, patterns, locale, t,
-  productCapture, onProductViewport, changeFinish, changeObservation, toggleLanyard, shapeTools }: {
+  productCapture, onProductViewport, changeFinish, changeObservation, shapeTools }: {
   design: BadgeDocument; art: Record<BadgeSide, FaceArt>; qrs: Record<BadgeSide, BadgeQr | null | undefined>;
   activeView: WorkshopView;
   observation: BadgeObservation;
   changeFinish: (value: Finish) => void;
   changeObservation: (change: Partial<BadgeObservation>) => void;
-  toggleLanyard: () => void;
   shapeTools: ReactNode;
   move: (side: BadgeSide, x: number, y: number, preview: boolean) => void;
   finishMove: (side: BadgeSide, cancel: boolean) => void;
@@ -202,8 +201,8 @@ export function BadgePreview({ design, art, qrs, activeView, observation, move, 
           <CanvasToolButton label={t('fursona-badge-workshop.reset')} icon={ArrowCounterClockwiseIcon}
             disabled={unavailable} onClick={() => scene.current?.setView(view)} />
         </div>
-        <BadgeAppearanceTools finish={finish} observation={observation} lanyardVisible={visible}
-          changeFinish={changeFinish} changeObservation={changeObservation} toggleLanyard={toggleLanyard} t={t} />
+        <BadgeAppearanceTools finish={finish} observation={observation}
+          changeFinish={changeFinish} changeObservation={changeObservation} t={t} />
         {shapeTools}
       </>}
       <FlatArtwork id="front" canvas={front} label={t('fursona-badge-workshop.front')} active={activeView === 'front'}

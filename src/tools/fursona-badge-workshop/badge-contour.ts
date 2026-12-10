@@ -238,7 +238,8 @@ export function extractBadgeContour(grid: Grid, settings: ContourSettings, size:
   return contourMinimumLength(contour) <= size ? contour : undefined;
 }
 
-export function contourFromImage(bitmap: ImageBitmap, settings: ContourSettings, size: number, sourceId: string) {
+export function contourFromImage(bitmap: ImageBitmap, settings: ContourSettings, size: number, sourceId: string):
+  { contour: BadgeContour } | { issue: 'opaque' | 'unusable' } {
   const scale = 320 / Math.max(bitmap.width, bitmap.height);
   const width = Math.max(1, Math.round(bitmap.width * scale)), height = Math.max(1, Math.round(bitmap.height * scale));
   const canvas = document.createElement('canvas');
@@ -246,12 +247,14 @@ export function contourFromImage(bitmap: ImageBitmap, settings: ContourSettings,
   canvas.height = height;
   try {
     const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (!context) return;
+    if (!context) return { issue: 'unusable' };
     context.drawImage(bitmap, 0, 0, width, height);
     const rgba = context.getImageData(0, 0, width, height).data;
     const pixels = new Uint8ClampedArray(width * height);
     for (let index = 0; index < pixels.length; index++) pixels[index] = rgba[index * 4 + 3];
-    return extractBadgeContour({ pixels, width, height }, settings, size, sourceId);
+    if (pixels.every(value => value >= 96)) return { issue: 'opaque' };
+    const contour = extractBadgeContour({ pixels, width, height }, settings, size, sourceId);
+    return contour ? { contour } : { issue: 'unusable' };
   } finally {
     canvas.width = canvas.height = 0;
   }

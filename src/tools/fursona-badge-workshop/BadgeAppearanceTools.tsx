@@ -1,4 +1,4 @@
-import { CircleDashedIcon, CircleHalfTiltIcon, CloudSunIcon, DotsSixIcon, FlashlightIcon, LassoIcon,
+import { CircleDashedIcon, CircleHalfTiltIcon, CloudSunIcon, DotsSixIcon, EraserIcon, FlashlightIcon,
   LightbulbFilamentIcon, SparkleIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
 import { CanvasToolButton } from '../image/CanvasToolButton';
@@ -11,6 +11,7 @@ const finishes = [
   { value: 'matte', label: 'fursona-badge-workshop.matte', icon: CircleHalfTiltIcon },
   { value: 'frosted', label: 'fursona-badge-workshop.frosted', icon: CircleDashedIcon },
   { value: 'grain', label: 'fursona-badge-workshop.grain', icon: DotsSixIcon },
+  { value: 'rubber', label: 'fursona-badge-workshop.rubber', icon: EraserIcon },
 ] as const;
 
 const lights = [
@@ -23,14 +24,11 @@ const backgroundLabels = {
   light: 'fursona-badge-workshop.light', gray: 'fursona-badge-workshop.gray', dark: 'fursona-badge-workshop.dark',
 } as const;
 
-export function BadgeAppearanceTools({ finish, observation, lanyardVisible, changeFinish, changeObservation,
-  toggleLanyard, t }: {
+export function BadgeAppearanceTools({ finish, observation, changeFinish, changeObservation, t }: {
   finish: Finish;
   observation: BadgeObservation;
-  lanyardVisible: boolean;
   changeFinish: (value: Finish) => void;
   changeObservation: (change: Partial<BadgeObservation>) => void;
-  toggleLanyard: () => void;
   t: Translate;
 }) {
   function backgroundTool(value: BadgeObservation['background']) {
@@ -44,8 +42,6 @@ export function BadgeAppearanceTools({ finish, observation, lanyardVisible, chan
       pressed={observation.lighting === value} onClick={() => changeObservation({ lighting: value })} />)}
     {backgroundTool('light')}
     {backgroundTool('gray')}
-    <CanvasToolButton label={t('fursona-badge-workshop.showLanyard')} icon={LassoIcon}
-      pressed={lanyardVisible} onClick={toggleLanyard} />
     {finishes.map(({ value, label, icon }) => <CanvasToolButton key={value} label={t(label)} icon={icon}
       pressed={finish === value} onClick={() => changeFinish(value)} />)}
     {backgroundTool('dark')}

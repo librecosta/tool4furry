@@ -1,50 +1,51 @@
 import { Popover } from '@base-ui/react/popover';
-import { PolygonIcon, RectangleIcon, ShieldIcon } from '@phosphor-icons/react';
-import { useId, useRef, type ReactNode } from 'react';
+import { GearIcon, PolygonIcon, RectangleIcon } from '@phosphor-icons/react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import type { Translate } from '../../i18n/runtime';
 import { CanvasToolButton } from '../image/CanvasToolButton';
 import type { BadgeShape } from './badge-document';
 import s from './workshop.module.scss';
 
 const shapeTools = [
-  { shape: 'rectangle', label: 'fursona-badge-workshop.rectangle', icon: RectangleIcon },
-  { shape: 'silhouette', label: 'fursona-badge-workshop.silhouette', icon: PolygonIcon },
-  { shape: 'crest', label: 'fursona-badge-workshop.crest', icon: ShieldIcon },
+  { value: 'rectangle', label: 'fursona-badge-workshop.rectangle', icon: RectangleIcon },
+  { value: 'silhouette', label: 'fursona-badge-workshop.silhouette', icon: PolygonIcon },
+  { value: 'shared', label: 'fursona-badge-workshop.sharedPhysical', icon: GearIcon },
 ] as const;
 
-export function BadgeShapeTools({ shape, selectShape, commitPending, t, children }: {
+export function BadgeShapeTools({ shape, selectShape, commitPending, t, settings }: {
   shape: BadgeShape;
   selectShape: (shape: BadgeShape) => void;
   commitPending: () => void;
   t: Translate;
-  children: ReactNode;
+  settings: Record<(typeof shapeTools)[number]['value'], ReactNode>;
 }) {
   const id = useId();
   const toolbar = useRef<HTMLDivElement>(null);
-  const triggerId = (value: BadgeShape) => `${id}-${value}`;
+  const [menu, setMenu] = useState<(typeof shapeTools)[number]>();
+  const triggerId = (value: (typeof shapeTools)[number]['value']) => `${id}-${value}`;
 
   return <Popover.Root onOpenChange={(open, details) => {
-    if (!open) {
-      commitPending();
-      return;
-    }
-    const next = shapeTools.find(tool => triggerId(tool.shape) === details.trigger?.id)?.shape;
-    if (next && next !== shape) {
-      commitPending();
-      selectShape(next);
-    }
+    commitPending();
+    if (!open) return;
+    const next = shapeTools.find(tool => triggerId(tool.value) === details.trigger?.id);
+    if (!next) return;
+    setMenu(next);
+    if (next.value !== 'shared' && next.value !== shape) selectShape(next.value);
   }}>
     <div ref={toolbar} className={`${s.viewportTools} ${s.shapeTools}`} role="group"
       aria-label={t('fursona-badge-workshop.shape')}>
-      {shapeTools.map(tool => <CanvasToolButton key={tool.shape} label={t(tool.label)} icon={tool.icon}
-        pressed={shape === tool.shape} render={button => <Popover.Trigger id={triggerId(tool.shape)} render={button} />} />)}
+      {shapeTools.map(tool => <CanvasToolButton key={tool.value} label={t(tool.label)} icon={tool.icon}
+        pressed={tool.value === 'shared' ? undefined : shape === tool.value}
+        render={button => <Popover.Trigger id={triggerId(tool.value)} render={button} />} />)}
     </div>
     <Popover.Portal>
       <Popover.Positioner anchor={toolbar} side="bottom" align="end" sideOffset={8} collisionPadding={12}
         collisionAvoidance={{ side: 'flip', align: 'shift', fallbackAxisSide: 'none' }} className={s.positioner}>
         <Popover.Popup className={s.shapePopup}>
-          <Popover.Title className={s.panelTitle}>{t('fursona-badge-workshop.specifications')}</Popover.Title>
-          {children}
+          {menu && <>
+            <Popover.Title className={s.panelTitle}>{t(menu.label)}</Popover.Title>
+            {settings[menu.value]}
+          </>}
         </Popover.Popup>
       </Popover.Positioner>
     </Popover.Portal>

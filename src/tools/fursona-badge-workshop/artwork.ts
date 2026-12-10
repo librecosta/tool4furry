@@ -53,14 +53,9 @@ export function faceLayout(physical: BadgeSurface, face: BadgeFace, qr?: BadgeQr
   if (face.image && face.imageComposition.placement === 'full')
     return { image: { x: 0, y: 0, width: physical.width, height: physical.height } };
   const text = faceText(face.info);
-  const { contour, shape, width, height, hole } = physical;
-  let area: Rect | undefined;
+  const { contour } = physical;
   const characterFirst = !!contour && side === 'front';
-  if (contour) area = faceRect(characterFirst ? contour.nameplate ?? contour.content : contour.content, physical, side);
-  else if (shape === 'crest') {
-    const top = Math.max(0.14 * height, hole.topInset + hole.radius + 2);
-    area = { x: width * 0.255, y: top, width: width * 0.49, height: height * 0.79 - top };
-  }
+  const area = contour && faceRect(characterFirst ? contour.nameplate ?? contour.content : contour.content, physical, side);
   return { ...templateLayout(physical, face.template, {
     image: !!face.image && !characterFirst, identity: text.some(line => !line.detail),
     details: text.some(line => line.detail), qrSize: qr?.size,

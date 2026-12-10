@@ -349,6 +349,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
         material.roughness = preset.roughness;
         material.clearcoat = preset.clearcoat;
         material.clearcoatRoughness = preset.clearcoatRoughness;
+        material.specularIntensity = preset.specularIntensity ?? 1;
         // The cap UVs follow the physical size. The unprinted cut edge
         // keeps its own UVs and the finish's roughness.
         const map = material === edge ? null : bump;
