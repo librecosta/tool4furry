@@ -1,0 +1,266 @@
+import {
+  BackSide, Box3, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight,
+  Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera,
+  PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
+} from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { BadgePhysical, BadgeSide, Finish } from './badge-document';
+import { badgeGeometry, badgeHardware, lanyardGeometry } from './geometry';
+
+export const cameraViews = ['front', 'back', 'focus', 'full'] as const;
+export type CameraView = (typeof cameraViews)[number];
+
+const directions: Record<CameraView, Vector3> = {
+  front: new Vector3(0, 0, 1),
+  back: new Vector3(0, 0, -1),
+  focus: new Vector3(0.38, 0.12, 1),
+  full: new Vector3(0.22, 0.04, 1),
+};
+
+function artworkTexture(canvas: HTMLCanvasElement, anisotropy: number) {
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = anisotropy;
+  return texture;
+}
+
+function workshopEnvironment(renderer: WebGLRenderer) {
+  const room = new Scene();
+  room.background = new Color().setScalar(0.26);
+  const panel = new PlaneGeometry(1, 1);
+  // Off-axis softboxes appear as localized reflections as the badge rotates.
+  const softboxes = [
+    { position: [-6.2, -1.4, 10], width: 4.6, height: 7.8, intensity: 5.2 },
+    { position: [5.5, -0.2, -10], width: 4.2, height: 7, intensity: 3.8 },
+    { position: [0.4, 9, 1], width: 9, height: 5, intensity: 2.2 },
+  ] as const;
+  const panels = softboxes.map(({ position: [x, y, z], width, height, intensity }) => {
+    const light = new Mesh(panel, new MeshBasicMaterial({ color: new Color().setScalar(intensity) }));
+    light.position.set(x, y, z);
+    light.scale.set(width, height, 1);
+    light.lookAt(0, 0, 0);
+    return light;
+  });
+  room.add(...panels);
+  const generator = new PMREMGenerator(renderer);
+  try {
+    return generator.fromScene(room, 0.045);
+  } finally {
+    generator.dispose();
+    panel.dispose();
+    panels.forEach(light => light.material.dispose());
+  }
+}
+
+function distanceToFit(box: Box3, center: Vector3, direction: Vector3, camera: PerspectiveCamera) {
+  const horizontal = new Vector3().crossVectors(camera.up, direction).normalize();
+  const vertical = new Vector3().crossVectors(direction, horizontal);
+  const halfHeight = Math.tan(camera.fov * Math.PI / 360);
+  const halfWidth = halfHeight * camera.aspect;
+  const offset = new Vector3();
+  let distance = 0;
+  for (const x of [box.min.x, box.max.x])
+    for (const y of [box.min.y, box.max.y])
+      for (const z of [box.min.z, box.max.z]) {
+        offset.set(x, y, z).sub(center);
+        const radius = Math.max(Math.abs(offset.dot(horizontal)) / halfWidth,
+          Math.abs(offset.dot(vertical)) / halfHeight);
+        distance = Math.max(distance, offset.dot(direction) + 1.16 * radius);
+      }
+  return distance;
+}
+
+export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSide | 'lanyard', HTMLCanvasElement>,
+  onContextLost: () => void) {
+  const renderer = new WebGLRenderer({ alpha: false, antialias: true });
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.toneMapping = NeutralToneMapping;
+  let environment;
+  try {
+    environment = workshopEnvironment(renderer);
+  } catch (error) {
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw error;
+  }
+
+  const scene = new Scene();
+  scene.background = new Color('#2d2e34');
+  scene.environment = environment.texture;
+  scene.environmentIntensity = 0.73;
+  scene.add(new HemisphereLight('#f9f9ff', '#aaa4ab', 0.65));
+  const key = new DirectionalLight('#fffaf6', 0.76);
+  key.position.set(-170, 280, 260);
+  const fill = new DirectionalLight('#eef0ff', 0.5);
+  fill.position.set(130, 180, -190);
+  scene.add(key, fill);
+
+  const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const front = new MeshPhysicalMaterial();
+  const back = new MeshPhysicalMaterial();
+  const edge = new MeshPhysicalMaterial({ color: '#c8c5cd' });
+  const metal = new MeshStandardMaterial({ color: '#a6a8b2', metalness: 0.9, roughness: 0.3 });
+  const print = new MeshStandardMaterial({ roughness: 0.88 });
+  const fabric = new MeshStandardMaterial({ side: BackSide, roughness: 0.88 });
+  const printed = { front, back, lanyard: print };
+  const textureSizes: Partial<Record<keyof typeof printed, string>> = {};
+  const camera = new PerspectiveCamera(36, 1, 0.5, 5000);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enablePan = false;
+  controls.minPolarAngle = 0.03;
+  controls.maxPolarAngle = Math.PI - 0.03;
+  controls.minDistance = 18;
+  renderer.domElement.setAttribute('aria-hidden', 'true');
+  viewport.append(renderer.domElement);
+
+  const attachment = new Group();
+  const hardware = new Group();
+  attachment.add(hardware);
+  scene.add(attachment);
+  let badge: Mesh | undefined;
+  let ribbon: Mesh | undefined;
+  let view: CameraView = 'focus';
+  let fittedDistance = 0;
+  let pendingFrame: number | undefined;
+  let contextLost = false;
+  const badgeBounds = new Box3();
+  const fullBounds = new Box3();
+
+  function invalidate() {
+    if (pendingFrame !== undefined || contextLost) return;
+    pendingFrame = requestAnimationFrame(() => {
+      pendingFrame = undefined;
+      renderer.render(scene, camera);
+    });
+  }
+
+  function frame(direction = directions[view].clone().normalize(), zoom = 1) {
+    const bounds = view === 'full' ? fullBounds : badgeBounds;
+    if (bounds.isEmpty()) return;
+    bounds.getCenter(controls.target);
+    fittedDistance = distanceToFit(bounds, controls.target, direction, camera);
+    controls.maxDistance = fittedDistance * 4;
+    const distance = Math.max(controls.minDistance, Math.min(controls.maxDistance, fittedDistance * zoom));
+    camera.position.copy(controls.target).addScaledVector(direction, distance);
+    controls.update();
+    invalidate();
+  }
+
+  function updateBounds() {
+    badgeBounds.makeEmpty();
+    fullBounds.makeEmpty();
+    if (!badge) return;
+    badgeBounds.setFromObject(badge);
+    attachment.updateMatrixWorld(true);
+    if (attachment.visible) badgeBounds.expandByObject(hardware);
+    fullBounds.copy(badgeBounds);
+    if (attachment.visible && ribbon) fullBounds.expandByObject(ribbon);
+    frame();
+  }
+
+  function resize() {
+    const { clientWidth: width, clientHeight: height } = viewport;
+    if (!width || !height) return;
+    const offset = camera.position.clone().sub(controls.target);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setSize(width, height, false);
+    if (fittedDistance) frame(offset.clone().normalize(), offset.length() / fittedDistance);
+    invalidate();
+  }
+
+  function loseContext() {
+    contextLost = true;
+    if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame);
+    pendingFrame = undefined;
+    onContextLost();
+  }
+
+  function clearHardware() {
+    hardware.traverse(object => { if (object instanceof Mesh) object.geometry.dispose(); });
+    hardware.clear();
+  }
+
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(viewport);
+  controls.addEventListener('change', invalidate);
+  renderer.domElement.addEventListener('webglcontextlost', loseContext);
+  resize();
+
+  return {
+    setPhysical(physical: BadgePhysical) {
+      if (badge) {
+        scene.remove(badge);
+        badge.geometry.dispose();
+      }
+      badge = new Mesh(badgeGeometry(physical), [front, back, edge]);
+      scene.add(badge);
+      attachment.position.y = physical.height / 2;
+      updateBounds();
+    },
+    setLanyardShape(width: number, length: number) {
+      if (ribbon) {
+        attachment.remove(ribbon);
+        ribbon.geometry.dispose();
+      }
+      ribbon = new Mesh(lanyardGeometry(width, length), [print, fabric]);
+      clearHardware();
+      hardware.add(badgeHardware(width, metal));
+      attachment.add(ribbon);
+      updateBounds();
+    },
+    setLanyardVisible(visible: boolean) {
+      attachment.visible = visible;
+      updateBounds();
+    },
+    setFinish(finish: Finish) {
+      const glossy = finish === 'glossy';
+      for (const material of [front, back, edge]) {
+        material.roughness = glossy ? 0.23 : 0.86;
+        material.clearcoat = glossy ? 0.9 : 0;
+        material.clearcoatRoughness = glossy ? 0.08 : 0.8;
+      }
+      invalidate();
+    },
+    updateArtwork(side: BadgeSide | 'lanyard', lanyardColor?: string) {
+      const canvas = canvases[side];
+      const material = printed[side];
+      const size = `${canvas.width}x${canvas.height}`;
+      if (!material.map || textureSizes[side] !== size) {
+        material.map?.dispose();
+        material.map = artworkTexture(canvas, anisotropy);
+        if (side === 'lanyard') material.map.wrapS = RepeatWrapping;
+        material.needsUpdate = true;
+        textureSizes[side] = size;
+      } else {
+        material.map.needsUpdate = true;
+      }
+      if (lanyardColor) fabric.color.set(lanyardColor);
+      invalidate();
+    },
+    setView(next: CameraView) {
+      view = next;
+      frame();
+    },
+    dispose() {
+      if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame);
+      resizeObserver.disconnect();
+      controls.removeEventListener('change', invalidate);
+      controls.dispose();
+      renderer.domElement.removeEventListener('webglcontextlost', loseContext);
+      badge?.geometry.dispose();
+      ribbon?.geometry.dispose();
+      clearHardware();
+      for (const material of [front, back, edge, metal, print, fabric]) material.dispose();
+      Object.values(printed).forEach(material => material.map?.dispose());
+      environment.dispose();
+      scene.clear();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      renderer.domElement.remove();
+    },
+  };
+}
+
+export type BadgeScene = ReturnType<typeof createBadgeScene>;

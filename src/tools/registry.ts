@@ -34,12 +34,13 @@ import { telegramStickerMakerDefinition } from './telegram-sticker-maker/definit
 import { discordStickerDefinition } from './discord-to-telegram-sticker/definition';
 import { avatarCropperDefinition } from './avatar-cropper/definition';
 import { fursonaColorAdvisorDefinition } from './fursona-color-advisor/definition';
+import { fursonaBadgeWorkshopDefinition } from './fursona-badge-workshop/definition';
 // Metadata only. Lab demos are intentionally not registered as tools.
 export const tools: readonly ToolDefinition[] = [imageConverterDefinition, imageResizeCropDefinition, paletteExtractorDefinition,
   imageCompressorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, backgroundRemoverDefinition, telegramStickerMakerDefinition, discordStickerDefinition, avatarCropperDefinition,
   pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, jsonFormatterDefinition, urlBase64Definition, timestampConverterDefinition, qrCodeGeneratorDefinition, colorContrastDefinition, audioTrimmerDefinition,
   markdownEditorDefinition, videoFrameExtractorDefinition, csvJsonConverterDefinition, codeImageGeneratorDefinition, svgConverterDefinition, regexTesterDefinition, uuidGeneratorDefinition,
-  fursonaColorAdvisorDefinition];
+  fursonaColorAdvisorDefinition, fursonaBadgeWorkshopDefinition];
 export function getPublishedTools(region: Region, registry = tools) {
   return getAvailableTools(region, false, registry);
 }

@@ -10,6 +10,7 @@ import type { en as csvJsonConverter } from './resources/csv-json-converter';
 import type { en as exifMetadata } from './resources/exif-metadata';
 import type { en as fileHash } from './resources/file-hash';
 import type { en as fursonaColorAdvisor } from './resources/fursona-color-advisor';
+import type { en as fursonaBadgeWorkshop } from './resources/fursona-badge-workshop';
 import type { en as general } from './resources/general';
 import type { en as imageCompressor } from './resources/image-compressor';
 import type { en as imageConverter } from './resources/image-converter';
@@ -52,6 +53,7 @@ export type Source =
   & typeof exifMetadata
   & typeof fileHash
   & typeof fursonaColorAdvisor
+  & typeof fursonaBadgeWorkshop
   & typeof general
   & typeof imageCompressor
   & typeof imageConverter

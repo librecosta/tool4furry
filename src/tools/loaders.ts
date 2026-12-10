@@ -19,6 +19,8 @@ export const toolLoaders: Readonly<Partial<Record<string, ToolLoader>>> = {
     ? () => import('./avatar-cropper/AvatarCropper') : undefined,
   'fursona-color-advisor': import.meta.env.DEV || import.meta.env.T4F_TOOL_FURSONA_COLOR_ADVISOR_AVAILABLE
     ? () => import('./fursona-color-advisor/FursonaColorAdvisor') : undefined,
+  'fursona-badge-workshop': import.meta.env.DEV || import.meta.env.T4F_TOOL_FURSONA_BADGE_WORKSHOP_AVAILABLE
+    ? () => import('./fursona-badge-workshop/FursonaBadgeWorkshop') : undefined,
   'exif-metadata': import.meta.env.DEV || import.meta.env.T4F_TOOL_EXIF_METADATA_AVAILABLE
     ? () => import('./exif-metadata/ExifMetadata') : undefined,
   'palette-extractor': import.meta.env.DEV || import.meta.env.T4F_TOOL_PALETTE_EXTRACTOR_AVAILABLE
