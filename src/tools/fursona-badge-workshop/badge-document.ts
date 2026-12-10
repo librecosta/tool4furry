@@ -34,12 +34,10 @@ export type BadgeColorFieldName = (typeof badgeColorFields)[number];
 type BadgeColors = Readonly<Record<BadgeColorFieldName, string>>;
 
 export const badgeThemes = {
-  classic: { background: '#F5EFE6', decoration: '#AB8D73', accent: '#E7D7C6', textColor: '#293744' },
-  ocean: { background: '#263B52', decoration: '#526E8A', accent: '#72B5BE', textColor: '#C7D9E4' },
-  twilight: { background: '#4A405E', decoration: '#9D85B6', accent: '#D2A4A4', textColor: '#E1D4E8' },
-  crimson: { background: '#302D35', decoration: '#A83D4C', accent: '#D6A65C', textColor: '#E3D7CE' },
-  royal: { background: '#343956', decoration: '#7566A0', accent: '#E2BB69', textColor: '#F1E9D9' },
-  candy: { background: '#EBD5DF', decoration: '#A991D1', accent: '#78BEC7', textColor: '#47364F' },
+  paper: { background: '#F7F4ED', decoration: '#D1C7B8', accent: '#EAE3D7', textColor: '#293744' },
+  slate: { background: '#F7F7FA', decoration: '#CDD0DC', accent: '#E1E3EC', textColor: '#363844' },
+  charcoal: { background: '#27292D', decoration: '#51555B', accent: '#363A40', textColor: '#F0F1F3' },
+  lavender: { background: '#F6F2FC', decoration: '#C4B1E6', accent: '#EAE3F7', textColor: '#3C2E5C' },
 } as const satisfies Record<string, BadgeColors>;
 
 export const badgeLimits = {
@@ -194,7 +192,7 @@ export function placeBadgeImage(face: BadgeFace, placement: ImageComposition['pl
     alternateComposition: face.imageComposition };
 }
 
-const defaultFace: BadgeFace = { template: 'minimal', content: {}, ...badgeThemes.classic, imageComposition: imageComposition() };
+const defaultFace: BadgeFace = { template: 'minimal', content: {}, ...badgeThemes.paper, imageComposition: imageComposition() };
 const defaultOuter: LanyardPrint = {
   mode: 'typography', color: '#64528e', ink: '#f2eafa', text: 'FURSONA', period: 112, textSize: 44,
   direction: 'forward', angle: 0, stripe: 'longitudinal', imagePosition: { fit: 'contain', scale: 1, offsetX: 0, offsetY: 0 },

@@ -1,6 +1,6 @@
 import { ImageSquareIcon, PolygonIcon } from '@phosphor-icons/react';
 import { useEffect, useRef } from 'react';
-import type { Translate } from '../../i18n/runtime';
+import type { PlainMessageKey, Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { encodeBadgeQr, renderFace } from './artwork';
@@ -13,13 +13,11 @@ import { templateDefinitions } from './badge-template-layout';
 import s from './workshop.module.scss';
 
 const themeLabels = {
-  classic: 'fursona-badge-workshop.themeClassic',
-  ocean: 'fursona-badge-workshop.themeOcean',
-  twilight: 'fursona-badge-workshop.themeTwilight',
-  crimson: 'fursona-badge-workshop.themeCrimson',
-  royal: 'fursona-badge-workshop.themeRoyal',
-  candy: 'fursona-badge-workshop.themeCandy',
-} as const;
+  paper: 'fursona-badge-workshop.themePaper',
+  slate: 'fursona-badge-workshop.themeSlate',
+  charcoal: 'fursona-badge-workshop.themeCharcoal',
+  lavender: 'fursona-badge-workshop.themeLavender',
+} as const satisfies Record<keyof typeof badgeThemes, PlainMessageKey>;
 
 const sampleReference = { id: 'sample', name: 'sample' };
 const example = {

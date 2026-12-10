@@ -155,7 +155,7 @@ describe('badge artwork layout', () => {
   });
 
   it('restores both image framings when toggling full artwork', () => {
-    const face = { ...initialBadge.front, image: photo, template: 'portrait' as const, ...badgeThemes.ocean,
+    const face = { ...initialBadge.front, image: photo, template: 'portrait' as const, ...badgeThemes.lavender,
       imageComposition: { ...imageComposition(), offsetX: 0.2, scale: 1.4 } };
     const full = placeBadgeImage(face, 'full');
     expect(full.imageComposition).toEqual(imageComposition('full'));

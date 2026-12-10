@@ -78,6 +78,8 @@
     display: flex;
     inline-size: 100%;
     block-size: .75rem;
+    outline: 1px solid var(--t4f-border);
+    outline-offset: -1px;
     border-radius: var(--t4f-radius-sm);
     overflow: hidden;
     forced-color-adjust: none;
