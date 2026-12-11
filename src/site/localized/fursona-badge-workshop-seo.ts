@@ -34,35 +34,35 @@ export const fursonaBadgeWorkshopContent = {
     ],
     faq: [
       {
-        question: 'Q: What can I create with Fursona Badge Workshop?',
+        question: 'What can I create with Fursona Badge Workshop?',
         answer: 'You can design badges for furry conventions, fursuit events, social gatherings or personal collections. Create a rectangular badge or a custom-shaped character badge, customize its lanyard, and inspect the finished design in 3D.',
       },
       {
-        question: 'Q: How do I make a custom-shaped badge from my fursona artwork?',
+        question: 'How do I make a custom-shaped badge from my fursona artwork?',
         answer: 'Select the silhouette shape in the 3D workspace and import transparent character artwork. The tool generates an outline from the character. If your image has a solid background, use background removal first, then adjust the outline margin, smoothing and nameplate placement.',
       },
       {
-        question: 'Q: Can I design the front and back separately?',
+        question: 'Can I design the front and back separately?',
         answer: 'Yes. Both sides share the same physical badge shape, but their templates, artwork, text, backgrounds and supported QR content can be edited independently. You can also import complete artwork for either side.',
       },
       {
-        question: 'Q: What can I put in a badge QR code?',
+        question: 'What can I put in a badge QR code?',
         answer: 'QR codes can contain links or plain text, making them useful for personal websites, social profiles, portfolios and other contact information. Choose a creative style and color, then test the code with your phone before printing.',
       },
       {
-        question: 'Q: Can the inside and outside of the lanyard have different designs?',
+        question: 'Can the inside and outside of the lanyard have different designs?',
         answer: 'Yes. Each side supports solid colors, stripes, typography and repeating image patterns. The inner side can also reuse the outer design. Both sides can be exported separately.',
       },
       {
-        question: 'Q: Can I preview different badge materials?',
+        question: 'Can I preview different badge materials?',
         answer: 'Yes. The 3D workspace includes glossy, matte, frosted, grain and rubber finishes, along with different lighting conditions, physical thicknesses, lanyards and metallic hardware.',
       },
       {
-        question: 'Q: Can I send the exported artwork to a badge manufacturer?',
+        question: 'Can I send the exported artwork to a badge manufacturer?',
         answer: "Yes, as artwork or design references. Badge faces and lanyard designs are exported as PNG images at 300 PPI, based on the selected physical dimensions. Confirm the manufacturer's file, cutting and printing requirements before placing an order.",
       },
       {
-        question: 'Q: Is my character artwork uploaded to a server?',
+        question: 'Is my character artwork uploaded to a server?',
         answer: 'No. Image editing, silhouette generation, QR creation, background removal, 3D rendering and exporting take place locally in your browser. Tool resources such as curated images and background removal models are downloaded when needed.',
       },
     ],
@@ -99,35 +99,35 @@ export const fursonaBadgeWorkshopContent = {
     ],
     faq: [
       {
-        question: 'Q：兽牌工坊可以制作什么？',
+        question: '兽牌工坊可以制作什么？',
         answer: '你可以设计用于兽展、兽装活动、社交交流或个人收藏的兽牌，包括矩形胸牌和依据角色立绘生成的异形挂牌，同时设计配套挂绳并观察三维成品效果。',
       },
       {
-        question: 'Q：如何使用自己的兽设图片制作异形兽牌？',
+        question: '如何使用自己的兽设图片制作异形兽牌？',
         answer: '在三维工作区选择角色轮廓，导入带透明背景的角色图片，工具会根据主体生成实体轮廓。如果图片没有透明背景，可以先使用自动抠图，再调整外缘留边、平滑程度及文字底板位置。',
       },
       {
-        question: 'Q：可以分别设计兽牌的正面和背面吗？',
+        question: '可以分别设计兽牌的正面和背面吗？',
         answer: '可以。正反面共用同一个实体形状，但图案、模板、文字、背景及适用的二维码内容可以独立编辑。也可以直接导入自己已经设计好的完整牌面。',
       },
       {
-        question: 'Q：兽牌上的二维码可以链接到哪些内容？',
+        question: '兽牌上的二维码可以链接到哪些内容？',
         answer: '二维码支持普通文字及链接，可以用于个人主页、社交媒体、作品集或其他联系入口。你可以选择创意样式及颜色，并在导出前使用手机测试识读效果。',
       },
       {
-        question: 'Q：挂绳的内侧和外侧可以使用不同图案吗？',
+        question: '挂绳的内侧和外侧可以使用不同图案吗？',
         answer: '可以。内外侧分别支持纯色、条纹、文字和图案印花，也可以让内侧复用外侧设计。两面的最终图案可以分别导出。',
       },
       {
-        question: 'Q：可以预览不同材质的兽牌吗？',
+        question: '可以预览不同材质的兽牌吗？',
         answer: '可以。三维工作台提供光面、哑面、细磨砂、颗粒和橡胶五种表面工艺，并支持不同灯光、实体厚度、挂绳和金属连接件的观察。',
       },
       {
-        question: 'Q：导出的图片可以交给商家制作实体兽牌吗？',
+        question: '导出的图片可以交给商家制作实体兽牌吗？',
         answer: '可以作为制作素材或设计参考。兽牌正反面及挂绳印花以 300 PPI 的像素密度输出 PNG 图片，并保留实际设计尺寸关系。正式制作前仍需确认商家的文件、裁切及印刷要求。',
       },
       {
-        question: 'Q：我的角色图片会上传到服务器吗？',
+        question: '我的角色图片会上传到服务器吗？',
         answer: '不会。图片编辑、轮廓生成、二维码制作、自动抠图、三维渲染及导出均在浏览器本地完成。精选素材和抠图模型等工具资源按需从网络加载。',
       },
     ],
