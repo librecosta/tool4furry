@@ -232,6 +232,10 @@
     block-size: clamp(10rem, 40dvh, 24rem);
   }
 
+  @media (max-width: 36rem) {
+    .badgePreviews .exportImageFrame { block-size: min(40dvh, 52vw); }
+  }
+
   .artworkImage {
     @include image-preview.checkerboard(var(--t4f-preview-checker), var(--t4f-workspace));
     display: block;
