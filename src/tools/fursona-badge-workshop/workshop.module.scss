@@ -380,6 +380,8 @@
     display: grid;
     place-items: center;
     padding: var(--t4f-space-16);
+
+    &[data-artwork] { pointer-events: none; }
   }
 
   .viewportTools {
@@ -709,6 +711,11 @@
   .colorPopup {
     @include overlay.surface;
     @include workbench.field-stack;
+    grid-template-columns: minmax(0, 1fr);
+    max-inline-size: min(calc(100dvw - 24px), var(--available-width));
+    max-block-size: min(calc(100dvh - 24px), var(--available-height));
+    overflow: auto;
+    overscroll-behavior: contain;
     padding: var(--t4f-space-12);
     border-radius: var(--t4f-radius-lg);
   }

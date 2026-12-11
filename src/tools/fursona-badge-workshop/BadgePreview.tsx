@@ -4,7 +4,7 @@ import { ArrowCounterClockwiseIcon, ArrowsClockwiseIcon, CornersOutIcon, CubeFoc
 import type { Translate } from '../../i18n/runtime';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { CanvasToolButton } from '../image/CanvasToolButton';
-import { faceLayout, faceText, renderFace, renderLanyard, type ArtworkSize, type FaceArt } from './artwork';
+import { faceLayout, faceText, renderFace, renderLanyard, type ArtworkSize, type FaceArt, type PreviewQrTiles } from './artwork';
 import { BadgeAppearanceTools } from './BadgeAppearanceTools';
 import type { BadgeDocument, BadgeFace, BadgeSide, Finish,
   Lanyard, LanyardPrint, LanyardSide, WorkshopView } from './badge-document';
@@ -33,59 +33,88 @@ const viewportLabels = {
 
 export type ProductCapture = (size: ArtworkSize, signal: AbortSignal) => Promise<HTMLCanvasElement>;
 
-function paint(canvas: HTMLCanvasElement, text: string, draw: (font: string) => void, weights = [700]) {
-  const font = getComputedStyle(canvas).fontFamily;
-  draw(font);
-  // The artwork can introduce glyph subsets the page itself has never shown.
-  const samples = weights.map(weight => `${weight} 32px ${font}`);
-  let active = true;
-  if (text && samples.some(sample => !document.fonts.check(sample, text))) {
-    void Promise.all(samples.map(sample => document.fonts.load(sample, text))).then(() => {
-      if (active) draw(font);
-    }, () => { /* Keep the already-painted font fallback. */ });
-  }
-  return () => { active = false; };
+function scheduleArtwork(canvas: HTMLCanvasElement, sample: () => string, weights: number[],
+  draw: (font: string, signal: AbortSignal) => void | Promise<void>, complete: (failed: boolean) => void) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const ready = new Promise<boolean>(resolve => {
+    const frame = requestAnimationFrame(() => {
+      async function paint() {
+        const font = getComputedStyle(canvas).fontFamily;
+        const text = sample();
+        if (text) {
+          const missing = weights.map(weight => `${weight} 32px ${font}`).filter(weight => !document.fonts.check(weight, text));
+          // Wait for any new glyph subsets, painting once with browser fallback if a font fails to load.
+          if (missing.length) await Promise.allSettled(missing.map(weight => document.fonts.load(weight, text)));
+        }
+        signal.throwIfAborted();
+        await draw(font, signal);
+      }
+      void paint().then(() => {
+        if (!signal.aborted) complete(false);
+        resolve(true);
+      }, () => {
+        if (signal.aborted) return;
+        canvas.width = canvas.width;
+        complete(true);
+        resolve(false);
+      });
+    });
+    signal.addEventListener('abort', () => {
+      cancelAnimationFrame(frame);
+      resolve(true);
+    }, { once: true });
+  });
+  return { ready, cancel: () => controller.abort() };
 }
 
 function useFaceArtwork(side: BadgeSide, target: RefObject<HTMLCanvasElement | null>,
   scene: RefObject<BadgeScene | null>, surface: BadgeSurface, face: BadgeFace, assets: FaceArt, qrs: BadgeQrs,
   pendingContour: boolean, contourColor?: string) {
-  const pending = useRef<Promise<void>>(null);
+  const pending = useRef<Promise<boolean>>(null);
+  const [failed, setFailed] = useState(false);
+  const [tiles] = useState<PreviewQrTiles>(() => new Map());
   const { image, background, logo } = assets;
+  useEffect(() => () => {
+    for (const tile of tiles.values()) tile.dispose();
+    tiles.clear();
+  }, [tiles]);
   useEffect(() => {
     const canvas = target.current;
     if (!canvas || pendingContour) return;
-    let controller: AbortController | undefined;
-    const text = faceText(surface, face, side).map(line => line.value).join(' ');
-    const stopFonts = paint(canvas, text, font => {
-      controller?.abort();
-      controller = new AbortController();
-      const { signal } = controller;
-      pending.current = renderFace(canvas, surface, face, { image, background, logo }, qrs, font, 960, side, signal, contourColor)
-        .then(() => {
-          if (!signal.aborted) scene.current?.updateArtwork(side);
-        }, () => {});
-    }, [500, 700]);
-    return () => {
-      stopFonts();
-      controller?.abort();
-    };
-  }, [side, target, scene, surface, face, image, background, logo, pendingContour, contourColor, qrs]);
-  return pending;
+    const job = scheduleArtwork(canvas, () => faceText(surface, face, side).map(line => line.value).join(' '), [500, 700],
+      (font, signal) => renderFace(canvas, surface, face, { image, background, logo }, qrs, font, 960, side, signal, contourColor, tiles),
+      failed => {
+        scene.current?.updateArtwork(side);
+        setFailed(failed);
+      });
+    pending.current = job.ready;
+    return job.cancel;
+  }, [side, target, scene, surface, face, image, background, logo, pendingContour, contourColor, qrs, tiles]);
+  return { pending, failed };
 }
 
 function useLanyardArtwork(side: LanyardSide, target: RefObject<HTMLCanvasElement | null>,
-  repaint: RefObject<(() => void) | null>, scene: RefObject<BadgeScene | null>,
+  repaint: RefObject<((side: LanyardSide) => void) | null>, scene: RefObject<BadgeScene | null>,
   width: number, print: LanyardPrint | null, image?: ImageBitmap) {
+  const pending = useRef<Promise<boolean>>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     const canvas = target.current;
-    if (!canvas || !print) return;
-    return paint(canvas, print.mode === 'typography' ? print.text : '', font => {
-      renderLanyard(canvas, print, width, image, font, 768);
-      scene.current?.updateArtwork(side, print.period);
-      repaint.current?.();
-    });
+    if (!canvas || !print) {
+      pending.current = null;
+      return;
+    }
+    const job = scheduleArtwork(canvas, () => print.mode === 'typography' ? print.text : '', [700],
+      font => renderLanyard(canvas, print, width, image, font, 768), failed => {
+        scene.current?.updateArtwork(side, print.period);
+        repaint.current?.(side);
+        setFailed(failed);
+      });
+    pending.current = job.ready;
+    return job.cancel;
   }, [side, target, repaint, scene, width, print, image]);
+  return { pending, failed: !!print && failed };
 }
 
 export function BadgePreview({ design, art, qrs, activeView, pendingContour, observation, move, finishMove, patterns, locale, t,
@@ -111,7 +140,8 @@ export function BadgePreview({ design, art, qrs, activeView, pendingContour, obs
   const back = useRef<HTMLCanvasElement>(null);
   const outer = useRef<HTMLCanvasElement>(null);
   const inner = useRef<HTMLCanvasElement>(null);
-  const repaintRibbon = useRef<(() => void) | null>(null);
+  const repaintRibbon = useRef<((side: LanyardSide) => void) | null>(null);
+  const captureLanyard = useRef(true);
   const scene = useRef<BadgeScene>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [view, setView] = useState<CameraView>('focus');
@@ -127,6 +157,7 @@ export function BadgePreview({ design, art, qrs, activeView, pendingContour, obs
   const { width: badgeWidth, height: badgeHeight, orientation, shape, cornerRadius, thickness, hole, contour, contourLength } = physical;
   const surface = useMemo(() => badgeSurface({ width: badgeWidth, height: badgeHeight, orientation,
     shape, cornerRadius, hole, contour, contourLength }), [badgeWidth, badgeHeight, orientation, shape, cornerRadius, hole, contour, contourLength]);
+  const cutouts = useMemo(() => ({ front: faceCutoutCss(surface, 'front'), back: faceCutoutCss(surface, 'back') }), [surface]);
   const contourColor = surface.contour ? physical.contourSettings.color : undefined;
   const { lighting, background } = observation;
   const { width, length, visible, hardware, hardwareColor, reuseOuter } = design.lanyard;
@@ -144,9 +175,18 @@ export function BadgePreview({ design, art, qrs, activeView, pendingContour, obs
         }, onProductViewport);
       scene.current = instance;
       productCapture.current = async (size, signal) => {
-        await Promise.all([frontPaint.current, backPaint.current]);
-        signal.throwIfAborted();
-        return instance.capture(size);
+        const artwork = [frontPaint.pending, backPaint.pending, outerPaint.pending, innerPaint.pending];
+        const currentPaints = () => artwork.slice(0, captureLanyard.current ? 4 : 2).map(ref => ref.current);
+        for (;;) {
+          signal.throwIfAborted();
+          const paints = currentPaints();
+          const results = await Promise.all(paints);
+          signal.throwIfAborted();
+          const current = currentPaints();
+          if (current.length !== paints.length || current.some((job, index) => job !== paints[index])) continue;
+          if (results.includes(false)) throw new Error('Artwork is unavailable.');
+          return instance.capture(size);
+        }
       };
       return () => {
         instance.dispose();
@@ -166,21 +206,27 @@ export function BadgePreview({ design, art, qrs, activeView, pendingContour, obs
     [width, hardware, holeRadius, topInset, thickness]);
   useEffect(() => scene.current?.setHardwareColor(hardwareColor), [hardwareColor]);
   useEffect(() => scene.current?.setInsideReuse(reuseOuter), [reuseOuter]);
-  useEffect(() => scene.current?.setLanyardVisible(visible), [visible]);
+  useEffect(() => {
+    captureLanyard.current = visible;
+    scene.current?.setLanyardVisible(visible);
+  }, [visible]);
   useEffect(() => scene.current?.setEdgeColor(contourColor), [contourColor]);
   useEffect(() => scene.current?.setFinish(finish), [finish]);
   useEffect(() => scene.current?.setLighting(lighting), [lighting]);
   useEffect(() => scene.current?.setBackground(background), [background]);
   const frontPaint = useFaceArtwork('front', front, scene, surface, design.front, art.front, qrs.front, pendingContour, contourColor);
   const backPaint = useFaceArtwork('back', back, scene, surface, design.back, art.back, qrs.back, pendingContour, contourColor);
-  useLanyardArtwork('outer', outer, repaintRibbon, scene, width, design.lanyard.outer, patterns.outer);
-  useLanyardArtwork('inner', inner, repaintRibbon, scene, width, reuseOuter ? null : design.lanyard.inner,
+  const outerPaint = useLanyardArtwork('outer', outer, repaintRibbon, scene, width, design.lanyard.outer, patterns.outer);
+  const innerPaint = useLanyardArtwork('inner', inner, repaintRibbon, scene, width, reuseOuter ? null : design.lanyard.inner,
     reuseOuter ? undefined : patterns.inner);
   useEffect(() => {
     scene.current?.setLanyardPreview(assemblyView);
     scene.current?.setMode(activeMode);
     scene.current?.setActive(showScene);
   }, [assemblyView, activeMode, showScene]);
+  const lanyardFailed = outerPaint.failed || innerPaint.failed;
+  const artworkFailed = activeView === 'front' ? frontPaint.failed : activeView === 'back' ? backPaint.failed
+    : activeView === 'lanyard' ? lanyardFailed : frontPaint.failed || backPaint.failed || (visible && lanyardFailed);
 
   function chooseView(next: CameraView) {
     setView(next);
@@ -188,7 +234,7 @@ export function BadgePreview({ design, art, qrs, activeView, pendingContour, obs
   }
 
   function dragFor(side: BadgeSide): ArtworkDrag | undefined {
-    if (pendingContour || !art[side].image) return;
+    if (activeView !== side || pendingContour || !art[side].image) return;
     const face = design[side];
     const { image: frame, imageRadius } = faceLayout(surface, face, side);
     if (!frame) return undefined;
@@ -206,6 +252,9 @@ export function BadgePreview({ design, art, qrs, activeView, pendingContour, obs
       {showScene && unavailable && <div className={s.viewportError}><InlineAlert tone="danger" announce="polite">
         {t('fursona-badge-workshop.webgl')}
       </InlineAlert></div>}
+      {artworkFailed && !(showScene && unavailable) && <div className={s.viewportError} data-artwork>
+        <InlineAlert tone="danger" announce="polite">{t('fursona-badge-workshop.artworkError')}</InlineAlert>
+      </div>}
       {activeView === '3d' && <>
         <div className={`${s.cornerTools} ${s.cameraCorner}`} role="group" aria-label={t('fursona-badge-workshop.cameraMode')}>
           <CanvasToolButton label={t('fursona-badge-workshop.rotate')} icon={ArrowsClockwiseIcon}
@@ -227,10 +276,10 @@ export function BadgePreview({ design, art, qrs, activeView, pendingContour, obs
         {shapeTools}
       </>}
       <FlatArtwork id="front" canvas={front} label={t('fursona-badge-workshop.front')} active={activeView === 'front'} pending={pendingContour}
-        width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'front')} drag={dragFor('front')}
+        width={surface.width} height={surface.height} clipPath={cutouts.front} drag={dragFor('front')}
         settings={activeView === 'front' ? faceTools : undefined} t={t} />
       <FlatArtwork id="back" canvas={back} label={t('fursona-badge-workshop.back')} active={activeView === 'back'} pending={pendingContour}
-        width={surface.width} height={surface.height} clipPath={faceCutoutCss(surface, 'back')} drag={dragFor('back')}
+        width={surface.width} height={surface.height} clipPath={cutouts.back} drag={dragFor('back')}
         settings={activeView === 'back' ? faceTools : undefined} t={t} />
       {activeView === 'lanyard' && <>
         <div className={`${s.viewportTools} ${s.lanyardObjects}`} role="group" aria-label={t('fursona-badge-workshop.lanyardObject')}>

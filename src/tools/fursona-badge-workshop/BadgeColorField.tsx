@@ -26,7 +26,7 @@ export function BadgeColorField({ label, color, change, commit, locale, t }: {
           </Button>
         } />
         <Popover.Portal>
-          <Popover.Positioner sideOffset={8} align="end" className={s.positioner}>
+          <Popover.Positioner sideOffset={8} align="end" collisionPadding={12} className={s.positioner}>
             <Popover.Popup className={s.colorPopup}>
               <HexColorPicker label={label} color={color} lang={locale} onChange={next => {
                 setDraft(undefined);

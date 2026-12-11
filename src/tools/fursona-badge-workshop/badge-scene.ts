@@ -153,8 +153,8 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   const front = new MeshPhysicalMaterial();
   const back = new MeshPhysicalMaterial();
   const edge = new MeshPhysicalMaterial({ color: badgeSubstrate });
-  const surfaceMaps = { frosted: createSurfaceMaps('frosted', anisotropy), grain: createSurfaceMaps('grain', anisotropy) };
-  const surfaceTextures = Object.values(surfaceMaps).flatMap(({ normal, roughness }) => [normal, roughness]);
+  const surfaceMaps: Partial<Record<Parameters<typeof createSurfaceMaps>[0], ReturnType<typeof createSurfaceMaps>>> = {};
+  const surfaceRepeat = new Vector2(1, 1);
   const metal = createHardwareMaterials();
   const { outer, inner, maps: fabricMaps } = createFabricMaterials(anisotropy);
   const printed = { front, back, outer, inner };
@@ -192,6 +192,8 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   const fullBounds = new Box3();
   const hardwareBounds = new Box3();
   const lanyardFocusBounds = new Box3();
+  const ribbonFocusBounds = new Box3();
+  const placedRibbonFocus = new Box3();
   const lanyardBounds = new Box3();
   const activeFrame = () => inspectingLanyard ? lanyardFrame : productFrame;
   const productViewBounds = () => view === 'full' ? fullBounds : badgeBounds;
@@ -334,12 +336,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     lanyardFocusBounds.copy(hardwareBounds);
     if (ribbon) {
       lanyardBounds.expandByObject(ribbon);
-      const positions = ribbon.geometry.attributes.position;
-      const point = new Vector3();
-      for (let index = 0; index < positions.count; index++) {
-        if (positions.getY(index) > lanyardFocusAboveBar) continue;
-        lanyardFocusBounds.expandByPoint(point.fromBufferAttribute(positions, index).applyMatrix4(ribbon.matrixWorld));
-      }
+      lanyardFocusBounds.union(placedRibbonFocus.copy(ribbonFocusBounds).applyMatrix4(ribbon.matrixWorld));
     }
     if (lanyardVisible) {
       const badgeLink = hardware.getObjectByName('Badge link');
@@ -473,7 +470,11 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       applyVisibility(inspectingLanyard);
       // Cap UVs are mirrored for a readable rear face. Scaling both axes by
       // their real lengths makes the tangent frame and texel density isotropic.
-      for (const texture of surfaceTextures) texture.repeat.set(surface.width / surfaceTileMm, surface.height / surfaceTileMm);
+      surfaceRepeat.set(surface.width / surfaceTileMm, surface.height / surfaceTileMm);
+      for (const { normal, roughness } of Object.values(surfaceMaps)) {
+        normal.repeat.copy(surfaceRepeat);
+        roughness.repeat.copy(surfaceRepeat);
+      }
       attachment.position.set(surface.hole.x, surface.height / 2 - surface.hole.topInset, 0);
       updateBounds();
     },
@@ -483,6 +484,12 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
         ribbon.geometry.dispose();
       }
       ribbon = new Mesh(lanyardGeometry(width, length), [outer, inner]);
+      ribbonFocusBounds.makeEmpty();
+      const positions = ribbon.geometry.attributes.position;
+      const point = new Vector3();
+      for (let index = 0; index < positions.count; index++) {
+        if (positions.getY(index) <= lanyardFocusAboveBar) ribbonFocusBounds.expandByPoint(point.fromBufferAttribute(positions, index));
+      }
       ribbon.position.copy(lanyardAnchor);
       attachment.add(ribbon);
       updateBounds();
@@ -521,6 +528,12 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     },
     setFinish(finish: Finish) {
       const preset = finishPresets[finish];
+      if (preset.surface && !surfaceMaps[preset.surface]) {
+        const maps = createSurfaceMaps(preset.surface, anisotropy);
+        maps.normal.repeat.copy(surfaceRepeat);
+        maps.roughness.repeat.copy(surfaceRepeat);
+        surfaceMaps[preset.surface] = maps;
+      }
       const maps = preset.surface ? surfaceMaps[preset.surface] : null;
       for (const material of [front, back]) {
         material.roughness = preset.roughness;
@@ -609,7 +622,10 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       for (const material of [front, back, edge, outer, inner, ...Object.values(metal.materials)]) material.dispose();
       Object.values(printed).forEach(material => material.map?.dispose());
       Object.values(fabricMaps).forEach(texture => texture.dispose());
-      surfaceTextures.forEach(texture => texture.dispose());
+      for (const { normal, roughness } of Object.values(surfaceMaps)) {
+        normal.dispose();
+        roughness.dispose();
+      }
       environment.dispose();
       scene.clear();
       renderer.dispose();

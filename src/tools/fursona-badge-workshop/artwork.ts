@@ -1,7 +1,7 @@
-import type { BadgeFace, BadgeSide, ImagePosition, LanyardPrint } from './badge-document';
+import type { BadgeFace, BadgeQrField, BadgeSide, ImagePosition, LanyardPrint } from './badge-document';
 import { badgeQrFields } from './badge-document';
 import { faceCutout, type BadgeSurface } from './badge-outline';
-import { badgeQrImage, type BadgeQrs } from './badge-qr';
+import { badgeQrImage, type BadgeQr, type BadgeQrs } from './badge-qr';
 import { faceDefinition, faceImagePosition, faceLayout, faceQrContent, faceTextColor,
   type FaceDefinition, type Rect, type TextStyle } from './badge-template-layout';
 
@@ -11,6 +11,8 @@ export type ArtworkSize = Readonly<{ width: number; height: number }>;
 type ArtSource = ImageBitmap | HTMLCanvasElement;
 type FilledText = TextStyle & { value: string };
 export type FaceArt = { image?: ArtSource; background?: ArtSource; logo?: ArtSource };
+type QrImage = Awaited<ReturnType<typeof badgeQrImage>>;
+export type PreviewQrTiles = Map<BadgeQrField, QrImage & { qr: BadgeQr; size: number }>;
 
 export function fitArtwork(source: Pick<Rect, 'width' | 'height'>, box: Rect, fit: 'contain' | 'cover'): Rect {
   const scale = (fit === 'contain' ? Math.min : Math.max)(box.width / source.width, box.height / source.height);
@@ -183,27 +185,46 @@ export function faceQrFits(surface: BadgeSurface, face: BadgeFace, qrs: BadgeQrs
 
 export async function renderFace(canvas: HTMLCanvasElement, physical: BadgeSurface, face: BadgeFace,
   assets: FaceArt, qrs: BadgeQrs, font: string, resolution: number | ArtworkSize,
-  side: BadgeSide, signal: AbortSignal, contourColor = face.background) {
+  side: BadgeSide, signal: AbortSignal, contourColor = face.background, previewTiles?: PreviewQrTiles) {
+  signal.throwIfAborted();
   const { width, height } = physical;
   const layout = faceLayout(physical, face, side);
   const definition = faceDefinition(face, !!physical.contour, side);
   const codes = badgeQrFields.flatMap(field => {
     const qr = qrs[field], box = layout.codes?.[field];
-    return qr && box && definition.fields.includes(field) ? [{ qr, box }] : [];
+    return qr && box && definition.fields.includes(field) ? [{ field, qr, box }] : [];
   });
   // Preserve all modules in dense QR previews, even on very narrow cards.
   const qrDensity = Math.max(0, ...codes.map(({ qr, box }) => (qr.minimumPixels + 1) / Math.min(box.width, box.height)));
   const density = typeof resolution === 'number' ? Math.max(resolution / Math.max(width, height), qrDensity) : 0;
   const pixels = typeof resolution === 'number'
     ? { width: Math.round(width * density), height: Math.round(height * density) } : resolution;
-  const tiles = codes.map(({ qr, box }) => ({ qr, ...qrTile(box, pixels.width / width, pixels.height / height) }));
-  const prepared: Array<Awaited<ReturnType<typeof badgeQrImage>>> = [];
+  const tiles = codes.map(({ field, qr, box }) => ({ field, qr, ...qrTile(box, pixels.width / width, pixels.height / height) }));
+  for (const [field, cached] of previewTiles ?? []) {
+    if (tiles.some(tile => tile.field === field && tile.qr === cached.qr && tile.size === cached.size)) continue;
+    cached.dispose();
+    previewTiles?.delete(field);
+  }
+  const prepared: QrImage[] = [];
   try {
-    for (const { qr, size } of tiles) prepared.push(await badgeQrImage(qr, size, signal));
+    for (const { field, qr, size } of tiles) {
+      const cached = previewTiles?.get(field);
+      if (cached) {
+        prepared.push(cached);
+        continue;
+      }
+      const loaded = await badgeQrImage(qr, size, signal);
+      if (signal.aborted) {
+        loaded.dispose();
+        signal.throwIfAborted();
+      }
+      prepared.push(loaded);
+      previewTiles?.set(field, { ...loaded, qr, size });
+    }
     signal.throwIfAborted();
     paintFace(canvas, physical, face, assets, font, pixels, side, contourColor, { layout, definition }, tiles, prepared);
   } finally {
-    for (const { dispose } of prepared) dispose();
+    if (!previewTiles) for (const { dispose } of prepared) dispose();
   }
 }
 

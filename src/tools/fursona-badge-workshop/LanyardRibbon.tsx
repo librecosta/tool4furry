@@ -36,7 +36,7 @@ export function LanyardRibbon({ lanyard, outerTexture, innerTexture, repaint, mo
   lanyard: Lanyard;
   outerTexture: RefObject<HTMLCanvasElement | null>;
   innerTexture: RefObject<HTMLCanvasElement | null>;
-  repaint: RefObject<(() => void) | null>;
+  repaint: RefObject<((side: LanyardSide) => void) | null>;
   mode: RibbonPreviewMode;
   setMode: (mode: RibbonPreviewMode) => void;
   settings: Record<RibbonMenu, ReactNode>;
@@ -58,12 +58,14 @@ export function LanyardRibbon({ lanyard, outerTexture, innerTexture, repaint, mo
   const format = new Intl.NumberFormat(locale);
 
   useEffect(() => {
-    const paint = () => {
-      drawRibbon(outer.current, outerTexture.current, outerPeriod, outerLength, width);
-      drawRibbon(inner.current, (reuseOuter ? outerTexture : innerTexture).current, innerPeriod, innerLength, width);
+    const paintOuter = () => drawRibbon(outer.current, outerTexture.current, outerPeriod, outerLength, width);
+    const paintInner = () => drawRibbon(inner.current, (reuseOuter ? outerTexture : innerTexture).current, innerPeriod, innerLength, width);
+    repaint.current = side => {
+      if (side === 'outer') paintOuter();
+      if (side === 'inner' || reuseOuter) paintInner();
     };
-    repaint.current = paint;
-    paint();
+    paintOuter();
+    paintInner();
     return () => { repaint.current = null; };
   }, [outerTexture, innerTexture, repaint, outerPeriod, innerPeriod, outerLength, innerLength, width, reuseOuter]);
 
