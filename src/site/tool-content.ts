@@ -13,6 +13,7 @@ import { imageCompressorContent, comicPageOrganizerContent, imageWatermarkConten
 import { localizedToolSeo } from './localized/tool-seo';
 import { avatarCropperContent } from './localized/avatar-cropper-seo';
 import { discordStickerContent } from './localized/discord-sticker-seo';
+import { fursonaBadgeWorkshopContent } from './localized/fursona-badge-workshop-seo';
 import { fursonaColorAdvisorContent } from './localized/fursona-color-advisor-seo';
 import { telegramStickerContent } from './localized/telegram-sticker-seo';
 
@@ -38,6 +39,7 @@ const sourceContents: ToolContentMap = {
   'discord-to-telegram-sticker': discordStickerContent,
   'avatar-cropper': avatarCropperContent,
   'fursona-color-advisor': fursonaColorAdvisorContent,
+  'fursona-badge-workshop': fursonaBadgeWorkshopContent,
   'image-compressor': imageCompressorContent,
   'comic-page-organizer': comicPageOrganizerContent,
   'image-watermark': imageWatermarkContent,
