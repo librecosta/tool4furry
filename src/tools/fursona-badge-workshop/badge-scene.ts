@@ -18,9 +18,9 @@ export type LanyardCameraView = 'focus' | 'full';
 export type CameraMode = 'rotate' | 'pan';
 
 const lightingPresets = {
-  studio: { ambient: 0.61, key: 0.76, keyPosition: [-170, 280, 260], fill: 0.5, fillPosition: [130, 180, -190], environment: 0.73 },
-  soft: { ambient: 1.02, key: 0.49, keyPosition: [-85, 185, 340], fill: 0.49, fillPosition: [85, 185, -340], environment: 0.55 },
-  side: { ambient: 0.36, key: 0.92, keyPosition: [-340, 90, 185], fill: 0.30, fillPosition: [160, 130, -225], environment: 0.85 },
+  studio: { ambient: 0.67, key: 0.73, keyPosition: [-170, 280, 260], fill: 0.60, fillPosition: [130, 180, -190], environment: 0.65 },
+  soft: { ambient: 1.08, key: 0.44, keyPosition: [-85, 185, 340], fill: 0.46, fillPosition: [85, 185, -340], environment: 0.37 },
+  side: { ambient: 0.38, key: 0.98, keyPosition: [-340, 90, 185], fill: 0.25, fillPosition: [160, 130, -225], environment: 0.60 },
 } as const;
 export const sceneBackgrounds = { light: '#e5e7eb', gray: '#777982', dark: '#2d2e34' } as const;
 export type BadgeObservation = Readonly<{
@@ -39,6 +39,19 @@ const lanyardFocusDirection = new Vector3(0.58, 0.12, 1);
 const lanyardFocusAboveBar = 24;
 const badgeSubstrate = '#eeebe5';
 export const badgeSwingLimits = { pitch: 0.038, roll: 0.054 } as const;
+const springDecay = 5.4 / 2;
+const pitchFrequency = Math.sqrt(44 - springDecay ** 2);
+const rollFrequency = Math.sqrt(42 - springDecay ** 2);
+
+function stepSwingAxis(angle: number, velocity: number, frequency: number, limit: number, seconds: number) {
+  const phase = frequency * seconds;
+  const decay = Math.exp(-springDecay * seconds);
+  const cosine = Math.cos(phase), sine = Math.sin(phase);
+  const amplitude = (velocity + springDecay * angle) / frequency;
+  const next = decay * (angle * cosine + amplitude * sine);
+  if (Math.abs(next) >= limit) return [Math.sign(next) * limit, 0] as const;
+  return [next, decay * frequency * (-angle * sine + amplitude * cosine) - springDecay * next] as const;
+}
 
 function cameraFrame(camera: PerspectiveCamera, minDistance: number) {
   return { camera, minDistance, target: new Vector3(), center: new Vector3(), distance: 0, bounds: new Box3() };
@@ -55,14 +68,14 @@ function workshopEnvironment(renderer: WebGLRenderer) {
   const room = new Scene();
   room.background = new Color().setScalar(0.22);
   const panel = new PlaneGeometry(1, 1);
-  // Off-axis softboxes appear as localized reflections as the badge rotates.
+  // Raise the panels out of the resting face views. They reflect as the badge turns.
   const softboxes = [
-    { position: [-6.2, -1.4, 10], width: 4.6, height: 7.8, intensity: 5.2 },
-    { position: [5.5, -0.2, -10], width: 4.2, height: 7, intensity: 3.8 },
+    { position: [-6.2, 2.7, 10], width: 4.6, height: 6.6, intensity: 4.6 },
+    { position: [5.5, 2.1, -10], width: 4.2, height: 6.0, intensity: 3.7 },
     { position: [0.4, 9, 1], width: 9, height: 5, intensity: 2.2 },
     // Narrow neutral strips add definition to reflected highlights on either cap.
-    { position: [-2.8, 1.3, 10], width: 0.9, height: 6, intensity: 6.2 },
-    { position: [2.3, 1.6, -10], width: 0.9, height: 5, intensity: 4.8 },
+    { position: [-2.8, 3.8, 10], width: 0.9, height: 4.5, intensity: 5.3 },
+    { position: [2.3, 3.6, -10], width: 0.9, height: 4.3, intensity: 4.5 },
   ] as const;
   const panels = softboxes.map(({ position: [x, y, z], width, height, intensity }) => {
     const light = new Mesh(panel, new MeshBasicMaterial({ color: new Color().setScalar(intensity) }));
@@ -82,7 +95,8 @@ function workshopEnvironment(renderer: WebGLRenderer) {
   }
 }
 
-function distanceToFit(box: Box3, center: Vector3, direction: Vector3, camera: PerspectiveCamera, padding: number) {
+function distanceToFit(box: Box3, center: Vector3, direction: Vector3, camera: PerspectiveCamera,
+  usableWidth: number, usableHeight: number) {
   const horizontal = new Vector3().crossVectors(camera.up, direction).normalize();
   const vertical = new Vector3().crossVectors(direction, horizontal);
   const halfHeight = Math.tan(camera.fov * Math.PI / 360);
@@ -93,9 +107,9 @@ function distanceToFit(box: Box3, center: Vector3, direction: Vector3, camera: P
     for (const y of [box.min.y, box.max.y])
       for (const z of [box.min.z, box.max.z]) {
         offset.set(x, y, z).sub(center);
-        const radius = Math.max(Math.abs(offset.dot(horizontal)) / halfWidth,
-          Math.abs(offset.dot(vertical)) / halfHeight);
-        distance = Math.max(distance, offset.dot(direction) + padding * radius);
+        const radius = Math.max(Math.abs(offset.dot(horizontal)) / (halfWidth * usableWidth),
+          Math.abs(offset.dot(vertical)) / (halfHeight * usableHeight));
+        distance = Math.max(distance, offset.dot(direction) + radius);
       }
   return distance;
 }
@@ -186,6 +200,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   const swingVelocity = new Vector2();
   let swingTime: number | undefined;
   let dragging = false;
+  let syncingControls = false;
   const lastAim = new Vector3(), lastTarget = new Vector3();
   const aim = new Vector3(), pan = new Vector3(), right = new Vector3(), up = new Vector3();
 
@@ -206,15 +221,14 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
 
   function advanceSwing(now: number) {
     if (swingTime === undefined) return false;
-    const step = MathUtils.clamp((now - swingTime) / 1000, 0, 0.032);
-    swingTime = now;
+    const step = Math.max(0, (now - swingTime) / 1000);
+    swingTime = Math.max(now, swingTime);
     const angle = hanger.rotation;
-    // Restoring torque, followed by viscous damping. The small stops keep the link clear of the plate.
-    const damping = Math.exp(-5.4 * step);
-    swingVelocity.x = (swingVelocity.x - 44 * angle.x * step) * damping;
-    swingVelocity.y = (swingVelocity.y - 42 * angle.z * step) * damping;
-    angle.x = MathUtils.clamp(angle.x + swingVelocity.x * step, -badgeSwingLimits.pitch, badgeSwingLimits.pitch);
-    angle.z = MathUtils.clamp(angle.z + swingVelocity.y * step, -badgeSwingLimits.roll, badgeSwingLimits.roll);
+    // Evaluate the damped spring over the real elapsed time, even after a slow frame.
+    const [pitch, pitchSpeed] = stepSwingAxis(angle.x, swingVelocity.x, pitchFrequency, badgeSwingLimits.pitch, step);
+    const [roll, rollSpeed] = stepSwingAxis(angle.z, swingVelocity.y, rollFrequency, badgeSwingLimits.roll, step);
+    angle.set(pitch, 0, roll);
+    swingVelocity.set(pitchSpeed, rollSpeed);
     if (swingVelocity.lengthSq() > 0.003 ** 2 || Math.abs(angle.x) + Math.abs(angle.z) > 0.0005) return true;
     stopSwing();
     return false;
@@ -238,11 +252,14 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   }
 
   function syncControls(framing: ReturnType<typeof cameraFrame>) {
+    syncingControls = true;
     controls.object = framing.camera;
     controls.target.copy(framing.target);
     controls.minDistance = framing.minDistance;
     controls.maxDistance = framing.distance ? framing.distance * 4 : Infinity;
     controls.update();
+    syncingControls = false;
+    if (dragging) rememberGesturePose();
   }
 
   function frame(framing: ReturnType<typeof cameraFrame>, preservePose = false) {
@@ -258,9 +275,12 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     const direction = (offset ?? defaultDirection.clone()).normalize();
     framing.bounds.copy(bounds);
     bounds.getCenter(framing.center);
-    // Leave room for the floating toolbars when a full lanyard fills a portrait viewport.
-    const padding = isLanyard && !lanyardFocus && framing.camera.aspect < 1 ? 1.35 : 1.16;
-    framing.distance = distanceToFit(bounds, framing.center, direction, framing.camera, padding);
+    // Fit the model between the existing control rails in narrow work areas.
+    const size = viewportSize;
+    const compact = size && size.width <= 576;
+    const usableWidth = compact ? Math.max(0.4, 1 - 112 / size.width) : 1 / 1.16;
+    const usableHeight = compact ? Math.max(0.5, 1 - 128 / size.height) : 1 / 1.16;
+    framing.distance = distanceToFit(bounds, framing.center, direction, framing.camera, usableWidth, usableHeight);
     framing.target.copy(framing.center);
     if (pan) framing.target.add(pan);
     const distance = Math.max(framing.minDistance, Math.min(framing.distance * 4, framing.distance * zoom));
@@ -271,7 +291,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   }
 
   function cameraChanged() {
-    if (dragging && !inspectingLanyard) {
+    if (dragging && !syncingControls) {
       aim.subVectors(camera.position, controls.target).normalize();
       pan.subVectors(controls.target, lastTarget).multiplyScalar(1 / Math.max(1, controls.getDistance()));
       right.set(1, 0, 0).applyQuaternion(camera.quaternion);
@@ -285,11 +305,14 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     invalidate();
   }
 
-  function beginObservation() {
-    dragging = !inspectingLanyard;
-    if (!dragging) return;
+  function rememberGesturePose() {
     lastAim.subVectors(camera.position, controls.target).normalize();
     lastTarget.copy(controls.target);
+  }
+
+  function beginObservation() {
+    dragging = !inspectingLanyard;
+    if (dragging) rememberGesturePose();
   }
 
   function endObservation() { dragging = false; }
@@ -318,7 +341,15 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
         lanyardFocusBounds.expandByPoint(point.fromBufferAttribute(positions, index).applyMatrix4(ribbon.matrixWorld));
       }
     }
-    if (lanyardVisible) badgeBounds.union(hardwareBounds);
+    if (lanyardVisible) {
+      const badgeLink = hardware.getObjectByName('Badge link');
+      if (badgeLink) {
+        // Leave breathing room above the link while keeping the card as the focal point.
+        const headroom = (badgeBounds.max.y - badgeBounds.min.y) * 0.10;
+        badgeBounds.expandByObject(badgeLink);
+        badgeBounds.max.y = Math.min(hardwareBounds.max.y, badgeBounds.max.y + headroom);
+      }
+    }
     fullBounds.copy(badgeBounds);
     if (lanyardVisible) fullBounds.union(lanyardBounds);
     if (!productViewBounds().equals(productFrame.bounds)) frame(productFrame, true);
@@ -342,10 +373,11 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     }
     const aspect = width / height;
     for (const framing of [productFrame, lanyardFrame]) {
-      if (framing.camera.aspect === aspect) continue;
-      framing.camera.aspect = aspect;
-      framing.camera.updateProjectionMatrix();
-      if (framing.distance) frame(framing, true);
+      if (framing.camera.aspect !== aspect) {
+        framing.camera.aspect = aspect;
+        framing.camera.updateProjectionMatrix();
+      }
+      if (sizeChanged && framing.distance) frame(framing, true);
     }
     invalidate();
   }
@@ -541,11 +573,10 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       invalidate();
     },
     setView(next: CameraView) {
-      const changingView = view !== next;
       endObservation();
+      stopSwing();
       view = next;
       frame(productFrame);
-      if (changingView) kick(0.19, next === 'back' ? -0.35 : 0.35);
     },
     setLanyardPreview(next: boolean) {
       if (inspectingLanyard === next) return;
