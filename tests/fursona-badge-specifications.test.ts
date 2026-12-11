@@ -1,10 +1,10 @@
-import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, NoColorSpace, Raycaster, RepeatWrapping, RGFormat, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { badgePhysical, setBadgeHole, type BadgeDocument } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeHistory, initialHistory } from '../src/tools/fursona-badge-workshop/badge-history';
 import { badgeSurface } from '../src/tools/fursona-badge-workshop/badge-outline';
 import { badgeGeometry } from '../src/tools/fursona-badge-workshop/geometry';
-import { badgeBumpMap, finishPresets } from '../src/tools/fursona-badge-workshop/surface-finishes';
+import { createSurfaceMaps } from '../src/tools/fursona-badge-workshop/surface-finishes';
 
 describe('custom badge specifications', () => {
   it('keeps stock edges, custom edges and other physical settings through orientation changes', () => {
@@ -64,13 +64,26 @@ describe('custom badge specifications', () => {
   });
 });
 
-it('generates repeatable, distinct small bump maps for the two textured finishes', () => {
-  const frost = badgeBumpMap('frosted');
-  const repeated = badgeBumpMap('frosted');
-  const grain = badgeBumpMap('grain');
-  expect(frost.image).toMatchObject({ width: 128, height: 128 });
-  expect(frost.image.data).toEqual(repeated.image.data);
-  expect(frost.image.data).not.toEqual(grain.image.data);
-  expect(finishPresets.grain.bumpScale).toBeGreaterThan(finishPresets.frosted.bumpScale);
-  for (const texture of [frost, repeated, grain]) texture.dispose();
+it('generates deterministic linear surface maps with stronger relief and polish variation on grain', () => {
+  const frost = createSurfaceMaps('frosted', 4);
+  const repeated = createSurfaceMaps('frosted', 4);
+  const grain = createSurfaceMaps('grain', 4);
+  expect(frost.normal.image.data).toEqual(repeated.normal.image.data);
+  expect(frost.roughness.image.data).toEqual(repeated.roughness.image.data);
+  const relief = ({ normal }: typeof frost) => (normal.image.data as Uint8Array).reduce((total, value, index) =>
+    index % 4 === 2 ? total + 255 - value : total, 0);
+  const smoothestCrest = ({ roughness }: typeof frost) => (roughness.image.data as Uint8Array).reduce((minimum, value, index) =>
+    index % 2 === 1 ? Math.min(minimum, value) : minimum, 255);
+  expect(relief(frost)).toBeGreaterThan(0);
+  expect(relief(grain)).toBeGreaterThan(relief(frost));
+  expect(smoothestCrest(grain)).toBeLessThan(smoothestCrest(frost));
+  for (const maps of [frost, repeated, grain]) {
+    expect(maps.roughness.format).toBe(RGFormat);
+    for (const texture of Object.values(maps)) {
+      expect(texture.image).toMatchObject({ width: 512, height: 512 });
+      expect(texture).toMatchObject({ colorSpace: NoColorSpace, wrapS: RepeatWrapping, wrapT: RepeatWrapping,
+        minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4 });
+      texture.dispose();
+    }
+  }
 });

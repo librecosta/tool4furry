@@ -10,7 +10,7 @@ import { hardwareColors, type BadgePhysical, type BadgeSide, type Finish, type H
 import { badgeHardware, badgePivotHeight } from './badge-hardware';
 import { badgeGeometry, lanyardGeometry } from './geometry';
 import type { BadgeSurface } from './badge-outline';
-import { badgeBumpMap, bumpTileMm, finishPresets } from './surface-finishes';
+import { createSurfaceMaps, finishPresets, surfaceTileMm } from './surface-finishes';
 
 export const cameraViews = ['front', 'back', 'focus', 'full'] as const;
 export type CameraView = (typeof cameraViews)[number];
@@ -18,9 +18,9 @@ export type LanyardCameraView = 'focus' | 'full';
 export type CameraMode = 'rotate' | 'pan';
 
 const lightingPresets = {
-  studio: { ambient: 0.65, key: 0.76, keyPosition: [-170, 280, 260], fill: 0.5, fillPosition: [130, 180, -190], environment: 0.73 },
+  studio: { ambient: 0.61, key: 0.76, keyPosition: [-170, 280, 260], fill: 0.5, fillPosition: [130, 180, -190], environment: 0.73 },
   soft: { ambient: 1.02, key: 0.49, keyPosition: [-85, 185, 340], fill: 0.49, fillPosition: [85, 185, -340], environment: 0.55 },
-  side: { ambient: 0.38, key: 1.55, keyPosition: [-440, 75, 130], fill: 0.24, fillPosition: [160, 130, -225], environment: 0.91 },
+  side: { ambient: 0.36, key: 0.92, keyPosition: [-340, 90, 185], fill: 0.30, fillPosition: [160, 130, -225], environment: 0.85 },
 } as const;
 export const sceneBackgrounds = { light: '#e5e7eb', gray: '#777982', dark: '#2d2e34' } as const;
 export type BadgeObservation = Readonly<{
@@ -52,13 +52,16 @@ function artworkTexture(canvas: HTMLCanvasElement, anisotropy: number) {
 
 function workshopEnvironment(renderer: WebGLRenderer) {
   const room = new Scene();
-  room.background = new Color().setScalar(0.26);
+  room.background = new Color().setScalar(0.22);
   const panel = new PlaneGeometry(1, 1);
   // Off-axis softboxes appear as localized reflections as the badge rotates.
   const softboxes = [
     { position: [-6.2, -1.4, 10], width: 4.6, height: 7.8, intensity: 5.2 },
     { position: [5.5, -0.2, -10], width: 4.2, height: 7, intensity: 3.8 },
     { position: [0.4, 9, 1], width: 9, height: 5, intensity: 2.2 },
+    // Narrow neutral strips add definition to reflected highlights on either cap.
+    { position: [-2.8, 1.3, 10], width: 0.9, height: 6, intensity: 6.2 },
+    { position: [2.3, 1.6, -10], width: 0.9, height: 5, intensity: 4.8 },
   ] as const;
   const panels = softboxes.map(({ position: [x, y, z], width, height, intensity }) => {
     const light = new Mesh(panel, new MeshBasicMaterial({ color: new Color().setScalar(intensity) }));
@@ -135,7 +138,8 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   const front = new MeshPhysicalMaterial();
   const back = new MeshPhysicalMaterial();
   const edge = new MeshPhysicalMaterial({ color: '#c8c5cd' });
-  const bumpMaps = { frosted: badgeBumpMap('frosted'), grain: badgeBumpMap('grain') };
+  const surfaceMaps = { frosted: createSurfaceMaps('frosted', anisotropy), grain: createSurfaceMaps('grain', anisotropy) };
+  const surfaceTextures = Object.values(surfaceMaps).flatMap(({ normal, roughness }) => [normal, roughness]);
   const metal = new MeshStandardMaterial({ color: hardwareColors.silver, metalness: 0.9, roughness: 0.3 });
   const print = new MeshStandardMaterial({ roughness: 0.88 });
   const fabric = new MeshStandardMaterial({ side: BackSide, roughness: 0.88 });
@@ -435,7 +439,9 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       badge.position.copy(hanger.position).negate();
       hanger.add(badge);
       applyVisibility(inspectingLanyard);
-      for (const texture of Object.values(bumpMaps)) texture.repeat.set(surface.width / bumpTileMm, surface.height / bumpTileMm);
+      // Cap UVs are mirrored for a readable rear face. Scaling both axes by
+      // their real lengths makes the tangent frame and texel density isotropic.
+      for (const texture of surfaceTextures) texture.repeat.set(surface.width / surfaceTileMm, surface.height / surfaceTileMm);
       attachment.position.set(surface.hole.x, surface.height / 2 - surface.hole.topInset, 0);
       updateBounds();
     },
@@ -479,20 +485,24 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
     },
     setFinish(finish: Finish) {
       const preset = finishPresets[finish];
-      const bump = preset.bump ? bumpMaps[preset.bump] : null;
+      const maps = preset.surface ? surfaceMaps[preset.surface] : null;
       for (const material of [front, back, edge]) {
         material.roughness = preset.roughness;
         material.clearcoat = preset.clearcoat;
         material.clearcoatRoughness = preset.clearcoatRoughness;
         material.specularIntensity = preset.specularIntensity ?? 1;
-        // The cap UVs follow the physical size. The unprinted cut edge
-        // keeps its own UVs and the finish's roughness.
-        const map = material === edge ? null : bump;
-        if (material.bumpMap !== map) {
-          material.bumpMap = map;
+        const cap = material === edge ? null : maps;
+        const normal = cap?.normal ?? null;
+        const roughness = finish === 'rubber' ? null : cap?.roughness ?? null;
+        const coat = preset.clearcoatNormalScale ? normal : null;
+        if (material.normalMap !== normal || material.roughnessMap !== roughness || material.clearcoatNormalMap !== coat) {
+          material.normalMap = normal;
+          material.roughnessMap = roughness;
+          material.clearcoatNormalMap = coat;
           material.needsUpdate = true;
         }
-        material.bumpScale = map ? preset.bumpScale : 0;
+        material.normalScale.setScalar(normal ? preset.normalScale ?? 1 : 1);
+        material.clearcoatNormalScale.setScalar(coat ? preset.clearcoatNormalScale ?? 1 : 1);
       }
       invalidate();
     },
@@ -563,7 +573,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       clearHardware();
       for (const material of [front, back, edge, metal, print, fabric]) material.dispose();
       Object.values(printed).forEach(material => material.map?.dispose());
-      Object.values(bumpMaps).forEach(texture => texture.dispose());
+      surfaceTextures.forEach(texture => texture.dispose());
       environment.dispose();
       scene.clear();
       renderer.dispose();
