@@ -266,7 +266,7 @@ export default function FursonaBadgeWorkshop({ locale }: ToolProps) {
             onClick={() => replay('redo')}><ArrowUUpRightIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
           <Tooltip content={reset}><IconButton label={reset} size="compact" variant="ghost"
             onClick={() => replay('reset')}><ArrowCounterClockwiseIcon size={18} aria-hidden="true" /></IconButton></Tooltip>
-          <BadgeExportDialog design={design} latest={latest} images={images} view={view} pendingContour={pendingContour}
+          <BadgeExportDialog latest={latest} images={images} view={view} pendingContour={pendingContour}
             viewport={productViewport} capture={productCapture} fontSource={workspace} commitPending={commitPending} locale={locale} t={t} />
         </div>
       </header>

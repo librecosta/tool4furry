@@ -1,5 +1,6 @@
 @use '../../styles/workbench-recipes' as workbench;
 @use '../../styles/overlay-surface' as overlay;
+@use '../../styles/image-preview' as image-preview;
 
 @layer t4f-tools {
   .workshop {
@@ -135,38 +136,162 @@
     z-index: var(--t4f-layer-dialog);
     inset: 50% auto auto 50%;
     transform: translate(-50%, -50%);
-    inline-size: min(37rem, calc(100vw - 2rem));
+    inline-size: min(54rem, calc(100vw - 2rem));
     max-block-size: calc(100dvh - 2rem);
-    overflow-y: auto;
+    overflow: auto;
     overscroll-behavior: contain;
     border-radius: var(--t4f-radius-xl);
     padding: var(--t4f-space-24);
+
+    &[data-category='lanyard'],
+    &[data-category='product'] { inline-size: min(65rem, calc(100vw - 2rem)); }
+
+    @media (max-width: 36rem) { padding: var(--t4f-space-12); }
   }
 
   .exportHeader,
-  .exportActions {
+  .exportFooter,
+  .stripToolbar {
     @include workbench.wrap-actions;
     align-items: center;
-  }
-
-  .exportHeader { justify-content: space-between; }
-  .exportActions { justify-content: flex-end; }
-  .exportForm { @include workbench.field-stack; }
-
-  .exportField {
-    display: grid;
-    gap: var(--t4f-space-4);
-    font-size: .875rem;
-    min-inline-size: 0;
+    justify-content: space-between;
   }
 
   .exportCategories {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 
-    @media (max-width: 36rem) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    > button { line-height: 1.2; white-space: normal; }
+  }
+
+  .exportLoading {
+    display: grid;
+    grid-auto-flow: column;
+    place-content: center;
+    align-items: center;
+    gap: var(--t4f-space-8);
+    min-block-size: min(18rem, 40dvh);
+    color: var(--t4f-text-secondary);
+    font-size: .875rem;
+  }
+
+  .badgePreviews,
+  .stripPreviews {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--t4f-space-8);
+    min-inline-size: 0;
+  }
+
+  .exportChoice,
+  .exportSideError {
+    display: grid;
+    gap: var(--t4f-space-8);
+    align-content: start;
+    min-inline-size: 0;
+    padding: var(--t4f-space-8);
+    border: 0;
+    border-radius: var(--t4f-radius-lg);
+    background: var(--t4f-surface-panel);
+    color: var(--t4f-text-secondary);
+    font: inherit;
+    font-size: .875rem;
+    text-align: start;
+  }
+
+  .exportChoice {
+    cursor: pointer;
+
+    &:hover { background-color: var(--t4f-surface-hover); }
+    &:focus-visible { outline-offset: -2px; }
+    &[aria-pressed='true'] {
+      background-color: var(--t4f-action-tint);
+      color: var(--t4f-control-selected-text);
+
+      &:hover { background-color: var(--t4f-control-selected); }
+      .exportCheck { visibility: visible; }
     }
+  }
+
+  .exportChoiceLabel {
+    display: inline-flex;
+    width: max-content;
+    min-inline-size: 0;
+    align-items: center;
+    gap: var(--t4f-space-8);
+    font-weight: 600;
+  }
+
+  .exportCheck { visibility: hidden; }
+
+  .exportImageFrame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    block-size: clamp(10rem, 40dvh, 24rem);
+  }
+
+  .artworkImage {
+    @include image-preview.checkerboard(var(--t4f-preview-checker), var(--t4f-workspace));
+    display: block;
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    object-fit: contain;
+  }
+
+  .stripToolbar {
+    color: var(--t4f-text-secondary);
+    font-size: .875rem;
+  }
+
+  .stripPreviews {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: auto;
+
+    .exportChoiceLabel {
+      position: sticky;
+      inset-inline-start: var(--t4f-space-8);
+    }
+
+    .exportImageFrame { block-size: auto; }
+    .artworkImage { inline-size: 100%; }
+  }
+
+  .renderPreview {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+
+    img {
+      display: block;
+      inline-size: auto;
+      block-size: auto;
+      max-inline-size: 100%;
+      max-block-size: 58dvh;
+      border-radius: var(--t4f-radius-sm);
+      object-fit: contain;
+    }
+  }
+
+  .exportFooter {
+    border-block-start: 1px solid var(--t4f-border);
+    padding-block-start: var(--t4f-space-12);
+
+    > button { margin-inline-start: auto; }
+  }
+
+  .exportSpecs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--t4f-space-4) var(--t4f-space-12);
+    color: var(--t4f-text-secondary);
+    font-size: .875rem;
+
+    > * { white-space: nowrap; }
+    strong { color: var(--t4f-text-primary); }
   }
 
   .viewport {

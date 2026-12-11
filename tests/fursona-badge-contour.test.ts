@@ -223,11 +223,10 @@ describe('contour badges', () => {
 
   it('keeps both default Coral backgrounds in flat exports for either shape', () => {
     const contour = extractBadgeContour(grid, settings, 101.6, defaultBadgeCharacter.id)!;
-    const options = { kind: 'badge', side: 'both', ppi: 300, format: 'png', quality: 100 } as const;
     const ready = badgeHistory(initialHistory, { type: 'prepareDefaultContour', contour });
     const rectangle = { ...ready.present, physical: badgePhysical('art', 'portrait') };
     for (const design of [ready.present, rectangle])
-      expect(exportImageReferences(design, options).filter(Boolean)).toEqual(
+      expect((['front', 'back'] as const).flatMap(side => exportImageReferences(design, side)).filter(Boolean)).toEqual(
         [defaultBadgeCharacter, defaultBadgeBackground, defaultBadgeBackground]);
   });
 
