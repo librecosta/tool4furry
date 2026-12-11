@@ -1126,6 +1126,8 @@ for (const page of htmlFiles) {
     if (page === 'tools/regex-tester/index.html') assertToolContent(dom, locale, generalToolboxContent['regex-tester'], 4, 4, 6);
     if (page === 'tools/uuid-generator/index.html') assertToolContent(dom, locale, generalToolboxContent['uuid-generator'], 4, 4, 6);
     if (page === 'tools/qr-code-generator/index.html') assertToolContent(dom, locale, generalToolboxContent['qr-code-generator'], 4, 4, 6);
+    if (page === 'tools/fursona-badge-workshop/index.html')
+      assertToolContent(dom, locale, toolPageContents['fursona-badge-workshop'], 8, 5, 6);
     if (page === 'tools/image-converter/index.html') assertToolContent(dom, locale, imageConverterContent);
     if (page === 'tools/image-resize-crop/index.html') assertToolContent(dom, locale, imageResizeCropContent);
     if (page === 'tools/avatar-cropper/index.html') assertToolContent(dom, locale, toolPageContents['avatar-cropper'], 7);
@@ -1744,7 +1746,7 @@ if (!published.some(tool => tool.id === 'csv-json-converter')) {
   assert(!/\._?tabularPreview[_-]/.test(combinedCSS), 'Draft CSV / JSON preview CSS stays private');
 }
 if (!published.some(tool => tool.id === 'qr-code-generator')) {
-  assert(!files.some(file => /(?:QrStudio|QrArtworkControls|QrBodyControls|QrColorPicker|QrContentEditor|QrFinderControls|QrImageControls|qr-(?:color-picker|content-editor|image-controls|finder-controls|parameters|workspace)|qr-scan\.worker|qrcode\.NOTICE|jsqr(?:\.NOTICE)?)[.-]/i.test(file)),
+  assert(!files.some(file => /(?:QrStudio|QrArtworkControls|QrBodyControls|QrColorPicker|QrContentEditor|QrFinderControls|QrImageControls|qr-(?:color-picker|content-editor|image-controls|finder-controls|parameters|workspace)|qr-scan\.worker|jsqr(?:\.NOTICE)?)[.-]/i.test(file)),
     'Draft QR entry, scan worker, style and notices stay private');
   assert(!/\._?qrStudioPreview[_-]/.test(combinedCSS), 'Draft QR preview CSS stays private');
 }
@@ -1977,6 +1979,35 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const jsonEntry = entries.get('json-formatter');
   const jsonWorkers = files.filter(file => /(?:^|\/)json\.worker[.-][\w-]+\.js$/.test(file));
   const jsOwners = matches => [...scripts].filter(([, source]) => matches(source)).map(([file]) => file);
+  const badgeAvailable = published.some(tool => tool.id === 'fursona-badge-workshop');
+  const [badgeEntry, ...duplicateBadges] = findAsset('FursonaBadgeWorkshop', '.js');
+  const badgeStyles = findAsset('FursonaBadgeWorkshop', '.css');
+  const [badgeCutout, ...duplicateBadgeCutouts] = findAsset('badge-cutout', '.js');
+  const [badgeExport, ...duplicateBadgeExports] = findAsset('badge-export', '.js');
+  const badgeNotices = findAsset('three.NOTICE', '.txt');
+  assert(!duplicateBadges.length && !duplicateBadgeCutouts.length && !duplicateBadgeExports.length);
+  assert.equal(Boolean(badgeEntry), badgeAvailable, 'Badge Workshop implementation follows publication');
+  assert.equal(Boolean(badgeCutout), badgeAvailable, 'Badge background removal follows publication');
+  assert.equal(Boolean(badgeExport), badgeAvailable, 'Badge export follows publication');
+  assert.equal(badgeNotices.length, Number(badgeAvailable), 'Three.js notice follows Badge Workshop publication');
+  assert.deepEqual(jsOwners(source => source.includes('data-three-license')), badgeEntry ? [badgeEntry] : []);
+  assert.deepEqual(jsOwners(source => source.includes('THREE.WebGLRenderer')), badgeEntry ? [badgeEntry] : [],
+    'Only Badge Workshop ships the Three.js renderer');
+  if (badgeEntry) {
+    const [loader, ...otherLoaders] = importsOf(badgeEntry, true);
+    assert(loader?.includes('ToolRuntime') && !otherLoaders.length, 'Only ToolRuntime loads Badge Workshop');
+    assert.deepEqual(importsOf(badgeExport, true), [badgeEntry], 'The badge editor loads the export renderer on demand');
+    assert.deepEqual(importsOf(badgeExport, false), []);
+    assert.deepEqual(importsOf(badgeEntry, false), [badgeExport], 'Only the lazy exporter imports badge rendering helpers');
+    assert(badgeStyles.length && badgeStyles.every(file => scripts.get(loader).includes(file)),
+      'ToolRuntime loads Badge Workshop styles with its workspace');
+    assert(badgeStyles.every(file => outputCSS[cssFiles.indexOf(file)].includes('@layer t4f-tools')));
+    assert.deepEqual(importsOf(badgeCutout, true), [badgeEntry], 'The badge editor loads cutout on demand');
+    assert.deepEqual(importsOf(badgeCutout, false), []);
+    assert.deepEqual(jsOwners(source => source.includes(basenameOf(badgeNotices[0]))), [badgeEntry]);
+    const notice = await readFile('src/tools/fursona-badge-workshop/three.NOTICE.txt');
+    assert((await readFile(resolve(root, badgeNotices[0]))).equals(notice), 'Three.js NOTICE ships intact');
+  } else assert.deepEqual(badgeStyles, [], 'Draft Badge Workshop styles stay private');
   const removalEntry = findAsset('BackgroundRemover', '.js')[0];
   const stickerEntries = stickerTools.map(([id, stem, marker]) => {
     const [entry, ...duplicates] = findAsset(stem, '.js');
@@ -1995,14 +2026,14 @@ if (!published.some(tool => tool.id === 'file-hash')) {
       assertStaticToolConsumers(owners[0], stickerEntries, 'Only the sticker workspaces can start ' + name);
     }
   }
-  const removalEntries = [removalEntry, ...stickerEntries].filter(Boolean);
+  const removalEntries = [removalEntry, ...stickerEntries, badgeCutout].filter(Boolean);
   if (removalEntries.length) {
     for (const name of ['inference', 'color']) {
       const workers = files.filter(file => new RegExp('/' + name + '\\.worker-[\\w-]+\\.js$').test(file));
       assert.equal(workers.length, 1, 'One background removal Worker: ' + name);
       const owners = jsOwners(source => source.includes(basenameOf(workers[0])));
       assert.equal(owners.length, 1, 'One chunk starts the shared Worker: ' + name);
-      assertStaticToolConsumers(owners[0], removalEntries,
+      assertStaticToolConsumers(owners[0], name === 'inference' ? removalEntries : removalEntries.filter(entry => entry !== badgeCutout),
         'Only the published background removal tools can start the Worker: ' + name);
     }
   }
@@ -2010,6 +2041,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     ['avatar-cropper', 'AvatarCropper'],
     ['background-remover', 'BackgroundRemover'],
     ['color-contrast', 'ColorContrast'],
+    ['fursona-badge-workshop', 'FursonaBadgeWorkshop'],
     ['fursona-color-advisor', 'FursonaColorAdvisor'],
     ['image-watermark', 'ImageWatermark'],
     ['palette-extractor', 'PaletteExtractor'],
@@ -2033,11 +2065,15 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const qrWorkers = files.filter(file => /(?:^|\/)qr-scan\.worker[.-][\w-]+\.js$/.test(file));
   for (const assets of [qrOwners, qrStyles, qrWorkers])
     assert.equal(assets.length, Number(qrPublished), 'QR entry, stylesheet and scan Worker follow publication');
-  for (const marker of ['data-qr-studio', 'data-qr-content-editor', 'data-qr-finder-parameters', 'BEGIN:VCARD', 'BEGIN:VCALENDAR',
-    'The amount of data is too big to be stored in a QR Code']) {
+  for (const marker of ['data-qr-studio', 'data-qr-content-editor', 'data-qr-finder-parameters', 'BEGIN:VCARD', 'BEGIN:VCALENDAR']) {
     assert.deepEqual(jsOwners(source => source.includes(marker)), qrOwners,
-      'QR-only editors, serializer and encoder stay in the QR Studio: ' + marker);
+      'QR-only editors stay in the QR Studio: ' + marker);
   }
+  const qrEncoderConsumers = [qrEntry, badgeEntry].filter(Boolean);
+  const qrEncoderOwners = jsOwners(source => source.includes('The amount of data is too big to be stored in a QR Code'));
+  assert.equal(qrEncoderOwners.length, Number(qrEncoderConsumers.length > 0), 'One QR encoder follows its published consumers');
+  if (qrEncoderOwners.length)
+    assertStaticToolConsumers(qrEncoderOwners[0], qrEncoderConsumers, 'Only the QR workspaces import the encoder');
   assert.deepEqual(jsOwners(source => source.includes('invertFirst') && source.includes('onlyInvert')), qrWorkers,
     'Only the QR scan Worker ships the jsQR decoder');
   assert.deepEqual(cssFiles.filter((_, index) => outputCSS[index].includes('--qr-preview-bottom')),
@@ -2050,25 +2086,24 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     assert(outputCSS[cssFiles.indexOf(qrStyles[0])].includes('@layer t4f-tools'), 'QR SCSS keeps its tool layer');
     assert.deepEqual(jsOwners(source => source.includes(basenameOf(qrWorkers[0]))), qrOwners,
       'Only the QR Studio references the local scan Worker');
-    for (const [path, installedLicense] of [
-      ['qrcode.NOTICE.txt', 'node_modules/qrcode/license'],
-      ['verification/jsqr.NOTICE.txt', 'node_modules/jsqr/LICENSE'],
-    ]) {
-      const name = basenameOf(path).replace(/\.txt$/, '');
-      const notice = await readFile('src/tools/qr-code-generator/' + path);
-      const license = await readFile(installedLicense, 'utf8');
-      assert(notice.toString('utf8').replace(/\r\n/g, '\n').includes(license.replace(/\r\n/g, '\n').trimEnd()),
-        'The QR NOTICE includes the complete pinned license: ' + name);
-      const [asset, ...otherAssets] = findAsset(name, '.txt');
-      if (asset) {
-        assert(!otherAssets.length && (await readFile(resolve(root, asset))).equals(notice),
-          'The QR NOTICE ships intact: ' + name);
-        assert.deepEqual(jsOwners(source => source.includes(basenameOf(asset))), qrOwners);
-      } else {
-        assert.deepEqual(jsOwners(source => source.includes(notice.toString('base64'))), qrOwners,
-          'Only the QR Studio ships the complete inline NOTICE: ' + name);
-      }
-    }
+  }
+  for (const [path, installedLicense, consumers] of [
+    ['qrcode.NOTICE.txt', 'node_modules/qrcode/license', qrEncoderConsumers],
+    ['verification/jsqr.NOTICE.txt', 'node_modules/jsqr/LICENSE', qrOwners],
+  ]) {
+    const name = basenameOf(path).replace(/\.txt$/, '');
+    const notice = await readFile('src/tools/qr-code-generator/' + path);
+    const license = await readFile(installedLicense, 'utf8');
+    assert(notice.toString('utf8').replace(/\r\n/g, '\n').includes(license.replace(/\r\n/g, '\n').trimEnd()),
+      'The QR NOTICE includes the complete pinned license: ' + name);
+    const [asset, ...otherAssets] = findAsset(name, '.txt');
+    assert(!otherAssets.length);
+    if (asset) assert(consumers.length && (await readFile(resolve(root, asset))).equals(notice),
+      'The QR NOTICE ships intact: ' + name);
+    const reference = asset ? basenameOf(asset) : notice.toString('base64');
+    const owners = jsOwners(source => source.includes(reference));
+    assert.equal(owners.length, Number(consumers.length > 0), 'One complete NOTICE follows its consumers: ' + name);
+    if (owners.length) assertStaticToolConsumers(owners[0], consumers, 'Only QR consumers ship the relevant NOTICE: ' + name);
   }
   let uuidDelivery;
   if (published.some(tool => tool.id === 'uuid-generator')) {
@@ -2177,7 +2212,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   }
   if (pickerEntry) {
     assert(!otherPickers.length && pickerStyle && !otherPickerStyles.length, 'One shared picker and stylesheet');
-    assert.deepEqual(importsOf(pickerEntry, true).sort(), [codeImageEntry, qrEntry, removalEntry].filter(Boolean).sort(),
+    assert.deepEqual(importsOf(pickerEntry, true).sort(), [codeImageEntry, qrEntry, removalEntry, badgeEntry].filter(Boolean).sort(),
       'Only the published creative-asset consumers load the shared picker on demand');
     assert.deepEqual(importsOf(pickerEntry, false), [], 'The picker has only lazy consumers');
     assert.deepEqual(jsOwners(source => source.includes('data-creative-asset-picker')), [pickerEntry]);

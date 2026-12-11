@@ -46,7 +46,7 @@ describe('publication metadata gate', () => {
       'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter',
       'qr-code-generator', 'color-contrast', 'audio-trimmer', 'markdown-editor',
       'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter',
-      'regex-tester', 'uuid-generator', 'fursona-color-advisor',
+      'regex-tester', 'uuid-generator', 'fursona-color-advisor', 'fursona-badge-workshop',
     ];
     expect(tools.find(tool => tool.id === 'background-remover')).toMatchObject({ status: 'published', regions: ['cn', 'global'] });
     for (const region of ['cn', 'global'] as const) {

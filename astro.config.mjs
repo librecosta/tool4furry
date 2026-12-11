@@ -199,6 +199,7 @@ export default defineConfig({
           order: 'post',
           handler(_, bundle) {
             const qrAvailable = toolDefines['import.meta.env.T4F_TOOL_QR_CODE_GENERATOR_AVAILABLE'] === 'true';
+            const badgeAvailable = toolDefines['import.meta.env.T4F_TOOL_FURSONA_BADGE_WORKSHOP_AVAILABLE'] === 'true';
             const audioAvailable = toolDefines['import.meta.env.T4F_TOOL_AUDIO_TRIMMER_AVAILABLE'] === 'true';
             const videoAvailable = toolDefines['import.meta.env.T4F_TOOL_VIDEO_FRAME_EXTRACTOR_AVAILABLE'] === 'true';
             const markdownAvailable = toolDefines['import.meta.env.T4F_TOOL_MARKDOWN_EDITOR_AVAILABLE'] === 'true';
@@ -208,6 +209,8 @@ export default defineConfig({
             const uuidAvailable = toolDefines['import.meta.env.T4F_TOOL_UUID_GENERATOR_AVAILABLE'] === 'true';
             const audioPrivate = /\/(?:src\/tools\/audio-trimmer\/(?!definition\.ts$)|node_modules\/(?:mediabunny|wavesurfer\.js|@mediabunny)\/)/;
             const qrPrivate = /(?:^|\/)(?:src\/tools\/qr-code-generator\/(?!definition\.ts$)|node_modules\/(?:qrcode|jsqr)\/)/;
+            const qrShared = /\/(?:src\/tools\/qr-code-generator\/(?:content\/|engines\/|finders\/|matrix\/|recipe\/|rendering\/|styles\/|(?:background|labels)\.ts$|qrcode\.NOTICE\.txt$)|node_modules\/qrcode\/)/;
+            const badgePrivate = /\/(?:src\/tools\/fursona-badge-workshop\/(?!definition\.ts$)|node_modules\/three\/)/;
             const markdownPrivate = /\/(?:src\/tools\/markdown-editor\/(?!definition\.ts$)|node_modules\/(?:@codemirror\/lang-markdown|@lezer\/markdown|dompurify|marked|katex)\/)/;
             const codeImagePrivate = /\/(?:src\/(?:tools\/code-image-generator\/(?!definition\.ts$)|assets\/code-image-presets\/)|node_modules\/(?:@shikijs|@fontsource\/(?:jetbrains-mono|fira-code|ibm-plex-mono)|tm-grammars|oniguruma-to-es|oniguruma-parser)\/)/;
             const svgConverterPrivate = /\/(?:src\/tools\/svg-converter\/(?!definition\.ts$)|node_modules\/(?:imagetracerjs|css-tree|@codemirror\/lang-xml|@lezer\/xml)\/)/;
@@ -216,6 +219,26 @@ export default defineConfig({
             const emitted = new Set(Object.values(bundle).flatMap(item => item.type === 'chunk' ? Object.keys(item.modules) : []));
             const publishedOwners = new Set(tools.filter(tool => tool.status === 'published' && tool.regions.includes(region)).map(tool => tool.id));
             const creativeModules = [...emitted].filter(id => creativePath.test(sourcePath(id)));
+            const qrWorkspaces = [
+              ...(qrAvailable ? ['QrStudio'] : []),
+              ...(badgeAvailable ? ['FursonaBadgeWorkshop'] : []),
+            ];
+            const chunkImporters = new Map();
+            for (const chunk of Object.values(bundle)) {
+              if (chunk.type !== 'chunk') continue;
+              for (const dependency of chunk.imports) {
+                const parents = chunkImporters.get(dependency) ?? [];
+                parents.push(chunk.fileName);
+                chunkImporters.set(dependency, parents);
+              }
+            }
+            const ownedBy = (file, workspaces, seen = new Set()) => {
+              if (seen.has(file)) return true;
+              if (workspaces.some(stem => file.startsWith('_astro/' + stem + '.'))) return true;
+              seen.add(file);
+              const parents = chunkImporters.get(file) ?? [];
+              return parents.length > 0 && parents.every(parent => ownedBy(parent, workspaces, seen));
+            };
             const hasPublishedOwner = (id, seen) => {
               if (seen.has(id)) return false;
               seen.add(id);
@@ -234,7 +257,8 @@ export default defineConfig({
             for (const chunk of Object.values(bundle)) {
               if (chunk.type === 'asset') {
                 if (!qrAvailable && (/qr-scan\.worker[.-]/i.test(chunk.fileName) ||
-                    chunk.originalFileNames?.some(id => qrPrivate.test(sourcePath(id))))) {
+                    chunk.originalFileNames?.some(id => qrPrivate.test(sourcePath(id)) &&
+                      !(badgeAvailable && qrShared.test(sourcePath(id)))))) {
                   this.error('Draft QR asset in ' + chunk.fileName);
                 }
                 continue;
@@ -266,8 +290,13 @@ export default defineConfig({
                 if (!audioAvailable && audioPrivate.test(source)) {
                   this.error('Audio Trimmer Draft implementation in ' + chunk.fileName + ': ' + source);
                 }
-                if (qrPrivate.test(source) && (!qrAvailable || !/(?:^|\/)QrStudio\.[\w-]+\.js$/.test(chunk.fileName))) {
+                if (qrPrivate.test(source) && (qrShared.test(source)
+                  ? !ownedBy(chunk.fileName, qrWorkspaces)
+                  : !qrAvailable || !chunk.fileName.startsWith('_astro/QrStudio.'))) {
                   this.error('QR private implementation in ' + chunk.fileName + ': ' + source);
+                }
+                if (badgePrivate.test(source) && !badgeAvailable) {
+                  this.error('Draft Badge Workshop implementation in ' + chunk.fileName + ': ' + source);
                 }
               }
             }

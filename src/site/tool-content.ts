@@ -99,7 +99,8 @@ const relatedToolPriority: Readonly<Record<string, readonly string[]>> = {
   'discord-to-telegram-sticker': ['telegram-sticker-maker'],
   'telegram-sticker-maker': ['discord-to-telegram-sticker'],
   'avatar-cropper': ['image-resize-crop', 'background-remover'],
-  'fursona-color-advisor': ['palette-extractor', 'color-contrast'],
+  'fursona-color-advisor': ['fursona-badge-workshop', 'palette-extractor', 'color-contrast'],
+  'fursona-badge-workshop': ['fursona-color-advisor', 'background-remover', 'qr-code-generator'],
 };
 
 export function getRelatedTools(

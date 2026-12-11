@@ -266,6 +266,7 @@ describe('product navigation', () => {
       entry('zip-manager', 'published', ['global']),
       entry('image-converter', 'published', ['cn']),
       entry('code-image-generator', 'published', ['cn']),
+      entry('fursona-badge-workshop', 'published', ['cn']),
     ];
     const actualTools = structuredClone(registry.tools);
     const original = registry.getAvailableTools;
@@ -277,23 +278,24 @@ describe('product navigation', () => {
       <ToolPageFrame
         region="cn" locale="zh"
         mode="form"
-        currentToolId="code-image-generator"
+        currentToolId="fursona-badge-workshop"
         title="current"
       >
         Workspace
       </ToolPageFrame>,
     );
     await user.click(screen.getByLabelText(getSiteMessages('zh').featuredTools, { selector: 'summary' }));
-    const item = await screen.findByRole('link', { name: 'code-image-generator' });
-    expect(item.getAttribute('href')).toBe('/tools/code-image-generator-slug/');
+    const item = await screen.findByRole('link', { name: 'fursona-badge-workshop' });
+    expect(item.getAttribute('href')).toBe('/tools/fursona-badge-workshop-slug/');
     expect(item.getAttribute('aria-current')).toBe('page');
     expect(screen.queryByRole('link', { name: 'qr-code-generator' })?.getAttribute('href') ?? null)
       .toBe(dev ? '/tools/qr-code-generator-slug/' : null);
     expect(screen.queryByText('image-converter')).toBeNull();
+    expect(screen.queryByText('code-image-generator')).toBeNull();
     expect(screen.queryByText('zip-manager')).toBeNull();
     expect(available).toHaveBeenCalledWith('cn', dev, registry.tools);
     expect([...document.querySelectorAll('[data-tool-group="featured"] > a')].map(link => link.getAttribute('href')))
-      .toEqual(dev ? ['/tools/qr-code-generator-slug/', '/tools/code-image-generator-slug/'] : ['/tools/code-image-generator-slug/']);
+      .toEqual(dev ? ['/tools/qr-code-generator-slug/', '/tools/fursona-badge-workshop-slug/'] : ['/tools/fursona-badge-workshop-slug/']);
     expect(registry.tools).toEqual(actualTools); // Fixtures never populate the real registry.
     for (const region of ['cn', 'global'] as const) {
       const regionalTools = actualTools.filter(tool => tool.regions.includes(region));

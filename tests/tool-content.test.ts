@@ -20,6 +20,7 @@ import { definition as markdownEditor } from '../src/tools/markdown-editor/defin
 import { definition as csv } from '../src/tools/csv-json-converter/definition';
 import { definition as codeImage } from '../src/tools/code-image-generator/definition';
 import { backgroundRemoverDefinition } from '../src/tools/background-remover/definition';
+import { fursonaBadgeWorkshopDefinition } from '../src/tools/fursona-badge-workshop/definition';
 import { fursonaColorAdvisorDefinition } from '../src/tools/fursona-color-advisor/definition';
 import { getCatalogEntries } from '../src/site/catalog';
 import { localizedPath, publishedLocales } from '../src/i18n/locale';
@@ -89,7 +90,37 @@ describe('Fursona Color Advisor content and publication', () => {
     for (const locale of publishedLocales(region)) {
       expect(publicPageGraph.find(localizedPath('/tools/fursona-color-advisor/', region, locale), region)).toBeDefined();
     }
-    expect(getRelatedTools(tool, region).slice(0, 2).map(entry => entry.id)).toEqual(['palette-extractor', 'color-contrast']);
+    expect(getRelatedTools(tool, region).map(entry => entry.id)).toEqual(['fursona-badge-workshop', 'palette-extractor', 'color-contrast']);
+  });
+});
+
+describe('Fursona Badge Workshop content and publication', () => {
+  const tool = fursonaBadgeWorkshopDefinition;
+
+  it.each(tool.regions)('publishes the complete localized %s workshop', region => {
+    expect(tool).toMatchObject({
+      category: 'creative', group: 'design-utilities', mode: 'custom', status: 'published',
+      roles: ['painter', 'operations', 'studio'], audiences: ['creator'], contexts: ['studio'],
+    });
+    expect(getRelatedTools(tool, region).map(({ id }) => id)).toEqual([
+      'fursona-color-advisor', 'background-remover', 'qr-code-generator',
+    ]);
+    for (const locale of publishedLocales(region)) {
+      const page = getToolPageContent(tool, region, undefined, false, locale);
+      const copy = tool.copy[locale];
+      const href = localizedPath('/tools/fursona-badge-workshop/', region, locale);
+      expect(copy?.description.trim()).toBeTruthy();
+      expect(getCatalogEntries(region, [tool], false, locale)[0]).toMatchObject({ ...copy, href });
+      expect(publicPageGraph.find(href, region)).toBeDefined();
+      expect(page.h1).toBe(copy?.title);
+      expect(page.title).toMatch(/ \| Tool4Furry$/);
+      expect(page.features).toHaveLength(8);
+      expect(page.steps).toHaveLength(5);
+      expect(page.limitations).toHaveLength(6);
+      expect(page.faq).toHaveLength(8);
+      expect(page.faq?.every(({ question }) => !/^Q[:：]/u.test(question))).toBe(true);
+      expect(auditScopeMessages('fursona-badge-workshop', locale)).toMatchObject({ diagnostics: [], fallbackKeys: [] });
+    }
   });
 });
 

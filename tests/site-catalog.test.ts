@@ -55,7 +55,7 @@ describe('static tool discovery', () => {
       const categoryOrder = [
         'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker', 'discord-to-telegram-sticker', 'avatar-cropper',
         'qr-code-generator', 'color-contrast',
-        'video-frame-extractor', 'code-image-generator', 'svg-converter', 'fursona-color-advisor',
+        'video-frame-extractor', 'code-image-generator', 'svg-converter', 'fursona-color-advisor', 'fursona-badge-workshop',
         'audio-trimmer',
         'text-cleaner', 'text-diff', 'markdown-editor', 'subtitle-tools',
         'pdf-merge', 'pdf-split', 'images-to-pdf',
@@ -73,14 +73,12 @@ describe('static tool discovery', () => {
       });
       expect(entries).toEqual(getCatalogEntries(region, undefined, true).filter(entry => entry.status === 'published'));
       expect(getHomepageEntries(region).map(entry => entry.id)).toEqual([
-        'image-converter', 'image-resize-crop', 'qr-code-generator', 'background-remover', 'telegram-sticker-maker', 'fursona-color-advisor',
+        'image-converter', 'qr-code-generator', 'background-remover', 'telegram-sticker-maker', 'fursona-color-advisor', 'fursona-badge-workshop',
       ]);
       for (const dev of [false, true]) {
         expect(getCatalogSections(region, undefined, dev).flatMap(section =>
           section.groups.flatMap(group => group.entries.map(entry => entry.id)),
-        )).toEqual(dev
-          ? categoryOrder.flatMap(id => id === 'fursona-color-advisor' ? [id, 'fursona-badge-workshop'] : [id])
-          : categoryOrder);
+        )).toEqual(categoryOrder);
       }
       expect(imageConverterDefinition.status).toBe('published');
       expect(imageResizeCropDefinition.status).toBe('published');

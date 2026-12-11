@@ -8,6 +8,10 @@ import { getToolIcon } from '../src/site/tool-icons';
 import { fixtureTool } from './fixtures/tools';
 
 it('projects related cards for every Registry tool using the same available catalog entries and original selection order', () => {
+  const priorityOutsideGroup: Record<string, string[]> = {
+    'fursona-color-advisor': ['palette-extractor'],
+    'fursona-badge-workshop': ['background-remover'],
+  };
   for (const region of ['cn','global'] as const) for (const locale of ['zh','en'] as const) for (const dev of [false,true]) {
     const catalog = getCatalogEntries(region, tools, dev, locale);
     for (const tool of tools) {
@@ -17,7 +21,7 @@ it('projects related cards for every Registry tool using the same available cata
       expect(related.length).toBeLessThanOrEqual(3);
       expect(related.every(entry => entry.id !== tool.id)).toBe(true);
       expect(related.filter(entry => entry.groupId !== tool.group).map(entry => entry.id))
-        .toEqual(tool.id === 'fursona-color-advisor' ? ['palette-extractor'] : []);
+        .toEqual(priorityOutsideGroup[tool.id] ?? []);
       expect(related.every(entry => dev || entry.status === 'published')).toBe(true);
       expect(related.some(entry => 'fixture' in entry)).toBe(false);
     }

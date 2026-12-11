@@ -7,7 +7,10 @@ export const fursonaBadgeWorkshopDefinition: ToolDefinition = {
   category: 'creative',
   group: 'design-utilities',
   mode: 'custom',
-  status: 'draft',
+  status: 'published',
+  roles: ['painter', 'operations', 'studio'],
+  audiences: ['creator'],
+  contexts: ['studio'],
   regions: ['cn', 'global'],
   copy: localizedToolCopy['fursona-badge-workshop'],
 };

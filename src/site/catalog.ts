@@ -7,19 +7,19 @@ import { domains, groups } from './taxonomy';
 // Editorial order. Registry availability filters both selections.
 export const featuredToolIds = [
   'image-converter',
-  'image-resize-crop',
   'qr-code-generator',
   'background-remover',
   'telegram-sticker-maker',
   'fursona-color-advisor',
+  'fursona-badge-workshop',
 ] as const;
 
 export const navigationToolIds = [
   'qr-code-generator',
-  'code-image-generator',
   'background-remover',
   'telegram-sticker-maker',
   'fursona-color-advisor',
+  'fursona-badge-workshop',
 ] as const;
 
 export function getNavigationEntries(

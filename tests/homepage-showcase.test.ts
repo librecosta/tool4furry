@@ -31,6 +31,7 @@ import { exifMetadataDefinition } from '../src/tools/exif-metadata/definition';
 import { backgroundRemoverDefinition } from '../src/tools/background-remover/definition';
 import { discordStickerDefinition } from '../src/tools/discord-to-telegram-sticker/definition';
 import { telegramStickerMakerDefinition } from '../src/tools/telegram-sticker-maker/definition';
+import { fursonaBadgeWorkshopDefinition } from '../src/tools/fursona-badge-workshop/definition';
 import { fursonaColorAdvisorDefinition } from '../src/tools/fursona-color-advisor/definition';
 import { fixtureTools } from './fixtures/tools';
 import type { ToolDefinition } from '../src/tools/types';
@@ -69,11 +70,11 @@ describe('featured presentation', () => {
     for (const locale of ['zh', 'en'] as const) {
       const entries = getHomepageEntries(region, undefined, undefined, true, locale);
       const cards = getFeaturedShowcase(entries);
-      expect(cards.map(card => card.id)).toEqual(['image-converter', 'image-resize-crop', 'qr-code-generator', 'background-remover', 'telegram-sticker-maker', 'fursona-color-advisor']);
+      expect(cards.map(card => card.id)).toEqual(['image-converter', 'qr-code-generator', 'background-remover', 'telegram-sticker-maker', 'fursona-color-advisor', 'fursona-badge-workshop']);
       expect(cards[0].description).toBe(imageConverterDefinition.copy[locale]!.summary);
-      expect(cards.at(-1)?.description).toBe(fursonaColorAdvisorDefinition.copy[locale]!.description);
+      expect(cards.at(-1)?.description).toBe(fursonaBadgeWorkshopDefinition.copy[locale]!.description);
       expect(entries[0].description).toBe(imageConverterDefinition.copy[locale]!.description);
-      expect(entries.at(-1)?.description).toBe(fursonaColorAdvisorDefinition.copy[locale]!.description);
+      expect(entries.at(-1)?.description).toBe(fursonaBadgeWorkshopDefinition.copy[locale]!.description);
       expect(cards[0].href).toBe(entries[0].href);
       expect(cards.every(card => card.status === 'published')).toBe(true);
       expect(getFeaturedShowcase(getHomepageEntries(region, undefined, undefined, false, locale))).toEqual(cards);
@@ -125,12 +126,13 @@ describe('homepage editorial role projection', () => {
   const regex = tools.find(tool => tool.id === 'regex-tester')!;
   const uuid = tools.find(tool => tool.id === 'uuid-generator')!;
   const associatedRoles = ['painter', 'composer', 'developer', 'animator', 'operations', 'studio'];
-  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, avatarCropperDefinition, backgroundRemoverDefinition, telegramStickerMakerDefinition, discordStickerDefinition, fursonaColorAdvisorDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, qrCodeDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
+  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, avatarCropperDefinition, backgroundRemoverDefinition, telegramStickerMakerDefinition, discordStickerDefinition, fursonaColorAdvisorDefinition, fursonaBadgeWorkshopDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, qrCodeDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
   const roleTools = (id: string, list = publishedTools) => {
     const ordered = id === 'operations'
       ? [...list.filter(tool => !['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id)), ...list.filter(tool => ['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id))]
       : list;
     if (id === 'studio') return [
+      ...list.filter(tool => tool.id === 'fursona-badge-workshop'),
       ...list.filter(tool => ['pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer'].includes(tool.id)),
       ...list.filter(tool => ['markdown-editor', 'csv-json-converter'].includes(tool.id)),
     ];
@@ -140,6 +142,7 @@ describe('homepage editorial role projection', () => {
       (tool.id !== 'avatar-cropper' || ['painter', 'operations'].includes(id)) &&
       (tool.id !== 'telegram-sticker-maker' || ['painter', 'animator', 'operations'].includes(id)) &&
       (tool.id !== 'discord-to-telegram-sticker' || id === 'operations') &&
+      (tool.id !== 'fursona-badge-workshop' || ['painter', 'operations'].includes(id)) &&
       (tool.id !== 'comic-page-organizer' || ['painter', 'animator'].includes(id)) &&
       (tool.id !== 'file-hash' || id === 'developer') &&
       (tool.id !== 'text-cleaner' || id === 'operations') &&
