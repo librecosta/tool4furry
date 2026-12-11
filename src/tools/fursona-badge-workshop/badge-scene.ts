@@ -1,13 +1,13 @@
 import {
-  BackSide, Box3, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight,
-  MathUtils, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MOUSE, NeutralToneMapping, PerspectiveCamera,
+  Box3, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight,
+  MathUtils, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MOUSE, NeutralToneMapping, PerspectiveCamera,
   PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { ArtworkSize } from './artwork';
-import { hardwareColors, type BadgePhysical, type BadgeSide, type Finish, type HardwareColor,
-  type HardwareType, type LanyardSide } from './badge-document';
-import { badgeHardware, badgePivotHeight } from './badge-hardware';
+import type { BadgePhysical, BadgeSide, Finish, HardwareColor, HardwareType, LanyardSide } from './badge-document';
+import { badgeHardware, badgePivotHeight, createHardwareMaterials } from './badge-hardware';
+import { createFabricMaterials } from './fabric-material';
 import { badgeGeometry, lanyardGeometry } from './geometry';
 import type { BadgeSurface } from './badge-outline';
 import { createSurfaceMaps, edgeFinishPresets, finishPresets, surfaceTileMm } from './surface-finishes';
@@ -141,10 +141,9 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   const edge = new MeshPhysicalMaterial({ color: badgeSubstrate });
   const surfaceMaps = { frosted: createSurfaceMaps('frosted', anisotropy), grain: createSurfaceMaps('grain', anisotropy) };
   const surfaceTextures = Object.values(surfaceMaps).flatMap(({ normal, roughness }) => [normal, roughness]);
-  const metal = new MeshStandardMaterial({ color: hardwareColors.silver, metalness: 0.9, roughness: 0.3 });
-  const print = new MeshStandardMaterial({ roughness: 0.88 });
-  const fabric = new MeshStandardMaterial({ side: BackSide, roughness: 0.88 });
-  const printed = { front, back, outer: print, inner: fabric };
+  const metal = createHardwareMaterials();
+  const { outer, inner, maps: fabricMaps } = createFabricMaterials(anisotropy);
+  const printed = { front, back, outer, inner };
   const textureSizes: Partial<Record<keyof typeof printed, string>> = {};
   const camera = new PerspectiveCamera(36, 1, 0.5, 5000);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -364,16 +363,16 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   }
 
   function syncSharedPrint() {
-    if (!reuseOuter || !print.map) return;
+    if (!reuseOuter || !outer.map) return;
     // A second UV channel requires a separate texture wrapper, but copies share the canvas and GPU source.
-    if (fabric.map?.source !== print.map.source) {
-      fabric.map?.dispose();
-      fabric.map = print.map.clone();
-      fabric.map.channel = 1;
-      fabric.needsUpdate = true;
+    if (inner.map?.source !== outer.map.source) {
+      inner.map?.dispose();
+      inner.map = outer.map.clone();
+      inner.map.channel = 1;
+      inner.needsUpdate = true;
     }
-    fabric.map.repeat.copy(print.map.repeat);
-    fabric.map.needsUpdate = true;
+    inner.map.repeat.copy(outer.map.repeat);
+    inner.map.needsUpdate = true;
   }
 
   const resizeObserver = new ResizeObserver(resize);
@@ -451,29 +450,29 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
         attachment.remove(ribbon);
         ribbon.geometry.dispose();
       }
-      ribbon = new Mesh(lanyardGeometry(width, length), [print, fabric]);
+      ribbon = new Mesh(lanyardGeometry(width, length), [outer, inner]);
       ribbon.position.copy(lanyardAnchor);
       attachment.add(ribbon);
       updateBounds();
     },
     setHardware(width: number, type: HardwareType, hole: BadgePhysical['hole'], thickness: number) {
       clearHardware();
-      const next = badgeHardware(width, type, hole, thickness, metal);
+      const next = badgeHardware(width, type, hole, thickness, metal.materials);
       hardware.add(next.group);
       lanyardAnchor.copy(next.lanyardAnchor);
       ribbon?.position.copy(lanyardAnchor);
       updateBounds();
     },
     setHardwareColor(color: HardwareColor) {
-      metal.color.set(hardwareColors[color]);
+      metal.setColor(color);
       invalidate();
     },
     setInsideReuse(reuse: boolean) {
       if (reuseOuter === reuse) return;
       reuseOuter = reuse;
-      fabric.map?.dispose();
-      fabric.map = null;
-      fabric.needsUpdate = true;
+      inner.map?.dispose();
+      inner.map = null;
+      inner.needsUpdate = true;
       delete textureSizes.inner;
       syncSharedPrint();
       invalidate();
@@ -576,8 +575,9 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       badge?.geometry.dispose();
       ribbon?.geometry.dispose();
       clearHardware();
-      for (const material of [front, back, edge, metal, print, fabric]) material.dispose();
+      for (const material of [front, back, edge, outer, inner, ...Object.values(metal.materials)]) material.dispose();
       Object.values(printed).forEach(material => material.map?.dispose());
+      Object.values(fabricMaps).forEach(texture => texture.dispose());
       surfaceTextures.forEach(texture => texture.dispose());
       environment.dispose();
       scene.clear();

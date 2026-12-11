@@ -195,7 +195,8 @@ export function badgeGeometry({ width, height, cornerRadius, hole, outline }: Ba
 }
 
 export const webbingBarRadius = 1.35;
-const webbingFoldRadius = webbingBarRadius + 0.16;
+export const webbingThickness = 0.72;
+const webbingFoldRadius = webbingBarRadius + webbingThickness / 2 + 0.10;
 
 // Coordinates of the loose ribbon at 870 mm. The short sewn sections wrap the crossbar.
 const drape = [
@@ -221,54 +222,95 @@ export function lanyardGeometry(width: number, length: number) {
     curve.updateArcLengths();
   }
 
-  const positions: number[] = [];
-  const uv: number[] = [];
-  const indices: number[] = [];
+  const positions: number[] = [], normals: number[] = [], tangents: number[] = [];
+  const outerPrint: number[] = [], innerPrint: number[] = [], weave: number[] = [];
+  const outer: number[] = [], inner: number[] = [];
+  const edgeRadius = webbingThickness / 2;
+  const across = width / 2 - edgeRadius;
+  const diagonal = Math.SQRT1_2;
+  const upper = [
+    [1, 0], [diagonal, diagonal], [0, 1], [0, 1], [-diagonal, diagonal], [-1, 0],
+  ].map(([nx, nz], i) => ({
+    x: (i < 3 ? across : -across) + nx * edgeRadius, z: nz * edgeRadius, nx, nz,
+  }));
+  // Two quarter-rounds at each selvedge. Split the print where the two sides meet.
+  const profile = [...upper, ...upper.slice(0, -1).reverse().map(({ x, z, nx, nz }) => ({ x, z: -z, nx, nz: -nz }))];
+  const acrossLength = [0];
+  for (let i = 1; i < profile.length; i++) {
+    const { x, z } = profile[i];
+    acrossLength.push(acrossLength[i - 1] + Math.hypot(x - profile[i - 1].x, z - profile[i - 1].z));
+  }
   const segments = 192;
+  // Keep the drape samples and resolve the tighter bend beside each sewn end.
+  const stations = Array.from({ length: segments }, (_, index) => {
+    const steps = index < 3 || index >= segments - 3 ? 4 : 1;
+    return Array.from({ length: steps }, (_, step) => (index + step / steps) / segments);
+  }).flat();
+  stations.push(1);
+  const curveEnd = stations.length - 1;
   const foldSegments = 8;
+  const foldLength = Math.PI / 2 * webbingFoldRadius;
+  const curveLength = curve.getLength();
+  const totalLength = curveLength + 2 * foldLength;
   const tangent = new Vector3();
   const side = new Vector3();
+  const sewnSide = new Vector3();
+  const edgeNormal = new Vector3();
+  const face = new Vector3();
   const point = new Vector3();
   const forward = new Vector3(0, 0, 1);
-  const previous = new Vector3();
-  let traveled = 0;
-  for (let index = -foldSegments; index <= segments + foldSegments; index++) {
-    if (index < 0 || index > segments) {
-      const outgoing = index < 0;
-      const fraction = outgoing ? (index + foldSegments) / foldSegments : (segments + foldSegments - index) / foldSegments;
+  const last = curveEnd + foldSegments;
+  for (let index = -foldSegments; index <= last; index++) {
+    let traveled: number;
+    if (index <= 0 || index >= curveEnd) {
+      const outgoing = index <= 0;
+      const fraction = outgoing ? (index + foldSegments) / foldSegments : (last - index) / foldSegments;
       const angle = fraction * Math.PI / 2;
       point.set(0, -webbingFoldRadius * Math.cos(angle), (outgoing ? -1 : 1) * webbingFoldRadius * Math.sin(angle));
+      tangent.set(0, Math.sin(angle) * (outgoing ? 1 : -1), -Math.cos(angle));
       side.set(outgoing ? 1 : -1, 0, 0);
+      traveled = outgoing ? fraction * foldLength : totalLength - fraction * foldLength;
     } else {
-      const t = index / segments;
+      const t = stations[index];
       curve.getPointAt(t, point);
       curve.getTangentAt(t, tangent);
       side.crossVectors(tangent, forward).normalize();
       side.applyAxisAngle(tangent, 0.48 * Math.sin(t * 2 * Math.PI) + 0.17 * Math.sin(t * 4 * Math.PI));
+      // Let the transverse frame leave the crossbar gradually through the sewn ends.
+      // Turning it with the tight centerline bend here would fold the wide inner edge over itself.
+      const distanceFromFold = Math.min(t, 1 - t) * curveLength;
+      const release = Math.min(1, Math.max(0, (distanceFromFold - 4) / (1.3 * width)));
+      const hold = 1 - release * release * (3 - 2 * release);
+      side.lerp(sewnSide.set(t < 0.5 ? 1 : -1, 0, 0), hold).normalize();
+      traveled = foldLength + t * curveLength;
     }
-    if (index > -foldSegments) traveled += point.distanceTo(previous);
-    previous.copy(point);
-    for (const across of [-1, 1]) {
-      positions.push(point.x + across * side.x * width / 2,
-        point.y + across * side.y * width / 2,
-        point.z + across * side.z * width / 2);
-      uv.push(traveled, (1 - across) / 2);
-    }
-    if (index < segments + foldSegments) {
-      const first = 2 * (index + foldSegments);
-      indices.push(first, first + 1, first + 2, first + 1, first + 3, first + 2);
-    }
+    face.crossVectors(side, tangent).normalize();
+    edgeNormal.crossVectors(tangent, face);
+    profile.forEach(({ x, z, nx, nz }, section) => {
+      positions.push(point.x + side.x * x + face.x * z,
+        point.y + side.y * x + face.y * z, point.z + side.z * x + face.z * z);
+      normals.push(edgeNormal.x * nx + face.x * nz, edgeNormal.y * nx + face.y * nz, edgeNormal.z * nx + face.z * nz);
+      // Give the weave a continuous lengthwise frame through the fold and twist.
+      tangents.push(tangent.x, tangent.y, tangent.z, 1);
+      const v = 0.5 - x / width;
+      outerPrint.push(traveled, v);
+      innerPrint.push(totalLength - traveled, v);
+      weave.push(traveled, acrossLength[section]);
+      if (index === last || section === profile.length - 1) return;
+      const a = (index + foldSegments) * profile.length + section;
+      const b = a + profile.length;
+      (section < upper.length - 1 ? outer : inner).push(a, b, a + 1, a + 1, b, b + 1);
+    });
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-  // Each surface reads normally from its own side. U is traveled millimeters;
-  // the inner side starts at the opposite sewn end and uses its own repeat scale.
-  geometry.setAttribute('uv1', new Float32BufferAttribute(uv.map((value, index) => index % 2 ? value : traveled - value), 2));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  // One shared strip with separate material passes for the two surfaces.
-  geometry.addGroup(0, indices.length, 0);
-  geometry.addGroup(0, indices.length, 1);
+  geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3));
+  geometry.setAttribute('tangent', new Float32BufferAttribute(tangents, 4));
+  geometry.setAttribute('uv', new Float32BufferAttribute(outerPrint, 2));
+  geometry.setAttribute('uv1', new Float32BufferAttribute(innerPrint, 2));
+  geometry.setAttribute('uv2', new Float32BufferAttribute(weave, 2));
+  geometry.setIndex([...outer, ...inner]);
+  geometry.addGroup(0, outer.length, 0);
+  geometry.addGroup(outer.length, inner.length, 1);
   return geometry;
 }

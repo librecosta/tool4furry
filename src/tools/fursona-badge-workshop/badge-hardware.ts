@@ -1,13 +1,39 @@
 import {
-  Curve, CylinderGeometry, ExtrudeGeometry, Group, LatheGeometry, Mesh, Path, Shape, TubeGeometry,
+  Curve, CylinderGeometry, ExtrudeGeometry, Group, LatheGeometry, Mesh, MeshStandardMaterial, Path, Shape, TubeGeometry,
   Vector2, Vector3, type BufferGeometry, type Material,
 } from 'three';
-import type { BadgePhysical, HardwareType } from './badge-document';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { BadgePhysical, HardwareColor, HardwareType } from './badge-document';
 import { roundedOutline, webbingBarRadius } from './geometry';
 
 const linkWire = 0.88;
 const eyeRadius = 2.4;
 const eyeDepth = 8.6;
+
+type HardwareRole = 'cast' | 'polished' | 'mechanical';
+type HardwareMaterials = Record<HardwareRole, Material>;
+
+const plating = {
+  silver: { color: '#c0c2c9', metalness: 0.99, roughnessOffset: 0 },
+  black: { color: '#55555f', metalness: 0.94, roughnessOffset: 0.035 },
+  gold: { color: '#d0b585', metalness: 0.98, roughnessOffset: 0.01 },
+} satisfies Record<HardwareColor, { color: string; metalness: number; roughnessOffset: number }>;
+const partRoughness = { cast: 0.36, polished: 0.21, mechanical: 0.29 } satisfies Record<HardwareRole, number>;
+
+export function createHardwareMaterials() {
+  const materials = { cast: new MeshStandardMaterial(), polished: new MeshStandardMaterial(), mechanical: new MeshStandardMaterial() };
+  const setColor = (color: HardwareColor) => {
+    const finish = plating[color];
+    for (const role of Object.keys(materials) as HardwareRole[]) {
+      const material = materials[role];
+      material.color.set(finish.color);
+      material.metalness = finish.metalness;
+      material.roughness = partRoughness[role] + finish.roughnessOffset;
+    }
+  };
+  setColor('silver');
+  return { materials, setColor };
+}
 
 export function badgePivotHeight(radius: number) {
   // The lower crossbar sits inside the top of the hole, with room for the card to pitch.
@@ -30,10 +56,19 @@ function link(bottom: number, top: number, halfDepth: number, corner: number, wi
 }
 
 function casting(shape: Shape, depth: number, bevel = 0.25) {
-  return new ExtrudeGeometry(shape, {
+  const geometry = new ExtrudeGeometry(shape, {
     depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel,
     bevelSegments: 3, curveSegments: 12,
   }).translate(0, 0, -depth / 2);
+  toCreasedNormals(geometry);
+  const { position, normal } = geometry.attributes;
+  const faceZ = depth / 2 + bevel;
+  // Keep the broad machined faces flat and the bevel tangent where it meets them.
+  for (let i = 0; i < position.count; i++) {
+    const z = position.getZ(i);
+    if (Math.abs(Math.abs(z) - faceZ) < 1e-5) normal.setXYZ(i, 0, 0, Math.sign(z));
+  }
+  return geometry;
 }
 
 function strapFitting(width: number, eye: boolean) {
@@ -120,10 +155,11 @@ function lobsterHook() {
 }
 
 // The origin is the badge hole center. The strap anchor is on the axis of the crossbar.
-export function badgeHardware(width: number, type: HardwareType, hole: BadgePhysical['hole'], thickness: number, material: Material) {
+export function badgeHardware(width: number, type: HardwareType, hole: BadgePhysical['hole'], thickness: number,
+  materials: HardwareMaterials) {
   const group = new Group();
-  function add(name: string, geometry: BufferGeometry, y = 0) {
-    const mesh = new Mesh(geometry, material);
+  function add(name: string, geometry: BufferGeometry, role: HardwareRole, y = 0) {
+    const mesh = new Mesh(geometry, materials[role]);
     mesh.name = name;
     mesh.position.y = y;
     group.add(mesh);
@@ -135,34 +171,34 @@ export function badgeHardware(width: number, type: HardwareType, hole: BadgePhys
   const halfDepth = Math.max(6.3, thickness / 2 + 4.9);
   // Straight portions extend beyond both faces of the card and of the receiving eye.
   const corner = Math.min(halfDepth - Math.max(thickness / 2 + 1.1, 1.65), (top - bottom) / 2);
-  add('Badge link', link(bottom, top, halfDepth, corner, linkWire));
+  add('Badge link', link(bottom, top, halfDepth, corner, linkWire), 'polished');
 
   let strapY = top + eyeRadius - linkWire - 0.13 + eyeDepth;
   if (type !== 'ring') {
     const swivel = type === 'swivel';
     const hookY = top - linkWire - 0.12;
     const { body, gate, pin } = swivel ? snapHook() : lobsterHook();
-    add(swivel ? 'Snap hook' : 'Lobster claw', body, hookY);
-    add(swivel ? 'Snap gate' : 'Spring lever', gate, hookY);
-    add('Gate rivet', new CylinderGeometry(0.68, 0.68, 3.5, 20).rotateX(Math.PI / 2), hookY + pin.y)
+    add(swivel ? 'Snap hook' : 'Lobster claw', body, 'cast', hookY);
+    add(swivel ? 'Snap gate' : 'Spring lever', gate, 'mechanical', hookY);
+    add('Gate rivet', new CylinderGeometry(0.68, 0.68, 3.5, 20).rotateX(Math.PI / 2), 'mechanical', hookY + pin.y)
       .position.x = pin.x;
     if (swivel) {
       // A solid spindle crosses the gap between the bearing housing and its retaining collar.
-      add('Swivel spindle', new CylinderGeometry(1.16, 1.16, 6.9, 24), hookY + 20.05);
+      add('Swivel spindle', new CylinderGeometry(1.16, 1.16, 6.9, 24), 'mechanical', hookY + 20.05);
       const bearing = [[1.5, 16.75], [2.35, 17.2], [2.55, 17.65], [2.55, 20.65], [2.2, 21.1], [1.15, 21.1]];
-      add('Swivel bearing', new LatheGeometry(bearing.map(([r, y]) => new Vector2(r, y)), 32), hookY);
-      add('Swivel collar', new CylinderGeometry(2, 2.25, 1, 24), hookY + 22.15);
+      add('Swivel bearing', new LatheGeometry(bearing.map(([r, y]) => new Vector2(r, y)), 32), 'mechanical', hookY);
+      add('Swivel collar', new CylinderGeometry(2, 2.25, 1, 24), 'mechanical', hookY + 22.15);
       strapY = hookY + 30;
     } else {
       const upperEyeTop = 20.9;
       const upperWire = 0.88;
-      add('Clasp eye', link(13.95, upperEyeTop, 3.55, 2.2, upperWire), hookY);
+      add('Clasp eye', link(13.95, upperEyeTop, 3.55, 2.2, upperWire), 'polished', hookY);
       strapY = hookY + upperEyeTop + eyeRadius - upperWire - 0.13 + eyeDepth;
     }
   }
 
   const fitting = strapFitting(width, type !== 'swivel');
-  add('Strap yoke', fitting.yoke, strapY);
-  add('Strap crossbar', fitting.bar, strapY);
+  add('Strap yoke', fitting.yoke, 'cast', strapY);
+  add('Strap crossbar', fitting.bar, 'polished', strapY);
   return { group, lanyardAnchor: new Vector3(0, strapY, 0) };
 }

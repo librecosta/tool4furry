@@ -1,11 +1,15 @@
-import { Box3, DoubleSide, Euler, Mesh, MeshBasicMaterial, Quaternion, Raycaster, Vector3 } from 'three';
+import {
+  Box3, DoubleSide, Euler, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, NoColorSpace,
+  Quaternion, Raycaster, RepeatWrapping, Vector3,
+} from 'three';
 import { describe, expect, it } from 'vitest';
 import { fitArtwork } from '../src/tools/fursona-badge-workshop/artwork';
 import { badgePhysical, badgeSizes, type BadgeSize } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeSurface } from '../src/tools/fursona-badge-workshop/badge-outline';
-import { badgeHardware, badgePivotHeight } from '../src/tools/fursona-badge-workshop/badge-hardware';
+import { badgeHardware, badgePivotHeight, createHardwareMaterials } from '../src/tools/fursona-badge-workshop/badge-hardware';
 import { badgeSwingLimits } from '../src/tools/fursona-badge-workshop/badge-scene';
-import { badgeGeometry, lanyardGeometry, webbingBarRadius } from '../src/tools/fursona-badge-workshop/geometry';
+import { createFabricMaterials } from '../src/tools/fursona-badge-workshop/fabric-material';
+import { badgeGeometry, lanyardGeometry, webbingBarRadius, webbingThickness } from '../src/tools/fursona-badge-workshop/geometry';
 
 describe('badge and lanyard geometry', () => {
   it.each(Object.keys(badgeSizes) as BadgeSize[])('makes a solid %s badge with a through-hole in either orientation', preset => {
@@ -94,34 +98,45 @@ describe('badge and lanyard geometry', () => {
   it.each([[10, 600, 'ring'], [20, 870, 'swivel'], [30, 1200, 'lobster']] as const)(
     'keeps a %s × %s mm strip and its two readable UV directions connected to %s', (width, length, type) => {
     const geometry = lanyardGeometry(width, length);
-    const { position, uv, uv1, normal } = geometry.attributes;
-    const material = new MeshBasicMaterial();
+    const { position, uv, uv1, uv2 } = geometry.attributes;
+    const { materials } = createHardwareMaterials();
     const hole = { radius: 2, topInset: 16 };
     const thickness = 5;
-    const { group, lanyardAnchor } = badgeHardware(width, type, hole, thickness, material);
+    const { group, lanyardAnchor } = badgeHardware(width, type, hole, thickness, materials);
     const bar = new Box3().setFromObject(group.getObjectByName('Strap crossbar')!);
-    const center = (index: number) => new Vector3().fromBufferAttribute(position, index)
-      .lerp(new Vector3().fromBufferAttribute(position, index + 1), 0.5);
+    let stride = 1;
+    while (uv.getX(stride) === 0) stride++;
+    const halfway = (stride - 1) / 2;
+    const pointAt = (index: number) => new Vector3().fromBufferAttribute(position, index);
+    const center = (row: number) => pointAt(row).lerp(pointAt(row + halfway), 0.5);
+    const lastRow = position.count - stride;
     expect(center(0).y).toBeLessThan(-webbingBarRadius);
-    expect(center(0).distanceTo(center(position.count - 2))).toBeCloseTo(0);
+    expect(center(0).distanceTo(center(lastRow))).toBeCloseTo(0, 5);
+    // Both lips of the sewn fold meet, even though the print restarts at the joint.
+    for (let index = 0; index < stride - 1; index++) {
+      const opposite = (index + halfway) % (stride - 1);
+      expect(pointAt(index).distanceTo(pointAt(lastRow + opposite))).toBeCloseTo(0, 5);
+    }
     expect(bar.getCenter(new Vector3()).toArray()).toEqual(lanyardAnchor.toArray().map(value => expect.closeTo(value, 5)));
     expect(bar.getSize(new Vector3()).x).toBeGreaterThan(width);
-    const across = (index: number) => new Vector3().fromBufferAttribute(position, index)
-      .sub(new Vector3().fromBufferAttribute(position, index + 1));
-    for (let index = 2; index < position.count; index += 2) {
-      const tangent = center(index).sub(center(index - 2));
-      expect(uv.getX(index) - uv.getX(index - 2)).toBeCloseTo(tangent.length(), 3);
-      expect(uv1.getX(index - 2) - uv1.getX(index)).toBeCloseTo(tangent.length(), 3);
-      const face = new Vector3().fromBufferAttribute(normal, index);
-      expect(tangent.clone().cross(across(index)).dot(face)).toBeGreaterThan(0);
-      expect(tangent.clone().negate().cross(across(index)).dot(face.negate())).toBeGreaterThan(0);
-      expect(uv.getY(index)).toBeGreaterThan(uv.getY(index + 1));
-      expect(uv1.getY(index)).toBeGreaterThan(uv1.getY(index + 1));
-      expect(across(index).length()).toBeCloseTo(width, 3);
+    for (let row = 0; row <= lastRow; row += stride) {
+      const u = uv.getX(row), reverseU = uv1.getX(row);
+      expect(u + reverseU).toBeCloseTo(length, 3);
+      expect(uv2.getX(row)).toBe(u);
+      expect(uv.getY(row + halfway) - uv.getY(row)).toBe(1);
+      expect(uv1.getY(row + halfway) - uv1.getY(row)).toBe(1);
+      expect(pointAt(row).distanceTo(pointAt(row + halfway))).toBeCloseTo(width, 4);
+      expect(pointAt(row + 2).distanceTo(pointAt(row + stride - 3))).toBeCloseTo(webbingThickness, 4);
+      expect(uv2.getY(row + 3) - uv2.getY(row + 2)).toBeCloseTo(width - webbingThickness, 4);
+      if (row > 0) {
+        expect(u).toBeGreaterThan(uv.getX(row - stride));
+        expect(reverseU).toBeLessThan(uv1.getX(row - stride));
+      }
     }
-    expect(Math.abs(uv.getX(position.count - 1) - length)).toBeLessThan(0.5);
-    expect(uv1.getX(position.count - 1)).toBe(0);
+    expect(uv.getX(lastRow)).toBeCloseTo(length, 3);
+    expect(uv1.getX(lastRow)).toBe(0);
     expect(geometry.groups.map(group => group.materialIndex)).toEqual([0, 1]);
+    expect(geometry.groups[1].start).toBe(geometry.groups[0].count);
     group.updateMatrixWorld(true);
     const pivot = new Vector3(0, badgePivotHeight(hole.radius), 0);
     const point = new Vector3(), reverse = new Quaternion();
@@ -145,13 +160,14 @@ describe('badge and lanyard geometry', () => {
       }
     }
     for (const child of group.children) if (child instanceof Mesh) child.geometry.dispose();
-    material.dispose();
+    Object.values(materials).forEach(material => material.dispose());
     geometry.dispose();
   });
 
-  it.each([10, 20, 30])('folds %s mm webbing around the crossbar without cutting through the metal', width => {
+  it.each([10, 20, 30])('folds %s mm webbing around the crossbar without turning inside out or cutting through metal', width => {
     const material = new MeshBasicMaterial({ side: DoubleSide });
-    const { group, lanyardAnchor } = badgeHardware(width, 'ring', { radius: 2.6, topInset: 7 }, 1.2, material);
+    const { group, lanyardAnchor } = badgeHardware(width, 'ring', { radius: 2.6, topInset: 7 }, 1.2,
+      { cast: material, polished: material, mechanical: material });
     const fitting = ['Strap yoke', 'Strap crossbar'].map(name => group.getObjectByName(name)! as Mesh);
     group.updateMatrixWorld(true);
 
@@ -178,6 +194,19 @@ describe('badge and lanyard geometry', () => {
 
     for (const length of [600, 870, 1200]) {
       const geometry = lanyardGeometry(width, length);
+      const { position, normal } = geometry.attributes;
+      const indices = geometry.getIndex()!;
+      const a = new Vector3(), b = new Vector3(), c = new Vector3(), n = new Vector3();
+      let minimumFacing = 1;
+      for (let i = 0; i < indices.count; i += 3) {
+        const first = indices.getX(i);
+        a.fromBufferAttribute(position, first);
+        b.fromBufferAttribute(position, indices.getX(i + 1)).sub(a);
+        c.fromBufferAttribute(position, indices.getX(i + 2)).sub(a);
+        n.fromBufferAttribute(normal, first);
+        minimumFacing = Math.min(minimumFacing, b.cross(c).normalize().dot(n));
+      }
+      expect(minimumFacing, `ribbon facing at ${length} mm`).toBeGreaterThan(0);
       const ribbon = new Mesh(geometry, material);
       ribbon.position.copy(lanyardAnchor);
       ribbon.updateMatrixWorld(true);
@@ -188,6 +217,43 @@ describe('badge and lanyard geometry', () => {
     for (const child of group.children) if (child instanceof Mesh) child.geometry.dispose();
     material.dispose();
   });
+});
+
+it('shares a linear, mipmapped weave in millimeters between the two print materials', () => {
+  const fabric = createFabricMaterials(4);
+  const { outer, inner, maps } = fabric;
+  expect(outer.normalMap).toBe(inner.normalMap);
+  expect(outer.roughnessMap).toBe(inner.roughnessMap);
+  for (const map of Object.values(maps)) {
+    expect(map.image).toMatchObject({ width: 256, height: 256 });
+    expect(map).toMatchObject({
+      colorSpace: NoColorSpace, channel: 2, generateMipmaps: true, anisotropy: 4,
+      minFilter: LinearMipmapLinearFilter, wrapS: RepeatWrapping, wrapT: RepeatWrapping,
+    });
+    expect(map.repeat.toArray()).toEqual([1 / 5.4, 1 / 5.4]);
+    map.dispose();
+  }
+  expect(outer.metalness).toBe(0);
+  expect(inner.sheen).toBeGreaterThan(0);
+  outer.dispose();
+  inner.dispose();
+});
+
+it('keeps the same plating across parts with different machining finishes', () => {
+  const { materials, setColor } = createHardwareMaterials();
+  const colors = new Set<string>();
+  for (const color of ['silver', 'black', 'gold'] as const) {
+    setColor(color);
+    const { cast, polished, mechanical } = materials;
+    expect(polished.roughness).toBeLessThan(mechanical.roughness);
+    expect(mechanical.roughness).toBeLessThan(cast.roughness);
+    expect(polished.color).toEqual(cast.color);
+    expect(mechanical.color).toEqual(cast.color);
+    expect(cast.metalness).toBeGreaterThan(0.9);
+    colors.add(cast.color.getHexString());
+  }
+  expect(colors.size).toBe(3);
+  Object.values(materials).forEach(material => material.dispose());
 });
 
 it('contains artwork of either aspect without stretching', () => {
