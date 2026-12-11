@@ -31,6 +31,15 @@ export const finishPresets: Record<Finish, FinishPreset> = {
     specularIntensity: 0.38, surface: 'frosted', normalScale: 0.34 },
 };
 
+// The exposed substrate has no print or embossing maps, including inside the bore.
+export const edgeFinishPresets = {
+  glossy: { roughness: 0.34, specularIntensity: 0.86, clearcoat: 0.35, clearcoatRoughness: 0.22 },
+  matte: { roughness: 0.68, specularIntensity: 0.72, clearcoat: 0, clearcoatRoughness: 0.6 },
+  frosted: { roughness: 0.55, specularIntensity: 0.76, clearcoat: 0.09, clearcoatRoughness: 0.48 },
+  grain: { roughness: 0.46, specularIntensity: 0.79, clearcoat: 0.17, clearcoatRoughness: 0.35 },
+  rubber: { roughness: 0.91, specularIntensity: 0.28, clearcoat: 0, clearcoatRoughness: 1 },
+} satisfies Record<Finish, Required<Pick<FinishPreset, 'roughness' | 'specularIntensity' | 'clearcoat' | 'clearcoatRoughness'>>>;
+
 function createTexture(data: Uint8Array<ArrayBuffer>, anisotropy: number, format?: typeof RGFormat) {
   const texture = new DataTexture(data, tileSize, tileSize, format);
   texture.colorSpace = NoColorSpace;

@@ -167,6 +167,7 @@ export function BadgePreview({ design, art, qrs, activeView, pendingContour, obs
   useEffect(() => scene.current?.setHardwareColor(hardwareColor), [hardwareColor]);
   useEffect(() => scene.current?.setInsideReuse(reuseOuter), [reuseOuter]);
   useEffect(() => scene.current?.setLanyardVisible(visible), [visible]);
+  useEffect(() => scene.current?.setEdgeColor(contourColor), [contourColor]);
   useEffect(() => scene.current?.setFinish(finish), [finish]);
   useEffect(() => scene.current?.setLighting(lighting), [lighting]);
   useEffect(() => scene.current?.setBackground(background), [background]);

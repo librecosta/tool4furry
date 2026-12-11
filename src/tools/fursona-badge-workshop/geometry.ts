@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, CatmullRomCurve3, ExtrudeGeometry, Float32BufferAttribute, Path, Shape, Vector3,
+  BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, Path, ShapeUtils, Vector2, Vector3,
 } from 'three';
 import type { BadgeSurface } from './badge-outline';
 
@@ -24,44 +24,173 @@ export function roundedOutline(path: Path, halfWidth: number, halfHeight: number
   path.closePath();
 }
 
-export function badgeGeometry({ width, height, cornerRadius, hole, outline }: BadgeSurface, thickness: number) {
-  const shape = new Shape();
-  if (outline) {
-    outline.forEach(([x, y], index) => {
-      const column = (x - 0.5) * width, row = (0.5 - y) * height;
-      if (index === 0) shape.moveTo(column, row);
-      else shape.lineTo(column, row);
-    });
-    shape.closePath();
-  } else roundedOutline(shape, width / 2, height / 2, cornerRadius);
-  const opening = new Path();
-  opening.absarc(hole.x, height / 2 - hole.topInset, hole.radius, 0, Math.PI * 2, true);
-  shape.holes.push(opening);
+type EdgeCorner = { point: Vector2; inward: Vector2; inset: number; smooth: boolean };
+type CutEdge = { start: EdgeCorner; end: EdgeCorner; outward: Vector2; length: number };
 
-  const geometry = new ExtrudeGeometry(shape, {
-    depth: thickness, bevelEnabled: false, curveSegments: 12,
+const bevelSegments = 3;
+const bevelArc = Array.from({ length: bevelSegments + 1 }, (_, step) => {
+  if (step === bevelSegments) return { across: 0, up: 1 };
+  const angle = step * Math.PI / (2 * bevelSegments);
+  return { across: Math.cos(angle), up: Math.sin(angle) };
+});
+
+function insetEdges(points: Vector2[], radius: number, maxTravel: number): CutEdge[] {
+  // Both loops have material on the left, so the same inset builds a larger hole mouth.
+  const directions = points.map((point, i) => points[(i + 1) % points.length].clone().sub(point));
+  const outward = directions.map(({ x, y }) => new Vector2(y, -x).normalize());
+  const corners = points.map((point, i) => {
+    const previous = outward[(i + points.length - 1) % points.length];
+    const current = outward[i];
+    const cosine = previous.dot(current);
+    const inward = previous.clone().add(current).multiplyScalar(-1 / (1 + cosine));
+    return { point, inward, inset: Math.min(radius, maxTravel / inward.length()), smooth: cosine > Math.SQRT1_2 };
   });
-  geometry.translate(0, 0, -thickness / 2);
-  const { position, normal, uv } = geometry.attributes;
-  geometry.clearGroups();
-  let first = 0;
-  let material = -1;
-  for (let vertex = 0; vertex < position.count; vertex += 3) {
-    const z = normal.getZ(vertex);
-    const next = z > 0.5 ? 0 : z < -0.5 ? 1 : 2;
-    if (next !== material) {
-      if (vertex > first) geometry.addGroup(first, vertex - first, material);
-      first = vertex;
-      material = next;
-    }
-    if (next === 2) continue;
-    // Looking at the back from -Z, screen-right points towards world -X.
-    for (let index = vertex; index < vertex + 3; index++) {
-      uv.setXY(index, 0.5 + position.getX(index) / width * (next === 0 ? 1 : -1),
-        0.5 + position.getY(index) / height);
+  return corners.map((start, i) => ({
+    start, end: corners[(i + 1) % corners.length], outward: outward[i], length: directions[i].length(),
+  }));
+}
+
+function limitInset(corner: EdgeCorner, toward: Vector2, clearance: number) {
+  const travel = corner.inward.dot(toward);
+  if (travel > 0) corner.inset = Math.min(corner.inset, clearance / travel);
+}
+
+function limitAtCorners(edges: CutEdge[]) {
+  const across = new Vector2(), direction = new Vector2();
+  for (const { start, end } of edges) {
+    // Keep each swept strip on its side of the two corner miters.
+    direction.subVectors(end.point, start.point);
+    across.set(end.inward.y, -end.inward.x);
+    limitInset(start, across, 0.45 * across.dot(direction));
+    across.set(-start.inward.y, start.inward.x);
+    limitInset(end, across, -0.45 * across.dot(direction));
+  }
+}
+
+function limitAcrossContour(edges: CutEdge[], reach: number) {
+  const bounds = edges.map(({ start: { point: a }, end: { point: b } }) => ({
+    left: Math.min(a.x, b.x) - reach, right: Math.max(a.x, b.x) + reach,
+    bottom: Math.min(a.y, b.y) - reach, top: Math.max(a.y, b.y) + reach,
+  }));
+  const along = new Vector2(), gap = new Vector2(), closest = new Vector2();
+  const maxDistanceSquared = (2 * reach) ** 2;
+  let distanceSquared: number;
+  // For two disjoint segments a closest pair includes at least one endpoint.
+  function project(point: Vector2, edge: CutEdge, sign: number) {
+    const origin = edge.start.point;
+    along.subVectors(edge.end.point, origin).multiplyScalar(1 / edge.length);
+    gap.subVectors(point, origin);
+    const projection = Math.min(edge.length, Math.max(0, gap.dot(along)));
+    gap.addScaledVector(along, -projection);
+    if (gap.lengthSq() >= distanceSquared) return;
+    distanceSquared = gap.lengthSq();
+    closest.copy(gap).multiplyScalar(sign);
+  }
+
+  for (let i = 0; i < edges.length; i++) {
+    const first = edges[i], a = bounds[i];
+    // Adjacent strips already share a miter. Leave a separating line between all other strips.
+    const end = i === 0 ? edges.length - 1 : edges.length;
+    for (let j = i + 2; j < end; j++) {
+      const b = bounds[j];
+      if (a.right < b.left || b.right < a.left || a.top < b.bottom || b.top < a.bottom) continue;
+      const second = edges[j];
+      distanceSquared = maxDistanceSquared;
+      project(first.start.point, second, -1);
+      project(first.end.point, second, -1);
+      project(second.start.point, first, 1);
+      project(second.end.point, first, 1);
+      if (distanceSquared >= maxDistanceSquared) continue;
+      const distance = Math.sqrt(distanceSquared);
+      closest.multiplyScalar(1 / distance);
+      const firstLimit = Math.max(closest.dot(first.start.point), closest.dot(first.end.point)) + 0.45 * distance;
+      const secondLimit = Math.min(closest.dot(second.start.point), closest.dot(second.end.point)) - 0.45 * distance;
+      limitInset(first.start, closest, firstLimit - closest.dot(first.start.point));
+      limitInset(first.end, closest, firstLimit - closest.dot(first.end.point));
+      closest.negate();
+      limitInset(second.start, closest, -closest.dot(second.start.point) - secondLimit);
+      limitInset(second.end, closest, -closest.dot(second.end.point) - secondLimit);
     }
   }
-  geometry.addGroup(first, position.count - first, material);
+}
+
+export function badgeGeometry({ width, height, cornerRadius, hole, outline }: BadgeSurface, thickness: number) {
+  const path = new Path();
+  if (!outline) roundedOutline(path, width / 2, height / 2, cornerRadius);
+  const cut = outline?.map(([x, y]) => new Vector2((x - 0.5) * width, (0.5 - y) * height)) ?? path.getPoints(12);
+  const perimeter = cut.filter((point, i) => point.distanceToSquared(cut[(i + 1) % cut.length]) > 1e-14);
+  if (ShapeUtils.isClockWise(perimeter)) perimeter.reverse();
+
+  // A circumscribed bore preserves the specified clearance even between vertices.
+  const holeSegments = 48;
+  const boreRadius = hole.radius / Math.cos(Math.PI / holeSegments);
+  const opening = Array.from({ length: holeSegments }, (_, index) => {
+    const angle = -(index + 0.5) * 2 * Math.PI / holeSegments;
+    return new Vector2(hole.x + boreRadius * Math.cos(angle), height / 2 - hole.topInset + boreRadius * Math.sin(angle));
+  });
+  const radius = Math.min(0.30, 0.11 * thickness);
+  const maxTravel = Math.min(0.30, 0.20 * thickness);
+  const outer = insetEdges(perimeter, radius, maxTravel);
+  const bore = insetEdges(opening, radius, maxTravel);
+  limitAtCorners(outer);
+  limitAtCorners(bore);
+  if (outline) limitAcrossContour(outer, maxTravel);
+
+  const insetPoint = ({ point, inward, inset }: EdgeCorner) => point.clone().addScaledVector(inward, inset);
+  const innerPerimeter = outer.map(({ start }) => insetPoint(start));
+  const holeMouth = bore.map(({ start }) => insetPoint(start));
+  const caps = ShapeUtils.triangulateShape(innerPerimeter, [holeMouth]);
+  const capPoints = [...innerPerimeter, ...holeMouth];
+  const positions: number[] = [], normals: number[] = [], uv: number[] = [];
+  const front: number[] = [], back: number[] = [], wall: number[] = [], bevel: number[] = [];
+  const halfThickness = thickness / 2;
+  for (const side of [1, -1]) {
+    const first = positions.length / 3;
+    for (const { x, y } of capPoints) {
+      positions.push(x, y, side * halfThickness);
+      normals.push(0, 0, side);
+      // Seen from -Z, screen-right points toward world -X.
+      uv.push(0.5 + side * x / width, 0.5 + y / height);
+    }
+    for (const [a, b, c] of caps) {
+      if (side === 1) front.push(first + a, first + b, first + c);
+      else back.push(first + a, first + c, first + b);
+    }
+  }
+
+  for (const { start, end, outward } of [...outer, ...bore]) {
+    const first = positions.length / 3;
+    const endpointNormals = [start, end].map(({ smooth, inward }) =>
+      smooth ? inward.clone().normalize().negate() : outward);
+    for (const side of [-1, 1]) {
+      for (let step = 0; step <= bevelSegments; step++) {
+        const { across, up } = bevelArc[side === -1 ? bevelSegments - step : step];
+        [start, end].forEach(({ point, inward, inset }, index) => {
+          const travel = inset * (1 - across);
+          const normal = endpointNormals[index];
+          positions.push(point.x + inward.x * travel, point.y + inward.y * travel,
+            side * (halfThickness - inset * (1 - up)));
+          normals.push(normal.x * across, normal.y * across, side * up);
+          uv.push(0, 0);
+        });
+      }
+    }
+    for (let row = 0; row <= 2 * bevelSegments; row++) {
+      const a = first + row * 2;
+      (row === bevelSegments ? wall : bevel).push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+  }
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3));
+  geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  geometry.setIndex([...front, ...back, ...wall, ...bevel]);
+  let offset = 0;
+  [front, back, wall, bevel].forEach(({ length }, material) => {
+    geometry.addGroup(offset, length, material);
+    offset += length;
+  });
   return geometry;
 }
 

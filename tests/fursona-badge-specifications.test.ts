@@ -19,22 +19,19 @@ describe('custom badge specifications', () => {
     expect(restored).toMatchObject({ width: 30, height: 250, thickness: 3.2, cornerRadius: 11, hole: art.hole });
   });
 
-  it('builds a square corner at 5 mm thickness', () => {
-    const physical = { ...badgePhysical('custom', 'portrait', undefined, { short: 30, long: 30 }),
-      thickness: 5, cornerRadius: 0 };
-    const square = badgeGeometry(badgeSurface(physical), physical.thickness);
-    const rounded = badgeGeometry(badgeSurface({ ...physical, cornerRadius: 12 }), physical.thickness);
-    square.computeBoundingBox();
-    expect(square.boundingBox!.getSize(new Vector3()).toArray()).toEqual([30, 30, 5]);
-    const material = new MeshBasicMaterial();
-    const cap = new Raycaster(new Vector3(14.75, 14.75, 10), new Vector3(0, 0, -1));
-    expect(cap.intersectObject(new Mesh(square, [material, material, material])).length).toBeGreaterThan(0);
-    expect(cap.intersectObject(new Mesh(rounded, [material, material, material]))).toHaveLength(0);
-
-    material.dispose();
-    square.dispose();
-    rounded.dispose();
-  });
+  it.each([[0, true], [0.1, true], [12, false], [15, false]] as const)(
+    'keeps the full dimensions at a %s mm corner radius and 5 mm thickness', (cornerRadius, fillsCorner) => {
+      const physical = { ...badgePhysical('custom', 'portrait', undefined, { short: 30, long: 30 }),
+        thickness: 5, cornerRadius };
+      const geometry = badgeGeometry(badgeSurface(physical), physical.thickness);
+      geometry.computeBoundingBox();
+      expect(geometry.boundingBox!.getSize(new Vector3()).toArray()).toEqual([30, 30, 5]);
+      const material = new MeshBasicMaterial();
+      const cap = new Raycaster(new Vector3(14.75, 14.75, 10), new Vector3(0, 0, -1));
+      expect(cap.intersectObject(new Mesh(geometry, material)).length > 0).toBe(fillsCorner);
+      material.dispose();
+      geometry.dispose();
+    });
 
   it('constrains diameter and center inset as the card changes size and orientation', () => {
     const changed = setBadgeHole(badgePhysical('art', 'portrait'), { radius: 15, topInset: 60 });

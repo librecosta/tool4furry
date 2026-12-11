@@ -10,7 +10,7 @@ import { hardwareColors, type BadgePhysical, type BadgeSide, type Finish, type H
 import { badgeHardware, badgePivotHeight } from './badge-hardware';
 import { badgeGeometry, lanyardGeometry } from './geometry';
 import type { BadgeSurface } from './badge-outline';
-import { createSurfaceMaps, finishPresets, surfaceTileMm } from './surface-finishes';
+import { createSurfaceMaps, edgeFinishPresets, finishPresets, surfaceTileMm } from './surface-finishes';
 
 export const cameraViews = ['front', 'back', 'focus', 'full'] as const;
 export type CameraView = (typeof cameraViews)[number];
@@ -37,6 +37,7 @@ const directions: Record<CameraView, Vector3> = {
 };
 const lanyardFocusDirection = new Vector3(0.58, 0.12, 1);
 const lanyardFocusAboveBar = 24;
+const badgeSubstrate = '#eeebe5';
 export const badgeSwingLimits = { pitch: 0.038, roll: 0.054 } as const;
 
 function cameraFrame(camera: PerspectiveCamera, minDistance: number) {
@@ -137,7 +138,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const front = new MeshPhysicalMaterial();
   const back = new MeshPhysicalMaterial();
-  const edge = new MeshPhysicalMaterial({ color: '#c8c5cd' });
+  const edge = new MeshPhysicalMaterial({ color: badgeSubstrate });
   const surfaceMaps = { frosted: createSurfaceMaps('frosted', anisotropy), grain: createSurfaceMaps('grain', anisotropy) };
   const surfaceTextures = Object.values(surfaceMaps).flatMap(({ normal, roughness }) => [normal, roughness]);
   const metal = new MeshStandardMaterial({ color: hardwareColors.silver, metalness: 0.9, roughness: 0.3 });
@@ -433,7 +434,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       }
       const geometry = badgeGeometry(surface, thickness);
       geometry.computeBoundingBox();
-      badge = new Mesh(geometry, [front, back, edge]);
+      badge = new Mesh(geometry, [front, back, edge, edge]);
       const pivotHeight = surface.height / 2 - surface.hole.topInset + badgePivotHeight(surface.hole.radius);
       hanger.position.set(surface.hole.x, pivotHeight, 0);
       badge.position.copy(hanger.position).negate();
@@ -483,17 +484,20 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
       applyVisibility(inspectingLanyard);
       updateBounds();
     },
+    setEdgeColor(contourColor?: string) {
+      edge.color.set(contourColor ?? badgeSubstrate);
+      invalidate();
+    },
     setFinish(finish: Finish) {
       const preset = finishPresets[finish];
       const maps = preset.surface ? surfaceMaps[preset.surface] : null;
-      for (const material of [front, back, edge]) {
+      for (const material of [front, back]) {
         material.roughness = preset.roughness;
         material.clearcoat = preset.clearcoat;
         material.clearcoatRoughness = preset.clearcoatRoughness;
         material.specularIntensity = preset.specularIntensity ?? 1;
-        const cap = material === edge ? null : maps;
-        const normal = cap?.normal ?? null;
-        const roughness = finish === 'rubber' ? null : cap?.roughness ?? null;
+        const normal = maps?.normal ?? null;
+        const roughness = finish === 'rubber' ? null : maps?.roughness ?? null;
         const coat = preset.clearcoatNormalScale ? normal : null;
         if (material.normalMap !== normal || material.roughnessMap !== roughness || material.clearcoatNormalMap !== coat) {
           material.normalMap = normal;
@@ -504,6 +508,7 @@ export function createBadgeScene(viewport: HTMLElement, canvases: Record<BadgeSi
         material.normalScale.setScalar(normal ? preset.normalScale ?? 1 : 1);
         material.clearcoatNormalScale.setScalar(coat ? preset.clearcoatNormalScale ?? 1 : 1);
       }
+      edge.setValues(edgeFinishPresets[finish]);
       invalidate();
     },
     setLighting(light: BadgeObservation['lighting']) {

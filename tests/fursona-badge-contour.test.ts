@@ -136,6 +136,29 @@ describe('contour badges', () => {
     expect(faceLayout(surface, { ...copy, content: { contourText: 'Just text' } }, 'back').codes).toBeUndefined();
   });
 
+  it('keeps the silhouette bevel inside a narrow bridge and leaves a flat cap', () => {
+    const cut = [
+      [-20, -15], [-6, -15], [-6, -0.045], [6, -0.045], [6, -15], [20, -15],
+      [20, 15], [6, 15], [6, 0.045], [-6, 0.045], [-6, 15], [-20, 15],
+    ];
+    const outline = cut.map(([x, y]) => [0.5 + x / 40, 0.5 - y / 30] as const);
+    const geometry = badgeGeometry({
+      shape: 'silhouette', orientation: 'landscape', width: 40, height: 30, cornerRadius: 0,
+      hole: { x: -13, topInset: 7.5, radius: 2 }, outline,
+    }, 5);
+    const material = new MeshBasicMaterial();
+    const mesh = new Mesh(geometry, [material, material, material, material]);
+    const pick = (y: number) =>
+      new Raycaster(new Vector3(0, y, 10), new Vector3(0, 0, -1)).intersectObject(mesh)[0];
+    expect(pick(0).point.z).toBe(2.5);
+    for (const side of [-1, 1]) {
+      expect(pick(side * 0.035).face?.materialIndex).toBe(3);
+      expect(pick(side * 0.046)).toBeUndefined();
+    }
+    geometry.dispose();
+    material.dispose();
+  });
+
   it('extrudes silhouette caps, reflects the back and leaves a real through-hole', () => {
     const contour = extractBadgeContour(grid, settings, 100, 'original')!;
     const physical = { ...badgePhysical('art', 'landscape'), contour, contourLength: 100 };
@@ -145,14 +168,15 @@ describe('contour badges', () => {
     const size = geometry.boundingBox!.getSize(new Vector3());
     expect(size.toArray()).toEqual([base.width, base.height, 4].map(value => expect.closeTo(value, 4)));
     const material = new MeshBasicMaterial();
-    const mesh = new Mesh(geometry, [material, material, material]);
+    const mesh = new Mesh(geometry, [material, material, material, material]);
     const { hole } = base;
     const point = new Vector3(hole.x, base.height / 2 - hole.topInset, 10);
     expect(new Raycaster(point, new Vector3(0, 0, -1)).intersectObject(mesh)).toHaveLength(0);
-    expect(new Set(geometry.groups.map(group => group.materialIndex))).toEqual(new Set([0, 1, 2]));
+    expect(geometry.groups.map(group => group.materialIndex)).toEqual([0, 1, 2, 3]);
     const backGroup = geometry.groups.find(group => group.materialIndex === 1)!;
     const { uv, position } = geometry.attributes;
-    expect(uv.getX(backGroup.start)).toBeCloseTo(0.5 - position.getX(backGroup.start) / base.width);
+    const backVertex = geometry.getIndex()!.getX(backGroup.start);
+    expect(uv.getX(backVertex)).toBeCloseTo(0.5 - position.getX(backVertex) / base.width);
     geometry.dispose();
     material.dispose();
     const resized = badgeSurface({ ...physical, shape: 'silhouette', contourLength: 200 });

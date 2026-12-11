@@ -17,7 +17,7 @@ describe('badge and lanyard geometry', () => {
       expect(size.toArray()).toEqual([physical.width, physical.height, physical.thickness]
         .map(value => expect.closeTo(value, 4)));
       const surface = new MeshBasicMaterial();
-      const mesh = new Mesh(geometry, [surface, surface, surface]);
+      const mesh = new Mesh(geometry, [surface, surface, surface, surface]);
       const holeY = physical.height / 2 - physical.hole.topInset;
       const pick = (x: number, y: number, from: number) =>
         new Raycaster(new Vector3(x, y, from), new Vector3(0, 0, -Math.sign(from))).intersectObject(mesh);
@@ -38,15 +38,57 @@ describe('badge and lanyard geometry', () => {
     const physical = badgePhysical('art', 'landscape');
     const geometry = badgeGeometry(badgeSurface(physical), physical.thickness);
     const { position, uv } = geometry.attributes;
+    const indices = geometry.getIndex()!;
     for (const { start, count, materialIndex } of geometry.groups) {
-      if (materialIndex === 2) continue;
+      if (materialIndex !== 0 && materialIndex !== 1) continue;
       const direction = materialIndex === 0 ? 1 : -1;
-      for (let vertex = start; vertex < start + count; vertex++) {
+      for (let index = start; index < start + count; index++) {
+        const vertex = indices.getX(index);
         expect(uv.getX(vertex)).toBeCloseTo(0.5 + direction * position.getX(vertex) / physical.width, 5);
         expect(uv.getY(vertex)).toBeCloseTo(0.5 + position.getY(vertex) / physical.height, 5);
       }
     }
     geometry.dispose();
+  });
+
+  it.each([0.5, 1.2, 3, 5])('keeps a %s mm badge and a full-size bore with real rolled edges', thickness => {
+    const surface = badgeSurface(badgePhysical('art', 'portrait'));
+    const { width, height, hole } = surface;
+    const geometry = badgeGeometry(surface, thickness);
+    const material = new MeshBasicMaterial();
+    const mesh = new Mesh(geometry, [material, material, material, material]);
+    const edgeRadius = Math.min(0.30, 0.11 * thickness);
+    const holeY = height / 2 - hole.topInset;
+    const pick = (x: number, y: number, side: number) =>
+      new Raycaster(new Vector3(x, y, side * 10), new Vector3(0, 0, -side)).intersectObject(mesh)[0];
+
+    geometry.computeBoundingBox();
+    expect(geometry.boundingBox!.getSize(new Vector3()).toArray()).toEqual(
+      [width, height, thickness].map(value => expect.closeTo(value, 4)));
+    for (const side of [1, -1]) {
+      const outer = pick(width / 2 - edgeRadius / 2, 0, side);
+      const mouth = pick(hole.radius + edgeRadius / 2, holeY, side);
+      for (const rim of [outer, mouth]) {
+        expect(rim.face?.materialIndex).toBe(3);
+        expect(side * rim.point.z).toBeGreaterThan(thickness / 2 - edgeRadius);
+        expect(side * rim.point.z).toBeLessThan(thickness / 2);
+        expect(side * rim.normal!.z).toBeGreaterThan(0);
+      }
+      expect(outer.normal!.x).toBeGreaterThan(0);
+      expect(mouth.normal!.x).toBeLessThan(0);
+      expect(pick(hole.radius - 1e-4, holeY, side)).toBeUndefined();
+    }
+    // Minimum clearance occurs through the centers of the circumscribed facets.
+    for (let step = 0; step < 96; step++) {
+      const angle = step * Math.PI / 48;
+      const [hit] = new Raycaster(new Vector3(0, holeY, 0), new Vector3(Math.cos(angle), Math.sin(angle), 0))
+        .intersectObject(mesh);
+      expect(hit.face?.materialIndex).toBe(2);
+      expect(hit.distance).toBeGreaterThanOrEqual(hole.radius - 1e-5);
+      expect(hit.distance).toBeLessThan(hole.radius + 0.006);
+    }
+    geometry.dispose();
+    material.dispose();
   });
 
   it.each([[10, 600, 'ring'], [20, 870, 'swivel'], [30, 1200, 'lobster']] as const)(
