@@ -1,4 +1,3 @@
-// @vitest-environment node
 import {readFileSync} from 'node:fs';
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {ImagesPdfCollection} from '../src/tools/images-to-pdf/collection';

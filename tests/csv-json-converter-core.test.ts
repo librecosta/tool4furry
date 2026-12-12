@@ -5,6 +5,10 @@ import { CsvRecords, detectDelimiter } from '../src/tools/csv-json-converter/csv
 import { OutputBuffer } from '../src/tools/csv-json-converter/output';
 import { chunkSize, csvDefaults, jsonDefaults, outputLimit, utf8, type CsvSettings, type JsonSettings } from '../src/tools/csv-json-converter/settings';
 import { localizedError } from './fixtures/localized-error';
+import * as csvJsonConverterMessages from '../src/i18n/resources/csv-json-converter';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([csvJsonConverterMessages]);
 
 const csv = (text: string | File, settings: Partial<CsvSettings> = {}) =>
   convertTable(text, { direction: 'csv-json', settings: { ...csvDefaults, ...settings } });

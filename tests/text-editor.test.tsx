@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { createRef, StrictMode, useState } from 'react';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -6,6 +7,7 @@ import { EditorState } from '@codemirror/state';
 import { undo, redo, insertNewline } from '@codemirror/commands';
 import { TextEditor, type TextEditorHandle } from '../src/ui/text-editor/TextEditor';
 import { editorDOM } from './fixtures/editor-dom';
+import './fixtures/react-cleanup';
 
 const view = (label = 'Editor') =>
   EditorView.findFromDOM(screen.getByRole('textbox', { name: label }))!;

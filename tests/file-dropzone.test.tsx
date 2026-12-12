@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,7 +7,8 @@ import FilesLab from '../src/lab/FilesLab';
 import { UiProvider } from '../src/ui/UiProvider';
 import { getSiteMessages } from '../src/i18n/messages';
 import { getLabMessages } from '../src/lab/messages';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
 
 const issueMessages = {
   type: 'Unsupported type',

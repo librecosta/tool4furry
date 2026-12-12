@@ -1,9 +1,16 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import AudioTrimmer from '../src/tools/audio-trimmer/AudioTrimmer';
 import type { AudioRequest, AudioTaskResults } from '../src/tools/audio-trimmer/protocol';
 
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as audioTrimmerMessages from '../src/i18n/resources/audio-trimmer';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([audioTrimmerMessages, generalMessages], ['en', 'zh']);
 
 const { task, audition, save } = vi.hoisted(() => ({
   task: vi.fn(), audition: vi.fn(), save: vi.fn(),

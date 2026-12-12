@@ -6,6 +6,10 @@ import { createRegexNamer } from '../src/tools/regex-tester/delivery';
 import { limits, type ExpressionNode, type RegexRequest } from '../src/tools/regex-tester/protocol';
 import { defaultExample, examples, summarizeExpression } from '../src/tools/regex-tester/reference';
 import { matchLines, matchRowHeight, matchWindow } from '../src/tools/regex-tester/match-window';
+import * as regexTesterMessages from '../src/i18n/resources/regex-tester';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([regexTesterMessages]);
 
 const run = (input: Partial<RegexRequest>) =>
   evaluateRegex({ pattern: 'a', flags: 'g', text: 'a b a', replacement: 'X', ...input });

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { mountWavefield } from '../src/visuals/wavefield/runtime';
 import { GpuRenderer } from '../src/visuals/wavefield/gpu-renderer';

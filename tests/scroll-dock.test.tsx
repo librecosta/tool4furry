@@ -1,8 +1,10 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ScrollDock } from '../src/ui/ScrollDock';
 import { getScrollMetrics } from '../src/ui/scroll-metrics';
+import './fixtures/react-cleanup';
 
 describe('document scroll metrics', () => {
   it.each([

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { Tooltip } from '@base-ui/react/tooltip';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -7,6 +8,14 @@ import type { QrBackground, QrPhotoResource } from '../src/tools/qr-code-generat
 import type { ExportedFile } from '../src/tools/qr-code-generator/delivery/files';
 import type { FileKey } from '../src/tools/qr-code-generator/delivery/spec';
 import { QrOutputError, type QrDesign } from '../src/tools/qr-code-generator/rendering/artwork';
+import './fixtures/react-cleanup';
+import * as qrCodeGeneratorMessages from '../src/i18n/resources/qr-code-generator';
+import * as uiCreativeAssetsMessages from '../src/i18n/resources/ui-creative-assets';
+import * as uiDateTimeMessages from '../src/i18n/resources/ui-date-time';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([qrCodeGeneratorMessages, uiCreativeAssetsMessages, uiDateTimeMessages, generalMessages]);
 
 type Job = { design: QrDesign; key: FileKey; signal: AbortSignal; resolve: (value: ExportedFile) => void; reject: (error: Error) => void };
 const { files, previews } = vi.hoisted(() => ({ files: [] as Job[], previews: vi.fn() }));

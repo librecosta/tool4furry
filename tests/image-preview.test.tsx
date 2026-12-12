@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,12 +10,17 @@ import {
   fitScale,
   zoomAt,
 } from '../src/tools/image/preview-geometry';
-import { getConverterMessages } from '../src/tools/image-converter/messages';
-import { mobileImageLimits } from '../src/tools/image/limits';
+import { getImagePreviewMessages } from '../src/tools/image/preview-messages';
 import { UiProvider } from '../src/ui/UiProvider';
 import { getSiteMessages } from '../src/i18n/messages';
+import './fixtures/react-cleanup';
+import * as imageMessages from '../src/i18n/resources/image';
+import { installTestMessages } from './fixtures/messages';
 
-const labels = getConverterMessages('en', mobileImageLimits).viewer;
+installTestMessages([imageMessages]);
+
+const previewLabels = getImagePreviewMessages('en');
+const labels = previewLabels.viewer;
 let viewport = { width: 800, height: 600 };
 let resize: () => void;
 const disconnect = vi.fn();
@@ -250,7 +256,7 @@ describe('image preview geometry and interactions (simulated DOM, no codec)', ()
     const user = userEvent.setup();
     const source = {url: 'blob:original', width: 1600, height: 1200, format: 'png', onError: vi.fn()};
     const output = {url: 'blob:output', width: 800, height: 600, format: 'webp', onError: vi.fn()};
-    const dialog = (result = true) => <UiProvider labels={getSiteMessages('en')}><ImageComparisonDialog open onOpenChange={() => {}} name="art.png" source={source} output={result ? output : undefined} labels={getConverterMessages('en', mobileImageLimits)} finalFocus={() => null}/></UiProvider>;
+    const dialog = (result = true) => <UiProvider labels={getSiteMessages('en')}><ImageComparisonDialog open onOpenChange={() => {}} name="art.png" source={source} output={result ? output : undefined} labels={previewLabels} finalFocus={() => null}/></UiProvider>;
     const {rerender} = render(dialog());
     await user.click(screen.getByRole('button', {name: 'Compare'}));
     const originalPanel = screen.getByRole('region', {name: 'Original'});

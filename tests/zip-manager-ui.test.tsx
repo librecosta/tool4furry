@@ -1,10 +1,17 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { Tooltip } from '@base-ui/react/tooltip';
 import ZipManager from '../src/tools/zip-manager/ZipManager';
 import { createZip, inspectZip, extractZip, type ZipItem } from '../src/tools/zip-manager/core';
 import { saveBlob } from '../src/tools/general/ui';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as zipManagerMessages from '../src/i18n/resources/zip-manager';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([zipManagerMessages, generalMessages], ['en', 'zh']);
 vi.mock('../src/tools/zip-manager/core', async original => ({...await original<typeof import('../src/tools/zip-manager/core')>(), createZip:vi.fn(), inspectZip:vi.fn(), extractZip:vi.fn()}));
 vi.mock('../src/tools/general/ui', async original => ({...await original<typeof import('../src/tools/general/ui')>(), saveBlob:vi.fn()}));
 const items = ['project/images/a.txt','project/images/b.txt','project/README.md'].map((name, i) => ({name,size:i+1,compressed:i+1,crc:0,offset:0,method:0})) satisfies ZipItem[];

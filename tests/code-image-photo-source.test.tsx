@@ -1,8 +1,15 @@
+// @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { getCreativeAsset } from '../src/assets/creative';
 import { readBackground } from '../src/tools/code-image-generator/delivery';
 import { useLocalPhoto } from '../src/tools/code-image-generator/use-local-photo';
+import './fixtures/react-cleanup';
+import * as codeImageGeneratorMessages from '../src/i18n/resources/code-image-generator';
+import * as uiCreativeAssetsMessages from '../src/i18n/resources/ui-creative-assets';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([codeImageGeneratorMessages, uiCreativeAssetsMessages]);
 
 vi.mock('../src/tools/code-image-generator/delivery', () => ({ readBackground: vi.fn() }));
 const decode = vi.mocked(readBackground);

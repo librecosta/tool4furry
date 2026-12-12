@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { artworkBlob, createExportFile, requireCurrentFile, verifyPreview } from '../src/tools/qr-code-generator/delivery/files';
 import { createQrNamer, defaultJpegMatte, type FileKey } from '../src/tools/qr-code-generator/delivery/spec';

@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
   editCue,
@@ -12,6 +11,10 @@ import {
 } from '../src/tools/subtitle-tools/core';
 import { createSubtitleNamer, subtitleStem } from '../src/tools/subtitle-tools/delivery';
 import { localizedError } from './fixtures/localized-error';
+import * as subtitleToolsMessages from '../src/i18n/resources/subtitle-tools';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([subtitleToolsMessages]);
 
 const srt = '7\r\n00:00:01,000 --> 00:00:03,000\r\n你好 🐾\r\n\tSecond line\r\n\r\n9\r\n00:00:02,500 --> 00:00:04,000\r\nOverlapping\r\n';
 const vtt = 'WEBVTT Opening captions\n\nintro\n00:01.000 --> 00:03.000 line:20% align:start\n你好 🐾\n\tSecond line\n\n00:02.500 --> 00:04.000\nOverlapping\n';

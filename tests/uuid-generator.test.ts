@@ -10,6 +10,10 @@ import { generateBatch, namespaces, type GenerationSettings } from '../src/tools
 import { inspectBatch, inspectUuid, isValidUuid, uuidFields } from '../src/tools/uuid-generator/inspection';
 import { timeOrderedUuid } from '../src/tools/uuid-generator/time-v7';
 import { localizedError } from './fixtures/localized-error';
+import * as uuidGeneratorMessages from '../src/i18n/resources/uuid-generator';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([uuidGeneratorMessages]);
 
 const vectors = {
   v1: 'c232ab00-9414-11ec-b3c8-9f6bdeced846',

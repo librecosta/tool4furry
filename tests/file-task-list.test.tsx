@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -8,6 +9,7 @@ import {
 } from '../src/ui/FileTaskList';
 import { UiProvider } from '../src/ui/UiProvider';
 import { getSiteMessages } from '../src/i18n/messages';
+import './fixtures/react-cleanup';
 
 describe('controlled FileTaskList (presentation fixtures, no media jobs)', () => {
   it('shows indeterminate progress only while processing, with optional measured progress', () => {

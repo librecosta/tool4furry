@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { zipSync, unzipSync, strToU8 } from 'fflate';
@@ -6,6 +5,10 @@ import { createZip, inspectZip, extractZip, safePath } from '../src/tools/zip-ma
 import { checkFiles, filePath, folderStem, zipTree, selectionState, selectPaths } from '../src/tools/zip-manager/tree';
 import { createZipDownloadNamer, zipStem } from '../src/tools/zip-manager/download-name';
 import { localizedError } from './fixtures/localized-error';
+import * as zipManagerMessages from '../src/i18n/resources/zip-manager';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([zipManagerMessages]);
 
 const file = (path: string, text = path) => Object.defineProperty(new File([text], path.split('/').at(-1)!), 'webkitRelativePath', { value: path.includes('/') ? path : '' });
 

@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { createHash } from 'node:crypto';
 import { crc32 } from 'node:zlib';
 import { afterEach, expect, it, vi } from 'vitest';

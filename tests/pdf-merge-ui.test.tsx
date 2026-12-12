@@ -1,10 +1,17 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { Tooltip } from '@base-ui/react/tooltip';
 import PdfMerge from '../src/tools/pdf-merge/PdfMerge';
 import { readPdf, mergePdfs } from '../src/tools/general/pdf';
 import { saveBlob } from '../src/tools/general/ui';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as pdfMergeMessages from '../src/i18n/resources/pdf-merge';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([pdfMergeMessages, generalMessages], ['en', 'zh']);
 
 vi.mock('../src/tools/general/pdf', () => ({ readPdf: vi.fn(), mergePdfs: vi.fn() }));
 vi.mock('../src/tools/general/ui', async original => ({ ...await original<typeof import('../src/tools/general/ui')>(), saveBlob: vi.fn() }));

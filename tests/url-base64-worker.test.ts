@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { CodecRequest, Conversion } from '../src/tools/url-base64/core';
 import { backgroundThreshold, conversionTimeout, runCodec } from '../src/tools/url-base64/processing';

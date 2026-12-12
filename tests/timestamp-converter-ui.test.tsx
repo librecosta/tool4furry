@@ -1,10 +1,18 @@
+// @vitest-environment jsdom
 import { Tooltip } from '@base-ui/react/tooltip';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import TimestampConverter from '../src/tools/timestamp-converter/TimestampConverter';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as timestampConverterMessages from '../src/i18n/resources/timestamp-converter';
+import * as uiDateTimeMessages from '../src/i18n/resources/ui-date-time';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([timestampConverterMessages, uiDateTimeMessages, generalMessages], ['en', 'zh']);
 
 const clipboard = vi.fn();
 beforeEach(() => {

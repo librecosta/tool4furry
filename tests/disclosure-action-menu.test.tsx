@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { useState } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -5,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ContextMenu, DropdownMenu, MenuItem, MenuSeparator } from '../src/ui/ActionMenu';
 import { Button } from '../src/ui/Button';
 import { Accordion, Collapsible } from '../src/ui/Disclosure';
+import './fixtures/react-cleanup';
 
 describe('shared disclosure', () => {
   it('updates the controlled Accordion in single and multiple mode and keeps the draft mounted', async () => {

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import {
   act,
   fireEvent,
@@ -19,7 +20,12 @@ import type {
   PaletteSession,
   PaletteView,
 } from '../src/tools/palette-extractor/session';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as paletteExtractorMessages from '../src/i18n/resources/palette-extractor';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([paletteExtractorMessages]);
 
 const paletteLabels = getPaletteMessages('en');
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { useState } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -14,7 +15,13 @@ import { useToast } from '../src/ui/Toast';
 import { getSiteMessages } from '../src/i18n/messages';
 import UILab from '../src/lab/UILab';
 import { getLabMessages } from '../src/lab/messages';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as uiCreativeAssetsMessages from '../src/i18n/resources/ui-creative-assets';
+import * as uiDateTimeMessages from '../src/i18n/resources/ui-date-time';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([uiCreativeAssetsMessages, uiDateTimeMessages], ['en', 'zh']);
 
 beforeEach(() => setViewport());
 const labels = getSiteMessages('en');

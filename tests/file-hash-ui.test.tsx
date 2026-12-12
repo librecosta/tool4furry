@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Tooltip } from '@base-ui/react/tooltip';
@@ -7,7 +8,13 @@ import { algorithms } from '../src/tools/file-hash/core';
 import type { HashWorker } from '../src/tools/file-hash/queue';
 import type { HashRequest, HashResponse } from '../src/tools/file-hash/protocol';
 import { saveBlob } from '../src/tools/general/ui';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as fileHashMessages from '../src/i18n/resources/file-hash';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([fileHashMessages, generalMessages], ['en', 'zh']);
 vi.mock('../src/tools/general/ui', async original=>({...await original<typeof import('../src/tools/general/ui')>(),saveBlob:vi.fn()}));
 class FakeWorker implements HashWorker {
   static instances:FakeWorker[]=[];onmessage:HashWorker['onmessage']=null;onerror:HashWorker['onerror']=null;onmessageerror:HashWorker['onmessageerror']=null;

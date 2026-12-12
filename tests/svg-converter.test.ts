@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { validateSvg, formatSvg } from '../src/tools/svg-converter/policy';
 import { outputSize, packIco, sizedSvg, createSvgNamer, embedSvg } from '../src/tools/svg-converter/core';
@@ -6,6 +7,10 @@ import { mergePixelRegions, tracePixelArt, tracingSize, tracePresets } from '../
 import { traceColor } from '../src/tools/svg-converter/color-trace';
 import { getAvailableTools, tools } from '../src/tools/registry';
 import { localizedError } from './fixtures/localized-error';
+import * as svgConverterMessages from '../src/i18n/resources/svg-converter';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([svgConverterMessages]);
 
 const svg = (body: string, attributes = 'viewBox="-8 -4 80 40"') =>
   '<svg xmlns="http://www.w3.org/2000/svg" ' + attributes + '>' + body + '</svg>';

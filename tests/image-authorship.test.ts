@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it, vi } from 'vitest';
 import { sourceAuthorship, readAuthorshipTIFF, attachAuthorship, verifyAuthorshipOutput } from '../src/tools/image/authorship';

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import {
   act,
   fireEvent,
@@ -9,9 +10,15 @@ import {
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ImageResizeCrop from '../src/tools/image-resize-crop/ImageResizeCrop';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
 import { UiProvider } from '../src/ui/UiProvider';
 import { getSiteMessages } from '../src/i18n/messages';
+import './fixtures/react-cleanup';
+import * as imageResizeCropMessages from '../src/i18n/resources/image-resize-crop';
+import * as imageMessages from '../src/i18n/resources/image';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([imageResizeCropMessages, imageMessages]);
 const { load, encode } = vi.hoisted(() => ({ load: vi.fn(), encode: vi.fn() }));
 vi.mock('../src/tools/image-resize-crop/render', () => ({
   loadSource: load,

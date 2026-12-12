@@ -42,7 +42,3 @@ export function auditScopeMessages(scope: Scope, locale: Locale) {
   const { en, translations } = scopeResources[scope];
   return auditMessages(en, translations[locale], locale);
 }
-
-export function projectAllMessages(locale: Locale): MessageProjection {
-  return Object.assign({}, ...Object.keys(resources).map(scope => projectScope(scope as Scope, locale)));
-}

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { defaultLocale } from '../src/i18n/locale';
 import type { ReactElement } from 'react';
 import { UiProvider } from '../src/ui/UiProvider';
@@ -12,7 +13,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
 import ImageConverter from '../src/tools/image-converter/ImageConverter';
 import { ImageFailure } from '../src/tools/image/types';
 import { getConverterMessages } from '../src/tools/image-converter/messages';
@@ -20,6 +21,12 @@ import { mobileImageLimits } from '../src/tools/image/limits';
 import { getAvailableTools, getPublishedTools } from '../src/tools/registry';
 import { toolPageContents } from '../src/site/tool-content';
 import { ConverterSession } from '../src/tools/image-converter/session';
+import './fixtures/react-cleanup';
+import * as imageConverterMessages from '../src/i18n/resources/image-converter';
+import * as imageMessages from '../src/i18n/resources/image';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([imageConverterMessages, imageMessages], ['en', 'zh']);
 const render = (ui: ReactElement) =>
   renderUi(<UiProvider labels={getSiteMessages('en')}>{ui}</UiProvider>);
 const { encode, capabilities, quick } = vi.hoisted(() => ({

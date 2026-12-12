@@ -1,9 +1,16 @@
+// @vitest-environment jsdom
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import VideoFrameExtractor from '../src/tools/video-frame-extractor/VideoFrameExtractor';
 import type { FrameEvent, VideoRequest } from '../src/tools/video-frame-extractor/protocol';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as videoFrameExtractorMessages from '../src/i18n/resources/video-frame-extractor';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([videoFrameExtractorMessages, generalMessages]);
 
 const task = vi.hoisted(() => vi.fn());
 vi.mock('../src/tools/video-frame-extractor/task', () => ({ videoTask: task }));

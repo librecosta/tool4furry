@@ -1,14 +1,4 @@
-import { afterEach, vi } from 'vitest';
-import { cleanup } from '@testing-library/react';
-import { installMessages } from '../src/i18n/runtime';
-import { projectAllMessages } from '../src/i18n/tool-messages';
-
-for (const locale of ['en', 'zh'] as const) installMessages(locale, projectAllMessages(locale));
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
+import { vi } from 'vitest';
 
 // jsdom has no responsive layout engine. The shell subscribes to this media source.
 export function setViewport(compact = false) {

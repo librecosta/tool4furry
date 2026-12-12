@@ -1,9 +1,15 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import ComicPageOrganizer from '../src/tools/comic-page-organizer/ComicPageOrganizer';
 import { inspectComic as acceptImage } from '../src/tools/comic-page-organizer/source';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
 import userEvent from '@testing-library/user-event';
+import './fixtures/react-cleanup';
+import * as comicPageOrganizerMessages from '../src/i18n/resources/comic-page-organizer';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([comicPageOrganizerMessages]);
 
 vi.mock('../src/tools/comic-page-organizer/source', () => ({inspectComic: vi.fn(), comicThumbnail: vi.fn(async source => source.blob), verifyComic: vi.fn(async () => {})}));
 vi.mock('../src/tools/image/ImagePreviewViewport', () => ({ImagePreviewViewport: ({src, alt}: {src: string; alt: string}) => <img src={src} alt={alt}/>}));
@@ -22,7 +28,10 @@ beforeEach(() => {
     if (f.name === 'broken.png') throw new Error('decode');
     return {file: f, blob: f, width: 40, height: 60, info: {format: 'png', width: 40, height: 60, orientation: 1}};
   });
-  vi.stubGlobal('URL', Object.assign(URL, {createObjectURL: vi.fn(() => `blob:${Math.random()}`), revokeObjectURL: vi.fn()}));
+  vi.stubGlobal('URL', class extends URL {
+    static createObjectURL = vi.fn(() => `blob:${Math.random()}`);
+    static revokeObjectURL = vi.fn();
+  });
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function(this: HTMLElement) {
     if (this.matches('[data-page-id]')) return new DOMRect(parseFloat(this.style.left), parseFloat(this.style.top), parseFloat(this.style.width), parseFloat(this.style.height));
     return new DOMRect(0, 0, 640, 400);

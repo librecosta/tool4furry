@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { useState } from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -5,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { FilePreviewDialog } from '../src/ui/FilePreviewDialog';
 import { UiProvider } from '../src/ui/UiProvider';
 import { getSiteMessages } from '../src/i18n/messages';
+import './fixtures/react-cleanup';
 
 function Fixture() {
   const [open, setOpen] = useState(false);

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
 import { sanitizeSvg, svgLimits } from '../src/tools/image-watermark/svg';
 import { acceptWatermark, decodeWatermark } from '../src/tools/image-watermark/asset';
@@ -38,7 +39,10 @@ it('only loads sanitized bytes into a detached image and revokes its URL on clos
   const resources=new ImageResources(); let width=120;
   const decode=vi.fn(async()=>{}), remove=vi.fn();
   vi.stubGlobal('Image',class {src='';naturalWidth=width;naturalHeight=60;decode=decode;removeAttribute=remove;});
-  vi.stubGlobal('URL',Object.assign(URL,{createObjectURL:vi.fn(()=>`blob:validated-svg`),revokeObjectURL:vi.fn()}));
+  vi.stubGlobal('URL', class extends URL {
+    static createObjectURL = vi.fn(() => 'blob:validated-svg');
+    static revokeObjectURL = vi.fn();
+  });
   const source=await acceptWatermark(file,resources,desktopImageLimits);
   expect(source.blob).not.toBe(file); expect(source.blob.type).toBe('image/svg+xml');
   const loaded=await decodeWatermark(source,resources,desktopImageLimits);

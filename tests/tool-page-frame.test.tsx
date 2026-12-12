@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { defaultLocale, localizedPath, type Locale } from '../src/i18n/locale';
 import type { Region } from '../src/config/region';
 import { act, render, screen, waitFor } from '@testing-library/react';
@@ -16,7 +17,8 @@ import { getSiteMessages, getToolChromeMessages } from '../src/i18n/messages';
 import { navigationToolIds } from '../src/site/catalog';
 import { getToolboxDisclosureData } from '../src/site/toolbox-navigation';
 import { getLanguageMenu } from '../src/site/language';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
 
 function frameContext(region: Region, locale: Locale) {
   return {

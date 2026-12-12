@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import { zipSync, strToU8, unzipSync } from 'fflate';
@@ -34,6 +33,10 @@ import { compareHash } from '../src/tools/file-hash/core';
 import { createHashEngine } from '../src/tools/file-hash/engine';
 import { buildQrDesign, serializeArtwork } from '../src/tools/qr-code-generator/rendering/artwork';
 import { createStandardRecipe } from '../src/tools/qr-code-generator/recipe/creative';
+import * as textDiffMessages from '../src/i18n/resources/text-diff';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([textDiffMessages]);
 describe('general toolbox text and data', () => {
   it('cleans lines without destroying indentation and counts basic editor text', () => {
     expect(cleanText(' 你好 \r\n\r\n\r\n world \r\n', defaults)).toBe(

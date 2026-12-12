@@ -1,4 +1,3 @@
-// @vitest-environment node
 import {expect, it, vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {PDFDocument, PDFName, PDFDict} from 'pdf-lib';

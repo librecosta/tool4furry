@@ -1,10 +1,11 @@
+// @vitest-environment jsdom
 import { act, fireEvent } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { hydrateRoot, type Root } from 'react-dom/client';
 import { expect, it } from 'vitest';
 import WorkbenchShell from '../src/workbench/WorkbenchShell';
 import { getLabMessages } from '../src/lab/messages';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
 
 it('hydrates a narrow Canvas without replacing the workspace or parameter draft', async () => {
   const resize = setViewport(true);

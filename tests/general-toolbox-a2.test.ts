@@ -1,9 +1,15 @@
+// @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { renderMarkdown } from '../src/tools/markdown-editor/core';
 import { convertTable } from '../src/tools/csv-json-converter/core';
 import { csvDefaults, jsonDefaults, type Delimiter } from '../src/tools/csv-json-converter/settings';
 import { evaluateRegex } from '../src/tools/regex-tester/core';
 import { formatUuid, randomUuid } from '../src/tools/uuid-generator/core';
+import * as markdownMessages from '../src/i18n/resources/markdown-editor';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([markdownMessages]);
+
 describe('second general toolbox batch', () => {
   it('renders GFM while rejecting executable and remote embedded content', async () => {
     const html = await renderMarkdown(

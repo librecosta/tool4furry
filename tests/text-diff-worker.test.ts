@@ -1,8 +1,11 @@
-// @vitest-environment node
 import { afterEach, expect, it, vi } from 'vitest';
 import { runComparison, type DiffWorker, type DiffResponse } from '../src/tools/text-diff/comparison';
 import { compareLines } from '../src/tools/text-diff/core';
 import { localizedError } from './fixtures/localized-error';
+import * as textDiffMessages from '../src/i18n/resources/text-diff';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([textDiffMessages]);
 
 function worker() {
   const mock: DiffWorker = { onmessage: null, onerror: null, onmessageerror: null, postMessage: vi.fn(), terminate: vi.fn() };

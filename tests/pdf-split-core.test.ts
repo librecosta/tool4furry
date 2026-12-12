@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { expect, it } from 'vitest';
 import { PDFDocument, PDFArray, StandardFonts, decodePDFRawStream, degrees } from 'pdf-lib';
 import { unzipSync } from 'fflate';
@@ -6,6 +5,10 @@ import { pageRange } from '../src/tools/general/pdf';
 import { formatPages, togglePage } from '../src/tools/pdf-split/selection';
 import { createOutput } from '../src/tools/pdf-split/output';
 import { localizedError } from './fixtures/localized-error';
+import * as pdfSplitMessages from '../src/i18n/resources/pdf-split';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([pdfSplitMessages]);
 
 function contents(doc: PDFDocument) {
   return doc.getPages().map(page => {

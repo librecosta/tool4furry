@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { EditorView } from '@codemirror/view';
@@ -6,7 +7,13 @@ import { saveBlob } from '../src/tools/general/ui';
 import SubtitleTools from '../src/tools/subtitle-tools/SubtitleTools';
 import { parseSubtitles } from '../src/tools/subtitle-tools/core';
 import { editorDOM } from './fixtures/editor-dom';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as subtitleToolsMessages from '../src/i18n/resources/subtitle-tools';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([subtitleToolsMessages, generalMessages], ['en', 'zh']);
 
 vi.mock('../src/tools/general/ui', async original => ({
   ...(await original<typeof import('../src/tools/general/ui')>()),

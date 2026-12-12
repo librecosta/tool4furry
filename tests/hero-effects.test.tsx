@@ -1,8 +1,10 @@
+// @vitest-environment jsdom
 import { act, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRef } from 'react';
 import { createSceneLoop } from '../src/lab/hero-effects/scene-runtime';
 import { useScene, type Renderer, type SceneStats } from '../src/lab/hero-effects/useScene';
+import './fixtures/react-cleanup';
 
 function clockHarness(limit: number) {
   let id = 0, time = 0;

@@ -1,5 +1,3 @@
-
-/** @vitest-environment node */
 import { unzipSync } from 'fflate';
 import { describe, expect, it, vi } from 'vitest';
 import { videoArchive } from '../src/tools/video-frame-extractor/archive';

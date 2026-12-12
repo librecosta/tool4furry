@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { PreviewSession, thumbnailSize, enlargedSize } from '../src/tools/pdf-split/preview-session';

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { EditorView } from '@codemirror/view';
@@ -7,7 +8,13 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { saveBlob } from '../src/tools/general/ui';
 import UrlBase64 from '../src/tools/url-base64/UrlBase64';
 import { editorDOM } from './fixtures/editor-dom';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as urlBase64Messages from '../src/i18n/resources/url-base64';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([urlBase64Messages, generalMessages], ['en', 'zh']);
 
 vi.mock('../src/tools/general/ui', async original => ({
   ...(await original<typeof import('../src/tools/general/ui')>()),

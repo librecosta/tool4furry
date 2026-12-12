@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -21,6 +20,12 @@ import {
 } from '../src/tools/image-converter/session';
 import { getConverterMessages } from '../src/tools/image-converter/messages';
 import { imageConverterContent } from '../src/site/image-converter-content';
+import * as imageMessages from '../src/i18n/resources/image';
+import * as converterMessages from '../src/i18n/resources/image-converter';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([imageMessages, converterMessages], ['en', 'zh']);
+
 const tick = async () => {
   for (let i = 0; i < 80; i++) await Promise.resolve();
 };

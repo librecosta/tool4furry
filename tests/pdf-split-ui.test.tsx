@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { Tooltip } from '@base-ui/react/tooltip';
@@ -6,7 +7,13 @@ import { readPdf } from '../src/tools/general/pdf';
 import { createOutput } from '../src/tools/pdf-split/output';
 import { saveBlob } from '../src/tools/general/ui';
 import { openPreview } from '../src/tools/pdf-split/preview-engine';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as pdfSplitMessages from '../src/i18n/resources/pdf-split';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([pdfSplitMessages, generalMessages]);
 
 vi.mock('../src/tools/general/pdf', async original => ({ ...await original<typeof import('../src/tools/general/pdf')>(), readPdf: vi.fn() }));
 vi.mock('../src/tools/pdf-split/output', async original => ({ ...await original<typeof import('../src/tools/pdf-split/output')>(), createOutput: vi.fn() }));

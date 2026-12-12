@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 const { encode, factory } = vi.hoisted(() => {
   const encode = vi.fn(() => new Uint8Array([1, 2, 3]));
