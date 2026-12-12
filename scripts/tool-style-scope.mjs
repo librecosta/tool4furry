@@ -69,7 +69,11 @@ const alternateStyleNames = {
 
 export async function scopedToolStyles(dir) {
   const assets = new URL('_astro/', dir);
-  const names = (await readdir(assets)).flatMap(file => {
+  return classifyToolStyles(await readdir(assets), file => readFile(new URL(file, assets), 'utf8'));
+}
+
+export async function classifyToolStyles(files, readCSS) {
+  const names = files.flatMap(file => {
     const match = /^([\w.-]+)\.[\w-]+\.css$/.exec(file);
     return match ? [[file, match[1]]] : [];
   });
@@ -77,7 +81,7 @@ export async function scopedToolStyles(dir) {
     const href = '/_astro/' + file;
     if (Object.hasOwn(toolStyleOwners, stem)) return [href, stem];
     const alias = alternateStyleNames[stem];
-    if (alias && (await readFile(new URL(file, assets), 'utf8')).includes(alias[1])) {
+    if (alias && (await readCSS(file)).includes(alias[1])) {
       return [href, alias[0]];
     }
   }));

@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { createHash } from 'node:crypto';
 import ts from 'typescript';
 import { staticData, unpackAstroObject } from './static-data.mjs';
 import { localeFontFamilies, localeFontStylesheet } from './locale-fonts.mjs';
-import { scopedToolStyles, toolStyleOwners } from './tool-style-scope.mjs';
+import { classifyToolStyles, toolStyleOwners } from './tool-style-scope.mjs';
 import { maxFileBytes, removalAssetPrefix, verifyRemovalAssets } from './background-remover-package.mjs';
 
 const { imageConverterContent } = await staticData('src/site/image-converter-content.ts');
@@ -36,19 +35,38 @@ const { getCatalogMessages } = await staticData('src/site/catalog-copy.ts');
 const { projectToolMessages } = await staticData('src/i18n/tool-messages.ts');
 const { getSiteMessages, getToolChromeMessages } = await staticData('src/i18n/messages.ts');
 const tabularWorkerMessages = /csv-json-converter\.(theConvertedOutputExceeds64Mib|couldNotDetermineTheCsvDelimiterChoose)/;
-const verifiedAssets = new Map();
+const wavePosterSource = 'src/assets/visuals/wavefield.avif';
+const storyAssets = [
+  ['luminous-blue.avif', 'e4ec08ff7285dd922a23dee64f47da03510f0658fa256d3b744c77fc1d1225ec'],
+  ['luminous-purple.avif', 'c9222193d9103b54a0eeede5dd460d14c41a796ec8f101a4d112ae42b82c99a2'],
+];
+const approvedAssetHashes = new Map([
+  [wavePosterSource, '27593852d0a627510e4fe304f63ffdec91707bf26692f5cb567f9d8bd09a72e7'],
+  ['src/assets/community/QQ-Group.avif', '3cd0e1d70b2a0153024d13212cce2844bc0ff5ed00b6b634e4b57ad9748fc3b4'],
+  ...storyAssets.map(([file, digest]) => [`src/assets/illustrations/${file}`, digest]),
+]);
+const verifiedAssets = new Set();
 async function assertImportedAsset(url, source) {
   assert(source.startsWith('src/assets/'), 'Only component-owned sources are audited as imported assets');
   assert(/^\/_astro\/[^/?#]+\.(?:png|avif|svg|webp|jpe?g|ico)$/.test(url), `Local emitted asset URL: ${url}`);
-  assert(!url.includes('..') && files.includes(url.slice(1)), `Asset exists in this regional output: ${url}`);
+  assert(!url.includes('..') && fileSizes.has(url.slice(1)), `Asset exists in this regional output: ${url}`);
   assert.notEqual(url.slice(url.lastIndexOf('/') + 1), source.slice(source.lastIndexOf('/') + 1), 'Imported assets carry a build hash');
   const key = `${url}\0${source}`;
-  if (!verifiedAssets.has(key)) {
-    const bytes = await readFile(resolve(root, url.slice(1)));
-    assert.deepEqual(bytes, await readFile(resolve(source)), `Approved source bytes unchanged: ${source}`);
-    verifiedAssets.set(key, bytes);
+  if (verifiedAssets.has(key)) return;
+  const bytes = await readFile(resolve(root, url.slice(1)));
+  assert.deepEqual(bytes, await readFile(resolve(source)), `Approved source bytes unchanged: ${source}`);
+  const digest = approvedAssetHashes.get(source);
+  if (digest) assert.equal(createHash('sha256').update(bytes).digest('hex'), digest, `Approved asset digest: ${source}`);
+  if (source === wavePosterSource) {
+    assert.equal(bytes.length, 16651);
+    assert.equal(bytes.toString('ascii', 4, 8), 'ftyp');
+    assert(bytes.subarray(8, 32).toString('ascii').includes('avif'), 'Real AVIF poster');
+    const ispe = bytes.indexOf('ispe');
+    assert(ispe > 0);
+    assert.equal(bytes.readUInt32BE(ispe + 8), 1440);
+    assert.equal(bytes.readUInt32BE(ispe + 12), 576);
   }
-  return verifiedAssets.get(key);
+  verifiedAssets.add(key);
 }
 async function assertToolIcon(container, id, size) {
   const paths = getToolIcon(id);
@@ -70,10 +88,10 @@ async function assertToolIcon(container, id, size) {
 }
 
 const plain = text => text.replaceAll('**', '').replace(/\s+/g, ' ').trim();
-const toolLongCopy = Object.values(toolPageContents).flatMap(contents => Object.values(contents)).flatMap(content => [
+const toolLongCopy = [...new Set(Object.values(toolPageContents).flatMap(contents => Object.values(contents)).flatMap(content => [
   ...(content.steps ?? []), ...(content.limitations ?? []),
   ...(content.faq ?? []).flatMap(item => [item.question, item.answer]), ...(content.features ?? []),
-]);
+]).map(plain))];
 function assertToolContent(dom, locale, contents, faqCount = 6, instructionCount = 4, limitationCount = instructionCount) {
   const toolId = dom.querySelector('main[data-tool-id]')?.dataset.toolId;
   const expected = contents[locale] ?? toolPageContents[toolId]?.[locale];
@@ -228,18 +246,20 @@ if (fixtureMode)
     'Fixture guards require the isolated output directory',
   );
 const paths = await readdir(root, { recursive: true, withFileTypes: true });
-const files = paths.map(entry => resolve(entry.parentPath, entry.name).slice(root.length + 1).replaceAll('\\', '/'));
-const published = tools.filter(tool => tool.status === 'published' && tool.regions.includes(region));
+const files = [];
+const fileSizes = new Map();
 let totalBytes = 0;
-let fileCount = 0;
 for (const entry of paths) {
-  if (!entry.isFile()) continue;
   const path = resolve(entry.parentPath, entry.name);
+  const file = path.slice(root.length + 1).replaceAll('\\', '/');
+  files.push(file);
+  if (!entry.isFile()) continue;
   const { size } = await stat(path);
   assert(size < maxFileBytes, 'Static file reaches the host limit: ' + path);
   totalBytes += size;
-  fileCount += 1;
+  fileSizes.set(file, size);
 }
+const published = tools.filter(tool => tool.status === 'published' && tool.regions.includes(region));
 const removalAssets = files.filter(file => file === removalAssetPrefix || file.startsWith(removalAssetPrefix + '/'));
 const removalBinary = /(?:^|\/)(?:ort-wasm-simd|ort\.(?:wasm|webgpu)\.min)|\.onnx(?:$|\.part-)/;
 assert(!files.some(file => removalBinary.test(file) && !file.startsWith(removalAssetPrefix + '/')),
@@ -255,16 +275,15 @@ else assert.deepEqual(removalAssets, [], 'Model assets require a published tool 
 if (!removalModelsAvailable && !stickerTools.length)
   assert(!files.some(file => /(?:color|inference)\.worker/.test(file)),
     'Shared Workers require a published consumer');
-console.log(`${region}: ${fileCount} static files, ${totalBytes} bytes`);
+console.log(`${region}: ${fileSizes.size} static files, ${totalBytes} bytes`);
 assert(!files.includes('edgeone.json'), 'EdgeOne project configuration stays outside both public outputs');
 assert.equal(files.includes('_headers'), region === 'global', 'Cloudflare Static Assets headers must be exclusive to the Global build');
 if (region === 'global') {
   const staticHeaders = await readFile(new URL('../deploy/cloudflare/_headers', import.meta.url), 'utf8');
   assert.equal(await readFile(resolve(root, '_headers'), 'utf8'), staticHeaders);
   // The Workers Static Assets cache rule covers the whole Astro asset directory.
-  const assets = await readdir(resolve(root, '_astro'), { recursive: true, withFileTypes: true });
-  for (const asset of assets)
-    if (asset.isFile()) assert.match(asset.name, /[.-][A-Za-z0-9_-]{8}\.[^.]+$/, 'Immutable assets need a fingerprinted URL');
+  for (const file of fileSizes.keys())
+    if (file.startsWith('_astro/')) assert.match(file.split('/').at(-1), /[.-][A-Za-z0-9_-]{8}\.[^.]+$/, 'Immutable assets need a fingerprinted URL');
 }
 assert(!files.some(file => /^(?:assets\/tool-icons\/|community\/|visuals\/home\/|visuals\/wavefield\/wavefield\.avif$|brand\/creative-fragments\.svg$)/.test(file)), 'Migrated/unused component assets are not duplicated at old public URLs');
 const qrThumbnailFiles = files.filter(path => path.startsWith('qr-style/')).sort();
@@ -277,6 +296,18 @@ if (published.some(tool => tool.id === 'qr-code-generator')) {
 } else {
   assert.deepEqual(qrThumbnailFiles, [], 'Only published QR ships these static thumbnails');
 }
+const cssFiles = files.filter(file => file.endsWith('.css'));
+const cssByPath = new Map(await Promise.all(cssFiles.map(async file =>
+  [file, await readFile(resolve(root, file), 'utf8')])));
+const outputCSS = [...cssByPath.values()];
+
+const verifiedFonts = new Set();
+async function assertWoff2(file) {
+  if (verifiedFonts.has(file)) return;
+  assert.equal((await readFile(resolve(root, file))).toString('ascii', 0, 4), 'wOF2', file);
+  verifiedFonts.add(file);
+}
+
 const publishedLocalePaths = localePaths(region);
 const publishedFontProfiles = new Set(publishedLocalePaths
   .map(({ props }) => localeMetadata(region, props.locale).fontProfile)
@@ -290,7 +321,7 @@ assert(!files.some(path => /noto-sans-(?:tc|jp|kr|cyrillic)[^/]*\.(?:woff2?|css)
 for (const profile of publishedFontProfiles) {
   const prefix = `_fonts/${profile}/`;
   const upstream = resolve('node_modules', '@fontsource-variable', localeFontFamilies[profile]);
-  const stylesheet = await readFile(resolve(root, prefix, 'wght.css'), 'utf8');
+  const stylesheet = cssByPath.get(prefix + 'wght.css');
   assert.equal(stylesheet, localeFontStylesheet(profile, await readFile(resolve(upstream, 'wght.css'), 'utf8')));
   assert.match(stylesheet, /font-display: swap/);
   assert.match(stylesheet, /unicode-range:/);
@@ -299,8 +330,7 @@ for (const profile of publishedFontProfiles) {
   assert(subsets.length, `Missing WOFF2 subsets for the published ${profile} font profile`);
   if (profile === 'cyrillic') assert.deepEqual(subsets, [prefix + 'files/noto-sans-cyrillic-wght-normal.woff2']);
   assert.deepEqual(files.filter(path => path.startsWith(prefix) && path.endsWith('.woff2')).sort(), [...new Set(subsets)].sort());
-  for (const subset of new Set(subsets))
-    assert.equal((await readFile(resolve(root, subset))).toString('ascii', 0, 4), 'wOF2', subset);
+  for (const subset of new Set(subsets)) await assertWoff2(subset);
 }
 for (const { params: { locale: directory } } of publishedLocalePaths) {
   const prefix = directory ? `${directory}/` : '';
@@ -351,10 +381,16 @@ if (['image-converter', 'image-compressor', 'comic-page-organizer', 'image-water
   assert.equal(avifWasm.length, 0, 'Unavailable AVIF output consumers must not bring encoder resources into the public site');
   assert(!files.some(file => /avif\.worker|avif\.NOTICE/.test(file)), 'Unavailable worker/notices must not leak');
 }
+const scriptFiles = files.filter(file => /\.m?js$/.test(file));
+const scriptBytes = new Map(await Promise.all(scriptFiles.map(async file =>
+  [file, await readFile(resolve(root, file))])));
+const scriptByPath = new Map([...scriptBytes].map(([file, bytes]) => [file, bytes.toString('utf8')]));
+const jsByPath = new Map([...scriptByPath].filter(([file]) => file.endsWith('.js')));
+const outputJS = [...jsByPath.values()];
 const catalogModules = files.filter(file => /^_astro\/ToolsCatalog\.astro_astro_type_script_index_0_lang\.[\w-]+\.js$/.test(file));
 assert.equal(catalogModules.length, 1, 'One traceable catalog module');
 const catalogEntry = '/' + catalogModules[0];
-const catalogCode = await readFile(resolve(root, catalogModules[0]), 'utf8');
+const catalogCode = jsByPath.get(catalogModules[0]);
 assert(catalogCode.length < 40000 && catalogCode.includes('[data-tools-catalog]') && catalogCode.includes('popstate') && catalogCode.includes('replaceState'));
 assert(!/astro-island|react-dom|fetch\(|XMLHttpRequest|localStorage|ConverterSession|createShaderModule/.test(catalogCode), 'Catalog enhancement has no app root, persistence, network or tool core');
 assert(!catalogCode.includes('Jump to later pages') && !catalogCode.includes('跳转到后段页码'), 'Catalog translations are per-page data, not an all-language bundle');
@@ -362,7 +398,7 @@ assert(!catalogCode.includes('Jump to later pages') && !catalogCode.includes('�
 // never allow arbitrary external scripts or an eager WebGPU dependency.
 const waveEntries = [];
 for (const file of files.filter(file => /^_astro\/HomeHero\.astro_astro_type_script_index_0_lang\.[\w-]+\.js$/.test(file))) {
-  const code = await readFile(resolve(root, file), 'utf8');
+  const code = jsByPath.get(file);
   waveEntries.push({ file, code });
 }
 assert.equal(waveEntries.length, 1, 'One traceable Wavefield startup entry');
@@ -373,7 +409,9 @@ assert(!/GPUBufferUsage|createShaderModule|@vertex|sampleNodes/.test(waveCode), 
 assert(!/waveSeed|waveStatic|waveFail|waveDpr|waveReference/.test(waveCode), 'DEV QA is stripped from production startup');
 const runtimeImport = waveCode.match(/import\((['"\x60])\.\/(runtime\.[\w-]+\.js)\1\)/);
 assert(runtimeImport && files.includes('_astro/' + runtimeImport[2]), 'GPU runtime is a real separate dynamic chunk');
-const waveRuntime = await readFile(resolve(root, '_astro', runtimeImport[2]), 'utf8');
+const runtimePath = '_astro/' + runtimeImport[2];
+assert(jsByPath.has(runtimePath), 'Homepage lazy runtime is emitted');
+const waveRuntime = jsByPath.get(runtimePath);
 assert(waveRuntime.includes('createShaderModule') && waveRuntime.includes('sampleNodes') && waveRuntime.includes('premultiplied'));
 assert(!/waveReference|waveSeed|waveFail|waveDpr|3592\.922|react-particle-orb/.test(waveRuntime), 'No article reference/DEV controls in production GPU core');
 assert(files.includes('visuals/wavefield/NOTICE.txt'), 'Redistributed core retains its license and reference notices');
@@ -381,6 +419,7 @@ const publicHTMLFiles = (await readdir('public', { withFileTypes: true }))
   .filter(file => file.isFile() && file.name.endsWith('.html')).map(file => file.name);
 const htmlOutputs = files.filter(file => file.endsWith('.html'));
 const allHTMLFiles = htmlOutputs.filter(file => !publicHTMLFiles.includes(file));
+const htmlPaths = new Set(allHTMLFiles);
 if (!fixtureMode)
   assert(
     !files.some((file) =>
@@ -404,7 +443,7 @@ assert(
   ),
   'Lab entry assets leaked into production',
 );
-assert(allHTMLFiles.includes('404.html'), 'Missing static 404');
+assert(htmlPaths.has('404.html'), 'Missing static 404');
 assert.deepEqual(htmlOutputs.sort(), [
   '404.html',
   ...publicHTMLFiles,
@@ -422,6 +461,160 @@ assert(socialImage.length > 33, 'Social cover must include image data');
 assert.deepEqual(socialImage, await readFile(resolve('public', socialImagePath.slice(1))), 'Static social cover is copied without modification');
 const targetRegion = region === 'cn' ? 'global' : 'cn';
 const localePrefixes = new Set(Object.values(locales).map(value => value.prefix));
+const indexed = new Map();
+const symbol = '/brand/tool4furry-symbol.svg';
+const horizontal = '/brand/tool4furry-horizontal.svg';
+const ico = await readFile(resolve(root, 'favicon.ico'));
+assert.deepEqual([...ico.subarray(0, 6)], [0, 0, 1, 0, 7, 0], 'Real multi-size ICO');
+const png = await readFile(resolve(root, 'brand/tool4furry-favicon.png'));
+assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'Real PNG favicon');
+assert.equal(png.readUInt32BE(16), 96);
+assert.equal(png.readUInt32BE(20), 96);
+for (const path of [symbol, horizontal, '/brand/tool4furry-og-master.svg']) {
+  const svg = await readFile(resolve(root, path.slice(1)), 'utf8');
+  const window = new JSDOM(svg, { contentType: 'image/svg+xml' }).window;
+  const asset = window.document;
+  assert(
+    asset.documentElement.hasAttribute('viewBox'),
+    `${path}: missing viewBox`,
+  );
+  assert.equal(
+    asset.querySelectorAll(
+      'script, foreignObject, image, animate, animateTransform',
+    ).length,
+    0,
+    `${path}: must be a static local vector`,
+  );
+  assert(
+    !/\son\w+\s*=|(?:href|url)\s*[(=]/i.test(svg),
+    `${path}: external resources or event handlers`,
+  );
+  assert.equal(asset.querySelectorAll('text, filter, use, style').length, 0, 'Brand vectors use actual paths, without fonts or effects');
+  assert.equal(svg.replace(/\r\n?/g, '\n'), (await readFile(resolve('public', path.slice(1)), 'utf8')).replace(/\r\n?/g, '\n'), 'Approved brand assets copied without transformation');
+  window.close();
+}
+const astroStyles = cssFiles.filter(file => /^_astro\/[^/]+$/.test(file)).map(file => file.slice('_astro/'.length));
+const stylesByPath = await classifyToolStyles(astroStyles, file => cssByPath.get('_astro/' + file));
+const emittedToolStyles = new Set(stylesByPath.values());
+// Vite can merge a shared module into its lone available consumer's stylesheet.
+const sharedToolStyles = new Set(['image-workbench', 'SegmentedControl', 'TimePickerField', 'react-colorful', 'TextEditor', 'TextWorkbench', 'CropEditor']);
+
+const cssDetails = new Map();
+const checkedCSSCombinations = new Map();
+const verifiedInlineFonts = new Set();
+
+async function inspectStylesheet(path) {
+  if (cssDetails.has(path)) return cssDetails.get(path);
+  assert(path?.startsWith('/_astro/'), 'CSS must use portable static asset paths');
+  const css = cssByPath.get(path.slice(1));
+  assert(css !== undefined, `Missing linked stylesheet: ${path}`);
+  const fontAssets = new Set();
+  const inlineFonts = new Set();
+  assert(!/@import\b/.test(css), `Unbundled CSS import in ${path}`);
+  for (const [, , asset] of css.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/g)) {
+    // Vite embeds a few tiny Unicode subsets in the locally served CSS.
+    if (asset.startsWith('data:font/woff2;base64,')) {
+      if (!verifiedInlineFonts.has(asset)) {
+        const bytes = Buffer.from(asset.slice('data:font/woff2;base64,'.length), 'base64');
+        assert.equal(bytes.toString('ascii', 0, 4), 'wOF2', 'Invalid embedded WOFF2');
+        verifiedInlineFonts.add(asset);
+      }
+      inlineFonts.add(asset);
+      continue;
+    }
+    const url = new URL(asset, `https://static.invalid${path}`);
+    assert(
+      url.origin === 'https://static.invalid' &&
+        (url.pathname.startsWith('/_astro/') || (url.pathname === symbol && !url.search && !url.hash)),
+      `Non-local CSS asset: ${asset.slice(0, 100)}`,
+    );
+    const file = url.pathname.slice(1);
+    assert(fileSizes.has(file), `Missing CSS asset: ${url.pathname}`);
+    assert(fileSizes.get(file) > 0, `Empty CSS asset: ${asset}`);
+    if (url.pathname.endsWith('.woff2')) {
+      await assertWoff2(file);
+      fontAssets.add(url.pathname);
+    }
+  }
+  const faces = [...css.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(match => match[1]);
+  let cardFaces = 0;
+  for (const face of faces) {
+    if (/src:\s*local\(/.test(face)) {
+      assert(/font-family:\s*["']?T4F (?:DM Sans|DM Mixed|Noto SC) Fallback/.test(face) &&
+        /size-adjust:/.test(face) && /ascent-override:/.test(face) && /descent-override:/.test(face) &&
+        /line-gap-override:\s*0%/.test(face) && /unicode-range:/i.test(face) && !/url\(/.test(face),
+        'Metric fallbacks must stay local, bounded to their scripts and download-free');
+      continue;
+    }
+    assert(
+      /font-style:\s*normal/.test(face) && /font-display:\s*swap/.test(face),
+      'Only normal swap fonts are expected',
+    );
+    if (/font-family:\s*["']?IBM Plex Mono["']?(?:;|$)/.test(face)) {
+      cardFaces++;
+      assert(/font-weight:\s*600(?:;|$)/.test(face) &&
+        /\/_astro\/ibm-plex-mono-latin-600-normal\.[\w-]+\.woff2\b/.test(face),
+        'Palette card HEX labels use the local Latin semibold face');
+      continue;
+    }
+    assert(
+      /font-weight:\s*100 (900|1000)/.test(face) &&
+        /unicode-range:/i.test(face),
+      'Variable weight and Unicode subsets must be preserved',
+    );
+  }
+  const layers = [...css.matchAll(/@layer\s+([^{};]+)[{;]/g)]
+    .flatMap(([, names]) => names.split(',').map(name => name.trim()));
+  const details = { layers, fontAssets, inlineFonts, faces: faces.length, cardFaces };
+  cssDetails.set(path, details);
+  return details;
+}
+
+async function assertLinkedCSS(paths, page) {
+  const key = JSON.stringify(paths);
+  if (checkedCSSCombinations.has(key)) return checkedCSSCombinations.get(key);
+  const sheets = [];
+  for (const path of paths) sheets.push(await inspectStylesheet(path));
+  const css = paths.map(path => cssByPath.get(path.slice(1))).join('\n');
+  assert(css.includes(symbol), `Missing extracted brand mask in ${page}`);
+  assert(
+    /color-scheme:\s*var\(--/.test(css),
+    `Appearance must control native color-scheme in ${page}`,
+  );
+  // Minification may replace the first two entries of the order statement with
+  // their actual blocks. Validate the browser's first-declaration order instead
+  // of requiring one unminified spelling of that equivalent cascade.
+  const layerOrder = [...new Set(sheets.flatMap(sheet => sheet.layers))];
+  assert.deepEqual(layerOrder, ['reset', 'base', 't4f-controls', 't4f-ui', 't4f-tools'],
+    'Linked CSS must establish the native cascade before tool styles');
+  assert(
+    /--t4f-page\s*:/.test(css) && /--t4f-action\s*:/.test(css) &&
+      /--t4f-radius-sm\s*:/.test(css) && /var\(--t4f-text-primary\)/.test(css) &&
+      /html\[data-appearance\s*=\s*["']?light["']?\]/.test(css),
+    `Missing native SCSS shell tokens or runtime Light theme in ${page}`,
+  );
+  assert(!/@layer priority|virtual:stylex|stylex-dev-css|@stylexjs/.test(css), 'No retired styling runtime in CSS');
+  const darkTheme = /:root\s*\{([^}]+)\}/.exec(css)?.[1];
+  const lightTheme = /html\[data-appearance=["']?light["']?\]\s*\{([^}]+)\}/.exec(css)?.[1];
+  assert(darkTheme && lightTheme, 'Missing native theme appearance');
+  assert(/--t4f-palette-accent-600:\s*#775cb0(?:;|$)/i.test(darkTheme), 'Default Lavender action swatch');
+  assert(/--t4f-action:\s*var\(--t4f-palette-accent-600\)/.test(darkTheme) && !/--t4f-action\s*:/.test(lightTheme),
+    'Both appearances share the Lavender action fill');
+  assert(/--t4f-on-action:\s*#f5f0fc(?:;|$)/i.test(darkTheme) && /--t4f-on-action:\s*#faf8ff(?:;|$)/i.test(lightTheme),
+    'Each appearance retains its readable action text');
+  for (const family of ['DM Sans Variable', 'Noto Sans SC Variable'])
+    assert(css.includes(family), `Missing self-hosted font: ${family}`);
+  assert(sheets.some(sheet => sheet.faces), 'Missing bundled font faces');
+  const checked = {
+    runtimeLayers: css.includes('@layer t4f-controls') && css.includes('@layer t4f-ui'),
+    fontAssets: new Set(sheets.flatMap(sheet => [...sheet.fontAssets])),
+    inlineFonts: new Set(sheets.flatMap(sheet => [...sheet.inlineFonts])),
+    cardFaces: sheets.reduce((total, sheet) => total + sheet.cardFaces, 0),
+  };
+  checkedCSSCombinations.set(key, checked);
+  return checked;
+}
+
 for (const { params: { locale: directory }, props: { locale } } of publishedLocalePaths) {
 const prefix = directory ? `${directory}/` : '';
 const language = localeMetadata(region, locale);
@@ -430,6 +623,8 @@ const htmlFiles = allHTMLFiles.filter(page => prefix ? page.startsWith(prefix) :
 const localPath = path => '/' + prefix + path.slice(1);
 const readHTML = page => readFile(resolve(root, prefix + page), 'utf8');
 const siteCopy = getSiteMessages(locale);
+const chromeCopy = getToolChromeMessages(locale);
+const { groups, toolsUrl, labels } = getToolboxDisclosureData(region, locale);
 const siteCopyFor = (zh, en, localized) => locale === 'zh' ? zh : locale === 'en' ? en : localized;
 const editorial = homepageCopy[locale];
 const communityCopy = getCommunityCards(region, locale);
@@ -442,17 +637,10 @@ const informationPages = {
 for (const kind of Object.keys(informationPages))
   assert(htmlFiles.includes(`${kind}/index.html`), `Missing static information page: ${kind}`);
 const home = await readHTML('index.html');
-const document = new JSDOM(home).window.document;
+const homeWindow = new JSDOM(home).window;
+const document = homeWindow.document;
 const wavePosterURL = document.querySelector('[data-wavefield] img')?.getAttribute('src');
-const wavePoster = await assertImportedAsset(wavePosterURL, 'src/assets/visuals/wavefield.avif');
-assert.equal(wavePoster.length, 16651);
-assert.equal(createHash('sha256').update(wavePoster).digest('hex'), '27593852d0a627510e4fe304f63ffdec91707bf26692f5cb567f9d8bd09a72e7');
-assert.equal(wavePoster.toString('ascii', 4, 8), 'ftyp');
-assert(wavePoster.subarray(8, 32).toString('ascii').includes('avif'), 'Real AVIF poster');
-const ispe = wavePoster.indexOf('ispe');
-assert(ispe > 0);
-assert.equal(wavePoster.readUInt32BE(ispe + 8), 1440);
-assert.equal(wavePoster.readUInt32BE(ispe + 12), 576);
+await assertImportedAsset(wavePosterURL, wavePosterSource);
 const site = origin + '/' + prefix;
 assert.equal(document.documentElement.lang, language.htmlLang);
 assert.equal(
@@ -513,10 +701,6 @@ assert(pillars, 'Three static pillars precede the editorial stories');
 const stories = [...document.querySelectorAll('[data-home-story]')];
 assert.deepEqual(stories.map(story => story.dataset.homeStory), ['feedback', 'collaboration']);
 assert(!document.querySelector('#workflow-heading, [data-home-dev-preview]'), 'Obsolete workflow content and preview link are removed');
-const storyAssets = [
-  ['luminous-blue.avif', 'e4ec08ff7285dd922a23dee64f47da03510f0658fa256d3b744c77fc1d1225ec'],
-  ['luminous-purple.avif', 'c9222193d9103b54a0eeede5dd460d14c41a796ec8f101a4d112ae42b82c99a2'],
-];
 for (const [index, story] of stories.entries()) {
   const heading = story.querySelector('h2');
   assert.equal(story.getAttribute('aria-labelledby'), heading?.id);
@@ -528,7 +712,7 @@ for (const [index, story] of stories.entries()) {
   assert.equal(story.querySelector('a')?.getAttribute('href'), ['https://github.com/librecosta/tool4furry/issues', 'mailto:contact@librecosta.com'][index]);
   const img = story.querySelector('img');
   const source = `src/assets/illustrations/${storyAssets[index][0]}`;
-  const bytes = await assertImportedAsset(img?.getAttribute('src'), source);
+  await assertImportedAsset(img?.getAttribute('src'), source);
   assert.equal(img.width, 500); assert.equal(img.height, 400);
   assert.equal(img.alt, ''); assert.equal(img.getAttribute('loading'), 'lazy'); assert.equal(img.getAttribute('decoding'), 'async');
   assert.equal(img.getAttribute('draggable'), 'false', 'Only these decorative images explicitly disable native dragging');
@@ -536,7 +720,6 @@ for (const [index, story] of stories.entries()) {
   assert(!story.hasAttribute('data-story-reveal'), 'Static stories remain visible without JavaScript');
   assert(!(story.querySelector('script, astro-island, canvas, video, button')));
   assert(story.firstElementChild.contains(heading) && !story.firstElementChild.contains(img), 'Reading order is text before decorative artwork');
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), storyAssets[index][1], 'Approved AVIF is copied without re-encoding');
 }
 assert.equal(stories[0].querySelector('a').target, '_blank');
 assert.equal(stories[0].querySelector('a').rel, 'noopener noreferrer');
@@ -567,8 +750,7 @@ if (region === 'cn') {
   const qr = community.querySelector('img');
   assert.equal(qr.width, 128); assert.equal(qr.height, 128);
   assert(communityCards[0].querySelector('a')?.getAttribute('aria-label'), 'QQ QR link has a group name');
-  const qrBytes = await assertImportedAsset(qr?.getAttribute('src'), 'src/assets/community/QQ-Group.avif');
-  assert.equal(createHash('sha256').update(qrBytes).digest('hex'), '3cd0e1d70b2a0153024d13212cce2844bc0ff5ed00b6b634e4b57ad9748fc3b4', 'Approved QR bytes remain unchanged');
+  await assertImportedAsset(qr?.getAttribute('src'), 'src/assets/community/QQ-Group.avif');
 } else {
   assert.equal(community.querySelectorAll('[data-community-card="qq"]').length, 0, 'Global pages never request the CN QR image');
 }
@@ -627,8 +809,6 @@ assert.equal(
   'No empty search UI',
 );
 const github = 'https://github.com/librecosta/tool4furry';
-const symbol = '/brand/tool4furry-symbol.svg';
-const horizontal = '/brand/tool4furry-horizontal.svg';
 function assertFavicon(dom) {
   assert.equal(dom.querySelectorAll('link[rel="icon"]').length, 2);
   assert.equal(dom.querySelector('link[rel="icon"][type="image/vnd.microsoft.icon"]')?.getAttribute('href'), '/favicon.ico');
@@ -669,34 +849,6 @@ assert(
   'Footer brand does not repeat the copyright attribution',
 );
 assertFavicon(document);
-const ico = await readFile(resolve(root, 'favicon.ico'));
-assert.deepEqual([...ico.subarray(0, 6)], [0, 0, 1, 0, 7, 0], 'Real multi-size ICO');
-const png = await readFile(resolve(root, 'brand/tool4furry-favicon.png'));
-assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'Real PNG favicon');
-assert.equal(png.readUInt32BE(16), 96);
-assert.equal(png.readUInt32BE(20), 96);
-for (const path of [symbol, horizontal, '/brand/tool4furry-og-master.svg']) {
-  const svg = await readFile(resolve(root, path.slice(1)), 'utf8');
-  const asset = new JSDOM(svg, { contentType: 'image/svg+xml' }).window
-    .document;
-  assert(
-    asset.documentElement.hasAttribute('viewBox'),
-    `${path}: missing viewBox`,
-  );
-  assert.equal(
-    asset.querySelectorAll(
-      'script, foreignObject, image, animate, animateTransform',
-    ).length,
-    0,
-    `${path}: must be a static local vector`,
-  );
-  assert(
-    !/\son\w+\s*=|(?:href|url)\s*[(=]/i.test(svg),
-    `${path}: external resources or event handlers`,
-  );
-  assert.equal(asset.querySelectorAll('text, filter, use, style').length, 0, 'Brand vectors use actual paths, without fonts or effects');
-  assert.equal(svg.replace(/\r\n?/g, '\n'), (await readFile(resolve('public', path.slice(1)), 'utf8')).replace(/\r\n?/g, '\n'), 'Approved brand assets copied without transformation');
-}
 const rolePortraits = new Set();
 const roleArticles = [...document.querySelectorAll('[data-home-role]')];
 assert.deepEqual(roleArticles.map(role => role.dataset.homeRole), roleShowcases.map(role => role.id));
@@ -764,7 +916,8 @@ if (locale === 'en')
     'Chinese copy in English homepage',
   );
 const fullHTML = await readHTML('tools/index.html');
-const fullCatalog = new JSDOM(fullHTML).window.document;
+const catalogWindow = new JSDOM(fullHTML).window;
+const fullCatalog = catalogWindow.document;
 assert.equal(fullCatalog.querySelector('meta[name="description"]')?.content, siteCopyFor(
   '浏览 Tool4Furry 的创作工具，按功能分类或创作身份查找适合自己的浏览器工具，探索图片处理、素材转换与更多创作能力。',
   "Explore Tool4Furry's browser-based creative tools. Browse by function or creator role to find tools for image processing, asset conversion and more.",
@@ -843,10 +996,6 @@ for (const link of document.querySelectorAll(`main a[href^="${localPath('/tools/
 const toolPages = htmlFiles.filter((file) =>
   /^tools\/[^/]+\/index\.html$/.test(file),
 );
-const stylesByPath = await scopedToolStyles(new URL('./', pathToFileURL(resolve(root, 'index.html'))));
-const emittedToolStyles = new Set(stylesByPath.values());
-// Vite can merge a shared module into its lone available consumer's stylesheet.
-const sharedToolStyles = new Set(['image-workbench', 'SegmentedControl', 'TimePickerField', 'react-colorful', 'TextEditor', 'TextWorkbench', 'CropEditor']);
 const featuredEntries = getHomepageEntries(region, tools, undefined, false, locale);
 assert.deepEqual(cards.map(card => [card.dataset.toolCard, card.getAttribute('href')]),
   featuredEntries.map(entry => [entry.id, entry.href]), 'Homepage shows the exact regional editorial picks in order');
@@ -899,7 +1048,7 @@ for (const [dom, list] of [
       `Invalid real tool route: ${href}`,
     );
     assert(
-      allHTMLFiles.includes(`${href.slice(1)}index.html`),
+      htmlPaths.has(`${href.slice(1)}index.html`),
       `Catalog link has no generated page: ${href}`,
     );
     assert(
@@ -957,7 +1106,7 @@ for (const link of fullCatalog.querySelectorAll(`a[href^="${localPath('/tools/')
 const fontAssets = new Set();
 const inlineFonts = new Set();
 for (const page of htmlFiles) {
-  const content = await readHTML(page);
+  const content = page === 'index.html' ? home : page === 'tools/index.html' ? fullHTML : await readHTML(page);
   if (!fixtureMode)
     assert(
       !/STATIC_GUIDE_ONLY_|data-fixture-counter|data-catalog-fixture|catalog-fixture-/.test(content),
@@ -968,7 +1117,8 @@ for (const page of htmlFiles) {
     !content.includes('stylex-dev-css'),
     `Dev StyleX refresh shim in ${page}`,
   );
-  const dom = new JSDOM(content).window.document;
+  const window = page === 'index.html' ? homeWindow : page === 'tools/index.html' ? catalogWindow : new JSDOM(content).window;
+  const dom = window.document;
   const pathForMenu = page === '404.html' ? '/404.html' : localPath('/' + page.replace(/index\.html$/, ''));
   const expectedMenu = getLanguageMenu(pathForMenu, region);
   const scopedToolStyles = [...dom.head.querySelectorAll('link[rel="stylesheet"]')]
@@ -1181,7 +1331,7 @@ for (const page of htmlFiles) {
     const [projectionKind, serializedMessages] = props.messageProjection;
     assert.equal(projectionKind, 0);
     assert.deepEqual(unpackAstroObject(serializedMessages), projectToolMessages(tool.id, locale), 'Island gets only its tool and shared messages in the page language');
-    assert.deepEqual(unpackAstroObject(props.labels[1]), getToolChromeMessages(locale), 'Island chrome excludes editorial and long SEO messages');
+    assert.deepEqual(unpackAstroObject(props.labels[1]), chromeCopy, 'Island chrome excludes editorial and long SEO messages');
     const titleRow = intro.querySelector('[data-tool-title]');
     assert.equal(titleRow?.querySelector('h1')?.id, 'tool-heading', 'Title and icon share one static row');
     await assertToolIcon(titleRow, tool.id, 40);
@@ -1273,7 +1423,7 @@ for (const page of htmlFiles) {
       const url = new URL(link.href);
       assert(url.protocol === 'https:' && !url.search && !url.hash && url.pathname.endsWith('/'), 'Alternates only reference normalized HTTPS canonical URLs');
       if (url.origin === origin) {
-        assert(allHTMLFiles.includes(url.pathname.slice(1) + 'index.html'), 'Same-origin alternate page exists');
+        assert(htmlPaths.has(url.pathname.slice(1) + 'index.html'), 'Same-origin alternate page exists');
         assert.equal(publicPageGraph.find(url.pathname, region)?.key, variant.key, 'Same-origin alternate preserves page identity');
       }
     }
@@ -1281,6 +1431,14 @@ for (const page of htmlFiles) {
       dom.querySelector('link[rel="canonical"]')?.getAttribute('href'),
       canonical,
     );
+    if (!dom.querySelector('meta[name="robots"]')?.content.includes('noindex')) {
+      const actual = dom.querySelector('link[rel="canonical"]').href;
+      assert(!indexed.has(actual), `Duplicate indexable canonical: ${pathname} and ${indexed.get(actual)?.path}`);
+      indexed.set(actual, {
+        path: pathname, locale,
+        alternates: alternates.map(link => `${link.hreflang} ${link.href}`).sort(),
+      });
+    }
     assert(
       dom.querySelector('meta[name="description"]')?.content.trim(),
       `Missing description: ${page}`,
@@ -1359,7 +1517,6 @@ for (const page of htmlFiles) {
   const featuredTrigger = dom.querySelector('[data-tool-disclosure] > summary');
   assert.equal(featuredTrigger?.getAttribute('aria-label'), siteCopyFor('精选工具', 'Featured Tools', siteCopy.featuredTools), `Featured navigation label in ${page}`);
   const toolbox = dom.querySelector('[data-tool-panel]');
-  const { groups, toolsUrl, labels } = getToolboxDisclosureData(region, locale);
   const [filterColumn, toolColumn] = toolbox.children;
   assert.equal(toolbox.children.length, 2, 'Featured navigation has separate filter and tool columns');
   assert.equal(filterColumn.getAttribute('role'), 'group');
@@ -1394,7 +1551,7 @@ for (const page of htmlFiles) {
   for (const link of dom.querySelectorAll('[data-tool-panel] a')) {
     const href = link.getAttribute('href');
     assert(href?.startsWith(localPath('/tools/')), `Unexpected toolbox navigation in ${page}`);
-    assert(allHTMLFiles.includes(`${href.slice(1)}index.html`), `Toolbox links to unavailable tool: ${href}`);
+    assert(htmlPaths.has(`${href.slice(1)}index.html`), `Toolbox links to unavailable tool: ${href}`);
   }
   const languageMenus = [...dom.querySelectorAll('details[data-language-menu]')];
   assert.equal(languageMenus.length, 1, `Exactly one LanguageMenu in ${page}`);
@@ -1427,7 +1584,7 @@ for (const page of htmlFiles) {
     const url = new URL(link.getAttribute('href'), origin);
     assert.equal(url.origin, origin, 'Language navigation stays on the current origin');
     assert.equal(url.search + url.hash, '', 'Language navigation omits source query and fragment');
-    assert(allHTMLFiles.includes(`${url.pathname.slice(1)}index.html`), 'Language choices link only to generated pages');
+    assert(htmlPaths.has(`${url.pathname.slice(1)}index.html`), 'Language choices link only to generated pages');
     assert.equal(url.pathname, localizedPath(logicalMenuPath, region, publishedLocalePaths[index].props.locale),
       'Each language link preserves the logical page, with the catalog destination on 404');
   }
@@ -1475,7 +1632,7 @@ for (const page of htmlFiles) {
     if (locale === 'en') assert(!/[\u4e00-\u9fff]/u.test(englishPageCopy(dom)), 'Chinese copy in English information page');
     for (const link of article.querySelectorAll('a[href^="/"]')) {
       const target = link.getAttribute('href').slice(1) + 'index.html';
-      assert(allHTMLFiles.includes(target), `Broken local information link: ${target}`);
+      assert(htmlPaths.has(target), `Broken local information link: ${target}`);
     }
   }
   assert.equal(
@@ -1493,129 +1650,36 @@ for (const page of htmlFiles) {
     `Missing root theme classes in ${page}`,
   );
   assert(stylesheets.length > 0, `Missing extracted CSS in ${page}`);
-  const linkedCSS = [];
-  for (const link of stylesheets) {
-    const path = link.getAttribute('href');
-    assert(
-      path?.startsWith('/_astro/'),
-      'CSS must use portable static asset paths',
-    );
-    const css = await readFile(resolve(root, path.slice(1)), 'utf8');
-    linkedCSS.push(css);
-    assert(!/@import\b/.test(css), `Unbundled CSS import in ${path}`);
-    for (const [, , asset] of css.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/g)) {
-      // Vite embeds a few tiny Unicode subsets in the locally served CSS.
-      if (asset.startsWith('data:font/woff2;base64,')) {
-        const bytes = Buffer.from(
-          asset.slice('data:font/woff2;base64,'.length),
-          'base64',
-        );
-        assert.equal(
-          bytes.toString('ascii', 0, 4),
-          'wOF2',
-          'Invalid embedded WOFF2',
-        );
-        inlineFonts.add(asset);
-        continue;
-      }
-      const url = new URL(asset, `https://static.invalid${path}`);
-      assert(
-        url.origin === 'https://static.invalid' &&
-          (url.pathname.startsWith('/_astro/') || (url.pathname === symbol && !url.search && !url.hash)),
-        `Non-local CSS asset: ${asset.slice(0, 100)}`,
-      );
-      const bytes = await readFile(resolve(root, url.pathname.slice(1)));
-      assert(bytes.length > 0, `Empty CSS asset: ${asset}`);
-      if (url.pathname.endsWith('.woff2')) {
-        assert.equal(
-          bytes.toString('ascii', 0, 4),
-          'wOF2',
-          `Invalid WOFF2: ${asset}`,
-        );
-        fontAssets.add(url.pathname);
-      }
-    }
-  }
-  const css = linkedCSS.join('\n');
-  assert(css.includes(symbol), `Missing extracted brand mask in ${page}`);
+  const paths = stylesheets.map(link => link.getAttribute('href'));
+  const linked = await assertLinkedCSS(paths, page);
   assert(!appearanceScript.hasAttribute('data-dark') && !appearanceScript.hasAttribute('data-light'),
     'Native appearance does not ship legacy theme classes');
-  assert(
-    /color-scheme:\s*var\(--/.test(css),
-    `Appearance must control native color-scheme in ${page}`,
-  );
-  // Minification may replace the first two entries of the order statement with
-  // their actual blocks. Validate the browser's first-declaration order instead
-  // of requiring one unminified spelling of that equivalent cascade.
-  const layerOrder = [...new Set([...css.matchAll(/@layer\s+([^{};]+)[{;]/g)]
-    .flatMap(([, names]) => names.split(',').map(name => name.trim())))];
-  assert.deepEqual(layerOrder, ['reset', 'base', 't4f-controls', 't4f-ui', 't4f-tools'],
-    'Linked CSS must establish the native cascade before tool styles');
-  assert(
-    /--t4f-page\s*:/.test(css) && /--t4f-action\s*:/.test(css) &&
-      /--t4f-radius-sm\s*:/.test(css) && /var\(--t4f-text-primary\)/.test(css) &&
-      /html\[data-appearance\s*=\s*["']?light["']?\]/.test(css),
-    `Missing native SCSS shell tokens or runtime Light theme in ${page}`,
-  );
-  assert(!/@layer priority|virtual:stylex|stylex-dev-css|@stylexjs/.test(css), 'No retired styling runtime in CSS');
-  const darkTheme = /:root\s*\{([^}]+)\}/.exec(css)?.[1];
-  const lightTheme = /html\[data-appearance=["']?light["']?\]\s*\{([^}]+)\}/.exec(css)?.[1];
-  assert(darkTheme && lightTheme, 'Missing native theme appearance');
-  assert(/--t4f-palette-accent-600:\s*#775cb0(?:;|$)/i.test(darkTheme), 'Default Lavender action swatch');
-  assert(/--t4f-action:\s*var\(--t4f-palette-accent-600\)/.test(darkTheme) && !/--t4f-action\s*:/.test(lightTheme),
-    'Both appearances share the Lavender action fill');
-  assert(/--t4f-on-action:\s*#f5f0fc(?:;|$)/i.test(darkTheme) && /--t4f-on-action:\s*#faf8ff(?:;|$)/i.test(lightTheme),
-    'Each appearance retains its readable action text');
   if (dom.querySelector('[data-tool-runtime]')) {
-    assert(css.includes('@layer t4f-controls') && css.includes('@layer t4f-ui'),
-      `React shell and UI CSS must be linked before hydration in ${page}`);
+    assert(linked.runtimeLayers, `React shell and UI CSS must be linked before hydration in ${page}`);
     // A native shell must not wait for a lazy tool to inject its base styles.
     for (const element of dom.querySelectorAll('[data-tool-page-entry], [data-tool-page-entry] nav'))
       for (const className of element.classList)
-        assert(css.includes(`.${className}`), `Missing SSR navigation class ${className} in ${page}`);
+        assert(paths.some(path => cssByPath.get(path.slice(1)).includes(`.${className}`)), `Missing SSR navigation class ${className} in ${page}`);
   }
-  for (const family of ['DM Sans Variable', 'Noto Sans SC Variable'])
-    assert(css.includes(family), `Missing self-hosted font: ${family}`);
-  const faces = [...css.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(
-    (match) => match[1],
-  );
-  assert(faces.length > 0, 'Missing bundled font faces');
-  const paletteCardFont = faces.filter(face => /font-family:\s*["']?IBM Plex Mono["']?(?:;|$)/.test(face));
-  assert.equal(paletteCardFont.length, toolId === 'fursona-color-advisor' ? 1 : 0,
+  assert.equal(linked.cardFaces, Number(toolId === 'fursona-color-advisor'),
     'The palette card font belongs only to Fursona Color Advisor pages');
-  for (const face of faces) {
-    if (/src:\s*local\(/.test(face)) {
-      assert(/font-family:\s*["']?T4F (?:DM Sans|DM Mixed|Noto SC) Fallback/.test(face) &&
-        /size-adjust:/.test(face) && /ascent-override:/.test(face) && /descent-override:/.test(face) &&
-        /line-gap-override:\s*0%/.test(face) && /unicode-range:/i.test(face) && !/url\(/.test(face),
-        'Metric fallbacks must stay local, bounded to their scripts and download-free');
-      continue;
-    }
-    assert(
-      /font-style:\s*normal/.test(face) && /font-display:\s*swap/.test(face),
-      'Only normal swap fonts are expected',
-    );
-    if (face === paletteCardFont[0]) {
-      assert(/font-weight:\s*600(?:;|$)/.test(face) &&
-        /\/_astro\/ibm-plex-mono-latin-600-normal\.[\w-]+\.woff2\b/.test(face),
-        'Palette card HEX labels use the local Latin semibold face');
-      continue;
-    }
-    assert(
-      /font-weight:\s*100 (900|1000)/.test(face) &&
-        /unicode-range:/i.test(face),
-      'Variable weight and Unicode subsets must be preserved',
-    );
-  }
+  for (const asset of linked.fontAssets) fontAssets.add(asset);
+  for (const asset of linked.inlineFonts) inlineFonts.add(asset);
   const fontPreloads = [...dom.querySelectorAll('link[rel="preload"][as="font"]')];
   assert.equal(fontPreloads.length, 1, 'Only the shared Latin variable face is critical; never preload all Chinese subsets');
   const fontPreload = fontPreloads[0], fontURL = fontPreload.getAttribute('href');
   assert.equal(fontPreload.getAttribute('crossorigin'), 'anonymous');
   assert.equal(fontPreload.getAttribute('type'), 'font/woff2');
-  assert(fontURL?.startsWith('/_astro/dm-sans-latin-wght-normal.') && fontAssets.has(fontURL),
+  assert(fontURL?.startsWith('/_astro/dm-sans-latin-wght-normal.') && linked.fontAssets.has(fontURL),
     'Font preload must reuse the real CSS face URL without a second font copy');
+  window.close();
 }
 assert(fontAssets.size > 0, 'Missing self-hosted WOFF2 assets');
+console.log(
+  `Verified ${region}/${locale}: ${htmlFiles.length} static pages, exact static/homepage/catalog script contracts, SEO/OG/favicon, ${cards.length} real homepage cards, native dark/light SCSS + tool CSS, ${fontAssets.size} local WOFF2 assets + ${inlineFonts.size} embedded subsets, correct locale/canonical.`,
+);
+}
+
 for (const font of ['dm-sans', 'noto-sans-sc']) {
   assert.equal(
     (
@@ -1639,8 +1703,20 @@ for (const [filename, dependency] of [
   assert.equal(delivered.replaceAll('\r\n', '\n'), installed.replaceAll('\r\n', '\n'),
     'Complete MIT license must accompany the static build: ' + dependency);
 }
-for (const file of files.filter((file) => file.endsWith('.js'))) {
-  const js = await readFile(resolve(root, file), 'utf8');
+const noticeBytes = new Map();
+async function readNotice(path) {
+  if (!noticeBytes.has(path)) noticeBytes.set(path, await readFile(path));
+  return noticeBytes.get(path);
+}
+async function noticeIsDelivered(notice, emitted, scripts = outputJS) {
+  const encoded = notice.toString('base64');
+  if (scripts.some(js => js.includes(encoded))) return true;
+  for (const file of emitted)
+    if ((await readNotice(resolve(root, file))).equals(notice)) return true;
+  return false;
+}
+
+for (const [file, js] of jsByPath) {
   if (!published.some(tool => tool.id === 'qr-code-generator'))
     assert(!/data-qr-studio|data-qr-file-state|data-qr-preview-state|data-qr-license|data-qr-decoder-license|data-qr-picker-license|data-qr-finder|data-qr-artwork|data-qr-body|data-qr-gradient|data-qr-parameters|data-qr-patterns|data-qr-expanded/.test(js), 'Draft QR tool code leaked: ' + file);
   if (!published.some(tool => tool.id === 'markdown-editor'))
@@ -1666,7 +1742,7 @@ for (const file of files.filter((file) => file.endsWith('.js'))) {
     assert(!/data-palette-extractor|data-palette-sampler/.test(js), `Draft palette implementation leaked: ${file}`);
   if (!files.includes('tools/image-resize-crop/index.html'))
     assert(!/data-image-resize-crop|t4f-crop-marching-ants|Discard the current edit/.test(js), `Draft resize/crop implementation leaked: ${file}`);
-  assert(!toolLongCopy.some(text => js.includes(plain(text))), `Long Astro tool guide leaked into JS: ${file}`);
+  assert(!toolLongCopy.some(text => js.includes(text)), `Long Astro tool guide leaked into JS: ${file}`);
   assert(
     !js.includes('ownership diagnostics'),
     `DEV diagnostics leaked: ${file}`,
@@ -1694,14 +1770,12 @@ for (const file of files.filter((file) => file.endsWith('.js'))) {
     `Demo implementation leaked: ${file}`,
   );
   assert(
-    toolPages.length > 0 || !js.includes('data-workbench'),
+    published.length > 0 || !js.includes('data-workbench'),
     `Unused workbench leaked without published tools: ${file}`,
   );
 }
 // Styles remain static assets owned by the same lazy tool graph. In particular,
 // extracting native modules must not pull private Draft/Lab CSS into production.
-const cssFiles = files.filter(file => file.endsWith('.css'));
-const outputCSS = await Promise.all(cssFiles.map(file => readFile(resolve(root, file), 'utf8')));
 for (const [index, css] of outputCSS.entries()) {
   assert(!/\[data-color-theme\s*=|--accent-dark-(?:text|action-hover|selected)\s*:/.test(css),
     `DEV accent palette styles leaked: ${cssFiles[index]}`);
@@ -1754,7 +1828,7 @@ if (!published.some(tool => tool.id === 'qr-code-generator')) {
   const available = published.some(tool => tool.id === 'images-to-pdf');
   assert.equal(/\._?imagesPdfGallery[_-]/.test(combinedCSS), available,
     'Images to PDF gallery CSS follows its own publication status');
-  const scripts = await Promise.all(files.filter(file => /\.(?:m?js)$/.test(file)).map(file => readFile(resolve(root, file), 'utf8')));
+  const scripts = [...scriptByPath.values()];
   assert.equal(scripts.some(js => js.includes('data-images-pdf-actions')), available,
     'Images to PDF implementation stays in its own lazy publication graph');
   const zipAvailable = published.some(tool => tool.id === 'zip-manager');
@@ -1768,21 +1842,19 @@ if (!published.some(tool => tool.id === 'qr-code-generator')) {
   assert.equal(scripts.some(js => js.includes('data-batch-renamer')), renamerAvailable,
     'Sharing the Form recipe does not pull the Draft renamer into Published tools');
   if (zipAvailable || renamerAvailable) {
-    const notice = await readFile('src/tools/general/fflate.NOTICE.txt');
+    const notice = await readNotice('src/tools/general/fflate.NOTICE.txt');
     assert(notice.toString('utf8').replace(/\r\n/g, '\n').includes((await readFile('node_modules/fflate/LICENSE', 'utf8')).replace(/\r\n/g, '\n').trim()),
       'The shared fflate notice includes the complete installed MIT license');
     const emitted = files.filter(file => file.includes('fflate.NOTICE'));
-    const delivered = scripts.some(js => js.includes(notice.toString('base64'))) ||
-      (await Promise.all(emitted.map(file => readFile(resolve(root, file))))).some(bytes => bytes.equals(notice));
+    const delivered = await noticeIsDelivered(notice, emitted, scripts);
     assert(delivered, 'Published ZIP consumers distribute the complete shared fflate MIT notice');
     if (zipAvailable) assert(scripts.some(js => js.includes('data-zip-manager') && js.includes('data-zip-license')), 'ZIP Manager retains its own license reference');
     if (renamerAvailable) assert(scripts.some(js => js.includes('data-batch-renamer') && js.includes('data-zip-license')), 'Batch File Renamer retains its own license reference');
   }
   if (available) {
-    const notice = await readFile('src/tools/comic-page-organizer/pdf-lib.NOTICE.txt');
+    const notice = await readNotice('src/tools/comic-page-organizer/pdf-lib.NOTICE.txt');
     const emitted = files.filter(file => file.includes('pdf-lib.NOTICE'));
-    const delivered = scripts.some(js => js.includes(notice.toString('base64'))) ||
-      (await Promise.all(emitted.map(file => readFile(resolve(root, file))))).some(bytes => bytes.equals(notice));
+    const delivered = await noticeIsDelivered(notice, emitted, scripts);
     assert(delivered, 'Published Images to PDF distributes the complete shared pdf-lib MIT license');
   }
 }
@@ -1790,12 +1862,11 @@ if (!published.some(tool => tool.id === 'pdf-split')) {
   assert(!files.some(file => /pdf\.worker|pdfjs\.NOTICE|\.bcmap$|(?:jbig2|openjpeg|qcms_bg|quickjs-eval).*\.wasm$|(?:Foxit\w*|LiberationSans-[\w]+)[.-]/.test(file)),
     'Draft PDF Split must not emit PDF.js worker, CMaps, fonts, codecs or notices');
   assert(!/\._?pageScroll[_-]/.test(combinedCSS), 'Draft PDF Split preview CSS stays private');
-  for (const file of files.filter(file => /\.(?:m?js)$/.test(file)))
-    assert(!/pdfjsVersion|pdfjsWorker|data-pdf-split-actions/.test(await readFile(resolve(root, file), 'utf8')),
+  for (const [file, text] of scriptByPath)
+    assert(!/pdfjsVersion|pdfjsWorker|data-pdf-split-actions/.test(text),
       `Draft PDF.js implementation leaked: ${file}`);
 } else {
-  const scripts = await Promise.all(files.filter(file => file.endsWith('.js')).map(file => readFile(resolve(root, file), 'utf8')));
-  assert(scripts.some(js => js.includes('data-pdf-split-actions') && js.includes('data-page-number')),
+  assert(outputJS.some(js => js.includes('data-pdf-split-actions') && js.includes('data-page-number')),
     'Published PDF Split includes its real selection, preview and export UI');
   const resources = ['build/pdf.worker.min.mjs'];
   for (const [directory, pattern] of [['cmaps', /\.bcmap$/], ['standard_fonts', /\.(?:pfb|ttf)$/], ['wasm', /\.wasm$/]])
@@ -1807,15 +1878,15 @@ if (!published.some(tool => tool.id === 'pdf-split')) {
       return (output.startsWith(stem + '-') || output.startsWith(stem + '.')) && output.endsWith(extension) && output !== name;
     });
     assert.equal(emitted.length, 1, `One local, hashed PDF.js resource: ${source}`);
-    assert((await readFile(resolve(root, emitted[0]))).equals(await readFile(`node_modules/pdfjs-dist/${source}`)),
+    const bytes = scriptBytes.get(emitted[0]) ?? await readFile(resolve(root, emitted[0]));
+    assert(bytes.equals(await readFile(`node_modules/pdfjs-dist/${source}`)),
       `PDF.js resource retains its original bytes: ${source}`);
-    assert(scripts.some(js => js.includes(emitted[0].split('/').at(-1))), `PDF.js lazy graph references ${source}`);
+    assert(outputJS.some(js => js.includes(emitted[0].split('/').at(-1))), `PDF.js lazy graph references ${source}`);
   }
   for (const source of ['src/tools/pdf-split/pdfjs.NOTICE.txt', 'src/tools/comic-page-organizer/pdf-lib.NOTICE.txt', 'src/tools/general/fflate.NOTICE.txt']) {
-    const notice = await readFile(source), stem = source.split('/').at(-1).replace('.txt', '');
+    const notice = await readNotice(source), stem = source.split('/').at(-1).replace('.txt', '');
     const emitted = files.filter(file => file.includes(stem));
-    const delivered = scripts.some(js => js.includes(notice.toString('base64'))) ||
-      (await Promise.all(emitted.map(file => readFile(resolve(root, file))))).some(bytes => bytes.equals(notice));
+    const delivered = await noticeIsDelivered(notice, emitted);
     assert(delivered, `Published PDF Split distributes the complete license: ${source}`);
   }
 }
@@ -1832,8 +1903,7 @@ for (const [id, marker] of [
 if (!published.some(tool => tool.id === 'file-hash')) {
   assert(!files.some(file => /hash\.worker|hash-wasm\.NOTICE|FileHash/.test(file)), 'Draft File Hash worker, implementation and notice stay private');
   const hashNotice = (await readFile('src/tools/file-hash/hash-wasm.NOTICE.txt')).toString('base64');
-  for (const file of files.filter(file => /\.(?:js|css)$/.test(file))) {
-    const text = await readFile(resolve(root, file), 'utf8');
+  for (const [file, text] of [...jsByPath, ...cssByPath]) {
     assert(!/data-file-hash|t4f-file-hash|createMD5|createSHA512|hash-wasm \(/.test(text) && !text.includes(hashNotice), `Draft hashing runtime leaked: ${file}`);
   }
   assert(!/\._?hashRow[_-]/.test(combinedCSS), 'Draft File Hash CSS stays private');
@@ -1842,12 +1912,11 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const workers = files.filter(file => /(?:^|\/)hash\.worker[.-][\w-]+\.js$/.test(file));
   assert.equal(entries.length, 1, 'Published File Hash retains a separate lazy entry');
   assert.equal(workers.length, 1, 'Published File Hash distributes one local worker');
-  const entry = await readFile(resolve(root, entries[0]), 'utf8');
-  const worker = await readFile(resolve(root, workers[0]), 'utf8');
-  const otherScripts = await Promise.all(files.filter(file => file.endsWith('.js') && file !== workers[0])
-    .map(async file => ({ file, text: await readFile(resolve(root, file), 'utf8') })));
+  const entry = jsByPath.get(entries[0]);
+  const worker = jsByPath.get(workers[0]);
+  const otherScripts = [...jsByPath].filter(([file]) => file !== workers[0]);
   assert(entry.includes('data-file-hash') && entry.includes('data-hash-license'), 'File Hash keeps its implementation and license reference');
-  assert.deepEqual(otherScripts.filter(({ text }) => text.includes(workers[0].split('/').at(-1))).map(({ file }) => file), entries,
+  assert.deepEqual(otherScripts.filter(([, text]) => text.includes(workers[0].split('/').at(-1))).map(([file]) => file), entries,
     'Only the lazy tool owns its local worker URL');
   assert(worker.includes('WebAssembly'), 'Hash worker contains the local WASM loader');
   const installed = await readFile('node_modules/hash-wasm/dist/index.esm.js', 'utf8');
@@ -1856,7 +1925,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   for (const [, algorithm, data] of wasm) {
     assert(WebAssembly.validate(Buffer.from(data, 'base64')), `Valid ${algorithm} WASM module`);
     assert(worker.includes(data), `${algorithm} binary is embedded intact in the local worker`);
-    for (const { file, text } of otherScripts)
+    for (const [file, text] of otherScripts)
       assert(!text.includes(data), `Hash WASM stays out of the main thread: ${file}`);
   }
   const notice = await readFile('src/tools/file-hash/hash-wasm.NOTICE.txt');
@@ -1878,31 +1947,39 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     ['svg-converter', 'SvgConverter'],
     ['regex-tester', 'RegexTester'],
   ].filter(([id]) => published.some(tool => tool.id === id));
-  const scripts = new Map(await Promise.all(files.filter(file => file.endsWith('.js'))
-    .map(async file => [file, await readFile(resolve(root, file), 'utf8')])));
+  const scripts = jsByPath;
   const findAsset = (stem, extension) => files.filter(file => {
     if (extension === '.css' && stylesByPath.get('/' + file) === stem) return true;
     const name = file.split('/').at(-1);
     return name.startsWith(stem + '.') && name.endsWith(extension);
   });
   const basenameOf = file => file.split('/').at(-1);
+  const scriptImports = new Map();
+  function importsIn(file) {
+    if (scriptImports.has(file)) return scriptImports.get(file);
+    const ast = ts.createSourceFile(file, scripts.get(file), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+    const imports = { static: new Set(), dynamic: new Set(),
+      reexport: ast.statements.length === 1 && ts.isExportDeclaration(ast.statements[0])
+        ? ast.statements[0].moduleSpecifier?.text : undefined };
+    function add(targets, node) {
+      if (node && ts.isStringLiteralLike(node) && node.text.includes('/')) targets.add(basenameOf(node.text));
+    }
+    function visit(node) {
+      if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword)
+        add(imports.dynamic, node.arguments[0]);
+      if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
+        add(imports.static, node.moduleSpecifier);
+      ts.forEachChild(node, visit);
+    }
+    visit(ast);
+    scriptImports.set(file, imports);
+    return imports;
+  }
   function importsOf(file, dynamic) {
     const name = basenameOf(file);
-    return [...scripts].filter(([owner, text]) => {
-      if (owner === file || !text.includes(name)) return false;
-      const ast = ts.createSourceFile(owner, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-      let found = false;
-      const matches = node => node && ts.isStringLiteralLike(node) && node.text.endsWith('/' + name);
-      function visit(node) {
-        if (dynamic && ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword &&
-          matches(node.arguments[0])) found = true;
-        if (!dynamic && (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
-          matches(node.moduleSpecifier)) found = true;
-        if (!found) ts.forEachChild(node, visit);
-      }
-      visit(ast);
-      return found;
-    }).map(([owner]) => owner);
+    return [...scripts].filter(([owner, text]) =>
+      owner !== file && text.includes(name) && importsIn(owner)[dynamic ? 'dynamic' : 'static'].has(name),
+    ).map(([owner]) => owner);
   }
 
   // Follow shared chunks until each chain reaches its tool entry. An
@@ -1929,9 +2006,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     assert(implementation && !duplicates.length && chunks.length <= 2, 'One implementation for ' + stem);
     const reexport = chunks.find(file => file !== implementation);
     if (reexport) {
-      const { statements } = ts.createSourceFile(reexport, scripts.get(reexport), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-      assert(statements.length === 1 && ts.isExportDeclaration(statements[0]) &&
-        statements[0].moduleSpecifier?.text === './' + basenameOf(implementation), 'Pure re-export for ' + stem);
+      assert.equal(importsIn(reexport).reexport, './' + basenameOf(implementation), 'Pure re-export for ' + stem);
       assert.deepEqual(importsOf(implementation, true), []);
       assert.deepEqual(importsOf(reexport, false), []);
     }
@@ -2250,7 +2325,8 @@ if (!published.some(tool => tool.id === 'file-hash')) {
       assert.deepEqual(jsOwners(source => source.includes(basenameOf(noticeAsset))), [csvEntry]);
       assert((await readFile(resolve(root, noticeAsset))).equals(papaNotice), 'CSV / JSON delivers the complete Papa Parse notice');
     } else {
-      assert.deepEqual(jsOwners(source => source.includes(papaNotice.toString('base64'))), [csvEntry],
+      const inlineNotice = papaNotice.toString('base64');
+      assert.deepEqual(jsOwners(source => source.includes(inlineNotice)), [csvEntry],
         'Only CSV / JSON delivers the complete inline Papa Parse notice');
     }
     const normalize = text => text.replace(/\r\n/g, '\n').trim();
@@ -2373,9 +2449,10 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     assert.deepEqual(jsOwners(source => source.includes(basenameOf(worker))), [entry], 'Only video creates its media Worker');
     assert(![entry, worker].some(file => /AudioTrimmer|audio\.worker|wavesurfer|mediabunny-(?:mp3|flac)-encoder|t4f-audio-trimmer/i.test(scripts.get(file))),
       'Video entry and Worker do not depend on audio-only assets');
-    const zipNotice = await readFile('src/tools/general/fflate.NOTICE.txt');
-    const zipLicense = scripts.get(entry).includes(zipNotice.toString('base64')) ||
-      [...scripts].some(([owner, source]) => source.includes(zipNotice.toString('base64')) && importsOf(owner, false).includes(entry)) ||
+    const zipNotice = await readNotice('src/tools/general/fflate.NOTICE.txt');
+    const encodedZipNotice = zipNotice.toString('base64');
+    const zipLicense = scripts.get(entry).includes(encodedZipNotice) ||
+      [...scripts].some(([owner, source]) => source.includes(encodedZipNotice) && importsOf(owner, false).includes(entry)) ||
       files.some(file => /fflate\.NOTICE/.test(file) && scripts.get(entry).includes(basenameOf(file)));
     assert(zipLicense, 'Video links the shared fflate notice');
   }
@@ -2405,7 +2482,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
       assert.deepEqual(jsOwners(source => source.includes(basenameOf(assets[0]))), workers,
         'Only the audio export Worker owns the codec Worker URL: ' + codec);
       const installed = await readFile('node_modules/@mediabunny/' + codec + '-encoder/dist/bundles/' + name + '.js');
-      assert((await readFile(resolve(root, assets[0]))).equals(installed), 'Codec Worker and embedded WASM ship byte-for-byte: ' + codec);
+      assert(scriptBytes.get(assets[0]).equals(installed), 'Codec Worker and embedded WASM ship byte-for-byte: ' + codec);
     }
     for (const asset of ['audio-trimmer.NOTICE.txt', 'licenses/mp3-encoder-rebuild.tar.gz']) {
       const stem = basenameOf(asset).replace(/\.[^.]+$/, '');
@@ -2433,12 +2510,11 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     assert(loader && loader.includes('ToolRuntime') && !otherLoaders.length, 'Only ToolRuntime dynamically imports Color Contrast');
     assert.deepEqual(importsOf(entry, false), [], 'No static import of Color Contrast');
     assert(scripts.get(loader).includes(colorContrastStyles[0]), 'Color Contrast lazy loader includes its stylesheet');
-    const notice = await readFile(colorPickerNoticePath);
+    const notice = await readNotice(colorPickerNoticePath);
     const installedLicense = (await readFile('node_modules/react-colorful/LICENSE', 'utf8')).replace(/\r\n/g, '\n').trim();
     assert(notice.toString('utf8').replace(/\r\n/g, '\n').includes(installedLicense), 'The notice preserves the installed react-colorful MIT license');
     const emitted = findAsset('react-colorful.NOTICE', '.txt');
-    assert([...scripts.values()].some(js => js.includes(notice.toString('base64'))) ||
-      (await Promise.all(emitted.map(file => readFile(resolve(root, file))))).some(bytes => bytes.equals(notice)),
+    assert(await noticeIsDelivered(notice, emitted),
     'Color Contrast delivers the complete react-colorful notice');
   }
   const codecEntry = entries.get('url-base64');
@@ -2476,7 +2552,8 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     [...jsonWorkers, ...csvWorkers].sort(), 'Strict JSON parser stays inside the two local Workers');
   const jsonNotice = await readFile('src/tools/json-formatter/json-language.NOTICE.txt');
   const jsonNoticeFiles = files.filter(file => /(?:^|\/)json-language\.NOTICE[.-]/.test(file));
-  const inlineJsonNotice = jsOwners(source => source.includes(jsonNotice.toString('base64')));
+  const encodedJsonNotice = jsonNotice.toString('base64');
+  const inlineJsonNotice = jsOwners(source => source.includes(encodedJsonNotice));
   if (jsonEntry) {
     const [worker] = jsonWorkers;
     assert.deepEqual(jsOwners(source => source.includes(basenameOf(worker))), [jsonEntry], 'Only JSON Formatter owns the Worker URL');
@@ -2499,7 +2576,8 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     const cssWithoutSelectionReset = combinedCSS.replaceAll(/:not\(\.cm-editor,\s*\.cm-editor\s+\*\)(?=\)::selection)/g, '');
     assert(!runtimeOwners.length && !workbenchOwners.length && !jsOwners(source => editorSelectors.test(source)).length &&
       !editorSelectors.test(cssWithoutSelectionReset), 'Unavailable CodeMirror runtime/styles stay private');
-    assert(![...scripts.values()].some(text => text.includes(notice.toString('base64'))), 'Unavailable CodeMirror notice stays private');
+    const inlineNotice = notice.toString('base64');
+    assert(![...scripts.values()].some(text => text.includes(inlineNotice)), 'Unavailable CodeMirror notice stays private');
   } else {
     assert.equal(runtimeOwners.length, 1, 'One CodeMirror runtime for the available editor tools');
     const [editor] = runtimeOwners;
@@ -2532,7 +2610,7 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     async function assertEditorStyle(stem) {
       const styles = findAsset(stem, '.css');
       assert.equal(styles.length, 1, 'One stylesheet for ' + stem);
-      const css = await readFile(resolve(root, styles[0]), 'utf8');
+      const css = cssByPath.get(styles[0]);
       assert(css.includes('@layer t4f-ui') && css.includes('--t4f-input-surface'), 'Editor SCSS retains its layer and theme tokens');
       assert(scripts.get(loader).includes(styles[0]), 'ToolRuntime references ' + stem + ' CSS');
     }
@@ -2565,7 +2643,8 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   const diffMarkers = /data-diff-viewer|data-diff-type|data-diff-license|t4f-text-diff|Text difference report/;
   const diffNotice = await readFile('src/tools/text-diff/diff.NOTICE.txt');
   const noticesOnDisk = findAsset('diff.NOTICE', '.txt');
-  const inlineOwners = [...scripts].filter(([, text]) => text.includes(diffNotice.toString('base64'))).map(([file]) => file);
+  const encodedDiffNotice = diffNotice.toString('base64');
+  const inlineOwners = [...scripts].filter(([, text]) => text.includes(encodedDiffNotice)).map(([file]) => file);
   assert.deepEqual([...scripts].filter(([, text]) => diffMarkers.test(text)).map(([file]) => file),
     diffEntry ? [diffEntry] : [], 'Viewer, report and Worker constructor stay in the lazy Text Diff entry');
   assert.equal(workers.length, diffEntry ? 1 : 0, 'Local diff Worker follows Text Diff publication');
@@ -2596,57 +2675,48 @@ for (const marker of ['t4f-markdown-preview'])
 for (const marker of ['canvasButton', 'tallStage'])
   assert(!new RegExp('\\.' + '_?' + marker + '[_-]').test(combinedCSS), `Lab-only CSS leaked: ${marker}`);
 if (files.includes('tools/pdf-merge/index.html')) {
-  const scripts = await Promise.all(files.filter(file => file.endsWith('.js')).map(file => readFile(resolve(root, file), 'utf8')));
-  assert(scripts.some(js => js.includes('data-pdf-file-list') && js.includes('data-pdf-actions')),
+  assert(outputJS.some(js => js.includes('data-pdf-file-list') && js.includes('data-pdf-actions')),
     'Published PDF Merge contains its real sortable file list and actions');
   for (const source of ['src/tools/comic-page-organizer/pdf-lib.NOTICE.txt', 'src/tools/pdf-merge/dnd-kit.NOTICE.txt']) {
-    const notice = await readFile(source);
+    const notice = await readNotice(source);
     const emitted = files.filter(file => file.includes(source.split('/').at(-1).replace('.txt', '')));
-    const delivered = scripts.some(js => js.includes(notice.toString('base64'))) ||
-      (await Promise.all(emitted.map(file => readFile(resolve(root, file))))).some(bytes => bytes.equals(notice));
+    const delivered = await noticeIsDelivered(notice, emitted);
     assert(delivered, `Published PDF Merge distributes the complete license: ${source}`);
   }
 }
 if (files.includes('tools/image-compressor/index.html')) {
-  const scripts = await Promise.all(files.filter(file => file.endsWith('.js')).map(file => readFile(resolve(root, file), 'utf8')));
-  assert(scripts.some(js => js.includes('data-image-compressor') && js.includes('data-compressor-parameters') && js.includes('spinbutton')),
+  assert(outputJS.some(js => js.includes('data-image-compressor') && js.includes('data-compressor-parameters') && js.includes('spinbutton')),
     'Published Compressor includes its real implementation, parameter modes and longest-side stepper');
 }
 if (files.includes('tools/comic-page-organizer/index.html')) {
-  const scripts = await Promise.all(files.filter(file => file.endsWith('.js')).map(file => readFile(resolve(root, file), 'utf8')));
-  assert(scripts.some(js => js.includes('data-comic-page-organizer') && js.includes('data-comic-export-panel')),
+  assert(outputJS.some(js => js.includes('data-comic-page-organizer') && js.includes('data-comic-export-panel')),
     'Published Comic includes its real gallery and export settings');
-  const notice = await readFile('src/tools/comic-page-organizer/pdf-lib.NOTICE.txt');
+  const notice = await readNotice('src/tools/comic-page-organizer/pdf-lib.NOTICE.txt');
   const emitted = files.filter(file => file.includes('pdf-lib.NOTICE'));
-  const hasNotice = scripts.some(js => js.includes(notice.toString('base64'))) ||
-    (await Promise.all(emitted.map(file => readFile(resolve(root, file))))).some(bytes => bytes.equals(notice));
+  const hasNotice = await noticeIsDelivered(notice, emitted);
   assert(hasNotice, 'Published Comic distributes the complete PDF exporter licenses');
 }
 if (files.includes('tools/image-watermark/index.html')) {
-  const scripts = await Promise.all(files.filter(file => file.endsWith('.js')).map(file => readFile(resolve(root, file), 'utf8')));
-  const styles = await Promise.all(files.filter(file => file.endsWith('.css')).map(file => readFile(resolve(root, file), 'utf8')));
-  assert(scripts.some(js => js.includes('data-image-watermark') && js.includes('data-watermark-preview')), 'Published Watermark includes its real workspace and composition preview');
-  assert(styles.some(css => css.includes('[data-palette-color-picker]') && css.includes('.react-colorful')), 'Published Watermark includes scoped color picker CSS');
-  const notice = await readFile(colorPickerNoticePath);
+  assert(outputJS.some(js => js.includes('data-image-watermark') && js.includes('data-watermark-preview')), 'Published Watermark includes its real workspace and composition preview');
+  assert(outputCSS.some(css => css.includes('[data-palette-color-picker]') && css.includes('.react-colorful')), 'Published Watermark includes scoped color picker CSS');
+  const notice = await readNotice(colorPickerNoticePath);
   const emitted = files.filter(file => file.includes('react-colorful.NOTICE'));
-  const hasNotice = scripts.some(js => js.includes(notice.toString('base64'))) ||
-    (await Promise.all(emitted.map(file => readFile(resolve(root, file))))).some(bytes => bytes.equals(notice));
+  const hasNotice = await noticeIsDelivered(notice, emitted);
   assert(hasNotice, 'Published Watermark distributes the complete react-colorful MIT notice');
 }
 if (!files.includes('tools/exif-metadata/index.html')) {
-  const notice = await readFile('src/tools/exif-metadata/exifr.NOTICE.txt');
+  const notice = await readNotice('src/tools/exif-metadata/exifr.NOTICE.txt');
+  const encodedNotice = notice.toString('base64');
   assert(!files.some(file => /ExifMetadata|exifr\.NOTICE/.test(file)), 'Draft EXIF assets leaked');
   for (const file of files.filter(file => /\.(js|txt)$/.test(file))) {
-    const bytes = await readFile(resolve(root, file));
-    assert(!bytes.equals(notice) && !bytes.toString().includes(notice.toString('base64')), `Draft EXIF notice leaked: ${file}`);
+    const bytes = scriptBytes.get(file) ?? await readNotice(resolve(root, file));
+    assert(!bytes.equals(notice) && !bytes.toString().includes(encodedNotice), `Draft EXIF notice leaked: ${file}`);
   }
 } else {
-  const scripts = await Promise.all(files.filter(file => file.endsWith('.js')).map(file => readFile(resolve(root, file), 'utf8')));
-  assert(scripts.some(js => js.includes('data-exif-metadata') && js.includes('metadata-details')), 'Published EXIF includes its real metadata workspace');
-  const notice = await readFile('src/tools/exif-metadata/exifr.NOTICE.txt');
+  assert(outputJS.some(js => js.includes('data-exif-metadata') && js.includes('metadata-details')), 'Published EXIF includes its real metadata workspace');
+  const notice = await readNotice('src/tools/exif-metadata/exifr.NOTICE.txt');
   const emitted = files.filter(file => file.includes('exifr.NOTICE'));
-  const hasNotice = scripts.some(js => js.includes(notice.toString('base64'))) ||
-    (await Promise.all(emitted.map(file => readFile(resolve(root, file))))).some(bytes => bytes.equals(notice));
+  const hasNotice = await noticeIsDelivered(notice, emitted);
   assert(hasNotice, 'Published EXIF distributes the complete exifr MIT notice');
 }
 if (!files.includes('tools/palette-extractor/index.html')) {
@@ -2654,68 +2724,48 @@ if (!files.includes('tools/palette-extractor/index.html')) {
   const otherPickerPublished = published.some(tool => tool.id !== 'palette-extractor' && toolStyleOwners['react-colorful'].includes(tool.id));
   for (const name of ['colorthief', 'react-colorful']) {
     if (name === 'react-colorful' && otherPickerPublished) continue;
-    const notice = await readFile(name === 'react-colorful' ? colorPickerNoticePath : 'src/tools/palette-extractor/colorthief.NOTICE.txt');
+    const notice = await readNotice(name === 'react-colorful' ? colorPickerNoticePath : 'src/tools/palette-extractor/colorthief.NOTICE.txt');
+    const encodedNotice = notice.toString('base64');
     assert(!files.some(file => file.includes(`${name}.NOTICE`)), `Draft-only ${name} notice asset leaked`);
     for (const file of files.filter(file => /\.(js|txt)$/.test(file))) {
-      const bytes = await readFile(resolve(root, file));
-      assert(!bytes.equals(notice) && !bytes.toString().includes(notice.toString('base64')), `Draft palette notice leaked: ${file}`);
+      const bytes = scriptBytes.get(file) ?? await readNotice(resolve(root, file));
+      assert(!bytes.equals(notice) && !bytes.toString().includes(encodedNotice), `Draft palette notice leaked: ${file}`);
     }
   }
   if (!otherPickerPublished)
-    for (const file of files.filter(file => file.endsWith('.css')))
-      assert(!(await readFile(resolve(root, file), 'utf8')).includes('[data-palette-color-picker]'), `Draft picker CSS leaked: ${file}`);
+    for (const [file, css] of cssByPath)
+      assert(!css.includes('[data-palette-color-picker]'), `Draft picker CSS leaked: ${file}`);
 } else {
-  const scripts = await Promise.all(files.filter(file => file.endsWith('.js')).map(file => readFile(resolve(root, file), 'utf8')));
-  const styles = await Promise.all(files.filter(file => file.endsWith('.css')).map(file => readFile(resolve(root, file), 'utf8')));
-  assert(scripts.some(js => js.includes('data-palette-extractor')), 'Published palette implementation is included');
-  assert(styles.some(css => css.includes('[data-palette-color-picker]') && css.includes('.react-colorful')), 'Published color picker CSS is included and scoped');
+  assert(outputJS.some(js => js.includes('data-palette-extractor')), 'Published palette implementation is included');
+  assert(outputCSS.some(css => css.includes('[data-palette-color-picker]') && css.includes('.react-colorful')), 'Published color picker CSS is included and scoped');
   for (const name of ['colorthief', 'react-colorful']) {
-    const notice = await readFile(name === 'react-colorful' ? colorPickerNoticePath : 'src/tools/palette-extractor/colorthief.NOTICE.txt');
+    const notice = await readNotice(name === 'react-colorful' ? colorPickerNoticePath : 'src/tools/palette-extractor/colorthief.NOTICE.txt');
     const emitted = files.filter(file => file.includes(`${name}.NOTICE`));
-    const hasNotice = scripts.some(js => js.includes(notice.toString('base64'))) ||
-      (await Promise.all(emitted.map(async file => (await readFile(resolve(root, file))).equals(notice)))).some(Boolean);
+    const hasNotice = await noticeIsDelivered(notice, emitted);
     assert(hasNotice, `Published palette distributes the complete ${name} MIT license and notice`);
   }
 }
 if (!files.includes('tools/image-resize-crop/index.html')) {
-  for (const file of files.filter(file => file.endsWith('.css')))
-    assert(!/ReactCrop__|t4f-crop-marching-ants/.test(await readFile(resolve(root, file), 'utf8')), `Draft crop CSS leaked: ${file}`);
+  for (const [file, css] of cssByPath)
+    assert(!/ReactCrop__|t4f-crop-marching-ants/.test(css), `Draft crop CSS leaked: ${file}`);
   assert(!files.some(file => /crop\.NOTICE|ImageResizeCrop|CropEditor/.test(file)), 'Draft crop-specific asset leaked');
 } else {
-  const scripts = await Promise.all(files.filter(file => file.endsWith('.js')).map(file => readFile(resolve(root, file), 'utf8')));
-  const styles = await Promise.all(files.filter(file => file.endsWith('.css')).map(file => readFile(resolve(root, file), 'utf8')));
-  assert(scripts.some(js => js.includes('data-image-resize-crop')), 'Published crop implementation is included');
-  assert(styles.some(css => css.includes('ReactCrop__') && css.includes('[data-image-resize-crop]')), 'Published crop CSS is included and scoped');
+  assert(outputJS.some(js => js.includes('data-image-resize-crop')), 'Published crop implementation is included');
+  assert(outputCSS.some(css => css.includes('ReactCrop__') && css.includes('[data-image-resize-crop]')), 'Published crop CSS is included and scoped');
   const notice = await readFile('src/tools/image-resize-crop/crop.NOTICE.txt');
   const emittedNotice = files.filter(file => /crop\.NOTICE/.test(file));
-  const hasNotice = scripts.some(js => js.includes(notice.toString('base64'))) ||
-    (await Promise.all(emittedNotice.map(async file => (await readFile(resolve(root, file))).equals(notice)))).some(Boolean);
+  const hasNotice = await noticeIsDelivered(notice, emittedNotice);
   assert(hasNotice, 'Published crop distributes the complete ISC license and local modification notice');
 }
-assert((await stat(root)).isDirectory());
-console.log(
-  `Verified ${region}/${locale}: ${htmlFiles.length} static pages, exact static/homepage/catalog script contracts, SEO/OG/favicon, ${cards.length} real homepage cards, native dark/light SCSS + tool CSS, ${fontAssets.size} local WOFF2 assets + ${inlineFonts.size} embedded subsets, correct locale/canonical, no Lab routes or demo implementation.`,
-);
-
-}
-
-// Discovery is verified against the actual indexable HTML, not another manifest.
-const siteOrigin = region === 'cn' ? 'https://tool4furry.cn' : 'https://tool4furry.com';
-const indexed = new Map();
-for (const page of allHTMLFiles) {
-  const dom = new JSDOM(await readFile(resolve(root, page), 'utf8')).window.document;
-  if (dom.querySelector('meta[name="robots"]')?.content.includes('noindex')) continue;
-  indexed.set(dom.querySelector('link[rel="canonical"]').href, [...dom.querySelectorAll('link[rel="alternate"][hreflang]')]
-    .map(link => `${link.hreflang} ${link.href}`).sort());
-}
+// Compare discovery files with the indexable pages observed above.
 for (const path of ['robots.txt', 'sitemap-index.xml', 'sitemap-0.xml', '.well-known/security.txt', 'llms.txt'])
-  assert(files.includes(path) && (await stat(resolve(root, path))).size > 0, `Missing static discovery file: ${path}`);
+  assert(fileSizes.get(path) > 0, `Missing static discovery file: ${path}`);
 const robots = await readFile(resolve(root, 'robots.txt'), 'utf8');
-assert.equal(robots, `User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin}/sitemap-index.xml\n`);
+assert.equal(robots, `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap-index.xml\n`);
 const index = new JSDOM(await readFile(resolve(root, 'sitemap-index.xml'), 'utf8'), { contentType: 'application/xml' }).window.document;
 assert.equal(index.documentElement.localName, 'sitemapindex');
 assert.equal(index.documentElement.namespaceURI, 'http://www.sitemaps.org/schemas/sitemap/0.9');
-assert.deepEqual([...index.querySelectorAll('sitemap > loc')].map(node => node.textContent), [`${siteOrigin}/sitemap-0.xml`]);
+assert.deepEqual([...index.querySelectorAll('sitemap > loc')].map(node => node.textContent), [`${origin}/sitemap-0.xml`]);
 const sitemap = new JSDOM(await readFile(resolve(root, 'sitemap-0.xml'), 'utf8'), { contentType: 'application/xml' }).window.document;
 assert.equal(sitemap.documentElement.localName, 'urlset');
 assert.equal(sitemap.documentElement.namespaceURI, 'http://www.sitemaps.org/schemas/sitemap/0.9');
@@ -2726,14 +2776,16 @@ assert.equal(sitemap.querySelector('lastmod'), null, 'No fabricated modification
 assert.equal(index.querySelector('lastmod'), null);
 for (const entry of urls) {
   const url = entry.querySelector('loc').textContent;
-  assert.equal(new URL(url).origin, siteOrigin);
+  assert.equal(new URL(url).origin, origin);
   assert.equal(entry.querySelectorAll('loc').length, 1);
   const alternates = [...entry.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'link')];
   assert(alternates.every(link => link.getAttribute('rel') === 'alternate'));
-  assert.deepEqual(alternates.map(link => `${link.getAttribute('hreflang')} ${link.getAttribute('href')}`).sort(), indexed.get(url), 'Sitemap alternates equal the rendered page alternates');
+  const page = indexed.get(url);
+  assert.deepEqual(alternates.map(link => `${link.getAttribute('hreflang')} ${link.getAttribute('href')}`).sort(), page.alternates,
+    `Sitemap alternates equal the rendered page alternates: ${page.locale} ${page.path}`);
   for (const alternate of alternates) {
     const href = alternate.getAttribute('href');
-    if (new URL(href).origin === siteOrigin) assert.deepEqual(indexed.get(href), indexed.get(url), 'Same-origin alternates are reciprocal');
+    if (new URL(href).origin === origin) assert.deepEqual(indexed.get(href)?.alternates, page.alternates, 'Same-origin alternates are reciprocal');
   }
 }
 const security = new TextDecoder('utf-8', { fatal: true }).decode(await readFile(resolve(root, '.well-known/security.txt')));
@@ -2743,7 +2795,7 @@ assert.deepEqual(fields.map(([name]) => name), ['Contact', 'Expires', 'Preferred
 const securityFields = Object.fromEntries(fields);
 assert.equal(securityFields.Contact, 'mailto:contact@librecosta.com');
 assert.equal(securityFields['Preferred-Languages'], 'zh, en');
-assert.equal(securityFields.Canonical, `${siteOrigin}/.well-known/security.txt`);
+assert.equal(securityFields.Canonical, `${origin}/.well-known/security.txt`);
 assert(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(securityFields.Expires), 'RFC 3339 UTC expiry');
 const remaining = Date.parse(securityFields.Expires) - Date.now();
 assert(remaining > 0 && remaining <= 181 * 86400000, 'Security contact must be refreshed before its approximately 180-day expiry');
@@ -2755,7 +2807,7 @@ const expectedContentPaths = [
   ...publishedLocalePaths.map(({ props }) => localizedPath(staticPages.catalog, region, props.locale)),
   staticPages.about, staticPages.privacy, staticPages.terms,
 ];
-const expectedContentLinks = expectedContentPaths.map(path => siteOrigin + path);
+const expectedContentLinks = expectedContentPaths.map(path => origin + path);
 assert.equal(contentLinks.length, expectedContentLinks.length + 1, 'No duplicate or missing llms.txt links');
 assert.deepEqual(new Set(contentLinks), new Set([...expectedContentLinks, sourceRepositoryUrl]),
   'llms.txt lists the default-language tools, published language directories, project pages and GitHub');
