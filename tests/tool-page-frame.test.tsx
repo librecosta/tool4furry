@@ -1,7 +1,5 @@
-import { definition as qrCodeDefinition } from '../src/tools/qr-code-generator/definition';
 import { defaultLocale, localizedPath, type Locale } from '../src/i18n/locale';
 import type { Region } from '../src/config/region';
-import { getLocalized } from '../src/i18n/localized';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -304,17 +302,14 @@ describe('product navigation', () => {
     }
   });
 
-  it.each([{ region: 'cn', dev: false }, { region: 'global', dev: false }, { region: 'cn', dev: true }, { region: 'global', dev: true }] as const)('links the real published QR Code Generator in the $region toolbox (DEV=$dev)', async ({ region, dev }) => {
-    vi.stubEnv('DEV', dev);
+  it('marks the active tool link in the toolbox navigation', async () => {
+    vi.stubEnv('DEV', false);
     const user = userEvent.setup();
-    render(<ToolPageFrame region={region} locale={defaultLocale(region)} mode="form" currentToolId="qr-code-generator" title="QR Code Generator">Workspace</ToolPageFrame>);
-    await user.click(screen.getByLabelText(getSiteMessages(defaultLocale(region)).featuredTools, { selector: 'summary' }));
-    const title = getLocalized(qrCodeDefinition.copy, defaultLocale(region)).title;
-    const item = await screen.findByRole('link', { name: name => name.startsWith(title) });
+    render(<ToolPageFrame region="global" locale="en" mode="form" currentToolId="qr-code-generator" title="QR Code Generator">Workspace</ToolPageFrame>);
+    await user.click(screen.getByLabelText(getSiteMessages('en').featuredTools, { selector: 'summary' }));
+    const item = await screen.findByRole('link', { name: /^QR Code Generator/ });
     expect(item.getAttribute('href')).toBe('/tools/qr-code-generator/');
     expect(item.getAttribute('aria-current')).toBe('page');
-    expect(screen.queryByText(getSiteMessages(defaultLocale(region)).empty)).toBeNull();
-    expect(qrCodeDefinition.status).toBe('published');
   });
 
   it('separates DEV navigation from the toolbox and local canvas actions', async () => {

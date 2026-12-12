@@ -4,7 +4,7 @@ These local probes distinguish real decode and encode capability. The first meas
 
 ## Native capability probe
 
-From the repository root, run `python -m http.server 4387 --bind 127.0.0.1 --directory scripts/spikes` and open `http://127.0.0.1:4387/image-capabilities.html`. Select **Run local probe**. The [page](../../scripts/spikes/image-capabilities.html) tests browser-generated patterns and fixed [32×32 inputs](../../scripts/spikes/fixtures/). It has no dependency on the production UI or routes. The [encoding verdict](../../scripts/spikes/encoding-verdict.js) is also covered by [unit tests](../../tests/encoding-verdict.test.ts).
+From the repository root, run `python -m http.server 4387 --bind 127.0.0.1 --directory scripts/spikes` and open `http://127.0.0.1:4387/image-capabilities.html`. Select **Run local probe**. The [page](../../scripts/spikes/image-capabilities.html) tests browser-generated patterns and fixed [32×32 inputs](../../scripts/spikes/fixtures/). It has no dependency on the production UI or routes. The [encoding verdict](../../scripts/spikes/encoding-verdict.js) identifies the actual output format used by the encoder probe.
 
 | Requested format | Fixed sample decoded | Observed output |
 | --- | --- | --- |

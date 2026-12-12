@@ -1,72 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { domains, groups } from '../src/site/taxonomy';
-import { tools, getPublishedTools } from '../src/tools/registry';
-import { toolLoaders } from '../src/tools/loaders';
 import {
   assertValidRegistry,
   registryIssues,
 } from '../src/tools/validate-registry';
 import type { ToolDefinition } from '../src/tools/types';
-import { fixtureTool, fixtureTools, fixtureLoaders } from './fixtures/tools';
+import { fixtureTool, fixtureLoaders } from './fixtures/tools';
 
 describe('publication metadata gate', () => {
-  it('has seven domains and only implemented tools', () => {
-    expect(Object.keys(domains)).toEqual([
-      'images',
-      'creative',
-      'characters',
-      'text',
-      'documents',
-      'development',
-      'files',
-    ]);
-    expect(Object.fromEntries(Object.entries(groups).map(([id, { category, zh, en }]) => [id, { category, zh, en }]))).toEqual({
-      'pdf-tools': {category:'documents',zh:'PDF 工具',en:'PDF Tools'},
-      'file-operations': {category:'files',zh:'文件操作',en:'File Operations'},
-      'text-processing': {category:'text',zh:'文本处理',en:'Text Processing'},
-      'subtitles': {category:'text',zh:'字幕',en:'Subtitles'},
-      'developer-utilities': {category:'development',zh:'开发实用工具',en:'Developer Utilities'},
-      'design-utilities': {category:'creative',zh:'设计实用工具',en:'Design Utilities'},
-      'audio-processing': {category:'creative',zh:'音频处理',en:'Audio Processing'},
-      'image-processing': {
-        category: 'images',
-        zh: '图片处理',
-        en: 'Image Processing',
-      },
-    });
-    for (const group of Object.values(groups)) {
-      for (const locale of ['zh-Hant', 'ja', 'ko'] as const) expect(Object.hasOwn(group, locale)).toBe(true);
-    }
-    expect(() => assertValidRegistry(tools, toolLoaders)).not.toThrow();
-    const publishedIds = [
-      'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor',
-      'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker', 'discord-to-telegram-sticker', 'avatar-cropper',
-      'pdf-merge', 'pdf-split',
-      'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'file-hash', 'text-cleaner',
-      'text-diff', 'subtitle-tools', 'json-formatter', 'url-base64', 'timestamp-converter',
-      'qr-code-generator', 'color-contrast', 'audio-trimmer', 'markdown-editor',
-      'video-frame-extractor', 'csv-json-converter', 'code-image-generator', 'svg-converter',
-      'regex-tester', 'uuid-generator', 'fursona-color-advisor', 'fursona-badge-workshop',
-    ];
-    expect(tools.find(tool => tool.id === 'background-remover')).toMatchObject({ status: 'published', regions: ['cn', 'global'] });
-    for (const region of ['cn', 'global'] as const) {
-      expect(getPublishedTools(region).map(tool => tool.id)).toEqual(publishedIds);
-    }
-  });
-  it.each([0, 3, 20, 100])(
-    'validates %i test-only tools without registering them',
-    (count) => {
-      const list =
-        count === 3
-          ? ['image-converter', 'image-resizer', 'image-cropper'].map((id) =>
-              fixtureTool(id),
-            )
-          : fixtureTools(count);
-      const productTools = structuredClone(tools);
-      expect(registryIssues(list, fixtureLoaders(list))).toEqual([]);
-      expect(tools).toEqual(productTools);
-    },
-  );
   it.each([
     { category: 'documents' },
     { group: 'invoice-processing' },

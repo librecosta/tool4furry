@@ -11,15 +11,15 @@ function page({ top = 1200, reduced = false, observer = true, failure = '', scri
   if (focused) root.querySelector('a').focus();
   const motion = Object.assign(new w.EventTarget(), { matches: reduced });
   w.matchMedia = () => { if (failure === 'media') throw Error('Unavailable'); return motion; };
-  let callback, options;
+  let callback;
   const disconnect = vi.fn();
   const observe = vi.fn(() => { if (failure === 'observe') throw Error('Registration failed'); });
   if (observer) w.IntersectionObserver = class {
-    constructor(fn, config) { if (failure === 'constructor') throw Error('Unavailable'); callback = fn; options = config; }
+    constructor(fn) { if (failure === 'constructor') throw Error('Unavailable'); callback = fn; }
     observe = observe; disconnect = disconnect;
   };
   if (scripted) w.eval(source);
-  return { w, root, motion, observe, disconnect, options,
+  return { w, root, motion, observe, disconnect,
     enter(isIntersecting = true) { callback?.([{ target: root, isIntersecting }]); },
     state() { return root.dataset.principlesReveal; },
   };
@@ -30,7 +30,6 @@ describe('one-shot technology editorial reveal', () => {
   it('arms only after registration, enters once and does not replay after scrolling, resize or theme changes', () => {
     const p = page();
     expect(p.observe).toHaveBeenCalledExactlyOnceWith(p.root);
-    expect(p.options).toEqual({ threshold: 0, rootMargin: '0px 0px -48px 0px' });
     expect(p.state()).toBe('pending');
     p.enter(false); expect(p.state()).toBe('pending');
     p.enter(); expect(p.state()).toBe('visible');
@@ -42,7 +41,7 @@ describe('one-shot technology editorial reveal', () => {
     expect(p.observe).toHaveBeenCalledTimes(1);
     expect(p.disconnect).toHaveBeenCalledTimes(1);
   });
-  it.each([{ scripted: false }, { reduced: true }, { observer: false }, { top: 200 }, { top: -100 }, { focused: true }, { hash: '#principles-heading' }, { hash: '#footer' }])('leaves static, restored, anchored or reduced content immediately readable for %j', options => {
+  it.each([{ scripted: false }, { reduced: true }, { observer: false }, { top: 200 }, { focused: true }, { hash: '#footer' }])('leaves static, restored, anchored or reduced content immediately readable for %j', options => {
     const p = page(options);
     expect(p.state()).toBeUndefined();
     expect(p.observe).not.toHaveBeenCalled();

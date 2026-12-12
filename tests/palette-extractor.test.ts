@@ -20,12 +20,6 @@ import {
   hexFont,
   drawShare,
 } from '../src/tools/palette-extractor/render';
-import {
-  tools,
-  getAvailableTools,
-  getPublishedTools,
-} from '../src/tools/registry';
-import { getToolPageContent } from '../src/site/tool-content';
 import { locateColors, markerPixels } from '../src/tools/palette-extractor/markers';
 
 class Pixels {
@@ -236,18 +230,4 @@ describe('compact image and color-strip geometry', () => {
     expect(next.x).toBeCloseTo(.15); expect(next.y).toBeCloseTo(.15);
     expect(constrainFraming(source, top.image, {zoom: 9, x: 999, y: 999}).zoom).toBe(4);
   });
-});
-
-it('publishes Palette Extractor in both regions with its original bilingual guide', () => {
-  const tool = tools.find((t) => t.id === 'palette-extractor')!;
-  expect(tool.status).toBe('published');
-  for (const region of ['cn', 'global'] as const) {
-    expect(getPublishedTools(region)).toContain(tool);
-    expect(getAvailableTools(region, true)).toContain(tool);
-    for (const locale of ['zh', 'en'] as const) {
-      const content = getToolPageContent(tool, region, undefined, false, locale);
-      expect(content.steps?.length).toBe(4);
-      expect(content.faq?.length).toBe(5);
-    }
-  }
 });

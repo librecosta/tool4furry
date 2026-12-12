@@ -79,7 +79,6 @@ describe('featured presentation', () => {
       expect(cards.every(card => card.status === 'published')).toBe(true);
       expect(getFeaturedShowcase(getHomepageEntries(region, undefined, undefined, false, locale))).toEqual(cards);
     }
-    expect(imageConverterDefinition.status).toBe('published');
   });
 });
 

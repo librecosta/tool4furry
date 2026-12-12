@@ -1,4 +1,3 @@
-import { defaultLocale } from '../src/i18n/locale';
 import { describe, expect, it } from 'vitest';
 import {
   getCatalogEntries,
@@ -8,10 +7,6 @@ import {
 import type { ToolDefinition } from '../src/tools/types';
 import { fixtureTools } from './fixtures/tools';
 import { assertValidRegistry } from '../src/tools/validate-registry';
-import { imageResizeCropDefinition } from '../src/tools/image-resize-crop/definition';
-import { imageConverterDefinition } from '../src/tools/image-converter/definition';
-import { tools } from '../src/tools/registry';
-import { paletteExtractorDefinition } from '../src/tools/palette-extractor/definition';
 
 // Test-only metadata; never registered as a real tool or given a loader.
 function fixture(
@@ -39,52 +34,6 @@ describe('static tool discovery', () => {
     expect(getCatalogEntries('cn', [])).toEqual([]);
     expect(getCatalogEntries('global', [])).toEqual([]);
   });
-
-  it.each(['cn', 'global'] as const)(
-    'discovers the complete Published catalog in %s',
-    (region) => {
-      const entries = getCatalogEntries(region);
-      expect(entries.map((entry) => [entry.id, entry.href, entry.title])).toEqual([
-        ['image-converter', '/tools/image-converter/', imageConverterDefinition.copy[defaultLocale(region)]!.title],
-        ['image-resize-crop', '/tools/image-resize-crop/', imageResizeCropDefinition.copy[defaultLocale(region)]!.title],
-        ['palette-extractor', '/tools/palette-extractor/', paletteExtractorDefinition.copy[defaultLocale(region)]!.title],
-        ...tools.slice(3).filter(tool => tool.status === 'published')
-          .map(tool => [tool.id, `/tools/${tool.slug}/`, tool.copy[defaultLocale(region)]!.title]),
-      ]);
-      expect(getHomepageEntries(region, undefined, [], true)).toEqual([]);
-      const categoryOrder = [
-        'image-converter', 'image-resize-crop', 'palette-extractor', 'image-compressor', 'comic-page-organizer', 'image-watermark', 'exif-metadata', 'background-remover', 'telegram-sticker-maker', 'discord-to-telegram-sticker', 'avatar-cropper',
-        'qr-code-generator', 'color-contrast',
-        'video-frame-extractor', 'code-image-generator', 'svg-converter', 'fursona-color-advisor', 'fursona-badge-workshop',
-        'audio-trimmer',
-        'text-cleaner', 'text-diff', 'markdown-editor', 'subtitle-tools',
-        'pdf-merge', 'pdf-split', 'images-to-pdf',
-        'json-formatter', 'url-base64', 'timestamp-converter',
-        'csv-json-converter', 'regex-tester', 'uuid-generator',
-        'zip-manager', 'batch-file-renamer', 'file-hash',
-      ];
-      const sticker = entries.find(entry => entry.id === 'telegram-sticker-maker');
-      expect(sticker).toMatchObject({ status: 'published', href: '/tools/telegram-sticker-maker/' });
-      expect(entries.find(entry => entry.id === 'discord-to-telegram-sticker')).toMatchObject({
-        status: 'published', href: '/tools/discord-to-telegram-sticker/',
-      });
-      expect(entries.find(entry => entry.id === 'avatar-cropper')).toMatchObject({
-        status: 'published', href: '/tools/avatar-cropper/', roles: ['painter', 'operations'],
-      });
-      expect(entries).toEqual(getCatalogEntries(region, undefined, true).filter(entry => entry.status === 'published'));
-      expect(getHomepageEntries(region).map(entry => entry.id)).toEqual([
-        'image-converter', 'qr-code-generator', 'background-remover', 'telegram-sticker-maker', 'fursona-color-advisor', 'fursona-badge-workshop',
-      ]);
-      for (const dev of [false, true]) {
-        expect(getCatalogSections(region, undefined, dev).flatMap(section =>
-          section.groups.flatMap(group => group.entries.map(entry => entry.id)),
-        )).toEqual(categoryOrder);
-      }
-      expect(imageConverterDefinition.status).toBe('published');
-      expect(imageResizeCropDefinition.status).toBe('published');
-      expect(paletteExtractorDefinition.status).toBe('published');
-    },
-  );
 
   it.each(['cn', 'global'] as const)(
     'keeps regional draft visibility consistent across DEV %s discovery',

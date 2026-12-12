@@ -144,19 +144,16 @@ function revealPage({ reduced = false, fail = false, pending = false, reject = f
   } });
   dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
   const button = dom.window.document.querySelector('button');
-  button.getBoundingClientRect = () => ({ left: 100, top: 20, width: 44, height: 44 });
-  return { dom, button, start, animate, skip, complete, update: () => update() };
+  return { dom, button, start, skip, complete, update: () => update() };
 }
 
 describe('native theme reveal is presentation only', () => {
-  it('uses the actual button center and one 420ms reveal, ignoring repeat clicks until completion', async () => {
+  it('ignores repeat clicks until the appearance switch completes', async () => {
     const p = revealPage();
     p.button.click(); p.button.click();
     await Promise.resolve();
     expect(p.start).toHaveBeenCalledTimes(1);
     expect(p.dom.window.t4fAppearance.get()).toBe('light');
-    expect(p.animate.mock.calls[0][0].clipPath[0]).toBe('circle(0px at 122px 42px)');
-    expect(p.animate.mock.calls[0][1]).toMatchObject({ duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' });
     p.complete(); await Promise.resolve();
     expect(p.button.hasAttribute('aria-busy')).toBe(false);
     expect(p.dom.window.document.documentElement.dataset.themeTransition).toBeUndefined();

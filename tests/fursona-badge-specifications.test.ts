@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, NoColorSpace, Raycaster, RepeatWrapping, RGFormat, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { badgePhysical, setBadgeHole, type BadgeDocument } from '../src/tools/fursona-badge-workshop/badge-document';
@@ -65,8 +66,12 @@ it('generates deterministic linear surface maps with stronger relief and polish 
   const frost = createSurfaceMaps('frosted', 4);
   const repeated = createSurfaceMaps('frosted', 4);
   const grain = createSurfaceMaps('grain', 4);
-  expect(frost.normal.image.data).toEqual(repeated.normal.image.data);
-  expect(frost.roughness.image.data).toEqual(repeated.roughness.image.data);
+  const bytes = ({ image }: typeof frost.normal) => {
+    const data = image.data!;
+    return Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+  };
+  expect(bytes(frost.normal).equals(bytes(repeated.normal)), 'normal map bytes').toBe(true);
+  expect(bytes(frost.roughness).equals(bytes(repeated.roughness)), 'roughness map bytes').toBe(true);
   const relief = ({ normal }: typeof frost) => (normal.image.data as Uint8Array).reduce((total, value, index) =>
     index % 4 === 2 ? total + 255 - value : total, 0);
   const smoothestCrest = ({ roughness }: typeof frost) => (roughness.image.data as Uint8Array).reduce((minimum, value, index) =>
