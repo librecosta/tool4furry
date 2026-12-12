@@ -1,6 +1,6 @@
 # Deployment
 
-CN and Global are independent Astro static builds from the `librecosta/tool4furry` repository root. Integrate through `develop` → `pre-master` → `master`. GitHub Actions verifies both builds on Node.js 24. The canonical origins are [tool4furry.cn](https://tool4furry.cn/) on EdgeOne Makers and [tool4furry.com](https://tool4furry.com/) on Cloudflare Workers Static Assets.
+CN and Global are independent Astro static builds from the `librecosta/tool4furry` repository root. Follow the [integration flow in the Playbook](../.agents/playbook.md#delivery-and-releases). GitHub Actions verifies the two regional artifacts in separate Node.js 24 matrix entries. The canonical origins are [tool4furry.cn](https://tool4furry.cn/) on EdgeOne Makers and [tool4furry.com](https://tool4furry.com/) on Cloudflare Workers Static Assets.
 
 | Setting | Global · Cloudflare Workers Builds | CN · EdgeOne Makers |
 | --- | --- | --- |

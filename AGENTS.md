@@ -38,4 +38,4 @@ Inspect the relevant source, configuration, tests and real behavior. Implementat
 
 ## Verification
 
-Use the project's pnpm scripts and choose verification appropriate to the change. [Playbook](.agents/playbook.md) describes local services, checks, builds and delivery. `pnpm check`, `pnpm i18n:check`, `pnpm test`, `pnpm build:cn` and `pnpm build:global` are the full engineering verification commands.
+Choose verification that exercises the change. Use the [Playbook](.agents/playbook.md#verification) for test ownership, local commands and full integration checks.
