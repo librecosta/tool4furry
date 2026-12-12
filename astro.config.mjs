@@ -41,7 +41,7 @@ function guardTranslationProjection(worker = false) {
           if (!removalRuntimeAvailable &&
               /\/src\/tools\/background-remover\/(?!definition\.ts$)|\/node_modules\/onnxruntime-web\//.test(source))
             this.error('Background removal runtime without a published consumer in ' + chunk.fileName + ': ' + source);
-          if (/\/src\/(?:i18n\/(?:resources(?:\.ts|\/)|messages\.ts$|tool-messages\.ts$)|site\/(?:localized\/|(?:catalog-copy|information-content|tool-content|role-labels)\.ts$))/.test(source))
+          if (/\/src\/(?:i18n\/(?:resources(?:\.ts|\/)|messages\.ts$|tool-messages\.ts$)|site\/(?:localized\/|(?:[\w-]+-content|catalog-copy|role-labels)\.ts$))/.test(source))
             this.error('Build-only language data in ' + chunk.fileName + ': ' + source);
         }
       }
