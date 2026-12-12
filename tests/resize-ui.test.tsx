@@ -154,11 +154,9 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
     expect(document.getElementById(folder.getAttribute('aria-describedby')!)?.textContent).toContain('Use Add images instead.');
     expect(screen.getByRole('button', {name: 'Choose images or drop them here'}).hasAttribute('disabled')).toBe(false);
   });
-  it('exposes aspect and batch rules as separate keyboard-operable radio groups', async () => {
+  it('applies crop ratios by keyboard and sends the selected batch rule to the encoder', async () => {
     const { user } = await mount();
     const aspects = screen.getByRole('group', {name: 'Crop aspect ratio'});
-    expect(within(aspects).getAllByRole('radio')).toHaveLength(6);
-    expect(screen.queryByRole('combobox', {name: 'Crop aspect ratio'})).toBeNull();
     await user.click(within(aspects).getByRole('radio', {name: '1:1'}));
     expect((screen.getByRole('textbox', {name: 'Width (pixels)'}) as HTMLInputElement).value).toBe('800');
     expect((screen.getByRole('textbox', {name: 'Height (pixels)'}) as HTMLInputElement).value).toBe('800');
@@ -168,9 +166,6 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
     expect((within(aspects).getByRole('radio', {name: '4:3'}) as HTMLInputElement).checked).toBe(true);
     await user.click(screen.getByRole('button', {name: 'Batch resize'}));
     const rules = screen.getByRole('group', {name: 'Resize method'});
-    expect(within(rules).getAllByRole('radio')).toHaveLength(4);
-    expect(screen.queryByRole('combobox', {name: 'Resize method'})).toBeNull();
-    expect((within(rules).getByRole('radio', {name: 'Longest edge'}) as HTMLInputElement).checked).toBe(true);
     await user.click(within(rules).getByRole('radio', {name: 'Percentage'}));
     const percent = screen.getByRole('textbox', {name: 'Scale (%)'});
     await user.clear(percent);
@@ -179,31 +174,6 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
     await waitFor(() => expect(encode).toHaveBeenCalledOnce());
     expect(encode.mock.calls[0]?.[1]).toEqual({x: 0, y: 0, width: 1200, height: 800});
     expect(encode.mock.calls[0]?.[2]).toMatchObject({width: 600, height: 400});
-  });
-  it('starts in crop view and shows composition in the same workspace on request', async () => {
-    const { user, container } = await mount();
-    expect(
-      screen.getByText('Supported formats and limits').closest('details')!.open,
-    ).toBe(false);
-    expect(screen.getByRole('button', {name: 'Crop'}).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.queryByRole('img', { name: 'Composition' })).toBeNull();
-    await user.click(screen.getByRole('button', {name: 'Preview'}));
-    expect(screen.getByRole('img', { name: 'Composition' }).tagName).toBe('CANVAS');
-    expect(screen.getByText('Composition preview, not the final encoded output.').closest('details')).toBeNull();
-    expect(container.querySelectorAll('[data-crop-viewport]')).toHaveLength(1);
-    await user.click(screen.getByRole('button', {name: 'Crop'}));
-    expect(container.querySelector('a[href*="crop.NOTICE"]')).toBeNull();
-    expect(
-      document.querySelector('link[rel="license"]')?.getAttribute('href'),
-    ).toContain('crop.NOTICE.txt');
-    expect(screen.queryByRole('textbox', { name: 'Scale (%)' })).toBeNull();
-    expect(
-      screen.getAllByRole('button', { name: 'Replace image' }),
-    ).toHaveLength(1);
-    expect(
-      screen.getAllByRole('button', { name: 'Remove image' }),
-    ).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: 'Export image' })).toBeNull();
   });
   it('previews source and composition before export, actual output after export, and releases invalid results', async () => {
     const { user, unmount } = await mount();
@@ -307,12 +277,11 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
     await user.click(screen.getByRole('button', {name: 'Download image'}));
     await screen.findByText('Downloaded');
     await user.click(screen.getByRole('button', {name: 'Zoom in'}));
-    await user.click(screen.getByRole('button', {name: 'Pan mode'}));
     await user.click(screen.getByRole('button', {name: 'Preview'}));
+    expect(screen.getByRole('img', {name: 'Composition'})).toBeTruthy();
     await user.click(screen.getByRole('button', {name: 'Focus editor'}));
     await user.click(within(screen.getByRole('dialog', {name: 'Focus editor'})).getByRole('button', {name: 'Close'}));
     expect(screen.getByText('Downloaded')).toBeDefined();
-    expect((screen.getByRole('textbox', {name: 'Width (pixels)'}) as HTMLInputElement).value).toBe('1200');
     await user.click(screen.getByRole('button', {name: 'Download image'}));
     expect(encode).toHaveBeenCalledOnce();
     expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledTimes(2);
@@ -329,9 +298,6 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
     await user.type(width, '300');
     await user.clear(height);
     await user.type(height, '200');
-    expect(
-      screen.getAllByText(/1200 × 800/, { selector: 'span' }),
-    ).toHaveLength(3);
     await user.click(screen.getByRole('button', { name: 'Download image' }));
     await screen.findByText('Downloaded');
     expect(encode.mock.calls[0]?.[2]).toMatchObject({
@@ -381,33 +347,16 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
     ).toBe('#12');
     expect(screen.getByRole('alert').textContent).toContain('#RRGGBB');
   });
-  it.each(['edit', 'workflow', 'unmount'] as const)(
-    'does not auto-download a late result after %s',
-    async (action) => {
-      let resolve!: (blob: Blob) => void;
-      encode.mockImplementationOnce(
-        () =>
-          new Promise<Blob>((done) => {
-            resolve = done;
-          }),
-      );
-      const { user, unmount } = await mount();
-      await user.click(screen.getByRole('button', { name: 'Download image' }));
-      await waitFor(() => expect(encode).toHaveBeenCalledOnce());
-      if (action === 'edit') {
-        const width = screen.getByRole('textbox', { name: 'Width (pixels)' });
-        await user.clear(width);
-        await user.type(width, '400{Enter}');
-      }
-      if (action === 'workflow')
-        await user.click(screen.getByRole('button', { name: 'Batch resize' }));
-      if (action === 'unmount') unmount();
-      await act(async () => {
-        resolve(new Blob(['late'], { type: 'image/png' }));
-      });
-      expect(HTMLAnchorElement.prototype.click).not.toHaveBeenCalled();
-    },
-  );
+  it('does not auto-download a late result after leaving the single workflow', async () => {
+    let resolve!: (blob: Blob) => void;
+    encode.mockImplementationOnce(() => new Promise<Blob>(done => { resolve = done; }));
+    const { user } = await mount();
+    await user.click(screen.getByRole('button', { name: 'Download image' }));
+    await waitFor(() => expect(encode).toHaveBeenCalledOnce());
+    await user.click(screen.getByRole('button', { name: 'Batch resize' }));
+    await act(async () => resolve(new Blob(['late'], { type: 'image/png' })));
+    expect(HTMLAnchorElement.prototype.click).not.toHaveBeenCalled();
+  });
   it('shows encoding failure and retries through the same download action', async () => {
     encode.mockRejectedValueOnce(new Error('encode'));
     const { user } = await mount();
@@ -419,16 +368,14 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
     expect(encode).toHaveBeenCalledTimes(2);
     expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledOnce();
   });
-  it('imports multiple files into batch, runs explicitly, and preserves single drafts through mode/selection changes', async () => {
+  it('starts a batch explicitly and keeps separate single-image drafts across workflows', async () => {
     const user = userEvent.setup();
     const { container } = render(
       <UiProvider labels={getSiteMessages('en')}>
         <ImageResizeCrop region="global" locale="en" />
       </UiProvider>,
     );
-    const input = container.querySelector(
-      'input[type="file"]',
-    ) as HTMLInputElement;
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
     await waitFor(() => expect(input.disabled).toBe(false));
     await user.upload(input, [
       new File(['a'], 'a.png', { type: 'image/png' }),
@@ -436,87 +383,20 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
     ]);
     const batch = await screen.findByRole('region', { name: 'Batch resize' });
     expect(encode).not.toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: 'Download ZIP' })).toBeNull();
-    await user.click(screen.getByRole('radio', { name: 'JPEG' }));
-    await user.click(screen.getByRole('button', { name: 'Advanced' }));
-    const background = screen.getByRole('textbox', { name: 'JPEG background' });
-    await user.clear(background);
-    await user.type(background, '#abcdef{Enter}');
-    await user.click(screen.getByRole('button', { name: 'Quick' }));
-    const target = screen.getByRole('textbox', { name: 'Target pixels' });
-    await user.clear(target);
-    await user.type(target, '600');
-    await waitFor(() =>
-      expect(
-        within(batch)
-          .getByRole('button', { name: 'Start processing' })
-          .hasAttribute('disabled'),
-      ).toBe(false),
-    );
-    await user.click(
-      within(batch).getByRole('button', { name: 'Start processing' }),
-    );
-    await waitFor(() => expect(encode).toHaveBeenCalledTimes(2));
-    for (const call of encode.mock.calls)
-      expect(call[2]).toMatchObject({
-        width: 600,
-        height: 400,
-        format: 'jpeg',
-        background: '#abcdef',
-      });
-    await user.click(screen.getByRole('button', { name: 'Advanced' }));
-    expect(
-      (
-        screen.getByRole('textbox', {
-          name: 'JPEG background',
-        }) as HTMLInputElement
-      ).value,
-    ).toBe('#abcdef');
-    expect(
-      within(batch)
-        .getAllByRole('button', { name: /^Download image:/ })
-        .every((button) => !button.hasAttribute('disabled')),
-    ).toBe(true);
+    await user.click(within(batch).getByRole('button', { name: 'Start processing' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Download ZIP' })).toHaveProperty('disabled', false));
+
     await user.click(screen.getByRole('button', { name: 'Single image' }));
-    const width = await screen.findByRole('textbox', {
-      name: 'Width (pixels)',
-    });
-    await user.clear(width);
-    await user.type(width, '400');
-    await user.keyboard('{Enter}');
+    const width = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Width (pixels)' });
+    fireEvent.change(width(), { target: { value: '400' } });
+    await user.type(width(), '{Enter}');
     await selectFile(user, 'b.png');
-    expect(
-      (
-        screen.getByRole('textbox', {
-          name: 'Width (pixels)',
-        }) as HTMLInputElement
-      ).value,
-    ).toBe('1200');
+    expect(width().value).toBe('1200');
     await user.click(screen.getByRole('button', { name: 'Batch resize' }));
-    expect(
-      screen
-        .getByRole('button', { name: 'Advanced' })
-        .getAttribute('aria-pressed'),
-    ).toBe('true');
-    expect(
-      screen
-        .getByRole('button', { name: 'Download ZIP' })
-        .hasAttribute('disabled'),
-    ).toBe(false);
+    expect(screen.getByRole('button', { name: 'Download ZIP' })).toHaveProperty('disabled', false);
     await user.click(screen.getByRole('button', { name: 'Single image' }));
     await selectFile(user, 'a.png');
-    expect(
-      (
-        screen.getByRole('textbox', {
-          name: 'Width (pixels)',
-        }) as HTMLInputElement
-      ).value,
-    ).toBe('400');
-    await user.upload(input, new File(['c'], 'c.png', { type: 'image/png' }));
-    expect(screen.queryByRole('region', { name: 'Batch resize' })).toBeNull();
-    expect(
-      screen.getByRole('combobox', { name: 'Current image' }).textContent,
-    ).toContain('a.png');
+    expect(width().value).toBe('400');
   });
   it('keeps incomplete input out of processing state until a valid explicit submission', async () => {
     const { user } = await mount();

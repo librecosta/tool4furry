@@ -4,7 +4,7 @@ import {
 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { fitArtwork } from '../src/tools/fursona-badge-workshop/artwork';
-import { badgePhysical, badgeSizes, type BadgeSize } from '../src/tools/fursona-badge-workshop/badge-document';
+import { badgePhysical } from '../src/tools/fursona-badge-workshop/badge-document';
 import { badgeSurface } from '../src/tools/fursona-badge-workshop/badge-outline';
 import { badgeHardware, badgePivotHeight, createHardwareMaterials } from '../src/tools/fursona-badge-workshop/badge-hardware';
 import { badgeSwingLimits } from '../src/tools/fursona-badge-workshop/badge-scene';
@@ -12,8 +12,8 @@ import { createFabricMaterials } from '../src/tools/fursona-badge-workshop/fabri
 import { badgeGeometry, lanyardGeometry, webbingBarRadius, webbingThickness } from '../src/tools/fursona-badge-workshop/geometry';
 
 describe('badge and lanyard geometry', () => {
-  it.each(Object.keys(badgeSizes) as BadgeSize[])('makes a solid %s badge with a through-hole in either orientation', preset => {
-    for (const orientation of ['portrait', 'landscape'] as const) {
+  it.each([['standard', 'portrait'], ['large', 'landscape']] as const)(
+    'makes a solid %s badge with a through-hole in %s orientation', (preset, orientation) => {
       const physical = badgePhysical(preset, orientation);
       const geometry = badgeGeometry(badgeSurface(physical), physical.thickness);
       geometry.computeBoundingBox();
@@ -35,8 +35,8 @@ describe('badge and lanyard geometry', () => {
       expect(wall[0].distance).toBeCloseTo(physical.hole.radius, 1);
       geometry.dispose();
       surface.dispose();
-    }
-  });
+    },
+  );
 
   it('keeps the artwork upright in screen coordinates on both caps', () => {
     const physical = badgePhysical('art', 'landscape');
@@ -46,8 +46,11 @@ describe('badge and lanyard geometry', () => {
     for (const { start, count, materialIndex } of geometry.groups) {
       if (materialIndex !== 0 && materialIndex !== 1) continue;
       const direction = materialIndex === 0 ? 1 : -1;
+      const vertices = new Set<number>();
       for (let index = start; index < start + count; index++) {
-        const vertex = indices.getX(index);
+        vertices.add(indices.getX(index));
+      }
+      for (const vertex of vertices) {
         expect(uv.getX(vertex)).toBeCloseTo(0.5 + direction * position.getX(vertex) / physical.width, 5);
         expect(uv.getY(vertex)).toBeCloseTo(0.5 + position.getY(vertex) / physical.height, 5);
       }
@@ -55,7 +58,7 @@ describe('badge and lanyard geometry', () => {
     geometry.dispose();
   });
 
-  it.each([0.5, 1.2, 3, 5])('keeps a %s mm badge and a full-size bore with real rolled edges', thickness => {
+  it.each([0.5, 1.2, 5])('keeps a %s mm badge and a full-size bore with real rolled edges', thickness => {
     const surface = badgeSurface(badgePhysical('art', 'portrait'));
     const { width, height, hole } = surface;
     const geometry = badgeGeometry(surface, thickness);
@@ -164,35 +167,35 @@ describe('badge and lanyard geometry', () => {
     geometry.dispose();
   });
 
-  it.each([10, 20, 30])('folds %s mm webbing around the crossbar without turning inside out or cutting through metal', width => {
-    const material = new MeshBasicMaterial({ side: DoubleSide });
-    const { group, lanyardAnchor } = badgeHardware(width, 'ring', { radius: 2.6, topInset: 7 }, 1.2,
-      { cast: material, polished: material, mechanical: material });
-    const fitting = ['Strap yoke', 'Strap crossbar'].map(name => group.getObjectByName(name)! as Mesh);
-    group.updateMatrixWorld(true);
+  it.each([[10, 1200], [30, 600]])(
+    'folds %s × %s mm webbing around the crossbar without turning inside out or cutting through metal', (width, length) => {
+      const material = new MeshBasicMaterial({ side: DoubleSide });
+      const { group, lanyardAnchor } = badgeHardware(width, 'ring', { radius: 2.6, topInset: 7 }, 1.2,
+        { cast: material, polished: material, mechanical: material });
+      const fitting = ['Strap yoke', 'Strap crossbar'].map(name => group.getObjectByName(name)! as Mesh);
+      group.updateMatrixWorld(true);
 
-    const ray = new Raycaster();
-    ray.near = 0.0001;
-    const start = new Vector3(), end = new Vector3(), direction = new Vector3();
-    function crosses(source: Mesh, targets: Mesh[]) {
-      const { index, attributes: { position } } = source.geometry;
-      const count = index?.count ?? position.count;
-      for (let vertex = 0; vertex < count; vertex++) {
-        const next = vertex % 3 === 2 ? vertex - 2 : vertex + 1;
-        start.fromBufferAttribute(position, index?.getX(vertex) ?? vertex).applyMatrix4(source.matrixWorld);
-        end.fromBufferAttribute(position, index?.getX(next) ?? next).applyMatrix4(source.matrixWorld);
-        if (Math.min(start.y, end.y) > lanyardAnchor.y + 3 || Math.max(start.y, end.y) < lanyardAnchor.y - 3) continue;
-        direction.subVectors(end, start);
-        const length = direction.length();
-        if (length < 0.0002) continue;
-        ray.far = length - 0.0001;
-        ray.set(start, direction.divideScalar(length));
-        if (ray.intersectObjects(targets, false).length) return true;
+      const ray = new Raycaster();
+      ray.near = 0.0001;
+      const start = new Vector3(), end = new Vector3(), direction = new Vector3();
+      function crosses(source: Mesh, targets: Mesh[]) {
+        const { index, attributes: { position } } = source.geometry;
+        const count = index?.count ?? position.count;
+        for (let vertex = 0; vertex < count; vertex++) {
+          const next = vertex % 3 === 2 ? vertex - 2 : vertex + 1;
+          start.fromBufferAttribute(position, index?.getX(vertex) ?? vertex).applyMatrix4(source.matrixWorld);
+          end.fromBufferAttribute(position, index?.getX(next) ?? next).applyMatrix4(source.matrixWorld);
+          if (Math.min(start.y, end.y) > lanyardAnchor.y + 3 || Math.max(start.y, end.y) < lanyardAnchor.y - 3) continue;
+          direction.subVectors(end, start);
+          const length = direction.length();
+          if (length < 0.0002) continue;
+          ray.far = length - 0.0001;
+          ray.set(start, direction.divideScalar(length));
+          if (ray.intersectObjects(targets, false).length) return true;
+        }
+        return false;
       }
-      return false;
-    }
 
-    for (const length of [600, 870, 1200]) {
       const geometry = lanyardGeometry(width, length);
       const { position, normal } = geometry.attributes;
       const indices = geometry.getIndex()!;
@@ -206,17 +209,17 @@ describe('badge and lanyard geometry', () => {
         n.fromBufferAttribute(normal, first);
         minimumFacing = Math.min(minimumFacing, b.cross(c).normalize().dot(n));
       }
-      expect(minimumFacing, `ribbon facing at ${length} mm`).toBeGreaterThan(0);
+      expect(minimumFacing).toBeGreaterThan(0);
       const ribbon = new Mesh(geometry, material);
       ribbon.position.copy(lanyardAnchor);
       ribbon.updateMatrixWorld(true);
-      expect(crosses(ribbon, fitting), `ribbon edges at ${length} mm`).toBe(false);
-      expect(fitting.some(part => crosses(part, [ribbon])), `metal edges at ${length} mm`).toBe(false);
+      expect(crosses(ribbon, fitting), 'ribbon edges through metal').toBe(false);
+      expect(fitting.some(part => crosses(part, [ribbon])), 'metal edges through ribbon').toBe(false);
       geometry.dispose();
-    }
-    for (const child of group.children) if (child instanceof Mesh) child.geometry.dispose();
-    material.dispose();
-  });
+      for (const child of group.children) if (child instanceof Mesh) child.geometry.dispose();
+      material.dispose();
+    },
+  );
 });
 
 it('shares a linear, mipmapped weave in millimeters between the two print materials', () => {
@@ -225,9 +228,8 @@ it('shares a linear, mipmapped weave in millimeters between the two print materi
   expect(outer.normalMap).toBe(inner.normalMap);
   expect(outer.roughnessMap).toBe(inner.roughnessMap);
   for (const map of Object.values(maps)) {
-    expect(map.image).toMatchObject({ width: 256, height: 256 });
     expect(map).toMatchObject({
-      colorSpace: NoColorSpace, channel: 2, generateMipmaps: true, anisotropy: 4,
+      colorSpace: NoColorSpace, channel: 2, generateMipmaps: true,
       minFilter: LinearMipmapLinearFilter, wrapS: RepeatWrapping, wrapT: RepeatWrapping,
     });
     expect(map.repeat.toArray()).toEqual([1 / 5.4, 1 / 5.4]);

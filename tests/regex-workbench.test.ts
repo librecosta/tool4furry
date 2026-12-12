@@ -39,6 +39,7 @@ describe('native JavaScript matching', () => {
     });
     expect(() => run({ flags: 'uv' })).toThrow('flags');
     expect(() => run({ flags: 'dgdd' })).toThrow('flags');
+    expect(() => run({ pattern: '[' })).toThrow('syntax');
   });
 });
 

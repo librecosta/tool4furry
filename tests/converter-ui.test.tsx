@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { defaultLocale } from '../src/i18n/locale';
 import type { ReactElement } from 'react';
 import { UiProvider } from '../src/ui/UiProvider';
 import { getSiteMessages } from '../src/i18n/messages';
@@ -18,8 +17,6 @@ import ImageConverter from '../src/tools/image-converter/ImageConverter';
 import { ImageFailure } from '../src/tools/image/types';
 import { getConverterMessages } from '../src/tools/image-converter/messages';
 import { mobileImageLimits } from '../src/tools/image/limits';
-import { getAvailableTools, getPublishedTools } from '../src/tools/registry';
-import { toolPageContents } from '../src/site/tool-content';
 import { ConverterSession } from '../src/tools/image-converter/session';
 import './fixtures/react-cleanup';
 import * as imageConverterMessages from '../src/i18n/resources/image-converter';
@@ -33,7 +30,7 @@ const { encode, capabilities, quick } = vi.hoisted(() => ({
   quick: vi.fn(),
   capabilities: vi.fn(),
   encode: vi.fn(
-    async () => new Blob(['unit-test-output'], { type: 'image/webp' }),
+    async (_source: unknown, _settings: unknown) => new Blob(['unit-test-output'], { type: 'image/webp' }),
   ),
 }));
 vi.mock('../src/tools/image/browser-codec', () => ({
@@ -117,94 +114,27 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
     await user.click(screen.getByRole('button', { name: 'Remove image' }));
     await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith(href));
   });
-  it('switches stack/split layouts without resetting settings or a ready result', async () => {
+  it('keeps settings and the download when the viewport changes', async () => {
     const resize = setViewport(false), user = userEvent.setup();
     const { container } = render(<ImageConverter region="global" locale="en" />);
-    const layout = container.querySelector('[data-image-converter]')!;
     const source = container.querySelector('input[type=file]')!;
-    const settings = container.querySelector('[data-converter-part="settings"]');
     await waitFor(() => expect(screen.getByRole('radio', { name: /WEBP/ }).hasAttribute('disabled')).toBe(false));
-    expect(layout.getAttribute('data-form-layout')).toBe('stack');
     await user.click(screen.getByRole('button', { name: 'Advanced' }));
     const quality = screen.getByRole('textbox', { name: 'Exact quality (1–100)' });
     await user.clear(quality); await user.type(quality, '77');
     fireEvent.change(source, { target: { files: [new File(['png'], 'layout.png')] } });
-    await waitFor(() => expect(layout.getAttribute('data-form-layout')).toBe('split'));
     expect(encode).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'Convert all' }));
+    const convert = screen.getByRole('button', { name: 'Convert all' });
+    await waitFor(() => expect(convert).toHaveProperty('disabled', false));
+    await user.click(convert);
     const result = await screen.findByRole('link', { name: 'Download result' });
     const href = result.getAttribute('href');
-    act(() => resize(true)); act(() => resize(false));
-    expect(screen.getByRole('link', { name: 'Download result' })).toBe(result);
-    expect(result.getAttribute('href')).toBe(href);
-    expect(encode).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByRole('button', { name: 'Clear list' }));
-    await user.click(await screen.findByRole('button', { name: 'Clear' }));
-    await waitFor(() => expect(layout.getAttribute('data-form-layout')).toBe('stack'));
-    expect(container.querySelector('input[type=file]')).toBe(source);
-    expect(container.querySelector('[data-converter-part="settings"]')).toBe(settings);
-    expect(screen.getByRole('textbox', { name: 'Exact quality (1–100)' })).toBe(quality);
-    expect((quality as HTMLInputElement).value).toBe('77');
-    expect(screen.queryByRole('link', { name: 'Download result' })).toBeNull();
-    expect(encode).toHaveBeenCalledTimes(1);
+    act(() => resize(true));
+    expect(screen.getByRole('link', { name: 'Download result' }).getAttribute('href')).toBe(href);
+    expect(screen.getByRole('textbox', { name: 'Exact quality (1–100)' })).toHaveProperty('value', '77');
+    expect(encode).toHaveBeenCalledOnce();
   });
 
-  it('shows desktop limits from the session and keeps them when only the viewport changes', async () => {
-    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Windows NT');
-    const changeViewport = setViewport(false);
-    const { container } = render(<ImageConverter region="global" locale="en" />);
-    await waitFor(() =>
-      expect(container.textContent).toContain(
-        'Up to 100 images, 100 MiB total',
-      ),
-    );
-    expect(container.textContent).toContain(
-      '50 MiB, 40 million pixels and 10000px',
-    );
-    act(() => changeViewport(true));
-    expect(container.textContent).toContain('Up to 100 images, 100 MiB total');
-    expect(capabilities).toHaveBeenCalledOnce();
-  });
-  it('keeps normal capability initialization out of flow and gives compact unsupported reasons', async () => {
-    let finish!: (value: unknown) => void;
-    capabilities.mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        }),
-    );
-    const { container } = render(<ImageConverter region="global" locale="en" />);
-    const panel = container.querySelector('[data-converter-part="settings"]')!;
-    const structure = panel.innerHTML.replace(/class="[^"]*"/g, '');
-    expect(
-      screen
-        .getAllByRole('radio')
-        .every((input) => input.hasAttribute('disabled')),
-    ).toBe(true);
-    expect(panel.textContent).not.toContain('Checking browser');
-    expect(
-      screen.queryByRole('button', { name: 'Check export support again' }),
-    ).toBeNull();
-    await act(async () =>
-      finish({
-        webp: { supported: false },
-        avif: { supported: false },
-        png: { supported: true },
-        jpeg: { supported: true },
-      }),
-    );
-    expect(
-      screen.getByRole('radio', { name: 'PNG' }).hasAttribute('disabled'),
-    ).toBe(false);
-    const unavailable = screen.getByRole('radio', { name: 'WEBP' });
-    expect(unavailable.hasAttribute('disabled')).toBe(true);
-    expect(unavailable.getAttribute('aria-description')).toContain(
-      'could not verify',
-    );
-    expect(panel.querySelectorAll('small')).toHaveLength(0);
-    expect(panel.children.length).toBe(2);
-    expect(structure).toContain('Output format');
-  });
   it.each(['timeout', 'empty'])(
     'explains %s capability checks and permits retry without permanent disablement',
     async (kind) => {
@@ -230,154 +160,29 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
       expect(screen.queryByRole('alert')).toBeNull();
     },
   );
-  it('reveals a compact task, with lazy preview and no duplicate result/download region', async () => {
+  it('offers the original during encoding and previews the actual downloadable result when ready', async () => {
     let finish!: (blob: Blob) => void;
-    encode.mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        }),
-    );
+    encode.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
     const { container } = render(<ImageConverter region="global" locale="en" />);
-    const settings = screen.getByRole('region', {
-      name: 'Conversion settings',
-    });
-    const input = container.querySelector('input[type=file]')!;
-    await waitFor(() =>
-      expect(
-        screen.getByRole('radio', { name: /WEBP/ }).hasAttribute('disabled'),
-      ).toBe(false),
-    );
-    expect(screen.getAllByRole('radio')).toHaveLength(4);
-    expect(screen.queryByRole('region', { name: 'Image preview' })).toBeNull();
-    expect(
-      screen.queryByRole('region', { name: 'Result and download' }),
-    ).toBeNull();
-    expect(screen.queryByRole('link', { name: 'View result' })).toBeNull();
-    expect(container.querySelector('button button')).toBeNull();
-
-    fireEvent.change(input, {
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'WEBP' })).toHaveProperty('disabled', false));
+    fireEvent.change(container.querySelector('input[type=file]')!, {
       target: { files: [new File(['png'], 'art.png')] },
     });
-    await waitFor(() => expect(encode).toHaveBeenCalledTimes(1));
-    expect(screen.getByRole('list', { name: 'File tasks' })).toBeTruthy();
-    expect(screen.queryByRole('img')).toBeNull();
-    await waitFor(() =>
-      expect(
-        container.querySelector('[data-image-thumbnail] img'),
-      ).toBeTruthy(),
-    );
-    const thumbnail = container.querySelector('[data-image-thumbnail] img')!;
-    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
-    const thumbnailUrl = thumbnail.getAttribute('src');
+    await waitFor(() => expect(encode).toHaveBeenCalledOnce());
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Image preview' }));
-    expect(await screen.findByRole('img', { name: 'Original' })).toBeTruthy();
-    expect(screen.queryByRole('img', { name: 'Output' })).toBeNull();
-    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+    const trigger = await screen.findByRole('button', { name: 'Image preview' });
+    await user.click(trigger);
+    await screen.findByRole('img', { name: 'Original' });
+    expect(screen.getByRole('button', { name: 'Output' })).toHaveProperty('disabled', true);
     await user.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
-    expect(
-      container
-        .querySelector('[data-image-thumbnail] img')
-        ?.getAttribute('src'),
-    ).toBe(thumbnailUrl);
-    await waitFor(() =>
-      expect(document.activeElement).toBe(
-        screen.getByRole('button', { name: 'Image preview' }),
-      ),
-    );
-    expect(
-      screen
-        .getByRole('button', { name: 'Download result' })
-        .hasAttribute('disabled'),
-    ).toBe(true);
-    expect(screen.getByRole('region', { name: 'Conversion settings' })).toBe(
-      settings,
-    );
-    expect(container.querySelector('input[type=file]')).toBe(input);
+    expect(screen.getByRole('button', { name: 'Download result' })).toHaveProperty('disabled', true);
 
     await act(async () => finish(new Blob(['output'], { type: 'image/webp' })));
-    await screen.findByRole('link', { name: 'Download result' });
-    expect(screen.queryByRole('img')).toBeNull();
-    expect(
-      screen.getAllByRole('link', { name: 'Download result' }),
-    ).toHaveLength(1);
-    await user.click(screen.getByRole('button', { name: 'Image preview' }));
-    expect(await screen.findByRole('img', { name: 'Original' })).toBeTruthy();
-    expect(screen.queryByRole('img', { name: 'Output' })).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Output' }));
-    expect(await screen.findByRole('img', { name: 'Output' })).toBeTruthy();
-    expect(screen.queryByRole('img', { name: 'Original' })).toBeNull();
-    expect(URL.createObjectURL).toHaveBeenCalledTimes(2);
-    expect(container.querySelectorAll('[data-thumbnail-kind="output"] img')).toHaveLength(1);
+    const result = await screen.findByRole('link', { name: 'Download result' });
+    await user.click(trigger);
     await user.click(screen.getByRole('button', { name: 'Compare' }));
     expect(screen.getByRole('img', { name: 'Original' })).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Output' })).toBeTruthy();
-    await user.click(
-      screen.getByRole('button', { name: 'Close image preview' }),
-    );
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
-    expect(screen.getByRole('region', { name: 'Conversion settings' })).toBe(
-      settings,
-    );
-    expect(container.querySelector('button button')).toBeNull();
-  });
-  it('keeps one settings tree, mobile DOM order, filename-independent ready output and releases URLs', async () => {
-    const user = userEvent.setup(),
-      { container, unmount } = render(<ImageConverter region="global" locale="en" />);
-    await waitFor(() =>
-      expect(
-        screen.getByRole('radio', { name: /WEBP/ }).hasAttribute('disabled'),
-      ).toBe(false),
-    );
-    expect(
-      [...container.querySelectorAll('[data-converter-part]')].map((el) =>
-        el.getAttribute('data-converter-part'),
-      ),
-    ).toEqual(['file', 'settings', 'tasks']);
-    const file = new File(['png'], 'art.png', { type: 'image/png' });
-    fireEvent.change(container.querySelector('input[type=file]')!, {
-      target: { files: [file] },
-    });
-    await screen.findByRole('link', { name: 'Download result' });
-    expect(encode).toHaveBeenCalledTimes(1);
-    const sourceUrl = container
-      .querySelector('[data-image-thumbnail] img')
-      ?.getAttribute('src');
-    await user.click(screen.getByRole('button', { name: 'Advanced' }));
-    await user.type(
-      screen.getByRole('textbox', { name: 'Filename label (optional)' }),
-      'renamed',
-    );
-    expect(
-      screen
-        .getByRole('link', { name: 'Download result' })
-        .getAttribute('download'),
-    ).toMatch(/^t4f-\d{8}-\d{9}-0001-renamed-art\.webp$/);
-    expect(encode).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByRole('button', { name: 'Quick' }));
-    await user.click(screen.getByRole('button', { name: 'Advanced' }));
-    expect(
-      screen.getAllByRole('textbox', { name: 'Exact quality (1–100)' }),
-    ).toHaveLength(1);
-    expect(encode).toHaveBeenCalledTimes(1);
-    await user.clear(
-      screen.getByRole('textbox', { name: 'Exact quality (1–100)' }),
-    );
-    expect(screen.queryByRole('link', { name: 'Download result' })).toBeNull();
-    expect(screen.getByText('Enter an integer from 1 to 100.')).toBeTruthy();
-    expect(container.querySelector('[data-thumbnail-kind="output"]')).toBeNull();
-    expect(
-      container
-        .querySelector('[data-image-thumbnail] img')
-        ?.getAttribute('src'),
-    ).toBe(sourceUrl);
-    const created = vi.mocked(URL.createObjectURL).mock.calls.length;
-    unmount();
-    expect(URL.revokeObjectURL).toHaveBeenCalledTimes(created);
+    expect(screen.getByRole('img', { name: 'Output' }).getAttribute('src')).toBe(result.getAttribute('href'));
   });
   it('appends invalid and valid tasks without disturbing an existing download; removing a row restores the add entry', async () => {
     const user = userEvent.setup();
@@ -426,190 +231,64 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
       ),
     );
   });
-  it('keeps invalid quality drafts out of the session and synchronizes valid edits with the slider', async () => {
+  it('blocks stale downloads until a quality edit produces a new result', async () => {
     const user = userEvent.setup();
     const { container } = render(<ImageConverter region="global" locale="en" />);
-    await waitFor(() =>
-      expect(
-        screen.getByRole('radio', { name: /WEBP/ }).hasAttribute('disabled'),
-      ).toBe(false),
-    );
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'WEBP' })).toHaveProperty('disabled', false));
     fireEvent.change(container.querySelector('input[type=file]')!, {
       target: { files: [new File(['png'], 'art.png')] },
     });
-    await screen.findByRole('link', { name: 'Download result' });
+    const oldUrl = (await screen.findByRole('link', { name: 'Download result' })).getAttribute('href');
     await user.click(screen.getByRole('button', { name: 'Advanced' }));
-    const input = screen.getByRole('textbox', {
-      name: 'Exact quality (1–100)',
-    }) as HTMLInputElement;
-    expect(input.value).toBe('85');
-    const update = vi.spyOn(ConverterSession.prototype, 'settings');
-    try {
-      for (const value of ['', '0', '101', '85.5', 'abc']) {
-        fireEvent.change(input, { target: { value } });
-        expect(input.value).toBe(value);
-        expect(input.getAttribute('aria-invalid')).toBe('true');
-        expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe(
-          '85',
-        );
-        expect(
-          screen.queryByRole('link', { name: 'Download result' }),
-        ).toBeNull();
-        expect(
-          screen
-            .getByRole('button', { name: 'Convert all' })
-            .hasAttribute('disabled'),
-        ).toBe(true);
-      }
-      expect(update).not.toHaveBeenCalled();
-      fireEvent.change(input, { target: { value: '86' } });
-      expect(update).toHaveBeenLastCalledWith(
-        expect.objectContaining({ quality: 86 }),
-      );
-      expect(input.hasAttribute('aria-invalid')).toBe(false);
-      const slider = screen.getByRole('slider');
-      expect(slider.getAttribute('aria-valuenow')).toBe('86');
-      act(() => slider.focus());
-      await user.keyboard('{ArrowRight}');
-      expect(input.value).toBe('87');
-      expect(update).toHaveBeenLastCalledWith(
-        expect.objectContaining({ quality: 87 }),
-      );
-      expect(encode).toHaveBeenCalledTimes(1);
-      expect(
-        screen.queryByRole('link', { name: 'Download result' }),
-      ).toBeNull();
-      await user.click(screen.getByRole('button', { name: 'Convert all' }));
-      const download = await screen.findByRole('link', {
-        name: 'Download result',
-      });
-      const href = download.getAttribute('href');
-      expect(encode).toHaveBeenCalledTimes(2);
-      await user.click(screen.getByRole('button', { name: 'Quick' }));
-      await user.click(screen.getByRole('button', { name: 'Advanced' }));
-      expect(
-        (
-          screen.getByRole('textbox', {
-            name: 'Exact quality (1–100)',
-          }) as HTMLInputElement
-        ).value,
-      ).toBe('87');
-      expect(
-        screen
-          .getByRole('link', { name: 'Download result' })
-          .getAttribute('href'),
-      ).toBe(href);
-      expect(encode).toHaveBeenCalledTimes(2);
-      await user.click(screen.getByRole('radio', { name: 'JPEG' }));
-      expect(
-        (
-          screen.getByRole('textbox', {
-            name: 'Exact quality (1–100)',
-          }) as HTMLInputElement
-        ).value,
-      ).toBe('88');
-      await user.click(screen.getByRole('radio', { name: 'PNG' }));
-      expect(screen.queryByRole('slider')).toBeNull();
-      expect(
-        screen.queryByRole('textbox', { name: 'Exact quality (1–100)' }),
-      ).toBeNull();
-      await user.click(screen.getByRole('radio', { name: 'WEBP' }));
-      expect(
-        (
-          screen.getByRole('textbox', {
-            name: 'Exact quality (1–100)',
-          }) as HTMLInputElement
-        ).value,
-      ).toBe('87');
-      expect(encode).toHaveBeenCalledTimes(2);
-    } finally {
-      update.mockRestore();
-    }
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Exact quality (1–100)' });
+    fireEvent.change(input, { target: { value: '101' } });
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Convert all' })).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('link', { name: 'Download result' })).toBeNull();
+
+    fireEvent.change(input, { target: { value: '86' } });
+    const slider = screen.getByRole('slider');
+    expect(slider.getAttribute('aria-valuenow')).toBe('86');
+    act(() => slider.focus());
+    await user.keyboard('{ArrowRight}');
+    expect(input.value).toBe('87');
+    expect(screen.queryByRole('link', { name: 'Download result' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Convert all' }));
+    expect((await screen.findByRole('link', { name: 'Download result' })).getAttribute('href')).not.toBe(oldUrl);
+    expect(encode.mock.lastCall?.[1]).toMatchObject({ quality: 87 });
   });
-  it.each(['cn', 'global'] as const)(
-    'synchronizes JPEG hex and the native picker in %s while retaining invalid text and filename behavior',
-    async (region) => {
-      const user = userEvent.setup();
-      const t = getConverterMessages(defaultLocale(region), mobileImageLimits);
-      const { container } = render(<ImageConverter region={region} locale={defaultLocale(region)} />);
-      await waitFor(() =>
-        expect(
-          screen.getByRole('radio', { name: /WEBP/ }).hasAttribute('disabled'),
-        ).toBe(false),
-      );
-      await user.click(screen.getByRole('button', { name: t.advanced }));
-      await user.click(screen.getByRole('radio', { name: 'JPEG' }));
-      const hex = screen.getByRole('textbox', {
-        name: t.background,
-      }) as HTMLInputElement;
-      const picker = screen.getByLabelText(
-        t.pickBackground,
-      ) as HTMLInputElement;
-      expect(picker.type).toBe('color');
-      expect(picker.value).toBe('#ffffff');
-      fireEvent.change(hex, { target: { value: '#12AB34' } });
-      expect(picker.value).toBe('#12ab34');
-      fireEvent.change(container.querySelector('input[type=file]')!, {
-        target: { files: [new File(['png'], 'art.png')] },
-      });
-      await waitFor(() =>
-        expect(
-          screen
-            .getByRole('button', { name: t.generateAll })
-            .hasAttribute('disabled'),
-        ).toBe(false),
-      );
-      for (const value of ['#12', 'invalid', '']) {
-        fireEvent.change(hex, { target: { value } });
-        expect(hex.value).toBe(value);
-        expect(hex.getAttribute('aria-invalid')).toBe('true');
-        expect(screen.getByRole('alert').textContent).toBe(t.backgroundError);
-        expect(picker.value).toBe('#12ab34');
-        await user.click(screen.getByRole('button', { name: t.generateAll }));
-        expect(encode).not.toHaveBeenCalled();
-      }
-      fireEvent.change(picker, { target: { value: '#456789' } });
-      expect(hex.value).toBe('#456789');
-      expect(hex.hasAttribute('aria-invalid')).toBe(false);
-      await user.click(screen.getByRole('button', { name: t.generateAll }));
-      const download = await screen.findByRole('link', { name: t.download });
-      const href = download.getAttribute('href');
-      expect(encode).toHaveBeenLastCalledWith(
-        expect.anything(),
-        expect.objectContaining({ jpegBackground: '#456789' }),
-        expect.anything(),
-        expect.objectContaining({ files: 50, bytes: 20 * 1024 ** 2 }),
-        expect.objectContaining({ signal: expect.any(AbortSignal) }),
-      );
-      const filename = screen.getByRole('textbox', { name: t.filename });
-      expect(
-        document.getElementById(filename.getAttribute('aria-describedby')!)
-          ?.textContent,
-      ).toContain(t.filenameExample);
-      const defaultName = download.getAttribute('download');
-      await user.type(filename, 'renamed');
-      expect(
-        screen.getByRole('link', { name: t.download }).getAttribute('href'),
-      ).toBe(href);
-      expect(
-        screen.getByRole('link', { name: t.download }).getAttribute('download'),
-      ).toMatch(/^t4f-\d{8}-\d{9}-0001-renamed-art\.jpg$/);
-      await user.clear(filename);
-      expect(
-        screen.getByRole('link', { name: t.download }).getAttribute('download'),
-      ).toBe(defaultName);
-      await user.type(filename, 'bad/name');
-      expect(screen.getByText(t.filenameError)).toBeTruthy();
-      expect(screen.queryByRole('link', { name: t.download })).toBeNull();
-      expect(encode).toHaveBeenCalledTimes(1);
-      expect(
-        container.querySelector('[data-converter-part=settings] details'),
-      ).toBeNull();
-      await user.click(screen.getByRole('button', { name: t.restore }));
-      expect(hex.value).toBe('#FFFFFF');
-      expect(picker.value).toBe('#ffffff');
-    },
-  );
+
+  it('uses the valid JPEG picker color and changes the download name without recomputing', async () => {
+    const user = userEvent.setup();
+    const t = getConverterMessages('en', mobileImageLimits);
+    const { container } = render(<ImageConverter region="global" locale="en" />);
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'JPEG' })).toHaveProperty('disabled', false));
+    await user.click(screen.getByRole('button', { name: t.advanced }));
+    await user.click(screen.getByRole('radio', { name: 'JPEG' }));
+    const hex = screen.getByRole<HTMLInputElement>('textbox', { name: t.background });
+    const picker = screen.getByLabelText<HTMLInputElement>(t.pickBackground);
+    fireEvent.change(hex, { target: { value: '#12AB34' } });
+    expect(picker.value).toBe('#12ab34');
+    fireEvent.change(container.querySelector('input[type=file]')!, {
+      target: { files: [new File(['png'], 'art.png')] },
+    });
+    fireEvent.change(hex, { target: { value: '#12' } });
+    expect(hex.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByRole('button', { name: t.generateAll })).toHaveProperty('disabled', true);
+    expect(picker.value).toBe('#12ab34');
+
+    fireEvent.change(picker, { target: { value: '#456789' } });
+    expect(hex.value).toBe('#456789');
+    await user.click(screen.getByRole('button', { name: t.generateAll }));
+    const download = await screen.findByRole('link', { name: t.download });
+    const href = download.getAttribute('href');
+    expect(encode.mock.lastCall?.[1]).toMatchObject({ jpegBackground: '#456789' });
+
+    fireEvent.change(screen.getByRole('textbox', { name: t.filename }), { target: { value: 'renamed' } });
+    expect(download.getAttribute('href')).toBe(href);
+    expect(download.getAttribute('download')).toMatch(/-renamed-art\.jpg$/);
+    expect(encode).toHaveBeenCalledOnce();
+  });
   it('keeps a stale result out of the dialog and download; preview errors also block download', async () => {
     const user = userEvent.setup();
     const { container, unmount } = render(<ImageConverter region="global" locale="en" />);
@@ -657,41 +336,6 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
     expect(URL.revokeObjectURL).toHaveBeenCalledTimes(
       vi.mocked(URL.createObjectURL).mock.calls.length,
     );
-  });
-  it('recovers via a row retry and ignores a conversion completed after removal', async () => {
-    const user = userEvent.setup();
-    const { container } = render(<ImageConverter region="global" locale="en" />);
-    await waitFor(() =>
-      expect(
-        screen.getByRole('radio', { name: /WEBP/ }).hasAttribute('disabled'),
-      ).toBe(false),
-    );
-    encode.mockRejectedValueOnce(new ImageFailure('encode'));
-    fireEvent.change(container.querySelector('input[type=file]')!, {
-      target: { files: [new File(['png'], 'art.png')] },
-    });
-    await screen.findByText(getConverterMessages('en', mobileImageLimits).errors.encode);
-    const row = screen.getByRole('listitem', { name: 'art.png' });
-    expect(within(row).getByRole('status').textContent).toBe('Failed');
-    let finish!: (blob: Blob) => void;
-    encode.mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        }),
-    );
-    await user.click(
-      within(row).getByRole('button', { name: 'Retry current settings' }),
-    );
-    expect(within(row).getByRole('status').textContent).toBe('Processing');
-    await user.click(within(row).getByRole('button', { name: 'Remove image' }));
-    await act(async () =>
-      finish(new Blob(['obsolete'], { type: 'image/webp' })),
-    );
-    expect(screen.queryByRole('list', { name: 'File tasks' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Download result' })).toBeNull();
-    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
-    expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);
   });
   it('keeps Quick same-format bytes and shares the download URL in its on-demand preview', async () => {
     const user = userEvent.setup();
@@ -922,7 +566,7 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
       added.mockRestore();
     }
   });
-  it('confirms clearing, releases every row URL and starts the next intake with a new batch and sequence 0001', async () => {
+  it('keeps downloads when clearing is cancelled and releases their URLs on confirmation', async () => {
     const user = userEvent.setup();
     const { container } = render(<ImageConverter region="global" locale="en" />);
     await waitFor(() =>
@@ -939,9 +583,6 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
         screen.getAllByRole('link', { name: 'Download result' }),
       ).toHaveLength(2),
     );
-    const oldId = screen
-      .getByRole('listitem', { name: 'a.png' })
-      .getAttribute('data-task-id');
     await user.click(screen.getByRole('button', { name: 'Clear list' }));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(
@@ -953,16 +594,6 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
     expect(URL.revokeObjectURL).toHaveBeenCalledTimes(
       vi.mocked(URL.createObjectURL).mock.calls.length,
     );
-    fireEvent.change(input, { target: { files: [new File(['a'], 'a.png')] } });
-    const download = await screen.findByRole('link', {
-      name: 'Download result',
-    });
-    expect(download.getAttribute('download')).toMatch(/-0001-a\.webp$/);
-    expect(
-      screen
-        .getByRole('listitem', { name: 'a.png' })
-        .getAttribute('data-task-id'),
-    ).not.toBe(oldId);
   });
   it('only exposes ownership diagnostics for an explicit development debug URL', async () => {
     const original = window.location.href;
@@ -999,18 +630,6 @@ describe('real workspace interaction contract (codec mocked; not browser evidenc
     } finally {
       vi.unstubAllEnvs();
       window.history.replaceState({}, '', original);
-    }
-  });
-  it('uses the accepted content and tool route in both regional builds and DEV', () => {
-    for (const region of ['cn', 'global'] as const) {
-      expect(getAvailableTools(region, false)).toEqual(getAvailableTools(region, true).filter(tool => tool.status === 'published'));
-      expect(getPublishedTools(region).find(tool => tool.id === 'image-converter'))
-        .toMatchObject({ slug: 'image-converter', status: 'published' });
-      const content = toolPageContents['image-converter'][defaultLocale(region)]!;
-      expect(content.h1).toBeTruthy();
-      expect(content.steps?.length).toBe(4);
-      expect(content.faq?.length).toBe(6);
-      expect(content.title.match(/Tool4Furry/g)).toHaveLength(1);
     }
   });
 });

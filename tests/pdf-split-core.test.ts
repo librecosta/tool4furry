@@ -26,13 +26,16 @@ async function fixture(count: number) {
   }
   return PDFDocument.load(await doc.save(), { updateMetadata: false });
 }
-it('compresses adjacent pages without changing explicit range order; clicks normalize to source order', () => {
+it('preserves explicit page order and rejects malformed, duplicate or out-of-range selections', () => {
   expect(formatPages([0, 1, 2, 4, 7])).toBe('1-3,5,8');
   expect(formatPages([7, 0, 1, 2, 4])).toBe('8,1-3,5');
   let range = '1-10';
   for (const page of [4, 6, 7, 9, 10]) range = togglePage(range, 10, page - 1);
   expect(range).toBe('1-3,5,8');
   expect(pageRange('8,1-3,5', 10)).toEqual([7, 0, 1, 2, 4]);
+  for (const range of ['', '1-a', '1-3,2', '0', '3-2', '11']) {
+    expect(() => pageRange(range, 10)).toThrow();
+  }
   expect(togglePage('8,1-3,5', 10, 7)).toBe('1-3,5');
   expect(togglePage('invalid', 10, 2)).toBe('3');
   expect(togglePage('3', 10, 2)).toBe('');

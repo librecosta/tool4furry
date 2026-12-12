@@ -31,6 +31,16 @@ describe('CSV → JSON fidelity', () => {
     await expect(csv('a,b\n\nlast,field')).rejects.toThrow(localizedError('Record 2'));
   });
 
+  it('round-trips Unicode, multiline quotes and an unsafe integer string across delimiters', async () => {
+    const input = 'name,note,id\r\n"你好, friend","line 1\nline ""2""",90071992547409931234';
+    const { result } = await csv(input, { delimiter: ',' });
+    const expected = [{ name: '你好, friend', note: 'line 1\nline "2"', id: '90071992547409931234' }];
+    expect(JSON.parse(result.preview.text)).toEqual(expected);
+    const converted = await json(result.preview.text, { delimiter: ';' });
+    const reparsed = await csv(await blobText(converted.result.blob), { delimiter: ';' });
+    expect(JSON.parse(reparsed.result.preview.text)).toEqual(expected);
+  });
+
   it('reports ambiguous autodetection, malformed quotes, field count and headers', async () => {
     expect(() => detectDelimiter('a,b|c\n1,2|3', true)).toThrow(localizedError('manually'));
     await expect(csv('a,b\n"bad" cells,b')).rejects.toThrow(localizedError('quoting'));

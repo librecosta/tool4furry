@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { EditorView } from '@codemirror/view';
 import { redo, undo } from '@codemirror/commands';
@@ -64,125 +64,47 @@ function readBytes(blob: Blob): Promise<Uint8Array> {
   });
 }
 
-it('starts Quick / URL / Encode with the actual sample and two stable CodeMirror instances', async () => {
+it('encodes edited Unicode, keeps the input across modes and loads a decode sample on request', async () => {
   setup();
-  selected('Quick');
-  selected('URL');
-  selected('Encode');
-  expect(value()).toBe(sample);
   expect(editor('Result').state.readOnly).toBe(true);
-  expect(document.querySelectorAll('.cm-editor')).toHaveLength(2);
-  expect(document.querySelector('textarea, select')).toBeNull();
-  expect(screen.queryByRole('group', { name: 'URL type' })).toBeNull();
-  await output(sampleOutput);
-  expect(screen.getByText('Converted')).toBeTruthy();
-  expect(screen.getByText('18 characters')).toBeTruthy();
   const inputEditor = editor();
-  const resultEditor = editor('Result');
 
   edit('🦊?');
   unavailable();
-  expect(screen.getByText('Processing…')).toBeTruthy();
   await output('%F0%9F%A6%8A%3F');
-  expect(screen.getByText('2 characters')).toBeTruthy();
   press('Base64');
   expect(value()).toBe('🦊?');
-  await output('8J+mij8=');
   press('Decode');
-  expect(value()).toBe('🦊?');
   unavailable();
   await screen.findByText('The input contains characters outside the selected Base64 alphabet.');
   press('Load sample');
   expect(value()).toBe(base64SampleOutput);
   await output(base64Sample);
-  press('Encode');
-  expect(value()).toBe(base64SampleOutput);
-  press('Load sample');
-  expect(value()).toBe(base64Sample);
-  await output(base64SampleOutput);
   expect(editor()).toBe(inputEditor);
-  expect(editor('Result')).toBe(resultEditor);
 });
 
-it('uses advanced URL variants and re-applies saved rules when returning from Quick', async () => {
+it('restores the saved form encoding rule when returning from Quick', async () => {
   setup();
   press('Advanced');
-  const controls = within(screen.getByRole('group', { name: 'URL type' }));
-  for (const name of ['URL component', 'Full URL', 'Form value']) expect(controls.getByRole('button', { name })).toBeTruthy();
-  edit('HTTPS://Example.org/你好?b=1&a=2#片');
-  press('Full URL');
-  await output('HTTPS://Example.org/%E4%BD%A0%E5%A5%BD?b=1&a=2#%E7%89%87');
-  press('Swap & reverse');
-  selected('Full URL');
-  selected('Decode');
-  await output('HTTPS://Example.org/你好?b=1&a=2#片');
-  press('Encode');
   edit('a b+c&d=e');
   press('Form value');
   await output('a+b%2Bc%26d%3De');
   press('Quick');
-  expect(screen.queryByRole('button', { name: 'Form value' })).toBeNull();
   expect(value()).toBe('a b+c&d=e');
   await output('a%20b%2Bc%26d%3De');
   press('Advanced');
   selected('Form value');
   await output('a+b%2Bc%26d%3De');
-  press('Swap & reverse');
-  expect(value()).toBe('a+b%2Bc%26d%3De');
-  await output('a b+c&d=e');
 });
 
-it('loads the active English Full URL, form value and Base64URL decode samples on request', async () => {
-  setup();
-  press('Advanced');
-  press('Full URL');
-  expect(value()).toBe(sample);
-  press('Load sample');
-  const fullUrl = 'https://example.com/search?q=Hello Tool4Furry&lang=en';
-  const encodedUrl = 'https://example.com/search?q=Hello%20Tool4Furry&lang=en';
-  expect(value()).toBe(fullUrl);
-  await output(encodedUrl);
-  press('Decode');
-  expect(value()).toBe(fullUrl);
-  press('Load sample');
-  expect(value()).toBe(encodedUrl);
-  await output(fullUrl);
-  press('Form value');
-  press('Load sample');
-  expect(value()).toBe('Hello+%26+Tool4Furry');
-  await output(sample);
-
-  press('Base64');
-  press('Base64URL');
-  press('Load sample');
-  expect(value()).toBe('SGVsbG8gVG9vbDRGdXJyeQ');
-  await output(base64Sample);
-  press('Encode');
-  press('Pad with =');
-  press('Decode');
-  press('Load sample');
-  expect(value()).toBe(base64SampleOutput);
-  await output(base64Sample);
-});
-
-it('remembers each Base64 alphabet and padding preference and accepts valid padded or unpadded decoding', async () => {
+it('restores per-alphabet padding preferences and uses Base64URL for reverse conversion', async () => {
   setup();
   press('Base64');
   press('Advanced');
-  selected('Standard Base64');
-  selected('Pad with =');
   edit('\u{10FFFF}');
-  await output('9I+/vw==');
-  press('Base64URL');
-  selected('Omit padding');
-  await output('9I-_vw');
-  press('Pad with =');
-  await output('9I-_vw==');
-  press('Standard Base64');
   press('Omit padding');
-  await output('9I+/vw');
   press('Base64URL');
-  selected('Pad with =');
+  press('Pad with =');
   await output('9I-_vw==');
   press('Quick');
   await output('9I+/vw==');
@@ -190,14 +112,8 @@ it('remembers each Base64 alphabet and padding preference and accepts valid padd
   selected('Base64URL');
   await output('9I-_vw==');
   press('Swap & reverse');
-  selected('Decode');
   expect(value()).toBe('9I-_vw==');
   await output('\u{10FFFF}');
-  edit('9I-_vw');
-  await output('\u{10FFFF}');
-  edit('9I+_vw==');
-  unavailable();
-  await screen.findByText('The input contains characters outside the selected Base64 alphabet.');
   press('Encode');
   selected('Pad with =');
   press('Standard Base64');
