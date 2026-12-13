@@ -4,10 +4,14 @@ import * as backgroundRemover from './resources/background-remover';
 import * as batchFileRenamer from './resources/batch-file-renamer';
 import * as codeImageGenerator from './resources/code-image-generator';
 import * as colorContrast from './resources/color-contrast';
+import * as avatarCropper from './resources/avatar-cropper';
+import * as discordToTelegramSticker from './resources/discord-to-telegram-sticker';
 import * as comicPageOrganizer from './resources/comic-page-organizer';
 import * as csvJsonConverter from './resources/csv-json-converter';
 import * as exifMetadata from './resources/exif-metadata';
 import * as fileHash from './resources/file-hash';
+import * as fursonaColorAdvisor from './resources/fursona-color-advisor';
+import * as fursonaBadgeWorkshop from './resources/fursona-badge-workshop';
 import * as general from './resources/general';
 import * as imageCompressor from './resources/image-compressor';
 import * as imageConverter from './resources/image-converter';
@@ -45,8 +49,12 @@ export const resources = {
   "color-contrast": colorContrast,
   "comic-page-organizer": comicPageOrganizer,
   "csv-json-converter": csvJsonConverter,
+  "discord-to-telegram-sticker": discordToTelegramSticker,
+  "avatar-cropper": avatarCropper,
   "exif-metadata": exifMetadata,
   "file-hash": fileHash,
+  "fursona-color-advisor": fursonaColorAdvisor,
+  "fursona-badge-workshop": fursonaBadgeWorkshop,
   "general": general,
   "image-compressor": imageCompressor,
   "image-converter": imageConverter,

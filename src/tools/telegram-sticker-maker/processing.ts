@@ -4,13 +4,13 @@ import type { Backend, Model, Probability, RemovalResult } from '../background-r
 import { decodeChecked } from '../image/browser-codec';
 import { inspectImage } from '../image/inspect-image';
 import { ImageResources } from '../image/resources';
-import { ImageFailure, mime, type ImageInfo } from '../image/types';
+import { mime, type ImageInfo } from '../image/types';
 import type { MaskTile } from '../image/mask-edits';
 import type { PixelOperation, PixelResponse } from './compose.worker';
 import { encodeSticker } from './encoding';
 import { AnimationClient } from './animation-client';
 import type { AnimationRequest } from './animation.worker';
-import { inspectGif, isGif, looksLikeVideo } from './gif';
+import { inspectStickerInput } from './intake';
 import { StickerFailure, stickerDefaults, type StickerComposition, type StickerEncoding,
   type StickerRemoval, type StickerSettings, type StickerTarget } from './spec';
 
@@ -58,32 +58,26 @@ export class StickerProcessor {
   read(blob: Blob): Promise<StickerIntake> {
     return this.operation(async signal => {
       this.progress?.({ phase: 'decoding' });
-      const header = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+      const intake = await inspectStickerInput(blob);
       signal.throwIfAborted();
-      const gif = isGif(String.fromCharCode(...header));
+      if (intake.kind === 'unknown') return { status: 'non-static', reason: 'unconfirmed' };
+      if (intake.kind === 'animation') {
+        const { format } = intake;
+        return { status: 'non-static', reason: format === 'gif' || format === 'video' ? format : 'animated' };
+      }
       let input = blob;
-      if (gif) {
-        const info = await inspectGif(blob);
-        if (info.animated) return { status: 'non-static', reason: 'gif' };
+      let info: ImageInfo;
+      if (intake.kind === 'singleGif') {
         // A verified single-frame GIF enters the normal static image pipeline as PNG.
         const bitmap = await this.resources.bitmap(blob.slice(0, blob.size, 'image/gif'));
         try {
-          const canvas = new OffscreenCanvas(info.width, info.height);
+          const canvas = new OffscreenCanvas(intake.width, intake.height);
           canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
           try { input = await canvas.convertToBlob({ type: 'image/png' }); }
           finally { canvas.width = canvas.height = 0; }
         } finally { this.resources.close(bitmap); }
-      }
-      let info: ImageInfo;
-      try {
         info = await inspectImage(input);
-      } catch (error) {
-        signal.throwIfAborted();
-        if (error instanceof ImageFailure && error.code === 'animated') return { status: 'non-static', reason: 'animated' };
-        if (error instanceof ImageFailure && looksLikeVideo(header)) return { status: 'non-static', reason: 'video' };
-        if (error instanceof ImageFailure && error.code === 'unsupported') return { status: 'non-static', reason: 'unconfirmed' };
-        throw error;
-      }
+      } else info = intake.info;
       signal.throwIfAborted();
       const normalized = input.slice(0, input.size, mime[info.format]);
       const bitmap = await decodeChecked(normalized, info, this.resources);

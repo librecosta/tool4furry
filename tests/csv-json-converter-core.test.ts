@@ -5,6 +5,10 @@ import { CsvRecords, detectDelimiter } from '../src/tools/csv-json-converter/csv
 import { OutputBuffer } from '../src/tools/csv-json-converter/output';
 import { chunkSize, csvDefaults, jsonDefaults, outputLimit, utf8, type CsvSettings, type JsonSettings } from '../src/tools/csv-json-converter/settings';
 import { localizedError } from './fixtures/localized-error';
+import * as csvJsonConverterMessages from '../src/i18n/resources/csv-json-converter';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([csvJsonConverterMessages]);
 
 const csv = (text: string | File, settings: Partial<CsvSettings> = {}) =>
   convertTable(text, { direction: 'csv-json', settings: { ...csvDefaults, ...settings } });
@@ -25,6 +29,16 @@ describe('CSV → JSON fidelity', () => {
     const { result } = await csv('header\r\nfirst\n\n \r""\n', { shape: 'arrays' });
     expect(JSON.parse(result.preview.text)).toEqual([['first'], [''], [' '], ['']]);
     await expect(csv('a,b\n\nlast,field')).rejects.toThrow(localizedError('Record 2'));
+  });
+
+  it('round-trips Unicode, multiline quotes and an unsafe integer string across delimiters', async () => {
+    const input = 'name,note,id\r\n"你好, friend","line 1\nline ""2""",90071992547409931234';
+    const { result } = await csv(input, { delimiter: ',' });
+    const expected = [{ name: '你好, friend', note: 'line 1\nline "2"', id: '90071992547409931234' }];
+    expect(JSON.parse(result.preview.text)).toEqual(expected);
+    const converted = await json(result.preview.text, { delimiter: ';' });
+    const reparsed = await csv(await blobText(converted.result.blob), { delimiter: ';' });
+    expect(JSON.parse(reparsed.result.preview.text)).toEqual(expected);
   });
 
   it('reports ambiguous autodetection, malformed quotes, field count and headers', async () => {

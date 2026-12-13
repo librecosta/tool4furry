@@ -1,6 +1,8 @@
+// @vitest-environment jsdom
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { it, expect } from 'vitest';
 import { useJob } from '../src/tools/general/use-job';
+import './fixtures/react-cleanup';
 it('invalidates late results and keeps the native slot occupied until it actually finishes', async () => {
   let finish!: (n: number) => void;
   const pending = new Promise<number>((resolve) => (finish = resolve));

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { StrictMode } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Tooltip } from '@base-ui/react/tooltip';
@@ -8,7 +9,13 @@ import { parseJson } from '../src/tools/json-formatter/core';
 import { createJsonWorkerHandler, type JsonRequest, type JsonResponse } from '../src/tools/json-formatter/protocol';
 import { saveBlob } from '../src/tools/general/ui';
 import { editorDOM } from './fixtures/editor-dom';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as jsonFormatterMessages from '../src/i18n/resources/json-formatter';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([jsonFormatterMessages, generalMessages], ['en', 'zh']);
 
 vi.mock('../src/tools/general/ui', async original => ({
   ...(await original<typeof import('../src/tools/general/ui')>()),

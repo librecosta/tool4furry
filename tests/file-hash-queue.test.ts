@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { expect, it } from 'vitest';
 import { HashQueue, type HashWorker } from '../src/tools/file-hash/queue';
 import { HashError, algorithms } from '../src/tools/file-hash/core';

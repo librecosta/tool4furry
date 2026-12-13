@@ -1,13 +1,19 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ImageCompressor from '../src/tools/image-compressor/ImageCompressor';
 import { UiProvider } from '../src/ui/UiProvider';
 import { getSiteMessages } from '../src/i18n/messages';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
 import { acceptImage } from '../src/tools/image/browser-codec';
 import { compressImage } from '../src/tools/image-compressor/compress';
 import { packZip } from '../src/tools/image-converter/zip';
+import './fixtures/react-cleanup';
+import * as imageCompressorMessages from '../src/i18n/resources/image-compressor';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([imageCompressorMessages], ['en', 'zh']);
 
 vi.mock('../src/tools/image/browser-codec', () => ({acceptImage: vi.fn()}));
 vi.mock('../src/tools/image-compressor/compress', async original => ({...await original<typeof import('../src/tools/image-compressor/compress')>(), compressImage: vi.fn()}));

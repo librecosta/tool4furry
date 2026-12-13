@@ -1,8 +1,15 @@
+// @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { halftoneEngine, type HalftoneBody } from '../src/tools/qr-code-generator/engines/halftone/index';
 import { useQrImageSource } from '../src/tools/qr-code-generator/engines/halftone/use-image-source';
 import { decodeQrImage } from '../src/tools/qr-code-generator/qr-image';
+import './fixtures/react-cleanup';
+import * as qrCodeGeneratorMessages from '../src/i18n/resources/qr-code-generator';
+import * as uiCreativeAssetsMessages from '../src/i18n/resources/ui-creative-assets';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([qrCodeGeneratorMessages, uiCreativeAssetsMessages]);
 
 vi.mock('../src/tools/qr-code-generator/qr-image', async importOriginal => ({
   ...(await importOriginal<typeof import('../src/tools/qr-code-generator/qr-image')>()),

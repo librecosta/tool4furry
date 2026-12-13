@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import {
   act,
   fireEvent,
@@ -10,8 +11,14 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { EditorView } from '@codemirror/view';
 import TextCleaner from '../src/tools/text-cleaner/TextCleaner';
 import { saveBlob } from '../src/tools/general/ui';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
 import { editorDOM } from './fixtures/editor-dom';
+import './fixtures/react-cleanup';
+import * as textCleanerMessages from '../src/i18n/resources/text-cleaner';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([textCleanerMessages, generalMessages]);
 vi.mock('../src/tools/general/ui', async (original) => ({
   ...(await original<typeof import('../src/tools/general/ui')>()),
   saveBlob: vi.fn(),

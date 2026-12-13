@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountWavefield } from '../src/visuals/wavefield/runtime';
 vi.mock('../src/visuals/wavefield/runtime', () => ({ mountWavefield: vi.fn(() => vi.fn()) }));

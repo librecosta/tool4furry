@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { DragDropProvider } from '@dnd-kit/react';
 import { isSortable, useSortable } from '@dnd-kit/react/sortable';
 import {
@@ -134,7 +134,7 @@ export function StickerRemoveConfirmation({ item, t, onConfirm, ...dialog }: Pic
     cancelLabel={t('telegram-sticker-maker.cancelAction')} onConfirm={onConfirm} />;
 }
 
-function StickerActionsMenu({ item, t, replace, remove, children }: {
+export function StickerActionsMenu({ item, t, replace, remove, children }: {
   item: StickerItem; t: Translate; replace: () => void; remove: () => void; children?: ReactNode;
 }) {
   const [confirm, setConfirm] = useState(false);
@@ -149,6 +149,41 @@ function StickerActionsMenu({ item, t, replace, remove, children }: {
       <MenuItem label={t('telegram-sticker-maker.removeAsset')} onSelect={() => setConfirm(true)} intent="danger" />
     </DropdownMenu>
     <StickerRemoveConfirmation item={item} t={t} open={confirm} onOpenChange={setConfirm} finalFocus={trigger} onConfirm={remove} />
+  </>;
+}
+
+export function StickerCardContent({ item, t, locale, background = 'checker', scene, playing, setPlaying,
+  name, selection, trim, children }: {
+  item: StickerItem; t: Translate; locale: string; background?: PreviewBackground; scene?: StickerView['target'];
+  playing?: number; setPlaying: Dispatch<SetStateAction<number | undefined>>; name?: ReactNode; selection?: ReactNode;
+  trim?: () => void; children: ReactNode;
+}) {
+  const filename = stickerFilename(item);
+  const video = item.output?.format === 'webm';
+  const isPlaying = playing === item.id;
+  const playLabel = t(isPlaying ? 'telegram-sticker-maker.pause' : 'telegram-sticker-maker.play');
+  return <>
+    <div className={s.tilePreview} data-backdrop={background} data-scene={scene}>
+      <StickerThumbnail item={item} media animate={video && isPlaying}
+        stop={() => setPlaying(previous => previous === item.id ? undefined : previous)} />
+    </div>
+    {selection}
+    <div className={s.tileInfo}>
+      {name ?? <span className={s.tileName} title={filename}>{filename}</span>}
+      <span className={s.tileMeta} data-sticker-status={item.output?.status ?? item.issue ?? item.state}>
+        {item.state === 'ready' && item.output ? formatBytes(item.output.bytes, locale) : stickerStatus(item, t)}
+      </span>
+    </div>
+    {trim && needsClip(item) && <Button className={s.clipCardAction} size="compact" variant="ghost" onClick={trim}>
+      {t('telegram-sticker-maker.chooseClip')}
+    </Button>}
+    <div className={s.tileActions}>
+      {video && <IconButton size="compact" variant="ghost" label={playLabel} title={playLabel} aria-pressed={isPlaying}
+        onClick={() => setPlaying(isPlaying ? undefined : item.id)}>
+        {isPlaying ? <PauseIcon size={16} aria-hidden /> : <PlayIcon size={16} aria-hidden />}
+      </IconButton>}
+      {children}
+    </div>
   </>;
 }
 
@@ -246,34 +281,14 @@ export function StickerCollection({ view, session, t, locale, add, edit, replace
       {item => {
         const name = stickerFilename(item);
         const ids = new Set([item.id]);
-        const isPlaying = playing === item.id;
-        const video = item.output?.format === 'webm';
-        const playLabel = t(isPlaying ? 'telegram-sticker-maker.pause' : 'telegram-sticker-maker.play');
         const needsRange = needsClip(item);
         const openClip = () => { setPlaying(undefined); trim?.(item); };
-        return <>
-          <div className={s.tilePreview} data-backdrop={background} data-scene={sceneTarget}>
-            <StickerThumbnail item={item} media={animating} animate={video && isPlaying}
-              stop={() => setPlaying(previous => previous === item.id ? undefined : previous)} />
-          </div>
-          {selecting && <label className={s.tileSelectTarget}>
+        return <StickerCardContent item={item} t={t} locale={locale} background={background} scene={sceneTarget}
+          playing={playing} setPlaying={setPlaying} trim={trim ? openClip : undefined}
+          selection={selecting && <label className={s.tileSelectTarget}>
             <CheckboxControl className={s.tileSelect} checked={selected.has(item.id)}
               aria-label={t('telegram-sticker-maker.selectItem', { name })} onCheckedChange={() => toggle(item.id)} />
-          </label>}
-          <div className={s.tileInfo}>
-            <span className={s.tileName} title={name}>{name}</span>
-            <span className={s.tileMeta} data-sticker-status={item.output?.status ?? item.issue ?? item.state}>
-              {item.state === 'ready' && item.output ? formatBytes(item.output.bytes, locale) : stickerStatus(item, t)}
-            </span>
-          </div>
-          {trim && needsRange && <Button className={s.clipCardAction} size="compact" variant="ghost" onClick={openClip}>
-            {t('telegram-sticker-maker.chooseClip')}
-          </Button>}
-          <div className={s.tileActions}>
-            {video && <IconButton size="compact" variant="ghost" label={playLabel} title={playLabel} aria-pressed={isPlaying}
-              onClick={() => setPlaying(isPlaying ? undefined : item.id)}>
-              {isPlaying ? <PauseIcon size={16} aria-hidden /> : <PlayIcon size={16} aria-hidden />}
-            </IconButton>}
+          </label>}>
             <StickerActionsMenu item={item} t={t} replace={() => replace(item.id)} remove={() => remove(ids)}>
               {item.state === 'ready' && item.output && <MenuItem
                 label={t('telegram-sticker-maker.export')} disabled={delivery.job.busy}
@@ -284,8 +299,7 @@ export function StickerCollection({ view, session, t, locale, add, edit, replace
               {canRetry(item) && <MenuItem label={t('telegram-sticker-maker.retry')} onSelect={() => session.retry(ids)} />}
               {item.wasmRetry && <MenuItem label={t('telegram-sticker-maker.wasm')} onSelect={() => session.rerun(item.id, true)} />}
             </StickerActionsMenu>
-          </div>
-        </>;
+        </StickerCardContent>;
       }}
     </Sortables>
   </section>;

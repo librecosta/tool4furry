@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { defaults, validSettings, placement, tileGrid, maxTileDraws, drawComposition, renderWatermark } from '../src/tools/image-watermark/render';
 import { ImageResources } from '../src/tools/image/resources';

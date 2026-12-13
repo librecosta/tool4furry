@@ -1,4 +1,3 @@
-// @vitest-environment node
 import {expect, it, vi} from 'vitest';
 import {unzipSync} from 'fflate';
 import {archiveSize, writeZip, zipBlob, type ArchiveSink} from '../src/tools/archive/stream-zip';

@@ -4,6 +4,10 @@ import {
   isoField, sampleInstant, timestampValues, timeZoneFormatter,
 } from '../src/tools/timestamp-converter/core';
 import { localizedError } from './fixtures/localized-error';
+import { installTestMessages } from './fixtures/messages';
+import * as timestampMessages from '../src/i18n/resources/timestamp-converter';
+
+installTestMessages([timestampMessages]);
 
 describe('Unix timestamps', () => {
   it.each([

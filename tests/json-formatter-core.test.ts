@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import {
   formatJson, jsonChildren, jsonIssue, jsonNode, jsonPath, maxJsonInput, parseJson,
@@ -6,6 +5,10 @@ import {
 } from '../src/tools/json-formatter/core';
 import { createJsonNamer, maxJsonFile, readJsonFile } from '../src/tools/json-formatter/delivery';
 import { localizedError } from './fixtures/localized-error';
+import * as jsonFormatterMessages from '../src/i18n/resources/json-formatter';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([jsonFormatterMessages]);
 
 function diagnose(text: string): JsonIssue {
   try {

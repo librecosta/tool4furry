@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { readFileSync, readdirSync } from 'node:fs';
 import { File } from 'node:buffer';
 import { beforeEach, expect, it, vi } from 'vitest';

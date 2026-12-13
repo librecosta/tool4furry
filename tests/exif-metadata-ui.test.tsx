@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -6,8 +7,13 @@ import { acceptImage, decodeChecked } from '../src/tools/image/browser-codec';
 import { cleanImageMetadata } from '../src/tools/image/metadata';
 import { readMetadata } from '../src/tools/exif-metadata/read-metadata';
 import { packZip } from '../src/tools/image-converter/zip';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
 import { MetadataSession } from '../src/tools/exif-metadata/session';
+import './fixtures/react-cleanup';
+import * as exifMetadataMessages from '../src/i18n/resources/exif-metadata';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([exifMetadataMessages], ['en', 'zh']);
 vi.mock('../src/tools/image/browser-codec', () => ({acceptImage: vi.fn(), decodeChecked: vi.fn()}));
 vi.mock('../src/tools/image/metadata', () => ({cleanImageMetadata: vi.fn()}));
 vi.mock('../src/tools/exif-metadata/read-metadata', async original => ({...await original<typeof import('../src/tools/exif-metadata/read-metadata')>(), readMetadata: vi.fn()}));

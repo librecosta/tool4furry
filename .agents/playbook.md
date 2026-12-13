@@ -14,20 +14,24 @@ Stop both confirmed DEV services before check/build to avoid shared generated-ca
 
 ## Verification
 
-Use lightweight, targeted verification for routine development. Existing tests and guards may be simplified, updated, or removed when they no longer provide meaningful assurance. Reserve comprehensive verification for integration, release preparation, and changes with substantial impact. Judge verification by the product behavior it establishes. Test counts, coverage, and gate counts are secondary.
+Choose verification based on the change. For a routine change, run the checks that can detect its regressions. Use `pnpm exec vitest run tests/<relevant-file>` for focused suites.
 
-Keep engineering limits permissive and proportional to real technical, security, and correctness needs. Support valid inputs and real user workflows, and keep internal engineering complexity out of the user experience.
+| Owner | What to verify |
+| --- | --- |
+| Core | Algorithms, supported input boundaries, format and actual output bytes. Start with Core tests for changes to pure computation. |
+| Session / Worker | Task ownership, races, cancellation and resource lifecycle. Start here for state or asynchronous changes. |
+| Shared UI | Shared input and interaction semantics, including keyboard activation and focus restoration. |
+| Tool UI | Representative user workflows and their connection to the tool's behavior. |
+| Build checks | Actual regional routes, localization, resource delivery and publication boundaries. Use `pnpm build:cn` or `pnpm build:global` for affected regions. Each command includes its artifact guard. `pnpm build` is the CN alias. |
+| Browser | Visual, responsive and device behavior, including keyboard, motion, theme and real browser APIs where relevant. Check affected UI in the browser. Identify simulated viewports and actual devices separately. |
 
-The repository provides these verification commands.
+Use `pnpm check` for type, template or interface changes and `pnpm i18n:check` for message or locale changes. Run both commands, the complete `pnpm test` suite, and both regional builds for integration, release preparation or changes with broad impact. Stop confirmed DEV services first and run the local builds sequentially to keep generated state separate. CI runs Source & Tests alongside the two independent regional matrix builds with frozen installs.
 
-- `pnpm check` — Astro and TypeScript.
-- `pnpm i18n:check` — locale resources, message contracts and production projection.
-- `pnpm exec vitest run tests/<relevant-file>` — focused tests; `pnpm test` — full suite.
-- `pnpm build:cn` and `pnpm build:global` — regional static outputs and the built-in `scripts/verify-build.mjs` guards. `pnpm build` is the CN alias.
+Add a test only when current checks would miss a meaningful failure. Retire duplicate or obsolete assertions directly. Verify observable behavior and real outputs. Leave styling values and decorative DOM to design review, editorial copy to its content source, regional publication and language matrices to their existing checks, and library behavior to its upstream tests. Retire permanent migration checks and source-string scans that only pin implementation details. Use mocks where the assertions still observe a meaningful product outcome.
 
-For a full pass, run check, i18n check, tests and the two builds after stopping DEV. Existing GitHub Actions use the repository commands with a frozen install.
+Vitest defaults to Node and isolates test files. Use `@vitest-environment jsdom` when actual DOM or browser APIs are required. Import React cleanup only for tests that mount React and install only the message resources and locales they use. Keep initialization local to its consumers.
 
-For UI changes, inspect the actual affected browser behavior and visual state, including relevant viewport, keyboard, motion and theme conditions. For file/algorithm changes, verify actual output bytes, correctness, task ownership and failure/cancellation behavior where applicable. A build is not proof of visual or runtime quality. Measure before/after under comparable conditions for performance work. Report what was actually checked. Simulated mobile viewports are not physical device tests.
+Measure performance under comparable conditions and report which checks actually ran.
 
 For changes to registry projection, loader binding or build-graph ownership, use `node scripts/verify-tool-fixture.mjs cn` / `global` as applicable. This is the existing isolated multi-tool fixture, including regional combinations, qualification transitions, missing loader/content, client and worker graphs, private assets and ownership counterexamples. Counterexamples must reach the intended graph check rather than fail unrelated compilation. Its current sibling `../.validation/multi-tool-*` output contains copied sources, staged builds, logs and graph evidence. It is not part of the production application. Use the actual script and existing build guards, not duplicate checks. The normal catalog fixture remains DEV-only. See [Site and discovery](../docs/site-and-discovery.md). For hosting and response headers, see [Deployment](../docs/deployment.md).
 
@@ -39,6 +43,6 @@ Use ignored `.local/` for temporary reports, screenshots, plans and raw experime
 
 ## Delivery and releases
 
-The integration flow is `develop` → PR → `pre-master` → PR → `master`. Normally complete changed tasks with a local commit unless the maintainer requests a working-tree review. Push only when requested. Local work or integration does not by itself authorize a tag, release or production deployment. Report checks performed and any consequential unresolved issues. Use verification proportional to the change.
+The integration flow is `develop` → PR → `pre-master` → PR → `master`. CI runs on pushes to these branches, pull requests targeting them, and manual dispatch. Normally complete changed tasks with a local commit unless the maintainer requests a working-tree review. Push only when requested. Local work or integration does not by itself authorize a tag, release or production deployment. Report checks performed and any consequential unresolved issues.
 
 Keep a concise English `CHANGELOG.md`. Routine development does not require entries. At release preparation, review Git history since the last real release (or the current published scope for the first release) and relevant diffs, summarize the meaningful changes, and retain real release history. Set version, tag and deployment details during release preparation.

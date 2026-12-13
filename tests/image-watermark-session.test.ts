@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest';
 import { WatermarkSession } from '../src/tools/image-watermark/session';
 import { defaults, renderWatermark } from '../src/tools/image-watermark/render';
@@ -17,7 +18,10 @@ beforeEach(()=>{
   vi.mocked(renderWatermark).mockResolvedValue(new Blob(['output'],{type:'image/png'}));
   vi.mocked(packZip).mockResolvedValue(new Blob(['zip']));
   vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue({drawImage:vi.fn()} as never);
-  vi.stubGlobal('URL',Object.assign(URL,{createObjectURL:vi.fn(()=>`blob:${Math.random()}`),revokeObjectURL:vi.fn()}));
+  vi.stubGlobal('URL', class extends URL {
+    static createObjectURL = vi.fn(() => `blob:${Math.random()}`);
+    static revokeObjectURL = vi.fn();
+  });
 });
 async function loaded(names=['a.png','b.png']) {const session=new WatermarkSession(mobileImageLimits);session.add(names.map(n=>file(n)));await tick();await tick();return session;}
 it('imports valid files after an invalid file, owns stable IDs and bounded previews, and selects a neighbour on deletion',async()=>{

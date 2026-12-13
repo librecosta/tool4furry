@@ -1,16 +1,42 @@
 import { useState } from 'react';
+import { Dialog } from '@base-ui/react/dialog';
+import { XIcon } from '@phosphor-icons/react';
+import motion from '../../styles/motion.module.scss';
 import type { Translate } from '../../i18n/runtime';
-import { Button } from '../../ui/Button';
+import { Button, IconButton } from '../../ui/Button';
 import { SliderField } from '../../ui/SliderField';
 import { canEncodeRange, outputDuration, selectedRange } from './animation-spec';
 import { seconds } from './animation-time';
 import { ClipRangeFields } from './ClipRangeFields';
 import { AnimationWorkbench } from './AnimationWorkbench';
-import type { StickerItem, StickerSession, StickerView } from './session';
+import { mediaKey, type StickerItem, type StickerSession, type StickerView } from './session';
 import s from './TelegramStickerMaker.module.scss';
 
 export function needsClip(item?: StickerItem) {
   return !!item?.media && (item.issue === 'rangeLong' || item.issue === 'rangeShort');
+}
+
+export function StickerClipDialog({ item, view, session, t, close, onUse }: {
+  item?: StickerItem; view: StickerView; session: StickerSession; t: Translate;
+  close: () => void; onUse?: () => void;
+}) {
+  return <Dialog.Root open={!!item} onOpenChange={open => { if (!open) close(); }}>
+    <Dialog.Portal>
+      <Dialog.Backdrop className={[s.collectionBackdrop, motion.backdrop].join(' ')} />
+      <Dialog.Popup className={[s.collectionDialog, s.clipDialog, motion.dialog].join(' ')}>
+        <header className={s.collectionBar}>
+          <Dialog.Title>{t('telegram-sticker-maker.chooseClip')}</Dialog.Title>
+          <Dialog.Close render={<IconButton variant="ghost" size="compact" label={t('telegram-sticker-maker.closeClip')}>
+            <XIcon size={20} aria-hidden />
+          </IconButton>} />
+        </header>
+        <div className={s.collectionScroll}>
+          {item && <QuickClipEditor key={mediaKey(item)} item={item} view={view} session={session}
+            t={t} onCancel={close} onUse={() => { close(); onUse?.(); }} />}
+        </div>
+      </Dialog.Popup>
+    </Dialog.Portal>
+  </Dialog.Root>;
 }
 
 export function QuickClipEditor({ item, view, session, t, onCancel, onUse }: {

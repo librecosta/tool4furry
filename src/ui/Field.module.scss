@@ -20,4 +20,12 @@
     font-weight: 500;
   }
 
+  .labelRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t4f-space-4) var(--t4f-space-8);
+  }
+
 }

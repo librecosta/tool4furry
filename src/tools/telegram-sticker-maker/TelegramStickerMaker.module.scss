@@ -472,6 +472,7 @@
     img, video { width: 100%; height: 100%; object-fit: contain; }
   }
   .tilePreview {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     aspect-ratio: 1.38;
     border-radius: var(--t4f-radius-md);
     padding: var(--t4f-space-12);

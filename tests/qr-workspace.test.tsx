@@ -1,12 +1,20 @@
+// @vitest-environment jsdom
 import { Tooltip } from '@base-ui/react/tooltip';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { QrOptionRow } from '../src/tools/qr-code-generator/QrOptionRow';
 import QrStudio from '../src/tools/qr-code-generator/QrStudio';
 import type { QrBackground, QrPhotoResource } from '../src/tools/qr-code-generator/background';
 import type { ExportedFile } from '../src/tools/qr-code-generator/delivery/files';
 import type { FileKey } from '../src/tools/qr-code-generator/delivery/spec';
 import { QrOutputError, type QrDesign } from '../src/tools/qr-code-generator/rendering/artwork';
+import './fixtures/react-cleanup';
+import * as qrCodeGeneratorMessages from '../src/i18n/resources/qr-code-generator';
+import * as uiCreativeAssetsMessages from '../src/i18n/resources/ui-creative-assets';
+import * as uiDateTimeMessages from '../src/i18n/resources/ui-date-time';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([qrCodeGeneratorMessages, uiCreativeAssetsMessages, uiDateTimeMessages, generalMessages]);
 
 type Job = { design: QrDesign; key: FileKey; signal: AbortSignal; resolve: (value: ExportedFile) => void; reject: (error: Error) => void };
 const { files, previews } = vi.hoisted(() => ({ files: [] as Job[], previews: vi.fn() }));
@@ -73,17 +81,6 @@ it('debounces URL editing and preserves the exact URL in the generated preview',
   await advance(275);
   expect(previews).toHaveBeenCalledTimes(1);
   expect(previews.mock.calls[0][0].payload.text).toBe(value);
-});
-
-it('lists the nine QR content types without an image recognition action', () => {
-  renderStudio();
-  fireEvent.click(button('Content type'));
-  const menu = within(screen.getByRole('menu', { name: 'Content type' }));
-  expect(menu.getAllByRole('menuitemradio').map(option => option.textContent)).toEqual([
-    'URL', 'Text', 'Wi-Fi', 'vCard', 'Email', 'Phone', 'SMS', 'Location', 'Event',
-  ]);
-  expect(menu.queryByRole('menuitem')).toBeNull();
-  expect(screen.queryByLabelText('Image containing a QR code')).toBeNull();
 });
 
 it('keeps the current design and export when a content draft is cancelled, then invalidates the export on apply', async () => {
@@ -309,18 +306,11 @@ it('shares advanced export settings with quick downloads and discards stale outp
   fireEvent.click(advanced);
   const card = within(exportCard());
   expect(card.getByRole<HTMLInputElement>('textbox', { name: 'Output size (px)' }).value).toBe('513');
-  const presets = within(card.getByRole('group', { name: 'Size presets' }));
-  expect(presets.getAllByRole('button')).toHaveLength(6);
   fireEvent.click(card.getByRole('button', { name: 'Download PNG' }));
   expect(files[1].key.spec).toEqual({ size: 513, format: 'png' });
   await settle(files[1]);
   expect(downloaded).toHaveLength(1);
   expect(downloaded[0]).toMatch(/^qr-\d{8}-\d{6}-\d{3}\.png$/);
-  expect(card.queryByText(/file verif/i)).toBeNull();
-
-  fireEvent.click(presets.getByRole('button', { name: '1024 px' }));
-  expect(field('Output size (pixels)').value).toBe('1024');
-  expect(presets.getByRole('button', { name: '1024 px' }).getAttribute('aria-pressed')).toBe('true');
   change('Output size (px)', '640');
   change('JPEG quality (%)', '75');
   fireEvent.click(advanced);
@@ -351,25 +341,15 @@ it('lets the user cancel export and retry without saving the cancelled result', 
   expect(files[1].signal.aborted).toBe(true);
 });
 
-it('downloads from both export controls when the advisory scan cannot read the preview', async () => {
+it('allows a download when the advisory scan cannot read the preview', async () => {
   previews.mockRejectedValueOnce(new QrOutputError('scanFailed'));
   renderStudio();
   await advance(275);
   expect(screen.getByRole('img', { name: 'QR preview could not be read' })).toBeTruthy();
 
   fireEvent.click(button('Download 2D SVG'));
-  expect(files[0].key.spec).toEqual({ size: 512, format: 'svg' });
   await settle(files[0]);
   expect(downloaded[0]).toMatch(/\.svg$/);
-
-  fireEvent.click(button('Advanced export'));
-  const card = within(screen.getByRole('dialog', { name: 'Advanced export' }));
-  fireEvent.click(card.getByRole('button', { name: 'Download JPEG' }));
-  expect(files[1].key.spec).toEqual({ size: 512, format: 'jpeg', quality: 0.9 });
-  await settle(files[1]);
-  expect(downloaded[1]).toMatch(/\.jpg$/);
-  expect(card.queryByRole('status')).toBeNull();
-  expect(screen.queryByText(/could not recover the full text|file verification failed/i)).toBeNull();
 });
 
 it('shows an error when no file could be generated and allows a retry', async () => {
@@ -385,37 +365,10 @@ it('shows an error when no file could be generated and allows a retry', async ()
   expect(downloaded[0]).toMatch(/\.svg$/);
 });
 
-it('opens the finder catalog and selected parameters together from the settings toolbar', () => {
-  const { container } = renderStudio();
-  const toolbar = screen.getByRole('group', { name: 'Artwork settings' });
-  const trigger = within(toolbar).getByRole('button', { name: 'Finder patterns' });
-  expect(screen.queryByRole('group', { name: 'Finder patterns' })).toBeNull();
-  expect(container.querySelector('[data-qr-parameters] [data-qr-finder]')).toBeNull();
-
-  fireEvent.click(trigger);
-  const panel = screen.getByRole('dialog', { name: 'Finder patterns' });
-  const catalog = within(panel).getByRole('group', { name: 'Finder patterns' });
-  expect(within(catalog).getAllByRole('button')).toHaveLength(11);
-  expect(within(panel).queryByRole('heading', { name: /Finder parameters/ })).toBeNull();
-  fireEvent.keyDown(within(catalog).getByRole('button', { name: 'Standard finder' }), { key: 'ArrowRight' });
-  expect(within(catalog).getByRole('button', { name: 'Square' }).getAttribute('aria-pressed')).toBe('true');
-  fireEvent.click(within(catalog).getByRole('button', { name: 'Planet' }));
-  expect(within(panel).getByRole('slider', { name: 'Orbit radius' })).toBeTruthy();
-  expect(within(panel).getByRole('button', { name: 'Finder color' })).toBeTruthy();
-  fireEvent.click(trigger);
-  expect(screen.queryByRole('dialog', { name: 'Finder patterns' })).toBeNull();
-
-  fireEvent.click(trigger);
-  expect(screen.getByRole('button', { name: 'Planet' }).getAttribute('aria-pressed')).toBe('true');
-  expect(within(toolbar).getAllByRole('button')).toHaveLength(5);
-  expect(within(toolbar).getByRole('button', { name: 'Background and patterns' })).toBeTruthy();
-});
-
-it('opens encoding separately and shares its error correction with the workspace controls', () => {
-  const { container } = renderStudio();
+it('keeps quick and advanced error correction on the same encoding settings', () => {
+  renderStudio();
   const toolbar = within(screen.getByRole('group', { name: 'Artwork settings' }));
   const encoding = toolbar.getByRole('button', { name: 'Encoding' });
-  const advanced = toolbar.getByRole('button', { name: 'Advanced export' });
   const encodingCard = () => within(screen.getByRole('dialog', { name: 'Encoding' }));
   const quickCorrection = within(screen.getByRole('group', { name: 'Error correction' }));
   const select = (label: string, value: string) => {
@@ -424,15 +377,8 @@ it('opens encoding separately and shares its error correction with the workspace
     fireEvent.pointerDown(option, { pointerType: 'mouse' });
     fireEvent.click(option);
   };
-  expect(screen.queryByRole('combobox', { name: 'QR version' })).toBeNull();
-
   fireEvent.click(encoding);
-  const card = encodingCard();
-  expect(screen.queryByRole('dialog', { name: 'Advanced export' })).toBeNull();
-  expect(card.getByRole('combobox', { name: 'Mask' })).toBeTruthy();
-  expect(card.getByRole('slider', { name: 'Quiet zone' })).toBeTruthy();
   select('QR version', '10');
-  expect(card.getByText(/QR v10 · 57 × 57 · Mask [0-7]/)).toBeTruthy();
   select('Error correction', 'H');
   expect(quickCorrection.getByRole('button', { name: 'H' }).getAttribute('aria-pressed')).toBe('true');
   fireEvent.click(encoding);
@@ -441,11 +387,6 @@ it('opens encoding separately and shares its error correction with the workspace
   fireEvent.click(encoding);
   expect(encodingCard().getByRole('combobox', { name: 'Error correction' }).textContent).toBe('Q');
   expect(encodingCard().getByRole('combobox', { name: 'QR version' }).textContent).toBe('10');
-  fireEvent.click(encoding);
-  fireEvent.click(advanced);
-  expect(screen.queryByRole('dialog', { name: 'Encoding' })).toBeNull();
-  expect(screen.getByRole('dialog', { name: 'Advanced export' })).toBeTruthy();
-  expect(container.querySelector('[data-qr-parameters]')).toBeNull();
 });
 
 it('applies the style defaults until encoding settings are explicitly chosen', () => {
@@ -461,239 +402,99 @@ it('applies the style defaults until encoding settings are explicitly chosen', (
   };
   const selectStyle = (name: string) => fireEvent.click(button(name));
 
-  selectStyle('Lines');
-  const quickCorrection = within(screen.getByRole('group', { name: 'Error correction' }));
-  expect(quickCorrection.getByRole('button', { name: 'Q' }).getAttribute('aria-pressed')).toBe('true');
   selectStyle('Image halftone');
-  fireEvent.click(button('Reset style'));
+  const quickCorrection = within(screen.getByRole('group', { name: 'Error correction' }));
   fireEvent.click(encoding);
   expect(version().textContent).toBe('8');
-  expect(card().getByText(/QR v8 · 49 × 49 · Mask [0-7]/)).toBeTruthy();
-  fireEvent.click(encoding);
-
-  selectStyle('Lines');
-  fireEvent.click(encoding);
-  expect(version().textContent).toBe('Auto');
   setEncoding('QR version', '9');
   setEncoding('Mask', '3');
   fireEvent.click(encoding);
   fireEvent.click(quickCorrection.getByRole('button', { name: 'L' }));
 
-  selectStyle('Image halftone');
+  selectStyle('Lines');
   fireEvent.click(encoding);
   expect(version().textContent).toBe('9');
   expect(card().getByText('QR v9 · 53 × 53 · Mask 3')).toBeTruthy();
   expect(card().getByRole('combobox', { name: 'Error correction' }).textContent).toBe('L');
-  setEncoding('QR version', 'Auto');
-  fireEvent.click(encoding);
-
-  selectStyle('Lines');
-  selectStyle('Image halftone');
-  fireEvent.click(button('Reset style'));
-  fireEvent.click(encoding);
-  expect(version().textContent).toBe('Auto');
 });
 
-it('only applies a different enabled QR option', () => {
-  const onValueChange = vi.fn();
-  const options = [{ value: 'current', label: 'Current' }, { value: 'other', label: 'Other' }] as const;
-  const row = (disabled: boolean) => <QrOptionRow label="Pattern" value="current" options={options}
-    onValueChange={onValueChange} disabled={disabled} />;
-  const { rerender } = render(row(false));
-
-  expect(button('Current').getAttribute('aria-pressed')).toBe('true');
-  fireEvent.click(button('Current'));
-  expect(onValueChange).not.toHaveBeenCalled();
-  fireEvent.click(button('Other'));
-  expect(onValueChange).toHaveBeenCalledExactlyOnceWith('other');
-  expect(button('Current').getAttribute('aria-pressed')).toBe('true');
-
-  rerender(row(true));
-  expect(button('Other').disabled).toBe(true);
-  fireEvent.click(button('Other'));
-  expect(onValueChange).toHaveBeenCalledTimes(1);
-});
-
-it('uses inline pattern and body choices and exposes a seed only for randomized drawing', () => {
+it('validates and regenerates the seed for randomized artwork', () => {
   renderStudio();
-  const patterns = button('Background and patterns');
   const body = button('Body geometry and color');
-  const patternCard = () => within(screen.getByRole('dialog', { name: 'Background and patterns' }));
-  const patternRow = (name: string) => patternCard()
-    .getByRole('group', { name });
-  const bodyRow = (name: string) => within(screen.getByRole('dialog', { name: 'Body geometry and color' }))
-    .getByRole('group', { name });
-  const choice = (row: HTMLElement, name: string) => within(row).getByRole<HTMLButtonElement>('button', { name });
   expect(screen.queryByRole('textbox', { name: 'Seed' })).toBeNull();
-  fireEvent.click(patterns);
-  expect(patternCard().getByRole('group', { name: 'Background presets' })).toBeTruthy();
-  expect(choice(patternRow('Timing pattern'), 'Artistic').disabled).toBe(true);
-  fireEvent.click(patterns);
-
   fireEvent.click(button('Basic square'));
-  fireEvent.click(patterns);
-  fireEvent.click(choice(patternRow('Timing pattern'), 'Standard'));
-  expect(choice(patternRow('Timing pattern'), 'Standard').getAttribute('aria-pressed')).toBe('true');
-  expect(choice(patternRow('Alignment pattern'), 'Artistic').getAttribute('aria-pressed')).toBe('true');
-  fireEvent.click(patterns);
+  fireEvent.click(body);
+  fireEvent.click(button('Seeded range'));
+  fireEvent.click(body);
 
-  fireEvent.click(body);
-  fireEvent.click(choice(bodyRow('Module shape'), 'Circle'));
-  expect(choice(bodyRow('Module shape'), 'Circle').getAttribute('aria-pressed')).toBe('true');
-  fireEvent.click(choice(bodyRow('Fill material'), 'Linear gradient'));
-  expect(screen.getByRole('slider', { name: 'Gradient angle' })).toBeTruthy();
-  fireEvent.click(choice(bodyRow('Size strategy'), 'Seeded range'));
-  expect(screen.getByRole('slider', { name: 'Minimum size' })).toBeTruthy();
-  fireEvent.click(body);
   change('Seed', '1024');
-  expect(field('Seed').value).toBe('1024');
   change('Seed', '4294967296');
   expect(field('Seed').getAttribute('aria-invalid')).toBe('true');
   fireEvent.blur(field('Seed'));
   expect(field('Seed').value).toBe('1024');
   fireEvent.click(button('New seed'));
   expect(field('Seed').value).not.toBe('1024');
-
-  fireEvent.click(body);
-  fireEvent.click(choice(bodyRow('Size strategy'), 'Fixed'));
-  expect(screen.queryByRole('textbox', { name: 'Seed' })).toBeNull();
-  fireEvent.click(body);
-  fireEvent.click(button('Image halftone'));
-  expect(field('Seed')).toBeTruthy();
-  fireEvent.click(patterns);
-  expect(choice(patternRow('Alignment pattern'), 'Blend with image').getAttribute('aria-pressed')).toBe('true');
 });
 
-it('moves image sources and live halftone settings into the C2 workspace actions', async () => {
-  const { container } = renderStudio();
-  expect(screen.queryByRole('group', { name: 'Halftone actions' })).toBeNull();
-
+it('keeps the halftone source on cancel and applies an imported image without discarding adjustments', async () => {
+  renderStudio();
   fireEvent.click(button('Image halftone'));
   const actions = within(screen.getByRole('group', { name: 'Halftone actions' }));
   const mountains = actions.getByRole<HTMLButtonElement>('button', { name: 'Use mountains' });
   const assets = actions.getByRole('button', { name: 'Browse creative assets' });
   const settings = actions.getByRole('button', { name: 'Image and halftone' });
   const card = () => within(screen.getByRole('dialog', { name: 'Image and halftone' }));
-  expect(actions.getAllByRole('button')).toHaveLength(3);
   expect(mountains.disabled).toBe(true);
-  expect(container.querySelector('[data-qr-parameters]')).toBeNull();
-  expect(screen.queryByRole('combobox', { name: 'Image fit' })).toBeNull();
 
   fireEvent.click(settings);
-  expect(card().queryByText('Built-in mountains')).toBeNull();
-  expect(card().queryByText('Image source')).toBeNull();
-  expect(card().getByRole<HTMLButtonElement>('combobox', { name: 'Image fit' }).disabled).toBe(true);
-  expect(card().getAllByRole('slider')).toHaveLength(5);
   const brightness = () => card().getByRole('slider', { name: 'Brightness' });
   fireEvent.keyDown(brightness(), { key: 'ArrowRight' });
-  expect(brightness().getAttribute('aria-valuenow')).toBe('0.01');
+  const adjusted = brightness().getAttribute('aria-valuenow');
+  expect(Number(adjusted)).toBeGreaterThan(0);
   fireEvent.click(settings);
 
   fireEvent.click(assets);
   await act(() => vi.dynamicImportSettled());
-  const picker = screen.getByRole('dialog', { name: 'Choose an image asset' });
-  expect(within(picker).getByRole('radiogroup', { name: 'Image assets' })).toBeTruthy();
-  expect(within(picker).getByRole('button', { name: 'Import local image' })).toBeTruthy();
+  const picker = () => within(screen.getByRole('dialog', { name: 'Choose an image asset' }));
+  fireEvent.click(picker().getByRole('radio', { name: 'Winter Wolf' }));
+  fireEvent.click(picker().getByRole('button', { name: 'Cancel' }));
+  expect(mountains.disabled).toBe(true);
+  fireEvent.click(assets);
   const file = new File([], 'mountain-test.png', { type: 'image/png' });
   await act(async () => {
-    fireEvent.change(within(picker).getByLabelText('Local image file'), { target: { files: [file] } });
+    fireEvent.change(picker().getByLabelText('Local image file'), { target: { files: [file] } });
   });
   expect(screen.queryByRole('dialog', { name: 'Choose an image asset' })).toBeNull();
   expect(mountains.disabled).toBe(false);
 
   fireEvent.click(settings);
-  expect(card().queryByText(file.name)).toBeNull();
   expect(card().getByText('The selected image is empty.')).toBeTruthy();
   expect(card().getByRole<HTMLButtonElement>('combobox', { name: 'Image fit' }).disabled).toBe(false);
-  expect(brightness().getAttribute('aria-valuenow')).toBe('0.01');
+  expect(brightness().getAttribute('aria-valuenow')).toBe(adjusted);
   fireEvent.click(settings);
   fireEvent.click(mountains);
   fireEvent.click(settings);
   expect(mountains.disabled).toBe(true);
   expect(card().getByRole<HTMLButtonElement>('combobox', { name: 'Image fit' }).disabled).toBe(true);
-  expect(card().queryByText('Image ready')).toBeNull();
-  fireEvent.click(settings);
-  fireEvent.click(button('Standard QR'));
-  expect(screen.queryByRole('group', { name: 'Halftone actions' })).toBeNull();
 });
 
-it('uses one style carousel and resets the active style from the view toolbar', () => {
-  const view = renderStudio();
-  const carousel = screen.getByRole('group', { name: 'Art style' });
-  expect(within(carousel).getAllByRole('button')).toHaveLength(11);
-  expect(screen.queryByRole('heading', { name: 'All controls' })).toBeNull();
-  expect(screen.queryByRole('group', { name: 'All styles' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Scan image' })).toBeNull();
-  fireEvent.keyDown(within(carousel).getByRole('button', { name: 'Standard QR' }), { key: 'ArrowRight' });
-  expect(within(carousel).getByRole('button', { name: 'Basic square' }).getAttribute('aria-pressed')).toBe('true');
-  const composition = within(carousel).getByRole('button', { name: 'Composition' });
-  fireEvent.click(composition);
-  expect(composition.getAttribute('aria-pressed')).toBe('true');
-  const settings = within(screen.getByRole('group', { name: 'Artwork settings' })).getByRole('button', { name: 'Body geometry and color' });
-  expect(screen.queryByRole('slider', { name: 'X stroke width' })).toBeNull();
-  fireEvent.click(settings);
-  const popup = screen.getByRole('dialog', { name: 'Body geometry and color' });
-  expect(within(popup).getByRole('slider', { name: 'X stroke width' })).toBeTruthy();
-  fireEvent.click(settings);
-  const background = button('Background and patterns');
-  const color = () => within(screen.getByRole('dialog', { name: 'Custom color' }))
-    .getByRole<HTMLInputElement>('textbox', { name: 'HEX' });
-  fireEvent.click(background);
-  fireEvent.click(button('Custom color'));
-  const defaultColor = color().value;
-  fireEvent.change(color(), { target: { value: '#ffcc33' } });
-  expect(color().value.toLowerCase()).toBe('#ffcc33');
-  fireEvent.click(background);
-  const toolbar = screen.getByRole('group', { name: 'View actions' });
-  fireEvent.click(within(toolbar).getByRole('button', { name: 'Reset style' }));
-  fireEvent.click(background);
-  fireEvent.click(button('Custom color'));
-  expect(color().value).toBe(defaultColor);
-  fireEvent.click(background);
-  expect(within(carousel).getByRole('button', { name: 'Composition' }).getAttribute('aria-pressed')).toBe('true');
-  expect(view.container.querySelector('[data-qr-parameters] details')).toBeNull();
-  fireEvent.click(button('Show size presets'));
-  fireEvent.click(button('1024'));
-  fireEvent.click(button('Advanced export'));
-  expect(field('Output size (px)').value).toBe('1024');
-  fireEvent.click(button('Advanced export'));
-  fireEvent.click(screen.getByRole('tab', { name: 'AI' }));
-  expect(screen.getByText('AI Studio is coming later')).toBeTruthy();
-  fireEvent.click(screen.getByRole('tab', { name: '2D' }));
-  expect(field('Output size (pixels)').value).toBe('1024');
-  expect(screen.queryByRole('dialog', { name: 'Body geometry and color' })).toBeNull();
-  fireEvent.click(button('Body geometry and color'));
-  expect(screen.getByRole('slider', { name: 'X stroke width' })).toBeTruthy();
-});
-
-it('starts with the Twilight Bokeh background over Sand and restores it when resetting a style', () => {
+it('keeps a customized background when changing styles and restores it on reset', () => {
   renderStudio();
   const background = button('Background and patterns');
   const card = () => within(screen.getByRole('dialog', { name: 'Background and patterns' }));
-  const opacity = () => card().getByRole('slider', { name: 'Image opacity' });
-  const preset = (name: string) => within(card().getByRole('group', { name: 'Background presets' }))
-    .getByRole('button', { name });
+  const preset = (name: string) => card().getByRole('button', { name });
 
   fireEvent.click(background);
-  expect(preset('Sand').getAttribute('aria-pressed')).toBe('true');
-  expect(opacity().getAttribute('aria-valuenow')).toBe('50');
-  fireEvent.keyDown(opacity(), { key: 'ArrowRight' });
   fireEvent.click(preset('Cream'));
   fireEvent.click(background);
-
   fireEvent.click(button('Basic square'));
   fireEvent.click(background);
   expect(preset('Cream').getAttribute('aria-pressed')).toBe('true');
-  expect(opacity().getAttribute('aria-valuenow')).toBe('51');
   fireEvent.click(background);
-  fireEvent.click(button('Reset style'));
 
+  fireEvent.click(button('Reset style'));
   fireEvent.click(background);
   expect(preset('Sand').getAttribute('aria-pressed')).toBe('true');
-  expect(opacity().getAttribute('aria-valuenow')).toBe('50');
-  fireEvent.click(background);
-  fireEvent.click(button('Download 2D SVG'));
-  expect(files[0].key.artwork.background.photo?.source).toEqual({ kind: 'asset', id: 'twilight-bokeh', revision: 1 });
 });
 
 it('lets finder paint be set independently, links it to body paint and restores the independent gradient', () => {

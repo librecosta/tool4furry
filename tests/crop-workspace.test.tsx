@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { useState } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -7,7 +8,13 @@ import { initialView, type ResizeView } from '../src/tools/image-resize-crop/ses
 import { getResizeMessages } from '../src/tools/image-resize-crop/messages';
 import { UiProvider } from '../src/ui/UiProvider';
 import { getSiteMessages } from '../src/i18n/messages';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as imageResizeCropMessages from '../src/i18n/resources/image-resize-crop';
+import * as imageMessages from '../src/i18n/resources/image';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([imageResizeCropMessages, imageMessages]);
 
 let viewport = {width: 640, height: 420};
 const changed = vi.fn();

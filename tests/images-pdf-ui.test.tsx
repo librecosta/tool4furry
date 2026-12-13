@@ -1,10 +1,17 @@
+// @vitest-environment jsdom
 import {act,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {beforeEach,expect,it,vi} from 'vitest';
 import {Tooltip} from '@base-ui/react/tooltip';
 import ImagesToPdf from '../src/tools/images-to-pdf/ImagesToPdf';
 import {imagesPdf} from '../src/tools/images-to-pdf/output';
 import {saveBlob} from '../src/tools/general/ui';
-import {setViewport} from './setup';
+import {setViewport} from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as imagesToPdfMessages from '../src/i18n/resources/images-to-pdf';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([imagesToPdfMessages, generalMessages]);
 vi.mock('../src/tools/comic-page-organizer/source',()=>({inspectComic:vi.fn(async(file:File)=>({file,blob:file,info:{format:'png',width:80,height:48,orientation:1},width:80,height:48}))}));
 vi.mock('../src/tools/images-to-pdf/output',()=>({imagesPdf:vi.fn()}));
 vi.mock('../src/tools/general/ui',async original=>({...await original<typeof import('../src/tools/general/ui')>(),saveBlob:vi.fn()}));

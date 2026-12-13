@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -6,7 +7,8 @@ import CanvasDemo from '../src/lab/CanvasDemo';
 import FormDemo from '../src/lab/FormDemo';
 import BatchDemo from '../src/lab/BatchDemo';
 import { getLabMessages } from '../src/lab/messages';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
 const t = getLabMessages('zh');
 
 beforeEach(() => {

@@ -1,8 +1,8 @@
 import {
   acceptImage,
   decodeChecked,
+  encodeRenderedImage,
   toBlob,
-  validateOutput,
 } from '../image/browser-codec';
 import {
   checkDimensions,
@@ -114,24 +114,5 @@ export async function renderCrop(
   } finally {
     resources.close(bitmap);
   }
-  try {
-    const blob = await toBlob(
-      canvas!,
-      mime[output.format],
-      output.format === 'png' ? undefined : output.quality / 100,
-    );
-    resources.release(canvas!);
-    canvas = undefined;
-    // privacy-v1 cleanup + actual header/MIME/size + full oriented re-decode.
-    return await validateOutput(
-      blob,
-      output.format,
-      output.width,
-      output.height,
-      resources,
-      limits,
-    );
-  } finally {
-    if (canvas) resources.release(canvas);
-  }
+  return encodeRenderedImage(canvas, output, resources, limits);
 }

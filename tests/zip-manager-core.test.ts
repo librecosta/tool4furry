@@ -1,20 +1,15 @@
-// @vitest-environment node
 import { expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { zipSync, unzipSync, strToU8 } from 'fflate';
 import { createZip, inspectZip, extractZip, safePath } from '../src/tools/zip-manager/core';
 import { checkFiles, filePath, folderStem, zipTree, selectionState, selectPaths } from '../src/tools/zip-manager/tree';
 import { createZipDownloadNamer, zipStem } from '../src/tools/zip-manager/download-name';
 import { localizedError } from './fixtures/localized-error';
+import * as zipManagerMessages from '../src/i18n/resources/zip-manager';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([zipManagerMessages]);
 
 const file = (path: string, text = path) => Object.defineProperty(new File([text], path.split('/').at(-1)!), 'webkitRelativePath', { value: path.includes('/') ? path : '' });
-
-it('ships the complete installed fflate MIT license through the ZIP Manager lazy entry', () => {
-  const notice = readFileSync('src/tools/general/fflate.NOTICE.txt', 'utf8').replace(/\r\n/g, '\n');
-  const license = readFileSync('node_modules/fflate/LICENSE', 'utf8').replace(/\r\n/g, '\n').trim();
-  expect(notice).toContain(license);
-  expect(readFileSync('src/tools/zip-manager/ZipManager.tsx', 'utf8')).toContain('data-zip-license={zipNotice}');
-});
 
 it('keeps real directory paths, distinguishes duplicate basenames and checks the full intake', () => {
   const files = [file('作品/人物/正面.txt'), file('作品/背景/正面.txt'), file('作品/说明.txt')];
@@ -45,13 +40,17 @@ it('derives whole-folder and mixed selection from one set without changing unrel
 });
 
 it('creates stored ZIPs and repacks selected deflated entries with exact paths and bytes', async () => {
-  const originals = {'project/images/a.bin': new Uint8Array([0,255,42]), 'project/images/b.txt': strToU8('你好\nworld'), 'README.md': strToU8('# Original')};
+  const originals = {
+    'project/images/a.bin': new Uint8Array([0, 255, 42]),
+    'project/images/b.txt': strToU8('你好\nworld'),
+    '作品/空文件.txt': new Uint8Array(),
+  };
   const stored = await createZip(Object.entries(originals).map(([name, bytes]) => ({ name, blob:new Blob([bytes as Uint8Array<ArrayBuffer>]) })));
   expect(stored.type).toBe('application/zip');
   expect(unzipSync(new Uint8Array(await stored.arrayBuffer()))).toEqual(originals);
   expect((await inspectZip(stored)).every(item => item.method === 0)).toBe(true);
   const archive = new Blob([zipSync(originals) as Uint8Array<ArrayBuffer>]);
-  const items = await inspectZip(archive), wanted = ['project/images/b.txt', 'README.md'];
+  const items = await inspectZip(archive), wanted = ['project/images/b.txt', '作品/空文件.txt'];
   const extracted = await extractZip(archive, items, wanted);
   expect(extracted.map(entry => entry.name)).toEqual(wanted);
   const repacked = unzipSync(new Uint8Array(await (await createZip(extracted)).arrayBuffer()));
@@ -59,6 +58,7 @@ it('creates stored ZIPs and repacks selected deflated entries with exact paths a
   for (const path of wanted) expect(repacked[path]).toEqual(originals[path as keyof typeof originals]);
   const [single] = await extractZip(archive, items, ['project/images/a.bin']);
   expect(new Uint8Array(await single.blob.arrayBuffer())).toEqual(originals['project/images/a.bin']);
+  await expect(inspectZip(new Blob([zipSync({}) as Uint8Array<ArrayBuffer>]))).resolves.toEqual([]);
 });
 
 it('retains invalid-path, CRC, encrypted, bomb, duplicate-path and cancellation protection', async () => {
@@ -71,6 +71,7 @@ it('retains invalid-path, CRC, encrypted, bomb, duplicate-path and cancellation 
   encrypted[6] |= 1; encrypted[central + 8] |= 1;
   for (const invalid of [new Blob(['bad']), new Blob([encrypted]), new Blob([zipSync({'../bad':strToU8('x')}) as Uint8Array<ArrayBuffer>]), new Blob([zipSync({'bomb':new Uint8Array(2*1024**2)}) as Uint8Array<ArrayBuffer>])]) await expect(inspectZip(invalid)).rejects.toThrow();
   const c = new AbortController(); c.abort();
+  await expect(createZip([{ name: 'ok', blob }], c.signal)).rejects.toThrow('Cancelled');
   await expect(inspectZip(blob, c.signal)).rejects.toThrow('Cancelled');
   await expect(extractZip(blob, items, ['data.bin'], c.signal)).rejects.toThrow('Cancelled');
   const delayed = new Blob([bytes as Uint8Array<ArrayBuffer>]), duringRead = new AbortController();

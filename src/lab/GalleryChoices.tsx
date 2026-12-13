@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { getLocalized } from '../i18n/localized';
+import { avatarCropperDefinition } from '../tools/avatar-cropper/definition';
 import { ComboboxField } from '../ui/ComboboxField';
 import { RadioGroupField } from '../ui/RadioGroupField';
 import { SwitchField } from '../ui/SwitchField';
@@ -125,7 +127,8 @@ export function ComboboxDemo(props: GalleryContext) {
   const search = { options: fonts, searchLabel: t.searchFonts, clearLabel: t.clear, emptyLabel: t.empty };
   return (
     <GalleryExample {...props} title="Combobox" wide
-      source={['src/ui/ComboboxField.tsx', 'src/ui/ComboboxField.module.scss', 'src/ui/SelectField.module.scss']} consumers={[]}
+      source={['src/ui/ComboboxField.tsx', 'src/ui/ComboboxField.module.scss', 'src/ui/SelectField.module.scss']}
+      consumers={[[getLocalized(avatarCropperDefinition.copy, props.locale).title, avatarCropperDefinition.slug]]}
       snippet={'<ComboboxField label="Font family" value={font} onValueChange={setFont}\n  options={fonts} searchLabel="Search fonts"\n  clearLabel="Clear search" emptyLabel="No matching fonts." />'}>
       <div className={styles.fieldGrid}>
         <ComboboxField {...search} label={t.fontFamily} value={font} onValueChange={setFont} hint={t.fontHint} />

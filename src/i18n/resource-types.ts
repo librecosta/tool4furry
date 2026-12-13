@@ -3,10 +3,14 @@ import type { en as backgroundRemover } from './resources/background-remover';
 import type { en as batchFileRenamer } from './resources/batch-file-renamer';
 import type { en as codeImageGenerator } from './resources/code-image-generator';
 import type { en as colorContrast } from './resources/color-contrast';
+import type { en as avatarCropper } from './resources/avatar-cropper';
+import type { en as discordToTelegramSticker } from './resources/discord-to-telegram-sticker';
 import type { en as comicPageOrganizer } from './resources/comic-page-organizer';
 import type { en as csvJsonConverter } from './resources/csv-json-converter';
 import type { en as exifMetadata } from './resources/exif-metadata';
 import type { en as fileHash } from './resources/file-hash';
+import type { en as fursonaColorAdvisor } from './resources/fursona-color-advisor';
+import type { en as fursonaBadgeWorkshop } from './resources/fursona-badge-workshop';
 import type { en as general } from './resources/general';
 import type { en as imageCompressor } from './resources/image-compressor';
 import type { en as imageConverter } from './resources/image-converter';
@@ -44,8 +48,12 @@ export type Source =
   & typeof colorContrast
   & typeof comicPageOrganizer
   & typeof csvJsonConverter
+  & typeof discordToTelegramSticker
+  & typeof avatarCropper
   & typeof exifMetadata
   & typeof fileHash
+  & typeof fursonaColorAdvisor
+  & typeof fursonaBadgeWorkshop
   & typeof general
   & typeof imageCompressor
   & typeof imageConverter

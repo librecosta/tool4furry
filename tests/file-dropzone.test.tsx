@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,7 +7,8 @@ import FilesLab from '../src/lab/FilesLab';
 import { UiProvider } from '../src/ui/UiProvider';
 import { getSiteMessages } from '../src/i18n/messages';
 import { getLabMessages } from '../src/lab/messages';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
 
 const issueMessages = {
   type: 'Unsupported type',
@@ -15,7 +17,7 @@ const issueMessages = {
 };
 const imageFile = (name = 'a.png') =>
   new File(['test'], name, { type: 'image/png' });
-function setup(disabled = false, accent?: 'lavender') {
+function setup() {
   const onFilesSelected = vi.fn();
   const onRejected = vi.fn();
   const props = {
@@ -25,8 +27,6 @@ function setup(disabled = false, accent?: 'lavender') {
     multiple: true,
     maxFiles: 2,
     maxSizeBytes: 4,
-    disabled,
-    accent,
     issueMessages,
     onFilesSelected,
     onRejected,
@@ -122,8 +122,8 @@ describe('FileDropzone', () => {
     expect(screen.getByRole('alert').textContent).toContain('Too large');
     expect(onFilesSelected).toHaveBeenCalledTimes(2);
   });
-  it.each([undefined, 'lavender'] as const)('tracks nested drag boundaries, partially accepts drop and leaves unrelated drops alone (%s accent)', (accent) => {
-    const { button, onFilesSelected, onRejected } = setup(false, accent);
+  it('tracks nested drag boundaries, partially accepts the drop and leaves unrelated drops alone', () => {
+    const { button, onFilesSelected, onRejected } = setup();
     const file = imageFile();
     const bad = new File(['x'], 'bad.txt');
     const dataTransfer = {

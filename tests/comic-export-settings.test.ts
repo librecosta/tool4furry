@@ -1,4 +1,3 @@
-// @vitest-environment node
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {unzipSync} from 'fflate';
 import {ComicSession, archiveEntries} from '../src/tools/comic-page-organizer/session';

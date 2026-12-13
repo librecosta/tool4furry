@@ -1,9 +1,15 @@
+// @vitest-environment jsdom
 import { translator } from '../src/i18n/runtime';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { AppearancePanel } from '../src/tools/code-image-generator/AppearancePanel';
 import { defaultPhotoPlacement, defaults, defaultWindowLayers, palettes, type Preset } from '../src/tools/code-image-generator/settings';
+import './fixtures/react-cleanup';
+import * as codeImageGeneratorMessages from '../src/i18n/resources/code-image-generator';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([codeImageGeneratorMessages]);
 
 it('exposes rendered presets and keeps background, syntax theme and window controls independent', async () => {
   const user = userEvent.setup();

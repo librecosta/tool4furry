@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { readFile } from 'node:fs/promises';
 import { describe, it, expect, vi } from 'vitest';
 import { readMetadata } from '../src/tools/exif-metadata/read-metadata';

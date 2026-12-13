@@ -6,19 +6,24 @@ import pack from '../../assets/telegram-sticker-maker/guide/03-create-pack.webp'
 import upload from '../../assets/telegram-sticker-maker/guide/04-upload.webp';
 import published from '../../assets/telegram-sticker-maker/guide/05-publish.webp';
 import preview from '../../assets/telegram-sticker-maker/guide/06-preview.webp';
+import { discordStickerExportStep } from '../../site/localized/discord-sticker-guide';
 import { telegramPublishingGuide } from '../../site/localized/telegram-publishing-guide';
 import guideStyles from './ToolGuide.module.scss';
 import styles from './TelegramPublishingGuide.module.scss';
 
-interface Props { locale: Locale }
+interface Props { locale: Locale; discord?: boolean }
 
-const guide = telegramPublishingGuide[Astro.props.locale];
-const images = [exported, stickers, pack, upload, published, preview] as const;
+const { locale, discord } = Astro.props;
+const guide = telegramPublishingGuide[locale];
+const discordExport = (import.meta.env.DEV || import.meta.env.T4F_TOOL_DISCORD_TO_TELEGRAM_STICKER_AVAILABLE) && discord
+  ? (await import('../../assets/discord-to-telegram-sticker/guide/01-discord-export.webp')).default : undefined;
+const steps = discordExport ? [discordStickerExportStep[locale], ...guide.steps.slice(1)] : guide.steps;
+const images = [discordExport ?? exported, stickers, pack, upload, published, preview] as const;
 ---
 <section class:list={[guideStyles.fluid, styles.guide]} aria-labelledby="telegram-publishing-title">
   <h2 id="telegram-publishing-title" class={guideStyles.sectionHeading}>{guide.title}</h2>
   <ol class={styles.steps} role="list">
-    {guide.steps.map(([title, alt, instruction], index) => (
+    {steps.map(([title, alt, instruction], index) => (
       <li class={styles.step}>
         <h3><span class={styles.number}>{index + 1}</span> {title}</h3>
         <a class={styles.preview} href={images[index].src} target="_blank" rel="noopener"

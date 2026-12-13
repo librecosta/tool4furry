@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, it, vi } from 'vitest';
@@ -5,6 +6,11 @@ import { translate } from '../src/i18n/runtime';
 import { QrFinderControls } from '../src/tools/qr-code-generator/QrFinderControls';
 import { finderIds, finderRegistry, type FinderRef } from '../src/tools/qr-code-generator/finders/catalog';
 import type { Paint } from '../src/tools/qr-code-generator/rendering/paint';
+import './fixtures/react-cleanup';
+import * as qrCodeGeneratorMessages from '../src/i18n/resources/qr-code-generator';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([qrCodeGeneratorMessages]);
 
 it('shows every finder and every selected finder parameter without opening a panel', () => {
   function FinderSettings() {

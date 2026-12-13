@@ -215,7 +215,7 @@ export function StickerDelivery({ delivery, item, selected, view, t }: {
   </div>;
 }
 
-function DeliveryFeedback({ job, t }: { job: StickerDeliveryState['job']; t: Translate }) {
+export function DeliveryFeedback({ job, t }: { job: StickerDeliveryState['job']; t: Translate }) {
   return <>
     {job.busy && <div className={s.actionRow}>
       <Progress label={t('telegram-sticker-maker.packing')} density="compact" />
