@@ -45,6 +45,19 @@ EdgeOne uses the native `$wwwhost` → `$host` redirect in [edgeone.json](../edg
 2. Verify HTTPS `200`, a self-canonical, the expected HTML language and page identity for each URL from the two live Sitemaps. Record verified URLs in [the deployment snapshot](../src/config/alternate-publication.ts). Include Privacy or Terms in cross-region clusters only when their documents are substantively equivalent.
 3. After both production builds are live, verify that each participating HTML page and its Sitemap entry list the same reciprocal alternates, with `zh-CN` and `en-CN` for CN and `x-default` on the matching Global English URL. Check robots, llms.txt, security.txt and social metadata. To roll back cross-region alternates, restore the preceding snapshot or set its deployment to `null` and rebuild both sites.
 
+## IndexNow
+
+Keep two independent 32-character hexadecimal keys in the Git-ignored `.local/indexnow.env`, one `NAME=value` per line. Set the production **build** variable `INDEXNOW_KEY` in Cloudflare Workers Builds to the value of `INDEXNOW_GLOBAL_KEY` and in EdgeOne Makers to the value of `INDEXNOW_CN_KEY`. Each build publishes its own `/<key>.txt` at the site root. Builds without the variable omit the file.
+
+After deployment, list only new, materially updated or deleted URLs in UTF-8 files, one absolute HTTPS URL per line. Avoid resubmitting unchanged pages. Append `--dry-run` to check the region and unique URL count offline.
+
+```sh
+pnpm indexnow global global-new-urls.txt
+pnpm indexnow cn cn-new-urls.txt
+```
+
+The command prefers the regional process variable over the local file. It verifies the live key file before sending up to 10,000 URLs per request. [IndexNow](https://www.indexnow.org/documentation) returns HTTP 200 for a successful submission and 202 when key validation is pending. Neither guarantees indexing.
+
 ## Background Remover assets
 
 The normal regional builds prepare the [pinned assets](background-remover.md#production-packaging). Both build services need HTTPS access to the pinned BiRefNet URL. U²-NetP is bundled in the repository and ONNX Runtime comes from the lockfile. Verify the served manifest on each host uses `no-store`, and that `/__background-remover/immutable/` uses a one-year immutable policy. Check actual JavaScript MIME for the module and factory, `application/wasm` for standalone WASM, and `application/octet-stream` for ONNX and `.bin` parts. A missing resource URL must return 404. Check Worker initialization with `nosniff` and compare both manifests and their referenced bytes.
