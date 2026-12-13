@@ -214,7 +214,7 @@ export default defineConfig({
             const svgConverterAvailable = toolDefines['import.meta.env.T4F_TOOL_SVG_CONVERTER_AVAILABLE'] === 'true';
             const regexAvailable = toolDefines['import.meta.env.T4F_TOOL_REGEX_TESTER_AVAILABLE'] === 'true';
             const uuidAvailable = toolDefines['import.meta.env.T4F_TOOL_UUID_GENERATOR_AVAILABLE'] === 'true';
-            const audioPrivate = /\/(?:src\/tools\/audio-trimmer\/(?!definition\.ts$)|node_modules\/(?:mediabunny|wavesurfer\.js|@mediabunny)\/)/;
+            const audioPrivate = /\/(?:src\/tools\/audio-trimmer\/(?!definition\.ts$|audio-trimmer\.NOTICE\.txt|licenses\/)|node_modules\/wavesurfer\.js\/)/;
             const qrPrivate = /(?:^|\/)(?:src\/tools\/qr-code-generator\/(?!definition\.ts$)|node_modules\/(?:qrcode|jsqr)\/)/;
             const qrShared = /\/(?:src\/tools\/qr-code-generator\/(?:content\/|engines\/|finders\/|matrix\/|recipe\/|rendering\/|styles\/|(?:background|labels)\.ts$|qrcode\.NOTICE\.txt$)|node_modules\/qrcode\/)/;
             const badgePrivate = /\/(?:src\/tools\/fursona-badge-workshop\/(?!definition\.ts$)|node_modules\/three\/)/;
@@ -225,6 +225,9 @@ export default defineConfig({
             const creativePath = /(?:^|\/)src\/(?:assets\/creative|ui\/creative-assets)\//;
             const emitted = new Set(Object.values(bundle).flatMap(item => item.type === 'chunk' ? Object.keys(item.modules) : []));
             const publishedOwners = new Set(tools.filter(tool => tool.status === 'published' && tool.regions.includes(region)).map(tool => tool.id));
+            const audioEncoding = audioAvailable || publishedOwners.has('video-to-audio');
+            const mediaAvailable = audioEncoding || videoAvailable || publishedOwners.has('telegram-sticker-maker') ||
+              publishedOwners.has('discord-to-telegram-sticker');
             const creativeModules = [...emitted].filter(id => creativePath.test(sourcePath(id)));
             const qrWorkspaces = [
               ...(qrAvailable ? ['QrStudio'] : []),
@@ -293,6 +296,10 @@ export default defineConfig({
                 }
                 if (!uuidAvailable && /\/(?:src\/tools\/uuid-generator\/(?!definition\.ts$)|node_modules\/uuid\/)/.test(source)) {
                   this.error('UUID Generator Draft module in ' + chunk.fileName + ': ' + source);
+                }
+                if ((!mediaAvailable && source.includes('/node_modules/mediabunny/')) ||
+                    (!audioEncoding && source.includes('/node_modules/@mediabunny/'))) {
+                  this.error('Media dependency without a published consumer in ' + chunk.fileName + ': ' + source);
                 }
                 if (!audioAvailable && audioPrivate.test(source)) {
                   this.error('Audio Trimmer Draft implementation in ' + chunk.fileName + ': ' + source);

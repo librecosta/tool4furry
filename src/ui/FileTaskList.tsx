@@ -13,7 +13,7 @@ import { Tooltip } from './Tooltip';
 import controls from './controls.module.scss';
 
 export type FileTaskStatus =
-  'validating' | 'queued' | 'processing' | 'ready' | 'stale' | 'error';
+  'idle' | 'validating' | 'queued' | 'processing' | 'ready' | 'stale' | 'error';
 export interface FileTaskAction {
   kind: 'preview' | 'download' | 'remove' | 'retry';
   label: string;
@@ -31,6 +31,7 @@ export interface FileTaskItem {
   media?: ReactNode;
   metadata: ReactNode;
   output?: ReactNode;
+  details?: ReactNode;
   status: FileTaskStatus;
   statusLabel: string;
   /** Actual fractional progress (0–1), only when the tool can measure it. */
@@ -110,7 +111,7 @@ export function FileTaskRow({ item }: { item: FileTaskItem }) {
           ) : (
             <>
               <span>
-                {['processing', 'queued'].includes(item.status)
+                {!item.details && ['processing', 'queued'].includes(item.status)
                   ? item.statusLabel
                   : item.metadata}
               </span>
@@ -175,6 +176,7 @@ export function FileTaskRow({ item }: { item: FileTaskItem }) {
           );
         })}
       </div>
+      {item.details && <div className={fileTaskStyles.details}>{item.details}</div>}
     </li>
   );
 }

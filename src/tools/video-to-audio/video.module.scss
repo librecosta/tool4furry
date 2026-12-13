@@ -1,0 +1,54 @@
+@layer t4f-tools {
+  .empty {
+    align-self: stretch;
+    align-content: stretch;
+  }
+
+  .group {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    border: 0;
+
+    legend {
+      padding: 0;
+      margin-bottom: var(--t4f-space-8);
+      font-weight: 600;
+      font-size: 14px;
+    }
+  }
+  .formats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--t4f-space-8);
+
+    button { padding-inline: var(--t4f-space-4); font-size: 13px; }
+  }
+  .quality {
+    display: grid;
+    gap: 2px;
+    padding-block: var(--t4f-space-4);
+    small { font-weight: 400; }
+  }
+  .details, .output {
+    min-width: 0;
+    display: grid;
+    gap: var(--t4f-space-8);
+    overflow-wrap: anywhere;
+  }
+  .output {
+    gap: 2px;
+    color: var(--t4f-text-secondary);
+    font-variant-numeric: tabular-nums;
+    strong { color: var(--t4f-text-primary); font-weight: 500; }
+  }
+  .output, .note, .error, .licenses {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .error { color: var(--t4f-danger); }
+  .note, .licenses a { color: var(--t4f-text-secondary); }
+  .licenses { display: flex; flex-wrap: wrap; gap: var(--t4f-space-4) var(--t4f-space-12); }
+}

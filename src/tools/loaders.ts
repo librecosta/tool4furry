@@ -57,6 +57,8 @@ export const toolLoaders: Readonly<Partial<Record<string, ToolLoader>>> = {
     ? () => import('./qr-code-generator/QrStudio') : undefined,
   'color-contrast': import.meta.env.DEV || import.meta.env.T4F_TOOL_COLOR_CONTRAST_AVAILABLE
     ? () => import('./color-contrast/ColorContrast') : undefined,
+  'video-to-audio': import.meta.env.DEV || import.meta.env.T4F_TOOL_VIDEO_TO_AUDIO_AVAILABLE
+    ? () => import('./video-to-audio/VideoToAudio') : undefined,
   'audio-trimmer': import.meta.env.DEV || import.meta.env.T4F_TOOL_AUDIO_TRIMMER_AVAILABLE
     ? () => import('./audio-trimmer/AudioTrimmer') : undefined,
   // Publication follows metadata; no additional release switch to remove.
