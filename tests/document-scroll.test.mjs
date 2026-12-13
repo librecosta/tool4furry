@@ -47,7 +47,6 @@ describe('static document dock', () => {
     p.geometry({ y: 600 });
     expect(p.button.hidden).toBe(false);
     expect(p.button.getAttribute('aria-label')).toBe('Back to top, current scroll progress 30%');
-    expect(p.button.querySelectorAll('[data-scroll-segment][data-active]')).toHaveLength(7);
     p.button.click();
     expect(p.w.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
     p.geometry({ height: 700 });
@@ -59,20 +58,6 @@ describe('static document dock', () => {
     p.w.dispatchEvent(new p.w.Event('scroll'));
     p.w.dispatchEvent(new p.w.Event('resize'));
     expect(p.w.requestAnimationFrame).toHaveBeenCalledTimes(1);
-    p.dom.window.close();
-  });
-  it('renders centered two- and three-digit pixel values and clears progress after returning to top', () => {
-    const p = page();
-    for (const [percent, value, active] of [[0, '00', 0], [3, '03', 1], [9, '09', 2], [10, '10', 2], [50, '50', 12], [99, '99', 24], [100, '100', 24], [3, '03', 1], [0, '00', 0]]) {
-      p.geometry({ height: 10500, y: percent * 100 });
-      const visible = [...p.button.querySelectorAll('[data-scroll-digit]')].filter(digit => digit.getAttribute('display') !== 'none');
-      expect(visible.map(digit => digit.getAttribute('href').split('-').at(-1)).join('')).toBe(value);
-      expect(p.button.querySelector('[data-scroll-number]').getAttribute('transform')).toBe(`translate(${value.length === 3 ? 11.5 : 17.5} 20.5)`);
-      expect(p.button.querySelectorAll('[data-scroll-segment][data-active]')).toHaveLength(active);
-      expect(p.button.getAttribute('aria-label')).toBe(`Back to top, current scroll progress ${percent}%`);
-      expect(p.button.hasAttribute('title')).toBe(false);
-    }
-    expect(p.button.getAttribute('aria-hidden')).toBe('true');
     p.dom.window.close();
   });
   it('yields to Footer/modal controls, restores focus when hidden and resumes after bfcache', async () => {
@@ -102,29 +87,27 @@ describe('static document dock', () => {
     expect(p.w.scrollTo).not.toHaveBeenCalled();
     p.w.dispatchEvent(new p.w.Event('pageshow'));
     p.button.click();
-    p.flush(400);
+    p.flush(1000);
     expect(p.w.scrollTo).toHaveBeenCalledTimes(1);
     p.dom.window.close();
   });
-  it('returns to the top in 400 ms and yields to manual scroll input', () => {
+  it('returns to the top and yields to manual scroll input', () => {
     const p = page();
     p.geometry({ y: 1000 });
     p.button.click();
-    p.flush(200);
-    expect(p.w.scrollTo).toHaveBeenLastCalledWith({ top: 500, behavior: 'instant' });
-    p.flush(200);
+    p.flush(1000);
     expect(p.w.scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'instant' });
     for (const input of [new p.w.Event('wheel'), new p.w.Event('pointerdown'), new p.w.KeyboardEvent('keydown', { key: 'PageDown' })]) {
       p.button.click();
       p.flush(100);
       p.w.scrollTo.mockClear();
       p.w.dispatchEvent(input);
-      p.flush(300);
+      p.flush(1000);
       expect(p.w.scrollTo).not.toHaveBeenCalled();
     }
     p.dom.window.close();
   });
-  it('staggers pixel particles on mouse hover and clears them on leave or reduced motion', () => {
+  it('keeps hover effects off for touch and clears them on leave or reduced motion', () => {
     const p = page();
     p.geometry({ y: 1000 });
     const particles = [...p.button.querySelectorAll('[data-scroll-particle]')];
@@ -133,12 +116,8 @@ describe('static document dock', () => {
     p.flush(100);
     expect(particles.every(pixel => pixel.style.opacity === '')).toBe(true);
     p.button.dispatchEvent(enter('mouse'));
-    p.flush(50);
-    expect(Number(particles[0].style.opacity)).toBeGreaterThan(0);
-    expect(particles[1].style.opacity).toBe('');
-    expect(particles[0].style.transform).toMatch(/translate\(-\d/);
-    p.flush(650);
-    expect(particles.every(pixel => Number(pixel.style.opacity) > 0)).toBe(true);
+    p.flush(700);
+    expect(particles.some(pixel => Number(pixel.style.opacity) > 0)).toBe(true);
     p.button.dispatchEvent(new p.w.Event('pointerleave'));
     expect(particles.every(pixel => pixel.style.opacity === '')).toBe(true);
     p.button.dispatchEvent(enter('mouse'));

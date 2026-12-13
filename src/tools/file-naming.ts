@@ -27,6 +27,12 @@ export function validFilenameLabel(label: string) {
       label !== '..')
   );
 }
+export function sourceFilenameStem(filename: string, budget: number) {
+  const stem = filename.normalize('NFC').replace(/\.[^.]*$/, '')
+    .replace(new RegExp(forbidden.source, 'g'), '-').trim().replace(/[. ]+$/g, '');
+  return (!reserved.test(stem) && truncate(stem, budget)) || 'image';
+}
+
 export function taskFilename({
   time,
   sequence,
@@ -48,15 +54,8 @@ export function taskFilename({
     !validFilenameLabel(label)
   )
     return { name: '', error: true };
-  let stem = source
-    .normalize('NFC')
-    .replace(/\.[^.]*$/, '')
-    .replace(/[<>:"/\\|?*\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '-')
-    .replace(/[. ]+$/g, '')
-    .trim();
-  if (!stem || reserved.test(stem) || /^\.+$/.test(stem)) stem = 'image';
   const prefix = `t4f-${time}-${String(sequence).padStart(4, '0')}-${label ? `${label.normalize('NFC')}-` : ''}`;
   const suffix = `.${extension}`;
-  stem = truncate(stem, 180 - length(prefix + suffix)) || 'image';
+  const stem = sourceFilenameStem(source, 180 - length(prefix + suffix));
   return { name: `${prefix}${stem}${suffix}`, error: false };
 }

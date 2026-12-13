@@ -1,9 +1,11 @@
+import { paintMaskedForeground } from '../image/masked-foreground';
 import { toBlob } from '../image/browser-codec';
 import { mime, type NativeImageFormat } from '../image/types';
 import { fullCrop, type CropRect, type Size } from '../image-resize-crop/geometry';
-import { backgroundRect, frameFor, mapRect, type Composition } from './composition';
+import { frameFor, mapRect } from '../image/orientation';
+import { backgroundRect, type Composition } from './composition';
 import { RemovalEditor } from './editor';
-import { alphaBounds, type Mask } from './mask-edits';
+import { alphaBounds, type Mask } from '../image/mask-edits';
 
 export type ImagePreview = 'original' | 'result' | 'mask';
 export type PreviewMode = ImagePreview | 'compare';
@@ -94,38 +96,8 @@ export class RemovalImage {
     if (!rect) return canvas;
 
     const ctx = context(canvas);
-    const stripe = surface(rect.width, Math.min(stripeHeight, rect.height));
-    const alphaCtx = context(stripe);
-    try {
-      // Cache the source-alpha product at original resolution before scaling for preview.
-      const pixels = alphaCtx.createImageData(stripe.width, stripe.height);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(rect.x, rect.y, rect.width, rect.height);
-      ctx.clip();
-      ctx.clearRect(rect.x, rect.y, rect.width, rect.height);
-      ctx.drawImage(this.bitmap, rect.x, rect.y, rect.width, rect.height, rect.x, rect.y, rect.width, rect.height);
-      ctx.globalCompositeOperation = 'destination-in';
-      for (let y = rect.y; y < rect.y + rect.height; y += stripeHeight) {
-        const rows = Math.min(stripeHeight, rect.y + rect.height - y);
-        for (let row = 0; row < rows; row++) {
-          const base = (y + row) * width + rect.x;
-          for (let x = 0; x < rect.width; x++) pixels.data[(row * rect.width + x) * 4 + 3] = mask[base + x];
-        }
-        alphaCtx.putImageData(pixels, 0, 0);
-        ctx.save();
-        // destination-in clears outside the incoming stripe unless the stripe is clipped.
-        ctx.beginPath();
-        ctx.rect(rect.x, y, rect.width, rows);
-        ctx.clip();
-        ctx.drawImage(stripe, rect.x, y);
-        ctx.restore();
-      }
-      this.renderedMask = mask;
-    } finally {
-      ctx.restore();
-      stripe.width = stripe.height = 0;
-    }
+    paintMaskedForeground(ctx, this.bitmap, mask, width, rect);
+    this.renderedMask = mask;
     return canvas;
   }
 

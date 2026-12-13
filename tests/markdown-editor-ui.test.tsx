@@ -1,8 +1,15 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EditorView } from '@codemirror/view';
 import MarkdownEditor from '../src/tools/markdown-editor/MarkdownEditor';
 import { autoPreviewLimit, example } from '../src/tools/markdown-editor/core';
+import './fixtures/react-cleanup';
+import * as markdownEditorMessages from '../src/i18n/resources/markdown-editor';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([markdownEditorMessages, generalMessages], ['en', 'zh']);
 
 function viewport(narrow = false) {
   vi.stubGlobal('matchMedia', (query: string) => ({

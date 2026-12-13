@@ -1,8 +1,9 @@
+// @vitest-environment jsdom
 import { getCatalogMessages } from '../src/site/catalog-copy';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import { initCatalog } from '../src/site/catalog-controller';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
 
 let dispose: (() => void) | undefined;
 function fixture(n = 121, query = '', desktop = true) {

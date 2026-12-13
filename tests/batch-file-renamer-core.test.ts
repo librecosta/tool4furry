@@ -1,9 +1,12 @@
-// @vitest-environment node
 import { expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
 import { renamePlan, RenamePlanError, defaultRules, type Rules } from '../src/tools/batch-file-renamer/core';
 import { packZip } from '../src/tools/image-converter/zip';
 import { localizedError } from './fixtures/localized-error';
+import * as batchFileRenamerMessages from '../src/i18n/resources/batch-file-renamer';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([batchFileRenamerMessages]);
 
 const names = (input: string[], patch: Partial<Rules> = {}) => renamePlan(input, {...defaultRules, ...patch}).map(item => item.name);
 

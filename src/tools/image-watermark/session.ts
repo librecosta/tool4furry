@@ -1,7 +1,7 @@
 import { acceptImage, toBlob } from '../image/browser-codec';
 import { ImageResources } from '../image/resources';
-import { allowsAvifOutput, avifOutputLimits, resolveImageLimits, type ImageLimits } from '../image/limits';
-import { AvifEncoder } from '../image/avif-encoder';
+import { avifOutputLimits, resolveImageLimits, type ImageLimits } from '../image/limits';
+import { AvifEncoder, supportsAvifEncoding } from '../image/avif-encoder';
 import { SerialJobs } from '../image-converter/serial-jobs';
 import { packZip } from '../image-converter/zip';
 import { batchTime, taskFilename } from '../file-naming';
@@ -36,7 +36,7 @@ export class WatermarkSession {
     this.limits = limits ?? resolveImageLimits({userAgent: navigator.userAgent,
       mobile: (navigator as Navigator & {userAgentData?: {mobile?: boolean}}).userAgentData?.mobile,
       coarsePointer: typeof matchMedia === 'undefined' || matchMedia('(pointer: coarse)').matches});
-    this.avifSupported = allowsAvifOutput(this.limits) && typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined';
+    this.avifSupported = supportsAvifEncoding();
   }
   get snapshot() { return this.state; }
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };

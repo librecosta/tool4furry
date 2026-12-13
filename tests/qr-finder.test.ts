@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
 import { artworkBlob } from '../src/tools/qr-code-generator/delivery/files';
 import { applyFinderParameter, finderIds, finderRegistry, readFinder } from '../src/tools/qr-code-generator/finders/catalog';

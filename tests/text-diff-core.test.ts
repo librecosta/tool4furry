@@ -1,8 +1,11 @@
-// @vitest-environment node
 import { expect, it, vi } from 'vitest';
 import { compareLines, logicalLines, type DiffResult } from '../src/tools/text-diff/core';
 import { createDiffNamer, diffReport, displayRows } from '../src/tools/text-diff/report';
 import { localizedError } from './fixtures/localized-error';
+import * as textDiffMessages from '../src/i18n/resources/text-diff';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([textDiffMessages]);
 
 const tuples = (result: DiffResult) => result.lines.map(line => [line.type, line.oldNumber, line.newNumber, line.text]);
 function invariants(old: string, revised: string, ignore = false) {

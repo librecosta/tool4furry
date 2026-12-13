@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { createHash } from 'node:crypto';
 import { expect, it, vi } from 'vitest';
 import { moduleShapes, moduleSizeRange } from '../src/tools/qr-code-generator/engines/module';

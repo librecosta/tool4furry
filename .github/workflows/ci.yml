@@ -3,14 +3,19 @@ on:
   push:
     branches: [develop, pre-master, master]
   pull_request:
-    branches: [pre-master, master]
+    branches: [develop, pre-master, master]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  verify:
+  source:
+    name: Source & Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -27,5 +32,28 @@ jobs:
       - run: pnpm check
       - run: pnpm i18n:check
       - run: pnpm test
-      - run: pnpm build:cn
-      - run: pnpm build:global
+
+  build:
+    name: ${{ matrix.label }} Build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - region: cn
+            label: CN
+          - region: global
+            label: Global
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:${{ matrix.region }}

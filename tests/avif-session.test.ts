@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { ConverterSession, type ConverterServices } from '../src/tools/image-converter/session';
 import { desktopImageLimits } from '../src/tools/image/limits';

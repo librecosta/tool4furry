@@ -2,9 +2,9 @@ import type { ImageOutputFormat, ImageSource } from '../image/types';
 import { ImageFailure, mime } from '../image/types';
 import { decodeChecked, toBlob, validateOutput } from '../image/browser-codec';
 import type { ImageResources } from '../image/resources';
-import { allowsAvifOutput, avifOutputLimits, type ImageLimits } from '../image/limits';
+import { avifOutputLimits, type ImageLimits } from '../image/limits';
 import { qualifyCanvasAvif } from '../image/inspect-avif';
-import type { AvifEncoder } from '../image/avif-encoder';
+import { supportsAvifEncoding, type AvifEncoder } from '../image/avif-encoder';
 import { decodeWatermark, type DecodedWatermark, type WatermarkSource } from './asset';
 
 export type WatermarkSettings = Readonly<{
@@ -101,7 +101,7 @@ export async function renderWatermark(source: ImageSource, settings: WatermarkSe
   if (!validSettings(settings) || settings.kind === 'image' && !mark) throw new Error('settings');
   if (settings.kind === 'image' && mark && source.width * source.height * 2 + mark.width * mark.height > limits.pixels * 2) throw new Error('budget');
   if (settings.format === 'avif') {
-    if (!allowsAvifOutput(limits) || typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') throw new ImageFailure('avifDevice');
+    if (!supportsAvifEncoding()) throw new ImageFailure('avifDevice');
     if (source.width > avifOutputLimits.edge || source.height > avifOutputLimits.edge || source.width * source.height > avifOutputLimits.pixels) throw new ImageFailure('avifBudget');
     if (!operation) throw new ImageFailure('avifLoad');
   }

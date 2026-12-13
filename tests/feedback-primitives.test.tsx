@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -8,6 +9,7 @@ import { Meter } from '../src/ui/Meter';
 import { Progress } from '../src/ui/Progress';
 import { Skeleton } from '../src/ui/Skeleton';
 import { Spinner } from '../src/ui/Spinner';
+import './fixtures/react-cleanup';
 
 describe('shared feedback primitives', () => {
   it('keeps the progress name and actual measurement in sync', () => {

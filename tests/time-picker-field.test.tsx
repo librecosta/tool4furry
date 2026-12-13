@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { Tooltip } from '@base-ui/react/tooltip';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -5,6 +6,11 @@ import { useState } from 'react';
 import { expect, it, vi } from 'vitest';
 import { TimePickerField } from '../src/ui/date-time/TimePickerField';
 import type { Locale } from '../src/i18n/locale';
+import './fixtures/react-cleanup';
+import * as uiDateTimeMessages from '../src/i18n/resources/ui-date-time';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([uiDateTimeMessages], ['en', 'zh']);
 
 function setup(initial = '13:09:42.688', locale: Locale = 'en', precision?: 'second') {
   const change = vi.fn();

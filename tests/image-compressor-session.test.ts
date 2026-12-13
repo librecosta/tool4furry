@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { CompressorSession } from '../src/tools/image-compressor/session';
 import { desktopImageLimits as limits } from '../src/tools/image/limits';

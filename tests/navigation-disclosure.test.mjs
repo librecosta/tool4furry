@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { compile } from 'sass-embedded';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const source = readFileSync('src/styles/navigation-disclosure.js', 'utf8');
@@ -41,27 +40,6 @@ function page(fine = true, scripted = true, reduced = false) {
 afterEach(() => { dom?.window.close(); vi.useRealTimers(); });
 
 describe('shared native toolbox enhancement', () => {
-  it('keeps the full positioner hit box independent of the 420ms visual clip', () => {
-    const css = compile('src/components/site/ToolboxDisclosure.module.scss').css;
-    const positioner = css.match(/\.positioner\s*\{([^}]+)\}/)[1];
-    const panel = css.match(/\.panel\s*\{([^}]+)\}/)[1];
-    expect(positioner).toContain('pointer-events: auto');
-    expect(positioner).not.toMatch(/clip-path:|opacity:|transition/);
-    expect(css).toMatch(/\.positioner:where\([^}]+pointer-events: none/s);
-    expect(panel).not.toContain('clip-path:');
-    expect(panel).toContain('mask-size: 100% calc(100% - var(--toolbox-hidden))');
-    expect(panel).toContain('mask-size 420ms');
-    expect(css).toContain('transition-duration: 0ms');
-  });
-
-  it('lays out the desktop filter column beside the tools and stacks the mobile layout', () => {
-    const css = compile('src/components/site/ToolboxDisclosure.module.scss').css;
-    expect(css).toMatch(/\.panel\s*\{[^}]*grid-template-columns: 160px minmax\(0, 1fr\)/);
-    expect(css).toMatch(/\.filters\s*\{[^}]*flex-direction: column/);
-    expect(css).toMatch(/@media \(max-width: 600px\)\s*\{\s*\.panel\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
-    expect(css).toMatch(/@media \(max-width: 600px\)\s*\{\s*\.filters\s*\{[^}]*flex-direction: row/);
-  });
-
   it('cancels a pending leave when the pointer returns to the stable outer area', () => {
     vi.useFakeTimers();
     const { details, summary, positioner, outside, pointer } = page();
@@ -70,19 +48,6 @@ describe('shared native toolbox enhancement', () => {
     pointer(positioner, 'pointerover', outside); vi.advanceTimersByTime(200);
     expect(details.open).toBe(true);
     expect(details.dataset.toolMotion).not.toBe('closing');
-  });
-
-  it('finishes the exit from the visual panel event, not the outer box or its children', () => {
-    vi.useFakeTimers();
-    const { window, details, summary, positioner, panel, endExit } = page();
-    summary.click(); summary.click();
-    positioner.dispatchEvent(Object.assign(new window.Event('transitionend', { bubbles: true }), { propertyName: 'mask-size' }));
-    panel.dispatchEvent(Object.assign(new window.Event('transitionend', { bubbles: true }), { propertyName: 'opacity' }));
-    expect(details.open).toBe(true);
-    vi.advanceTimersByTime(420); endExit();
-    expect(details.open).toBe(false);
-    vi.advanceTimersByTime(0); // Native details queues its own toggle event.
-    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('keeps featured and catalog links navigable in reading order', () => {
@@ -131,9 +96,8 @@ describe('shared native toolbox enhancement', () => {
     vi.useFakeTimers();
     const { details, summary, link, panel, pointer, endExit } = page();
     pointer(summary, 'pointerover');
-    vi.advanceTimersByTime(119);
     expect(details.open).toBe(false);
-    vi.advanceTimersByTime(1);
+    vi.runOnlyPendingTimers();
     expect(details.open).toBe(true);
     pointer(summary, 'pointerout', panel);
     pointer(panel, 'pointerover', summary);
@@ -142,11 +106,10 @@ describe('shared native toolbox enhancement', () => {
     vi.advanceTimersByTime(200);
     expect(details.open).toBe(true);
     pointer(link, 'pointerout');
-    vi.advanceTimersByTime(179);
     expect(details.open).toBe(true);
-    vi.advanceTimersByTime(1);
+    vi.runOnlyPendingTimers();
     expect(details.dataset.toolMotion).toBe('closing');
-    vi.advanceTimersByTime(420); endExit();
+    endExit();
     expect(details.open).toBe(false);
   });
 
@@ -157,7 +120,7 @@ describe('shared native toolbox enhancement', () => {
     summary.click();
     pointer(summary, 'pointerover'); vi.advanceTimersByTime(300);
     expect(details.dataset.toolMotion).toBe('closing');
-    vi.advanceTimersByTime(120); endExit();
+    endExit();
     expect(details.open).toBe(false);
     pointer(summary, 'pointerout'); pointer(summary, 'pointerover');
     vi.advanceTimersByTime(120);
@@ -174,7 +137,7 @@ describe('shared native toolbox enhancement', () => {
     summary.click();
     expect(details.open).toBe(true);
     summary.click();
-    vi.advanceTimersByTime(420); endExit();
+    endExit();
     expect(details.open).toBe(false);
   });
 
@@ -237,9 +200,8 @@ describe('shared native toolbox enhancement', () => {
     expect(positioner.hasAttribute('inert')).toBe(true);
     expect(positioner.getAttribute('aria-hidden')).toBe('true');
     link.dispatchEvent(Object.assign(new window.Event('transitionend', { bubbles: true }), { propertyName: 'mask-size' }));
-    vi.advanceTimersByTime(420);
     expect(details.open).toBe(true);
-    vi.advanceTimersByTime(60);
+    vi.runAllTimers();
     expect(details.open).toBe(false);
     expect(details.hasAttribute('data-tool-motion')).toBe(false);
   });

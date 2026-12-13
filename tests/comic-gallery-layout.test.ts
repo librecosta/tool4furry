@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { expect, it } from 'vitest';
 import { galleryInsertion, galleryLayout, galleryScroll, insertionTarget } from '../src/tools/comic-page-organizer/gallery-layout';
 

@@ -3,14 +3,15 @@ import { useId, useState } from 'react';
 import type { PlainMessageKey, Translate } from '../../i18n/runtime';
 import { IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
-import { compareShortcut, editingTools, historyShortcutLabels } from './editing-tools';
+import { editKeys, historyKeys } from '../image/preview-shortcuts';
+import { editingTools } from './editing-tools';
 import s from './BackgroundRemover.module.scss';
 
 const commands: readonly (readonly [PlainMessageKey, string])[] = [
   ...editingTools.flatMap(({ label, shortcut }) => shortcut ? [[label, shortcut] as const] : []),
-  ['background-remover.compare', compareShortcut],
-  ['background-remover.undo', historyShortcutLabels.undo],
-  ['background-remover.redo', historyShortcutLabels.redo],
+  ['background-remover.compare', editKeys.compare],
+  ['background-remover.undo', historyKeys.undo.label],
+  ['background-remover.redo', historyKeys.redo.label],
 ];
 
 export function KeyboardShortcuts({ t }: { t: Translate }) {

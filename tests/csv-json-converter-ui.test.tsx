@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { StrictMode } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Tooltip } from '@base-ui/react/tooltip';
@@ -10,7 +11,13 @@ import type { OutputTable } from '../src/tools/csv-json-converter/output';
 import type { WorkRequest, WorkResponse } from '../src/tools/csv-json-converter/protocol';
 import { csvSample, editorLimit, jsonSample } from '../src/tools/csv-json-converter/settings';
 import { editorDOM } from './fixtures/editor-dom';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as csvJsonConverterMessages from '../src/i18n/resources/csv-json-converter';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([csvJsonConverterMessages, generalMessages]);
 
 const workers: TestWorker[] = [];
 let hold = false;

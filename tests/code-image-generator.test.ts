@@ -5,6 +5,10 @@ import { highlightCode } from '../src/tools/code-image-generator/highlight';
 import { plainHighlight } from '../src/tools/code-image-generator/highlight-data';
 import { defaultPhotoPlacement, defaults, defaultWindowLayers, languageForFile, presets, sampleCode, themes } from '../src/tools/code-image-generator/settings';
 import { localizedError } from './fixtures/localized-error';
+import * as codeImageGeneratorMessages from '../src/i18n/resources/code-image-generator';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([codeImageGeneratorMessages]);
 
 const measure: Measure = (text, size) => ({
   width: [...text].reduce((sum, char) => sum + (/\p{Script=Han}/u.test(char) ? size : size / 2), 0),

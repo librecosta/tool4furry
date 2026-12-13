@@ -1,12 +1,15 @@
-// @vitest-environment node
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { creativeCategories, creativeImageUrl, creativeThumbnailUrl, getAssetCategoryLabel,
   getAssetTitle, getCreativeAsset, listCreativeAssets } from '../src/assets/creative';
-import { en, translations } from '../src/i18n/resources/ui-creative-assets';
+import * as creativeAssetMessages from '../src/i18n/resources/ui-creative-assets';
 import { inspectImage } from '../src/tools/image/inspect-image';
+import { installTestMessages } from './fixtures/messages';
 
+installTestMessages([creativeAssetMessages], ['en', 'zh']);
+
+const { en, translations } = creativeAssetMessages;
 const directory = new URL('../src/assets/creative/', import.meta.url);
 const assets = listCreativeAssets();
 

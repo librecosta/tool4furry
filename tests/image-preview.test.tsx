@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,12 +10,17 @@ import {
   fitScale,
   zoomAt,
 } from '../src/tools/image/preview-geometry';
-import { getConverterMessages } from '../src/tools/image-converter/messages';
-import { mobileImageLimits } from '../src/tools/image/limits';
+import { getImagePreviewMessages } from '../src/tools/image/preview-messages';
 import { UiProvider } from '../src/ui/UiProvider';
 import { getSiteMessages } from '../src/i18n/messages';
+import './fixtures/react-cleanup';
+import * as imageMessages from '../src/i18n/resources/image';
+import { installTestMessages } from './fixtures/messages';
 
-const labels = getConverterMessages('en', mobileImageLimits).viewer;
+installTestMessages([imageMessages]);
+
+const previewLabels = getImagePreviewMessages('en');
+const labels = previewLabels.viewer;
 let viewport = { width: 800, height: 600 };
 let resize: () => void;
 const disconnect = vi.fn();
@@ -32,11 +38,15 @@ beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(callback: () => void) {
-        resize = callback;
+      private observesViewport = false;
+      constructor(private callback: () => void) {}
+      observe(element: Element) {
+        if (!element.hasAttribute('data-image-preview-viewport')) return;
+        this.observesViewport = true;
+        resize = this.callback;
       }
-      observe() {}
-      disconnect = disconnect;
+      unobserve() {}
+      disconnect() { if (this.observesViewport) disconnect(); }
     },
   );
   vi.stubGlobal(
@@ -145,6 +155,25 @@ describe('image preview geometry and interactions (simulated DOM, no codec)', ()
     expect(transform()).toContain('+ 300px');
     fireEvent.pointerUp(canvas(), { pointerId: 1 });
   });
+  it('accumulates pixel, line and page wheel events before repainting and gives scrolling back at the limit', () => {
+    render(viewer());
+    fireEvent.load(screen.getByRole('img', { name: 'Picture' }));
+    const wheel = (deltaY: number, deltaMode = 0) => {
+      const event = new WheelEvent('wheel', { deltaY, deltaMode, clientX: 400, clientY: 300, cancelable: true });
+      canvas().dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    act(() => {
+      expect(wheel(-16)).toBe(true);
+      expect(wheel(-1, 1)).toBe(true);
+      expect(wheel(-1, 2)).toBe(true);
+    });
+    const scale = Number(transform().match(/scale\(([^)]+)\)/)?.[1]);
+    expect(scale).toBeCloseTo(0.5 * Math.exp((16 + 16 + 240) * 0.002));
+    act(() => { for (let i = 0; i < 12; i++) wheel(-1, 2); });
+    expect(transform()).toContain('scale(8)');
+    act(() => { expect(wheel(-1, 2)).toBe(false); });
+  });
   it('pinches around the touch center, continues with one finger and cancels cleanly', () => {
     render(viewer());
     fireEvent.load(screen.getByRole('img', { name: 'Picture' }));
@@ -227,7 +256,7 @@ describe('image preview geometry and interactions (simulated DOM, no codec)', ()
     const user = userEvent.setup();
     const source = {url: 'blob:original', width: 1600, height: 1200, format: 'png', onError: vi.fn()};
     const output = {url: 'blob:output', width: 800, height: 600, format: 'webp', onError: vi.fn()};
-    const dialog = (result = true) => <UiProvider labels={getSiteMessages('en')}><ImageComparisonDialog open onOpenChange={() => {}} name="art.png" source={source} output={result ? output : undefined} labels={getConverterMessages('en', mobileImageLimits)} finalFocus={() => null}/></UiProvider>;
+    const dialog = (result = true) => <UiProvider labels={getSiteMessages('en')}><ImageComparisonDialog open onOpenChange={() => {}} name="art.png" source={source} output={result ? output : undefined} labels={previewLabels} finalFocus={() => null}/></UiProvider>;
     const {rerender} = render(dialog());
     await user.click(screen.getByRole('button', {name: 'Compare'}));
     const originalPanel = screen.getByRole('region', {name: 'Original'});

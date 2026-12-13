@@ -1,9 +1,15 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { Tooltip } from '@base-ui/react/tooltip';
 import userEvent from '@testing-library/user-event';
 import { PdfPagePreview } from '../src/tools/pdf-split/PdfPagePreview';
 import { enlargedSize, type PreviewSession } from '../src/tools/pdf-split/preview-session';
+import './fixtures/react-cleanup';
+import * as pdfSplitMessages from '../src/i18n/resources/pdf-split';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([pdfSplitMessages]);
 
 const createUrl = vi.fn(() => 'blob:page-preview');
 const revokeUrl = vi.fn();

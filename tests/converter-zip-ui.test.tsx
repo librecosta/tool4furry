@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { useState } from 'react';
 import {
   act,
@@ -11,6 +12,12 @@ import { BatchDownload } from '../src/tools/image-converter/BatchDownload';
 import { ConverterSession } from '../src/tools/image-converter/session';
 import { getConverterMessages } from '../src/tools/image-converter/messages';
 import { mobileImageLimits } from '../src/tools/image/limits';
+import './fixtures/react-cleanup';
+import * as imageConverterMessages from '../src/i18n/resources/image-converter';
+import * as imageMessages from '../src/i18n/resources/image';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([imageConverterMessages, imageMessages]);
 const { pack } = vi.hoisted(() => ({ pack: vi.fn() }));
 vi.mock('../src/tools/image-converter/zip', () => ({ packZip: pack }));
 const tick = async () => {

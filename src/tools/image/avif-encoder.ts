@@ -1,6 +1,8 @@
 import { ImageFailure } from './types';
 import { avifOutputLimits } from './limits';
 
+export const supportsAvifEncoding = () => typeof Worker === 'function' && typeof WebAssembly === 'object';
+
 /** One optional ST worker per Converter. The Session's existing FIFO owns scheduling. */
 export class AvifEncoder {
   private worker?: Worker;

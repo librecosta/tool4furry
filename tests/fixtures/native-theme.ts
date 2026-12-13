@@ -1,7 +1,7 @@
 import { compile } from 'sass-embedded';
 
 // Read the actual compiled source of truth; never maintain a second color table.
-export const themeCSS = compile('src/styles/tokens.scss').css;
+const themeCSS = compile('src/styles/tokens.scss').css;
 function declarations(selector: string): Record<string, string> {
   const block = themeCSS.slice(themeCSS.indexOf(selector)).match(/\{([^}]+)\}/)?.[1];
   if (!block) throw new Error(`Missing native theme: ${selector}`);
@@ -23,7 +23,7 @@ function resolve(values: Record<string, string>) {
   ]));
 }
 
-export const darkDeclarations = declarations(':root');
-export const lightDeclarations = declarations('html[data-appearance=light]');
+const darkDeclarations = declarations(':root');
+const lightDeclarations = declarations('html[data-appearance=light]');
 export const darkValues = resolve(darkDeclarations);
 export const lightValues = resolve({ ...darkDeclarations, ...lightDeclarations });

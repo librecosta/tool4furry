@@ -1,11 +1,18 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import ImageWatermark from '../src/tools/image-watermark/ImageWatermark';
 import { UiProvider } from '../src/ui/UiProvider';
 import { getSiteMessages } from '../src/i18n/messages';
 import { acceptImage, decodeChecked, toBlob } from '../src/tools/image/browser-codec';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
 import { renderWatermark } from '../src/tools/image-watermark/render';
+import './fixtures/react-cleanup';
+import * as imageWatermarkMessages from '../src/i18n/resources/image-watermark';
+import * as imageMessages from '../src/i18n/resources/image';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([imageWatermarkMessages, imageMessages], ['en', 'zh']);
 vi.mock('../src/tools/image/browser-codec',()=>({acceptImage:vi.fn(),decodeChecked:vi.fn(),toBlob:vi.fn(),validateOutput:vi.fn()}));
 vi.mock('../src/tools/image-watermark/render',async original=>({...await original<typeof import('../src/tools/image-watermark/render')>(),loadWatermarkFonts:vi.fn(async()=>{}),renderWatermark:vi.fn(async()=>new Blob(['output'],{type:'image/png'}))}));
 beforeEach(()=>{
@@ -14,7 +21,10 @@ beforeEach(()=>{
  vi.mocked(decodeChecked).mockResolvedValue({width:600,height:400,close:vi.fn()} as unknown as ImageBitmap);
  vi.mocked(toBlob).mockResolvedValue(new Blob(['png'],{type:'image/png'}));
  vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue({save:vi.fn(),restore:vi.fn(),scale:vi.fn(),translate:vi.fn(),rotate:vi.fn(),clearRect:vi.fn(),drawImage:vi.fn(),measureText:()=>({width:100}),fillText:vi.fn()} as never);
- vi.stubGlobal('URL',Object.assign(URL,{createObjectURL:vi.fn(()=>`blob:${Math.random()}`),revokeObjectURL:vi.fn()}));
+ vi.stubGlobal('URL', class extends URL {
+   static createObjectURL = vi.fn(() => `blob:${Math.random()}`);
+   static revokeObjectURL = vi.fn();
+ });
 });
 it('keeps one settings draft across parameter modes and selects a file through its main row without an Edit button', async () => {
  const {container}=render(<UiProvider labels={getSiteMessages('en')}><ImageWatermark locale="en" region="cn"/></UiProvider>);

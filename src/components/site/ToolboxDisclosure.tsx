@@ -12,7 +12,7 @@ export function ToolboxDisclosure({ toolbox, currentToolId, compact = false }: {
     // React leaves it uncontrolled; preserve that early user interaction.
     <details data-tool-disclosure suppressHydrationWarning className={n.disclosure}>
       <summary suppressHydrationWarning aria-label={t.featuredTools} className={[n.control, n.trigger, compact && n.compactTrigger].filter(Boolean).join(' ')}>
-        <span className={[!compact && n.mobileToolbox].filter(Boolean).join(' ')}><ToolboxIcon size={20} aria-hidden /></span>
+        <span className={[n.toolboxIcon, !compact && n.mobileToolbox].filter(Boolean).join(' ')}><ToolboxIcon size={20} aria-hidden /></span>
         {!compact && <>
           <span className={n.toolboxLabel}><span className={n.labelFull}>{t.featuredTools}</span><span className={n.labelShort}>{t.featuredToolsShort}</span></span>
           <span className={n.chevron}><CaretDownIcon size={16} aria-hidden className={n.svg} /></span>

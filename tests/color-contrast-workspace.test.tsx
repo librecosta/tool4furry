@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -6,7 +7,13 @@ import { getSiteMessages } from '../src/i18n/messages';
 import ColorContrast from '../src/tools/color-contrast/ColorContrast';
 import { contrast, parseColor } from '../src/tools/color-contrast/core';
 import { UiProvider } from '../src/ui/UiProvider';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as colorContrastMessages from '../src/i18n/resources/color-contrast';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([colorContrastMessages, generalMessages], ['en', 'zh']);
 
 function mount(locale: Locale = 'en') {
   return render(<UiProvider labels={getSiteMessages(locale)}>

@@ -82,10 +82,11 @@ describe('bounded compression and original-aspect geometry', () => {
     expect(sameCompressionSettings({...recommendedSettings, format: 'png'}, {...recommendedSettings, format: 'png', quality: 1})).toBe(true);
     expect(sameCompressionSettings(recommendedSettings, {...recommendedSettings, quality: 50})).toBe(false);
   });
-  it('rejects unsupported devices and AVIF output budgets before native decode', async () => {
-    vi.stubGlobal('Worker', class {});
+  it('rejects AVIF when Worker is unavailable and checks output budgets before native decode', async () => {
+    vi.stubGlobal('Worker', undefined);
     const settings = quickSettings('avif', 'balanced');
-    await expect(compressImage(source, settings, resources, mobileImageLimits, () => true)).rejects.toMatchObject({code: 'avifDevice'});
+    await expect(compressImage(source, settings, resources, limits, () => true)).rejects.toMatchObject({code: 'avifDevice'});
+    vi.stubGlobal('Worker', class {});
     for (const size of [{width: 4097, height: 1}, {width: 2048, height: 2049}])
       await expect(compressImage({...source, ...size}, settings, resources, limits, () => true)).rejects.toMatchObject({code: 'avifBudget'});
     expect(decodeChecked).not.toHaveBeenCalled();
@@ -95,12 +96,12 @@ describe('bounded compression and original-aspect geometry', () => {
     const getImageData = vi.fn(() => ({data: new Uint8ClampedArray(16)}));
     Object.assign(context, {getImageData});
     const encode = vi.fn(async () => new ArrayBuffer(64)), operation = {avif: {encode} as unknown as AvifEncoder, signal: new AbortController().signal};
-    const result = await compressImage(source, {...quickSettings('avif', 'balanced'), longestEdge: 40}, resources, limits, () => true, operation);
+    const result = await compressImage(source, {...quickSettings('avif', 'balanced'), longestEdge: 40}, resources, mobileImageLimits, () => true, operation);
     expect(context.drawImage).toHaveBeenCalledExactlyOnceWith(expect.anything(), 0, 0, 40, 20);
     expect(getImageData).toHaveBeenCalledWith(0, 0, 40, 20);
     expect(encode).toHaveBeenCalledWith(expect.any(ArrayBuffer), 40, 20, 55, false, operation.signal);
     expect(qualifyCanvasAvif).toHaveBeenCalledOnce();
-    expect(validateOutput).toHaveBeenCalledWith(expect.objectContaining({type: 'image/avif'}), 'avif', 40, 20, resources, limits);
+    expect(validateOutput).toHaveBeenCalledWith(expect.objectContaining({type: 'image/avif'}), 'avif', 40, 20, resources, mobileImageLimits);
     expect(result).toMatchObject({format: 'avif', attempts: 1, width: 40, height: 20});
     expect(toBlob).not.toHaveBeenCalled();
     expect(resources.canvasesReleased).toBe(1); expect(resources.bitmapsClosed).toBe(1);

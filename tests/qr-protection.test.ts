@@ -12,8 +12,9 @@ describe('qrcode@1.5.4 reserved module contract', () => {
     const { matrix } = encodeText(text, { version, mask, ecc });
     const { size, cells, kinds } = matrix;
     expect([matrix.version, size, matrix.mask, matrix.ecc, matrix.quietZone]).toEqual([version, 17 + 4 * version, mask, ecc, 4]);
-    expect(cells).toEqual(upstream.modules.data);
-    expect(kinds.map(kind => Number(kind !== ModuleKind.Data))).toEqual(upstream.modules.reservedBit);
+    const reserved = kinds.map(kind => Number(kind !== ModuleKind.Data));
+    expect(Buffer.from(cells).equals(upstream.modules.data), 'matrix bits').toBe(true);
+    expect(Buffer.from(reserved).equals(upstream.modules.reservedBit), 'reserved cells').toBe(true);
     const counts = Array<number>(8).fill(0);
     kinds.forEach(kind => { counts[kind]++; });
     expect(counts[ModuleKind.Finder]).toBe(147);

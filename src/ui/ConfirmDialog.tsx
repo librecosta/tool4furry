@@ -15,7 +15,8 @@ export interface ConfirmDialogProps {
   onCancel?: () => void;
   danger?: boolean;
   popupClassName?: string;
-  trigger: ReactElement;
+  trigger?: ReactElement;
+  finalFocus?: AlertDialog.Popup.Props['finalFocus'];
 }
 export function ConfirmDialog({
   open,
@@ -29,6 +30,7 @@ export function ConfirmDialog({
   danger = false,
   popupClassName,
   trigger,
+  finalFocus,
 }: ConfirmDialogProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   return (
@@ -39,11 +41,12 @@ export function ConfirmDialog({
         onOpenChange(next);
       }}
     >
-      <AlertDialog.Trigger render={trigger} />
+      {trigger && <AlertDialog.Trigger render={trigger} />}
       <AlertDialog.Portal>
         <AlertDialog.Backdrop forceRender className={[styles.backdrop, motion.backdrop].filter(Boolean).join(' ')} />
         <AlertDialog.Popup
           initialFocus={cancelRef}
+          finalFocus={finalFocus}
           className={[styles.popup, controls.stack, motion.dialog, popupClassName].filter(Boolean).join(' ')}
         >
           <AlertDialog.Title className={[controls.heading, styles.title].filter(Boolean).join(' ')}>

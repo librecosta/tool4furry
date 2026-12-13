@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest';
 import { PaletteSession } from '../src/tools/palette-extractor/session';
 import { mobileImageLimits } from '../src/tools/image/limits';
@@ -62,10 +63,10 @@ beforeEach(() => {
   );
   vi.stubGlobal(
     'URL',
-    Object.assign(URL, {
-      createObjectURL: vi.fn(() => `blob:${Math.random()}`),
-      revokeObjectURL: vi.fn(),
-    }),
+    class extends URL {
+      static createObjectURL = vi.fn(() => `blob:${Math.random()}`);
+      static revokeObjectURL = vi.fn();
+    },
   );
 });
 async function loaded() {

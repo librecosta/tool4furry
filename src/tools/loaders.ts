@@ -11,6 +11,16 @@ export const toolLoaders: Readonly<Partial<Record<string, ToolLoader>>> = {
     ? () => import('./image-watermark/ImageWatermark') : undefined,
   'background-remover': import.meta.env.DEV || import.meta.env.T4F_TOOL_BACKGROUND_REMOVER_AVAILABLE
     ? () => import('./background-remover/BackgroundRemover') : undefined,
+  'telegram-sticker-maker': import.meta.env.DEV || import.meta.env.T4F_TOOL_TELEGRAM_STICKER_MAKER_AVAILABLE
+    ? () => import('./telegram-sticker-maker/TelegramStickerMaker') : undefined,
+  'discord-to-telegram-sticker': import.meta.env.DEV || import.meta.env.T4F_TOOL_DISCORD_TO_TELEGRAM_STICKER_AVAILABLE
+    ? () => import('./discord-to-telegram-sticker/DiscordToTelegramSticker') : undefined,
+  'avatar-cropper': import.meta.env.DEV || import.meta.env.T4F_TOOL_AVATAR_CROPPER_AVAILABLE
+    ? () => import('./avatar-cropper/AvatarCropper') : undefined,
+  'fursona-color-advisor': import.meta.env.DEV || import.meta.env.T4F_TOOL_FURSONA_COLOR_ADVISOR_AVAILABLE
+    ? () => import('./fursona-color-advisor/FursonaColorAdvisor') : undefined,
+  'fursona-badge-workshop': import.meta.env.DEV || import.meta.env.T4F_TOOL_FURSONA_BADGE_WORKSHOP_AVAILABLE
+    ? () => import('./fursona-badge-workshop/FursonaBadgeWorkshop') : undefined,
   'exif-metadata': import.meta.env.DEV || import.meta.env.T4F_TOOL_EXIF_METADATA_AVAILABLE
     ? () => import('./exif-metadata/ExifMetadata') : undefined,
   'palette-extractor': import.meta.env.DEV || import.meta.env.T4F_TOOL_PALETTE_EXTRACTOR_AVAILABLE

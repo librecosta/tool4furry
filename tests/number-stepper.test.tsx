@@ -1,8 +1,10 @@
+// @vitest-environment jsdom
 import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import { NumberStepper } from '../src/ui/NumberStepper';
+import './fixtures/react-cleanup';
 
 it('supports direct decimal input, buttons, keyboard stepping, and limits without a visible native number input', async () => {
   const user = userEvent.setup();

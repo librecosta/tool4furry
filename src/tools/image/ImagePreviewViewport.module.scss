@@ -1,3 +1,5 @@
+@use '../../styles/image-preview' as preview;
+
 @layer t4f-tools {
   .viewer {
     height: 100%;
@@ -14,8 +16,7 @@
     overflow: hidden;
     touch-action: none;
     background-color: var(--t4f-workspace);
-    background-image: repeating-conic-gradient(var(--t4f-preview-checker) 0% 25%, transparent 0% 50%);
-    background-size: 16px 16px;
+    @include preview.checkerboard(var(--t4f-preview-checker), transparent);
     border-radius: var(--t4f-radius-sm);
   }
 

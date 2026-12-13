@@ -11,7 +11,7 @@ describe('regional community platforms with independent locale copy', () => {
     expect(cards.map(card => card.id)).toEqual(['qq', 'telegram', 'gofurry']);
     expect(cards[0].title).toBe(locale === 'zh' ? 'QQ 交流群' : 'QQ Group');
     expect(cards[0].qr).toMatchObject({ src: qq, width: 128, height: 128 });
-    expect(cards[0].href).toBeUndefined();
+    expect(cards[0].href).toBe('https://qm.qq.com/q/EBtWC3DH5C');
     expect(cards[1].href).toBe('https://t.me/+-Fn3F3hprS8wY2M9');
     expect(cards.map(card => card.logo)).toEqual([undefined, telegram, gofurry]);
     expect(cards[0].description).toBe(locale === 'zh' ? '聊聊工具的使用体验，分享创作中的灵感，也欢迎提出建议。' : 'Talk about tools, share creative ideas, and send feedback.');

@@ -4,9 +4,11 @@ import { EditorState } from '@codemirror/state';
 import { indentWithTab } from '@codemirror/commands';
 import { keymap } from '@codemirror/view';
 import { Popover } from '@base-ui/react/popover';
-import { CaretDownIcon, CodeIcon, CopySimpleIcon, DownloadSimpleIcon, FolderOpenIcon, ImageSquareIcon } from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon, CaretDownIcon, CodeIcon, CopySimpleIcon, DownloadSimpleIcon, FolderOpenIcon, ImageSquareIcon } from '@phosphor-icons/react';
 import { SegmentedControl } from '../../ui/SegmentedControl';
-import { Button } from '../../ui/Button';
+import { Button, IconButton } from '../../ui/Button';
+import { Tooltip } from '../../ui/Tooltip';
+import selection from '../../ui/selection.module.scss';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
 import { TextEditor } from '../../ui/text-editor/TextEditor';
@@ -45,6 +47,7 @@ const thumbnails: Record<Preset, string> = {
   Paper: paper, Aurora: aurora, Monochrome: monochrome, Lavender: lavender,
 };
 const formats: readonly [OutputFormat, string][] = [['png', 'PNG'], ['svg', 'SVG'], ['jpeg', 'JPEG'], ['webp', 'WebP']];
+const copyActionClass = `${selection.item} ${selection.buttonFeedback}`;
 const scaleChoices = scales.map(value => [value, `${value}×`] as const);
 const CreativeAssetPicker = lazy(() => import('../../ui/creative-assets/CreativeAssetPicker'));
 const photoDefaults: Record<PhotoTarget, PhotoPlacement> = {
@@ -357,18 +360,24 @@ export default function CodeImageGenerator({ locale }: ToolProps) {
         </div>
         <SegmentedControl label={t("code-image-generator.workspaceView")} value={editing}
           items={[
-            { value: true, label: <><CodeIcon size={15} />{t("code-image-generator.editCode")}</> },
-            { value: false, label: <><ImageSquareIcon size={15} />{t("code-image-generator.imagePreview")}</> },
+            { value: true, label: <CodeIcon size={18} aria-hidden />, tooltip: t("code-image-generator.editCode") },
+            { value: false, label: <ImageSquareIcon size={18} aria-hidden />, tooltip: t("code-image-generator.imagePreview") },
           ]} onValueChange={next => { if (next) edit(); else setEditing(false); }}
-          className={s.mode} density="compact" unstyled buttonFeedback />
+          density="compact" itemClassName={s.viewButton} buttonFeedback />
         <div className={s.toolbarActions}>
-          <Button size="sm" variant="ghost" onClick={reset}>{t("code-image-generator.reset")}</Button>
-          <Button size="sm" variant="field" disabled={!code} onClick={() => void copyCode()}>
-            <CopySimpleIcon size={15} />{t("code-image-generator.copyCode")}
-          </Button>
-          {canCopyImage && <Button size="sm" variant="field" disabled={!artwork || !dimensions.output || busy} onClick={() => void deliver('png', true)}>
-            <CopySimpleIcon size={15} />{t("code-image-generator.copyImage")}
-          </Button>}
+          <Tooltip content={t("code-image-generator.reset")}>
+            <IconButton size="compact" variant="ghost" label={t("code-image-generator.reset")} onClick={reset}>
+              <ArrowCounterClockwiseIcon size={18} aria-hidden />
+            </IconButton>
+          </Tooltip>
+          <div role="group" className={selection.group} data-density="compact">
+            <Button size="sm" variant="ghost" className={copyActionClass} disabled={!code} onClick={() => void copyCode()}>
+              <CopySimpleIcon size={15} aria-hidden />{t("code-image-generator.copyCode")}
+            </Button>
+            {canCopyImage && <Button size="sm" variant="ghost" className={copyActionClass} disabled={!artwork || !dimensions.output || busy} onClick={() => void deliver('png', true)}>
+              <CopySimpleIcon size={15} aria-hidden />{t("code-image-generator.copyImage")}
+            </Button>}
+          </div>
           <Popover.Root>
             <Popover.Trigger render={<Button size="sm" variant="primary" loading={busy} />}>
               <DownloadSimpleIcon size={15} /> {t("code-image-generator.export")} <CaretDownIcon size={13} />

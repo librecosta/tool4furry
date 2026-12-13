@@ -1,7 +1,13 @@
+// @vitest-environment jsdom
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import CreativeAssetPicker from '../src/ui/creative-assets/CreativeAssetPicker';
+import './fixtures/react-cleanup';
+import * as uiCreativeAssetsMessages from '../src/i18n/resources/ui-creative-assets';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([uiCreativeAssetsMessages]);
 
 it('restores the active built-in image and commits only on confirmation', async () => {
   const user = userEvent.setup();

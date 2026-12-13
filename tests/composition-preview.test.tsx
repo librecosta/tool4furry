@@ -1,8 +1,15 @@
+// @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { CompositionPreview } from '../src/tools/image-resize-crop/CompositionPreview';
 import { getResizeMessages } from '../src/tools/image-resize-crop/messages';
 import type { ResizeView } from '../src/tools/image-resize-crop/session';
+import './fixtures/react-cleanup';
+import * as imageMessages from '../src/i18n/resources/image';
+import * as imageResizeCropMessages from '../src/i18n/resources/image-resize-crop';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([imageMessages, imageResizeCropMessages]);
 
 afterEach(() => vi.restoreAllMocks());
 it('draws a bounded composition immediately, follows crop changes without encoding, and releases its canvas', () => {

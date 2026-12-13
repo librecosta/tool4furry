@@ -234,11 +234,14 @@ export function renderStyleThumbnail(style: StyleRef, size = qrMinPixels) {
   return serializeArtwork(buildQrDesign(createStyleSample(readStyle(style).id)).artwork, size, { onlyQr: true });
 }
 
-export function layoutArtwork(artwork: Artwork, size: number) {
+export function layoutArtwork(artwork: Artwork, size: number, fitSymbol = false) {
   if (!Number.isInteger(size) || size < qrMinPixels || size > qrMaxPixels) throw new QrOutputError('size');
   const total = artwork.matrixSize + 2 * artwork.quietZone;
   // Keep modules pixel-aligned in drawing space even when the exported image is smaller.
-  const drawingSize = Math.max(size, total * 2);
+  // Embedded artwork can fill an exact tile, including its quiet zone, regardless of QR version.
+  const drawingSize = fitSymbol
+    ? Math.min(Math.max(2, Math.ceil(size / total)), Math.floor(qrMaxPixels / total)) * total
+    : Math.max(size, total * 2);
   const modulePixels = Math.floor(drawingSize / total);
   const quietStart = Math.floor((drawingSize - total * modulePixels) / 2);
   return { drawingSize, modulePixels, quietStart, matrixStart: quietStart + artwork.quietZone * modulePixels };
@@ -392,8 +395,9 @@ function serializeFinders(artwork: Artwork, matrixStart: number, modulePixels: n
   return `<g fill="${commonInk}">${viewports.join('')}</g>`;
 }
 
-export function serializeArtwork(artwork: Artwork, size: number, { onlyQr = false }: { onlyQr?: boolean } = {}) {
-  const { drawingSize, matrixStart, modulePixels } = layoutArtwork(artwork, size);
+export function serializeArtwork(artwork: Artwork, size: number,
+  { onlyQr = false, fitSymbol = false }: { onlyQr?: boolean; fitSymbol?: boolean } = {}) {
+  const { drawingSize, matrixStart, modulePixels } = layoutArtwork(artwork, size, fitSymbol);
   const photo = onlyQr ? '' : serializePhoto(artwork, drawingSize);
   const light = onlyQr || artwork.background.base === 'transparent' ? undefined : artwork.light;
   const revealPaper = !light || Boolean(photo);

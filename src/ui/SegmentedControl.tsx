@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from './Button';
+import { Tooltip } from './Tooltip';
 import styles from './selection.module.scss';
 
 type SegmentValue = string | number | boolean;
@@ -7,7 +8,7 @@ type SegmentValue = string | number | boolean;
 export interface SegmentedControlProps<Value extends SegmentValue> {
   label: string;
   value: Value;
-  items: readonly { value: Value; label: ReactNode; disabled?: boolean }[];
+  items: readonly { value: Value; label: ReactNode; disabled?: boolean; shortcut?: string; tooltip?: string }[];
   onValueChange: (value: Value) => void;
   density?: 'regular' | 'compact';
   layout?: 'fit' | 'fill';
@@ -50,12 +51,16 @@ export function SegmentedControl<Value extends SegmentValue>({
           type: 'button' as const,
           disabled: disabled || item.disabled,
           'aria-pressed': item.value === value,
+          'aria-keyshortcuts': item.shortcut,
+          'aria-label': item.tooltip,
           className: itemClasses,
           onClick: () => onValueChange(item.value),
         };
-        return buttonFeedback
+        const button = buttonFeedback
           ? <Button {...props} key={key} size="sm" variant="ghost">{item.label}</Button>
           : <button {...props} key={key}>{item.label}</button>;
+        if (!item.tooltip && !item.shortcut) return button;
+        return <Tooltip key={key} content={<>{item.tooltip ?? item.label}{item.shortcut && <> · <kbd>{item.shortcut}</kbd></>}</>}>{button}</Tooltip>;
       })}
     </div>
   );

@@ -11,7 +11,7 @@ const { labels: t, groups, toolsUrl } = getToolboxDisclosureData(region, locale,
 ---
 <details data-tool-disclosure class={styles.disclosure}>
   <summary aria-label={t.featuredTools} class:list={[styles.control, styles.trigger]}>
-    <span class={styles.mobileToolbox}><ToolboxIcon size={20} aria-hidden /></span>
+    <span class:list={[styles.toolboxIcon, styles.mobileToolbox]}><ToolboxIcon size={20} aria-hidden /></span>
     <span class={styles.toolboxLabel}><span class={styles.labelFull}>{t.featuredTools}</span><span class={styles.labelShort}>{t.featuredToolsShort}</span></span>
     <span class={styles.chevron}><CaretDownIcon size={16} aria-hidden className={styles.svg} /></span>
   </summary>

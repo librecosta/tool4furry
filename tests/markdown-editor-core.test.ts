@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { EditorState, EditorSelection } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
@@ -9,6 +10,10 @@ import { formatCommand } from '../src/tools/markdown-editor/commands';
 import { exportName, htmlDocument, readMarkdown } from '../src/tools/markdown-editor/delivery';
 import { interpolate } from '../src/tools/markdown-editor/scrollSync';
 import { localizedError } from './fixtures/localized-error';
+import * as markdownEditorMessages from '../src/i18n/resources/markdown-editor';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([markdownEditorMessages]);
 
 async function rendered(source: string, options?: Parameters<typeof renderMarkdown>[1]) {
   const wrapper = document.createElement('div');

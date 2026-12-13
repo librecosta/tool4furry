@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MetadataSession } from '../src/tools/exif-metadata/session';
 import { desktopImageLimits as limits } from '../src/tools/image/limits';

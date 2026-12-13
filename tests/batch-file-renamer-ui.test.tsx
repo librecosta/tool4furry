@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Tooltip } from '@base-ui/react/tooltip';
@@ -5,7 +6,13 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import BatchFileRenamer from '../src/tools/batch-file-renamer/BatchFileRenamer';
 import { packZip } from '../src/tools/image-converter/zip';
 import { saveBlob } from '../src/tools/general/ui';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as batchFileRenamerMessages from '../src/i18n/resources/batch-file-renamer';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([batchFileRenamerMessages, generalMessages], ['en', 'zh']);
 
 vi.mock('../src/tools/image-converter/zip', async original => ({...await original<typeof import('../src/tools/image-converter/zip')>(), packZip:vi.fn()}));
 vi.mock('../src/tools/general/ui', async original => ({...await original<typeof import('../src/tools/general/ui')>(), saveBlob:vi.fn()}));

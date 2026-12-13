@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { Tooltip } from '@base-ui/react/tooltip';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -5,6 +6,11 @@ import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { DatePickerField, type DatePickerFieldProps } from '../src/ui/date-time/DatePickerField';
 import { isDay, monthRows } from '../src/ui/date-time/calendar';
+import './fixtures/react-cleanup';
+import * as uiDateTimeMessages from '../src/i18n/resources/ui-date-time';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([uiDateTimeMessages], ['en', 'zh']);
 
 afterEach(() => { vi.useRealTimers(); delete document.documentElement.dataset.appearance; });
 

@@ -322,7 +322,6 @@ export default function ImageConverter({ locale }: ToolProps) {
               })}
             </div>
           </fieldset>
-          {settings.format === 'avif' && <p className={imageStyles.note}>{t.avifLimits}</p>}
           {!view.checkingCapabilities &&
             (view.capabilityError ||
               !formats.some(

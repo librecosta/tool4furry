@@ -54,11 +54,17 @@
   }
 }
 
-.mobileToolbox {
+.toolboxIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toolboxIcon.mobileToolbox {
   display: none;
 
   @media (max-width: 360px) {
-    display: block;
+    display: flex;
   }
 }
 
@@ -114,7 +120,6 @@
 }
 
 .positioner {
-  --t4f-focus: var(--t4f-focus);
   position: absolute;
   top: 100%;
   left: 0;
@@ -233,7 +238,7 @@
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
   gap: var(--t4f-space-8);
-  align-content: start;
+  align-items: center;
   min-height: 44px;
   padding: var(--t4f-space-8);
   border-radius: var(--t4f-radius-sm);
@@ -259,6 +264,7 @@
 }
 
 .toolTitle {
+  overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;

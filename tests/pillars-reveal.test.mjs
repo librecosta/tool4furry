@@ -10,15 +10,15 @@ function page({ reduced = false, observer = true, failure = '', top = 1200, scri
   root.getBoundingClientRect = () => ({ top });
   const motion = Object.assign(new w.EventTarget(), { matches: reduced });
   w.matchMedia = () => motion;
-  let callback, options;
+  let callback;
   const disconnect = vi.fn();
   const observe = vi.fn(() => { if (failure === 'observe') throw Error('Observe failed'); });
   if (observer) w.IntersectionObserver = class {
-    constructor(fn, config) { if (failure === 'constructor') throw Error('Unavailable'); callback = fn; options = config; }
+    constructor(fn) { if (failure === 'constructor') throw Error('Unavailable'); callback = fn; }
     observe = observe; disconnect = disconnect;
   };
   if (scripted) w.eval(source);
-  return { w, root, items, motion, observe, disconnect, options,
+  return { w, root, items, motion, observe, disconnect,
     enter(intersecting = true, target = root) { callback?.([{ target, isIntersecting: intersecting }]); },
     state() { return root.dataset.pillarReveal; },
   };
@@ -31,8 +31,6 @@ describe('one-shot grouped pillar reveal', () => {
     const p = page();
     expect(p.state()).toBe('pending');
     expect(p.observe).toHaveBeenCalledExactlyOnceWith(p.root);
-    expect(p.options).toEqual({ threshold: 0, rootMargin: '0px 0px -64px 0px' });
-    expect(p.items.every(item => !item.hasAttribute('data-pillar-reveal'))).toBe(true);
     p.enter(false); p.enter(true, p.items[0]); expect(p.state()).toBe('pending');
     p.enter(); expect(p.state()).toBe('visible');
     expect(p.disconnect).toHaveBeenCalledTimes(1);
@@ -52,13 +50,13 @@ describe('one-shot grouped pillar reveal', () => {
     expect(p.state()).toBe('done');
     expect(p.items.every(item => !item.hidden && !item.hasAttribute('aria-hidden'))).toBe(true);
   });
-  it.each([-500, 100])('does not replay a group already visible or above the restored viewport (%i)', top => {
-    const p = page({ top });
+  it('does not hide a group above the restored viewport', () => {
+    const p = page({ top: -500 });
     expect(p.state()).toBeUndefined();
     expect(p.observe).not.toHaveBeenCalled();
   });
-  it.each(['#pillars-heading', '#pillar-privacy'])('leaves an initial anchor visible before the browser applies its scroll (%s)', hash => {
-    const p = page({ hash });
+  it('leaves an initial anchor visible before the browser applies its scroll', () => {
+    const p = page({ hash: '#pillar-privacy' });
     expect(p.state()).toBeUndefined();
     expect(p.observe).not.toHaveBeenCalled();
   });

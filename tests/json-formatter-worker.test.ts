@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { afterEach, expect, it, vi } from 'vitest';
 import { JsonProcessor } from '../src/tools/json-formatter/processing';
 import { createJsonWorkerHandler, type JsonRequest, type JsonResponse } from '../src/tools/json-formatter/protocol';

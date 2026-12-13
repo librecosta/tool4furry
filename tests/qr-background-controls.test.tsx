@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, it, vi } from 'vitest';
@@ -5,6 +6,12 @@ import type { QrBackground } from '../src/tools/qr-code-generator/background';
 import { QrBackgroundControls } from '../src/tools/qr-code-generator/QrBackgroundControls';
 import type { HexColor } from '../src/tools/qr-code-generator/rendering/paint';
 import type { useQrBackground } from '../src/tools/qr-code-generator/use-qr-background';
+import './fixtures/react-cleanup';
+import * as qrCodeGeneratorMessages from '../src/i18n/resources/qr-code-generator';
+import * as uiCreativeAssetsMessages from '../src/i18n/resources/ui-creative-assets';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([qrCodeGeneratorMessages, uiCreativeAssetsMessages]);
 
 const emptyBackground: QrBackground = { base: 'solid', photo: null };
 const source: ReturnType<typeof useQrBackground> = {

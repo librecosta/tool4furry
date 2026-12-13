@@ -1,24 +1,25 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { magicDirection } from '../image/mask-tools';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { CornersOutIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
-import { Button, IconButton } from '../../ui/Button';
+import { Button } from '../../ui/Button';
+import { CanvasToolButton } from '../image/CanvasToolButton';
 import { Tooltip } from '../../ui/Tooltip';
-import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewPoint, type PreviewSize, type PreviewView } from '../image/preview-geometry';
+import { clamp, constrain, fitScale, previewPoint, zoomAndPan, zoomRange, type PreviewPoint, type PreviewSize, type PreviewView } from '../image/preview-geometry';
+import { handleViewShortcut, viewKeys } from '../image/preview-shortcuts';
+import { usePreviewWheel } from '../image/use-preview-wheel';
+import { useTemporaryPan } from '../image/use-temporary-pan';
 import { fullCrop } from '../image-resize-crop/geometry';
 import { ComparisonDivider } from '../../ui/ComparisonDivider';
-import { frameFor, type Composition } from './composition';
+import { frameFor } from '../image/orientation';
+import type { Composition } from './composition';
 import type { PreviewBackdrop } from './BackgroundControls';
-import { canvasTools, magicDirection, type EditingTool } from './editing-tools';
-import type { Brush, Mask } from './mask-edits';
+import { canvasTools, type EditingTool } from './editing-tools';
+import type { Brush, Mask } from '../image/mask-edits';
 import type { PreviewMode, RemovalImage } from './removal-image';
 import s from './BackgroundRemover.module.scss';
 
 const origin = { x: 0, y: 0 };
-
-function pointInStage(element: HTMLDivElement, clientX: number, clientY: number) {
-  const box = element.getBoundingClientRect();
-  return { x: clientX - box.left - box.width / 2, y: clientY - box.top - box.height / 2 };
-}
 
 function gesture(points: ReadonlyMap<number, PreviewPoint>) {
   const [first, second] = points.values();
@@ -55,6 +56,7 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   overlay?: ReactNode;
 }) {
   const stage = useRef<HTMLDivElement>(null);
+  const temporaryPan = useTemporaryPan(stage, cancelGesture);
   const canvas = useRef<HTMLCanvasElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
   const cursorPoint = useRef<{ point: PreviewPoint; type: string }>(undefined);
@@ -79,6 +81,8 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   const fit = fitScale(media, { width: Math.max(1, size.width - inset), height: Math.max(1, size.height - inset) });
   const range = zoomRange(fit);
   const current = constrain(camera ?? { scale: fit, x: 0, y: 0 }, media, size);
+  const liveView = useRef(current);
+  useLayoutEffect(() => { liveView.current = current; });
   const left = size.width / 2 + current.x - width * current.scale / 2;
   const top = size.height / 2 + current.y - height * current.scale / 2;
   const magic = magicDirection(tool);
@@ -146,32 +150,26 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     };
   }, []);
 
-  const transform = useCallback((factor: number, start: PreviewPoint, end = start) => {
-    if (!image) return;
-    const media = { width, height };
-    setCamera(previous => {
-      const before = constrain(previous ?? { scale: fit, x: 0, y: 0 }, media, size);
-      const next = zoomAt(before, clamp(before.scale * factor, range.min, range.max), start);
-      return constrain({ ...next, x: next.x + end.x - start.x, y: next.y + end.y - start.y }, media, size);
-    });
-  }, [fit, image, width, height, range.max, range.min, setCamera, size]);
-  const zoom = (factor: number) => transform(factor, origin);
-  const actualSize = () => zoom(1 / current.scale);
+  const fitCanvas = () => {
+    liveView.current = { ...origin, scale: fit };
+    setCamera(undefined);
+  };
+  const actualSize = () => {
+    liveView.current = { ...origin, scale: 1 };
+    setCamera(liveView.current);
+  };
+  const transform = (factor: number, start?: PreviewPoint, end = start) => {
+    const before = liveView.current;
+    const next = constrain(zoomAndPan(before, factor, range, start, end), media, size);
+    if (next.scale === before.scale && next.x === before.x && next.y === before.y) return false;
+    liveView.current = next;
+    setCamera(next);
+    return true;
+  };
+  usePreviewWheel(stage, (factor, point) => !!image && !points.current.size && transform(factor, point));
 
-  useEffect(() => {
-    const element = stage.current;
-    if (!element || !image) return;
-    const wheel = (event: WheelEvent) => {
-      if (!event.ctrlKey && !event.metaKey) return;
-      event.preventDefault();
-      if (points.current.size) return;
-      transform(Math.exp(-event.deltaY * 0.008), pointInStage(element, event.clientX, event.clientY));
-    };
-    element.addEventListener('wheel', wheel, { passive: false });
-    return () => element.removeEventListener('wheel', wheel);
-  }, [image, transform]);
-
-  const pointerPoint = (event: PointerEvent<HTMLDivElement>) => pointInStage(event.currentTarget, event.clientX, event.clientY);
+  const pointerPoint = (event: PointerEvent<HTMLDivElement>) =>
+    previewPoint(event.currentTarget.getBoundingClientRect(), event.clientX, event.clientY);
   const toOutput = (point: PreviewPoint) => ({
     x: (point.x + size.width / 2 - left) / current.scale,
     y: (point.y + size.height / 2 - top) / current.scale,
@@ -181,7 +179,8 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
   const showCursor = (point: PreviewPoint, pointerType: string) => {
     const ring = cursor.current;
     if (!ring) return;
-    if (!painting || pinch.current || pointerType === 'touch' && !drawing.current || !inside(toOutput(point))) {
+    if (!painting || temporaryPan.active.current || panning.current || pinch.current ||
+      pointerType === 'touch' && !drawing.current || !inside(toOutput(point))) {
       ring.hidden = true;
       return;
     }
@@ -201,6 +200,17 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     stroke.point = next;
     schedulePaint();
   };
+  function cancelGesture() {
+    const ids = [...points.current.keys()];
+    points.current.clear();
+    for (const id of ids) if (stage.current?.hasPointerCapture(id)) stage.current.releasePointerCapture(id);
+    picking.current = undefined;
+    panning.current = pinch.current = false;
+    stage.current?.removeAttribute('data-pan-drag');
+    if (drawing.current && image?.editor.endStroke(false)) schedulePaint();
+    drawing.current = undefined;
+    hideCursor();
+  }
   const endPointer = (event: PointerEvent<HTMLDivElement>) => {
     if (!points.current.has(event.pointerId)) return;
     const point = pointerPoint(event);
@@ -220,7 +230,9 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     if (!points.current.size) {
       pinch.current = false;
       panning.current = false;
+      stage.current?.removeAttribute('data-pan-drag');
     }
+    if (!commit && event.type === 'pointercancel') temporaryPan.release();
     showCursor(point, event.pointerType);
   };
 
@@ -228,12 +240,8 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     <div className={s.toolbar}>
       <div className={s.toolbarStart}>
         <div className={s.tools} role="group" aria-label={t('background-remover.editTools')}>
-          {canvasTools.map(({ id, label, icon: Icon, shortcut }) => <Tooltip key={id}
-            content={shortcut ? <>{t(label)} · <kbd>{shortcut}</kbd></> : t(label)}>
-            <IconButton size="compact" label={t(label)} variant="ghost" aria-pressed={tool === id} aria-keyshortcuts={shortcut}
-              disabled={!image || disabled && id !== 'view'}
-              onClick={() => onTool(id)}><Icon size={18} aria-hidden /></IconButton>
-          </Tooltip>)}
+          {canvasTools.map(({ id, label, icon, shortcut }) => <CanvasToolButton key={id} label={t(label)} icon={icon}
+            shortcut={shortcut} pressed={tool === id} disabled={!image || disabled && id !== 'view'} onClick={() => onTool(id)} />)}
         </div>
         {adjustmentControls}
       </div>
@@ -247,11 +255,19 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
         aria-description={image && !crop && !canSample ? t(painting ? 'background-remover.paintHint' : 'background-remover.panHint') : undefined}
         data-picture={image ? '' : undefined}
         data-tool={activeTool}
+        onBlur={() => { temporaryPan.release(); cancelGesture(); }}
+        onKeyUp={event => { temporaryPan.keyUp(event); if (!points.current.size && cursorPoint.current) showCursor(cursorPoint.current.point, cursorPoint.current.type); }}
+        onKeyDown={event => {
+          if (!image || points.current.size) return;
+          if (!cropping && temporaryPan.keyDown(event)) { hideCursor(); return; }
+          handleViewShortcut(event, { zoom: transform, fit: fitCanvas, actual: actualSize, pan: step => transform(1, origin, step) });
+        }}
         onPointerDownCapture={event => {
           if (cropping && event.target instanceof HTMLCanvasElement) event.currentTarget.focus({ preventScroll: true });
         }}
         onPointerDown={event => {
-          if (!image || !frame || cropping || event.button !== 0 || points.current.size >= 2) return;
+          if (!image || !frame || cropping || event.button !== 0 && event.button !== 1 || points.current.size >= 2) return;
+          event.preventDefault();
           const point = pointerPoint(event);
           event.currentTarget.focus({ preventScroll: true });
           points.current.set(event.pointerId, point);
@@ -266,14 +282,15 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
             hideCursor();
             return;
           }
-          panning.current = activeTool === 'view' || activeTool === 'adjust';
+          panning.current = event.button === 1 || temporaryPan.active.current || activeTool === 'view' || activeTool === 'adjust';
+          if (panning.current) stage.current?.setAttribute('data-pan-drag', '');
           const out = toOutput(point);
-          if (inside(out) && painting) {
+          if (!panning.current && inside(out) && painting) {
             const start = frame.sourcePoint(out);
             drawing.current = { id: event.pointerId, point: start, brush: { ...brush, restore: activeTool === 'restore' } };
             image.editor.beginStroke();
             paintTo(event, point);
-          } else if (inside(out) && canSample) picking.current = point;
+          } else if (!panning.current && inside(out) && canSample) picking.current = point;
           showCursor(point, event.pointerType);
         }}
         onPointerMove={event => {
@@ -310,11 +327,13 @@ export function RemovalCanvas({ t, locale, image, composition, backgroundImage, 
     {previewControls}
     <div className={s.canvasFooter}>
       <div className={s.zoomButtons} role="group" aria-label={t('background-remover.zoom')}>
-        <Tooltip content={t('background-remover.zoomOut')}><IconButton size="compact" label={t('background-remover.zoomOut')} variant="ghost" disabled={!image || current.scale <= range.min} onClick={() => zoom(0.8)}><MinusIcon size={18} aria-hidden /></IconButton></Tooltip>
-        <Tooltip content={t('background-remover.actual')}><Button size="compact" aria-label={t('background-remover.actual')} variant="ghost" className={s.zoomReadout} disabled={!image} onClick={actualSize}>{image ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(current.scale) : '—'}</Button></Tooltip>
-        <Tooltip content={t('background-remover.zoomIn')}><IconButton size="compact" label={t('background-remover.zoomIn')} variant="ghost" disabled={!image || current.scale >= range.max} onClick={() => zoom(1.25)}><PlusIcon size={18} aria-hidden /></IconButton></Tooltip>
-        <Tooltip content={t('background-remover.fit')}><IconButton size="compact" label={t('background-remover.fit')} variant="ghost"
-          disabled={!image} onClick={() => setCamera(undefined)}><CornersOutIcon size={18} aria-hidden /></IconButton></Tooltip>
+        <CanvasToolButton label={t('background-remover.zoomOut')} icon={MinusIcon} shortcut={viewKeys.zoomOut}
+          disabled={!image || current.scale <= range.min} onClick={() => transform(0.8)} />
+        <Tooltip content={<>{t('background-remover.actual')} · <kbd>{viewKeys.actual.label}</kbd></>}><Button size="compact" aria-label={t('background-remover.actual')} variant="ghost" aria-keyshortcuts={viewKeys.actual.aria} className={s.zoomReadout} disabled={!image} onClick={actualSize}>{image ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(current.scale) : '—'}</Button></Tooltip>
+        <CanvasToolButton label={t('background-remover.zoomIn')} icon={PlusIcon} shortcut={viewKeys.zoomIn}
+          disabled={!image || current.scale >= range.max} onClick={() => transform(1.25)} />
+        <CanvasToolButton label={t('background-remover.fit')} icon={CornersOutIcon} shortcut={viewKeys.fit}
+          disabled={!image} onClick={fitCanvas} />
       </div>
     </div>
   </div>;

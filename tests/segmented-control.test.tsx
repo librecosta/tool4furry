@@ -1,9 +1,11 @@
+// @vitest-environment jsdom
 import { useState, type SubmitEvent } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { SegmentedControl } from '../src/ui/SegmentedControl';
 import selection from '../src/ui/selection.module.scss';
+import './fixtures/react-cleanup';
 
 const items = [
   { label: 'Quick', value: false },

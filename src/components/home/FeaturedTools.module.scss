@@ -105,10 +105,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  @container (min-width: 1200px) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
   @media (max-width: 639px) {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;

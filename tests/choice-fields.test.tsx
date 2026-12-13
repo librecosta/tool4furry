@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { Dialog } from '@base-ui/react/dialog';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -6,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ComboboxField } from '../src/ui/ComboboxField';
 import { RadioGroupField } from '../src/ui/RadioGroupField';
 import { SwitchField } from '../src/ui/SwitchField';
+import './fixtures/react-cleanup';
 
 const fonts = [
   { value: 'inter', label: 'Inter' },

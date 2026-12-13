@@ -1,8 +1,8 @@
 import { ImageResources } from '../image/resources';
 import { extension, ImageFailure, type ImageSource } from '../image/types';
 import { encodeImage } from '../image/browser-codec';
-import { AvifEncoder } from '../image/avif-encoder';
-import { allowsAvifOutput, avifOutputLimits } from '../image/limits';
+import { AvifEncoder, supportsAvifEncoding } from '../image/avif-encoder';
+import { avifOutputLimits } from '../image/limits';
 import { SerialJobs } from '../image-converter/serial-jobs';
 import { planIntake, type IntakeSummary } from '../image-converter/intake';
 import { batchTime } from '../file-naming';
@@ -81,7 +81,7 @@ export class ComicSession {
       archiveError: this.archive && this.archive.format !== 'pdf' ? 'changed' : undefined});
   }
   avifIssue(): 'avifDevice' | 'avifBudget' | undefined {
-    if (!allowsAvifOutput(this.limits) || typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') return 'avifDevice';
+    if (!supportsAvifEncoding()) return 'avifDevice';
     if (this.view.pages.some(p => p.status === 'ready' && p.source && (p.source.width > avifOutputLimits.edge || p.source.height > avifOutputLimits.edge || p.source.width * p.source.height > avifOutputLimits.pixels))) return 'avifBudget';
   }
   add(files: readonly File[]) {

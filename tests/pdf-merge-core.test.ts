@@ -1,9 +1,13 @@
-// @vitest-environment node
 import { expect, it } from 'vitest';
 import { PDFDocument, PDFName, PDFArray, decodePDFRawStream, StandardFonts } from 'pdf-lib';
 import { readPdf, mergePdfs, finishPdf } from '../src/tools/general/pdf';
 import { MiB } from '../src/tools/general/bounds';
 import { localizedError } from './fixtures/localized-error';
+import * as pdfMergeMessages from '../src/i18n/resources/pdf-merge';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([pdfMergeMessages, generalMessages]);
 
 async function fixture(name: string, labels: string[]) {
   const doc = await PDFDocument.create();

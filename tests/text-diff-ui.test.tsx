@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
@@ -8,7 +9,13 @@ import { diffReport } from '../src/tools/text-diff/report';
 import type { DiffRequest, DiffResponse } from '../src/tools/text-diff/comparison';
 import { saveBlob } from '../src/tools/general/ui';
 import { editorDOM } from './fixtures/editor-dom';
-import { setViewport } from './setup';
+import { setViewport } from './fixtures/viewport';
+import './fixtures/react-cleanup';
+import * as textDiffMessages from '../src/i18n/resources/text-diff';
+import * as generalMessages from '../src/i18n/resources/general';
+import { installTestMessages } from './fixtures/messages';
+
+installTestMessages([textDiffMessages, generalMessages], ['en', 'zh']);
 
 vi.mock('../src/tools/general/ui', async original => ({ ...(await original<typeof import('../src/tools/general/ui')>()), saveBlob: vi.fn() }));
 const clipboard = vi.fn().mockResolvedValue(undefined);

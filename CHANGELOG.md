@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v2026.12.13 — 2026-12-13
+
+- Added five tools to both regional sites, bringing each catalog to 35 tools.
+- Telegram Sticker Maker creates static and video stickers, custom emoji, and pack icons. Discord to Telegram Sticker converts Discord emoji and stickers, including animations.
+- Avatar Cropper previews square, circular, and rounded-square crops and exports multiple sizes at once.
+- Fursona Color Advisor previews palettes on eight character templates and exports color reference cards.
+- Fursona Badge Workshop lets you design double-sided badges and lanyards, preview them in 3D, and download artwork and renders.
+- Improved shared canvas and media controls, expanded AVIF export to more devices, and restored visible keyboard focus in the tools menu.
+- Removed redundant tests and build checks. CI now runs source checks and tests alongside independent CN and Global builds.
+
 ## v2026.12.06 — 2026-12-06
 
 - Added Background Remover with two on-device models, brush and color-based mask editing, and a draggable before-and-after view.

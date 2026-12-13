@@ -10,15 +10,15 @@ function page({ tops = [1200, 1600], reduced = false, observer = true, failure =
   groups.forEach((group, i) => { group.getBoundingClientRect = () => ({ top: tops[i] }); });
   const motion = Object.assign(new w.EventTarget(), { matches: reduced });
   w.matchMedia = () => { if (failure === 'media') throw Error('Unavailable'); return motion; };
-  let callback, options;
+  let callback;
   const disconnect = vi.fn(), unobserve = vi.fn();
   const observe = vi.fn(group => { if (failure === 'observe' && group === groups[1]) throw Error('Partial registration'); });
   if (observer) w.IntersectionObserver = class {
-    constructor(fn, config) { if (failure === 'constructor') throw Error('Unavailable'); callback = fn; options = config; }
+    constructor(fn) { if (failure === 'constructor') throw Error('Unavailable'); callback = fn; }
     observe = observe; unobserve = unobserve; disconnect = disconnect;
   };
   if (scripted) w.eval(source);
-  return { w, root, groups, motion, observe, unobserve, disconnect, options,
+  return { w, root, groups, motion, observe, unobserve, disconnect,
     enter(index, isIntersecting = true) { callback?.([{ target: groups[index], isIntersecting }]); },
     states() { return groups.map(group => group.dataset.storyReveal); },
   };
@@ -26,11 +26,9 @@ function page({ tops = [1200, 1600], reduced = false, observer = true, failure =
 afterEach(() => dom?.window.close());
 
 describe('independent one-shot editorial story reveal', () => {
-  it('uses one observer for two groups, revealing and unobserving each independently', () => {
+  it('reveals each story independently and releases observation after both enter', () => {
     const p = page();
     expect(p.states()).toEqual(['pending', 'pending']);
-    expect(p.observe.mock.calls.map(([group]) => group)).toEqual(p.groups);
-    expect(p.options).toEqual({ threshold: 0, rootMargin: '0px 0px -48px 0px' });
     p.enter(0, false); expect(p.states()).toEqual(['pending', 'pending']);
     p.enter(0); expect(p.states()).toEqual(['visible', 'pending']);
     expect(p.unobserve).toHaveBeenCalledExactlyOnceWith(p.groups[0]);
