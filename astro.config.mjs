@@ -77,11 +77,18 @@ const scopeToolStyles = {
   },
 };
 
-const cloudflareStaticHeaders = {
-  name: 'cloudflare-static-headers',
+const deploymentFiles = {
+  name: 'deployment-files',
   hooks: {
-    'astro:build:done': ({ dir }) =>
-      copyFile(new URL('./deploy/cloudflare/_headers', import.meta.url), new URL('_headers', dir)),
+    'astro:build:done': async ({ dir }) => {
+      if (region === 'global')
+        await copyFile(new URL('./deploy/cloudflare/_headers', import.meta.url), new URL('_headers', dir));
+
+      const key = process.env.INDEXNOW_KEY;
+      if (!key) return;
+      if (!/^[a-f0-9]{32}$/i.test(key)) throw new Error('INDEXNOW_KEY must contain 32 hexadecimal characters.');
+      await writeFile(new URL(`${key}.txt`, dir), key, 'utf8');
+    },
   },
 };
 
@@ -106,7 +113,7 @@ export default defineConfig({
     scopeToolStyles,
     localeFonts.integration,
     ...(removalModelsAvailable ? [backgroundRemoverDelivery] : []),
-    ...(region === 'global' && !selectedLocale ? [cloudflareStaticHeaders] : []),
+    ...(!selectedLocale ? [deploymentFiles] : []),
   ],
   vite: {
     // Audio export loads the selected encoder from a module Worker.
