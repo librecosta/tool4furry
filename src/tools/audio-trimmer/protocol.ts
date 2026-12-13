@@ -1,4 +1,5 @@
-import type { AudioInfo, CutPlan, Encoding, Format } from './core';
+import type { Format } from '../media/formats';
+import type { AudioInfo, CutPlan, Encoding } from './core';
 import type { AudioError, OutputBlock, Peaks } from './media';
 
 export type AudioRequest =

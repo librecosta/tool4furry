@@ -1,5 +1,6 @@
 import type { StreamTargetChunk } from 'mediabunny';
-import { estimatedBytes, blobBudget } from './core';
+import { blobBudget } from '../media/formats';
+import { estimatedBytes } from './core';
 import { analyzePeaks, inspect, MediaFailure, readAudio, renderPlan } from './media';
 import { encodingOptions, exportPlan } from './encoding';
 import type { AudioRequest, AudioResponse, AudioTaskResults } from './protocol';

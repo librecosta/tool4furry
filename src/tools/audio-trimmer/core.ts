@@ -1,7 +1,7 @@
+import type { Format } from '../media/formats';
 import { MiB } from '../general/bounds';
 
 export const inputBudget = 512 * MiB;
-export const blobBudget = 256 * MiB;
 export const audioAccept = 'audio/*,.mp3,.wav,.wave,.flac,.m4a,.aac,.ogg,.opus,.oga,.webm,.mka';
 
 export type AudioInfo = {
@@ -20,14 +20,6 @@ export type CutPlan = {
   fadeOut: number;
 };
 
-export const formats = {
-  mp3: { codec: 'mp3', mime: 'audio/mpeg', bitrates: [128, 192, 256, 320], defaultRate: 192 },
-  wav: { codec: 'pcm-s16', mime: 'audio/wav', bitrates: [], defaultRate: 0 },
-  flac: { codec: 'flac', mime: 'audio/flac', bitrates: [], defaultRate: 0 },
-  m4a: { codec: 'aac', mime: 'audio/mp4', bitrates: [128, 192, 256], defaultRate: 192 },
-  ogg: { codec: 'opus', mime: 'audio/ogg', bitrates: [96, 128, 192], defaultRate: 128 },
-} as const;
-export type Format = keyof typeof formats;
 export type Encoding = { format: Format; bitrate: number; sampleRate: number };
 
 export function parseTime(text: string) {

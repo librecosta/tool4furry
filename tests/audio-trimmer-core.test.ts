@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { blobBudget, displayTime, estimatedBytes, gainAt, inputBudget, makePlan, outputAt, parseTime, sourceAt } from '../src/tools/audio-trimmer/core';
+import { blobBudget } from '../src/tools/media/formats';
+import { displayTime, estimatedBytes, gainAt, inputBudget, makePlan, outputAt, parseTime, sourceAt } from '../src/tools/audio-trimmer/core';
 import { analyzePeaks, inspect, readAudio } from '../src/tools/audio-trimmer/media';
 import { exportPlan } from '../src/tools/audio-trimmer/encoding';
 

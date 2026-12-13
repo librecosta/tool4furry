@@ -1,5 +1,6 @@
 import { ADTS, FLAC, MATROSKA, MP3, MP4, OGG, QTFF, WAVE, WEBM,
   AudioSampleSink, BlobSource, Input, UnsupportedInputFormatError, type InputAudioTrack } from 'mediabunny';
+import { audioTiming } from '../media/audio-timing';
 import { gainAt, inputBudget, type AudioInfo, type CutPlan, type Span } from './core';
 
 export type Peaks = {
@@ -30,14 +31,13 @@ export async function readAudio<T>(file: Blob, task: (track: InputAudioTrack) =>
 }
 
 export async function inspect(track: InputAudioTrack): Promise<AudioInfo> {
-  const [sampleRate, channels, first] = await Promise.all([
-    track.getSampleRate(), track.getNumberOfChannels(), track.getFirstTimestampOrNull(),
+  const [sampleRate, channels, timing] = await Promise.all([
+    track.getSampleRate(), track.getNumberOfChannels(), audioTiming(track),
   ]);
   if (channels !== 1 && channels !== 2) throw new MediaFailure('channels');
-  if (first === null || !Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 192000)
+  if (!timing || !Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 192000)
     throw new MediaFailure('inputFormat');
-  const origin = Math.max(0, first);
-  const end = await track.computeDuration();
+  const { origin, end } = timing;
   const frames = Math.round((end - origin) * sampleRate);
   if (!Number.isSafeInteger(frames) || frames < 1) throw new MediaFailure('inputFormat');
   return { sampleRate, channels, frames, origin };

@@ -1,4 +1,4 @@
-Tool4Furry Audio Trimmer third-party notices
+Tool4Furry audio processing third-party notices
 
 Mediabunny, @mediabunny/mp3-encoder and @mediabunny/flac-encoder 1.66.3
 Copyright (c) 2026-present, Vanilagy and contributors

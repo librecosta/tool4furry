@@ -12,16 +12,16 @@ import { Tooltip } from '../../ui/Tooltip';
 import type { ToolProps } from '../types';
 import { ErrorText, Frame, Picker, saveBlob } from '../general/ui';
 import {
-  audioAccept, blobBudget, displayTime, estimatedBytes, filenameFor, formats, inputBudget,
-  makePlan, outputAt, parseTime, sourceAt, type Encoding, type Format, type Mode,
+  audioAccept, displayTime, estimatedBytes, filenameFor, inputBudget,
+  makePlan, outputAt, parseTime, sourceAt, type Encoding, type Mode,
 } from './core';
 import type { AudioError } from './media';
 import type { AudioTaskResults } from './protocol';
 import { audioTask, AudioTaskError } from './task';
 import { Audition } from './audition';
 import { Waveform } from './Waveform';
-import notice from './audio-trimmer.NOTICE.txt?url&no-inline';
-import mp3Source from './licenses/mp3-encoder-rebuild.tar.gz?url&no-inline';
+import { formats, blobBudget, type Format } from '../media/formats';
+import { notice, mp3Source } from '../media/audio-licenses';
 import s from './audio.module.scss';
 
 type SavePicker = (options: { suggestedName: string; types: {
