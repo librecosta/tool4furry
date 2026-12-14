@@ -140,7 +140,8 @@ export function GalleryFeedback(props: GalleryContext) {
   return (
     <>
       <GalleryExample {...props} title="Progress" source={['src/ui/Progress.tsx', 'src/ui/FileTaskList.tsx']}
-        consumers={[[t.galleryImageConverter, 'image-converter']]}
+        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryVideoToAudio, 'video-to-audio'],
+          [t.galleryAudioVideoToText, 'audio-video-to-text']]}
         snippet={'<Progress label="Export progress" value={measuredPercent} />\n<Progress label="Preparing the file" />'}>
         <Progress label={c.measured} value={progress} locale={locale} />
         <SliderField label={c.adjust} value={progress} onValueChange={setProgress} />

@@ -9,8 +9,9 @@ import { MediaRangeTimeline } from '../../ui/MediaRangeTimeline';
 import { Progress } from '../../ui/Progress';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { TextField } from '../../ui/TextField';
+import { Tooltip } from '../../ui/Tooltip';
 import { Audition } from '../media/audition';
-import { displayTime, parseTime, type AudioInfo } from '../media/audio-timing';
+import { displayTime, parseTime, playbackTime, type AudioInfo } from '../media/audio-timing';
 import { drawPeaks } from '../media/draw-peaks';
 import type { Peaks } from '../media/pcm';
 import { extractionWindow, type Clip, type Track } from './core';
@@ -55,6 +56,7 @@ function Player({ info, peaks, file, track, clip, editable, apply, t }: SourcePr
   const [partial, setPartial] = useState(!!clip);
   const duration = info.frames / info.sampleRate;
   const totalTime = displayTime(duration);
+  const playLabel = t(playing ? 'video-to-audio.pause' : 'video-to-audio.play');
   const [begin, setBegin] = useState(displayTime(clip?.start ?? 0));
   const [finish, setFinish] = useState(clip ? displayTime(clip.end) : totalTime);
   const start = partial ? parseTime(begin) : 0;
@@ -98,12 +100,13 @@ function Player({ info, peaks, file, track, clip, editable, apply, t }: SourcePr
         { value: false, label: t('video-to-audio.full') }, { value: true, label: t('video-to-audio.excerpt') },
       ]} onValueChange={value => { pause(); setPartial(value); setPosition(0); }} />}
       <div className={s.playback}>
-        <IconButton className={s.play} label={t(playing ? 'video-to-audio.pause' : 'video-to-audio.play')}
-          disabled={!valid} onClick={playing ? pause : play}>
-          {playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
-        </IconButton>
+        <Tooltip content={playLabel}>
+          <IconButton className={s.play} label={playLabel} disabled={!valid} onClick={playing ? pause : play}>
+            {playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
+          </IconButton>
+        </Tooltip>
         <div className={s.clock}>
-          <span className={s.readout}>{displayTime(cursor).padStart(totalTime.length)} / {totalTime}</span>
+          <span className={s.readout}>{playbackTime(cursor, duration)}</span>
           {partial && valid && <span className={s.note}>{t('video-to-audio.length')} {displayTime(range.end - range.start)}</span>}
         </div>
       </div>

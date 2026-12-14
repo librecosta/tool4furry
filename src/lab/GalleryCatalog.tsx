@@ -15,7 +15,7 @@ const available = [
   ['overlays', 'Tooltip / Popover / Dialog / File Preview'],
   ['feedback', 'Toast / Inline Alert / Progress / Meter / Skeleton / Spinner / Empty State'],
   ['files', 'FileDropzone / FileTaskList / CreativeAssetPicker'],
-  ['workbench', 'Form / Batch / Text / Canvas Workbench / Comparison Divider / Canvas Preview Controls / Seek Bar / Media Range Timeline'],
+  ['workbench', 'Form / Batch / Text / Canvas Workbench / Quick & Advanced / Comparison Divider / Canvas Preview Controls / Player (SeekBar) / MediaRangeTimeline'],
 ] as const;
 
 type PlannedBasis = string | readonly [label: keyof LabMessages, tool: string];

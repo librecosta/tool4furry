@@ -140,7 +140,8 @@ export default function GalleryFiles(props: GalleryContext) {
   return (
     <>
       <GalleryExample {...props} wide title="FileDropzone" source={['src/ui/FileDropzone.tsx']}
-        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryPdfMerge, 'pdf-merge']]}
+        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryPdfMerge, 'pdf-merge'],
+          [t.galleryVideoToAudio, 'video-to-audio'], [t.galleryAudioVideoToText, 'audio-video-to-text']]}
         snippet={'<FileDropzone label="Choose files" accept=".txt" multiple\n  issueMessages={messages} onFilesSelected={addFiles} />'}>
         <FileDropzone label={t.fileChoose} hint={t.galleryFileHint} accept=".txt,text/plain"
           multiple maxFiles={3} maxSizeBytes={64 * 1024}
@@ -149,7 +150,10 @@ export default function GalleryFiles(props: GalleryContext) {
       <CreativeIntake {...props} />
       <GalleryExample {...props} wide title="FileTaskList / FilePreviewDialog"
         source={['src/ui/FileTaskList.tsx', 'src/ui/FilePreviewDialog.tsx']}
-        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryResizeCrop, 'image-resize-crop']]}
+        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryResizeCrop, 'image-resize-crop'],
+          [props.locale === 'zh' ? '图片压缩' : 'Image Compressor', 'image-compressor'],
+          [props.locale === 'zh' ? '图片元数据' : 'EXIF Metadata', 'exif-metadata'],
+          [props.locale === 'zh' ? '文件哈希' : 'File Hash', 'file-hash'], [t.galleryVideoToAudio, 'video-to-audio']]}
         snippet={'<FileTaskList label="Files" items={items} />\n<FilePreviewDialog open={!!file} onOpenChange={close} title={name} labels={labels}>\n  {preview}\n</FilePreviewDialog>'}>
         <p className={s.description}>{t.galleryTaskHint}</p>
         <div className={s.row}>

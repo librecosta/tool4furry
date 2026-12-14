@@ -6,7 +6,7 @@ import { IconButton } from '../../ui/Button';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { Tooltip } from '../../ui/Tooltip';
 import { SeekBar } from '../../ui/SeekBar';
-import { displayTime } from '../media/audio-timing';
+import { playbackTime } from '../media/audio-timing';
 import { Audition } from '../media/audition';
 import { trackBounds } from './captions';
 import { EmptyTranscript, Results } from './Results';
@@ -46,7 +46,6 @@ export function Recording({ file, track, locale, segments, advanced, busy }: {
     } else play(position >= end ? start : position, end);
   }
 
-  const totalTime = displayTime(end);
   const label = t(playing ? 'audio-video-to-text.pause' : 'audio-video-to-text.play');
   const controls = <>
     <div className={s.player}>
@@ -60,7 +59,7 @@ export function Recording({ file, track, locale, segments, advanced, busy }: {
           if (playing && time < end) play(time, end);
           else { player.stop(); setPlaying(false); setPosition(time); }
         }} />
-      <span className={s.time}>{displayTime(position).padStart(totalTime.length)} / {totalTime}</span>
+      <span className={s.time}>{playbackTime(position, end)}</span>
     </div>
     {failed && <InlineAlert tone="danger" announce="assertive">{t('audio-video-to-text.playFailed')}</InlineAlert>}
   </>;
