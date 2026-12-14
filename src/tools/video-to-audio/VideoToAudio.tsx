@@ -36,10 +36,9 @@ const statuses = {
 } as const satisfies Record<FileTaskStatus, string>;
 
 const size = (bytes: number) => bytes >= 1024 ** 2 ? (bytes / 1024 ** 2).toFixed(2) + ' MiB' : (bytes / 1024).toFixed(1) + ' KiB';
-function describe(t: Translate, track: Track) {
-  const time = Math.floor(track.duration / 60) + ':' + String(Math.floor(track.duration % 60)).padStart(2, '0');
-  return [time, track.codec?.toUpperCase() ?? t('video-to-audio.unknown'), rateText(track.rate),
-    channelText(t, track.channels)].join(' · ');
+function durationText(seconds: number) {
+  const whole = Math.round(seconds);
+  return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
 }
 
 function outputFormat({ format, codec }: Spec) {
@@ -50,7 +49,6 @@ function outputFormat({ format, codec }: Spec) {
 }
 
 function list(view: View, session: Session, suffix: string, t: Translate, open: (preview: Preview) => void) {
-  const editable = view.controls.mode === 'advanced' && view.controls.settings.format !== 'original';
   const direct = !!savePicker();
   const remaining = blobBudget - view.tasks.reduce((size, task) => size + (task.result?.blob?.size ?? 0), 0);
   const busy = view.running || view.tasks.some(task => task.status === 'validating');
@@ -64,15 +62,28 @@ function list(view: View, session: Session, suffix: string, t: Translate, open: 
     const issue = task.error ?? (typeof target === 'string' ? target : undefined);
     const spec = result?.spec ?? (typeof target === 'string' ? undefined : target);
     const name = spec && outputName(file.name, suffix, spec.format, used);
+    const displayName = result && name ? result.saved?.name ?? name : file.name;
     const actions: FileTaskItem['actions'][number][] = [];
+    if (track?.decodable) actions.push({
+      kind: 'listen', label: t(view.controls.settings.format === 'original' ? 'video-to-audio.listen' : 'video-to-audio.edit'),
+      disabled: view.running, onClick: event => open({ id, track, trigger: event.currentTarget }),
+    });
+    if (clip && track) actions.push({ kind: 'restore', label: t('video-to-audio.full'), disabled: working,
+      onClick: () => session.setClip(id, track.id) });
     if (name && result?.blob) {
       const blob = result.blob;
       entries.push({ name, blob });
       actions.push({ kind: 'download', label: t('video-to-audio.download', { name }), onClick: () => saveBlob(blob, name) });
     } else if (spec && !result) pending = true;
+    if (direct && !result && name && !working && !task.saveAs) actions.push({
+      kind: 'save', label: t('video-to-audio.save'), disabled: busy, onClick: () => session.run(id, name),
+    });
+    if (working && !stage) actions.push({
+      kind: 'cancel', label: t('video-to-audio.stopItem'), onClick: () => session.cancel(id),
+    });
     if (task.error || task.canceled) actions.push({ kind: 'retry', label: t('video-to-audio.retry', { name: file.name }),
       disabled: busy, onClick: () => session.run(id, task.saveAs && direct ? name : undefined) });
-    actions.push({ kind: 'remove', disabled: !!stage, label: t('video-to-audio.remove', { name: file.name }), onClick: () => session.remove(id) });
+    actions.push({ kind: 'remove', disabled: !!stage, label: t('video-to-audio.remove', { name: displayName }), onClick: () => session.remove(id) });
 
     const picker = media && track && media.tracks.length > 1 && <SelectField appearance="quiet"
       disabled={!!stage} label={t('video-to-audio.track')} value={String(track.id)}
@@ -82,44 +93,31 @@ function list(view: View, session: Session, suffix: string, t: Translate, open: 
       }))} onValueChange={value => session.select(id, Number(value))} />;
     const seconds = clip ? clip.end - clip.start : track?.duration;
     const large = !result && seconds !== undefined && spec?.format === 'wav' && seconds * spec.rate * spec.channels * 2 > remaining;
-    const details = (picker || issue || spec) && <div className={s.details}>
+    const warnSize = large && !working && direct;
+    const details = (picker || issue || warnSize) && <div className={s.details}>
       {picker}
-      {clip && <div className={s.actions}>
-        <span>{t('video-to-audio.span')} · {displayTime(clip.start)} – {displayTime(clip.end)}</span>
-        <Button size="compact" variant="ghost" disabled={working} onClick={() => session.setClip(id, track!.id)}>
-          {t('video-to-audio.full')}
-        </Button>
-      </div>}
       {issue ? <span role="alert" className={s.error}>{t(issue === 'outputSize' && direct
-        ? 'video-to-audio.directBudget' : errors[issue])}</span> : spec && <div className={s.output}>
-        {result && <strong>{result.saved?.name ?? name}</strong>}
-        <span>{[
-          spec.original ? t('video-to-audio.original') : result && t('video-to-audio.converted'),
-          outputFormat(spec), rateText(spec.rate), channelText(t, spec.channels),
-          spec.bitrate > 0 && (spec.format === 'mp3' ? spec.bitrate + ' kbps'
-            : t('video-to-audio.target', { rate: spec.bitrate })),
-          result && spec.bitrate > 0 && spec.format !== 'mp3' && t('video-to-audio.average', { rate: result.averageKbps }),
-          result && size((result.saved ?? result.blob).size),
-        ].filter(Boolean).join(' · ')}</span>
-      </div>}
-      {large && !issue && !working && direct && <p className={s.note}>{t('video-to-audio.large')}</p>}
-      <div className={s.actions}>
-        {track?.decodable && <Button size="compact" disabled={view.running}
-          onClick={e => open({ id, track, name: file.name, trigger: e.currentTarget })}>
-          {t(editable ? 'video-to-audio.edit' : 'video-to-audio.listen')}
-        </Button>}
-        {result && track && <Button size="compact"
-          onClick={e => open({ id, track, name: result.saved?.name ?? name!, result, trigger: e.currentTarget })}>
-          {t('video-to-audio.result')}
-        </Button>}
-        {direct && !result && name && !working && <Button size="compact" disabled={busy}
-          onClick={() => session.run(id, name)}>{t('video-to-audio.save')}</Button>}
-        {working && !stage && <Button size="compact" onClick={() => session.cancel(id)}>
-          {t('video-to-audio.stopItem')}
-        </Button>}
-      </div>
+        ? 'video-to-audio.directBudget' : errors[issue])}</span>
+        : warnSize && <p className={s.note}>{t('video-to-audio.large')}</p>}
     </div>;
-    return { id, name: file.name, metadata: size(file.size) + (track ? ' · ' + describe(t, track) : ''),
+
+    const codec = track?.codec?.toUpperCase() ?? t('video-to-audio.unknown');
+    const source = [size(file.size), track && durationText(track.duration), track && codec,
+      track && rateText(track.rate), track && channelText(t, track.channels)].filter(Boolean).join(' · ');
+    const change = (from: string, to: string) => result || from === to ? to : from + ' → ' + to;
+    const summary = spec && track ? [
+      !result && size(file.size),
+      clip ? displayTime(clip.start) + ' – ' + displayTime(clip.end) : durationText(result?.duration ?? track.duration),
+      spec.original ? outputFormat(spec) : change(codec, outputFormat(spec)),
+      change(rateText(track.rate), rateText(spec.rate)),
+      change(channelText(t, track.channels), channelText(t, spec.channels)),
+      spec.bitrate > 0 && (spec.format === 'mp3' ? spec.bitrate + ' kbps' : t('video-to-audio.target', { rate: spec.bitrate })),
+      result && size((result.saved ?? result.blob).size),
+    ].filter(Boolean).join(' · ') : source;
+    const average = result && spec?.bitrate && spec.format !== 'mp3'
+      ? t('video-to-audio.average', { rate: result.averageKbps }) : undefined;
+    return { id, name: displayName,
+      metadata: <span title={[file.name, source, average].filter(Boolean).join('\n')}>{summary}</span>,
       details, progress, actions, status: issue ? 'error' : status,
       statusLabel: task.canceled ? t('video-to-audio.canceled') : result?.saved ? t('video-to-audio.saved')
         : stage ? t(stage === 'closing' ? 'video-to-audio.closing' : 'video-to-audio.verifying')
@@ -153,8 +151,7 @@ export default function VideoToAudio({ locale }: ToolProps) {
   const hasFiles = !!view?.tasks.length;
   const label = t('video-to-audio.settings');
   const batch = session && view && list(view, session, suffix, t, open);
-  const focused = preview && view?.tasks.find(task => task.id === preview.id && task.track === preview.track
-    && (!preview.result || task.result === preview.result));
+  const focused = preview && view?.tasks.find(task => task.id === preview.id && task.track === preview.track);
   const finishing = view?.tasks.some(task => !!task.stage);
   const inspecting = view?.tasks.some(task => task.status === 'validating');
   async function downloadZip() {
@@ -177,6 +174,9 @@ export default function VideoToAudio({ locale }: ToolProps) {
     parameters: label, close: t('general.close'), showParameters: label, hideParameters: label,
     showTools: label, hideTools: label, main: label, toolbar: label,
   }}>
+    <link rel="license" href={notice} />
+    <link rel="related" type="application/gzip" href={mp3Source} />
+    <link rel="license" href={zipNotice} />
     <div className={[form.container, form.columns, form.expanded].join(' ')}>
       <section className={hasFiles ? form.fileWorkspace : [form.fileWorkspace, s.empty].join(' ')} aria-label={t('video-to-audio.files')}>
         <FileDropzone id="video-source" multiple accept={accept} appearance={hasFiles ? 'compact' : 'expanded'}
@@ -208,16 +208,11 @@ export default function VideoToAudio({ locale }: ToolProps) {
           onClick={downloadZip}><DownloadSimpleIcon size={18} />{t('video-to-audio.zip', { count: batch.entries.length })}</Button>}
         {zipError && <p className={s.error} role="alert">{zipError}</p>}
         <p className={s.note}>{t('video-to-audio.budget')}</p>
-        <div className={s.licenses}>
-          <a href={notice} target="_blank" rel="noreferrer">{t('video-to-audio.notice')}</a>
-          <a href={mp3Source} download="mp3-encoder-rebuild.tar.gz">{t('video-to-audio.rebuild')}</a>
-          <a href={zipNotice} target="_blank" rel="noreferrer">fflate</a>
-        </div>
       </section>
     </div>
     {preview && focused && session && view && <AudioPreview key={preview.id} current={preview} file={focused.file}
       cache={cache} track={preview.track} clip={focused.clip} t={t} close={() => open(undefined)}
-      editable={view.controls.mode === 'advanced' && view.controls.settings.format !== 'original'}
+      editable={view.controls.settings.format !== 'original'}
       apply={clip => { session.setClip(preview.id, preview.track.id, clip); open(undefined); }} />}
   </WorkbenchShell>;
 }

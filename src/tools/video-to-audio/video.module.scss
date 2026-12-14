@@ -32,27 +32,20 @@
     padding-block: var(--t4f-space-4);
     small { font-weight: 400; }
   }
-  .details, .output {
+  .details {
     min-width: 0;
     display: grid;
     gap: var(--t4f-space-8);
     overflow-wrap: anywhere;
   }
-  .output {
-    gap: 2px;
-    color: var(--t4f-text-secondary);
-    font-variant-numeric: tabular-nums;
-    strong { color: var(--t4f-text-primary); font-weight: 500; }
-  }
-  .output, .note, .error, .licenses {
+  .note, .error {
     margin: 0;
     font-size: 0.8rem;
     line-height: 1.6;
     overflow-wrap: anywhere;
   }
   .error { color: var(--t4f-danger); }
-  .note, .licenses a { color: var(--t4f-text-secondary); }
-  .licenses { display: flex; flex-wrap: wrap; gap: var(--t4f-space-4) var(--t4f-space-12); }
+  .note { color: var(--t4f-text-secondary); }
   .actions, .header {
     display: flex;
     gap: var(--t4f-space-8);
@@ -89,7 +82,6 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--t4f-space-12);
-    audio { width: 100%; }
   }
 
   .times {

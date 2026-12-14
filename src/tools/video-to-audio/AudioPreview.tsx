@@ -9,17 +9,16 @@ import { MediaRangeTimeline } from '../../ui/MediaRangeTimeline';
 import { Progress } from '../../ui/Progress';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { TextField } from '../../ui/TextField';
-import { useBlobUrl } from '../general/ui';
 import { Audition } from '../media/audition';
 import { displayTime, parseTime, type AudioInfo } from '../media/audio-timing';
 import { drawPeaks } from '../media/draw-peaks';
 import type { Peaks } from '../media/pcm';
-import { extractionWindow, type Clip, type Result, type Track } from './core';
+import { extractionWindow, type Clip, type Track } from './core';
 import { preview } from './task';
 import s from './video.module.scss';
 
 export type Preview = {
-  id: string; track: Track; result?: Result; name: string; trigger: HTMLElement;
+  id: string; track: Track; trigger: HTMLElement;
 };
 export type Overview = { info: AudioInfo; peaks: Peaks };
 type SourceProps = {
@@ -153,37 +152,22 @@ function Source(props: SourceProps & { cache: WeakMap<Track, Overview> }) {
   </>;
 }
 
-function Output({ result, t }: { result: Result; t: Translate }) {
-  const url = useBlobUrl(result.saved ?? result.blob);
-  const ref = useRef<HTMLAudioElement>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    const audio = ref.current!;
-    return () => { audio.pause(); audio.removeAttribute('src'); audio.load(); };
-  }, []);
-  return <>
-    <audio controls preload="metadata" ref={ref} src={url} onError={() => setFailed(true)} />
-    {failed && <p className={s.error} role="alert">{t('video-to-audio.outputFailed')}</p>}
-  </>;
-}
-
 export function AudioPreview({ current, close, cache, ...props }: SourceProps & {
   current: Preview; close: () => void; cache: WeakMap<Track, Overview>;
 }) {
-  const { result, name, trigger } = current;
   const { t, editable } = props;
   return <Dialog.Root open onOpenChange={value => { if (!value) close(); }}>
     <Dialog.Portal>
       <Dialog.Backdrop className={s.backdrop + ' ' + motion.backdrop} />
-      <Dialog.Popup className={s.dialog + ' ' + motion.dialog} finalFocus={() => trigger}>
+      <Dialog.Popup className={s.dialog + ' ' + motion.dialog} finalFocus={() => current.trigger}>
         <div className={s.header}>
-          <Dialog.Title>{t(result ? 'video-to-audio.result' : editable ? 'video-to-audio.edit' : 'video-to-audio.listen')}</Dialog.Title>
+          <Dialog.Title>{t(editable ? 'video-to-audio.edit' : 'video-to-audio.listen')}</Dialog.Title>
           <Dialog.Close render={<IconButton label={t('general.close')} variant="ghost" className={controls.dialogClose}>
             <XIcon size={20} />
           </IconButton>} />
         </div>
-        <Dialog.Description className={s.note}>{name}</Dialog.Description>
-        {result ? <Output result={result} t={t} /> : <Source {...props} cache={cache} />}
+        <Dialog.Description className={s.note}>{props.file.name}</Dialog.Description>
+        <Source {...props} cache={cache} />
       </Dialog.Popup>
     </Dialog.Portal>
   </Dialog.Root>;
