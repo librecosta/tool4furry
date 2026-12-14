@@ -41,9 +41,10 @@ export function joinText(segments: readonly { text: string; joinBefore?: string 
   let out = '', space = false;
   for (const { text, joinBefore } of segments) {
     if (!text.trim()) continue;
-    const word = text.trim();
+    // Preserve explicit line breaks, including those at a segment boundary.
+    const word = text.replace(/^[ \t]+|[ \t]+$/g, '');
     if (out && joinBefore !== undefined) out += joinBefore;
-    else if (out) {
+    else if (out && !out.endsWith('\n') && !word.startsWith('\n')) {
       const latin = /[\p{Script=Latin}\p{Nd}]/u;
       const last = out.at(-1)!, next = word[0];
       const separate = (latin.test(last) || /[,.!?:;)\]]/.test(last)) && latin.test(next);

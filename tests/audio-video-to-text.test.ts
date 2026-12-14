@@ -70,6 +70,7 @@ it('joins mixed text without deleting repeated speech or changing decimals and c
   const parts = ['Hello', 'world', '[Music]', '你好', '你好', '3.', '14', 'isn', '’t', 'music', '[music] matters'];
   expect(joinText(parts.filter(visible).map(text => ({ text }))))
     .toBe('Hello world你好你好3.14 isn’t music[music] matters');
+  expect(joinText([{ text: 'First\n' }, { text: 'Second\nline' }])).toBe('First\nSecond\nline');
 });
 
 it('boosts quiet speech continuously across packet boundaries without clipping or padding the tail', async () => {

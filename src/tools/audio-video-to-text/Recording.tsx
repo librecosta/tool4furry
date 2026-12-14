@@ -3,11 +3,13 @@ import { PauseIcon, PlayIcon } from '@phosphor-icons/react';
 import type { Locale } from '../../i18n/locale';
 import { translator } from '../../i18n/runtime';
 import { IconButton } from '../../ui/Button';
+import { InlineAlert } from '../../ui/InlineAlert';
+import { Tooltip } from '../../ui/Tooltip';
 import { SeekBar } from '../../ui/SeekBar';
 import { displayTime } from '../media/audio-timing';
 import { Audition } from '../media/audition';
 import { trackBounds } from './captions';
-import { Results } from './Results';
+import { EmptyTranscript, Results } from './Results';
 import type { Segment, Track } from './transcript';
 import s from './transcription.module.scss';
 
@@ -44,20 +46,26 @@ export function Recording({ file, track, locale, segments, advanced, busy }: {
     } else play(position >= end ? start : position, end);
   }
 
-  return <>
+  const totalTime = displayTime(end);
+  const label = t(playing ? 'audio-video-to-text.pause' : 'audio-video-to-text.play');
+  const controls = <>
     <div className={s.player}>
-      <IconButton label={t(playing ? 'audio-video-to-text.pause' : 'audio-video-to-text.play')} onClick={toggle}>
-        {playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
-      </IconButton>
+      <Tooltip content={label}>
+        <IconButton label={label} size="compact" variant="primary" onClick={toggle}>
+          {playing ? <PauseIcon weight="fill" size={16} /> : <PlayIcon weight="fill" size={16} />}
+        </IconButton>
+      </Tooltip>
       <SeekBar label={t('audio-video-to-text.position')} start={start} position={position} duration={end - start}
         onSeek={time => {
           if (playing && time < end) play(time, end);
           else { player.stop(); setPlaying(false); setPosition(time); }
         }} />
-      <span className={s.time}>{displayTime(position)} / {displayTime(end)}</span>
+      <span className={s.time}>{displayTime(position).padStart(totalTime.length)} / {totalTime}</span>
     </div>
-    {failed && <span role="alert" className={s.error}>{t('audio-video-to-text.playFailed')}</span>}
-    {segments.length > 0 && <Results segments={segments} track={track} source={file.name} locale={locale}
-      advanced={advanced} busy={busy} position={position} play={play} />}
+    {failed && <InlineAlert tone="danger" announce="assertive">{t('audio-video-to-text.playFailed')}</InlineAlert>}
   </>;
+
+  if (!segments.length) return <EmptyTranscript locale={locale}>{controls}</EmptyTranscript>;
+  return <Results segments={segments} track={track} source={file.name} locale={locale}
+    advanced={advanced} busy={busy} position={position} play={play}>{controls}</Results>;
 }

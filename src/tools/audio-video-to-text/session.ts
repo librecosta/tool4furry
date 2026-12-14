@@ -30,6 +30,11 @@ export class Session {
     this.render(this.view);
   }
 
+  remove() {
+    if (busy(this.view.status)) this.stop();
+    this.update({ ...empty, file: undefined, media: undefined, trackId: undefined });
+  }
+
   open(file: File) {
     if (busy(this.view.status)) this.stop();
     this.update({ ...empty, sourceId: this.view.sourceId + 1, file, media: undefined, trackId: undefined, status: 'reading' });
@@ -50,7 +55,7 @@ export class Session {
     const { file, media, language, trackId, enhance, status } = this.view;
     const track = media?.tracks.find(t => t.id === trackId);
     if (!file || !track || busy(status)) return;
-    this.update({ ...empty, status: 'running' });
+    this.update({ ...empty, status: 'reading' });
     this.send({ type: 'run', file, track, language, enhance });
   }
 

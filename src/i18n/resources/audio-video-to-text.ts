@@ -1,4 +1,13 @@
 export const en = {
+  "audio-video-to-text.remove": "Remove file",
+  "audio-video-to-text.results": "Transcript",
+  "audio-video-to-text.empty": "Your transcript will appear here",
+  "audio-video-to-text.ready": "Ready to transcribe",
+  "audio-video-to-text.partial": "Canceled. Partial transcript kept.",
+  "audio-video-to-text.export": "Export",
+  "audio-video-to-text.more": "Segment actions",
+  "audio-video-to-text.splitSegment": "Split segment",
+  "audio-video-to-text.boundary": "Place the cursor where you want the text to split.",
   "audio-video-to-text.mode": "Workspace mode",
   "audio-video-to-text.quick": "Quick",
   "audio-video-to-text.advanced": "Advanced",
@@ -58,6 +67,15 @@ export const en = {
 } as const;
 
 const zh = {
+  "audio-video-to-text.remove": "移除文件",
+  "audio-video-to-text.results": "转录结果",
+  "audio-video-to-text.empty": "转录内容将在这里显示",
+  "audio-video-to-text.ready": "准备就绪",
+  "audio-video-to-text.partial": "已取消，已保留部分转录结果",
+  "audio-video-to-text.export": "导出",
+  "audio-video-to-text.more": "片段操作",
+  "audio-video-to-text.splitSegment": "拆分片段",
+  "audio-video-to-text.boundary": "请将光标放在文字的拆分位置。",
   "audio-video-to-text.mode": "工作模式",
   "audio-video-to-text.quick": "快速",
   "audio-video-to-text.advanced": "高级",

@@ -1,48 +1,238 @@
+@use '../../styles/workbench-recipes' as workbench;
+
 @layer t4f-tools {
-  .filename, .body { overflow-wrap: anywhere; }
-  .body { white-space: pre-wrap; line-height: 1.65; }
-  .time { font-variant-numeric: tabular-nums; font-size: 13px; }
-  .error { color: var(--t4f-danger); }
+  .workspace {
+    display: grid;
+    grid-template-columns: clamp(280px, 23vw, 320px) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--t4f-space-16);
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .mode { background: var(--t4f-input-surface); }
+
+  .source {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--t4f-space-8);
+    min-inline-size: 0;
+
+    > svg { color: var(--t4f-accent); }
+  }
+
+  .info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--t4f-space-4);
+
+    strong {
+      font-size: 14px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small { color: var(--t4f-text-secondary); font-size: 12px; }
+  }
+
+  .results {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    block-size: clamp(26rem, 100dvh - 17rem, 54rem);
+    padding: var(--t4f-space-16) var(--t4f-space-24);
+    gap: var(--t4f-space-12);
+    background: var(--t4f-surface);
+    border-radius: var(--t4f-radius-lg);
+
+    &[data-empty] { block-size: auto; align-self: stretch; }
+    > * { flex-shrink: 0; }
+  }
+
+  .toolbar {
+    @include workbench.toolbar;
+    justify-content: space-between;
+    min-block-size: 42px;
+
+    h2 { @include workbench.panel-title; }
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--t4f-space-4);
+  }
+
   .player {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--t4f-space-12);
+  }
 
-    @media (max-width: 520px) {
-      grid-template-columns: auto minmax(0, 1fr);
-      .time { grid-column: 1 / -1; text-align: end; }
-    }
+  .time { white-space: pre; }
+
+  .time, .times {
+    font: 13px/1.5 ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    color: var(--t4f-text-secondary);
   }
-  .row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--t4f-space-8);
+
+  .empty {
+    flex: 1;
+    align-content: center;
+    color: var(--t4f-text-secondary);
+    font-size: 14px;
   }
+
   .scroll {
-    min-width: 0;
-    max-height: min(52dvh, 560px);
+    flex: 1;
+    min-block-size: 0;
     overflow: auto;
     overscroll-behavior: contain;
+    scrollbar-gutter: stable;
     margin: 0;
-    padding: var(--t4f-space-8);
+    padding: 0;
     list-style: none;
   }
+
+  .body, .reading {
+    user-select: text;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .reading {
+    max-inline-size: 84ch;
+    font-size: 17px;
+    line-height: 1.85;
+    padding-block: var(--t4f-space-8);
+  }
+
   .segment {
     display: grid;
-    gap: var(--t4f-space-8);
-    grid-template-columns: minmax(0, 1fr);
-    padding: var(--t4f-space-12);
-    border-radius: var(--t4f-radius-md);
-    &[aria-current] { background: var(--t4f-surface-panel); }
-    .time { white-space: normal; overflow-wrap: anywhere; text-align: start; }
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--t4f-space-8) var(--t4f-space-16);
+    padding: var(--t4f-space-8);
+    border-radius: var(--t4f-radius-sm);
+
+    &:has(.editor) {
+      background: var(--t4f-surface-panel);
+      --secondary-surface: var(--t4f-secondary-on-panel);
+    }
+
+    &[aria-current] {
+      background: var(--t4f-action-tint);
+      .times { color: var(--t4f-accent); }
+    }
+
+    .actions { grid-column: 3; margin-block-start: var(--t4f-space-4); }
   }
+
+  .timestamp {
+    block-size: auto;
+    padding: var(--t4f-space-4);
+    min-inline-size: 0;
+  }
+
+  .times {
+    display: grid;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  .body {
+    padding-block: var(--t4f-space-8);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .textField { min-block-size: 4.5rem; }
+
+  .editor {
+    grid-column: 2;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--t4f-space-8);
+  }
+
   .fields {
     display: grid;
-    gap: var(--t4f-space-8);
+    gap: var(--t4f-space-12);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: end;
-    @media (max-width: 520px) { grid-template-columns: minmax(0, 1fr); }
+    max-inline-size: 26rem;
+
+    input { font-variant-numeric: tabular-nums; }
+  }
+
+  .status {
+    display: grid;
+    grid-template-rows: 1fr 6px;
+    gap: var(--t4f-space-4);
+    min-block-size: 36px;
+    font-size: 13px;
+    color: var(--t4f-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .statusText {
+    @include workbench.toolbar;
+    > svg { color: var(--t4f-accent); }
+    .detected { margin-inline-start: auto; }
+  }
+
+  @media (max-width: 840px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .results {
+      block-size: clamp(28rem, 76dvh, 48rem);
+      padding: var(--t4f-space-12);
+      &[data-empty] { block-size: 13rem; }
+    }
+  }
+
+  @container (max-width: 36rem) {
+    .segment {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--t4f-space-4);
+      .actions { grid-column: 2; margin-block-start: 0; }
+    }
+
+    .body, .editor { grid-column: 1 / -1; grid-row: 2; }
+    .timestamp { justify-self: start; }
+    .times {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--t4f-space-4);
+      > span + span::before { content: '– '; }
+    }
+    .reading { font-size: 16px; }
+  }
+
+  @container (max-width: 25rem) {
+    .player { grid-template-columns: auto minmax(0, 1fr); row-gap: 0; }
+    .time { grid-column: 1 / -1; text-align: end; font-size: 12px; }
+    .toolbar h2 { font-size: 16px; }
+    .status { min-block-size: 3.5rem; }
+    .fields { gap: var(--t4f-space-8); }
+  }
+
+  @container (max-width: 20rem) {
+    .times {
+      display: grid;
+      gap: 0;
+      > span + span::before { content: none; }
+    }
+    .fields { grid-template-columns: minmax(0, 1fr); }
+    .toolbar { gap: var(--t4f-space-4); }
+    .toolbar .actions { gap: 0; margin-inline-start: auto; }
   }
 }

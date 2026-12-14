@@ -1,21 +1,29 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowsClockwiseIcon, CheckCircleIcon, FileAudioIcon, FileVideoIcon, StopIcon, TrashIcon, WaveformIcon } from '@phosphor-icons/react';
+import type { Locale } from '../../i18n/locale';
 import { translator } from '../../i18n/runtime';
-import { Button } from '../../ui/Button';
+import { Button, IconButton } from '../../ui/Button';
 import { FileDropzone } from '../../ui/FileDropzone';
+import { InlineAlert } from '../../ui/InlineAlert';
+import { Progress } from '../../ui/Progress';
 import { SegmentedControl } from '../../ui/SegmentedControl';
-import { SwitchField } from '../../ui/SwitchField';
 import { SelectField } from '../../ui/SelectField';
+import { Spinner } from '../../ui/Spinner';
+import { SwitchField } from '../../ui/SwitchField';
+import { Tooltip } from '../../ui/Tooltip';
 import form from '../../workbench/form-tool-layout.module.scss';
+import { MiB } from '../general/bounds';
 import { Frame } from '../general/ui';
 import { displayTime } from '../media/audio-timing';
 import type { ToolProps } from '../types';
-import { busy, initial, Session } from './session';
+import { busy, initial, Session, type View } from './session';
 import { Recording } from './Recording';
+import { EmptyTranscript } from './Results';
 import { visible } from './transcript';
 import s from './transcription.module.scss';
 
 const messages = {
-  reading: 'audio-video-to-text.reading', initializing: 'audio-video-to-text.initializing',
+  idle: 'audio-video-to-text.ready', reading: 'audio-video-to-text.reading', initializing: 'audio-video-to-text.initializing',
   done: 'audio-video-to-text.done', canceled: 'audio-video-to-text.canceled',
   unreadable: 'audio-video-to-text.unreadable', noAudio: 'audio-video-to-text.noAudio',
   unsupported: 'audio-video-to-text.unsupported', isolation: 'audio-video-to-text.isolation',
@@ -26,61 +34,112 @@ const messages = {
 const languages = ['en', 'zh', 'ja', 'ko', 'es', 'fr', 'de', 'pt', 'ru', 'it', 'nl', 'pl', 'tr', 'id',
   'ar', 'hi', 'vi', 'th', 'uk', 'sv', 'da', 'fi', 'no', 'cs', 'el', 'hu', 'he', 'fa', 'ro', 'ca'];
 
+const accept = 'audio/*,video/*,.mp3,.wav,.flac,.m4a,.mp4,.mov,.mkv,.webm';
+
+function Source({ locale, file, duration, session, disabled }: {
+  locale: Locale; file?: File; duration?: number; session: Session; disabled: boolean;
+}) {
+  const t = translator(locale);
+  const picker = useRef<HTMLInputElement>(null);
+  if (!file) return <FileDropzone id="transcription-source" accept={accept} accent="lavender"
+    label={t('audio-video-to-text.pick')} onFilesReceived={files => { if (files[0]) session.open(files[0]); }}
+    issueMessages={{ type: t('general.unsupportedFileType'), size: t('general.fileIsTooLarge'), count: t('general.tooManyFiles') }} />;
+
+  const Icon = file.type.startsWith('video/') || /\.(mp4|mov|mkv|webm)$/i.test(file.name) ? FileVideoIcon : FileAudioIcon;
+  const size = file.size >= MiB ? (file.size / MiB).toFixed(2) + ' MiB' : (file.size / 1024).toFixed(1) + ' KiB';
+  return <div className={s.source} onDragOver={event => event.preventDefault()} onDrop={event => {
+    event.preventDefault();
+    if (!disabled && event.dataTransfer.files[0]) session.open(event.dataTransfer.files[0]);
+  }}>
+    <Icon size={24} aria-hidden />
+    <div className={s.info}>
+      <Tooltip content={file.name}><strong>{file.name}</strong></Tooltip>
+      <small>{duration !== undefined && displayTime(duration) + ' · '}{size}</small>
+    </div>
+    <input ref={picker} id="transcription-source" type="file" accept={accept} hidden disabled={disabled}
+      onChange={event => {
+        const next = event.currentTarget.files?.[0];
+        if (next) session.open(next);
+        event.currentTarget.value = '';
+      }} />
+    <div className={s.actions}>
+      <Tooltip content={t('audio-video-to-text.replace')}>
+        <IconButton label={t('audio-video-to-text.replace')} size="compact" variant="ghost" disabled={disabled}
+          onClick={() => picker.current?.click()}><ArrowsClockwiseIcon size={18} /></IconButton>
+      </Tooltip>
+      <Tooltip content={t('audio-video-to-text.remove')}>
+        <IconButton label={t('audio-video-to-text.remove')} size="compact" variant="ghost" disabled={disabled}
+          onClick={() => session.remove()}><TrashIcon size={18} /></IconButton>
+      </Tooltip>
+    </div>
+  </div>;
+}
+
+function Status({ locale, view, names }: { locale: Locale; view: View; names: Intl.DisplayNames }) {
+  const t = translator(locale);
+  const { status, error, detected, segments, fraction, loaded, total } = view;
+  if (status === 'error') return <InlineAlert tone="danger" announce="assertive">{t(messages[error!])}</InlineAlert>;
+  const recognized = segments.some(segment => visible(segment.raw.text));
+  const label = status === 'loading'
+    ? t('audio-video-to-text.loading', { loaded: (loaded! / MiB).toFixed(1), total: (total! / MiB).toFixed(1) })
+    : status === 'running' ? t('audio-video-to-text.running', { percent: Math.round(fraction * 100) })
+    : status === 'done' && !recognized ? t('audio-video-to-text.silent')
+    : status === 'canceled' && recognized ? t('audio-video-to-text.partial')
+    : t(messages[status]);
+
+  return <footer className={s.status}>
+    <div role="status" className={s.statusText}>
+      {busy(status) && <Spinner size="compact" />}
+      {status === 'done' && recognized && <CheckCircleIcon size={18} aria-hidden />}
+      {label}
+      {detected && <span className={s.detected}>{t('audio-video-to-text.detected', { language: names.of(detected) ?? detected })}</span>}
+    </div>
+    {busy(status) && <Progress density="compact" label={label} showLabel={false} showValue={false}
+      value={status === 'loading' ? loaded : status === 'running' ? fraction : null}
+      max={status === 'loading' ? total : 1} />}
+  </footer>;
+}
+
 export default function AudioVideoToText({ locale }: ToolProps) {
   const t = translator(locale);
   const [view, setView] = useState(initial);
   const [session] = useState(() => new Session(setView));
   useEffect(() => () => session.dispose(), [session]);
   const [advanced, setAdvanced] = useState(false);
-  const { file, media, trackId, language, status, segments, detected, error } = view;
+  const { file, media, trackId, language, status, segments } = view;
   const track = media?.tracks.find(item => item.id === trackId);
-  const recognized = useMemo(() => segments.some(segment => visible(segment.raw.text)), [segments]);
   const names = useMemo(() => new Intl.DisplayNames(locale, { type: 'language' }), [locale]);
   const pending = busy(status);
-  const progress = status === 'loading'
-    ? t('audio-video-to-text.loading', { loaded: (view.loaded! / 1048576).toFixed(1), total: (view.total! / 1048576).toFixed(1) })
-    : status === 'running' ? t('audio-video-to-text.running', { percent: Math.floor(view.fraction * 100) })
-    : status === 'done' && !recognized ? t('audio-video-to-text.silent')
-    : status === 'idle' || status === 'error' ? '' : t(messages[status]);
 
   return <Frame locale={locale}>
-    <div className={[form.container, form.fileForm, form.columns, form.expanded].join(' ')}>
-      <div className={form.fileWorkspace}>
-        <FileDropzone id="transcription-source" accept="audio/*,video/*,.mp3,.wav,.flac,.m4a,.mp4,.mov,.mkv,.webm"
-          appearance={file ? 'compact' : 'expanded'} disabled={pending}
-          label={t(file ? 'audio-video-to-text.replace' : 'audio-video-to-text.pick')}
-          onFilesReceived={files => { if (files[0]) session.open(files[0]); }}
-          issueMessages={{ type: t('general.unsupportedFileType'), size: t('general.fileIsTooLarge'), count: t('general.tooManyFiles') }} />
-        {file && <strong className={s.filename}>{file.name}</strong>}
+    <div className={s.workspace}>
+      <section className={form.settingsPanel} aria-label={t('audio-video-to-text.settings')}>
+        <SegmentedControl label={t('audio-video-to-text.mode')} density="compact" layout="fill" className={s.mode}
+          value={advanced} onValueChange={setAdvanced}
+          items={[{ value: false, label: t('audio-video-to-text.quick') }, { value: true, label: t('audio-video-to-text.advanced') }]} />
+        <Source locale={locale} file={file} session={session} disabled={pending}
+          duration={track && track.frames / track.sampleRate} />
         {media && media.tracks.length > 1 && <SelectField label={t('audio-video-to-text.track')}
           value={String(trackId)} disabled={pending} onValueChange={value => session.selectTrack(Number(value))}
           options={media.tracks.map(track => ({
             value: String(track.id), label: ['#' + track.id, track.name, track.language !== 'und' && track.language,
               track.codec.toUpperCase(), displayTime(track.frames / track.sampleRate)].filter(Boolean).join(' · '),
           }))} />}
-        {progress && <span role="status">{progress}</span>}
-        {error && <span role="alert" className={s.error}>{t(messages[error])}</span>}
-        {detected && <small>{t('audio-video-to-text.detected', { language: names.of(detected) ?? detected })}</small>}
-        {file && track && <Recording key={view.sourceId + '-' + track.id} file={file} track={track} locale={locale}
-          segments={segments} advanced={advanced} busy={pending} />}
-      </div>
-      <section className={form.settingsPanel}>
-        <div className={form.settingsHeader}>
-          <h2 className={form.settingsTitle}>{t('audio-video-to-text.settings')}</h2>
-          <SegmentedControl label={t('audio-video-to-text.mode')} density="compact" value={advanced}
-            items={[{ value: false, label: t('audio-video-to-text.quick') }, { value: true, label: t('audio-video-to-text.advanced') }]}
-            onValueChange={setAdvanced} />
-        </div>
         <SelectField label={t('audio-video-to-text.language')} value={language}
           onValueChange={value => session.configure({ language: value })} disabled={pending}
           options={[{ value: 'auto', label: t('audio-video-to-text.auto') },
             ...languages.map(value => ({ value, label: names.of(value) ?? value }))]} />
         {advanced && <SwitchField label={t('audio-video-to-text.enhance')} checked={view.enhance}
           disabled={pending} onCheckedChange={enhance => session.configure({ enhance })} />}
-        {pending ? <Button onClick={() => session.cancel()}>{t('audio-video-to-text.cancel')}</Button>
+        {pending ? <Button onClick={() => session.cancel()}><StopIcon size={18} />{t('audio-video-to-text.cancel')}</Button>
           : <Button variant="primary" disabled={!media} onClick={() => session.start()}>
-            {t(status === 'idle' || !media ? 'audio-video-to-text.run' : 'audio-video-to-text.again')}
+            <WaveformIcon size={18} />{t(status === 'idle' || !media ? 'audio-video-to-text.run' : 'audio-video-to-text.again')}
           </Button>}
+      </section>
+      <section className={s.results} aria-label={t('audio-video-to-text.results')} data-empty={!file || undefined}>
+        {file && track ? <Recording key={view.sourceId + '-' + track.id} file={file} track={track} locale={locale}
+          segments={segments} advanced={advanced} busy={pending} /> : <EmptyTranscript locale={locale} />}
+        {file && <Status locale={locale} view={view} names={names} />}
       </section>
     </div>
   </Frame>;

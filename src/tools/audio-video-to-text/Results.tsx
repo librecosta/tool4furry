@@ -1,9 +1,18 @@
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  ArrowCounterClockwiseIcon, CaretDownIcon, CheckIcon, CopyIcon, DotsThreeIcon, DownloadSimpleIcon,
+  PencilSimpleIcon, ScissorsIcon, TextAlignLeftIcon, TrashIcon, UniteIcon,
+} from '@phosphor-icons/react';
 import type { Locale } from '../../i18n/locale';
 import { translator } from '../../i18n/runtime';
-import { Button } from '../../ui/Button';
+import { DropdownMenu, MenuItem } from '../../ui/ActionMenu';
+import { Button, IconButton } from '../../ui/Button';
+import { EmptyState } from '../../ui/EmptyState';
+import { InlineAlert } from '../../ui/InlineAlert';
+import { useToast } from '../../ui/Toast';
+import { Tooltip } from '../../ui/Tooltip';
 import { TextAreaField, TextField } from '../../ui/TextField';
-import { ErrorText, errorText, saveBlob } from '../general/ui';
+import { errorText, saveBlob } from '../general/ui';
 import { parseTime } from '../media/audio-timing';
 import type { SubtitleFormat } from '../subtitle-tools/core';
 import { cue, exportTranscript, mergeNext, originalLines, splitLine, type Line } from './captions';
@@ -12,19 +21,22 @@ import s from './transcription.module.scss';
 
 type Playback = { locale: Locale; track: Track; busy: boolean; play: (start: number, end: number) => void };
 
-const Lines = memo(function Lines({ lines, track, busy, active, play, change, locale }: Playback & {
-  lines: Line[]; active: number; change: (lines: Line[]) => void;
+const Lines = memo(function Lines({ lines, track, busy, active, play, change, setError, locale }: Playback & {
+  lines: Line[]; active: number; change: (lines: Line[]) => void; setError: (message?: string) => void;
 }) {
   const t = translator(locale);
-  const [editing, setEditing] = useState<number>();
+  const [editing, setEditing] = useState<{ id: number; split: boolean }>();
   const [point, setPoint] = useState('');
-  const [error, setError] = useState<string>();
   const text = useRef<HTMLTextAreaElement>(null);
 
-  function edit(id?: number) {
+  function edit(id?: number, split = false) {
     setError(undefined);
     setPoint('');
-    setEditing(id);
+    setEditing(id === undefined ? undefined : { id, split });
+    if (id !== undefined) requestAnimationFrame(() => {
+      text.current?.focus({ preventScroll: true });
+      text.current?.scrollIntoView({ block: 'nearest' });
+    });
   }
 
   function replace(index: number, count: number, ...items: Line[]) {
@@ -32,7 +44,6 @@ const Lines = memo(function Lines({ lines, track, busy, active, play, change, lo
     next.splice(index, count, ...items);
     if (!items.length && next[index]) next[index] = { ...next[index], joinBefore: undefined };
     change(next);
-    setError(undefined);
   }
 
   function split(index: number) {
@@ -60,50 +71,81 @@ const Lines = memo(function Lines({ lines, track, busy, active, play, change, lo
     } catch (e) { setError(errorText(e, locale)); }
   }
 
-  return <>
-    <ol className={s.scroll} aria-label={t('audio-video-to-text.segments')} tabIndex={0}>
-      {lines.map((line, i) => <li key={line.id} className={s.segment} aria-current={active === i ? 'time' : undefined}>
-        <div className={s.row}>
-          <Button size="sm" className={s.time} variant="ghost" onClick={() => replay(i)}
-            aria-label={t('audio-video-to-text.replay', { index: i + 1 })}>
-            {line.start} – {line.end}
-          </Button>
-          {!busy && <Button size="sm" variant="ghost" onClick={() => edit(editing === line.id ? undefined : line.id)}>
-            {t(editing === line.id ? 'audio-video-to-text.finish' : 'audio-video-to-text.edit')}
-          </Button>}
-        </div>
-        {editing === line.id ? <>
+  return <ol className={s.scroll} aria-label={t('audio-video-to-text.segments')} tabIndex={0}>
+    {lines.map((line, i) => {
+      const selected = editing?.id === line.id;
+      const splitting = selected && editing.split;
+      const editLabel = t(selected ? 'audio-video-to-text.finish' : 'audio-video-to-text.edit');
+      return <li key={line.id} className={s.segment} aria-current={active === i ? 'time' : undefined}>
+        <Button size="compact" className={s.timestamp} variant="ghost" onClick={() => replay(i)}
+          aria-label={t('audio-video-to-text.replay', { index: i + 1 })}>
+          <span className={s.times}><span>{line.start}</span><span>{line.end}</span></span>
+        </Button>
+        {!selected && <span className={s.body}>{line.text}</span>}
+        {!busy && <div className={s.actions}>
+          <Tooltip content={editLabel}>
+            <IconButton size="compact" variant="ghost" label={editLabel}
+              onClick={() => edit(selected ? undefined : line.id)}>
+              {selected ? <CheckIcon size={18} /> : <PencilSimpleIcon size={18} />}
+            </IconButton>
+          </Tooltip>
+          <DropdownMenu trigger={<IconButton size="compact" variant="ghost" label={t('audio-video-to-text.more')}>
+            <DotsThreeIcon weight="bold" size={20} />
+          </IconButton>}>
+            <MenuItem label={t('audio-video-to-text.splitSegment')} icon={<ScissorsIcon size={17} />}
+              onSelect={() => edit(line.id, true)} />
+            <MenuItem label={t('audio-video-to-text.merge')} icon={<UniteIcon size={17} />}
+              disabled={!lines[i + 1]} onSelect={() => merge(i)} />
+            <MenuItem label={t('audio-video-to-text.delete')} icon={<TrashIcon size={17} />} intent="danger"
+              onSelect={() => { replace(i, 1); edit(); }} />
+          </DropdownMenu>
+        </div>}
+        {selected && <div className={s.editor}>
           <div className={s.fields}>
             <TextField label={t('audio-video-to-text.start')} value={line.start}
               onChange={start => replace(i, 1, { ...line, start })} />
             <TextField label={t('audio-video-to-text.end')} value={line.end}
               onChange={end => replace(i, 1, { ...line, end })} />
           </div>
-          <TextAreaField ref={text} label={t('audio-video-to-text.text')} value={line.text} rows={3}
+          <TextAreaField ref={text} className={s.textField} label={t('audio-video-to-text.text')} value={line.text} rows={2}
+            hint={splitting ? t('audio-video-to-text.boundary') : undefined}
             onChange={value => replace(i, 1, { ...line, text: value })} />
-          <div className={s.fields}>
-            <TextField label={t('audio-video-to-text.splitTime')} value={point} onChange={setPoint} placeholder="00:00:00.000" />
+          {splitting && <div className={s.fields}>
+            <TextField label={t('audio-video-to-text.splitTime')} value={point}
+              onChange={setPoint} placeholder="00:00:00.000" />
             <Button onClick={() => split(i)}>{t('audio-video-to-text.split')}</Button>
-          </div>
-          <div className={s.row}>
-            <Button size="sm" disabled={!lines[i + 1]} onClick={() => merge(i)}>{t('audio-video-to-text.merge')}</Button>
-            <Button size="sm" variant="danger" onClick={() => { replace(i, 1); edit(); }}>{t('audio-video-to-text.delete')}</Button>
-          </div>
-        </> : <span className={s.body}>{line.text}</span>}
-      </li>)}
-    </ol>
-    <ErrorText error={error} />
-  </>;
+          </div>}
+        </div>}
+      </li>;
+    })}
+  </ol>;
 });
 
-export function Results({ segments, source, advanced, position, ...playback }: Playback & {
-  segments: Segment[]; source: string; advanced: boolean; position: number;
+function Toolbar({ locale, children }: { locale: Locale; children?: ReactNode }) {
+  return <div className={s.toolbar}>
+    <h2>{translator(locale)('audio-video-to-text.results')}</h2>
+    <div className={s.actions}>{children}</div>
+  </div>;
+}
+
+export function EmptyTranscript({ locale, children }: { locale: Locale; children?: ReactNode }) {
+  return <>
+    <Toolbar locale={locale} />
+    {children}
+    <EmptyState className={s.empty} icon={<TextAlignLeftIcon size={28} />}
+      title={translator(locale)('audio-video-to-text.empty')} />
+  </>;
+}
+
+export function Results({ segments, source, advanced, position, children, ...playback }: Playback & {
+  segments: Segment[]; source: string; advanced: boolean; position: number; children: ReactNode;
 }) {
-  const { locale, track, busy } = playback;
+  const { locale, track } = playback;
   const t = translator(locale);
+  const { notify } = useToast();
+  const [revision, setRevision] = useState(0);
   const [edited, setEdited] = useState<Line[]>();
   const [error, setError] = useState<string>();
-  const [copied, setCopied] = useState<string>();
   const lines = useMemo(() => edited ?? originalLines(segments), [edited, segments]);
   const text = useMemo(() => joinText(lines), [lines]);
   const times = useMemo(() => lines.map(line => ({
@@ -120,36 +162,46 @@ export function Results({ segments, source, advanced, position, ...playback }: P
   }
 
   async function copy() {
-    setError(undefined);
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(text);
-    } catch { setError(t('audio-video-to-text.copyFailed')); }
+      notify({ type: 'success', title: t('audio-video-to-text.copied') });
+    } catch { notify({ type: 'error', title: t('audio-video-to-text.copyFailed') }); }
   }
 
-  const change = useCallback((value: Line[]) => {
+  const change = useCallback((value?: Line[]) => {
     setError(undefined);
-    setCopied(undefined);
     setEdited(value);
   }, []);
 
-  if (!lines.length && !edited) return null;
+  if (!lines.length && !edited) return <EmptyTranscript locale={locale}>{children}</EmptyTranscript>;
   return <>
-    <div className={s.row}>
-      <Button size="sm" disabled={!text} onClick={copy}>
-        {t(copied === text ? 'audio-video-to-text.copied' : 'audio-video-to-text.copy')}
-      </Button>
-      <Button size="sm" disabled={!text} onClick={() => download('txt')}>{t('audio-video-to-text.save')}</Button>
-      {advanced && <>
-        <Button size="sm" disabled={!lines.length} onClick={() => download('srt')}>{t('audio-video-to-text.srt')}</Button>
-        <Button size="sm" disabled={!lines.length} onClick={() => download('vtt')}>{t('audio-video-to-text.vtt')}</Button>
-        {!busy && edited && <Button size="sm" variant="ghost" onClick={() => { setEdited(undefined); setError(undefined); }}>
-          {t('audio-video-to-text.restore')}
-        </Button>}
-      </>}
-    </div>
-    <ErrorText error={error} />
-    {advanced ? <Lines {...playback} lines={lines} active={active} change={change} />
-      : <div className={s.scroll + ' ' + s.body} role="region" aria-label={t('audio-video-to-text.full')} tabIndex={0}>{text}</div>}
+    <Toolbar locale={locale}>
+      {advanced && edited && <Tooltip content={t('audio-video-to-text.restore')}>
+        <IconButton label={t('audio-video-to-text.restore')} size="compact" variant="ghost"
+          onClick={() => { change(); setRevision(value => value + 1); }}>
+          <ArrowCounterClockwiseIcon size={18} />
+        </IconButton>
+      </Tooltip>}
+      <Tooltip content={t('audio-video-to-text.copy')}>
+        <IconButton label={t('audio-video-to-text.copy')} size="compact" variant="ghost" disabled={!text} onClick={copy}>
+          <CopyIcon size={18} />
+        </IconButton>
+      </Tooltip>
+      {advanced ? <DropdownMenu trigger={<Button size="compact" disabled={!lines.length}>
+        <DownloadSimpleIcon size={17} />{t('audio-video-to-text.export')}<CaretDownIcon size={14} />
+      </Button>}>
+        <MenuItem label={t('audio-video-to-text.save')} disabled={!text} onSelect={() => download('txt')} />
+        <MenuItem label={t('audio-video-to-text.srt')} onSelect={() => download('srt')} />
+        <MenuItem label={t('audio-video-to-text.vtt')} onSelect={() => download('vtt')} />
+      </DropdownMenu> : <Button size="compact" disabled={!text} onClick={() => download('txt')}>
+        <DownloadSimpleIcon size={17} />{t('audio-video-to-text.save')}
+      </Button>}
+    </Toolbar>
+    {children}
+    {error && <InlineAlert tone="danger" announce="assertive">{error}</InlineAlert>}
+    {advanced ? <Lines key={revision} {...playback} lines={lines} active={active} change={change} setError={setError} />
+      : <div className={s.scroll} role="region" aria-label={t('audio-video-to-text.full')} tabIndex={0}>
+        <div className={s.reading}>{text}</div>
+      </div>}
   </>;
 }
