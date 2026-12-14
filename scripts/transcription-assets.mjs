@@ -28,17 +28,35 @@ export async function publishTranscriptionAssets(dir) {
   await writeFile(join(output, 'whisper.json'), JSON.stringify(manifest));
 }
 
-function isolate(req, res, next) {
-  const path = req.url.split('?')[0];
-  if (/^\/(?:[\w-]+\/)?tools\/audio-video-to-text\/?$/.test(path)) {
+const page = /^\/(?:[\w-]+\/)?tools\/audio-video-to-text\/?(?:\?|$)/;
+const worker = '/_astro/transcribe.worker-';
+
+function isolate(path, res) {
+  if (page.test(path)) {
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
   } else if (path === '/__asr/whisper.js' || path === '/src/tools/audio-video-to-text/transcribe.worker.ts'
-    || path.startsWith('/_astro/transcribe.worker-')) {
+    || path.startsWith(worker)) {
     res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
   }
-  next();
 }
+
+// Astro static preview strips user Vite plugins. Returning the unchanged URL
+// from bypass lets Vite serve the built file locally, without a proxy target.
+const previewHeaders = {
+  bypass(req, res) {
+    const path = req.url.split('?')[0];
+    isolate(path, res);
+    if (path === '/__asr/whisper.json') res.setHeader('Cache-Control', 'no-store');
+    if (path === '/__asr/whisper.js') res.setHeader('Cache-Control', 'no-cache');
+    if (path.startsWith('/__asr/immutable/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    return req.url;
+  },
+};
+
+export const transcriptionPreview = {
+  proxy: { [page.source]: previewHeaders, [worker]: previewHeaders, '/__asr/': previewHeaders },
+};
 
 export function transcriptionAssets(region) {
   const output = fileURLToPath(new URL('../.local/asr-dev/' + region, import.meta.url));
@@ -55,11 +73,11 @@ export function transcriptionAssets(region) {
   return {
     name: 'transcription-assets',
     apply: 'serve',
-    configurePreviewServer(server) {
-      server.middlewares.use(isolate);
-    },
     configureServer(server) {
-      server.middlewares.use(isolate);
+      server.middlewares.use((req, res, next) => {
+        isolate(req.url.split('?')[0], res);
+        next();
+      });
       server.middlewares.use('/__asr/', async (req, res, next) => {
         const path = req.url.split('?')[0].slice(1);
         if (req.socket.remoteAddress !== '127.0.0.1' && req.socket.remoteAddress !== '::1')

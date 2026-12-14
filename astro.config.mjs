@@ -10,7 +10,7 @@ import { getPageLocalePreview } from './src/config/locale-preview.ts';
 import { locales } from './src/i18n/locale-registry.ts';
 import { localeFontDelivery } from './scripts/locale-fonts.mjs';
 import { scopedToolStyles, toolStyleOwners } from './scripts/tool-style-scope.mjs';
-import { publishTranscriptionAssets, transcriptionAssets } from './scripts/transcription-assets.mjs';
+import { publishTranscriptionAssets, transcriptionAssets, transcriptionPreview } from './scripts/transcription-assets.mjs';
 import { backgroundRemoverDevAssets } from './scripts/background-remover-dev.mjs';
 import { acquireBirefnet, packageRemovalAssets, removalAssetPrefix } from './scripts/background-remover-package.mjs';
 
@@ -120,6 +120,7 @@ export default defineConfig({
     ...(!selectedLocale ? [deploymentFiles] : []),
   ],
   vite: {
+    preview: transcriptionPreview,
     // Audio export loads the selected encoder from a module Worker.
     worker: { format: 'es', plugins: () => [guardTranslationProjection(true)] },
     // Discover lazy worker/editor dependencies before users begin work in DEV;
