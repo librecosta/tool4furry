@@ -15,11 +15,24 @@ export type Media = { tracks: Track[]; primary: number };
 export type Spec = {
   format: Format; original: boolean; codec: AudioCodec; rate: number; channels: number; bitrate: number;
 };
-export type Result = { blob: Blob; spec: Spec; duration: number; averageKbps: number };
+export type Clip = { start: number; end: number };
+export type Result = { spec: Spec; duration: number; averageKbps: number } &
+  ({ blob: Blob; saved?: never } | { saved: File; blob?: never });
+export type Stage = 'closing' | 'verifying';
+
+// Clip coordinates are local to the selected audio track. Round each edge independently.
+export function extractionWindow(origin: number, end: number, rate: number, clip?: Clip) {
+  if (!clip) return { start: origin, end };
+  const start = Math.round(clip.start * rate);
+  const stop = Math.round(clip.end * rate);
+  const frames = Math.round((end - origin) * rate);
+  if (!(start >= 0 && stop > start && stop <= frames)) return;
+  return { start: origin + start / rate, end: stop === frames ? end : origin + stop / rate };
+}
 export type NativeOption = { format: 'ogg' | 'm4a'; bitrate: number; rate: number; channels: number };
 export type Capabilities = { wasm: boolean; native: NativeOption[] };
 export type Issue = 'inputSize' | 'invalid' | 'noTrack' | 'unsupported' | 'copy' | 'decode' | 'channels'
-  | 'encode' | 'outputSize' | 'invalidOutput' | 'worker';
+  | 'clip' | 'write' | 'savedInvalid' | 'encode' | 'outputSize' | 'invalidOutput' | 'worker';
 
 export const lossy = (f: Choice) => f === 'mp3' || f === 'm4a' || f === 'ogg';
 export function recommended(format: Choice, high = false): Preset<Settings> {

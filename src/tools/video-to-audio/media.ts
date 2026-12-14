@@ -5,7 +5,8 @@ import {
 import { audioTarget, BlobOutput, containers, prepareEncoder, supportsAudioWasm } from '../media/audio-output';
 import { audioTiming } from '../media/audio-timing';
 import { formats } from '../media/formats';
-import { inputLimit, type Capabilities, type Issue, type Media, type NativeOption, type Result, type Spec, type Track } from './core';
+import { writeAudioFile } from '../media/audio-file';
+import { extractionWindow, inputLimit, type Clip, type Stage, type Capabilities, type Issue, type Media, type NativeOption, type Result, type Spec, type Track } from './core';
 
 export class ExtractionError extends Error {
   constructor(readonly code: Issue) { super(code); }
@@ -66,13 +67,13 @@ export async function inspect(input: Input, audio: InputAudioTrack[]): Promise<M
 
 const demuxers = { m4a: MP4, ogg: OGG, mp3: MP3, flac: FLAC, wav: WAVE };
 
-async function verify(blob: Blob, spec: Spec, duration: number): Promise<Result> {
+async function verify(blob: Blob, spec: Spec, duration: number, clipped: boolean) {
   const invalid = new ExtractionError('invalidOutput');
   if (!blob.size) throw invalid;
   const input = new Input({ formats: [demuxers[spec.format]], source: new BlobSource(blob) });
   try {
     const [track, extra] = await input.getTracks();
-    if (extra || !track?.isAudioTrack() || (await input.getMimeType()).split(';')[0] !== blob.type ||
+    if (extra || !track?.isAudioTrack() || (await input.getMimeType()).split(';')[0] !== formats[spec.format].mime ||
         await track.getCodec() !== spec.codec || await track.getSampleRate() !== spec.rate ||
         await track.getNumberOfChannels() !== spec.channels) throw invalid;
 
@@ -80,11 +81,12 @@ async function verify(blob: Blob, spec: Spec, duration: number): Promise<Result>
     const first = await new EncodedPacketSink(track).getFirstPacket({ metadataOnly: true });
     if (!timing || !first) throw invalid;
     // Allow frame padding and container timestamp quantization, not a truncated stream.
-    const tolerance = 2 * first.duration + Math.max(0, -first.timestamp) + 0.002;
+    const tolerance = clipped && (spec.format === 'wav' || spec.format === 'flac')
+      ? 2 / spec.rate : 2 * first.duration + Math.max(0, -first.timestamp) + 0.002;
     if (Math.abs(timing.duration - duration) > tolerance) throw invalid;
     if (spec.codec === 'mp3' && !spec.original &&
         Math.round(first.byteLength * 8 / first.duration / 1000) !== spec.bitrate) throw invalid;
-    return { blob, spec, duration: timing.duration, averageKbps: Math.round(blob.size * 8 / timing.duration / 1000) };
+    return { spec, duration: timing.duration, averageKbps: Math.round(blob.size * 8 / timing.duration / 1000) };
   } catch {
     throw invalid;
   } finally {
@@ -92,16 +94,22 @@ async function verify(blob: Blob, spec: Spec, duration: number): Promise<Result>
   }
 }
 
-export async function extract(input: Input, audio: InputAudioTrack[], trackId: number, spec: Spec, budget: number,
-  signal: AbortSignal, progress: (value: number) => void) {
+export async function extract(input: Input, audio: InputAudioTrack[],
+  { trackId, spec, budget, clip, handle }: {
+    trackId: number; spec: Spec; budget: number; clip?: Clip; handle?: FileSystemFileHandle;
+  }, signal: AbortSignal, progress: (value: number) => void, stage: (value: Stage) => void): Promise<Result> {
   const track = audio.find(t => t.id === trackId);
   const timing = track && await audioTiming(track);
   if (!track || !timing) throw new ExtractionError('noTrack');
   signal.throwIfAborted();
   const { original, format, codec, rate, channels, bitrate } = spec;
+  const trim = extractionWindow(timing.origin, timing.end, await track.getSampleRate(), clip);
+  if (!trim || (clip && original)) throw new ExtractionError('clip');
+  const duration = trim.end - trim.start;
+  const pcmBytes = Math.round(duration * rate) * channels * 2;
   if (!original) {
     if (!await track.canDecode()) throw new ExtractionError('decode');
-    if (format === 'wav' && Math.round(timing.duration * rate) * channels * 2 > budget)
+    if (!handle && format === 'wav' && pcmBytes > budget)
       throw new ExtractionError('outputSize');
     await prepareEncoder(format);
     // Conversion may otherwise retry an unsupported combination at stereo 48 kHz.
@@ -109,37 +117,56 @@ export async function extract(input: Input, audio: InputAudioTrack[], trackId: n
       throw new ExtractionError('encode');
   }
   signal.throwIfAborted();
+  const large = format === 'wav' && pcmBytes + 128 >= 0xffffffff;
+  if (handle) {
+    await writeAudioFile(handle, signal, write =>
+      convert(audioTarget(signal, chunk => write(chunk.position, chunk.data))), () => stage('closing'));
+    stage('verifying');
+    try {
+      const saved = await handle.getFile();
+      return { saved, ...await verify(saved, spec, duration, !!clip) };
+    } catch {
+      // close() has committed the user's file. Verification cannot undo the write.
+      throw new ExtractionError('savedInvalid');
+    }
+  }
   const buffer = new BlobOutput(budget);
-  const output = new Output({ format: containers[format](false), target: audioTarget(signal, chunk => buffer.write(chunk)) });
-  const encoding = original ? {} : {
-    codec, sampleRate: rate, numberOfChannels: channels,
-    quality: bitrate ? new Quality({ bitrate: bitrate * 1000, bitrateMode: 'constant' }) : undefined,
-  };
-  let cancel: (() => void) | undefined;
-  try {
-    const conversion = await Conversion.init({
-      input, output, tracks: 'all', tags: {}, showWarnings: false,
-      video: { discard: true }, audio: t => t.id === trackId ? encoding : { discard: true },
-      copy: original ? { mode: 'forced', shiftTolerance: codec === 'mp3' ? 0.05 : 0 } : false,
-      trim: original ? undefined : { start: timing.origin, end: timing.end },
-    });
-    signal.throwIfAborted();
-    if (!conversion.isValid || conversion.utilizedTracks.length !== 1 ||
-        conversion.utilizedTracks[0].id !== trackId ||
-        conversion.discardedTracks.some(d => d.track.id === trackId || d.reason !== 'discarded_by_user'))
-      throw new ExtractionError(original ? 'copy' : 'encode');
-    let last = -1;
-    conversion.onProgress = fraction => {
-      const percent = Math.min(99, Math.floor(fraction * 100));
-      if (percent > last) progress((last = percent) / 100);
+  await convert(audioTarget(signal, chunk => buffer.write(chunk)));
+  stage('verifying');
+  const blob = buffer.finish(formats[format].mime);
+  return { blob, ...await verify(blob, spec, duration, !!clip) };
+
+  async function convert(target: ReturnType<typeof audioTarget>) {
+    const output = new Output({ format: containers[format](large), target });
+    const encoding = original ? {} : {
+      codec, sampleRate: rate, numberOfChannels: channels,
+      quality: bitrate ? new Quality({ bitrate: bitrate * 1000, bitrateMode: 'constant' }) : undefined,
     };
-    cancel = () => { void conversion.cancel(); };
-    signal.addEventListener('abort', cancel, { once: true });
-    await conversion.execute();
-    signal.throwIfAborted();
-    return await verify(buffer.finish(formats[format].mime), spec, timing.duration);
-  } finally {
-    if (cancel) signal.removeEventListener('abort', cancel);
-    if (output.state !== 'finalized' && output.state !== 'canceled') await output.cancel();
+    let cancel: (() => void) | undefined;
+    try {
+      const conversion = await Conversion.init({
+        input, output, tracks: 'all', tags: {}, showWarnings: false,
+        video: { discard: true }, audio: t => t.id === trackId ? encoding : { discard: true },
+        copy: original ? { mode: 'forced', shiftTolerance: codec === 'mp3' ? 0.05 : 0 } : false,
+        trim: original ? undefined : trim,
+      });
+      signal.throwIfAborted();
+      if (!conversion.isValid || conversion.utilizedTracks.length !== 1 ||
+          conversion.utilizedTracks[0].id !== trackId ||
+          conversion.discardedTracks.some(d => d.track.id === trackId || d.reason !== 'discarded_by_user'))
+        throw new ExtractionError(original ? 'copy' : 'encode');
+      let last = -1;
+      conversion.onProgress = fraction => {
+        const percent = Math.min(99, Math.floor(fraction * 100));
+        if (percent > last) progress((last = percent) / 100);
+      };
+      cancel = () => { void conversion.cancel(); };
+      signal.addEventListener('abort', cancel, { once: true });
+      await conversion.execute();
+      signal.throwIfAborted();
+    } finally {
+      if (cancel) signal.removeEventListener('abort', cancel);
+      if (output.state !== 'finalized' && output.state !== 'canceled') await output.cancel();
+    }
   }
 }

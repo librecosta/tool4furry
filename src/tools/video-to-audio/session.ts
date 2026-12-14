@@ -1,15 +1,16 @@
 import type { FileTaskStatus } from '../../ui/FileTaskList';
+import { pickAudioFile } from '../media/audio-file';
 import { blobBudget } from '../media/formats';
 import {
   createProcessingState, replaceSource, setRecommendedPreset, setToolMode, updateSettings, type ToolMode,
 } from '../processing-state';
 import { bitrates, lossy, plan, recommended, samePlan, sameSettings,
-  type Capabilities, type Choice, type Issue, type Media, type Result, type Settings, type Track } from './core';
+  type Capabilities, type Choice, type Clip, type Stage, type Issue, type Media, type Result, type Settings, type Track } from './core';
 import { MediaWorker } from './task';
 
 export type Task = {
   id: string; file: File; media?: Media; track?: Track; status: FileTaskStatus;
-  progress?: number; error?: Issue; result?: Result;
+  clip?: Clip; stage?: Stage; saveAs?: string; canceled?: boolean; progress?: number; error?: Issue; result?: Result;
 };
 const initial = createProcessingState<Settings, never>(recommended('mp3'));
 export type View = {
@@ -22,7 +23,7 @@ export type View = {
 
 const reset = (task: Task): Task => ({
   ...task, result: undefined, status: task.result || task.status === 'stale' ? 'stale' : 'idle',
-  error: undefined, progress: undefined,
+  error: undefined, progress: undefined, stage: undefined, saveAs: undefined, canceled: false,
 });
 
 export class Session {
@@ -85,7 +86,7 @@ export class Session {
     this.update({ controls: next, tasks: tasks.map(task => {
       if (!task.track || samePlan(plan(task.track, settings, caps), plan(task.track, controls.settings, caps))) return task;
       if (this.active?.id === task.id) this.active.controller.abort();
-      return reset(task);
+      return { ...reset(task), clip: settings.format === 'original' ? undefined : task.clip };
     }) });
   }
 
@@ -94,27 +95,36 @@ export class Session {
     const track = task?.media?.tracks.find(t => t.id === trackId);
     if (!task || !track || trackId === task.track?.id) return;
     if (this.active?.id === id) this.active.controller.abort();
-    this.patch(id, { ...reset(task), track });
+    this.patch(id, { ...reset(task), track, clip: undefined });
   }
 
-  run(id?: string) {
+  setClip(id: string, trackId: number, clip?: Clip) {
+    const task = this.view.tasks.find(t => t.id === id);
+    if (!task || task.track?.id !== trackId || this.view.controls.settings.format === 'original') return;
+    if (task.clip?.start === clip?.start && task.clip?.end === clip?.end) return;
+    if (this.active?.id === id) this.active.controller.abort();
+    this.patch(id, { ...reset(task), clip });
+  }
+
+  run(id?: string, saveAs?: string) {
     const { caps, tasks, controls } = this.view;
-    if (!caps) return;
+    if (!caps || this.active) return;
     this.update({ tasks: tasks.map(task => {
       if (id && task.id !== id) return task;
       if (!task.track) return id ? { ...task, status: 'validating', error: undefined } : task;
       if (task.result || task.status === 'processing' ||
           typeof plan(task.track, controls.settings, caps) === 'string') return task;
-      return { ...task, status: 'queued', error: undefined };
+      return { ...task, status: 'queued', error: undefined, canceled: false, saveAs };
     }) });
     void this.pump();
   }
 
-  cancel() {
+  cancel(id?: string) {
     const { tasks } = this.view;
-    this.active?.controller.abort();
+    if (this.active && (!id || id === this.active.id)) this.active.controller.abort();
     this.update({ tasks: tasks.map(task =>
-      task.status === 'queued' || task.status === 'processing' ? reset(task) : task) });
+      (!id || id === task.id) && (task.status === 'queued' || task.status === 'processing')
+        ? { ...reset(task), canceled: true, saveAs: task.saveAs } : task) });
   }
 
   private async pump() {
@@ -123,7 +133,7 @@ export class Session {
       const { tasks, controls, caps } = this.view;
       const task = tasks.find(t => t.status === 'validating' || t.status === 'queued');
       if (!task) break;
-      const { id, file, track } = task;
+      const { id, file, track, saveAs } = task;
       const controller = new AbortController();
       const { signal } = controller;
       this.active = { id, controller };
@@ -135,17 +145,34 @@ export class Session {
         } else {
           const spec = plan(track, controls.settings, caps!);
           if (typeof spec === 'string') throw spec;
-          const budget = blobBudget - tasks.reduce((sum, t) => sum + (t.result?.blob.size ?? 0), 0);
+          const budget = blobBudget - tasks.reduce((sum, t) => sum + (t.result?.blob?.size ?? 0), 0);
           this.update({ running: true });
           this.patch(id, { status: 'processing', progress: 0 });
-          const result = await this.worker.run({ type: 'extract', file, trackId: track.id, spec, budget },
-            signal, progress => this.patch(id, { progress }));
-          if (!signal.aborted) this.patch(id, { status: 'ready', result, progress: 1 });
+          // For direct delivery pump starts synchronously in the row button's user gesture.
+          let handle: FileSystemFileHandle | undefined;
+          if (saveAs) {
+            try {
+              handle = await pickAudioFile(saveAs, spec.format);
+            } catch (error) {
+              if (error instanceof DOMException && error.name === 'AbortError') {
+                if (!signal.aborted) this.patch(id, reset(task));
+                continue;
+              }
+              throw 'write';
+            }
+          }
+          const result = await this.worker.run({ type: 'extract', file, trackId: track.id, spec, budget,
+            clip: task.clip, handle }, signal, {
+            progress: progress => this.patch(id, { progress }),
+            stage: stage => this.patch(id, { stage }),
+          });
+          if (!signal.aborted) this.patch(id, { status: 'ready', result, stage: undefined, saveAs: undefined, progress: 1 });
         }
       } catch (error) {
-        if (!signal.aborted) this.patch(id, { status: 'error', error: typeof error === 'string' ? error as Issue : 'worker' });
+        if (!signal.aborted) this.patch(id, { status: 'error', stage: undefined, error: typeof error === 'string' ? error as Issue : 'worker' });
       } finally {
         this.active = undefined;
+        if (this.disposed) this.worker.dispose();
       }
     }
     if (this.view.running) this.update({ running: false });
@@ -153,7 +180,8 @@ export class Session {
 
   dispose() {
     this.disposed = true;
-    this.active?.controller.abort();
-    this.worker.dispose();
+    // Let an open writable abort before terminating its worker. The task has a termination timeout.
+    if (this.active) this.active.controller.abort();
+    else this.worker.dispose();
   }
 }

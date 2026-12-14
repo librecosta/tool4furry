@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BlobOutput, OutputLimitError } from '../src/tools/media/audio-output';
-import { outputName, plan, recommended, samePlan, type Track } from '../src/tools/video-to-audio/core';
+import { extractionWindow, outputName, plan, recommended, samePlan, type Track } from '../src/tools/video-to-audio/core';
 
 const caps = { wasm: true, native: [] };
 const stereo: Track = {
@@ -35,6 +35,16 @@ describe('video audio delivery', () => {
     const auto = plan(source, settings, caps);
     expect(samePlan(auto, plan(source, { ...settings, rate: 48000 }, caps))).toBe(true);
     expect(samePlan(auto, plan(source, recommended('original').settings, caps))).toBe(false);
+  });
+
+  it('maps a half-open local clip to audio frames on the media clock, including a delayed track', () => {
+    const clip = { start: 1.037, end: 2.513 };
+    const window = extractionWindow(0.75, 4.75, 48000, clip)!;
+    expect(Math.round((window.start - 0.75) * 48000)).toBe(49776);
+    expect(Math.round((window.end - window.start) * 48000)).toBe(70848);
+    expect(extractionWindow(0.75, 4.75, 48000)).toEqual({ start: 0.75, end: 4.75 });
+    expect(extractionWindow(0.75, 4.75, 48000, { start: 1, end: 4.1 })).toBeUndefined();
+    expect(extractionWindow(0, 4, 48000, { start: 1, end: 1.000001 })).toBeUndefined();
   });
 
   it('respects the remaining byte budget on positional rewrites and gaps', async () => {
