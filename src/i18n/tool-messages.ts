@@ -23,11 +23,30 @@ const badgeQrMessages = [
   'qr-code-generator.startColor', 'qr-code-generator.endColor',
 ] as const;
 
+// Only the errors surfaced by the shared subtitle editor and serializer.
+const captionMessages = [
+  'subtitle-tools.cueIndexInvalidTimestampCheckHoursMinutes',
+  'subtitle-tools.cueIndexEndTimeMustBeLater',
+  'subtitle-tools.cueIndexSubtitleTextIsEmpty',
+  'subtitle-tools.cueIndexTheTextContainsAnInvalid',
+  'subtitle-tools.cueIndexAnotherTimingLineAppearsIn',
+  'subtitle-tools.cueIndexWebvttCueTextCannotContain',
+  'subtitle-tools.cueIndexWebvttInterpretsTheTimestampTag',
+  'subtitle-tools.subtitleTextExceedsThe16MillionUtf',
+  'subtitle-tools.theFileExceedsThe100000Cue',
+  'subtitle-tools.theSubtitleFileExceedsThe32Mib',
+  'subtitle-tools.thereAreNoSubtitlesToExport',
+] as const satisfies readonly (keyof typeof resources['subtitle-tools']['en'])[];
+
 export function projectToolMessages(tool: string, locale: Locale): MessageProjection {
   const scopes = [...Object.entries(sharedScopes).filter(([, consumers]) => !consumers || consumers.includes(tool)).map(([scope]) => scope), tool];
   const messages = Object.assign({}, ...scopes.flatMap(scope =>
     Object.hasOwn(resources, scope) ? [projectScope(scope as Scope, locale)] : [],
   )) as MessageProjection;
+  if (tool === 'audio-video-to-text') {
+    const subtitles = projectScope('subtitle-tools', locale);
+    return { ...messages, ...Object.fromEntries(captionMessages.map(key => [key, subtitles[key]])) };
+  }
   if (tool !== 'fursona-badge-workshop') return messages;
   const qrMessages = projectScope('qr-code-generator', locale);
   return { ...messages, ...Object.fromEntries(badgeQrMessages.map(key => [key, qrMessages[key]])) };

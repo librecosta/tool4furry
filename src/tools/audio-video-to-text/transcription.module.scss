@@ -1,11 +1,48 @@
 @layer t4f-tools {
-  .filename, .segment, .partial { overflow-wrap: anywhere; }
+  .filename, .body { overflow-wrap: anywhere; }
+  .body { white-space: pre-wrap; line-height: 1.65; }
+  .time { font-variant-numeric: tabular-nums; font-size: 13px; }
+  .error { color: var(--t4f-danger); }
+  .player {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--t4f-space-12);
+
+    @media (max-width: 520px) {
+      grid-template-columns: auto minmax(0, 1fr);
+      .time { grid-column: 1 / -1; text-align: end; }
+    }
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--t4f-space-8);
+  }
+  .scroll {
+    min-width: 0;
+    max-height: min(52dvh, 560px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: var(--t4f-space-8);
+    list-style: none;
+  }
   .segment {
     display: grid;
-    gap: var(--t4f-space-4);
-    line-height: 1.6;
-    small { font-variant-numeric: tabular-nums; }
+    gap: var(--t4f-space-8);
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--t4f-space-12);
+    border-radius: var(--t4f-radius-md);
+    &[aria-current] { background: var(--t4f-surface-panel); }
+    .time { white-space: normal; overflow-wrap: anywhere; text-align: start; }
   }
-  .partial, .segment small { color: var(--t4f-text-secondary); }
-  .error { color: var(--t4f-danger); }
+  .fields {
+    display: grid;
+    gap: var(--t4f-space-8);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    @media (max-width: 520px) { grid-template-columns: minmax(0, 1fr); }
+  }
 }

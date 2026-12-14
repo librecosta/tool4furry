@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { exportTranscript, mergeNext, originalLines, splitLine } from '../src/tools/audio-video-to-text/captions';
+import { enhanceSpeech } from '../src/tools/audio-video-to-text/gain';
+import { parseSubtitles } from '../src/tools/subtitle-tools/core';
 import { rate, resample, speech, windows } from '../src/tools/audio-video-to-text/samples';
-import { joinText } from '../src/tools/audio-video-to-text/transcript';
+import { joinText, visible } from '../src/tools/audio-video-to-text/transcript';
 
 async function* blocks(input: Float32Array, size: number) {
   for (let i = 0; i < input.length; i += size) {
@@ -65,6 +68,60 @@ describe('transcription timeline', () => {
 
 it('joins mixed text without deleting repeated speech or changing decimals and contractions', () => {
   const parts = ['Hello', 'world', '[Music]', '你好', '你好', '3.', '14', 'isn', '’t', 'music', '[music] matters'];
-  expect(joinText(parts.map(text => ({ raw: { text, start: 0, end: 1 }, start: 0, end: 1, offset: 0 }))))
+  expect(joinText(parts.filter(visible).map(text => ({ text }))))
     .toBe('Hello world你好你好3.14 isn’t music[music] matters');
+});
+
+it('boosts quiet speech continuously across packet boundaries without clipping or padding the tail', async () => {
+  const samples = new Float32Array(64017).fill(0.0002);
+  samples[35000] = 0.9;
+  async function* packetize(size: number) {
+    for (let i = 0; i < samples.length; i += size) yield samples.subarray(i, i + size);
+  }
+  const a = await collect(enhanceSpeech(packetize(1111)));
+  const b = await collect(enhanceSpeech(packetize(samples.length)));
+  expect(a.length).toBe(samples.length);
+  expect(Buffer.from(a.buffer).equals(Buffer.from(b.buffer))).toBe(true);
+  expect(a[0]).toBeGreaterThan(0.02);
+  expect(a[35000]).toBeCloseTo(0.96, 5);
+  expect(a.at(-1)).toBe(a[0]);
+  expect(samples[0]).toBeCloseTo(0.0002);
+});
+
+describe('transcript delivery', () => {
+  const track = { id: 3, startSample: 52000, channels: 2, sampleRate: 48000, origin: 3.25,
+    name: null, language: 'zho', codec: 'aac', frames: 480000 };
+  const raw = { start: 0, end: 3, text: 'Hello' };
+  const [original] = originalLines([{ start: 3.25, end: 6.25, offset: 52000, raw }]);
+  const edit = { ...original, text: '你好 🌿 world' };
+
+  it('round-trips explicit split points on the playback clock in both formats', async () => {
+    const lines = splitLine(edit, 0, track, 5, '00:00:04.678', -1);
+    expect(lines[0].id).not.toBe(lines[1].id);
+    for (const format of ['srt', 'vtt'] as const) {
+      const { name, blob } = exportTranscript('track.mov', lines, track, format);
+      expect(name).toBe('track.' + format);
+      const doc = parseSubtitles(await blob.text());
+      expect(doc.format).toBe(format);
+      expect(doc.cues.map(cue => [cue.start, cue.end, cue.text]))
+        .toEqual([[3250, 4678, '你好 🌿'], [4678, 6250, 'world']]);
+      if (format === 'srt') expect(doc.cues.map(cue => cue.id)).toEqual(['1', '2']);
+    }
+    const merged = mergeNext(lines, 0, track);
+    expect(merged.start).toBe(original.start);
+    expect(merged.end).toBe(original.end);
+    expect(merged.text).toBe(edit.text);
+    expect(await exportTranscript('track.mov', lines, track, 'txt').blob.text()).toBe(edit.text);
+    expect(joinText(splitLine(original, 0, track, 2, '00:00:05.000', -2))).toBe('Hello');
+    expect(original.text).toBe('Hello');
+  });
+
+  it('rejects invalid ranges and text boundaries instead of emitting a partial document', () => {
+    for (const change of [{ start: '' }, { end: '00:00:02.000' }, { start: '00:00:03.249' },
+      { end: '00:00:13.251' }, { text: ' ' }]) {
+      expect(() => exportTranscript('a', [edit, { ...edit, ...change }], track, 'srt')).toThrow();
+    }
+    expect(() => splitLine(edit, 0, track, 4, '00:00:05.000', -1)).toThrow();
+    expect(() => splitLine(edit, 0, track, 5, edit.end, -1)).toThrow();
+  });
 });

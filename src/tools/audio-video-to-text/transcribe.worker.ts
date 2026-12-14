@@ -1,84 +1,17 @@
 import { supportsAudioWasm } from '../media/wasm';
 import { decode, inspect, openInput } from './media';
-import { Whisper, initZipformer, loadModel, type Recognizer } from './models';
+import { Whisper, loadWhisper } from './models';
+import { enhanceSpeech } from './gain';
 import { rate, speech, windows } from './samples';
 import type { Failure, Request, Update } from './transcript';
 
 function send(update: Update) { self.postMessage(update); }
 
 let whisper: Whisper | undefined;
-let recognizer: Recognizer | undefined;
 let stage: Failure;
 
-async function release() {
-  recognizer?.free();
-  recognizer = undefined;
-  await whisper?.release();
-  whisper = undefined;
-}
-
-async function recognizeChinese(engine: Recognizer, blocks: AsyncIterable<Float32Array>, offset: number,
-  progress: (position: number) => void) {
-  const stream = engine.createStream();
-  if (!stream.handle) throw new Error('Cannot create stream');
-  let previous = '', position = 0;
-  function commit() {
-    const raw = engine.getResult(stream);
-    if (raw.text.trim()) {
-      const tokenTimes = raw.timestamps.map(time => raw.start_time + time + offset / rate);
-      send({ type: 'confirmed', segments: [{ raw, offset, tokenTimes, start: tokenTimes[0] ?? null, end: null }] });
-    }
-    previous = '';
-    send({ type: 'partial', text: '' });
-  }
-  function drain(final: boolean) {
-    while (engine.isReady(stream)) {
-      engine.decode(stream);
-      if (!final && engine.isEndpoint(stream)) {
-        commit();
-        engine.reset(stream);
-      } else {
-        const { text } = engine.getResult(stream);
-        if (text !== previous) send({ type: 'partial', text });
-        previous = text;
-      }
-    }
-  }
-
-  try {
-    const batch = new Float32Array(1600);
-    let used = 0;
-    for await (const block of blocks) {
-      stage = 'inference';
-      for (let i = 0; i < block.length;) {
-        const count = Math.min(batch.length - used, block.length - i);
-        batch.set(block.subarray(i, i + count), used);
-        used += count;
-        i += count;
-        if (used === batch.length) {
-          stream.acceptWaveform(rate, batch);
-          drain(false);
-          position += used;
-          used = 0;
-        }
-      }
-      progress(position);
-      stage = 'decode';
-    }
-    stage = 'inference';
-    if (used) stream.acceptWaveform(rate, batch.subarray(0, used));
-    stream.acceptWaveform(rate, new Float32Array(12800));
-    stream.inputFinished();
-    drain(true);
-    commit();
-  } finally {
-    stream.free();
-  }
-}
-
 async function transcribe(job: Extract<Request, { type: 'run' }>, input: ReturnType<typeof openInput>, signal: AbortSignal) {
-  const { model, track } = job;
-  if ((model === 'whisper' && recognizer) || (model === 'zipformer' && whisper)) await release();
+  const { track } = job;
   stage = 'decode';
   const source = speech(decode(input, track, signal));
   const first = await source.next();
@@ -97,27 +30,24 @@ async function transcribe(job: Extract<Request, { type: 'run' }>, input: ReturnT
     for await (const block of source) yield block.samples;
   }
   try {
-    if (!whisper && !recognizer) {
-      if (model === 'whisper' && (!self.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined' || !await supportsAudioWasm())) {
+    if (!whisper) {
+      if (!self.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined' || !await supportsAudioWasm()) {
         stage = 'isolation';
         throw new Error('Shared memory required');
       }
       stage = 'download';
-      const { runtime, weights, tokens } = await loadModel(model, send, signal);
+      const { runtime, weights } = await loadWhisper(send, signal);
       stage = 'init';
       send({ type: 'initializing' });
-      if (model === 'whisper') {
-        whisper = new Whisper(runtime);
-        await whisper.init(weights);
-      } else if (tokens) recognizer = await initZipformer(runtime, weights, tokens);
+      whisper = new Whisper(runtime);
+      await whisper.init(weights);
     }
     stage = 'decode';
     progress(0);
-    if (recognizer) return await recognizeChinese(recognizer, blocks(), offset, progress);
-    if (!whisper) throw new Error('Missing model');
     let language = job.language;
     // Pull the next window only after the current native invocation finishes.
-    for await (const window of windows(blocks())) {
+    const audio = job.enhance ? enhanceSpeech(blocks()) : blocks();
+    for await (const window of windows(audio)) {
       stage = 'inference';
       const start = offset + window.start;
       const count = window.samples.length;
@@ -127,7 +57,7 @@ async function transcribe(job: Extract<Request, { type: 'run' }>, input: ReturnT
         language = result.detected;
       }
       const time = (seconds: number) => (start + Math.min(count, Math.round(seconds * rate))) / rate;
-      send({ type: 'confirmed', language, segments: result.segments.map(raw => ({
+      send({ type: 'confirmed', ...(job.language === 'auto' && { language }), segments: result.segments.map(raw => ({
         raw, offset: start, start: time(raw.start), end: time(raw.end),
       })) });
       progress(window.start + count);
@@ -142,7 +72,7 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
   const controller = new AbortController();
   try {
     if (data.type === 'release') {
-      await release();
+      await whisper?.release();
       send({ type: 'released' });
       return;
     }

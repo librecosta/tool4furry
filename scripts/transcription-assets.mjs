@@ -1,8 +1,8 @@
-import { createReadStream, existsSync } from 'node:fs';
-import { copyFile, mkdir, stat, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { createReadStream } from 'node:fs';
+import { copyFile, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { acquireModel, digest, packageAsset, partBytes } from './model-assets.mjs';
+import { acquireModel, packageAsset, partBytes } from './model-assets.mjs';
 
 const sources = fileURLToPath(new URL('../.local/asr-sources/', import.meta.url));
 const tool = fileURLToPath(new URL('../src/tools/audio-video-to-text/', import.meta.url));
@@ -22,35 +22,10 @@ async function whisper(output) {
   return { model, runtime: runtime.sha256 };
 }
 
-// The production hook has no access path to the unapproved Sherpaw package.
 export async function publishTranscriptionAssets(dir) {
   const output = fileURLToPath(new URL('__asr/', dir));
   const manifest = await whisper(output);
   await writeFile(join(output, 'whisper.json'), JSON.stringify(manifest));
-}
-
-// Local evaluation only. Never download or publish the prebuilt ASR runtime.
-const local = join(sources, 'sherpaw');
-export const localZipformer = existsSync(join(local, 'prebuilt/asr.wasm'));
-const sherpaw = {
-  'index.js': 'ecf01608ea7b3a2b08d26c6d86581ad4384d8f712e33c6a304a7fc1cf88b8506',
-  'tokens-wFJ0vjND.js': 'be7f117999d459d6f2e3f215491c239c0360fa825e1d1786a2f0f01ffa7dcba3',
-  'asr-B3QtWJoU.js': 'c247f53a86fb4d253e3f51e2e5698a7c96195043a6c775d68dc5a1bb925cc2ab',
-  'prebuilt/asr.wasm': 'e0dbc36b03561a45a0e41d9da7f4974ceaf4c550cec5a9b8ea50cef84a2f4f43',
-};
-async function zipformer(output) {
-  const runtime = 'immutable/' + sherpaw['prebuilt/asr.wasm'] + '/';
-  for (const [file, sha256] of Object.entries(sherpaw)) {
-    const target = join(output, runtime, file);
-    await mkdir(dirname(target), { recursive: true });
-    await copyFile(join(local, file), target);
-    if ((await digest(target)).sha256 !== sha256) throw new Error('Unexpected Sherpaw asset: ' + file);
-  }
-  const model = await packageAsset(output, join(local, 'model.int8.onnx'), 'model.int8.onnx',
-    '68c9c943840f7d9cf3e8a4970ba50f404feb5277f611fa82b7e72267786fa84a', partBytes);
-  const tokens = await packageAsset(output, join(local, 'tokens.txt'), 'tokens.txt',
-    '6fed8c6c248516f38e7faa19404b57413e8ce259f1cbc1fa4aebc86eac32fdfd');
-  return { model, tokens, runtime };
 }
 
 function isolate(req, res, next) {
@@ -68,20 +43,13 @@ function isolate(req, res, next) {
 export function transcriptionAssets(region) {
   const output = fileURLToPath(new URL('../.local/asr-dev/' + region, import.meta.url));
   const files = new Set();
-  const manifests = new Map();
-  async function prepare(name) {
-    const data = await (name === 'whisper' ? whisper(output) : zipformer(output));
-    for (const asset of [data.model, data.tokens]) {
-      for (const part of asset?.parts ?? []) files.add(part.path);
-    }
-    if (name === 'whisper') {
-      files.add('immutable/' + data.runtime + '/main.js');
-      files.add('whisper.js');
-      files.add('NOTICE.txt');
-    } else {
-      for (const file of Object.keys(sherpaw))
-        files.add(data.runtime + file);
-    }
+  let manifest;
+  async function prepare() {
+    const data = await whisper(output);
+    files.add('whisper.js');
+    files.add('NOTICE.txt');
+    for (const part of data.model.parts) files.add(part.path);
+    files.add('immutable/' + data.runtime + '/main.js');
     return JSON.stringify(data);
   }
   return {
@@ -97,17 +65,16 @@ export function transcriptionAssets(region) {
         if (req.socket.remoteAddress !== '127.0.0.1' && req.socket.remoteAddress !== '::1')
           return res.writeHead(403).end();
         try {
-          if (path === 'whisper.json' || (localZipformer && path === 'zipformer.json')) {
-            const name = path.split('.')[0];
-            if (!manifests.has(name)) manifests.set(name, prepare(name));
+          if (path === 'whisper.json') {
+            manifest ??= prepare();
             res.setHeader('Cache-Control', 'no-store');
             res.setHeader('Content-Type', 'application/json');
-            res.end(await manifests.get(name));
+            res.end(await manifest);
             return;
           }
           if (!files.has(path)) return res.writeHead(404).end();
           const file = join(output, path);
-          const type = path.endsWith('.js') ? 'text/javascript' : path.endsWith('.wasm') ? 'application/wasm'
+          const type = path.endsWith('.js') ? 'text/javascript'
             : path.endsWith('.txt') ? 'text/plain; charset=utf-8' : 'application/octet-stream';
           res.writeHead(200, {
             'Content-Type': type, 'Content-Length': (await stat(file)).size,
@@ -117,7 +84,7 @@ export function transcriptionAssets(region) {
           res.on('close', () => stream.destroy());
           stream.on('error', () => res.destroy()).pipe(res);
         } catch (error) {
-          manifests.delete(path.split('.')[0]);
+          manifest = undefined;
           next(error);
         }
       });

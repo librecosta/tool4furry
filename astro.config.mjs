@@ -10,7 +10,7 @@ import { getPageLocalePreview } from './src/config/locale-preview.ts';
 import { locales } from './src/i18n/locale-registry.ts';
 import { localeFontDelivery } from './scripts/locale-fonts.mjs';
 import { scopedToolStyles, toolStyleOwners } from './scripts/tool-style-scope.mjs';
-import { localZipformer, publishTranscriptionAssets, transcriptionAssets } from './scripts/transcription-assets.mjs';
+import { publishTranscriptionAssets, transcriptionAssets } from './scripts/transcription-assets.mjs';
 import { backgroundRemoverDevAssets } from './scripts/background-remover-dev.mjs';
 import { acquireBirefnet, packageRemovalAssets, removalAssetPrefix } from './scripts/background-remover-package.mjs';
 
@@ -135,7 +135,6 @@ export default defineConfig({
     // This is a projection of Registry metadata, never a second release setting.
     define: {
       ...toolDefines,
-      'import.meta.env.T4F_LOCAL_SHERPAW': JSON.stringify(localZipformer),
       'import.meta.env.T4F_LOCALE_PREVIEW': JSON.stringify(selectedLocale ?? ''),
     },
     cacheDir: `./node_modules/.vite/${cacheKey}`,

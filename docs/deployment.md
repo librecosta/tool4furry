@@ -41,9 +41,7 @@ If adding CSP, test Report-Only first against real output. Astro inline scripts 
 
 The [packaging hook](../scripts/transcription-assets.mjs) runs only for a published regional route. Both builders need HTTPS access to the pinned Whisper weights and their download redirect. The embedded WASM runtime is the checked-in, digest-pinned snapshot. Serve `/__asr/whisper.json` without storage, revalidate `/__asr/whisper.js` and cache the immutable parts by hash. The [copyright notices](../src/tools/audio-video-to-text/vendor/NOTICE.txt) ship at `/__asr/NOTICE.txt`.
 
-Apply COOP `same-origin` and COEP `require-corp` to the default and locale-prefixed transcription pages only. Both the module worker and classic worker (including pthreads) need COEP. Check isolation, SIMD, model loading, the Global analytics beacon and a neighboring non-isolated page on each applicable host. Sherpaw binaries remain excluded from deployment pending attribution review.
-
-Loopback DEV can use local test inputs under `.local/asr-sources/sherpaw/`. Place `model.int8.onnx` and `tokens.txt` from [the pinned model](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01/tree/763e4e5169ede1a08c65ee03b20ee6adb797ad0a) alongside the three JS files and `prebuilt/asr.wasm` from `@sherpaw/asr@0.3.0` before starting DEV. The DEV middleware lists and verifies each required digest.
+Apply COOP `same-origin` and COEP `require-corp` to the default and locale-prefixed transcription pages only. Both the module worker and classic worker (including pthreads) need COEP. Check isolation, SIMD, model loading, the Global analytics beacon and a neighboring non-isolated page on each applicable host.
 
 ## Host verification and alternates
 

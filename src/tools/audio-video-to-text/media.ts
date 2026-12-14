@@ -1,6 +1,6 @@
 import { ADTS, BlobSource, FLAC, Input, MATROSKA, MP3, MP4, OGG, QTFF, WAVE, WEBM, type InputAudioTrack } from 'mediabunny';
 import { audioTiming } from '../media/audio-timing';
-import { pcm } from '../media/pcm';
+import { pcm, type OutputBlock } from '../media/pcm';
 import { rate, resample } from './samples';
 import type { Media, Track } from './transcript';
 
@@ -50,8 +50,42 @@ export async function inspect(input: Input): Promise<Media | 'noAudio' | 'unsupp
   return { tracks: readable, primary: readable.find(t => t.id === main?.id)?.id ?? readable[0].id };
 }
 
-export async function* decode(input: Input, info: Track, signal: AbortSignal) {
+async function selectedTrack(input: Input, info: Track) {
   const track = (await input.getAudioTracks()).find(item => item.id === info.id);
   if (!track) throw new Error('Missing selected track');
-  yield* resample(pcm(track, info, 0, info.frames, signal), info.sampleRate);
+  return track;
+}
+
+export async function* decode(input: Input, info: Track, signal: AbortSignal) {
+  yield* resample(pcm(await selectedTrack(input, info), info, 0, info.frames, signal), info.sampleRate);
+}
+
+// Audition the original track at its native rate. Match the transcription clock
+// across packet gaps and overlaps, without applying the speech-only gain.
+export async function playAudio(file: File, info: Track, from: number, to: number, signal: AbortSignal,
+  samples: (block: OutputBlock) => Promise<void>) {
+  signal.throwIfAborted();
+  const input = openInput(file);
+  const dispose = () => input.dispose();
+  signal.addEventListener('abort', dispose, { once: true });
+  try {
+    const track = await selectedTrack(input, info);
+    let frame = from;
+    for await (const block of pcm(track, info, from, to, signal)) {
+      while (frame < block.source) {
+        const size = Math.min(block.source - frame, 4096);
+        const silence = new Float32Array(size);
+        await samples({ output: frame, size, data: Array(info.channels).fill(silence) });
+        frame += size;
+      }
+      const skip = frame - block.source;
+      if (skip >= block.size) continue;
+      await samples({ output: frame, size: block.size - skip, data: block.data.map(ch => ch.subarray(skip)) });
+      frame = block.source + block.size;
+    }
+    if (frame === from) throw new Error('No playable samples');
+  } finally {
+    signal.removeEventListener('abort', dispose);
+    if (!signal.aborted) dispose();
+  }
 }

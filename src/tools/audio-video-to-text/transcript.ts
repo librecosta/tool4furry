@@ -1,6 +1,5 @@
 import type { AudioInfo } from '../media/audio-timing';
 
-export type Model = 'whisper' | 'zipformer';
 export type Track = AudioInfo & {
   id: number;
   name: string | null;
@@ -11,17 +10,15 @@ export type Track = AudioInfo & {
 export type Media = { tracks: Track[]; primary: number };
 
 export type NativeSegment = { start: number; end: number; text: string };
-export type NativeTokens = { text: string; start_time: number; timestamps: number[]; tokens: string[] };
 export type Segment = {
-  raw: NativeSegment | NativeTokens;
+  raw: NativeSegment;
   offset: number;
-  start: number | null;
-  end: number | null;
-  tokenTimes?: number[];
+  start: number;
+  end: number;
 };
 export type Request =
   | { type: 'inspect'; file: File }
-  | { type: 'run'; file: File; track: Track; model: Model; language: string }
+  | { type: 'run'; file: File; track: Track; language: string; enhance: boolean }
   | { type: 'release' };
 export type Failure = 'unreadable' | 'noAudio' | 'unsupported' | 'isolation' | 'download' | 'init' | 'decode' | 'inference';
 export type Update =
@@ -29,7 +26,6 @@ export type Update =
   | { type: 'loading'; loaded: number; total: number }
   | { type: 'initializing' }
   | { type: 'progress'; fraction: number }
-  | { type: 'partial'; text: string }
   | { type: 'confirmed'; segments: Segment[]; language?: string }
   | { type: 'error'; reason: Failure }
   | { type: 'done' | 'released' };
@@ -41,12 +37,13 @@ export function visible(text: string) {
   return !!text.trim() && !marks.has(text.trim().toLowerCase());
 }
 
-export function joinText(segments: Segment[]) {
+export function joinText(segments: readonly { text: string; joinBefore?: string }[]) {
   let out = '', space = false;
-  for (const { raw: { text } } of segments) {
-    if (!visible(text)) continue;
+  for (const { text, joinBefore } of segments) {
+    if (!text.trim()) continue;
     const word = text.trim();
-    if (out) {
+    if (out && joinBefore !== undefined) out += joinBefore;
+    else if (out) {
       const latin = /[\p{Script=Latin}\p{Nd}]/u;
       const last = out.at(-1)!, next = word[0];
       const separate = (latin.test(last) || /[,.!?:;)\]]/.test(last)) && latin.test(next);

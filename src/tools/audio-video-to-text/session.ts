@@ -1,30 +1,28 @@
-import type { Failure, Media, Model, Request, Segment, Update } from './transcript';
+import type { Failure, Media, Request, Segment, Update } from './transcript';
 
 type Status = 'idle' | 'reading' | 'loading' | 'initializing' | 'running' | 'done' | 'canceled' | 'error';
 export type View = {
+  sourceId: number;
   file?: File;
   media?: Media;
   trackId?: number;
-  model: Model;
   language: string;
+  enhance: boolean;
   detected?: string;
   status: Status;
   error?: Failure;
   loaded?: number;
   total?: number;
   fraction: number;
-  partial: string;
   segments: Segment[];
 };
 
-const empty = { status: 'idle', fraction: 0, partial: '', error: undefined, detected: undefined } as const;
-export const initial: View = { ...empty, segments: [], model: 'whisper', language: 'auto' };
+const empty = { status: 'idle' as const, fraction: 0, error: undefined, detected: undefined, segments: [] };
+export const initial: View = { ...empty, sourceId: 0, language: 'auto', enhance: false };
 
 export class Session {
-  private view: View = initial;
+  private view = initial;
   private worker?: Worker;
-  private active = false;
-  private release?: Promise<void>;
   constructor(private render: (next: View) => void) {}
 
   private update(change: Partial<View>) {
@@ -33,47 +31,47 @@ export class Session {
   }
 
   open(file: File) {
-    if (this.active) this.cancel();
-    this.update({ ...empty, segments: [], file, media: undefined, trackId: undefined, status: 'reading' });
-    void this.send({ type: 'inspect', file });
+    if (busy(this.view.status)) this.stop();
+    this.update({ ...empty, sourceId: this.view.sourceId + 1, file, media: undefined, trackId: undefined, status: 'reading' });
+    this.send({ type: 'inspect', file });
   }
 
-  choose(settings: Partial<Pick<View, 'trackId' | 'model' | 'language'>>) {
-    if (this.active) return;
-    if (settings.model && settings.model !== this.view.model) this.dispose();
-    if (!this.view.media) return this.update(settings);
-    this.update({ ...empty, segments: [], ...settings });
+  selectTrack(id: number) {
+    if (busy(this.view.status) || id === this.view.trackId) return;
+    this.update({ ...empty, trackId: id });
+  }
+
+  // Language and gain apply to the next run. Keep existing edits until it starts.
+  configure(settings: Partial<Pick<View, 'language' | 'enhance'>>) {
+    if (!busy(this.view.status)) this.update(settings);
   }
 
   start() {
-    const { file, media, model, language, trackId } = this.view;
+    const { file, media, language, trackId, enhance, status } = this.view;
     const track = media?.tracks.find(t => t.id === trackId);
-    if (!file || !track || this.active) return;
-    this.update({ ...empty, segments: [], status: 'running' });
-    void this.send({ type: 'run', file, track, model, language });
+    if (!file || !track || busy(status)) return;
+    this.update({ ...empty, status: 'running' });
+    this.send({ type: 'run', file, track, language, enhance });
   }
 
-  private async send(message: Request) {
-    this.active = true;
-    const owner = this.view;
-    if (this.release) await this.release;
-    if (!this.active || owner !== this.view) return;
+  private send(message: Request) {
     try {
-      const worker = this.worker ??= new Worker(new URL('./transcribe.worker.ts', import.meta.url), { type: 'module' });
-      worker.onmessage = ({ data }: MessageEvent<Update>) => {
-        if (this.worker === worker && this.active) this.receive(data);
-      };
-      worker.onerror = () => {
-        if (this.worker === worker) this.fail('inference');
-      };
-      worker.postMessage(message);
+      if (!this.worker) {
+        const worker = this.worker = new Worker(new URL('./transcribe.worker.ts', import.meta.url), { type: 'module' });
+        worker.onmessage = ({ data }: MessageEvent<Update>) => {
+          if (this.worker === worker && busy(this.view.status)) this.receive(data);
+        };
+        worker.onerror = () => {
+          if (this.worker === worker) this.fail('inference');
+        };
+      }
+      this.worker.postMessage(message);
     } catch { this.fail('inference'); }
   }
 
   private receive(message: Update) {
     switch (message.type) {
       case 'media':
-        this.active = false;
         return this.update({ media: message.media, trackId: message.media.primary, status: 'idle' });
       case 'loading':
         return this.update({ status: 'loading', loaded: message.loaded, total: message.total });
@@ -81,13 +79,10 @@ export class Session {
         return this.update({ status: 'initializing' });
       case 'progress':
         return this.update({ status: 'running', fraction: message.fraction });
-      case 'partial':
-        return this.update({ partial: message.text });
       case 'confirmed':
-        return this.update({ segments: this.view.segments.concat(message.segments), partial: '', detected: message.language });
+        return this.update({ segments: this.view.segments.concat(message.segments), detected: message.language });
       case 'done':
-        this.active = false;
-        return this.update({ status: 'done', fraction: 1, partial: '' });
+        return this.update({ status: 'done', fraction: 1 });
       case 'error':
         return this.fail(message.reason);
     }
@@ -95,32 +90,29 @@ export class Session {
 
   private fail(error: Failure) {
     this.stop();
-    this.update({ status: 'error', error, partial: '' });
+    this.update({ status: 'error', error });
   }
 
-  // Native inference can block the event loop. Terminate the entire worker
-  // subtree on interruption and keep only already committed segments.
   private stop() {
-    this.active = false;
     this.worker?.terminate();
     this.worker = undefined;
   }
 
   cancel() {
     this.stop();
-    this.update({ status: 'canceled', partial: '' });
+    this.update({ status: 'canceled' });
   }
 
   dispose() {
-    if (this.active) return this.stop();
     const worker = this.worker;
     if (!worker) return;
+    if (busy(this.view.status)) return this.stop();
     this.worker = undefined;
-    this.release = new Promise<void>(resolve => {
-      const finish = () => { worker.terminate(); resolve(); };
-      worker.onmessage = finish;
-      worker.onerror = finish;
-      worker.postMessage({ type: 'release' });
-    });
+    worker.onmessage = worker.onerror = () => worker.terminate();
+    worker.postMessage({ type: 'release' });
   }
+}
+
+export function busy(status: Status) {
+  return status === 'reading' || status === 'loading' || status === 'initializing' || status === 'running';
 }
