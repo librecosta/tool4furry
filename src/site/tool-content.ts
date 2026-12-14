@@ -16,6 +16,7 @@ import { discordStickerContent } from './localized/discord-sticker-seo';
 import { fursonaBadgeWorkshopContent } from './localized/fursona-badge-workshop-seo';
 import { fursonaColorAdvisorContent } from './localized/fursona-color-advisor-seo';
 import { telegramStickerContent } from './localized/telegram-sticker-seo';
+import { videoToAudioContent } from './localized/video-to-audio-seo';
 
 // Astro/build only. Never import this content module from React or the registry.
 export type ToolPageContent = {
@@ -40,6 +41,7 @@ const sourceContents: ToolContentMap = {
   'avatar-cropper': avatarCropperContent,
   'fursona-color-advisor': fursonaColorAdvisorContent,
   'fursona-badge-workshop': fursonaBadgeWorkshopContent,
+  'video-to-audio': videoToAudioContent,
   'image-compressor': imageCompressorContent,
   'comic-page-organizer': comicPageOrganizerContent,
   'image-watermark': imageWatermarkContent,
@@ -101,6 +103,7 @@ const relatedToolPriority: Readonly<Record<string, readonly string[]>> = {
   'avatar-cropper': ['image-resize-crop', 'background-remover'],
   'fursona-color-advisor': ['fursona-badge-workshop', 'palette-extractor', 'color-contrast'],
   'fursona-badge-workshop': ['fursona-color-advisor', 'background-remover', 'qr-code-generator'],
+  'video-to-audio': ['audio-trimmer', 'video-frame-extractor'],
 };
 
 export function getRelatedTools(
