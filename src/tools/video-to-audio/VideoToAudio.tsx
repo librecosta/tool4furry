@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { DownloadSimpleIcon, MusicNotesIcon, XIcon } from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon, DownloadSimpleIcon, MusicNotesIcon, XIcon } from '@phosphor-icons/react';
 import { translator, type Translate } from '../../i18n/runtime';
-import { Button } from '../../ui/Button';
+import { Button, IconButton, type ButtonProps } from '../../ui/Button';
 import { FileDropzone } from '../../ui/FileDropzone';
 import { FileTaskList, type FileTaskItem, type FileTaskStatus } from '../../ui/FileTaskList';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { SelectField } from '../../ui/SelectField';
+import { Tooltip } from '../../ui/Tooltip';
 import WorkbenchShell from '../../workbench/WorkbenchShell';
 import form from '../../workbench/form-tool-layout.module.scss';
 import { saveBlob } from '../general/ui';
@@ -13,7 +14,6 @@ import zipNotice from '../general/fflate.NOTICE.txt?url';
 import { packZip, ZipFailure } from '../image-converter/zip';
 import { savePicker } from '../media/audio-file';
 import { displayTime } from '../media/audio-timing';
-import { blobBudget } from '../media/formats';
 import { AudioPreview, type Overview, type Preview } from './AudioPreview';
 import { mp3Source, notice } from '../media/audio-licenses';
 import type { ToolProps } from '../types';
@@ -50,7 +50,6 @@ function outputFormat({ format, codec }: Spec) {
 
 function list(view: View, session: Session, suffix: string, t: Translate, open: (preview: Preview) => void) {
   const direct = !!savePicker();
-  const remaining = blobBudget - view.tasks.reduce((size, task) => size + (task.result?.blob?.size ?? 0), 0);
   const busy = view.running || view.tasks.some(task => task.status === 'validating');
   const used = new Set<string>();
   const entries: { name: string; blob: Blob }[] = [];
@@ -91,14 +90,10 @@ function list(view: View, session: Session, suffix: string, t: Translate, open: 
         value: String(a.id), label: [`#${a.id}`, a.name, a.language !== 'und' && a.language, a.codec?.toUpperCase(),
           channelText(t, a.channels), a.id === media.primary && t('video-to-audio.main')].filter(Boolean).join(' · '),
       }))} onValueChange={value => session.select(id, Number(value))} />;
-    const seconds = clip ? clip.end - clip.start : track?.duration;
-    const large = !result && seconds !== undefined && spec?.format === 'wav' && seconds * spec.rate * spec.channels * 2 > remaining;
-    const warnSize = large && !working && direct;
-    const details = (picker || issue || warnSize) && <div className={s.details}>
+    const details = (picker || issue) && <div className={s.details}>
       {picker}
-      {issue ? <span role="alert" className={s.error}>{t(issue === 'outputSize' && direct
-        ? 'video-to-audio.directBudget' : errors[issue])}</span>
-        : warnSize && <p className={s.note}>{t('video-to-audio.large')}</p>}
+      {issue && <span role="alert" className={s.error}>{t(issue === 'outputSize' && direct
+        ? 'video-to-audio.directBudget' : errors[issue])}</span>}
     </div>;
 
     const codec = track?.codec?.toUpperCase() ?? t('video-to-audio.unknown');
@@ -154,8 +149,26 @@ export default function VideoToAudio({ locale }: ToolProps) {
   const focused = preview && view?.tasks.find(task => task.id === preview.id && task.track === preview.track);
   const finishing = view?.tasks.some(task => !!task.stage);
   const inspecting = view?.tasks.some(task => task.status === 'validating');
-  async function downloadZip() {
-    if (!batch) return;
+  const count = batch?.entries.length ?? 0;
+  const downloadLabel = count > 1 ? t('video-to-audio.zip', { count }) : t('video-to-audio.downloadAudio');
+  const runLabel = t(view?.running ? 'video-to-audio.cancel' : 'video-to-audio.extract');
+  const runIcon = view?.running ? <XIcon size={20} /> : <MusicNotesIcon size={20} />;
+  const runProps = {
+    variant: view?.running ? 'danger' : 'primary',
+    disabled: !view?.running && (!batch?.pending || inspecting || packing),
+    onClick: () => view?.running ? session?.cancel() : session?.run(),
+  } satisfies ButtonProps;
+  const downloadProps = {
+    loading: packing, disabled: !count || view?.running || inspecting, onClick: downloadResults,
+  };
+
+  async function downloadResults() {
+    if (!batch || !count) return;
+    if (count === 1) {
+      const [entry] = batch.entries;
+      saveBlob(entry.blob, entry.name);
+      return;
+    }
     const job = zipJob.current = new AbortController();
     setPacking(true);
     setZipError(undefined);
@@ -199,15 +212,26 @@ export default function VideoToAudio({ locale }: ToolProps) {
           <Button onClick={() => session?.start()}>{t('video-to-audio.retryLoad')}</Button>
         </>}
         {view?.caps && session && <SettingsPanel t={t} view={view} session={session} suffix={suffix} setSuffix={setSuffix} />}
-        {view?.running
-          ? <Button variant="danger" onClick={() => session?.cancel()}><XIcon size={18} />{t('video-to-audio.cancel')}</Button>
-          : <Button variant="primary" disabled={!batch?.pending || inspecting || packing} onClick={() => session?.run()}>
-            <MusicNotesIcon size={18} />{t('video-to-audio.extract')}
-          </Button>}
-        {batch && batch.entries.length > 1 && <Button loading={packing} disabled={view?.running || inspecting}
-          onClick={downloadZip}><DownloadSimpleIcon size={18} />{t('video-to-audio.zip', { count: batch.entries.length })}</Button>}
+        {view?.controls.mode === 'advanced' && session ? <div className={form.actions}>
+          <Tooltip content={t('video-to-audio.restore')}>
+            <IconButton label={t('video-to-audio.restore')} className={form.action}
+              onClick={() => { setSuffix(''); session.preset(view.caps?.wasm ? 'mp3' : 'wav'); }}>
+              <ArrowCounterClockwiseIcon size={20} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip content={runLabel}>
+            <IconButton label={runLabel} className={form.action} {...runProps}>{runIcon}</IconButton>
+          </Tooltip>
+          <Tooltip content={downloadLabel}>
+            <IconButton label={downloadLabel} className={form.action} {...downloadProps}>
+              <DownloadSimpleIcon size={20} />
+            </IconButton>
+          </Tooltip>
+        </div> : <>
+          <Button {...runProps}>{runIcon}{runLabel}</Button>
+          {count > 1 && <Button {...downloadProps}><DownloadSimpleIcon size={18} />{downloadLabel}</Button>}
+        </>}
         {zipError && <p className={s.error} role="alert">{zipError}</p>}
-        <p className={s.note}>{t('video-to-audio.budget')}</p>
       </section>
     </div>
     {preview && focused && session && view && <AudioPreview key={preview.id} current={preview} file={focused.file}

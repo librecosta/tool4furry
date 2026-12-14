@@ -46,7 +46,7 @@
   }
   .error { color: var(--t4f-danger); }
   .note { color: var(--t4f-text-secondary); }
-  .actions, .header {
+  .previewControls, .playback, .header {
     display: flex;
     gap: var(--t4f-space-8);
     align-items: center;
@@ -55,8 +55,14 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .previewControls, .header { justify-content: space-between; }
+  .clock {
+    display: grid;
+    justify-items: end;
+    font-size: 0.8125rem;
+  }
+
   .header {
-    justify-content: space-between;
     h2 { margin: 0; font-size: 1.125rem; }
   }
 

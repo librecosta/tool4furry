@@ -92,9 +92,20 @@ function Player({ info, peaks, file, track, clip, editable, apply, t }: SourcePr
   }
 
   return <>
-    {editable && <SegmentedControl label={t('video-to-audio.span')} value={partial} items={[
-      { value: false, label: t('video-to-audio.full') }, { value: true, label: t('video-to-audio.excerpt') },
-    ]} onValueChange={value => { pause(); setPartial(value); setPosition(0); }} />}
+    <div className={s.previewControls}>
+      {editable && <SegmentedControl label={t('video-to-audio.span')} value={partial} items={[
+        { value: false, label: t('video-to-audio.full') }, { value: true, label: t('video-to-audio.excerpt') },
+      ]} onValueChange={value => { pause(); setPartial(value); setPosition(0); }} />}
+      <div className={s.playback}>
+        <Button disabled={!valid} onClick={playing ? pause : play}>
+          {playing ? <PauseIcon /> : <PlayIcon />}{t(playing ? 'video-to-audio.pause' : 'video-to-audio.play')}
+        </Button>
+        <div className={s.clock}>
+          <span>{displayTime(cursor)} / {displayTime(duration)}</span>
+          {partial && valid && <span className={s.note}>{t('video-to-audio.length')} {displayTime(range.end - range.start)}</span>}
+        </div>
+      </div>
+    </div>
     <MediaRangeTimeline label={t('video-to-audio.timeline')} labels={{
       start: t('video-to-audio.start'), end: t('video-to-audio.end'),
       head: t('video-to-audio.playhead'), move: t('video-to-audio.move'),
@@ -102,13 +113,6 @@ function Player({ info, peaks, file, track, clip, editable, apply, t }: SourcePr
       onSeek={value => { pause(); setPosition(value); }} onRangeChange={editable ? change : undefined}>
       {peaks && <Wave peaks={peaks} />}
     </MediaRangeTimeline>
-    <div className={s.actions}>
-      <Button disabled={!valid} onClick={playing ? pause : play}>
-        {playing ? <PauseIcon /> : <PlayIcon />}{t(playing ? 'video-to-audio.pause' : 'video-to-audio.play')}
-      </Button>
-      <span>{displayTime(cursor)} / {displayTime(duration)}</span>
-      {partial && valid && <span>{t('video-to-audio.length')} {displayTime(range.end - range.start)}</span>}
-    </div>
     {failed && <p role="alert" className={s.error}>{t('video-to-audio.playFailed')}</p>}
     {editable && partial && <div className={s.times}>
       <TextField label={t('video-to-audio.start')} value={begin}
@@ -166,7 +170,6 @@ export function AudioPreview({ current, close, cache, ...props }: SourceProps & 
             <XIcon size={20} />
           </IconButton>} />
         </div>
-        <Dialog.Description className={s.note}>{props.file.name}</Dialog.Description>
         <Source {...props} cache={cache} />
       </Dialog.Popup>
     </Dialog.Portal>

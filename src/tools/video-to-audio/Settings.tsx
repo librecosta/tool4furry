@@ -82,12 +82,7 @@ export function SettingsPanel({ t, view, session, suffix, setSuffix }: {
           value: String(ch), label: channelText(t, ch), disabled: !canMix || !ratesFor(settings, ch, caps).length,
         }))]} onValueChange={value => change({ channels: value === 'downmix' ? value : Number(value) })} />
     </>}
-    {advanced && <>
-      <TextField label={t('video-to-audio.suffix')} value={suffix} placeholder={t('video-to-audio.suffixHint')}
-        maxLength={48} onChange={setSuffix} />
-      <Button variant="ghost" size="sm" onClick={() => { setSuffix(''); session.preset(caps.wasm ? 'mp3' : 'wav'); }}>
-        {t('video-to-audio.restore')}
-      </Button>
-    </>}
+    {advanced && <TextField label={t('video-to-audio.suffix')} value={suffix} placeholder={t('video-to-audio.suffixHint')}
+      maxLength={48} onChange={setSuffix} />}
   </>;
 }
