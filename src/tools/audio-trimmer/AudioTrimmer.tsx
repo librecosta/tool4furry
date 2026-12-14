@@ -12,21 +12,19 @@ import { Tooltip } from '../../ui/Tooltip';
 import type { ToolProps } from '../types';
 import { ErrorText, Frame, Picker, saveBlob } from '../general/ui';
 import {
-  audioAccept, displayTime, estimatedBytes, filenameFor, inputBudget,
-  makePlan, outputAt, parseTime, sourceAt, type Encoding, type Mode,
+  audioAccept, estimatedBytes, filenameFor, inputBudget,
+  makePlan, outputAt, sourceAt, type Encoding, type Mode,
 } from './core';
-import type { AudioError } from './media';
+import { displayTime, parseTime } from '../media/audio-timing';
+import type { AudioError } from '../media/pcm';
 import type { AudioTaskResults } from './protocol';
 import { audioTask, AudioTaskError } from './task';
-import { Audition } from './audition';
+import { Audition } from '../media/audition';
 import { Waveform } from './Waveform';
+import { pickAudioFile, savePicker, writeAudioFile } from '../media/audio-file';
 import { formats, blobBudget, type Format } from '../media/formats';
 import { notice, mp3Source } from '../media/audio-licenses';
 import s from './audio.module.scss';
-
-type SavePicker = (options: { suggestedName: string; types: {
-  description: string; accept: Record<string, string[]>;
-}[] }) => Promise<FileSystemFileHandle>;
 
 const errors = {
   inputSize: "audio-trimmer.chooseANonEmptyAudioFileUp" as const,
@@ -88,7 +86,7 @@ export default function AudioTrimmer({ locale }: ToolProps) {
   const rate = audio?.capabilities[format]?.[quality];
   const encoding: Encoding | undefined = rate === undefined ? undefined : { format, bitrate: quality, sampleRate: rate };
   const estimate = info && plan && encoding ? estimatedBytes(plan, info, encoding) : undefined;
-  const directSave = typeof window === 'undefined' ? undefined : (window as Window & { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
+  const directSave = savePicker();
   const large = estimate !== undefined && estimate > blobBudget;
 
   function move(seconds: number) {
@@ -166,7 +164,8 @@ export default function AudioTrimmer({ locale }: ToolProps) {
     move(sourceAt(plan, from) / info.sampleRate);
     setPlaying(true);
     setError(undefined);
-    void player.play(audio.file, info, plan, from, looping,
+    void player.play(info, plan.frames, (signal, samples) =>
+      audioTask({ type: 'play', file: audio.file, info, plan, from, loop: looping }, signal, { samples }),
       frame => move(sourceAt(plan, frame) / info.sampleRate),
       () => setPlaying(false), () => { setPlaying(false); setError('playback'); });
   }
@@ -185,27 +184,22 @@ export default function AudioTrimmer({ locale }: ToolProps) {
     setProgress(0);
     setExporting(true);
     const job = exportJob.current = new AbortController();
-    let stream: FileSystemWritableFileStream | undefined;
     try {
-      if (large && directSave) {
-        const handle = await directSave.call(window, { suggestedName: name,
-          types: [{ description: format.toUpperCase(), accept: { [formats[format].mime]: ['.' + format] } }],
+      if (large) {
+        const handle = await pickAudioFile(name, format);
+        await writeAudioFile(handle, job.signal, async write => {
+          await audioTask({ type: 'export', file: audio.file, info, plan, encoding, stream: true },
+            job.signal, { progress: setProgress, write });
         });
+      } else {
+        const result = await audioTask({ type: 'export', file: audio.file, info, plan, encoding, stream: false },
+          job.signal, { progress: setProgress });
         job.signal.throwIfAborted();
-        stream = await handle.createWritable();
+        if (!result?.size) throw new AudioTaskError('encode');
+        saveBlob(result, name);
       }
-      job.signal.throwIfAborted();
-      const result = await audioTask({ type: 'export', file: audio.file, info, plan, encoding, stream: !!stream }, job.signal, {
-        progress: setProgress,
-        write: stream ? (offset, data) => stream!.write({ type: 'write', position: offset, data }) : undefined,
-      });
-      job.signal.throwIfAborted();
-      if (stream) await stream.close();
-      else if (result?.size) saveBlob(result, name);
-      else throw new AudioTaskError('encode');
       if (!job.signal.aborted) setNoticeText(t("audio-trimmer.audioExported"));
     } catch (failure) {
-      await stream?.abort().catch(() => {});
       if (!job.signal.aborted && !(failure instanceof DOMException && failure.name === 'AbortError'))
         setError(failure instanceof AudioTaskError ? failure.code : large ? 'write' : 'encode');
     } finally {

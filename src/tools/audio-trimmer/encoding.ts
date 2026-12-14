@@ -2,8 +2,10 @@ import { AudioSample, AudioSampleSource, Output, Quality, canEncodeAudio,
   type InputAudioTrack, type StreamTargetChunk } from 'mediabunny';
 import { blobBudget, flacRates, formats, mp3Rates } from '../media/formats';
 import { audioTarget, BlobOutput, containers, OutputLimitError, prepareEncoder, supportsAudioWasm } from '../media/audio-output';
-import { estimatedBytes, type AudioInfo, type CutPlan, type Encoding } from './core';
-import { MediaFailure, renderPlan } from './media';
+import type { AudioInfo } from '../media/audio-timing';
+import { estimatedBytes, type CutPlan, type Encoding } from './core';
+import { MediaFailure } from '../media/pcm';
+import { renderPlan } from './media';
 import type { Capabilities } from './protocol';
 
 export async function encodingOptions({ sampleRate, channels }: AudioInfo): Promise<Capabilities> {
