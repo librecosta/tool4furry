@@ -1,3 +1,4 @@
+import { audioVideoToTextCopy } from './audio-video-to-text-copy';
 import { avatarCropperCopy } from './avatar-cropper-copy';
 import { discordStickerCopy } from './discord-sticker-copy';
 import { fursonaBadgeWorkshopCopy } from './fursona-badge-workshop-copy';
@@ -12,6 +13,7 @@ export const localizedToolCopy = {
   'fursona-color-advisor': fursonaColorAdvisorCopy,
   'fursona-badge-workshop': fursonaBadgeWorkshopCopy,
   'video-to-audio': videoToAudioCopy,
+  'audio-video-to-text': audioVideoToTextCopy,
   "background-remover": {
     "zh-Hant": {
       title: "背景移除",
