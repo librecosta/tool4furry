@@ -3,6 +3,7 @@ import { discordStickerCopy } from './discord-sticker-copy';
 import { fursonaBadgeWorkshopCopy } from './fursona-badge-workshop-copy';
 import { fursonaColorAdvisorCopy } from './fursona-color-advisor-copy';
 import { telegramStickerCopy } from './telegram-sticker-copy';
+import { videoToAudioCopy } from './video-to-audio-copy';
 
 export const localizedToolCopy = {
   'telegram-sticker-maker': telegramStickerCopy,
@@ -10,6 +11,7 @@ export const localizedToolCopy = {
   'avatar-cropper': avatarCropperCopy,
   'fursona-color-advisor': fursonaColorAdvisorCopy,
   'fursona-badge-workshop': fursonaBadgeWorkshopCopy,
+  'video-to-audio': videoToAudioCopy,
   "background-remover": {
     "zh-Hant": {
       title: "背景移除",

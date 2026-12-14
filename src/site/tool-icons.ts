@@ -67,6 +67,8 @@ import uuid_generator32 from '../assets/tool-icons/uuid-generator-32.png?url&no-
 import uuid_generator128 from '../assets/tool-icons/uuid-generator-128.png?url&no-inline';
 import video_frame_extractor32 from '../assets/tool-icons/video-frame-extractor-32.png?url&no-inline';
 import video_frame_extractor128 from '../assets/tool-icons/video-frame-extractor-128.png?url&no-inline';
+import video_to_audio32 from '../assets/tool-icons/video-to-audio-32.png?url&no-inline';
+import video_to_audio128 from '../assets/tool-icons/video-to-audio-128.png?url&no-inline';
 import zip_manager32 from '../assets/tool-icons/zip-manager-32.png?url&no-inline';
 import zip_manager128 from '../assets/tool-icons/zip-manager-128.png?url&no-inline';
 
@@ -106,6 +108,7 @@ export const toolIcons = {
   'url-base64': { 32: url_base6432, 128: url_base64128 },
   'uuid-generator': { 32: uuid_generator32, 128: uuid_generator128 },
   'video-frame-extractor': { 32: video_frame_extractor32, 128: video_frame_extractor128 },
+  'video-to-audio': { 32: video_to_audio32, 128: video_to_audio128 },
   'zip-manager': { 32: zip_manager32, 128: zip_manager128 },
 } as const;
 

@@ -288,6 +288,7 @@ const tools: Readonly<Partial<Record<string, readonly [keyof typeof topics, ...s
   'qr-code-generator': ['artisticQr', 'Wi-Fi', 'SVG', 'PNG'],
   'color-contrast': ['accessibility', 'WCAG 2.2', 'HEX', 'HSL'],
   'audio-trimmer': ['audio', 'MP3', 'WAV', 'FLAC'],
+  'video-to-audio': ['batch', 'MP4', 'MP3', 'WAV', 'FLAC', 'M4A', 'OGG'],
   'markdown-editor': ['preview', 'GFM', 'HTML'],
   'video-frame-extractor': ['video', 'PNG', 'JPEG', 'WebP'],
   'csv-json-converter': ['tabular', 'CSV', 'TSV', 'JSON'],

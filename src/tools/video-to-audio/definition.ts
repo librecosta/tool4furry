@@ -1,3 +1,4 @@
+import { localizedToolCopy } from '../../site/localized/tool-copy';
 import type { ToolDefinition } from '../types';
 
 export const videoToAudioDefinition = {
@@ -7,16 +8,7 @@ export const videoToAudioDefinition = {
   group: 'audio-processing',
   roles: ['composer', 'animator'],
   mode: 'form',
-  status: 'draft',
+  status: 'published',
   regions: ['cn', 'global'],
-  copy: {
-    en: {
-      title: 'Video to Audio',
-      description: 'Extract an original audio track or convert videos to audio in batches, right in your browser.',
-    },
-    zh: {
-      title: '视频提取音频',
-      description: '选择视频中的音轨，保留原始编码或批量转换为常用音频格式。文件在浏览器本地处理。',
-    },
-  },
+  copy: localizedToolCopy['video-to-audio'],
 } satisfies ToolDefinition;
