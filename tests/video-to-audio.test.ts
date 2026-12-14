@@ -7,7 +7,7 @@ const stereo: Track = {
   id: 2, codec: 'aac', channels: 2, rate: 48000, duration: 4, decodable: true, name: null, language: 'eng',
 };
 
-describe('video audio delivery', () => {
+describe('video audio planning and delivery', () => {
   it('preserves an undecodable track on copy and never substitutes a transcode for a missing mapping', () => {
     const original = recommended('original').settings;
     const track = { ...stereo, decodable: false, channels: 6 };

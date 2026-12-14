@@ -1,7 +1,8 @@
 import { AudioSample, AudioSampleSource, Output, Quality, canEncodeAudio,
   type InputAudioTrack, type StreamTargetChunk } from 'mediabunny';
 import { blobBudget, flacRates, formats, mp3Rates } from '../media/formats';
-import { audioTarget, BlobOutput, containers, OutputLimitError, prepareEncoder, supportsAudioWasm } from '../media/audio-output';
+import { audioTarget, BlobOutput, containers, OutputLimitError, prepareEncoder } from '../media/audio-output';
+import { supportsAudioWasm } from '../media/wasm';
 import type { AudioInfo } from '../media/audio-timing';
 import { estimatedBytes, type CutPlan, type Encoding } from './core';
 import { MediaFailure } from '../media/pcm';

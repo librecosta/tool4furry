@@ -38,3 +38,8 @@ export function displayTime(seconds: number) {
   return (hours ? pad(hours) + ':' : '') + pad(minutes) + ':' +
     pad(Math.floor(ms / 1000) % 60) + '.' + pad(ms % 1000, 3);
 }
+
+export function playbackTime(position: number, end: number) {
+  const total = displayTime(end);
+  return displayTime(position).padStart(total.length) + ' / ' + total;
+}

@@ -15,3 +15,24 @@
 
 /__background-remover/immutable/*.onnx
   Content-Type: application/octet-stream
+
+/tools/audio-video-to-text/
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+/:locale/tools/audio-video-to-text/
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+/_astro/transcribe.worker-*.js
+  Cross-Origin-Embedder-Policy: require-corp
+
+/__asr/whisper.js
+  Cross-Origin-Embedder-Policy: require-corp
+  Cache-Control: no-cache
+
+/__asr/whisper.json
+  Cache-Control: no-store
+
+/__asr/immutable/*
+  Cache-Control: public, max-age=31536000, immutable

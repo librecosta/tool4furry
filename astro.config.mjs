@@ -10,6 +10,7 @@ import { getPageLocalePreview } from './src/config/locale-preview.ts';
 import { locales } from './src/i18n/locale-registry.ts';
 import { localeFontDelivery } from './scripts/locale-fonts.mjs';
 import { scopedToolStyles, toolStyleOwners } from './scripts/tool-style-scope.mjs';
+import { publishTranscriptionAssets, transcriptionAssets, transcriptionPreview } from './scripts/transcription-assets.mjs';
 import { backgroundRemoverDevAssets } from './scripts/background-remover-dev.mjs';
 import { acquireBirefnet, packageRemovalAssets, removalAssetPrefix } from './scripts/background-remover-package.mjs';
 
@@ -84,6 +85,9 @@ const deploymentFiles = {
       if (region === 'global')
         await copyFile(new URL('./deploy/cloudflare/_headers', import.meta.url), new URL('_headers', dir));
 
+      if (toolDefines[toolAvailabilityConstant('audio-video-to-text')] === 'true')
+        await publishTranscriptionAssets(dir);
+
       const key = process.env.INDEXNOW_KEY;
       if (!key) return;
       if (!/^[a-f0-9]{32}$/i.test(key)) throw new Error('INDEXNOW_KEY must contain 32 hexadecimal characters.');
@@ -116,6 +120,7 @@ export default defineConfig({
     ...(!selectedLocale ? [deploymentFiles] : []),
   ],
   vite: {
+    preview: transcriptionPreview,
     // Audio export loads the selected encoder from a module Worker.
     worker: { format: 'es', plugins: () => [guardTranslationProjection(true)] },
     // Discover lazy worker/editor dependencies before users begin work in DEV;
@@ -129,7 +134,10 @@ export default defineConfig({
     },
     // Vite discovers dynamic imports before cross-module status checks fold away.
     // This is a projection of Registry metadata, never a second release setting.
-    define: { ...toolDefines, 'import.meta.env.T4F_LOCALE_PREVIEW': JSON.stringify(selectedLocale ?? '') },
+    define: {
+      ...toolDefines,
+      'import.meta.env.T4F_LOCALE_PREVIEW': JSON.stringify(selectedLocale ?? ''),
+    },
     cacheDir: `./node_modules/.vite/${cacheKey}`,
     server: {
       strictPort: true,
@@ -141,6 +149,7 @@ export default defineConfig({
     plugins: [
       localeFonts.vite,
       backgroundRemoverDevAssets,
+      transcriptionAssets(region),
       {
         // The shared icon map is imported by the site shell in both builds.
         name: 'exclude-unavailable-tool-icons',
@@ -226,7 +235,7 @@ export default defineConfig({
             const emitted = new Set(Object.values(bundle).flatMap(item => item.type === 'chunk' ? Object.keys(item.modules) : []));
             const publishedOwners = new Set(tools.filter(tool => tool.status === 'published' && tool.regions.includes(region)).map(tool => tool.id));
             const audioEncoding = audioAvailable || publishedOwners.has('video-to-audio');
-            const mediaAvailable = audioEncoding || videoAvailable || publishedOwners.has('telegram-sticker-maker') ||
+            const mediaAvailable = audioEncoding || publishedOwners.has('audio-video-to-text') || videoAvailable || publishedOwners.has('telegram-sticker-maker') ||
               publishedOwners.has('discord-to-telegram-sticker');
             const creativeModules = [...emitted].filter(id => creativePath.test(sourcePath(id)));
             const qrWorkspaces = [

@@ -38,6 +38,7 @@ import type { en as uiDateTime } from './resources/ui-date-time';
 import type { en as urlBase64 } from './resources/url-base64';
 import type { en as uuidGenerator } from './resources/uuid-generator';
 import type { en as videoFrameExtractor } from './resources/video-frame-extractor';
+import type { en as audioVideoToText } from './resources/audio-video-to-text';
 import type { en as videoToAudio } from './resources/video-to-audio';
 import type { en as zipManager } from './resources/zip-manager';
 
@@ -82,5 +83,6 @@ export type Source =
   & typeof urlBase64
   & typeof uuidGenerator
   & typeof videoFrameExtractor
+  & typeof audioVideoToText
   & typeof videoToAudio
   & typeof zipManager;

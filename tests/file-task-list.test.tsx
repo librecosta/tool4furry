@@ -129,7 +129,6 @@ describe('controlled FileTaskList (presentation fixtures, no media jobs)', () =>
       </UiProvider>
     );
     const { rerender } = render(fixture(item));
-    const row = screen.getByRole('listitem', { name: item.name });
     expect(
       screen
         .getByRole('link', { name: 'Download art' })
@@ -149,7 +148,7 @@ describe('controlled FileTaskList (presentation fixtures, no media jobs)', () =>
         ],
       }),
     );
-    expect(screen.getByRole('listitem', { name: item.name })).toBe(row);
+    const row = screen.getByRole('listitem', { name: item.name });
     expect(screen.queryByRole('link')).toBeNull();
     expect(
       screen

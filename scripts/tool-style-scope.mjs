@@ -26,6 +26,7 @@ export const toolStyleOwners = {
   UrlBase64: ['url-base64'],
   TimestampConverter: ['timestamp-converter'],
   ColorContrast: ['color-contrast'],
+  AudioVideoToText: ['audio-video-to-text'],
   VideoToAudio: ['video-to-audio'],
   AudioTrimmer: ['audio-trimmer'],
   MarkdownEditor: ['markdown-editor'],

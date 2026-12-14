@@ -11,6 +11,7 @@ import { imageResizeCropContent } from './image-resize-crop-content';
 import { paletteExtractorContent } from './palette-extractor-content';
 import { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent } from './image-basics-content';
 import { localizedToolSeo } from './localized/tool-seo';
+import { audioVideoToTextContent } from './localized/audio-video-to-text-seo';
 import { avatarCropperContent } from './localized/avatar-cropper-seo';
 import { discordStickerContent } from './localized/discord-sticker-seo';
 import { fursonaBadgeWorkshopContent } from './localized/fursona-badge-workshop-seo';
@@ -42,6 +43,7 @@ const sourceContents: ToolContentMap = {
   'fursona-color-advisor': fursonaColorAdvisorContent,
   'fursona-badge-workshop': fursonaBadgeWorkshopContent,
   'video-to-audio': videoToAudioContent,
+  'audio-video-to-text': audioVideoToTextContent,
   'image-compressor': imageCompressorContent,
   'comic-page-organizer': comicPageOrganizerContent,
   'image-watermark': imageWatermarkContent,
@@ -103,7 +105,8 @@ const relatedToolPriority: Readonly<Record<string, readonly string[]>> = {
   'avatar-cropper': ['image-resize-crop', 'background-remover'],
   'fursona-color-advisor': ['fursona-badge-workshop', 'palette-extractor', 'color-contrast'],
   'fursona-badge-workshop': ['fursona-color-advisor', 'background-remover', 'qr-code-generator'],
-  'video-to-audio': ['audio-trimmer', 'video-frame-extractor'],
+  'video-to-audio': ['audio-trimmer', 'video-frame-extractor', 'audio-video-to-text'],
+  'audio-video-to-text': ['video-to-audio', 'subtitle-tools', 'audio-trimmer'],
 };
 
 export function getRelatedTools(

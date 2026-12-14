@@ -49,7 +49,8 @@ export function Selection(props: GalleryContext) {
     <>
       <GalleryExample {...props} wide title="Segmented Control"
         source={['src/ui/SegmentedControl.tsx', 'src/ui/selection.module.scss']}
-        consumers={[[t.galleryZipManager, 'zip-manager'], [t.galleryCsvJsonConverter, 'csv-json-converter']]}
+        consumers={[[t.galleryZipManager, 'zip-manager'], [t.galleryCsvJsonConverter, 'csv-json-converter'],
+          [t.galleryVideoToAudio, 'video-to-audio']]}
         snippet={'<SegmentedControl label="Mode" items={items} value={mode}\n  onValueChange={setMode} density="compact" buttonFeedback />'}>
         <div className={s.segmentSamples}>
           <div className={s.sample}>
@@ -64,7 +65,7 @@ export function Selection(props: GalleryContext) {
       </GalleryExample>
       <GalleryExample {...props} wide title={filledLabel}
         source={['src/ui/SegmentedControl.tsx', 'src/ui/selection.module.scss']}
-        consumers={[[t.galleryBackgroundRemover, 'background-remover']]}
+        consumers={[[t.galleryBackgroundRemover, 'background-remover'], [t.galleryAudioVideoToText, 'audio-video-to-text']]}
         snippet={'<SegmentedControl label="Mode" layout="fill" density="compact"\n  items={items} value={mode} onValueChange={setMode} />'}>
         <SegmentedControl label={filledLabel} layout="fill" items={modes} value={mode} onValueChange={setMode} />
         <SegmentedControl label={iconLabel} layout="fill" density="compact" items={models} value={model} onValueChange={setModel} />
@@ -380,7 +381,8 @@ export function Feedback(props: GalleryContext) {
         </div>
       </GalleryExample>
       <GalleryExample {...props} wide title={t.galleryLoadingFollowup} source={['src/ui/Button.tsx', 'src/ui/FileTaskList.tsx']}
-        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryResizeCrop, 'image-resize-crop']]}
+        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryResizeCrop, 'image-resize-crop'],
+          [t.galleryVideoToAudio, 'video-to-audio']]}
         snippet={'<Button loading={pending} onClick={run}>Convert</Button>'}>
         <div className={s.row}>
           <Button variant="primary" loading={demo.loading} onClick={() => {
