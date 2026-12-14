@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Video to Audio for extracting original tracks, converting audio, selecting tracks, trimming clips and downloading files in batches. All processing runs locally in the browser.
+
 ## v2026.12.13 — 2026-12-13
 
 - Added five tools to both regional sites, bringing each catalog to 35 tools.

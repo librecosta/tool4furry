@@ -38,6 +38,7 @@ import * as uiDateTime from './resources/ui-date-time';
 import * as urlBase64 from './resources/url-base64';
 import * as uuidGenerator from './resources/uuid-generator';
 import * as videoFrameExtractor from './resources/video-frame-extractor';
+import * as videoToAudio from './resources/video-to-audio';
 import * as zipManager from './resources/zip-manager';
 
 export const resources = {
@@ -81,5 +82,6 @@ export const resources = {
   "url-base64": urlBase64,
   "uuid-generator": uuidGenerator,
   "video-frame-extractor": videoFrameExtractor,
+  "video-to-audio": videoToAudio,
   "zip-manager": zipManager,
 };

@@ -1,5 +1,7 @@
-import type { AudioInfo, CutPlan, Encoding, Format } from './core';
-import type { AudioError, OutputBlock, Peaks } from './media';
+import type { Format } from '../media/formats';
+import type { AudioInfo } from '../media/audio-timing';
+import type { CutPlan, Encoding } from './core';
+import type { AudioError, OutputBlock, Peaks } from '../media/pcm';
 
 export type AudioRequest =
   | { type: 'analyze'; file: File }

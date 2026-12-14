@@ -1,0 +1,115 @@
+@use '../../styles/overlay-surface' as overlay;
+
+@layer t4f-tools {
+  .empty {
+    align-self: stretch;
+    align-content: stretch;
+  }
+
+  .group {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    border: 0;
+
+    legend {
+      padding: 0;
+      margin-bottom: var(--t4f-space-8);
+      font-weight: 600;
+      font-size: 14px;
+    }
+  }
+  .formats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--t4f-space-8);
+
+    button { padding-inline: var(--t4f-space-4); font-size: 13px; }
+  }
+  .quality {
+    display: grid;
+    gap: 2px;
+    padding-block: var(--t4f-space-4);
+    small { font-weight: 400; }
+  }
+  .details {
+    min-width: 0;
+    display: grid;
+    gap: var(--t4f-space-8);
+    overflow-wrap: anywhere;
+  }
+  .note, .error {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .error { color: var(--t4f-danger); }
+  .note { color: var(--t4f-text-secondary); }
+  .previewControls, .playback, .header {
+    display: flex;
+    gap: var(--t4f-space-8);
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .previewControls, .header { justify-content: space-between; }
+  .rangeMode { background-color: var(--t4f-input-on-floating); }
+  .play {
+    inline-size: var(--t4f-control-height-regular);
+    padding-inline: 0;
+  }
+  .clock {
+    display: grid;
+    justify-items: end;
+    font-size: 0.8125rem;
+  }
+
+  .readout {
+    font-family: var(--t4f-font-mono);
+    white-space: pre;
+  }
+
+  .header {
+    h2 { margin: 0; font-size: 1.125rem; }
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--t4f-layer-dialog);
+    background: var(--t4f-overlay);
+  }
+
+  .dialog {
+    @include overlay.surface;
+    position: fixed;
+    z-index: var(--t4f-layer-dialog);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(42rem, 94vw);
+    max-height: 90dvh;
+    overflow: auto;
+    padding: var(--t4f-space-16);
+    border-radius: var(--t4f-radius-lg);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--t4f-space-12);
+  }
+
+  .times {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--t4f-space-12);
+  }
+
+  .wave {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--t4f-accent);
+  }
+}

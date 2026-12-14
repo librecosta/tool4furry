@@ -1,5 +1,7 @@
-import { type AudioInfo, type CutPlan } from './core';
-import { audioTask } from './task';
+import type { AudioInfo } from './audio-timing';
+import type { OutputBlock } from './pcm';
+
+type Stream = (signal: AbortSignal, samples: (block: OutputBlock) => Promise<void>) => Promise<void>;
 
 type Scheduled = { node: AudioBufferSourceNode; start: number; end: number; frame: number };
 
@@ -34,7 +36,7 @@ export class Audition {
     this.gain = undefined;
   }
 
-  async play(file: File, info: AudioInfo, plan: CutPlan, from: number, loop: boolean,
+  async play(info: AudioInfo, endFrame: number, stream: Stream,
     update: (position: number) => void, finished: () => void, failed: () => void) {
     this.stop();
     const run = this.run = new AbortController();
@@ -62,30 +64,28 @@ export class Audition {
         }
         if (done && !this.queued.length) {
           this.run = undefined;
-          update(plan.frames);
+          update(endFrame);
           finished();
           return;
         }
         this.animation = requestAnimationFrame(tick);
       };
       this.animation = requestAnimationFrame(tick);
-      await audioTask({ type: 'play', file, info, plan, from, loop }, signal, {
-        samples: async (block) => {
-          signal.throwIfAborted();
-          const buffer = context.createBuffer(info.channels, block.size, info.sampleRate);
-          block.data.forEach((channel, index) => buffer.copyToChannel(channel, index));
-          const node = context.createBufferSource();
-          node.buffer = buffer;
-          node.connect(gain);
-          const start = Math.max(nextTime, context.currentTime + 0.045);
-          nextTime = start + buffer.duration;
-          node.start(start);
-          this.queued.push({ node, start, end: nextTime, frame: block.output });
-          while (!signal.aborted && (nextTime - context.currentTime > 0.9 || this.queued.length >= 30)) {
-            // Keep enough decoded audio to span ordinary scheduling delays. The worker waits for this ACK.
-            await new Promise(resolve => setTimeout(resolve, 25));
-          }
-        },
+      await stream(signal, async block => {
+        signal.throwIfAborted();
+        const buffer = context.createBuffer(info.channels, block.size, info.sampleRate);
+        block.data.forEach((channel, index) => buffer.copyToChannel(channel, index));
+        const node = context.createBufferSource();
+        node.buffer = buffer;
+        node.connect(gain);
+        const start = Math.max(nextTime, context.currentTime + 0.045);
+        nextTime = start + buffer.duration;
+        node.start(start);
+        this.queued.push({ node, start, end: nextTime, frame: block.output });
+        while (!signal.aborted && (nextTime - context.currentTime > 0.9 || this.queued.length >= 30)) {
+          // Keep enough decoded audio to span ordinary scheduling delays. The worker waits for this ACK.
+          await new Promise(resolve => setTimeout(resolve, 25));
+        }
       });
       done = true;
     } catch {

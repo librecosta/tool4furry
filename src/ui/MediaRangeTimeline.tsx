@@ -11,7 +11,7 @@ const seconds = (time: number) => time.toFixed(3).replace(/\.?0+$/, '');
 export function MediaRangeTimeline({ label, labels, range, duration, position, seekBounds = { start: 0, end: duration },
   onSeek, onRangeChange, onRangeStart, onRangeEnd, zoom = 1, onScroll, children }: {
   label: string; labels: Record<Handle, string>; range: Range; duration: number; position: number; seekBounds?: Range;
-  onSeek: (position: number) => void; onRangeChange: (range: Range, live?: boolean) => void;
+  onSeek: (position: number) => void; onRangeChange?: (range: Range, live?: boolean) => void;
   onRangeStart?: () => void; onRangeEnd?: () => void; zoom?: number; onScroll?: (start: number) => void;
   children?: ReactNode;
 }) {
@@ -97,7 +97,7 @@ export function MediaRangeTimeline({ label, labels, range, duration, position, s
       active.moved = true;
       onRangeStart?.();
     }
-    if (next.start !== range.start || next.end !== range.end) onRangeChange(next, true);
+    if (next.start !== range.start || next.end !== range.end) onRangeChange?.(next, true);
   };
   const finish = (event: PointerEvent<HTMLDivElement>, released: boolean) => {
     const active = gesture.current;
@@ -119,7 +119,7 @@ export function MediaRangeTimeline({ label, labels, range, duration, position, s
     if (handle === 'head') onSeek(clamp(next, bounds));
     else {
       const selected = change(handle, next, range);
-      if (selected.start !== range.start || selected.end !== range.end) onRangeChange(selected);
+      if (selected.start !== range.start || selected.end !== range.end) onRangeChange?.(selected);
     }
   };
   const controlProps = (handle: Handle) => ({
@@ -146,9 +146,10 @@ export function MediaRangeTimeline({ label, labels, range, duration, position, s
         <div className={s.timelineFrames} aria-hidden>{children}</div>
         <span className={s.timelineShade} style={{ insetInlineEnd: percent(duration - range.start) }} />
         <span className={s.timelineShade} style={{ insetInlineStart: percent(range.end) }} />
-        <div className={s.timelineSelection} style={{ insetInlineStart: percent(range.start), inlineSize: percent(span) }}
-          tabIndex={span < duration ? 0 : undefined} {...controlProps('move')} />
-        {(['head', 'start', 'end'] as const).map(handle =>
+        <div className={s.timelineSelection} style={{ insetInlineStart: percent(range.start), inlineSize: percent(span),
+          pointerEvents: onRangeChange ? undefined : 'none' }}
+          tabIndex={onRangeChange && span < duration ? 0 : undefined} {...(onRangeChange && controlProps('move'))} />
+        {(onRangeChange ? ['head', 'start', 'end'] as const : ['head'] as const).map(handle =>
           <button key={handle} type="button" className={s.timelineHandle}
             style={{ insetInlineStart: percent(values[handle]) }} {...controlProps(handle)}>
             {handle === 'head' && <span className={s.timelineNeedle} aria-hidden />}

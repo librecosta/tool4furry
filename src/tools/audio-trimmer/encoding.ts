@@ -1,37 +1,20 @@
-import { AudioSample, AudioSampleSource, FlacOutputFormat, Mp3OutputFormat, Mp4OutputFormat,
-  OggOutputFormat, Output, Quality, StreamTarget, WavOutputFormat, canEncodeAudio,
+import { AudioSample, AudioSampleSource, Output, Quality, canEncodeAudio,
   type InputAudioTrack, type StreamTargetChunk } from 'mediabunny';
-import { blobBudget, estimatedBytes, formats, type AudioInfo, type CutPlan, type Encoding, type Format } from './core';
-import { MediaFailure, renderPlan } from './media';
+import { blobBudget, flacRates, formats, mp3Rates } from '../media/formats';
+import { audioTarget, BlobOutput, containers, OutputLimitError, prepareEncoder, supportsAudioWasm } from '../media/audio-output';
+import type { AudioInfo } from '../media/audio-timing';
+import { estimatedBytes, type CutPlan, type Encoding } from './core';
+import { MediaFailure } from '../media/pcm';
+import { renderPlan } from './media';
 import type { Capabilities } from './protocol';
-import mp3WorkerUrl from '../../../node_modules/@mediabunny/mp3-encoder/dist/bundles/mediabunny-mp3-encoder.worker.js?url&no-inline';
-import flacWorkerUrl from '../../../node_modules/@mediabunny/flac-encoder/dist/bundles/mediabunny-flac-encoder.worker.js?url&no-inline';
-
-const flacRates = [8000, 16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000, 176400, 192000];
-const mp3Rates = [32000, 44100, 48000];
-const containers = {
-  mp3: () => new Mp3OutputFormat(),
-  wav: (large: boolean) => new WavOutputFormat({ large }),
-  flac: () => new FlacOutputFormat(),
-  m4a: () => new Mp4OutputFormat({ fastStart: false }),
-  ogg: () => new OggOutputFormat(),
-};
 
 export async function encodingOptions({ sampleRate, channels }: AudioInfo): Promise<Capabilities> {
   const options: Capabilities = { wav: { 0: sampleRate } };
-  let wasmAvailable = false;
-  try {
-    // Compile a small i8x16.splat module to check SIMD and Worker CSP together.
-    await WebAssembly.compile(Uint8Array.of(
-      0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123,
-      3, 2, 1, 0, 10, 8, 1, 6, 0, 65, 0, 253, 15, 11,
-    ));
-    wasmAvailable = true;
-  } catch { /* Native WebCodecs and PCM remain available. */ }
+  const wasmAvailable = await supportsAudioWasm();
   if (wasmAvailable) options.flac = { 0: flacRates.includes(sampleRate) ? sampleRate : 48000 };
   if (wasmAvailable) {
     options.mp3 = Object.fromEntries(formats.mp3.bitrates.map(bitrate =>
-      [bitrate, mp3Rates.includes(sampleRate) || (bitrate === 128 && [16000, 22050, 24000].includes(sampleRate)) ? sampleRate : 44100]));
+      [bitrate, mp3Rates(bitrate).includes(sampleRate) ? sampleRate : 44100]));
   }
   await Promise.all((['m4a', 'ogg'] as const).map(async format => {
     const optionsForFormat: Record<number, number> = {};
@@ -50,62 +33,16 @@ export async function encodingOptions({ sampleRate, channels }: AudioInfo): Prom
   return options;
 }
 
-async function prepare(format: Format) {
-  if (format === 'mp3') {
-    const { registerMp3Encoder } = await import('@mediabunny/mp3-encoder');
-    Reflect.set(globalThis, Symbol.for('@mediabunny/mp3-encoder:workerUrl'), new URL(mp3WorkerUrl, location.origin));
-    registerMp3Encoder();
-  }
-  if (format === 'flac') {
-    const { registerFlacEncoder } = await import('@mediabunny/flac-encoder');
-    Reflect.set(globalThis, Symbol.for('@mediabunny/flac-encoder:workerUrl'), new URL(flacWorkerUrl, location.origin));
-    registerFlacEncoder();
-  }
-}
-
-class BlobOutput {
-  private static readonly blockSize = 1024 * 1024;
-  private readonly blocks: Uint8Array<ArrayBuffer>[] = [];
-  private size = 0;
-
-  write({ data, position }: StreamTargetChunk) {
-    if (position + data.length > blobBudget) throw new MediaFailure('outputSize');
-    const blockSize = BlobOutput.blockSize;
-    let offset = 0;
-    while (offset < data.length) {
-      const index = Math.floor(position / blockSize), local = position % blockSize;
-      const chunk = this.blocks[index] ??= new Uint8Array(blockSize);
-      const count = Math.min(blockSize - local, data.length - offset);
-      chunk.set(data.subarray(offset, offset + count), local);
-      position += count;
-      offset += count;
-    }
-    this.size = Math.max(this.size, position);
-  }
-
-  finish(type: string) {
-    const blockSize = BlobOutput.blockSize;
-    return new Blob(Array.from({ length: Math.ceil(this.size / blockSize) }, (_, index) =>
-      (this.blocks[index] ?? new Uint8Array(blockSize)).subarray(0, Math.min(blockSize, this.size - index * blockSize))),
-    { type });
-  }
-}
-
 export async function exportPlan(track: InputAudioTrack, info: AudioInfo, plan: CutPlan, encoding: Encoding,
   signal: AbortSignal, progress: (value: number) => void, write?: (chunk: StreamTargetChunk) => Promise<void>) {
   const { format, bitrate, sampleRate } = encoding;
-  await prepare(format);
+  await prepareEncoder(format);
   signal.throwIfAborted();
   const container = formats[format];
   if (!await canEncodeAudio(container.codec, { sampleRate, numberOfChannels: info.channels, bitrate: bitrate * 1000 || undefined }))
     throw new MediaFailure('encode');
-  const blob = write ? undefined : new BlobOutput();
-  const target = new StreamTarget(new WritableStream({
-    write: (chunk: StreamTargetChunk) => {
-      signal.throwIfAborted();
-      return write ? write(chunk) : blob!.write(chunk);
-    },
-  }), { chunked: true, chunkSize: 1024 * 1024 });
+  const blob = write ? undefined : new BlobOutput(blobBudget);
+  const target = audioTarget(signal, write ?? (chunk => blob!.write(chunk)));
   const output = new Output({ format: containers[format](estimatedBytes(plan, info, encoding) >= 0xffffffff), target });
   const source = new AudioSampleSource({
     codec: container.codec,
@@ -140,6 +77,7 @@ export async function exportPlan(track: InputAudioTrack, info: AudioInfo, plan: 
     return blob?.finish(container.mime);
   } catch (error) {
     await output.cancel().catch(() => {});
+    if (error instanceof OutputLimitError) throw new MediaFailure('outputSize');
     throw error;
   } finally {
     signal.removeEventListener('abort', cancel);

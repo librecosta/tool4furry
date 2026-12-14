@@ -131,6 +131,7 @@ for (const profile of publishedFontProfiles) {
 // Tool-owned notices for shared dependencies follow their actual consumers.
 const sharedNoticeConsumers = {
   'pdf-lib.NOTICE.txt': ['comic-page-organizer', 'pdf-merge', 'pdf-split', 'images-to-pdf'],
+  'audio-trimmer.NOTICE.txt': ['audio-trimmer', 'video-to-audio'],
   'mediabunny.NOTICE.txt': ['video-frame-extractor', 'telegram-sticker-maker', 'discord-to-telegram-sticker'],
   'animation.NOTICE.txt': ['telegram-sticker-maker', 'discord-to-telegram-sticker'],
 };
@@ -1300,9 +1301,9 @@ if (!published.some(tool => tool.id === 'file-hash')) {
   }
   const audioPublished = published.some(tool => tool.id === 'audio-trimmer');
   if (!audioPublished) {
-    assert.deepEqual(files.filter(file => /(?:AudioTrimmer|audio[.-]worker|audio-trimmer\.NOTICE|mp3-encoder-rebuild|mediabunny-(?:mp3|flac)-encoder|wavesurfer)/i.test(file)),
-      [], 'Audio Draft modules, codec Workers and notices are absent');
-    assert.deepEqual(jsOwners(source => /t4f-audio-trimmer|data-audio-trimmer|@mediabunny\//.test(source)),
+    assert.deepEqual(files.filter(file => /(?:AudioTrimmer|audio[.-]worker|wavesurfer)/i.test(file)),
+      [], 'Audio Trimmer workspace, Worker and waveform library are absent');
+    assert.deepEqual(jsOwners(source => /t4f-audio-trimmer|data-audio-trimmer/.test(source)),
       [], 'No Audio Draft implementation in a shared chunk');
   } else {
     const [entry, ...extraEntries] = findAsset('AudioTrimmer', '.js');
@@ -1316,22 +1317,40 @@ if (!published.some(tool => tool.id === 'file-hash')) {
     assert.equal(workers.length, 1, 'Audio export and preview have one same-origin media Worker');
     assert.deepEqual(jsOwners(source => source.includes('t4f-audio-trimmer')), [entry], 'Only Audio Trimmer creates its own media Worker');
     assert(scripts.get(entry).includes(basenameOf(workers[0])), 'Audio Trimmer creates the emitted media Worker');
+  }
+  const encoderEntries = [
+    ['audio-trimmer', 'AudioTrimmer'], ['video-to-audio', 'VideoToAudio'],
+  ].filter(([id]) => published.some(tool => tool.id === id)).map(([, stem]) => {
+    const [entry] = findAsset(stem, '.js');
+    assert(entry, 'Missing audio encoding entry: ' + stem);
+    return entry;
+  });
+  if (!encoderEntries.length) {
+    assert(!files.some(file => /audio-trimmer\.NOTICE|mp3-encoder-rebuild|mediabunny-(?:mp3|flac)-encoder/.test(file)),
+      'Audio encoder resources require a published consumer');
+  } else {
+    const workers = [...scripts.keys()].filter(file => /\.worker[.-][\w-]+\.js$/.test(file) &&
+      encoderEntries.some(entry => scripts.get(entry).includes(basenameOf(file))));
+    assert(encoderEntries.every(entry => workers.some(file => scripts.get(entry).includes(basenameOf(file)))),
+      'Each audio encoding entry references a shipped media Worker');
     for (const codec of ['mp3', 'flac']) {
       const name = 'mediabunny-' + codec + '-encoder.worker';
       const assets = files.filter(file => new RegExp('/' + name.replace('.', '\\.') + '[-.][\\w-]+\\.js$').test(file));
       assert.equal(assets.length, 1, 'One independently replaceable codec Worker: ' + codec);
       assert.deepEqual(jsOwners(source => source.includes(basenameOf(assets[0]))), workers,
-        'Only the audio export Worker owns the codec Worker URL: ' + codec);
+        'Only audio export Workers own the codec Worker URL: ' + codec);
       const installed = await readFile('node_modules/@mediabunny/' + codec + '-encoder/dist/bundles/' + name + '.js');
       assert(scriptBytes.get(assets[0]).equals(installed), 'Codec Worker and embedded WASM ship byte-for-byte: ' + codec);
     }
     for (const asset of ['audio-trimmer.NOTICE.txt', 'licenses/mp3-encoder-rebuild.tar.gz']) {
-      const stem = basenameOf(asset).replace(/\.[^.]+$/, '');
-      const filesForAsset = files.filter(file => basenameOf(file).startsWith(stem + '-') || basenameOf(file).startsWith(stem + '.'));
+      const extension = extname(asset);
+      const filesForAsset = findAsset(basenameOf(asset).slice(0, -extension.length), extension);
       assert.equal(filesForAsset.length, 1, 'Audio ships one local license material: ' + asset);
       assert((await readFile(resolve(root, filesForAsset[0]))).equals(await readFile('src/tools/audio-trimmer/' + asset)),
         'Audio license material is delivered intact');
-      assert.deepEqual(jsOwners(source => source.includes(basenameOf(filesForAsset[0]))), [entry], 'License material stays with Audio Trimmer');
+      const owners = jsOwners(source => source.includes(basenameOf(filesForAsset[0])));
+      assert.equal(owners.length, 1, 'Shared audio license URL: ' + asset);
+      assertStaticToolConsumers(owners[0], encoderEntries, 'Only audio encoders link the license material');
     }
   }
   const colorContrastPublished = published.some(tool => tool.id === 'color-contrast');

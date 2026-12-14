@@ -12,8 +12,8 @@ import { installTestMessages } from './fixtures/messages';
 
 installTestMessages([audioTrimmerMessages, generalMessages], ['en', 'zh']);
 
-const { task, audition, save } = vi.hoisted(() => ({
-  task: vi.fn(), audition: vi.fn(), save: vi.fn(),
+const { task, save } = vi.hoisted(() => ({
+  task: vi.fn(), save: vi.fn(),
 }));
 
 vi.mock('../src/tools/audio-trimmer/task', async importOriginal => ({
@@ -26,9 +26,11 @@ vi.mock('../src/tools/general/ui', async importOriginal => ({
   saveBlob: save,
 }));
 
-vi.mock('../src/tools/audio-trimmer/audition', () => ({
+vi.mock('../src/tools/media/audition', () => ({
   Audition: class {
-    play = audition;
+    play(_: unknown, __: number, stream: (signal: AbortSignal) => Promise<void>) {
+      return stream(new AbortController().signal);
+    }
     stop = vi.fn();
     dispose = vi.fn();
     setVolume = vi.fn();
@@ -75,16 +77,16 @@ it('synchronizes waveform selection and millisecond fields, and auditions the sa
   fireEvent.change(screen.getByRole('textbox', { name: 'Fade in (s)' }), { target: { value: '0.125' } });
   fireEvent.click(screen.getByRole('button', { name: 'Loop preview' }));
   fireEvent.click(screen.getByRole('button', { name: 'Play' }));
-  expect(audition.mock.calls[0].slice(2, 5)).toEqual([{
+  expect(task.mock.calls[1][0]).toMatchObject({ type: 'play', from: 0, loop: true, plan: {
     spans: [{ from: 0, to: 48000, output: 0 }, { from: 96000, to: 192000, output: 48000 }],
     frames: 144000, fadeIn: 6000, fadeOut: 0,
-  }, 0, true]);
+  } });
   fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
   expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Export audio' }));
   await screen.findByText('Audio exported.');
   expect(save).toHaveBeenCalledWith(exported, 'recording-trimmed.mp3');
-  expect(task.mock.calls[1][0].plan).toEqual(audition.mock.calls[0][2]);
+  expect(task.mock.calls[2][0].plan).toEqual(task.mock.calls[1][0].plan);
 });
 
 it('invalidates a canceled worker result and disables export for an empty removal', async () => {
