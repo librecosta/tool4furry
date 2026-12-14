@@ -56,10 +56,20 @@
   }
 
   .previewControls, .header { justify-content: space-between; }
+  .rangeMode { background-color: var(--t4f-input-on-floating); }
+  .play {
+    inline-size: var(--t4f-control-height-regular);
+    padding-inline: 0;
+  }
   .clock {
     display: grid;
     justify-items: end;
     font-size: 0.8125rem;
+  }
+
+  .readout {
+    font-family: var(--t4f-font-mono);
+    white-space: pre;
   }
 
   .header {

@@ -54,10 +54,11 @@ function Player({ info, peaks, file, track, clip, editable, apply, t }: SourcePr
   const [position, setPosition] = useState(clip?.start ?? 0);
   const [partial, setPartial] = useState(!!clip);
   const duration = info.frames / info.sampleRate;
+  const totalTime = displayTime(duration);
   const [begin, setBegin] = useState(displayTime(clip?.start ?? 0));
-  const [finish, setFinish] = useState(displayTime(clip?.end ?? duration));
+  const [finish, setFinish] = useState(clip ? displayTime(clip.end) : totalTime);
   const start = partial ? parseTime(begin) : 0;
-  const end = partial && finish !== displayTime(duration) ? parseTime(finish) : duration;
+  const end = partial && finish !== totalTime ? parseTime(finish) : duration;
   const valid = extractionWindow(0, duration, info.sampleRate, { start, end });
   const range = valid ?? { start: 0, end: duration };
   const cursor = Math.max(range.start, Math.min(position, range.end));
@@ -93,15 +94,16 @@ function Player({ info, peaks, file, track, clip, editable, apply, t }: SourcePr
 
   return <>
     <div className={s.previewControls}>
-      {editable && <SegmentedControl label={t('video-to-audio.span')} value={partial} items={[
+      {editable && <SegmentedControl className={s.rangeMode} density="compact" label={t('video-to-audio.span')} value={partial} items={[
         { value: false, label: t('video-to-audio.full') }, { value: true, label: t('video-to-audio.excerpt') },
       ]} onValueChange={value => { pause(); setPartial(value); setPosition(0); }} />}
       <div className={s.playback}>
-        <Button disabled={!valid} onClick={playing ? pause : play}>
-          {playing ? <PauseIcon /> : <PlayIcon />}{t(playing ? 'video-to-audio.pause' : 'video-to-audio.play')}
-        </Button>
+        <IconButton className={s.play} label={t(playing ? 'video-to-audio.pause' : 'video-to-audio.play')}
+          disabled={!valid} onClick={playing ? pause : play}>
+          {playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
+        </IconButton>
         <div className={s.clock}>
-          <span>{displayTime(cursor)} / {displayTime(duration)}</span>
+          <span className={s.readout}>{displayTime(cursor).padStart(totalTime.length)} / {totalTime}</span>
           {partial && valid && <span className={s.note}>{t('video-to-audio.length')} {displayTime(range.end - range.start)}</span>}
         </div>
       </div>
