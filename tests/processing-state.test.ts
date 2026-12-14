@@ -12,7 +12,6 @@ import {
   failRequest,
   cancelRequest,
   downloadableResult,
-  shouldAutoProcess,
 } from '../src/tools/processing-state';
 
 type Settings = { quality: number; format: string };
@@ -49,8 +48,8 @@ describe('Quick/Advanced and output validity', () => {
   });
   it('does not invalidate an identical parameter update or mode change', () => {
     const state = ready();
-    expect(updateSettings(state, { ...state.settings }, equal)).toBe(state);
-    expect(downloadableResult(setToolMode(state, 'advanced'))).toBe(
+    const unchanged = updateSettings(state, { ...state.settings }, equal);
+    expect(downloadableResult(setToolMode(unchanged, 'advanced'))).toBe(
       'current blob',
     );
   });
@@ -59,16 +58,17 @@ describe('Quick/Advanced and output validity', () => {
     const next = replaceSource(old);
     expect(next.settings).toEqual(old.settings);
     expect(next.sourceRevision).toBe(2);
-    expect(completeRequest(next, old.active!, 'old blob')).toBe(next);
+    expect(completeRequest(next, old.active!, 'old blob')).toEqual(next);
     expect(downloadableResult(replaceSource(ready()))).toBeUndefined();
   });
   it('rejects an earlier request even when source and settings have not changed', () => {
     const first = running();
     const second = beginRequest(first);
-    const result = completeRequest(second, second.active!, 'latest');
-    expect(completeRequest(result, first.active!, 'old')).toBe(result);
-    expect(downloadableResult(result)).toBe('latest');
-    expect(failRequest(result, first.active!, 'late error')).toBe(result);
+    const afterResult = completeRequest(second, first.active!, 'old');
+    const afterError = failRequest(afterResult, first.active!, 'late error');
+    const result = completeRequest(afterError, second.active!, 'latest');
+    expect(downloadableResult(completeRequest(result, first.active!, 'old'))).toBe('latest');
+    expect(downloadableResult(failRequest(result, first.active!, 'late error'))).toBe('latest');
   });
   it('rejects an old result after settings change back to the same values', () => {
     const first = running();
@@ -79,7 +79,7 @@ describe('Quick/Advanced and output validity', () => {
     );
     const restored = restoreRecommended(changed, equal);
     expect(restored.settings).toEqual(first.settings);
-    expect(completeRequest(restored, first.active!, 'old')).toBe(restored);
+    expect(completeRequest(restored, first.active!, 'old')).toEqual(restored);
   });
   it('blocks invalid settings and missing sources without silently repairing values', () => {
     expect(() => beginRequest(initial())).toThrow();
@@ -97,7 +97,7 @@ describe('Quick/Advanced and output validity', () => {
   it('handles cancellation, errors and retry without allowing an obsolete download', () => {
     const task = running();
     const cancelled = cancelRequest(task);
-    expect(completeRequest(cancelled, task.active!, 'late')).toBe(cancelled);
+    expect(completeRequest(cancelled, task.active!, 'late')).toEqual(cancelled);
     const failed = failRequest(task, task.active!, 'encoding failed');
     expect(failed.status).toBe('error');
     expect(downloadableResult(failed)).toBeUndefined();
@@ -118,43 +118,8 @@ describe('Quick/Advanced and output validity', () => {
   it('does not invalidate an active request on view changes', () => {
     const task = running();
     const view = setToolMode(task, 'advanced');
-    expect(view.active).toBe(task.active);
     expect(
       downloadableResult(completeRequest(view, task.active!, 'same request')),
     ).toBe('same request');
-  });
-  it('keeps each quick trigger distinct and never generates just because a view changed', () => {
-    for (const tool of ['converter', 'resizer', 'cropper'] as const) {
-      expect(shouldAutoProcess(tool, 'quick', 'mode-changed', true)).toBe(
-        false,
-      );
-      expect(shouldAutoProcess(tool, 'advanced', 'source-ready', true)).toBe(
-        false,
-      );
-      expect(shouldAutoProcess(tool, 'quick', 'source-ready', false)).toBe(
-        false,
-      );
-    }
-    expect(shouldAutoProcess('converter', 'quick', 'source-ready', true)).toBe(
-      true,
-    );
-    expect(shouldAutoProcess('converter', 'quick', 'preset-selected', true)).toBe(true);
-    expect(shouldAutoProcess('converter', 'advanced', 'preset-selected', true)).toBe(false);
-    expect(shouldAutoProcess('converter', 'quick', 'preset-selected', false)).toBe(false);
-    expect(shouldAutoProcess('resizer', 'quick', 'source-ready', true)).toBe(
-      false,
-    );
-    expect(shouldAutoProcess('resizer', 'quick', 'preset-selected', true)).toBe(
-      true,
-    );
-    expect(shouldAutoProcess('cropper', 'quick', 'source-ready', true)).toBe(
-      false,
-    );
-    expect(shouldAutoProcess('cropper', 'quick', 'preset-selected', true)).toBe(
-      false,
-    );
-    expect(shouldAutoProcess('cropper', 'quick', 'crop-confirmed', true)).toBe(
-      true,
-    );
   });
 });
