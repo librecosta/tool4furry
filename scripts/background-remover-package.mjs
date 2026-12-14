@@ -1,21 +1,16 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream } from 'node:fs';
-import { copyFile, mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pipeline } from 'node:stream/promises';
+import { acquireModel, digest, hash, maxFileBytes, packageAsset, partBytes, partName } from './model-assets.mjs';
 import { removalAssetBytes } from '../src/tools/background-remover/asset-sizes.mjs';
 
 const ort = new URL('../node_modules/onnxruntime-web/', import.meta.url);
 const licenses = new URL('../src/tools/background-remover/licenses/', import.meta.url);
 const cache = fileURLToPath(new URL('../.local/background-remover-sources/', import.meta.url));
 export const removalAssetPrefix = '__background-remover';
-export const maxFileBytes = 25_000_000;
-const partBytes = 16 * 1024 * 1024;
+export { maxFileBytes };
 const runtimeVersion = '1.31.1';
-const hash = () => createHash('sha256');
-const hex = bytes => hash().update(bytes).digest('hex');
 
 const modelSources = {
   u2netp: {
@@ -47,94 +42,8 @@ const noticeFiles = [
   'onnxruntime-web-1.31.1-MIT.txt', 'onnxruntime-web-1.31.1-ThirdPartyNotices.txt',
 ];
 
-async function digest(path, aggregate) {
-  const sha256 = hash();
-  let bytes = 0;
-  for await (const chunk of createReadStream(path)) {
-    bytes += chunk.length;
-    sha256.update(chunk);
-    aggregate?.update(chunk);
-  }
-  return { bytes, sha256: sha256.digest('hex') };
-}
-
-async function packageAsset(output, source, name, expectedSha256) {
-  const { bytes, sha256 } = await digest(source);
-  if (bytes === 0 || sha256 !== expectedSha256) {
-    throw new Error('Unexpected source bytes: ' + source);
-  }
-
-  const directory = 'immutable/' + sha256;
-  await mkdir(join(output, directory), { recursive: true });
-  const parts = [];
-  const rebuilt = hash();
-  let rebuiltBytes = 0;
-  const sourceFile = bytes < maxFileBytes ? null : await open(source, 'r');
-  try {
-    const stride = sourceFile ? partBytes : bytes;
-    for (let offset = 0; offset < bytes; offset += stride) {
-      const length = Math.min(stride, bytes - offset);
-      const part = partName(name, sourceFile ? parts.length : undefined);
-      const path = directory + '/' + part;
-      const destination = join(output, path);
-      const temporary = destination + '.' + process.pid + '.tmp';
-      let expected = sha256;
-      if (sourceFile) {
-        const buffer = Buffer.allocUnsafe(length);
-        let filled = 0;
-        while (filled < length) {
-          const { bytesRead } = await sourceFile.read(buffer, filled, length - filled, offset + filled);
-          if (!bytesRead) throw new Error('Short source read: ' + source);
-          filled += bytesRead;
-        }
-        expected = hex(buffer);
-        await writeFile(temporary, buffer);
-      } else {
-        await copyFile(source, temporary);
-      }
-      const actual = await digest(temporary, rebuilt);
-      if (actual.bytes !== length || actual.bytes >= maxFileBytes || actual.sha256 !== expected) {
-        throw new Error('Invalid static asset: ' + path);
-      }
-      await rename(temporary, destination);
-      parts.push({ path, ...actual });
-      rebuiltBytes += actual.bytes;
-    }
-  } finally {
-    await sourceFile?.close();
-  }
-  if (rebuiltBytes !== bytes || rebuilt.digest('hex') !== sha256 || (await stat(source)).size !== bytes) {
-    throw new Error('Reassembly differs from source: ' + source);
-  }
-  return { bytes, sha256, parts };
-}
-
-function partName(name, index) {
-  return index === undefined ? name : name + '.part-' + String(index).padStart(2, '0') + '.bin';
-}
-
-export async function acquireBirefnet() {
-  const { name, sha256, url } = modelSources.birefnet;
-  const path = join(cache, sha256 + '-' + name);
-  const cached = await stat(path).catch(error => {
-    if (error.code !== 'ENOENT') throw error;
-  });
-  if (cached) return path;
-
-  await mkdir(cache, { recursive: true });
-  const temporary = path + '.' + process.pid + '.tmp';
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(180_000) });
-    if (!response.ok || !response.body) throw new Error(`HTTP ${response.status} fetching ${url}`);
-    await pipeline(response.body, createWriteStream(temporary, { flags: 'wx' }));
-    assert.deepEqual(await digest(temporary), {
-      bytes: removalAssetBytes.models.birefnet, sha256,
-    }, 'BiRefNet download differs from its pinned identity');
-    await rename(temporary, path);
-  } finally {
-    await rm(temporary, { force: true });
-  }
-  return path;
+export function acquireBirefnet() {
+  return acquireModel(cache, modelSources.birefnet, removalAssetBytes.models.birefnet);
 }
 
 function runtimeFiles(backend) {

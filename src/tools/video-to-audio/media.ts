@@ -2,7 +2,8 @@ import {
   BlobSource, Conversion, EncodedPacketSink, FLAC, Input, MATROSKA, MP3, MP4, MPEG_TS, OGG, Output, QTFF,
   Quality, UnsupportedInputFormatError, WAVE, WEBM, canEncodeAudio, type InputAudioTrack,
 } from 'mediabunny';
-import { audioTarget, BlobOutput, containers, prepareEncoder, supportsAudioWasm } from '../media/audio-output';
+import { audioTarget, BlobOutput, containers, prepareEncoder } from '../media/audio-output';
+import { supportsAudioWasm } from '../media/wasm';
 import { audioTiming } from '../media/audio-timing';
 import { formats } from '../media/formats';
 import { writeAudioFile } from '../media/audio-file';
