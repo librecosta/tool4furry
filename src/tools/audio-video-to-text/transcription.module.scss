@@ -1,0 +1,11 @@
+@layer t4f-tools {
+  .filename, .segment, .partial { overflow-wrap: anywhere; }
+  .segment {
+    display: grid;
+    gap: var(--t4f-space-4);
+    line-height: 1.6;
+    small { font-variant-numeric: tabular-nums; }
+  }
+  .partial, .segment small { color: var(--t4f-text-secondary); }
+  .error { color: var(--t4f-danger); }
+}

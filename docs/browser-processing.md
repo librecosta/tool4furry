@@ -15,6 +15,8 @@ Tool implementations own file/source identity, settings, cancellation, validity 
 
 [Video Frame Extractor](../src/tools/video-frame-extractor/) selects and decodes frames based on the media timeline, tracks real time/frame results and owns image/batch export. Preserve frame ordering and resource/cancellation behavior, validate real output, and consult the tool and tests for codec/format constraints. [Deployment](deployment.md#response-headers) covers worker/WASM delivery.
 
+[Audio & Video to Text](../src/tools/audio-video-to-text/) reads the selected audio track with the shared PCM decoder. Preserve the offset from media playback zero, carry filter state across packets and map each 16 kHz window back to the media using integer sample offsets. Whisper confirms whole segments. Keep the original text and timestamps separate from display filtering. A canceled job retains only confirmed segments. See [model delivery and isolation](deployment.md#audio--video-to-text).
+
 ## Text and developer tools
 
 [Markdown Editor](../src/tools/markdown-editor/core.ts) sanitizes rendered Markdown. Remote HTTP(S) preview images require the user setting and are requested with no referrer. Export has distinct image and sanitization rules and keeps the [article stylesheet](../src/tools/markdown-editor/article.css). Keep source editing independent of preview output and preserve exact source for the Markdown download.
