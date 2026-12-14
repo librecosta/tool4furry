@@ -1343,8 +1343,8 @@ if (!published.some(tool => tool.id === 'file-hash')) {
       assert(scriptBytes.get(assets[0]).equals(installed), 'Codec Worker and embedded WASM ship byte-for-byte: ' + codec);
     }
     for (const asset of ['audio-trimmer.NOTICE.txt', 'licenses/mp3-encoder-rebuild.tar.gz']) {
-      const stem = basenameOf(asset).replace(/\.[^.]+$/, '');
-      const filesForAsset = files.filter(file => basenameOf(file).startsWith(stem + '-') || basenameOf(file).startsWith(stem + '.'));
+      const extension = extname(asset);
+      const filesForAsset = findAsset(basenameOf(asset).slice(0, -extension.length), extension);
       assert.equal(filesForAsset.length, 1, 'Audio ships one local license material: ' + asset);
       assert((await readFile(resolve(root, filesForAsset[0]))).equals(await readFile('src/tools/audio-trimmer/' + asset)),
         'Audio license material is delivered intact');
