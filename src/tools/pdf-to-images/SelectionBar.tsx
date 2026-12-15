@@ -66,8 +66,8 @@ export function SelectionBar({ locale, count, pages, select, selectedOnly, onFil
           {t('pdf-pages.selectedPages', { value: pages.length, count })}
         </Button>
       </Tooltip>
-      <SegmentedControl<ToolMode> label={t('pdf-to-images.mode')} density="compact" value={mode} onValueChange={onMode}
-        items={[{ value: 'quick', label: t('pdf-to-images.quick') }, { value: 'advanced', label: t('pdf-to-images.advanced') }]} />
+      <SegmentedControl<ToolMode> label={t('ui-workbench.mode')} density="compact" value={mode} onValueChange={onMode}
+        items={[{ value: 'quick', label: t('ui-workbench.quick') }, { value: 'advanced', label: t('ui-workbench.advanced') }]} />
     </div>
   </div>;
 }

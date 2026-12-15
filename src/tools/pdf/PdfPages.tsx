@@ -111,7 +111,7 @@ export function PdfPages({ file, count, pages, onToggle, locale, session, error 
     {lastBatch > 0 && <div className={s.pagination}>
       <Button size="sm" disabled={current === 0} onClick={() => setBatch(current - 1)}>{translate(locale, "pdf-pages.previous")}</Button><span className={s.note}>{current + 1} / {lastBatch + 1}</span><Button size="sm" disabled={current === lastBatch} onClick={() => setBatch(current + 1)}>{translate(locale, "pdf-pages.next")}</Button>
     </div>}
-    <FilePreviewDialog open={!!enlarged && !!session} onOpenChange={open => { if (!open) setEnlarged(undefined); }} title={translate(locale, "pdf-pages.page", { value: (enlarged ?? 1) })} description={file.name} finalFocus={() => focus.current} labels={{ close: translate(locale, "pdf-pages.close"), maximize: translate(locale, "pdf-pages.fullscreen"), restore: translate(locale, "pdf-pages.restore") }}>
+    <FilePreviewDialog open={!!enlarged && !!session} onOpenChange={open => { if (!open) setEnlarged(undefined); }} title={translate(locale, "pdf-pages.page", { value: (enlarged ?? 1) })} description={file.name} finalFocus={() => focus.current} labels={{ close: translate(locale, "general.close"), maximize: translate(locale, "pdf-pages.fullscreen"), restore: translate(locale, "pdf-pages.restore") }}>
       {enlarged && session && <PdfPagePreview key={enlarged} session={session} page={enlarged} locale={locale} />}
     </FilePreviewDialog>
   </section>;

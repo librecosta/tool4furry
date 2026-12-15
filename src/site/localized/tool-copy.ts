@@ -3,6 +3,7 @@ import { avatarCropperCopy } from './avatar-cropper-copy';
 import { discordStickerCopy } from './discord-sticker-copy';
 import { fursonaBadgeWorkshopCopy } from './fursona-badge-workshop-copy';
 import { fursonaColorAdvisorCopy } from './fursona-color-advisor-copy';
+import { pdfToImagesCopy } from './pdf-to-images-copy';
 import { telegramStickerCopy } from './telegram-sticker-copy';
 import { videoToAudioCopy } from './video-to-audio-copy';
 
@@ -12,6 +13,7 @@ export const localizedToolCopy = {
   'avatar-cropper': avatarCropperCopy,
   'fursona-color-advisor': fursonaColorAdvisorCopy,
   'fursona-badge-workshop': fursonaBadgeWorkshopCopy,
+  'pdf-to-images': pdfToImagesCopy,
   'video-to-audio': videoToAudioCopy,
   'audio-video-to-text': audioVideoToTextCopy,
   "background-remover": {

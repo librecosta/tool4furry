@@ -37,6 +37,8 @@ import pdf_merge32 from '../assets/tool-icons/pdf-merge-32.png?url&no-inline';
 import pdf_merge128 from '../assets/tool-icons/pdf-merge-128.png?url&no-inline';
 import pdf_split32 from '../assets/tool-icons/pdf-split-32.png?url&no-inline';
 import pdf_split128 from '../assets/tool-icons/pdf-split-128.png?url&no-inline';
+import pdf_to_images32 from '../assets/tool-icons/pdf-to-images-32.png?url&no-inline';
+import pdf_to_images128 from '../assets/tool-icons/pdf-to-images-128.png?url&no-inline';
 import qr_code_generator32 from '../assets/tool-icons/qr-code-generator-32.png?url&no-inline';
 import qr_code_generator128 from '../assets/tool-icons/qr-code-generator-128.png?url&no-inline';
 import regex_tester32 from '../assets/tool-icons/regex-tester-32.png?url&no-inline';
@@ -100,6 +102,7 @@ export const toolIcons = {
   'markdown-editor': { 32: markdown_editor32, 128: markdown_editor128 },
   'pdf-merge': { 32: pdf_merge32, 128: pdf_merge128 },
   'pdf-split': { 32: pdf_split32, 128: pdf_split128 },
+  'pdf-to-images': { 32: pdf_to_images32, 128: pdf_to_images128 },
   'qr-code-generator': { 32: qr_code_generator32, 128: qr_code_generator128 },
   'regex-tester': { 32: regex_tester32, 128: regex_tester128 },
   'subtitle-tools': { 32: subtitle_tools32, 128: subtitle_tools128 },

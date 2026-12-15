@@ -1,10 +1,16 @@
-import { fail } from '../general/bounds';
+import { fail, MiB } from '../general/bounds';
 import { pdfSourceStem } from '../general/pdf-download-name';
 import { encodeRenderedImage } from '../image/browser-codec';
 import type { ImageLimits } from '../image/limits';
 import { ImageResources } from '../image/resources';
 import { extension, ImageFailure, type NativeImageFormat } from '../image/types';
 import type { PdfSession } from '../pdf/session';
+
+export function formatSize(bytes: number, locale: string) {
+  const large = bytes >= MiB;
+  const size = bytes / (large ? MiB : 1024);
+  return size.toLocaleString(locale, { maximumFractionDigits: large ? 2 : 1 }) + (large ? ' MiB' : ' KiB');
+}
 
 export type ImageSettings = {
   format: NativeImageFormat;

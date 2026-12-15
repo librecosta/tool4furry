@@ -41,6 +41,7 @@ import type { en as urlBase64 } from './resources/url-base64';
 import type { en as uuidGenerator } from './resources/uuid-generator';
 import type { en as videoFrameExtractor } from './resources/video-frame-extractor';
 import type { en as audioVideoToText } from './resources/audio-video-to-text';
+import type { en as uiWorkbench } from './resources/ui-workbench';
 import type { en as videoToAudio } from './resources/video-to-audio';
 import type { en as zipManager } from './resources/zip-manager';
 
@@ -88,5 +89,6 @@ export type Source =
   & typeof uuidGenerator
   & typeof videoFrameExtractor
   & typeof audioVideoToText
+  & typeof uiWorkbench
   & typeof videoToAudio
   & typeof zipManager;

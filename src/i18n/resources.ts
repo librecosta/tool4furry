@@ -41,6 +41,7 @@ import * as urlBase64 from './resources/url-base64';
 import * as uuidGenerator from './resources/uuid-generator';
 import * as videoFrameExtractor from './resources/video-frame-extractor';
 import * as audioVideoToText from './resources/audio-video-to-text';
+import * as uiWorkbench from './resources/ui-workbench';
 import * as videoToAudio from './resources/video-to-audio';
 import * as zipManager from './resources/zip-manager';
 
@@ -88,6 +89,7 @@ export const resources = {
   "uuid-generator": uuidGenerator,
   "video-frame-extractor": videoFrameExtractor,
   "audio-video-to-text": audioVideoToText,
+  "ui-workbench": uiWorkbench,
   "video-to-audio": videoToAudio,
   "zip-manager": zipManager,
 };

@@ -8,7 +8,7 @@ import { Tooltip } from '../../ui/Tooltip';
 import { PdfPagePreview } from '../pdf/PdfPagePreview';
 import { PageCanvas } from '../pdf/PdfPages';
 import { previewBatchSize, type PdfSession } from '../pdf/session';
-import type { PageImage } from './output';
+import { formatSize, type PageImage } from './output';
 import s from './images.module.scss';
 
 export function PageGallery({ locale, file, session, pages, selectedOnly, busy, onToggle, images, onDownload }: {
@@ -62,7 +62,7 @@ export function PageGallery({ locale, file, session, pages, selectedOnly, busy, 
               <PageCanvas session={session} page={page} locale={locale} />
               <span className={s.page}>
                 {selected ? <CheckSquareIcon size={19} weight="fill" aria-hidden /> : <SquareIcon size={19} aria-hidden />}
-                {t('pdf-pages.page', { value: page })}
+                {page}
               </span>
             </button>
             <div className={s.actions}>
@@ -72,7 +72,7 @@ export function PageGallery({ locale, file, session, pages, selectedOnly, busy, 
                   <EyeIcon size={18} aria-hidden />
                 </IconButton>
               </Tooltip>
-              <Tooltip content={result ? <>{download} · {result.width} × {result.height} px · {(result.blob.size / 1024).toFixed(1)} KiB</> : download}>
+              <Tooltip content={result ? <>{download} · {result.width} × {result.height} px · {formatSize(result.blob.size, locale)}</> : download}>
                 <IconButton size="compact" variant="ghost" label={download} disabled={busy || !onDownload}
                   className={result ? s.ready : undefined} onClick={() => onDownload?.(index)}>
                   <DownloadSimpleIcon size={18} aria-hidden />
@@ -91,7 +91,7 @@ export function PageGallery({ locale, file, session, pages, selectedOnly, busy, 
       title={t('pdf-pages.page', { value: preview ?? 1 })} description={image?.name ?? file.name}
       finalFocus={() => focus.current}
       toolbar={preview && session.count > 1 ? navigation(preview, session.count, setPreview, 'page') : undefined}
-      labels={{ close: t('pdf-pages.close'), maximize: t('pdf-pages.fullscreen'), restore: t('pdf-pages.restore') }}>
+      labels={{ close: t('general.close'), maximize: t('pdf-pages.fullscreen'), restore: t('pdf-pages.restore') }}>
       {preview && <PdfPagePreview key={preview} image={image} session={session} page={preview} locale={locale} />}
     </FilePreviewDialog>
   </section>;

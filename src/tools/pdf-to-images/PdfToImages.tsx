@@ -5,7 +5,7 @@ import { Button, IconButton } from '../../ui/Button';
 import { validateFiles } from '../../ui/file-constraints';
 import { Progress } from '../../ui/Progress';
 import { Tooltip } from '../../ui/Tooltip';
-import { fail, MiB } from '../general/bounds';
+import { fail } from '../general/bounds';
 import { pdfDownloadName } from '../general/pdf-download-name';
 import { ErrorText, Frame, saveBlob } from '../general/ui';
 import { useJob } from '../general/use-job';
@@ -18,7 +18,7 @@ import { openPdf, ProtectedPdf } from '../pdf/open';
 import type { PdfSession } from '../pdf/session';
 import type { ToolMode } from '../processing-state';
 import type { ToolProps } from '../types';
-import { renderImage, type PageImage } from './output';
+import { formatSize, renderImage, type PageImage } from './output';
 import { defaults, outputSettings, OutputSettings, type Settings } from './OutputSettings';
 import { PageGallery } from './PageGallery';
 import { SelectionBar } from './SelectionBar';
@@ -154,7 +154,7 @@ export default function PdfToImages({ locale }: ToolProps) {
       ? <Progress label={t('pdf-to-images.converting', { current: progress.completed + 1, total: progress.total })}
           value={progress.completed} max={progress.total} showValue={false} />
       : <Progress label={t(progress.phase === 'read' ? 'pdf-to-images.reading' : 'pdf-to-images.packing')} value={null} />}
-    <Button size="compact" onClick={job.invalidate}>{t('pdf-to-images.cancel')}</Button>
+    <Button size="compact" onClick={job.invalidate}>{t('ui-workbench.cancel')}</Button>
   </div> : <ErrorText error={job.error} />;
 
   return <Frame locale={locale}>
@@ -171,8 +171,7 @@ export default function PdfToImages({ locale }: ToolProps) {
         <FilePdfIcon size={24} aria-hidden />
         <div className={s.identity}>
           <Tooltip content={source.file.name}><strong>{source.file.name}</strong></Tooltip>
-          <span>{t('pdf-pages.pages', { count: source.session.count })} · {source.file.size < MiB
-            ? (source.file.size / 1024).toFixed(1) + ' KiB' : (source.file.size / MiB).toFixed(2) + ' MiB'}</span>
+          <span>{t('pdf-pages.pages', { count: source.session.count })} · {formatSize(source.file.size, locale)}</span>
         </div>
         <input type="file" ref={picker} hidden accept={pdfConstraints.accept} disabled={job.busy}
           onChange={event => { replace(event.currentTarget.files); event.currentTarget.value = ''; }} />
