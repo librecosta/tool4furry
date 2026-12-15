@@ -11,6 +11,7 @@ const scopeResources: Readonly<Record<Scope, ScopeResource>> = resources;
 
 const sharedScopes = {
   general: undefined,
+  'pdf-pages': ['pdf-split', 'pdf-to-images'],
   'image-mask': ['background-remover', 'telegram-sticker-maker'],
   'telegram-sticker-maker': ['discord-to-telegram-sticker'],
   image: ['image-converter', 'image-resize-crop', 'image-watermark', 'avatar-cropper'],

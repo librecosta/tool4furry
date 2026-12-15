@@ -245,7 +245,7 @@ const astroStyles = cssFiles.filter(file => /^_astro\/[^/]+$/.test(file)).map(fi
 const stylesByPath = await classifyToolStyles(astroStyles, file => cssByPath.get('_astro/' + file));
 const emittedToolStyles = new Set(stylesByPath.values());
 // Vite can merge a shared module into its lone available consumer's stylesheet.
-const sharedToolStyles = new Set(['image-workbench', 'SegmentedControl', 'TimePickerField', 'react-colorful', 'TextEditor', 'TextWorkbench', 'CropEditor']);
+const sharedToolStyles = new Set(['image-workbench', 'PdfPages', 'SegmentedControl', 'TimePickerField', 'react-colorful', 'TextEditor', 'TextWorkbench', 'CropEditor']);
 
 const cssDetails = new Map();
 const checkedCSSCombinations = new Map();
@@ -751,9 +751,9 @@ if (!published.some(tool => tool.id === 'qr-code-generator')) {
     assert(delivered, 'Published Images to PDF distributes the complete shared pdf-lib MIT license');
   }
 }
-if (!published.some(tool => tool.id === 'pdf-split')) {
+if (!published.some(tool => tool.id === 'pdf-split' || tool.id === 'pdf-to-images')) {
   assert(!files.some(file => /pdf\.worker|pdfjs\.NOTICE|\.bcmap$|(?:jbig2|openjpeg|qcms_bg|quickjs-eval).*\.wasm$|(?:Foxit\w*|LiberationSans-[\w]+)[.-]/.test(file)),
-    'Draft PDF Split must not emit PDF.js worker, CMaps, fonts, codecs or notices');
+    'PDF.js resources require a published page renderer');
   for (const [file, text] of scriptByPath)
     assert(!/pdfjsVersion|pdfjsWorker|data-pdf-split-actions/.test(text),
       `Draft PDF.js implementation leaked: ${file}`);
@@ -773,11 +773,13 @@ if (!published.some(tool => tool.id === 'pdf-split')) {
       `PDF.js resource retains its original bytes: ${source}`);
     assert(outputJS.some(js => js.includes(emitted[0].split('/').at(-1))), `PDF.js lazy graph references ${source}`);
   }
-  for (const source of ['src/tools/pdf-split/pdfjs.NOTICE.txt', 'src/tools/comic-page-organizer/pdf-lib.NOTICE.txt', 'src/tools/general/fflate.NOTICE.txt']) {
+  const notices = ['src/tools/pdf/pdfjs.NOTICE.txt', 'src/tools/general/fflate.NOTICE.txt'];
+  if (published.some(tool => tool.id === 'pdf-split')) notices.push('src/tools/comic-page-organizer/pdf-lib.NOTICE.txt');
+  for (const source of notices) {
     const notice = await readNotice(source), stem = source.split('/').at(-1).replace('.txt', '');
     const emitted = files.filter(file => file.includes(stem));
     const delivered = await noticeIsDelivered(notice, emitted);
-    assert(delivered, `Published PDF Split distributes the complete license: ${source}`);
+    assert(delivered, `Published PDF tools distribute the complete license: ${source}`);
   }
 }
 if (!published.some(tool => tool.id === 'file-hash')) {

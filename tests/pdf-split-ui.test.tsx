@@ -6,18 +6,19 @@ import PdfSplit from '../src/tools/pdf-split/PdfSplit';
 import { readPdf } from '../src/tools/general/pdf';
 import { createOutput } from '../src/tools/pdf-split/output';
 import { saveBlob } from '../src/tools/general/ui';
-import { openPreview } from '../src/tools/pdf-split/preview-engine';
+import { openPdf } from '../src/tools/pdf/open';
 import { setViewport } from './fixtures/viewport';
 import './fixtures/react-cleanup';
+import * as pageMessages from '../src/i18n/resources/pdf-pages';
 import * as pdfSplitMessages from '../src/i18n/resources/pdf-split';
 import * as generalMessages from '../src/i18n/resources/general';
 import { installTestMessages } from './fixtures/messages';
 
-installTestMessages([pdfSplitMessages, generalMessages]);
+installTestMessages([pageMessages, pdfSplitMessages, generalMessages]);
 
 vi.mock('../src/tools/general/pdf', async original => ({ ...await original<typeof import('../src/tools/general/pdf')>(), readPdf: vi.fn() }));
 vi.mock('../src/tools/pdf-split/output', async original => ({ ...await original<typeof import('../src/tools/pdf-split/output')>(), createOutput: vi.fn() }));
-vi.mock('../src/tools/pdf-split/preview-engine', () => ({ openPreview: vi.fn() }));
+vi.mock('../src/tools/pdf/open', () => ({ openPdf: vi.fn() }));
 vi.mock('../src/tools/general/ui', async original => ({ ...await original<typeof import('../src/tools/general/ui')>(), saveBlob: vi.fn() }));
 const sessions: { render: ReturnType<typeof vi.fn>; destroy: ReturnType<typeof vi.fn> }[] = [];
 beforeEach(() => {
@@ -27,9 +28,9 @@ beforeEach(() => {
     return { getPageCount: () => count, getPageIndices: () => Array.from({ length: count }, (_, i) => i) } as Awaited<ReturnType<typeof readPdf>>;
   });
   vi.mocked(createOutput).mockResolvedValue(new Blob(['validated in core test'], { type: 'application/pdf' }));
-  vi.mocked(openPreview).mockImplementation(async () => {
+  vi.mocked(openPdf).mockImplementation(async () => {
     const session = { render: vi.fn(async () => {}), destroy: vi.fn(async () => {}) };
-    sessions.push(session); return session as unknown as Awaited<ReturnType<typeof openPreview>>;
+    sessions.push(session); return session as unknown as Awaited<ReturnType<typeof openPdf>>;
   });
 });
 function setup(locale: 'zh' | 'en' = 'en') { render(<Tooltip.Provider><PdfSplit locale={locale} region="cn" /></Tooltip.Provider>); }
@@ -102,14 +103,14 @@ it('invalidates late generation, resets new documents and destroys old preview o
   expect(screen.queryByLabelText('Page range')).toBeNull(); expect(document.querySelectorAll('canvas')).toHaveLength(0); expect(download().disabled).toBe(true);
 });
 it('does not publish a stale preview load after replacing the file; reports preview failures without blocking extraction', async () => {
-  setup(); let finish!: (session: Awaited<ReturnType<typeof openPreview>>) => void;
-  vi.mocked(openPreview).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
-  await upload(); await waitFor(() => expect(openPreview).toHaveBeenCalledTimes(1));
+  setup(); let finish!: (session: Awaited<ReturnType<typeof openPdf>>) => void;
+  vi.mocked(openPdf).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  await upload(); await waitFor(() => expect(openPdf).toHaveBeenCalledTimes(1));
   await upload('new.pdf');
   const stale = { destroy: vi.fn(async () => {}), render: vi.fn(async () => {}) };
-  await act(async () => finish(stale as unknown as Awaited<ReturnType<typeof openPreview>>));
+  await act(async () => finish(stale as unknown as Awaited<ReturnType<typeof openPdf>>));
   expect(stale.destroy).toHaveBeenCalledOnce(); expect(stale.render).not.toHaveBeenCalled();
-  vi.mocked(openPreview).mockRejectedValueOnce(new Error('worker failed')); await upload();
+  vi.mocked(openPdf).mockRejectedValueOnce(new Error('worker failed')); await upload();
   await screen.findByText('Unable to load the preview. You can still extract pages from the original PDF.');
   expect(screen.getByRole('button', { name: 'Extract' })).toHaveProperty('disabled', false);
 });

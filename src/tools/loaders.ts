@@ -31,6 +31,8 @@ export const toolLoaders: Readonly<Partial<Record<string, ToolLoader>>> = {
     : undefined,
   'pdf-merge': import.meta.env.DEV || import.meta.env.T4F_TOOL_PDF_MERGE_AVAILABLE
     ? () => import('./pdf-merge/PdfMerge') : undefined,
+  'pdf-to-images': import.meta.env.DEV || import.meta.env.T4F_TOOL_PDF_TO_IMAGES_AVAILABLE
+    ? () => import('./pdf-to-images/PdfToImages') : undefined,
   'pdf-split': import.meta.env.DEV || import.meta.env.T4F_TOOL_PDF_SPLIT_AVAILABLE
     ? () => import('./pdf-split/PdfSplit') : undefined,
   'images-to-pdf': import.meta.env.DEV || import.meta.env.T4F_TOOL_IMAGES_TO_PDF_AVAILABLE

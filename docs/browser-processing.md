@@ -7,7 +7,8 @@ Tool implementations own file/source identity, settings, cancellation, validity 
 ## Files and documents
 
 - [ZIP Manager](../src/tools/zip-manager/core.ts) checks archive paths, state and expansion budgets, including what was actually decompressed. [Batch File Renamer](../src/tools/batch-file-renamer/) resolves names and collisions in the delivery plan while preserving original file payloads. [File Hash](../src/tools/file-hash/) hashes real input bytes, reports progress for the active task and treats exported checksum text as its own format.
-- [PDF Merge](../src/tools/pdf-merge/), [PDF Split](../src/tools/pdf-split/) and [Images to PDF](../src/tools/images-to-pdf/) own file/page validation, order and selection, and generated PDF output. Preview and export carry the same logical input and settings. Verify actual page count and valid bytes. Keep PDF preview resources scoped, including PDF.js configuration and ignored stale previews.
+- [PDF Merge](../src/tools/pdf-merge/), [PDF Split](../src/tools/pdf-split/) and [Images to PDF](../src/tools/images-to-pdf/) own file/page validation, order and selection, and generated PDF output. Preview and export carry the same logical input and settings. Verify actual page count and valid bytes.
+- PDF Split and [PDF to Images](../src/tools/pdf-to-images/) share [PDF.js loading, rendering and selection](../src/tools/pdf/). Render thumbnails on demand. Raster exports use the requested page viewport and the device image limits, then validate each encoded image before retaining it. Raster conversion uses the same PDF.js document for previews and export.
 
 ## Media
 

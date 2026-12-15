@@ -24,6 +24,8 @@ import * as lab from './resources/lab';
 import * as markdownEditor from './resources/markdown-editor';
 import * as paletteExtractor from './resources/palette-extractor';
 import * as pdfMerge from './resources/pdf-merge';
+import * as pdfPages from './resources/pdf-pages';
+import * as pdfToImages from './resources/pdf-to-images';
 import * as pdfSplit from './resources/pdf-split';
 import * as qrCodeGenerator from './resources/qr-code-generator';
 import * as regexTester from './resources/regex-tester';
@@ -69,6 +71,8 @@ export const resources = {
   "markdown-editor": markdownEditor,
   "palette-extractor": paletteExtractor,
   "pdf-merge": pdfMerge,
+  "pdf-pages": pdfPages,
+  "pdf-to-images": pdfToImages,
   "pdf-split": pdfSplit,
   "qr-code-generator": qrCodeGenerator,
   "regex-tester": regexTester,

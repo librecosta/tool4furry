@@ -1,0 +1,40 @@
+import { fail } from '../general/bounds';
+import { pdfSourceStem } from '../general/pdf-download-name';
+import { encodeRenderedImage } from '../image/browser-codec';
+import type { ImageLimits } from '../image/limits';
+import { ImageResources } from '../image/resources';
+import { extension, ImageFailure, type NativeImageFormat } from '../image/types';
+import type { PdfSession } from '../pdf/session';
+
+export type ImageSettings = {
+  format: NativeImageFormat;
+  dpi: number;
+  quality: number;
+  transparent: boolean;
+};
+
+export async function renderImage(
+  session: PdfSession, source: string, page: number, settings: ImageSettings,
+  limits: ImageLimits, signal: AbortSignal,
+) {
+  const { dpi, format, quality } = settings;
+  const resources = new ImageResources();
+  const canvas = resources.canvas(0, 0);
+  try {
+    const transparent = format !== 'jpeg' && settings.transparent;
+    await session.render(page, canvas, { dpi, transparent, limits }, signal);
+    signal.throwIfAborted();
+    const { width, height } = canvas;
+    const blob = await encodeRenderedImage(canvas, { width, height, format, quality }, resources, limits);
+    signal.throwIfAborted();
+    const name = pdfSourceStem(source) + '-page-' + String(page).padStart(3, '0') + '.' + extension[format];
+    return { name, blob, width, height };
+  } catch (error) {
+    // Encoding releases its input, but rendering can fail before handoff.
+    if (canvas.width || canvas.height) resources.release(canvas);
+    signal.throwIfAborted();
+    if (error instanceof ImageFailure && error.code === 'dimensions')
+      fail('pdf-to-images.dimensions', { page, dpi, size: error.detail });
+    fail('pdf-to-images.failed', { page, dpi, format: format.toUpperCase() });
+  }
+}

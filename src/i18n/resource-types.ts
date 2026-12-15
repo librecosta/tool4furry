@@ -24,6 +24,8 @@ import type { en as lab } from './resources/lab';
 import type { en as markdownEditor } from './resources/markdown-editor';
 import type { en as paletteExtractor } from './resources/palette-extractor';
 import type { en as pdfMerge } from './resources/pdf-merge';
+import type { en as pdfPages } from './resources/pdf-pages';
+import type { en as pdfToImages } from './resources/pdf-to-images';
 import type { en as pdfSplit } from './resources/pdf-split';
 import type { en as qrCodeGenerator } from './resources/qr-code-generator';
 import type { en as regexTester } from './resources/regex-tester';
@@ -69,6 +71,8 @@ export type Source =
   & typeof markdownEditor
   & typeof paletteExtractor
   & typeof pdfMerge
+  & typeof pdfPages
+  & typeof pdfToImages
   & typeof pdfSplit
   & typeof qrCodeGenerator
   & typeof regexTester
