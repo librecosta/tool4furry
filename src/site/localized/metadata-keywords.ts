@@ -292,6 +292,7 @@ const tools: Readonly<Partial<Record<string, readonly [keyof typeof topics, ...s
   'exif-metadata': ['metadata', 'EXIF', 'GPS'],
   'pdf-merge': ['pageOrder', 'PDF'],
   'pdf-split': ['pageSelection', 'PDF', 'ZIP'],
+  'pdf-to-images': ['pageSelection', 'PDF', 'PNG', 'JPG', 'JPEG', 'WebP', 'DPI', 'ZIP'],
   'images-to-pdf': ['pageOrder', 'PNG', 'JPEG', 'PDF'],
   'zip-manager': ['archives', 'ZIP'],
   'batch-file-renamer': ['preview', 'ZIP'],

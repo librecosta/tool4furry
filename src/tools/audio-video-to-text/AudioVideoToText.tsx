@@ -141,9 +141,9 @@ export default function AudioVideoToText({ locale }: ToolProps) {
   return <Frame locale={locale}>
     <div className={s.workspace}>
       <section className={form.settingsPanel} aria-label={t('audio-video-to-text.settings')}>
-        <SegmentedControl label={t('audio-video-to-text.mode')} density="compact" layout="fill" className={s.mode}
+        <SegmentedControl label={t('ui-workbench.mode')} density="compact" layout="fill" className={s.mode}
           value={advanced} onValueChange={setAdvanced}
-          items={[{ value: false, label: t('audio-video-to-text.quick') }, { value: true, label: t('audio-video-to-text.advanced') }]} />
+          items={[{ value: false, label: t('ui-workbench.quick') }, { value: true, label: t('ui-workbench.advanced') }]} />
         <Source locale={locale} file={source} session={session} disabled={pending}
           duration={track && track.frames / track.sampleRate} />
         {media && media.tracks.length > 1 && <SelectField label={t('audio-video-to-text.track')}
@@ -159,7 +159,7 @@ export default function AudioVideoToText({ locale }: ToolProps) {
         {advanced ? <SwitchField label={t('audio-video-to-text.enhance')} checked={view.enhance}
           disabled={pending} onCheckedChange={enhance => session.configure({ enhance })} />
           : view.enhance && <small className={s.enhanced}>{t('audio-video-to-text.enhanced')}</small>}
-        {pending ? <Button onClick={() => session.cancel()}><StopIcon size={18} />{t('audio-video-to-text.cancel')}</Button>
+        {pending ? <Button onClick={() => session.cancel()}><StopIcon size={18} />{t('ui-workbench.cancel')}</Button>
           : <Button variant="primary" disabled={!media} onClick={() => session.start()}>
             <WaveformIcon size={18} />{t(status === 'idle' || !media ? 'audio-video-to-text.run' : 'audio-video-to-text.again')}
           </Button>}

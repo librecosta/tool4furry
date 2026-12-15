@@ -24,6 +24,8 @@ import type { en as lab } from './resources/lab';
 import type { en as markdownEditor } from './resources/markdown-editor';
 import type { en as paletteExtractor } from './resources/palette-extractor';
 import type { en as pdfMerge } from './resources/pdf-merge';
+import type { en as pdfPages } from './resources/pdf-pages';
+import type { en as pdfToImages } from './resources/pdf-to-images';
 import type { en as pdfSplit } from './resources/pdf-split';
 import type { en as qrCodeGenerator } from './resources/qr-code-generator';
 import type { en as regexTester } from './resources/regex-tester';
@@ -39,6 +41,7 @@ import type { en as urlBase64 } from './resources/url-base64';
 import type { en as uuidGenerator } from './resources/uuid-generator';
 import type { en as videoFrameExtractor } from './resources/video-frame-extractor';
 import type { en as audioVideoToText } from './resources/audio-video-to-text';
+import type { en as uiWorkbench } from './resources/ui-workbench';
 import type { en as videoToAudio } from './resources/video-to-audio';
 import type { en as zipManager } from './resources/zip-manager';
 
@@ -69,6 +72,8 @@ export type Source =
   & typeof markdownEditor
   & typeof paletteExtractor
   & typeof pdfMerge
+  & typeof pdfPages
+  & typeof pdfToImages
   & typeof pdfSplit
   & typeof qrCodeGenerator
   & typeof regexTester
@@ -84,5 +89,6 @@ export type Source =
   & typeof uuidGenerator
   & typeof videoFrameExtractor
   & typeof audioVideoToText
+  & typeof uiWorkbench
   & typeof videoToAudio
   & typeof zipManager;

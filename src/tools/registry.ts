@@ -6,6 +6,7 @@ import { definition as codeImageGeneratorDefinition } from './code-image-generat
 import { definition as svgConverterDefinition } from './svg-converter/definition';
 import { definition as regexTesterDefinition } from './regex-tester/definition';
 import { definition as uuidGeneratorDefinition } from './uuid-generator/definition';
+import { definition as pdfToImagesDefinition } from './pdf-to-images/definition';
 import { definition as pdfSplitDefinition } from './pdf-split/definition';
 import { definition as imagesToPdfDefinition } from './images-to-pdf/definition';
 import { definition as zipManagerDefinition } from './zip-manager/definition';
@@ -40,7 +41,7 @@ import { fursonaBadgeWorkshopDefinition } from './fursona-badge-workshop/definit
 // Metadata only. Lab demos are intentionally not registered as tools.
 export const tools: readonly ToolDefinition[] = [imageConverterDefinition, imageResizeCropDefinition, paletteExtractorDefinition,
   imageCompressorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, backgroundRemoverDefinition, telegramStickerMakerDefinition, discordStickerDefinition, avatarCropperDefinition,
-  pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, jsonFormatterDefinition, urlBase64Definition, timestampConverterDefinition, qrCodeGeneratorDefinition, colorContrastDefinition, audioTrimmerDefinition, videoToAudioDefinition, audioVideoToTextDefinition,
+  pdfMergeDefinition, pdfSplitDefinition, pdfToImagesDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, jsonFormatterDefinition, urlBase64Definition, timestampConverterDefinition, qrCodeGeneratorDefinition, colorContrastDefinition, audioTrimmerDefinition, videoToAudioDefinition, audioVideoToTextDefinition,
   markdownEditorDefinition, videoFrameExtractorDefinition, csvJsonConverterDefinition, codeImageGeneratorDefinition, svgConverterDefinition, regexTesterDefinition, uuidGeneratorDefinition,
   fursonaColorAdvisorDefinition, fursonaBadgeWorkshopDefinition];
 export function getPublishedTools(region: Region, registry = tools) {

@@ -1,15 +1,16 @@
+import { maxPdfBytes, maxPdfPages } from '../pdf/limits';
 import { PDFDocument } from 'pdf-lib';
 import { boundedFiles, fail, MiB } from './bounds';
 export const abort = (signal?: AbortSignal) => {
   if (signal?.aborted) throw new Error('Cancelled');
 };
 export async function readPdf(file: File) {
-  boundedFiles([file], 1, 32 * MiB, 32 * MiB);
+  boundedFiles([file], 1, maxPdfBytes, maxPdfBytes);
   try {
     const doc = await PDFDocument.load(await file.arrayBuffer(), {
       updateMetadata: false,
     });
-    if (doc.isEncrypted || doc.getPageCount() < 1 || doc.getPageCount() > 1000)
+    if (doc.isEncrypted || doc.getPageCount() < 1 || doc.getPageCount() > maxPdfPages)
       throw new Error();
     return doc;
   } catch {
@@ -34,27 +35,6 @@ export async function finishPdf(
     type: 'application/pdf',
   });
 }
-export function pageRange(input: string, count: number) {
-  if (input.length > 10000 || !input.trim())
-    fail("general.enterAPageRange");
-  const pages: number[] = [];
-  const seen = new Set<number>();
-  for (const token of input.split(',')) {
-    const m = token.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-    if (!m) fail("general.invalidPageRange");
-    const start = Number(m[1]),
-      end = Number(m[2] ?? m[1]);
-    if (start < 1 || end < start || end > count)
-      fail("general.pageRangeIsOutOfBoundsOr");
-    for (let n = start; n <= end; n++) {
-      if (seen.has(n))
-        fail("general.duplicatePagesAreNotAllowed");
-      seen.add(n);
-      pages.push(n - 1);
-    }
-  }
-  return pages;
-}
 export async function mergePdfs(files: File[], signal?: AbortSignal) {
   boundedFiles(files);
   const output = await PDFDocument.create();
@@ -63,7 +43,7 @@ export async function mergePdfs(files: File[], signal?: AbortSignal) {
     abort(signal);
     const doc = await readPdf(file);
     count += doc.getPageCount();
-    if (count > 1000) fail("general.mergeAtMost1000Pages");
+    if (count > maxPdfPages) fail("general.mergeAtMost1000Pages");
     for (const page of await output.copyPages(doc, doc.getPageIndices()))
       output.addPage(page);
     await new Promise((r) => setTimeout(r, 0));

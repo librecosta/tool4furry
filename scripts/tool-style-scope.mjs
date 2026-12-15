@@ -14,6 +14,8 @@ export const toolStyleOwners = {
   ImageResizeCrop: ['image-resize-crop'],
   PdfMerge: ['pdf-merge'],
   PdfSplit: ['pdf-split'],
+  PdfPages: ['pdf-split', 'pdf-to-images'],
+  PdfToImages: ['pdf-to-images'],
   ImagesToPdf: ['images-to-pdf'],
   ZipManager: ['zip-manager'],
   BatchFileRenamer: ['batch-file-renamer'],
@@ -46,7 +48,7 @@ export const toolStyleOwners = {
   SegmentedControl: [
     'audio-trimmer', 'avatar-cropper', 'background-remover', 'batch-file-renamer', 'code-image-generator', 'comic-page-organizer',
     'csv-json-converter', 'discord-to-telegram-sticker', 'fursona-color-advisor', 'image-compressor', 'image-converter', 'image-resize-crop',
-    'image-watermark', 'json-formatter', 'qr-code-generator', 'regex-tester', 'subtitle-tools',
+    'image-watermark', 'json-formatter', 'pdf-to-images', 'qr-code-generator', 'regex-tester', 'subtitle-tools',
     'svg-converter', 'telegram-sticker-maker', 'text-cleaner', 'text-diff', 'timestamp-converter', 'url-base64',
     'uuid-generator', 'video-frame-extractor', 'video-to-audio', 'zip-manager',
   ],
