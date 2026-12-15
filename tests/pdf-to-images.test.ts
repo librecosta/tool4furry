@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { PDFDocument, PDFName, PDFNumber, degrees } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { pageRange } from '../src/tools/pdf/selection';
 import { PdfSession } from '../src/tools/pdf/session';
 
 it('sizes the rotated crop box in PDF user units without adding a column at an integer edge', async () => {
@@ -19,4 +20,9 @@ it('sizes the rotated crop box in PDF user units without adding a column at an i
   } finally {
     await session.destroy();
   }
+});
+
+it('exports overlapping image ranges once in document order and rejects invalid ranges', () => {
+  expect(pageRange('8, 2-4, 1-2, 8', 8, 'document')).toEqual([0, 1, 2, 3, 7]);
+  expect(() => pageRange('1-3, 8-9', 8, 'document')).toThrow();
 });

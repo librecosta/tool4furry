@@ -6,7 +6,7 @@ export const previewBatchSize = 24;
 export const thumbnailSize = { width: 280, edge: 420, pixels: 100_000 };
 export const enlargedSize = { width: 1100, edge: 1800, pixels: 2_000_000 };
 type PreviewSize = typeof thumbnailSize;
-type ImageSize = { dpi: number; transparent: boolean; limits: ImageLimits };
+type ImageSize = { dpi: number; background: string; limits: ImageLimits };
 
 function imageViewport(page: PDFPageProxy, dpi: number) {
   // PDF.js applies the crop box, rotation and UserUnit. Round outwards to
@@ -72,7 +72,7 @@ export class PdfSession {
         canvas.height = height;
         const context = canvas.getContext('2d');
         if (!context) throw new Error('Canvas unavailable');
-        const background = exporting && size.transparent ? 'rgba(0,0,0,0)' : '#ffffff';
+        const background = exporting ? size.background : '#ffffff';
         task = page.render({ canvas, canvasContext: context, viewport, background });
         await Promise.race([task.promise, interruption.promise]);
         active.throwIfAborted();

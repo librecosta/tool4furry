@@ -10,7 +10,7 @@ export type ImageSettings = {
   format: NativeImageFormat;
   dpi: number;
   quality: number;
-  transparent: boolean;
+  background: string;
 };
 
 export async function renderImage(
@@ -21,8 +21,7 @@ export async function renderImage(
   const resources = new ImageResources();
   const canvas = resources.canvas(0, 0);
   try {
-    const transparent = format !== 'jpeg' && settings.transparent;
-    await session.render(page, canvas, { dpi, transparent, limits }, signal);
+    await session.render(page, canvas, { dpi, background: settings.background, limits }, signal);
     signal.throwIfAborted();
     const { width, height } = canvas;
     const blob = await encodeRenderedImage(canvas, { width, height, format, quality }, resources, limits);
@@ -38,3 +37,5 @@ export async function renderImage(
     fail('pdf-to-images.failed', { page, dpi, format: format.toUpperCase() });
   }
 }
+
+export type PageImage = Awaited<ReturnType<typeof renderImage>>;

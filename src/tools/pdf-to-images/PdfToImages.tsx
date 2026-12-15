@@ -1,36 +1,33 @@
-import { useEffect, useState } from 'react';
-import { CheckIcon, DownloadSimpleIcon, TrashIcon } from '@phosphor-icons/react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowsClockwiseIcon, DownloadSimpleIcon, FilePdfIcon, TrashIcon } from '@phosphor-icons/react';
 import { translator } from '../../i18n/runtime';
 import { Button, IconButton } from '../../ui/Button';
+import { validateFiles } from '../../ui/file-constraints';
 import { Progress } from '../../ui/Progress';
-import { SegmentedControl } from '../../ui/SegmentedControl';
-import { SelectField } from '../../ui/SelectField';
-import { SliderField } from '../../ui/SliderField';
-import { SwitchField } from '../../ui/SwitchField';
-import { TextField } from '../../ui/TextField';
 import { Tooltip } from '../../ui/Tooltip';
-import form from '../../workbench/form-tool-layout.module.scss';
 import { fail, MiB } from '../general/bounds';
 import { pdfDownloadName } from '../general/pdf-download-name';
-import { ErrorText, errorText, Frame, saveBlob } from '../general/ui';
+import { ErrorText, Frame, saveBlob } from '../general/ui';
 import { useJob } from '../general/use-job';
 import { detectCapabilities } from '../image/browser-codec';
 import { mobileImageLimits, resolveImageLimits } from '../image/limits';
 import { ImageResources } from '../image/resources';
 import { packZip } from '../image-converter/zip';
-import { PdfInput, PdfPages, PdfRange, type PageImage } from '../pdf/PdfPages';
+import { pdfConstraints, PdfInput, pdfIssues } from '../pdf/PdfPages';
 import { openPdf, ProtectedPdf } from '../pdf/open';
-import { allPages, pageRange, togglePage } from '../pdf/selection';
 import type { PdfSession } from '../pdf/session';
+import type { ToolMode } from '../processing-state';
 import type { ToolProps } from '../types';
-import { renderImage, type ImageSettings } from './output';
+import { renderImage, type PageImage } from './output';
+import { defaults, outputSettings, OutputSettings, type Settings } from './OutputSettings';
+import { PageGallery } from './PageGallery';
+import { SelectionBar } from './SelectionBar';
 import pdfNotice from '../pdf/pdfjs.NOTICE.txt?url';
 import zipNotice from '../general/fflate.NOTICE.txt?url';
-import pagesStyle from '../pdf/pages.module.scss';
 import s from './images.module.scss';
 
-const parseDpi = (text: string) => /^\d+$/.test(text.trim()) && Number.isSafeInteger(Number(text)) ? Number(text) : 0;
-const bytes = (size: number) => size < MiB ? (size / 1024).toFixed(1) + ' KiB' : (size / MiB).toFixed(2) + ' MiB';
+type Source = { file: File; session: PdfSession; version: number };
+type ProgressState = { phase: 'read' | 'zip' } | { phase: 'convert'; completed: number; total: number };
 
 function useEstimate(session: PdfSession | undefined, index: number | undefined, dpi: number) {
   const [size, setSize] = useState<{ width: number; height: number } | null>();
@@ -48,27 +45,19 @@ function useEstimate(session: PdfSession | undefined, index: number | undefined,
 
 export default function PdfToImages({ locale }: ToolProps) {
   const t = translator(locale);
-  const [source, setSource] = useState<{ file: File; session: PdfSession }>();
-  const [range, setRange] = useState('');
+  const picker = useRef<HTMLInputElement>(null);
+  const [source, setSource] = useState<Source>();
+  const [pages, setPages] = useState<number[]>([]);
+  const [selectedOnly, setSelectedOnly] = useState(false);
   const [images, setImages] = useState(new Map<number, PageImage>());
   const [limits, setLimits] = useState(mobileImageLimits);
   const [webp, setWebp] = useState(false);
-  const [format, setFormat] = useState<ImageSettings['format']>('png');
-  const [resolution, setResolution] = useState('150');
-  const [custom, setCustom] = useState('150');
-  const [quality, setQuality] = useState(90);
-  const [transparent, setTransparent] = useState(false);
-  const [phase, setPhase] = useState<'read' | 'convert' | 'zip'>('read');
-  const [currentPage, setCurrentPage] = useState(0);
+  const [mode, setMode] = useState<ToolMode>('quick');
+  const [settings, setSettings] = useState(defaults);
+  const [progress, setProgress] = useState<ProgressState>({ phase: 'read' });
   const job = useJob<void>(locale);
-  const count = source?.session.count ?? 0;
-  const dpi = resolution === 'custom' ? parseDpi(custom) : Number(resolution);
-  let pages: number[] = [], rangeError: string | undefined;
-  if (range.trim()) {
-    try { pages = pageRange(range, count); } catch (error) { rangeError = errorText(error, locale); }
-  }
-  const estimate = useEstimate(source?.session, pages[0], dpi);
-  const ready = pages.flatMap(index => images.get(index) ?? []);
+  const output = outputSettings(settings);
+  const estimate = useEstimate(source?.session, pages[0], output.dpi);
 
   useEffect(() => {
     const profile = resolveImageLimits({
@@ -82,14 +71,27 @@ export default function PdfToImages({ locale }: ToolProps) {
 
   useEffect(() => () => { void source?.session.destroy().catch(() => {}); }, [source]);
 
-  const clearImages = () => {
+  function clearImages() {
     job.setError(undefined);
     setImages(new Map());
-  };
-  const select = (value: string) => { job.setError(undefined); setRange(value); };
-  const load = (file: File) => {
-    setPhase('read');
+  }
+
+  function configure(next: Settings) {
+    const updated = outputSettings(next);
+    if (output.format !== updated.format || output.dpi !== updated.dpi ||
+      output.quality !== updated.quality || output.background !== updated.background) clearImages();
+    setSettings(next);
+  }
+
+  function select(indices: number[]) {
+    job.setError(undefined);
+    setPages(indices);
+    if (!indices.length) setSelectedOnly(false);
+  }
+
+  function load(file: File) {
     void job.run(async signal => {
+      setProgress({ phase: 'read' });
       let session: PdfSession;
       try {
         session = await openPdf(file, signal, 'images');
@@ -98,38 +100,46 @@ export default function PdfToImages({ locale }: ToolProps) {
         fail('general.pdfIsDamagedEncryptedUnsupportedOrExceeds');
       }
       if (signal.aborted) return session.destroy();
-      setSource({ file, session });
-      setRange(allPages(session.count));
+      setSource({ file, session, version: (source?.version ?? 0) + 1 });
+      setSelectedOnly(false);
+      select(Array.from({ length: session.count }, (_, index) => index));
       clearImages();
     });
-  };
+  }
 
-  const convert = () => {
-    if (!source) return;
-    setPhase('convert');
+  function replace(files: FileList | null) {
+    if (job.busy || !files?.length) return;
+    const { accepted, rejected } = validateFiles(Array.from(files), pdfConstraints);
+    if (rejected.length) job.setError(pdfIssues(locale)[rejected[0].reason]);
+    else load(accepted[0]);
+  }
+
+  function download(indices: number[]) {
+    if (!source || !indices.length || !output.dpi) return;
     void job.run(async signal => {
+      const entries: PageImage[] = [];
       let retained = 0;
       for (const image of images.values()) retained += image.blob.size;
-      for (const index of pages) {
-        if (images.has(index)) continue;
-        const page = index + 1;
-        setCurrentPage(page);
-        const image = await renderImage(source.session, source.file.name, page,
-          { format, quality, dpi, transparent }, limits, signal);
-        signal.throwIfAborted();
-        retained += image.blob.size;
-        if (retained > limits.totalBytes) fail('pdf-to-images.full', { page });
-        setImages(previous => new Map(previous).set(index, image));
+      for (const index of indices) {
+        let image = images.get(index);
+        if (!image) {
+          setProgress({ phase: 'convert', completed: entries.length, total: indices.length });
+          image = await renderImage(source.session, source.file.name, index + 1, output, limits, signal);
+          signal.throwIfAborted();
+          retained += image.blob.size;
+          if (retained > limits.totalBytes) fail('pdf-to-images.full', { page: index + 1 });
+          const completed = image;
+          setImages(previous => new Map(previous).set(index, completed));
+        }
+        entries.push(image);
       }
-    });
-  };
-
-  const downloadZip = () => {
-    if (!source) return;
-    setPhase('zip');
-    void job.run(async signal => {
+      if (entries.length === 1) {
+        saveBlob(entries[0].blob, entries[0].name);
+        return;
+      }
+      setProgress({ phase: 'zip' });
       try {
-        const zip = await packZip(ready, signal);
+        const zip = await packZip(entries, signal);
         signal.throwIfAborted();
         saveBlob(zip, pdfDownloadName('pages', source.file.name));
       } catch {
@@ -137,93 +147,65 @@ export default function PdfToImages({ locale }: ToolProps) {
         fail('pdf-to-images.zipFailed');
       }
     });
-  };
+  }
 
-  const footer = (index: number) => {
-    const image = images.get(index);
-    if (!image) return null;
-    const label = t('pdf-to-images.download', { page: index + 1 });
-    return <div className={s.result}>
-      <span>
-        <span className={s.size}>{image.width} × {image.height} px</span>
-        <CheckIcon size={14} aria-label={t('pdf-to-images.ready')} /> {bytes(image.blob.size)}
-      </span>
-      <Tooltip content={label}>
-        <IconButton size="sm" label={label} onClick={() => saveBlob(image.blob, image.name)}>
-          <DownloadSimpleIcon size={18} aria-hidden />
-        </IconButton>
-      </Tooltip>
-    </div>;
-  };
+  const status = job.busy ? <div className={s.status}>
+    {progress.phase === 'convert'
+      ? <Progress label={t('pdf-to-images.converting', { current: progress.completed + 1, total: progress.total })}
+          value={progress.completed} max={progress.total} showValue={false} />
+      : <Progress label={t(progress.phase === 'read' ? 'pdf-to-images.reading' : 'pdf-to-images.packing')} value={null} />}
+    <Button size="compact" onClick={job.invalidate}>{t('pdf-to-images.cancel')}</Button>
+  </div> : <ErrorText error={job.error} />;
 
   return <Frame locale={locale}>
     <span hidden data-zip-license={zipNotice} data-pdf-preview-license={pdfNotice} />
-    <div className={[form.container, form.fileForm, form.expanded, form.columns].join(' ')}>
-      <div className={form.fileWorkspace}>
-        <PdfInput locale={locale} replace={!!source} disabled={job.busy} onFile={load} />
-        {source && <>
-          <div className={pagesStyle.summary}>
-            <strong className={pagesStyle.filename}>{source.file.name}</strong>
-            <span className={pagesStyle.note}>{t('pdf-pages.pages', { count })} · {bytes(source.file.size)}</span>
-            <Tooltip content={t('pdf-to-images.remove')}>
-              <IconButton size="sm" disabled={job.busy} label={t('pdf-to-images.remove')}
-                onClick={() => { setSource(undefined); setRange(''); clearImages(); }}>
-                <TrashIcon size={18} aria-hidden />
-              </IconButton>
-            </Tooltip>
-          </div>
-          <PdfRange locale={locale} count={count} value={range} onChange={select} disabled={job.busy}
-            hint={t('pdf-to-images.order')} error={rangeError} />
-          <PdfPages locale={locale} file={source.file} session={source.session} count={count} pages={pages}
-            disabled={job.busy} onToggle={index => select(togglePage(range, count, index))}
-            images={images} footer={footer} />
-        </>}
+    {!source ? <>
+      <PdfInput locale={locale} replace={false} disabled={job.busy} onFile={load} hint={t('pdf-to-images.limit')} />
+      {status}
+    </> : <div className={s.workspace} key={source.version}>
+      <div className={s.source} onDragOver={event => {
+        if (!event.dataTransfer.types.includes('Files')) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = job.busy ? 'none' : 'copy';
+      }} onDrop={event => { event.preventDefault(); replace(event.dataTransfer.files); }}>
+        <FilePdfIcon size={24} aria-hidden />
+        <div className={s.identity}>
+          <Tooltip content={source.file.name}><strong>{source.file.name}</strong></Tooltip>
+          <span>{t('pdf-pages.pages', { count: source.session.count })} · {source.file.size < MiB
+            ? (source.file.size / 1024).toFixed(1) + ' KiB' : (source.file.size / MiB).toFixed(2) + ' MiB'}</span>
+        </div>
+        <input type="file" ref={picker} hidden accept={pdfConstraints.accept} disabled={job.busy}
+          onChange={event => { replace(event.currentTarget.files); event.currentTarget.value = ''; }} />
+        <Tooltip content={t('pdf-pages.replacePdf')}>
+          <IconButton size="compact" label={t('pdf-pages.replacePdf')} variant="ghost" disabled={job.busy}
+            onClick={() => picker.current?.click()}><ArrowsClockwiseIcon size={18} aria-hidden /></IconButton>
+        </Tooltip>
+        <Tooltip content={t('pdf-to-images.remove')}>
+          <IconButton size="compact" label={t('pdf-to-images.remove')} variant="ghost" disabled={job.busy}
+            onClick={() => { setSource(undefined); select([]); clearImages(); }}><TrashIcon size={18} aria-hidden /></IconButton>
+        </Tooltip>
       </div>
-      <div className={form.settingsPanel}>
-        <h2 className={form.settingsTitle}>{t('pdf-to-images.format')}</h2>
-        <SegmentedControl<ImageSettings['format']> layout="fill" label={t('pdf-to-images.format')}
-          disabled={job.busy} value={format} onValueChange={value => {
-            if (value !== format) { setFormat(value); clearImages(); }
-          }} items={[
-            { value: 'png', label: 'PNG' }, { value: 'jpeg', label: 'JPEG' },
-            ...(webp ? [{ value: 'webp' as const, label: 'WebP' }] : []),
-          ]} />
-        <SelectField label={t('pdf-to-images.resolution')} value={resolution} disabled={job.busy}
-          options={[...['72', '150', '300'].map(value => ({ value, label: value + ' DPI' })),
-            { value: 'custom', label: t('pdf-to-images.custom') }]}
-          onValueChange={value => {
-            if (value === 'custom') setCustom(String(dpi));
-            else if (Number(value) !== dpi) clearImages();
-            setResolution(value);
-          }} />
-        {resolution === 'custom' && <TextField label={t('pdf-to-images.dpi')} value={custom} inputMode="numeric"
-          disabled={job.busy} error={dpi ? undefined : t('pdf-to-images.invalid')}
-          onChange={value => { setCustom(value); if (parseDpi(value) !== dpi) clearImages(); }} />}
-        {estimate === null && <ErrorText error={t('pdf-pages.pagePreviewUnavailable')} />}
-        {estimate && pages.length > 0 && <p className={pagesStyle.note}>
-          {t('pdf-to-images.estimate', { page: pages[0] + 1, ...estimate })}
-        </p>}
-        {format !== 'png' && <SliderField label={t('pdf-to-images.quality')} min={1} max={100} step={1} unit="%"
-          value={quality} disabled={job.busy}
-          onValueChange={value => { if (quality !== value) { setQuality(value); clearImages(); } }} />}
-        {format !== 'jpeg' && <SwitchField label={t('pdf-to-images.transparent')}
-          checked={transparent} disabled={job.busy} onCheckedChange={value => { setTransparent(value); clearImages(); }} />}
-        {job.busy ? <>
-          <Progress label={phase === 'read' ? t('pdf-to-images.reading') : phase === 'zip'
-            ? t('pdf-to-images.packing') : t('pdf-to-images.converting', { page: currentPage })}
-            value={phase === 'convert' ? ready.length : null} max={pages.length || 1} locale={locale} />
-          <Button onClick={job.invalidate}>{t('pdf-to-images.cancel')}</Button>
-        </> : <>
-          <Button variant="primary" onClick={convert} disabled={!dpi || pages.length === ready.length}>
-            {t('pdf-to-images.convert')}
-          </Button>
-          {ready.length > 1 && <Button onClick={downloadZip}>
-            <DownloadSimpleIcon size={18} aria-hidden /> {t('pdf-to-images.zip', { count: ready.length })}
+      <SelectionBar locale={locale} count={source.session.count} pages={pages} select={select}
+        selectedOnly={selectedOnly} onFilter={setSelectedOnly} mode={mode} onMode={setMode} busy={job.busy} />
+      <div className={s.columns}>
+        <PageGallery locale={locale} file={source.file} session={source.session} pages={pages} selectedOnly={selectedOnly}
+          busy={job.busy} images={images} onDownload={output.dpi ? index => download([index]) : undefined}
+          onToggle={index => select(pages.includes(index) ? pages.filter(n => n !== index) : [...pages, index].sort((a, b) => a - b))} />
+        <OutputSettings t={t} settings={settings} mode={mode} webp={webp} busy={job.busy} onChange={configure}
+          estimate={estimate === null ? <ErrorText error={t('pdf-pages.pagePreviewUnavailable')} />
+            : estimate && pages.length > 0 && <span className={s.note}>
+              {t('pdf-to-images.estimate', { page: pages[0] + 1, ...estimate })}
+            </span>}>
+          {!job.busy && <Button variant="primary" onClick={() => download(pages)} disabled={!pages.length || !output.dpi}>
+            <DownloadSimpleIcon size={18} aria-hidden />
+            {pages.length > 1 ? t('pdf-to-images.zip', { count: pages.length }) : t('pdf-to-images.convert')}
           </Button>}
-          {images.size > 0 && <Button variant="ghost" onClick={clearImages}>{t('pdf-to-images.clear')}</Button>}
-        </>}
-        <ErrorText error={job.error} />
+          {status}
+          {job.error && progress.phase === 'convert' && images.size > 0 && <Button size="compact" variant="ghost" onClick={clearImages}>
+            {t('pdf-to-images.clear')}
+          </Button>}
+        </OutputSettings>
       </div>
-    </div>
+    </div>}
   </Frame>;
 }

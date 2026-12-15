@@ -1,6 +1,6 @@
 import { fail } from '../general/bounds';
 
-export function pageRange(input: string, count: number) {
+export function pageRange(input: string, count: number, order: 'input' | 'document' = 'input') {
   if (input.length > 10000 || !input.trim())
     fail("general.enterAPageRange");
   const pages: number[] = [];
@@ -13,13 +13,15 @@ export function pageRange(input: string, count: number) {
     if (start < 1 || end < start || end > count)
       fail("general.pageRangeIsOutOfBoundsOr");
     for (let n = start; n <= end; n++) {
-      if (seen.has(n))
+      if (seen.has(n)) {
+        if (order === 'document') continue;
         fail("general.duplicatePagesAreNotAllowed");
+      }
       seen.add(n);
       pages.push(n - 1);
     }
   }
-  return pages;
+  return order === 'document' ? pages.sort((a, b) => a - b) : pages;
 }
 
 export const allPages = (count: number) => count === 1 ? '1' : '1-' + count;

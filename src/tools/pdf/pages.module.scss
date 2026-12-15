@@ -16,7 +16,6 @@
   .pages { display: grid; gap: 12px; min-width: 0; }
   .pageScroll { max-height: min(640px, 75dvh); overflow: auto; padding: 4px; overscroll-behavior: contain; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); align-items: start; gap: 14px; margin: 0; padding: 0; list-style: none; }
-  .withResults { grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); }
   .page { position: relative; min-width: 0; border-radius: var(--t4f-radius-sm); background: var(--t4f-surface-panel); }
   .page[data-selected] { outline: 2px solid var(--t4f-action); outline-offset: 1px; }
   .pageSelect { display: grid; width: 100%; padding: 6px; gap: 6px; border: 0; border-radius: inherit; background: transparent; color: var(--t4f-text-primary); cursor: pointer; }
