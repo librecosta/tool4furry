@@ -2,11 +2,14 @@
 
 ## Unreleased
 
-- Added Video to Audio for extracting original tracks, converting audio, selecting tracks, trimming clips and downloading files in batches. All processing runs locally in the browser.
-- Added Audio & Video to Text with multilingual, on-device speech recognition, original audio playback, editable timestamps, and TXT, SRT and VTT exports. No media uploads required.
-- Added PDF to Images — convert PDF pages to PNG, JPEG or WebP with page selection, adjustable resolution and batch ZIP export.
-- Added Image Object Remover with on-device AI object removal and local repair for small marks and scratches.
-- Added Image Stitcher for combining screenshots, arranging and framing photos in grids and collages, trimming seams, and exporting images locally.
+## v2026.12.21 — 2026-12-21
+
+- Added five tools to both regional sites, bringing each catalog to 40 tools.
+- Video to Audio extracts original audio tracks or converts videos to audio files with trimming and batch downloads.
+- Audio & Video to Text transcribes speech locally and exports editable transcripts as TXT, SRT or VTT.
+- Image Object Remover removes unwanted objects with on-device AI or repairs small marks and scratches.
+- PDF to Images converts selected PDF pages to PNG, JPEG or WebP with individual and ZIP downloads.
+- Image Stitcher combines screenshots, creates photo collages and lets you adjust the framing of each image.
 
 ## v2026.12.13 — 2026-12-13
 
