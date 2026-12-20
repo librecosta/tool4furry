@@ -765,11 +765,14 @@ if (!published.some(tool => tool.id === 'pdf-split' || tool.id === 'pdf-to-image
     resources.push(...(await readdir(`node_modules/pdfjs-dist/${directory}`)).filter(name => pattern.test(name)).map(name => `${directory}/${name}`));
   for (const source of resources) {
     const name = source.split('/').at(-1), extension = extname(name), stem = name.slice(0, -extension.length);
+    const worker = name === 'pdf.worker.min.mjs';
     const emitted = files.filter(file => {
       const output = file.split('/').at(-1);
+      if (worker) return /^pdf\.worker\.[\w-]+\.js$/.test(output);
       return (output.startsWith(stem + '-') || output.startsWith(stem + '.')) && output.endsWith(extension) && output !== name;
     });
     assert.equal(emitted.length, 1, `One local, hashed PDF.js resource: ${source}`);
+    if (worker) assert(!files.some(file => /pdf\.worker.*\.mjs$/.test(file)), 'No duplicate .mjs worker');
     const bytes = scriptBytes.get(emitted[0]) ?? await readFile(resolve(root, emitted[0]));
     assert(bytes.equals(await readFile(`node_modules/pdfjs-dist/${source}`)),
       `PDF.js resource retains its original bytes: ${source}`);
