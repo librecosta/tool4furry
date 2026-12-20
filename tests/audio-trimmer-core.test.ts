@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { blobBudget, displayTime, estimatedBytes, gainAt, inputBudget, makePlan, outputAt, parseTime, sourceAt } from '../src/tools/audio-trimmer/core';
-import { analyzePeaks, inspect, readAudio } from '../src/tools/audio-trimmer/media';
+import { blobBudget } from '../src/tools/media/formats';
+import { displayTime, parseTime } from '../src/tools/media/audio-timing';
+import { analyzePeaks } from '../src/tools/media/pcm';
+import { estimatedBytes, gainAt, inputBudget, makePlan, outputAt, sourceAt } from '../src/tools/audio-trimmer/core';
+import { inspect, readAudio } from '../src/tools/audio-trimmer/media';
 import { exportPlan } from '../src/tools/audio-trimmer/encoding';
 
 function stereoWav() {

@@ -30,7 +30,8 @@ const discordSticker = (import.meta.env.DEV || import.meta.env.T4F_TOOL_DISCORD_
 const TelegramPublishingGuide = ((import.meta.env.DEV || import.meta.env.T4F_TOOL_TELEGRAM_STICKER_MAKER_AVAILABLE)
   && tool.id === 'telegram-sticker-maker') || discordSticker
   ? (await import('../../../components/site/TelegramPublishingGuide.astro')).default : undefined;
-const modelNotices = tool.id === 'background-remover' && tool.status === 'published' && !import.meta.env.DEV;
+const modelNotice = tool.id === 'background-remover' ? 'NOTICE.txt'
+  : tool.id === 'image-object-remover' ? 'migan-NOTICE.txt' : undefined;
 ---
 <SiteLayout locale={locale} title={title} fullTitle={content.title} description={content.description} workspace noindex={tool.status === 'draft'} documentScroll={tool.mode !== 'canvas'}>
   <main id="main-content" data-tool-id={tool.id} data-tool-region={region} data-tool-locale={locale}>
@@ -48,7 +49,7 @@ const modelNotices = tool.id === 'background-remover' && tool.status === 'publis
     ><ToolIntro slot="intro" content={content} toolId={tool.id} /></ToolRuntime>
     {TelegramPublishingGuide && <TelegramPublishingGuide locale={locale} discord={discordSticker} />}
     <ToolGuide content={content} related={related} locale={locale}>
-      {modelNotices && <p slot="notices"><a href="/__background-remover/licenses/NOTICE.txt">{backgroundRemoverNoticesLabel[locale]}</a></p>}
+      {modelNotice && tool.status === 'published' && !import.meta.env.DEV && <p slot="notices"><a href={`/__background-remover/licenses/${modelNotice}`}>{backgroundRemoverNoticesLabel[locale]}</a></p>}
     </ToolGuide>
   </main>
 </SiteLayout>

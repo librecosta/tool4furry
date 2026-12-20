@@ -6,6 +6,7 @@ import { definition as codeImageGeneratorDefinition } from './code-image-generat
 import { definition as svgConverterDefinition } from './svg-converter/definition';
 import { definition as regexTesterDefinition } from './regex-tester/definition';
 import { definition as uuidGeneratorDefinition } from './uuid-generator/definition';
+import { definition as pdfToImagesDefinition } from './pdf-to-images/definition';
 import { definition as pdfSplitDefinition } from './pdf-split/definition';
 import { definition as imagesToPdfDefinition } from './images-to-pdf/definition';
 import { definition as zipManagerDefinition } from './zip-manager/definition';
@@ -19,6 +20,8 @@ import { definition as urlBase64Definition } from './url-base64/definition';
 import { definition as timestampConverterDefinition } from './timestamp-converter/definition';
 import { definition as qrCodeGeneratorDefinition } from './qr-code-generator/definition';
 import { definition as colorContrastDefinition } from './color-contrast/definition';
+import { audioVideoToTextDefinition } from './audio-video-to-text/definition';
+import { videoToAudioDefinition } from './video-to-audio/definition';
 import { definition as audioTrimmerDefinition } from './audio-trimmer/definition';
 import type { Region } from '../config/region';
 import type { ToolDefinition } from './types';
@@ -29,6 +32,8 @@ import { imageCompressorDefinition } from './image-compressor/definition';
 import { comicPageOrganizerDefinition } from './comic-page-organizer/definition';
 import { imageWatermarkDefinition } from './image-watermark/definition';
 import { exifMetadataDefinition } from './exif-metadata/definition';
+import { stitcherDefinition } from './image-stitcher/definition';
+import { objectRemoverDefinition } from './image-object-remover/definition';
 import { backgroundRemoverDefinition } from './background-remover/definition';
 import { telegramStickerMakerDefinition } from './telegram-sticker-maker/definition';
 import { discordStickerDefinition } from './discord-to-telegram-sticker/definition';
@@ -37,8 +42,8 @@ import { fursonaColorAdvisorDefinition } from './fursona-color-advisor/definitio
 import { fursonaBadgeWorkshopDefinition } from './fursona-badge-workshop/definition';
 // Metadata only. Lab demos are intentionally not registered as tools.
 export const tools: readonly ToolDefinition[] = [imageConverterDefinition, imageResizeCropDefinition, paletteExtractorDefinition,
-  imageCompressorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, backgroundRemoverDefinition, telegramStickerMakerDefinition, discordStickerDefinition, avatarCropperDefinition,
-  pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, jsonFormatterDefinition, urlBase64Definition, timestampConverterDefinition, qrCodeGeneratorDefinition, colorContrastDefinition, audioTrimmerDefinition,
+  imageCompressorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, backgroundRemoverDefinition, objectRemoverDefinition, stitcherDefinition, telegramStickerMakerDefinition, discordStickerDefinition, avatarCropperDefinition,
+  pdfMergeDefinition, pdfSplitDefinition, pdfToImagesDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, jsonFormatterDefinition, urlBase64Definition, timestampConverterDefinition, qrCodeGeneratorDefinition, colorContrastDefinition, audioTrimmerDefinition, videoToAudioDefinition, audioVideoToTextDefinition,
   markdownEditorDefinition, videoFrameExtractorDefinition, csvJsonConverterDefinition, codeImageGeneratorDefinition, svgConverterDefinition, regexTesterDefinition, uuidGeneratorDefinition,
   fursonaColorAdvisorDefinition, fursonaBadgeWorkshopDefinition];
 export function getPublishedTools(region: Region, registry = tools) {

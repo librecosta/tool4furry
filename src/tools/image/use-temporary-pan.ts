@@ -7,6 +7,7 @@ export function useTemporaryPan(viewport: RefObject<HTMLElement | null>, cancelG
     active.current = held;
     viewport.current?.toggleAttribute('data-temporary-pan', held);
   }, [viewport]);
+  const hold = useCallback(() => set(true), [set]);
   const release = useCallback(() => set(false), [set]);
   const blur = useEffectEvent(() => { release(); cancelGesture(); });
   useEffect(() => {
@@ -15,11 +16,11 @@ export function useTemporaryPan(viewport: RefObject<HTMLElement | null>, cancelG
     return () => window.removeEventListener('blur', onBlur);
   }, []);
 
-  return { active, release,
+  return { active, hold, release,
     keyDown(event: KeyboardEvent<HTMLElement>) {
       if (event.key !== ' ' || !acceptsCanvasKey(event) || event.target !== event.currentTarget || event.ctrlKey || event.metaKey) return false;
       event.preventDefault();
-      set(true);
+      hold();
       return true;
     },
     keyUp(event: KeyboardEvent<HTMLElement>) { if (event.key === ' ') release(); },

@@ -2,20 +2,33 @@ import { useEffect, useRef, useState, type PointerEvent, type RefObject, type To
 import { galleryInsertion, galleryScroll, insertionTarget, type GalleryInsertion } from './gallery-layout';
 
 type DragView = {id: string; x: number; y: number; width: number; height: number; offsetX: number; offsetY: number; insertion?: GalleryInsertion};
-type Gesture = DragView & {startX: number; startY: number; active: boolean};
+type Gesture = DragView & {startX: number; startY: number; active: boolean; outside?: boolean};
 type Point = {clientX: number; clientY: number};
+
+export type GalleryDrop = {
+  over: (id: string, x: number, y: number) => void;
+  drop: (id: string, x: number, y: number) => void;
+  leave: () => void;
+};
 
 /** Pointer gestures for mouse/pen; long-press Touch Events for touch. Touch move
  * remains native scrolling until activation, then its non-passive listener owns
  * the gesture. No HTML Drag API and no second copy of the page order. */
-export function useGalleryDrag(host: RefObject<HTMLDivElement | null>, order: readonly string[], move: (id: string, target: number) => void) {
+export function useGalleryDrag(host: RefObject<HTMLDivElement | null>, order: readonly string[], move: (id: string, target: number) => void, axis: 'x' | 'y' = 'y',
+  external?: RefObject<GalleryDrop | null>) {
   const [drag, setDrag] = useState<DragView>();
   const current = useRef({order, move}); current.current = {order, move};
   const gesture = useRef<Gesture | undefined>(undefined);
   const cleanup = useRef<(() => void) | undefined>(undefined);
   const suppressClick = useRef(0);
   const orderKey = order.join('|');
-  const cancel = () => { cleanup.current?.(); cleanup.current = undefined; gesture.current = undefined; setDrag(undefined); };
+  const cancel = () => {
+    if (gesture.current?.outside) external?.current?.leave();
+    cleanup.current?.();
+    cleanup.current = undefined;
+    gesture.current = undefined;
+    setDrag(undefined);
+  };
   useEffect(() => { cancel(); }, [orderKey]); // Removal, reset, intake or an external reorder.
   useEffect(() => () => { cleanup.current?.(); gesture.current = undefined; }, []);
 
@@ -28,19 +41,37 @@ export function useGalleryDrag(host: RefObject<HTMLDivElement | null>, order: re
     gesture.current = state;
     let timer: ReturnType<typeof setTimeout> | undefined, frame = 0;
     const hit = () => {
+      if (external && host.current) {
+        const r = host.current.getBoundingClientRect();
+        if (state.x < r.left || state.x >= r.right || state.y < r.top || state.y >= r.bottom) {
+          state.outside = true;
+          state.insertion = undefined;
+          external.current?.over(id, state.x, state.y);
+          setDrag({ ...state });
+          return;
+        }
+        if (state.outside) external.current?.leave();
+        state.outside = false;
+      }
       const nodes = [...(host.current?.querySelectorAll<HTMLElement>('[data-page-id]') ?? [])];
-      state.insertion = galleryInsertion(nodes.map(node => {
+      const boxes = nodes.map(node => {
         const r = node.getBoundingClientRect(); return {x: r.x, y: r.y, width: r.width, height: r.height};
-      }), state.x, state.y);
+      });
+      state.insertion = galleryInsertion(boxes, state.x, axis === 'x' ? boxes[0]?.y ?? state.y : state.y);
       setDrag({...state});
     };
     const scroll = () => {
       const scroller = host.current;
       if (!scroller || !state.active || gesture.current !== state) return;
-      const r = scroller.getBoundingClientRect(), before = scroller.scrollTop;
-      scroller.scrollTop += galleryScroll(state.y, Math.max(0, r.top), Math.min(window.innerHeight, r.bottom));
-      if (scroller.scrollTop !== before) hit();
-      else {
+      if (state.outside) { frame = requestAnimationFrame(scroll); return; }
+      const r = scroller.getBoundingClientRect();
+      const prop = axis === 'x' ? 'scrollLeft' : 'scrollTop';
+      const before = scroller[prop];
+      scroller[prop] += axis === 'x'
+        ? galleryScroll(state.x, Math.max(0, r.left), Math.min(window.innerWidth, r.right))
+        : galleryScroll(state.y, Math.max(0, r.top), Math.min(window.innerHeight, r.bottom));
+      if (scroller[prop] !== before) hit();
+      else if (axis === 'y') {
         const delta = galleryScroll(state.y, 0, window.innerHeight);
         if (delta) { window.scrollBy(0, delta); hit(); }
       }
@@ -65,6 +96,7 @@ export function useGalleryDrag(host: RefObject<HTMLDivElement | null>, order: re
     const finish = (commit: boolean) => {
       const active = state.active, insertion = state.insertion;
       if (active) suppressClick.current = Date.now() + 400;
+      if (active && commit && state.outside) external?.current?.drop(id, state.x, state.y);
       cancel();
       if (active && commit && insertion) {
         const from = current.current.order.indexOf(id);
@@ -84,14 +116,17 @@ export function useGalleryDrag(host: RefObject<HTMLDivElement | null>, order: re
       finish(event.touches.length === 0);
     };
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') {event.preventDefault(); finish(false);} };
+    const secondTouch = (event: globalThis.TouchEvent) => { if (event.touches.length > 1) finish(false); };
     document.addEventListener('keydown', escape);
     window.addEventListener('blur', pointerCancel);
     if (touch) {
+      if (external) document.addEventListener('touchstart', secondTouch);
       timer = setTimeout(activate, 220);
       document.addEventListener('touchmove', touchMove, {passive: false});
       document.addEventListener('touchend', touchEnd, {passive: false});
       document.addEventListener('touchcancel', pointerCancel);
     } else {
+      if (external) element.addEventListener('lostpointercapture', pointerCancel);
       document.addEventListener('pointermove', pointerMove, {passive: false});
       document.addEventListener('pointerup', pointerUp);
       document.addEventListener('pointercancel', pointerCancel);
@@ -103,6 +138,8 @@ export function useGalleryDrag(host: RefObject<HTMLDivElement | null>, order: re
       document.removeEventListener('pointermove', pointerMove);
       document.removeEventListener('pointerup', pointerUp);
       document.removeEventListener('pointercancel', pointerCancel);
+      element.removeEventListener('lostpointercapture', pointerCancel);
+      document.removeEventListener('touchstart', secondTouch);
       document.removeEventListener('touchmove', touchMove);
       document.removeEventListener('touchend', touchEnd);
       document.removeEventListener('touchcancel', pointerCancel);
@@ -110,7 +147,7 @@ export function useGalleryDrag(host: RefObject<HTMLDivElement | null>, order: re
     };
   };
   const control = (target: EventTarget) => target instanceof Element && !!target.closest('button, input, a');
-  return {drag,
+  return {drag, cancel,
     pointerDown: (id: string, event: PointerEvent<HTMLElement>) => {
       if (control(event.target)) {suppressClick.current = 0; return;}
       if (event.pointerType === 'touch' || event.button !== 0 || event.isPrimary === false) return;

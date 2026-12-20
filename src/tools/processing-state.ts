@@ -189,25 +189,3 @@ export function downloadableResult<S, R>(
     ? state.result.value
     : undefined;
 }
-
-// Eligibility only. Actual validation/decoding and scheduling belong to each tool.
-export function shouldAutoProcess(
-  tool: 'converter' | 'resizer' | 'cropper',
-  mode: ToolMode,
-  event: 'source-ready' | 'preset-selected' | 'crop-confirmed' | 'mode-changed',
-  validated: boolean,
-) {
-  return (
-    mode === 'quick' &&
-    validated &&
-    ((tool === 'converter' && event === 'preset-selected') ||
-      event ===
-        (
-          {
-            converter: 'source-ready',
-            resizer: 'preset-selected',
-            cropper: 'crop-confirmed',
-          } as const
-        )[tool])
-  );
-}

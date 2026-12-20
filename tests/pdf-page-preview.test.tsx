@@ -3,20 +3,20 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest';
 import { Tooltip } from '@base-ui/react/tooltip';
 import userEvent from '@testing-library/user-event';
-import { PdfPagePreview } from '../src/tools/pdf-split/PdfPagePreview';
-import { enlargedSize, type PreviewSession } from '../src/tools/pdf-split/preview-session';
+import { PdfPagePreview } from '../src/tools/pdf/PdfPagePreview';
+import { enlargedSize, type PdfSession } from '../src/tools/pdf/session';
 import './fixtures/react-cleanup';
-import * as pdfSplitMessages from '../src/i18n/resources/pdf-split';
+import * as pdfPageMessages from '../src/i18n/resources/pdf-pages';
 import { installTestMessages } from './fixtures/messages';
 
-installTestMessages([pdfSplitMessages]);
+installTestMessages([pdfPageMessages]);
 
 const createUrl = vi.fn(() => 'blob:page-preview');
 const revokeUrl = vi.fn();
 const renderPage = vi.fn(async (_page: number, canvas: HTMLCanvasElement, _size: typeof enlargedSize, _signal: AbortSignal) => {
   canvas.width = 1100; canvas.height = 1555;
 });
-const session = { render: renderPage } as unknown as PreviewSession;
+const session = { render: renderPage } as unknown as PdfSession;
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal('URL', class extends URL { static createObjectURL = createUrl; static revokeObjectURL = revokeUrl; });

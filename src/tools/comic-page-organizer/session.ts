@@ -4,7 +4,7 @@ import { encodeImage } from '../image/browser-codec';
 import { AvifEncoder, supportsAvifEncoding } from '../image/avif-encoder';
 import { avifOutputLimits } from '../image/limits';
 import { SerialJobs } from '../image-converter/serial-jobs';
-import { planIntake, type IntakeSummary } from '../image-converter/intake';
+import { naturalPages, planIntake, type IntakeSummary } from '../image-converter/intake';
 import { batchTime } from '../file-naming';
 import { archiveSize, ArchiveFailure, writeZip, zipBlob } from '../archive/stream-zip';
 import { mobileComicBudget, type ComicBudget } from './limits';
@@ -24,13 +24,6 @@ export type ComicView = Readonly<{
   archiveError?: 'budget' | 'changed' | 'failed' | 'timeout' | 'pdfBudget' | 'pageFailed' | 'cancelled' | 'invalidSettings' | 'avifDevice' | 'avifBudget' | 'avifLoad' | 'avifTimeout';
 }>;
 export const emptyComicView: ComicView = {pages: [], selected: [], packing: false, committing: false, progress: 0, settings: defaultExportSettings};
-const nameOrder = new Intl.Collator('en', {numeric: true, sensitivity: 'base'});
-const path = (file: File) => file.webkitRelativePath || file.name;
-export function naturalPages<T extends {file: File; importIndex?: number}>(pages: readonly T[]): T[] {
-  return pages.map((page, index) => ({page, index})).sort((a, b) =>
-    nameOrder.compare(path(a.page.file), path(b.page.file)) || (a.page.importIndex ?? a.index) - (b.page.importIndex ?? b.index),
-  ).map(item => item.page);
-}
 export function archiveEntries(pages: readonly ComicPage[], prefix = 'page', format: ComicImageFormat = 'original') {
   if (!validPagePrefix(prefix)) throw new Error('invalidSettings');
   const width = Math.max(3, String(pages.length).length);

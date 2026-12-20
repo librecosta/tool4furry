@@ -1,4 +1,6 @@
 import type { en as audioTrimmer } from './resources/audio-trimmer';
+import type { en as imageStitcher } from './resources/image-stitcher';
+import type { en as imageObjectRemover } from './resources/image-object-remover';
 import type { en as backgroundRemover } from './resources/background-remover';
 import type { en as batchFileRenamer } from './resources/batch-file-renamer';
 import type { en as codeImageGenerator } from './resources/code-image-generator';
@@ -24,6 +26,8 @@ import type { en as lab } from './resources/lab';
 import type { en as markdownEditor } from './resources/markdown-editor';
 import type { en as paletteExtractor } from './resources/palette-extractor';
 import type { en as pdfMerge } from './resources/pdf-merge';
+import type { en as pdfPages } from './resources/pdf-pages';
+import type { en as pdfToImages } from './resources/pdf-to-images';
 import type { en as pdfSplit } from './resources/pdf-split';
 import type { en as qrCodeGenerator } from './resources/qr-code-generator';
 import type { en as regexTester } from './resources/regex-tester';
@@ -38,10 +42,15 @@ import type { en as uiDateTime } from './resources/ui-date-time';
 import type { en as urlBase64 } from './resources/url-base64';
 import type { en as uuidGenerator } from './resources/uuid-generator';
 import type { en as videoFrameExtractor } from './resources/video-frame-extractor';
+import type { en as audioVideoToText } from './resources/audio-video-to-text';
+import type { en as uiWorkbench } from './resources/ui-workbench';
+import type { en as videoToAudio } from './resources/video-to-audio';
 import type { en as zipManager } from './resources/zip-manager';
 
 export type Source =
   typeof audioTrimmer
+  & typeof imageStitcher
+  & typeof imageObjectRemover
   & typeof backgroundRemover
   & typeof batchFileRenamer
   & typeof codeImageGenerator
@@ -67,6 +76,8 @@ export type Source =
   & typeof markdownEditor
   & typeof paletteExtractor
   & typeof pdfMerge
+  & typeof pdfPages
+  & typeof pdfToImages
   & typeof pdfSplit
   & typeof qrCodeGenerator
   & typeof regexTester
@@ -81,4 +92,7 @@ export type Source =
   & typeof urlBase64
   & typeof uuidGenerator
   & typeof videoFrameExtractor
+  & typeof audioVideoToText
+  & typeof uiWorkbench
+  & typeof videoToAudio
   & typeof zipManager;

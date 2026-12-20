@@ -1,11 +1,15 @@
 import fileTaskStyles from './FileTaskList.module.scss';
-import { useId, type ReactNode } from 'react';
+import { useId, type MouseEventHandler, type ReactNode } from 'react';
 import {
   ArrowClockwiseIcon,
+  ArrowCounterClockwiseIcon,
   DownloadSimpleIcon,
   EyeIcon,
   FileIcon,
+  FloppyDiskIcon,
+  HeadphonesIcon,
   TrashIcon,
+  XCircleIcon,
 } from '@phosphor-icons/react';
 import { IconButton } from './Button';
 import { Progress } from './Progress';
@@ -13,14 +17,14 @@ import { Tooltip } from './Tooltip';
 import controls from './controls.module.scss';
 
 export type FileTaskStatus =
-  'validating' | 'queued' | 'processing' | 'ready' | 'stale' | 'error';
+  'idle' | 'validating' | 'queued' | 'processing' | 'ready' | 'stale' | 'error';
 export interface FileTaskAction {
-  kind: 'preview' | 'download' | 'remove' | 'retry';
+  kind: keyof typeof icons;
   label: string;
   id?: string;
   disabled?: boolean;
   disabledReason?: string;
-  onClick?: () => void;
+  onClick?: MouseEventHandler<HTMLButtonElement | HTMLAnchorElement>;
   href?: string;
   download?: string;
 }
@@ -31,6 +35,7 @@ export interface FileTaskItem {
   media?: ReactNode;
   metadata: ReactNode;
   output?: ReactNode;
+  details?: ReactNode;
   status: FileTaskStatus;
   statusLabel: string;
   /** Actual fractional progress (0–1), only when the tool can measure it. */
@@ -41,6 +46,10 @@ export interface FileTaskItem {
 
 const icons = {
   preview: EyeIcon,
+  listen: HeadphonesIcon,
+  save: FloppyDiskIcon,
+  cancel: XCircleIcon,
+  restore: ArrowCounterClockwiseIcon,
   download: DownloadSimpleIcon,
   remove: TrashIcon,
   retry: ArrowClockwiseIcon,
@@ -109,11 +118,7 @@ export function FileTaskRow({ item }: { item: FileTaskItem }) {
             </span>
           ) : (
             <>
-              <span>
-                {['processing', 'queued'].includes(item.status)
-                  ? item.statusLabel
-                  : item.metadata}
-              </span>
+              <span>{item.metadata}</span>
               {item.status === 'ready' && item.output && (
                 <span className={fileTaskStyles.output}> → {item.output}</span>
               )}
@@ -175,6 +180,7 @@ export function FileTaskRow({ item }: { item: FileTaskItem }) {
           );
         })}
       </div>
+      {item.details && <div className={fileTaskStyles.details}>{item.details}</div>}
     </li>
   );
 }

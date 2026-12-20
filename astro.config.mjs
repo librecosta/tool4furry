@@ -10,6 +10,7 @@ import { getPageLocalePreview } from './src/config/locale-preview.ts';
 import { locales } from './src/i18n/locale-registry.ts';
 import { localeFontDelivery } from './scripts/locale-fonts.mjs';
 import { scopedToolStyles, toolStyleOwners } from './scripts/tool-style-scope.mjs';
+import { publishTranscriptionAssets, transcriptionAssets, transcriptionPreview } from './scripts/transcription-assets.mjs';
 import { backgroundRemoverDevAssets } from './scripts/background-remover-dev.mjs';
 import { acquireBirefnet, packageRemovalAssets, removalAssetPrefix } from './scripts/background-remover-package.mjs';
 
@@ -24,6 +25,7 @@ const localeFonts = localeFontDelivery(fontProfiles(isolatedPreview), fontProfil
 const toolDefines = toolBuildDefines(tools, region);
 const removalModelsAvailable = ['background-remover', 'telegram-sticker-maker', 'fursona-badge-workshop']
   .some(id => toolDefines[toolAvailabilityConstant(id)] === 'true');
+const objectModelAvailable = toolDefines[toolAvailabilityConstant('image-object-remover')] === 'true';
 const removalRuntimeAvailable = removalModelsAvailable ||
   toolDefines[toolAvailabilityConstant('discord-to-telegram-sticker')] === 'true';
 assertToolLoaderContract(tools, readFileSync(new URL('./src/tools/loaders.ts', import.meta.url), 'utf8'));
@@ -84,6 +86,9 @@ const deploymentFiles = {
       if (region === 'global')
         await copyFile(new URL('./deploy/cloudflare/_headers', import.meta.url), new URL('_headers', dir));
 
+      if (toolDefines[toolAvailabilityConstant('audio-video-to-text')] === 'true')
+        await publishTranscriptionAssets(dir);
+
       const key = process.env.INDEXNOW_KEY;
       if (!key) return;
       if (!/^[a-f0-9]{32}$/i.test(key)) throw new Error('INDEXNOW_KEY must contain 32 hexadecimal characters.');
@@ -95,9 +100,9 @@ const deploymentFiles = {
 const backgroundRemoverDelivery = {
   name: 'background-remover-delivery',
   hooks: {
-    'astro:build:start': async () => { birefnetPath = await acquireBirefnet(); },
+    'astro:build:start': async () => { if (removalModelsAvailable) birefnetPath = await acquireBirefnet(); },
     'astro:build:done': ({ dir }) =>
-      packageRemovalAssets(fileURLToPath(new URL(removalAssetPrefix, dir)), birefnetPath),
+      packageRemovalAssets(fileURLToPath(new URL(removalAssetPrefix, dir)), birefnetPath, objectModelAvailable),
   },
 };
 let birefnetPath;
@@ -112,10 +117,11 @@ export default defineConfig({
     react(),
     scopeToolStyles,
     localeFonts.integration,
-    ...(removalModelsAvailable ? [backgroundRemoverDelivery] : []),
+    ...(removalModelsAvailable || objectModelAvailable ? [backgroundRemoverDelivery] : []),
     ...(!selectedLocale ? [deploymentFiles] : []),
   ],
   vite: {
+    preview: transcriptionPreview,
     // Audio export loads the selected encoder from a module Worker.
     worker: { format: 'es', plugins: () => [guardTranslationProjection(true)] },
     // Discover lazy worker/editor dependencies before users begin work in DEV;
@@ -129,7 +135,10 @@ export default defineConfig({
     },
     // Vite discovers dynamic imports before cross-module status checks fold away.
     // This is a projection of Registry metadata, never a second release setting.
-    define: { ...toolDefines, 'import.meta.env.T4F_LOCALE_PREVIEW': JSON.stringify(selectedLocale ?? '') },
+    define: {
+      ...toolDefines,
+      'import.meta.env.T4F_LOCALE_PREVIEW': JSON.stringify(selectedLocale ?? ''),
+    },
     cacheDir: `./node_modules/.vite/${cacheKey}`,
     server: {
       strictPort: true,
@@ -141,6 +150,7 @@ export default defineConfig({
     plugins: [
       localeFonts.vite,
       backgroundRemoverDevAssets,
+      transcriptionAssets(region),
       {
         // The shared icon map is imported by the site shell in both builds.
         name: 'exclude-unavailable-tool-icons',
@@ -214,7 +224,7 @@ export default defineConfig({
             const svgConverterAvailable = toolDefines['import.meta.env.T4F_TOOL_SVG_CONVERTER_AVAILABLE'] === 'true';
             const regexAvailable = toolDefines['import.meta.env.T4F_TOOL_REGEX_TESTER_AVAILABLE'] === 'true';
             const uuidAvailable = toolDefines['import.meta.env.T4F_TOOL_UUID_GENERATOR_AVAILABLE'] === 'true';
-            const audioPrivate = /\/(?:src\/tools\/audio-trimmer\/(?!definition\.ts$)|node_modules\/(?:mediabunny|wavesurfer\.js|@mediabunny)\/)/;
+            const audioPrivate = /\/(?:src\/tools\/audio-trimmer\/(?!definition\.ts$|audio-trimmer\.NOTICE\.txt|licenses\/)|node_modules\/wavesurfer\.js\/)/;
             const qrPrivate = /(?:^|\/)(?:src\/tools\/qr-code-generator\/(?!definition\.ts$)|node_modules\/(?:qrcode|jsqr)\/)/;
             const qrShared = /\/(?:src\/tools\/qr-code-generator\/(?:content\/|engines\/|finders\/|matrix\/|recipe\/|rendering\/|styles\/|(?:background|labels)\.ts$|qrcode\.NOTICE\.txt$)|node_modules\/qrcode\/)/;
             const badgePrivate = /\/(?:src\/tools\/fursona-badge-workshop\/(?!definition\.ts$)|node_modules\/three\/)/;
@@ -225,6 +235,9 @@ export default defineConfig({
             const creativePath = /(?:^|\/)src\/(?:assets\/creative|ui\/creative-assets)\//;
             const emitted = new Set(Object.values(bundle).flatMap(item => item.type === 'chunk' ? Object.keys(item.modules) : []));
             const publishedOwners = new Set(tools.filter(tool => tool.status === 'published' && tool.regions.includes(region)).map(tool => tool.id));
+            const audioEncoding = audioAvailable || publishedOwners.has('video-to-audio');
+            const mediaAvailable = audioEncoding || publishedOwners.has('audio-video-to-text') || videoAvailable || publishedOwners.has('telegram-sticker-maker') ||
+              publishedOwners.has('discord-to-telegram-sticker');
             const creativeModules = [...emitted].filter(id => creativePath.test(sourcePath(id)));
             const qrWorkspaces = [
               ...(qrAvailable ? ['QrStudio'] : []),
@@ -293,6 +306,10 @@ export default defineConfig({
                 }
                 if (!uuidAvailable && /\/(?:src\/tools\/uuid-generator\/(?!definition\.ts$)|node_modules\/uuid\/)/.test(source)) {
                   this.error('UUID Generator Draft module in ' + chunk.fileName + ': ' + source);
+                }
+                if ((!mediaAvailable && source.includes('/node_modules/mediabunny/')) ||
+                    (!audioEncoding && source.includes('/node_modules/@mediabunny/'))) {
+                  this.error('Media dependency without a published consumer in ' + chunk.fileName + ': ' + source);
                 }
                 if (!audioAvailable && audioPrivate.test(source)) {
                   this.error('Audio Trimmer Draft implementation in ' + chunk.fileName + ': ' + source);

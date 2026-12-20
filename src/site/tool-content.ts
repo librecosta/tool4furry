@@ -11,11 +11,16 @@ import { imageResizeCropContent } from './image-resize-crop-content';
 import { paletteExtractorContent } from './palette-extractor-content';
 import { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent } from './image-basics-content';
 import { localizedToolSeo } from './localized/tool-seo';
+import { imageStitcherContent } from './localized/image-stitcher-seo';
+import { imageObjectRemoverContent } from './localized/image-object-remover-seo';
+import { pdfToImagesContent } from './localized/pdf-to-images-seo';
+import { audioVideoToTextContent } from './localized/audio-video-to-text-seo';
 import { avatarCropperContent } from './localized/avatar-cropper-seo';
 import { discordStickerContent } from './localized/discord-sticker-seo';
 import { fursonaBadgeWorkshopContent } from './localized/fursona-badge-workshop-seo';
 import { fursonaColorAdvisorContent } from './localized/fursona-color-advisor-seo';
 import { telegramStickerContent } from './localized/telegram-sticker-seo';
+import { videoToAudioContent } from './localized/video-to-audio-seo';
 
 // Astro/build only. Never import this content module from React or the registry.
 export type ToolPageContent = {
@@ -34,12 +39,17 @@ export type ToolContentMap = Readonly<
 >;
 const sourceContents: ToolContentMap = {
   ...generalToolboxContent,
+  'pdf-to-images': pdfToImagesContent,
+  'image-stitcher': imageStitcherContent,
+  'image-object-remover': imageObjectRemoverContent,
   'background-remover': backgroundRemoverContent,
   'telegram-sticker-maker': telegramStickerContent,
   'discord-to-telegram-sticker': discordStickerContent,
   'avatar-cropper': avatarCropperContent,
   'fursona-color-advisor': fursonaColorAdvisorContent,
   'fursona-badge-workshop': fursonaBadgeWorkshopContent,
+  'video-to-audio': videoToAudioContent,
+  'audio-video-to-text': audioVideoToTextContent,
   'image-compressor': imageCompressorContent,
   'comic-page-organizer': comicPageOrganizerContent,
   'image-watermark': imageWatermarkContent,
@@ -98,9 +108,16 @@ export function assertPublishedContent(
 const relatedToolPriority: Readonly<Record<string, readonly string[]>> = {
   'discord-to-telegram-sticker': ['telegram-sticker-maker'],
   'telegram-sticker-maker': ['discord-to-telegram-sticker'],
+  'image-stitcher': ['image-resize-crop', 'image-converter', 'image-compressor'],
+  'image-resize-crop': ['image-stitcher'],
+  'image-object-remover': ['background-remover', 'image-converter', 'image-resize-crop'],
+  'background-remover': ['image-object-remover'],
+  'pdf-to-images': ['images-to-pdf', 'pdf-split', 'image-converter'],
   'avatar-cropper': ['image-resize-crop', 'background-remover'],
   'fursona-color-advisor': ['fursona-badge-workshop', 'palette-extractor', 'color-contrast'],
   'fursona-badge-workshop': ['fursona-color-advisor', 'background-remover', 'qr-code-generator'],
+  'video-to-audio': ['audio-trimmer', 'video-frame-extractor', 'audio-video-to-text'],
+  'audio-video-to-text': ['video-to-audio', 'subtitle-tools', 'audio-trimmer'],
 };
 
 export function getRelatedTools(

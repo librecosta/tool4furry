@@ -1,5 +1,7 @@
 import * as imageMask from './resources/image-mask';
 import * as audioTrimmer from './resources/audio-trimmer';
+import * as imageStitcher from './resources/image-stitcher';
+import * as imageObjectRemover from './resources/image-object-remover';
 import * as backgroundRemover from './resources/background-remover';
 import * as batchFileRenamer from './resources/batch-file-renamer';
 import * as codeImageGenerator from './resources/code-image-generator';
@@ -24,6 +26,8 @@ import * as lab from './resources/lab';
 import * as markdownEditor from './resources/markdown-editor';
 import * as paletteExtractor from './resources/palette-extractor';
 import * as pdfMerge from './resources/pdf-merge';
+import * as pdfPages from './resources/pdf-pages';
+import * as pdfToImages from './resources/pdf-to-images';
 import * as pdfSplit from './resources/pdf-split';
 import * as qrCodeGenerator from './resources/qr-code-generator';
 import * as regexTester from './resources/regex-tester';
@@ -38,10 +42,15 @@ import * as uiDateTime from './resources/ui-date-time';
 import * as urlBase64 from './resources/url-base64';
 import * as uuidGenerator from './resources/uuid-generator';
 import * as videoFrameExtractor from './resources/video-frame-extractor';
+import * as audioVideoToText from './resources/audio-video-to-text';
+import * as uiWorkbench from './resources/ui-workbench';
+import * as videoToAudio from './resources/video-to-audio';
 import * as zipManager from './resources/zip-manager';
 
 export const resources = {
   "audio-trimmer": audioTrimmer,
+  "image-stitcher": imageStitcher,
+  "image-object-remover": imageObjectRemover,
   "background-remover": backgroundRemover,
   "image-mask": imageMask,
   "batch-file-renamer": batchFileRenamer,
@@ -67,6 +76,8 @@ export const resources = {
   "markdown-editor": markdownEditor,
   "palette-extractor": paletteExtractor,
   "pdf-merge": pdfMerge,
+  "pdf-pages": pdfPages,
+  "pdf-to-images": pdfToImages,
   "pdf-split": pdfSplit,
   "qr-code-generator": qrCodeGenerator,
   "regex-tester": regexTester,
@@ -81,5 +92,8 @@ export const resources = {
   "url-base64": urlBase64,
   "uuid-generator": uuidGenerator,
   "video-frame-extractor": videoFrameExtractor,
+  "audio-video-to-text": audioVideoToText,
+  "ui-workbench": uiWorkbench,
+  "video-to-audio": videoToAudio,
   "zip-manager": zipManager,
 };

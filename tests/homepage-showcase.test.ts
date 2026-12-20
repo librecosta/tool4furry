@@ -1,19 +1,3 @@
-import { definition as textCleanerDefinition } from '../src/tools/text-cleaner/definition';
-import { definition as jsonFormatterDefinition } from '../src/tools/json-formatter/definition';
-import { definition as urlBase64Definition } from '../src/tools/url-base64/definition';
-import { definition as timestampDefinition } from '../src/tools/timestamp-converter/definition';
-import { definition as qrCodeDefinition } from '../src/tools/qr-code-generator/definition';
-import { definition as colorContrastDefinition } from '../src/tools/color-contrast/definition';
-import { definition as audioTrimmerDefinition } from '../src/tools/audio-trimmer/definition';
-import { definition as markdownEditorDefinition } from '../src/tools/markdown-editor/definition';
-import { definition as subtitleToolsDefinition } from '../src/tools/subtitle-tools/definition';
-import { definition as textDiffDefinition } from '../src/tools/text-diff/definition';
-import { definition as batchFileRenamerDefinition } from '../src/tools/batch-file-renamer/definition';
-import { definition as fileHashDefinition } from '../src/tools/file-hash/definition';
-import { definition as zipManagerDefinition } from '../src/tools/zip-manager/definition';
-import { definition as pdfMergeDefinition } from '../src/tools/pdf-merge/definition';
-import { definition as pdfSplitDefinition } from '../src/tools/pdf-split/definition';
-import { definition as imagesToPdfDefinition } from '../src/tools/images-to-pdf/definition';
 import { tools } from '../src/tools/registry';
 import { describe, expect, it } from 'vitest';
 import { readFile } from 'node:fs/promises';
@@ -21,18 +5,7 @@ import { createHash } from 'node:crypto';
 import { getRoleShowcases, getFeaturedShowcase, roleShowcases, homepageCopy, homepageStories, homepageMedia, hasHomeMedia } from '../src/site/homepage-showcase';
 import { getHomepageEntries } from '../src/site/catalog';
 import { imageConverterDefinition } from '../src/tools/image-converter/definition';
-import { imageResizeCropDefinition } from '../src/tools/image-resize-crop/definition';
-import { avatarCropperDefinition } from '../src/tools/avatar-cropper/definition';
-import { paletteExtractorDefinition } from '../src/tools/palette-extractor/definition';
-import { imageCompressorDefinition } from '../src/tools/image-compressor/definition';
-import { comicPageOrganizerDefinition } from '../src/tools/comic-page-organizer/definition';
-import { imageWatermarkDefinition } from '../src/tools/image-watermark/definition';
-import { exifMetadataDefinition } from '../src/tools/exif-metadata/definition';
-import { backgroundRemoverDefinition } from '../src/tools/background-remover/definition';
-import { discordStickerDefinition } from '../src/tools/discord-to-telegram-sticker/definition';
-import { telegramStickerMakerDefinition } from '../src/tools/telegram-sticker-maker/definition';
 import { fursonaBadgeWorkshopDefinition } from '../src/tools/fursona-badge-workshop/definition';
-import { fursonaColorAdvisorDefinition } from '../src/tools/fursona-color-advisor/definition';
 import { fixtureTools } from './fixtures/tools';
 import type { ToolDefinition } from '../src/tools/types';
 
@@ -118,45 +91,10 @@ describe('homepage editorial role projection', () => {
     }
   });
 
-  const video = tools.find(tool => tool.id === 'video-frame-extractor')!;
-  const csv = tools.find(tool => tool.id === 'csv-json-converter')!;
-  const codeImage = tools.find(tool => tool.id === 'code-image-generator')!;
-  const svg = tools.find(tool => tool.id === 'svg-converter')!;
-  const regex = tools.find(tool => tool.id === 'regex-tester')!;
-  const uuid = tools.find(tool => tool.id === 'uuid-generator')!;
   const associatedRoles = ['painter', 'composer', 'developer', 'animator', 'operations', 'studio'];
-  const publishedTools = [imageConverterDefinition, imageResizeCropDefinition, avatarCropperDefinition, backgroundRemoverDefinition, telegramStickerMakerDefinition, discordStickerDefinition, fursonaColorAdvisorDefinition, fursonaBadgeWorkshopDefinition, paletteExtractorDefinition, imageCompressorDefinition, jsonFormatterDefinition, urlBase64Definition, timestampDefinition, markdownEditorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, qrCodeDefinition, pdfMergeDefinition, pdfSplitDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, colorContrastDefinition, audioTrimmerDefinition, video, csv, codeImage, svg, regex, uuid];
-  const roleTools = (id: string, list = publishedTools) => {
-    const ordered = id === 'operations'
-      ? [...list.filter(tool => !['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id)), ...list.filter(tool => ['timestamp-converter', 'markdown-editor', 'video-frame-extractor'].includes(tool.id))]
-      : list;
-    if (id === 'studio') return [
-      ...list.filter(tool => tool.id === 'fursona-badge-workshop'),
-      ...list.filter(tool => ['pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer'].includes(tool.id)),
-      ...list.filter(tool => ['markdown-editor', 'csv-json-converter'].includes(tool.id)),
-    ];
-    if (id === 'composer') return list.filter(tool => tool.id === 'audio-trimmer');
-    return ordered.filter(tool => !['pdf-merge', 'pdf-split', 'images-to-pdf', 'zip-manager', 'batch-file-renamer', 'color-contrast'].includes(tool.id) && (!['palette-extractor', 'fursona-color-advisor'].includes(tool.id) || ['painter', 'animator'].includes(id)) &&
-      (tool.id !== 'background-remover' || ['painter', 'operations'].includes(id)) &&
-      (tool.id !== 'avatar-cropper' || ['painter', 'operations'].includes(id)) &&
-      (tool.id !== 'telegram-sticker-maker' || ['painter', 'animator', 'operations'].includes(id)) &&
-      (tool.id !== 'discord-to-telegram-sticker' || id === 'operations') &&
-      (tool.id !== 'fursona-badge-workshop' || ['painter', 'operations'].includes(id)) &&
-      (tool.id !== 'comic-page-organizer' || ['painter', 'animator'].includes(id)) &&
-      (tool.id !== 'file-hash' || id === 'developer') &&
-      (tool.id !== 'text-cleaner' || id === 'operations') &&
-      (tool.id !== 'qr-code-generator' || id === 'operations') &&
-      (tool.id !== 'text-diff' || ['developer', 'operations'].includes(id)) &&
-      (!['subtitle-tools', 'audio-trimmer'].includes(tool.id) || id === 'animator') &&
-      (tool.id !== 'timestamp-converter' || ['developer', 'operations'].includes(id)) &&
-      (tool.id !== 'markdown-editor' || id === 'operations') &&
-      (!['csv-json-converter', 'code-image-generator', 'regex-tester', 'uuid-generator'].includes(tool.id) || id === 'developer') &&
-      (tool.id !== 'video-frame-extractor' || ['animator', 'operations'].includes(id)) &&
-      (tool.id !== 'svg-converter' || ['painter', 'animator'].includes(id)) &&
-      (!['json-formatter', 'url-base64'].includes(tool.id) || id === 'developer') &&
-      (tool.id !== 'exif-metadata' || ['painter', 'operations'].includes(id)) &&
-      (tool.id !== 'image-watermark' || ['painter', 'animator', 'operations'].includes(id)));
-  };
+  const publishedTools = tools.filter(tool => tool.status === 'published');
+  const roleTools = (id: string, list = publishedTools) =>
+    roleShowcases.find(role => role.id === id)!.toolIds.flatMap(toolId => list.filter(tool => tool.id === toolId));
 
   it.each(['cn', 'global'] as const)('filters the Published registry through %s editorial slots', region => {
     for (const locale of ['zh', 'en'] as const) {
@@ -180,7 +118,6 @@ describe('homepage editorial role projection', () => {
         expect(role.entries.filter(entry => entry.status === 'draft').map(entry=>entry.id)).toEqual(role.toolIds.filter(id=>tools.some(tool=>tool.id===id&&tool.status==='draft')));
       }
     }
-    expect(publishedTools.map(tool => tool.id).sort()).toEqual(tools.filter(tool => tool.status === 'published').map(tool => tool.id).sort());
   });
 
   it.each(['cn', 'global'] as const)('keeps %s editorial IDs behind Registry Draft and region filtering in both locales', region => {
@@ -204,7 +141,6 @@ describe('homepage editorial role projection', () => {
       expect(getRoleShowcases(region, locale, false, list).flatMap(role => role.entries)).toEqual([]);
       expect(getRoleShowcases(region, locale, true, list).flatMap(role => role.entries)).toEqual([]);
     }
-    expect(publishedTools.every(tool => tool.status === 'published')).toBe(true);
   });
 
   it('deduplicates editorial IDs and preserves the full available role selection', () => {

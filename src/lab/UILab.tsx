@@ -135,14 +135,15 @@ function Workbench(props: GalleryContext) {
           </li>
         </ul>
       </GalleryExample>
-      <GalleryExample {...props} wide title={t.gallerySettingsPanel}
-        source={['src/workbench/form-tool-layout.module.scss', 'src/styles/_workbench-recipes.scss']}
-        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryZipManager, 'zip-manager']]}
-        snippet={'<section className={form.settingsPanel}>\n  <header className={form.settingsHeader}>\n    <h3 className={form.settingsTitle}>Settings</h3>\n    <SegmentedControl {...modeProps} />\n  </header>\n  <div className={styles.row}>{actions}</div>\n</section>'}>
+      <GalleryExample {...props} wide title={t.gallerySettingsPanel + ' · ' + t.galleryQuick + ' / ' + t.galleryAdvanced}
+        source={['src/workbench/form-tool-layout.module.scss', 'src/styles/_workbench-recipes.scss', 'src/ui/SegmentedControl.tsx']}
+        consumers={[[t.galleryImageConverter, 'image-converter'], [t.galleryZipManager, 'zip-manager'],
+          [t.galleryVideoToAudio, 'video-to-audio'], [t.galleryAudioVideoToText, 'audio-video-to-text']]}
+        snippet={'<section className={form.settingsPanel}>\n  <header className={form.settingsHeader}>\n    <h3 className={form.settingsTitle}>Settings</h3>\n    <SegmentedControl {...modeProps} density="compact" />\n  </header>\n  <div className={styles.row}>{actions}</div>\n</section>'}>
         <section className={form.settingsPanel} aria-labelledby="gallery-settings-title">
           <header className={form.settingsHeader}>
             <h3 id="gallery-settings-title" className={form.settingsTitle}>{t.gallerySettings}</h3>
-            <SegmentedControl label={t.gallerySettings} value={advanced} onValueChange={setAdvanced}
+            <SegmentedControl label={t.gallerySettings} density="compact" value={advanced} onValueChange={setAdvanced}
               items={[{ value: false, label: t.galleryQuick }, { value: true, label: t.galleryAdvanced }]} />
           </header>
           <div className={s.row}>

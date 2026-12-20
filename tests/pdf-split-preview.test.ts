@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { PreviewSession, thumbnailSize, enlargedSize } from '../src/tools/pdf-split/preview-session';
+import { PdfSession, thumbnailSize, enlargedSize } from '../src/tools/pdf/session';
 
 function fixture() {
   const clean = vi.fn(), release = vi.fn(async () => {}), starts: number[] = [];
@@ -19,7 +19,7 @@ function fixture() {
     },
   })) } as unknown as PDFDocumentProxy;
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation((() => ({})) as unknown as HTMLCanvasElement['getContext']);
-  return { session: new PreviewSession(doc, release), doc, starts, renders, clean, release };
+  return { session: new PdfSession(doc, release), doc, starts, renders, clean, release };
 }
 it('serializes renders, bounds canvas pixels and cleans each page', async () => {
   const f = fixture(), canvas = document.createElement('canvas'), large = document.createElement('canvas');
@@ -49,7 +49,7 @@ it('cancels the active task, skips cancelled queued pages and rejects work after
 it('times out a stalled getPage, retires the document and does not start queued rendering', async () => {
   vi.useFakeTimers();
   const release = vi.fn(async () => {});
-  const session = new PreviewSession({ getPage: () => new Promise(() => {}) } as unknown as PDFDocumentProxy, release);
+  const session = new PdfSession({ getPage: () => new Promise(() => {}) } as unknown as PDFDocumentProxy, release);
   const output = session.render(1, document.createElement('canvas'), thumbnailSize, new AbortController().signal);
   const check = expect(output).rejects.toThrow('timed out');
   await vi.advanceTimersByTimeAsync(15_000); await check;

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v2026.12.21 — 2026-12-21
+
+- Added five tools to both regional sites, bringing each catalog to 40 tools.
+- Video to Audio extracts original audio tracks or converts videos to audio files with trimming and batch downloads.
+- Audio & Video to Text transcribes speech locally and exports editable transcripts as TXT, SRT or VTT.
+- Image Object Remover removes unwanted objects with on-device AI or repairs small marks and scratches.
+- PDF to Images converts selected PDF pages to PNG, JPEG or WebP with individual and ZIP downloads.
+- Image Stitcher combines screenshots, creates photo collages and lets you adjust the framing of each image.
+
 ## v2026.12.13 — 2026-12-13
 
 - Added five tools to both regional sites, bringing each catalog to 35 tools.

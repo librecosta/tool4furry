@@ -12,6 +12,10 @@ import watermark32 from '../assets/tool-icons/image-watermark-32.png?url&no-inli
 import watermark128 from '../assets/tool-icons/image-watermark-128.png?url&no-inline';
 import metadata32 from '../assets/tool-icons/exif-metadata-32.png?url&no-inline';
 import metadata128 from '../assets/tool-icons/exif-metadata-128.png?url&no-inline';
+import stitcher32 from '../assets/tool-icons/image-stitcher-32.png?url&no-inline';
+import stitcher128 from '../assets/tool-icons/image-stitcher-128.png?url&no-inline';
+import objectRemoval32 from '../assets/tool-icons/image-object-remover-32.png?url&no-inline';
+import objectRemoval128 from '../assets/tool-icons/image-object-remover-128.png?url&no-inline';
 import removal32 from '../assets/tool-icons/background-remover-32.png?url&no-inline';
 import removal128 from '../assets/tool-icons/background-remover-128.png?url&no-inline';
 
@@ -37,6 +41,8 @@ import pdf_merge32 from '../assets/tool-icons/pdf-merge-32.png?url&no-inline';
 import pdf_merge128 from '../assets/tool-icons/pdf-merge-128.png?url&no-inline';
 import pdf_split32 from '../assets/tool-icons/pdf-split-32.png?url&no-inline';
 import pdf_split128 from '../assets/tool-icons/pdf-split-128.png?url&no-inline';
+import pdf_to_images32 from '../assets/tool-icons/pdf-to-images-32.png?url&no-inline';
+import pdf_to_images128 from '../assets/tool-icons/pdf-to-images-128.png?url&no-inline';
 import qr_code_generator32 from '../assets/tool-icons/qr-code-generator-32.png?url&no-inline';
 import qr_code_generator128 from '../assets/tool-icons/qr-code-generator-128.png?url&no-inline';
 import regex_tester32 from '../assets/tool-icons/regex-tester-32.png?url&no-inline';
@@ -67,6 +73,10 @@ import uuid_generator32 from '../assets/tool-icons/uuid-generator-32.png?url&no-
 import uuid_generator128 from '../assets/tool-icons/uuid-generator-128.png?url&no-inline';
 import video_frame_extractor32 from '../assets/tool-icons/video-frame-extractor-32.png?url&no-inline';
 import video_frame_extractor128 from '../assets/tool-icons/video-frame-extractor-128.png?url&no-inline';
+import audio_video_to_text32 from '../assets/tool-icons/audio-video-to-text-32.png?url&no-inline';
+import audio_video_to_text128 from '../assets/tool-icons/audio-video-to-text-128.png?url&no-inline';
+import video_to_audio32 from '../assets/tool-icons/video-to-audio-32.png?url&no-inline';
+import video_to_audio128 from '../assets/tool-icons/video-to-audio-128.png?url&no-inline';
 import zip_manager32 from '../assets/tool-icons/zip-manager-32.png?url&no-inline';
 import zip_manager128 from '../assets/tool-icons/zip-manager-128.png?url&no-inline';
 
@@ -79,6 +89,8 @@ export const toolIcons = {
   'comic-page-organizer': { 32: comic32, 128: comic128 },
   'image-watermark': { 32: watermark32, 128: watermark128 },
   'exif-metadata': { 32: metadata32, 128: metadata128 },
+  'image-stitcher': { 32: stitcher32, 128: stitcher128 },
+  'image-object-remover': { 32: objectRemoval32, 128: objectRemoval128 },
   'background-remover': { 32: removal32, 128: removal128 },
   'telegram-sticker-maker': { 32: sticker32, 128: sticker128 },
   'discord-to-telegram-sticker': { 32: discordSticker32, 128: discordSticker128 },
@@ -96,6 +108,7 @@ export const toolIcons = {
   'markdown-editor': { 32: markdown_editor32, 128: markdown_editor128 },
   'pdf-merge': { 32: pdf_merge32, 128: pdf_merge128 },
   'pdf-split': { 32: pdf_split32, 128: pdf_split128 },
+  'pdf-to-images': { 32: pdf_to_images32, 128: pdf_to_images128 },
   'qr-code-generator': { 32: qr_code_generator32, 128: qr_code_generator128 },
   'regex-tester': { 32: regex_tester32, 128: regex_tester128 },
   'subtitle-tools': { 32: subtitle_tools32, 128: subtitle_tools128 },
@@ -106,6 +119,8 @@ export const toolIcons = {
   'url-base64': { 32: url_base6432, 128: url_base64128 },
   'uuid-generator': { 32: uuid_generator32, 128: uuid_generator128 },
   'video-frame-extractor': { 32: video_frame_extractor32, 128: video_frame_extractor128 },
+  'audio-video-to-text': { 32: audio_video_to_text32, 128: audio_video_to_text128 },
+  'video-to-audio': { 32: video_to_audio32, 128: video_to_audio128 },
   'zip-manager': { 32: zip_manager32, 128: zip_manager128 },
 } as const;
 

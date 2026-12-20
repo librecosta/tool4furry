@@ -9,6 +9,10 @@ export const toolLoaders: Readonly<Partial<Record<string, ToolLoader>>> = {
     ? () => import('./comic-page-organizer/ComicPageOrganizer') : undefined,
   'image-watermark': import.meta.env.DEV || import.meta.env.T4F_TOOL_IMAGE_WATERMARK_AVAILABLE
     ? () => import('./image-watermark/ImageWatermark') : undefined,
+  'image-stitcher': import.meta.env.DEV || import.meta.env.T4F_TOOL_IMAGE_STITCHER_AVAILABLE
+    ? () => import('./image-stitcher/ImageStitcher') : undefined,
+  'image-object-remover': import.meta.env.DEV || import.meta.env.T4F_TOOL_IMAGE_OBJECT_REMOVER_AVAILABLE
+    ? () => import('./image-object-remover/ImageObjectRemover') : undefined,
   'background-remover': import.meta.env.DEV || import.meta.env.T4F_TOOL_BACKGROUND_REMOVER_AVAILABLE
     ? () => import('./background-remover/BackgroundRemover') : undefined,
   'telegram-sticker-maker': import.meta.env.DEV || import.meta.env.T4F_TOOL_TELEGRAM_STICKER_MAKER_AVAILABLE
@@ -31,6 +35,8 @@ export const toolLoaders: Readonly<Partial<Record<string, ToolLoader>>> = {
     : undefined,
   'pdf-merge': import.meta.env.DEV || import.meta.env.T4F_TOOL_PDF_MERGE_AVAILABLE
     ? () => import('./pdf-merge/PdfMerge') : undefined,
+  'pdf-to-images': import.meta.env.DEV || import.meta.env.T4F_TOOL_PDF_TO_IMAGES_AVAILABLE
+    ? () => import('./pdf-to-images/PdfToImages') : undefined,
   'pdf-split': import.meta.env.DEV || import.meta.env.T4F_TOOL_PDF_SPLIT_AVAILABLE
     ? () => import('./pdf-split/PdfSplit') : undefined,
   'images-to-pdf': import.meta.env.DEV || import.meta.env.T4F_TOOL_IMAGES_TO_PDF_AVAILABLE
@@ -57,6 +63,10 @@ export const toolLoaders: Readonly<Partial<Record<string, ToolLoader>>> = {
     ? () => import('./qr-code-generator/QrStudio') : undefined,
   'color-contrast': import.meta.env.DEV || import.meta.env.T4F_TOOL_COLOR_CONTRAST_AVAILABLE
     ? () => import('./color-contrast/ColorContrast') : undefined,
+  'audio-video-to-text': import.meta.env.DEV || import.meta.env.T4F_TOOL_AUDIO_VIDEO_TO_TEXT_AVAILABLE
+    ? () => import('./audio-video-to-text/AudioVideoToText') : undefined,
+  'video-to-audio': import.meta.env.DEV || import.meta.env.T4F_TOOL_VIDEO_TO_AUDIO_AVAILABLE
+    ? () => import('./video-to-audio/VideoToAudio') : undefined,
   'audio-trimmer': import.meta.env.DEV || import.meta.env.T4F_TOOL_AUDIO_TRIMMER_AVAILABLE
     ? () => import('./audio-trimmer/AudioTrimmer') : undefined,
   // Publication follows metadata; no additional release switch to remove.

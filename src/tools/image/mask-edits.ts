@@ -7,13 +7,13 @@ export type MaskDirection = 'erase' | 'restore';
 const tileSize = 64;
 export type MaskTile = { key: number; rect: CropRect; values: Mask };
 
-function tileRect(size: Size, x: number, y: number) {
+export function tileRect(size: Size, x: number, y: number) {
   const left = Math.floor(x / tileSize) * tileSize, top = Math.floor(y / tileSize) * tileSize;
   return { key: top / tileSize * Math.ceil(size.width / tileSize) + left / tileSize,
     rect: { x: left, y: top, width: Math.min(tileSize, size.width - left), height: Math.min(tileSize, size.height - top) } };
 }
 
-export function readMaskTile(mask: Mask, stride: number, { key, rect }: Pick<MaskTile, 'key' | 'rect'>): MaskTile {
+export function readMaskTile(mask: Mask | Uint8Array, stride: number, { key, rect }: Pick<MaskTile, 'key' | 'rect'>): MaskTile {
   const values = new Uint8ClampedArray(rect.width * rect.height);
   for (let row = 0; row < rect.height; row++) {
     const start = (rect.y + row) * stride + rect.x;
@@ -22,7 +22,7 @@ export function readMaskTile(mask: Mask, stride: number, { key, rect }: Pick<Mas
   return { key, rect, values };
 }
 
-export function writeMaskTile(mask: Mask, stride: number, { rect, values }: MaskTile) {
+export function writeMaskTile(mask: Mask | Uint8Array, stride: number, { rect, values }: MaskTile) {
   for (let row = 0; row < rect.height; row++) {
     const start = row * rect.width;
     mask.set(values.subarray(start, start + rect.width), (rect.y + row) * stride + rect.x);
@@ -90,7 +90,7 @@ export function unionRect(a: CropRect | undefined, b: CropRect): CropRect {
   return { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y };
 }
 
-function brushSegment(a: PreviewPoint, b: PreviewPoint, brush: Brush, crop: CropRect,
+export function brushSegment(a: PreviewPoint, b: PreviewPoint, brush: Brush, crop: CropRect,
   dab: (x: number, y: number, strength: number) => void): CropRect {
   const radius = brush.size / 2;
   const core = Math.max(0, radius * brush.hardness / 100 - 0.5);
@@ -175,7 +175,7 @@ export function editMaskByColor(mask: Mask, pixels: Uint8ClampedArray, width: nu
   return result;
 }
 
-export function alphaBounds(mask: Mask, sourceAlpha: Mask | undefined, width: number, crop: CropRect): CropRect | undefined {
+export function alphaBounds(mask: Mask | Uint8Array, sourceAlpha: Mask | undefined, width: number, crop: CropRect): CropRect | undefined {
   let xMin = crop.x + crop.width, yMin = crop.y + crop.height, xMax = -1, yMax = -1;
   for (let y = crop.y; y < crop.y + crop.height; y++) {
     for (let x = crop.x; x < crop.x + crop.width; x++) {
