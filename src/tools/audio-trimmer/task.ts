@@ -1,4 +1,4 @@
-import type { AudioError, OutputBlock } from './media';
+import type { AudioError, OutputBlock } from '../media/pcm';
 import type { AudioRequest, AudioResponse, AudioTaskResults } from './protocol';
 
 export class AudioTaskError extends Error {

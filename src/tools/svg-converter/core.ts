@@ -181,55 +181,6 @@ export async function readBitmap(file: File, limits: ImageLimits) {
   catch { return fail("svg-converter.couldNotImportTheImageChooseA"); }
 }
 
-async function nativePixelData(source: ImageSource, signal: AbortSignal) {
-  const type = mime[source.info.format];
-  if (source.info.orientation !== 1 || typeof ImageDecoder === 'undefined' || !await ImageDecoder.isTypeSupported(type)) return;
-  signal.throwIfAborted();
-  const decoder = new ImageDecoder({ type, data: source.blob.stream(), preferAnimation: false });
-  let closed = false;
-  const stop = () => { if (!closed) { decoder.close(); closed = true; } };
-  signal.addEventListener('abort', stop, { once: true });
-  try {
-    const { image } = await decoder.decode({ frameIndex: 0 });
-    try {
-      const rect = image.visibleRect;
-      if (rect?.width !== source.width || rect.height !== source.height || image.displayWidth !== source.width || image.displayHeight !== source.height) return;
-      const data = new Uint8ClampedArray(source.width * source.height * 4);
-      await image.copyTo(data, { format: 'RGBA', colorSpace: 'srgb', rect });
-      signal.throwIfAborted();
-      return new ImageData(data, source.width, source.height);
-    } finally { image.close(); }
-  } catch {
-    signal.throwIfAborted();
-    return undefined;
-  } finally {
-    signal.removeEventListener('abort', stop);
-    stop();
-  }
-}
-
-export async function pixelData(source: ImageSource, size: Size, signal: AbortSignal, exact = false) {
-  if (exact) {
-    const pixels = await nativePixelData(source, signal);
-    if (pixels) return pixels;
-  }
-  const resources = new ImageResources();
-  const bitmap = await decodeChecked(source.blob, source.info, resources, desktopImageLimits);
-  const canvas = resources.canvas(size.width, size.height);
-  try {
-    signal.throwIfAborted();
-    const ctx = canvas.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true });
-    if (!ctx) throw new Error('Canvas unavailable');
-    ctx.imageSmoothingEnabled = size.width !== source.width || size.height !== source.height;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bitmap, 0, 0, size.width, size.height);
-    return ctx.getImageData(0, 0, size.width, size.height);
-  } finally {
-    resources.release(canvas);
-    resources.close(bitmap);
-  }
-}
-
 export function dataUrl(blob: Blob) {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();

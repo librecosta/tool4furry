@@ -1,7 +1,8 @@
 import {
   defaultSelection, type Dimensions, type Failure, type Phase, type RemovalResult,
-  type ResourceProgress, type RunRequest, type Selection, type WorkerMessage,
+  type RunRequest, type Selection, type WorkerMessage,
 } from './protocol';
+import type { ResourceProgress } from '../image/onnx-assets';
 
 export type InferenceState = {
   phase: Phase;

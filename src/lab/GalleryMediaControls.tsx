@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { PauseIcon, PlayIcon } from '@phosphor-icons/react';
+import { playbackTime } from '../tools/media/audio-timing';
+import { IconButton } from '../ui/Button';
+import { Tooltip } from '../ui/Tooltip';
 import previewImage from '../assets/tool-icons/background-remover-128.png?url&no-inline';
 import { ImagePreviewViewport } from '../tools/image/ImagePreviewViewport';
 import { MediaRangeTimeline } from '../ui/MediaRangeTimeline';
@@ -33,19 +37,45 @@ export function GalleryMediaControls(props: GalleryContext) {
   const zh = props.locale === 'zh';
   const [position, setPosition] = useState(2.5);
   const [range, setRange] = useState({ start: 1, end: 5 });
-  const consumers = [[zh ? 'Telegram 贴纸制作' : 'Telegram Sticker Maker', 'telegram-sticker-maker']] as const;
+  const sticker = [zh ? 'Telegram 贴纸制作' : 'Telegram Sticker Maker', 'telegram-sticker-maker'] as const;
+  const [playing, setPlaying] = useState(false);
+  const playLabel = playing ? (zh ? '暂停演示' : 'Pause demo') : (zh ? '播放演示' : 'Play demo');
+
+  // Both examples follow the same silent demo clock.
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      const next = Math.min(position + 0.1, duration);
+      setPosition(next);
+      if (next === duration) setPlaying(false);
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [playing, position]);
+
+  function toggle() {
+    if (position === duration) setPosition(0);
+    setPlaying(!playing);
+  }
+
   return <>
-    <GalleryExample {...props} title={zh ? '播放进度条' : 'Seek Bar'}
-      source={['src/ui/SeekBar.tsx', 'src/ui/MediaControls.module.scss']} consumers={consumers}
-      snippet={'<SeekBar label="Playback position" duration={8} position={time} onSeek={setTime} />'}>
+    <GalleryExample {...props} title={zh ? '播放器与播放进度条' : 'Player / Seek Bar'}
+      source={['src/ui/SeekBar.tsx', 'src/ui/Button.tsx', 'src/ui/MediaControls.module.scss', 'src/tools/media/audio-timing.ts']}
+      consumers={[sticker, [props.t.galleryAudioVideoToText, 'audio-video-to-text']]}
+      snippet={'<IconButton label={playLabel} onClick={toggle}>{playIcon}</IconButton>\n<SeekBar label="Playback position" start={start} duration={end - start}\n  position={time} onSeek={seek} />\n<span>{playbackTime(time, end)}</span>'}>
       <div className={s.seekDemo}>
-        <SeekBar label={zh ? '播放位置' : 'Playback position'} duration={duration} position={position} onSeek={setPosition} />
-        <span>{position.toFixed(2)} / {duration.toFixed(2)} s</span>
+        <Tooltip content={playLabel}>
+          <IconButton label={playLabel} variant="primary" size="compact" onClick={toggle}>
+            {playing ? <PauseIcon weight="fill" size={16} /> : <PlayIcon weight="fill" size={16} />}
+          </IconButton>
+        </Tooltip>
+        <SeekBar className={s.seek} label={zh ? '播放位置' : 'Playback position'} duration={duration} position={position} onSeek={setPosition} />
+        <span className={s.clock}>{playbackTime(position, duration)}</span>
       </div>
     </GalleryExample>
     <GalleryExample {...props} title={zh ? '媒体选区时间轴' : 'Media Range Timeline'}
-      source={['src/ui/MediaRangeTimeline.tsx', 'src/ui/MediaControls.module.scss']} consumers={consumers}
-      snippet={'<MediaRangeTimeline label="Clip timeline" labels={handleLabels} duration={8}\n  position={time} range={range} onSeek={setTime} onRangeChange={setRange}>\n  {thumbnails}\n</MediaRangeTimeline>'}>
+      source={['src/ui/MediaRangeTimeline.tsx', 'src/ui/MediaControls.module.scss']}
+      consumers={[sticker, [props.t.galleryVideoToAudio, 'video-to-audio']]}
+      snippet={'<MediaRangeTimeline label="Clip timeline" labels={handleLabels} duration={8}\n  position={time} range={range} onSeek={setTime} onRangeChange={setRange}>\n  {framesOrWaveform}\n</MediaRangeTimeline>'}>
       <MediaRangeTimeline label={zh ? '片段时间轴' : 'Clip timeline'}
         labels={zh ? { head: '播放头', start: '开始', end: '结束', move: '移动选区' }
           : { head: 'Playhead', start: 'Start', end: 'End', move: 'Move selection' }}

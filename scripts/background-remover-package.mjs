@@ -1,23 +1,20 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream } from 'node:fs';
-import { copyFile, mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { copyFile, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pipeline } from 'node:stream/promises';
+import { acquireModel, digest, hash, maxFileBytes, packageAsset, partBytes, partName } from './model-assets.mjs';
 import { removalAssetBytes } from '../src/tools/background-remover/asset-sizes.mjs';
+import { migan } from '../src/tools/image-object-remover/model.mjs';
 
 const ort = new URL('../node_modules/onnxruntime-web/', import.meta.url);
 const licenses = new URL('../src/tools/background-remover/licenses/', import.meta.url);
 const cache = fileURLToPath(new URL('../.local/background-remover-sources/', import.meta.url));
 export const removalAssetPrefix = '__background-remover';
-export const maxFileBytes = 25_000_000;
-const partBytes = 16 * 1024 * 1024;
+export { maxFileBytes };
 const runtimeVersion = '1.31.1';
-const hash = () => createHash('sha256');
-const hex = bytes => hash().update(bytes).digest('hex');
 
-const modelSources = {
+const objectTool = new URL('../src/tools/image-object-remover/', import.meta.url);
+const backgroundModels = {
   u2netp: {
     name: 'u2netp.onnx',
     sha256: '7f0a4b283b4ff11c256fa9eb98b82a69af3e5e6dd5f187f941ea5379d5a87ed8',
@@ -42,99 +39,19 @@ const runtimeHashes = {
   ],
 };
 
-const noticeFiles = [
-  'NOTICE.txt', 'u2net-upstream-apache-2.0.txt', 'birefnet-studio-mit.txt',
-  'onnxruntime-web-1.31.1-MIT.txt', 'onnxruntime-web-1.31.1-ThirdPartyNotices.txt',
-];
-
-async function digest(path, aggregate) {
-  const sha256 = hash();
-  let bytes = 0;
-  for await (const chunk of createReadStream(path)) {
-    bytes += chunk.length;
-    sha256.update(chunk);
-    aggregate?.update(chunk);
-  }
-  return { bytes, sha256: sha256.digest('hex') };
+// Both editors share the immutable ORT URLs, regardless of the published model subset.
+function inventory(background, objects) {
+  const models = { ...(background && backgroundModels), ...(objects && { migan }) };
+  const notices = [
+    'onnxruntime-web-1.31.1-MIT.txt', 'onnxruntime-web-1.31.1-ThirdPartyNotices.txt',
+    ...(background ? ['NOTICE.txt', 'u2net-upstream-apache-2.0.txt', 'birefnet-studio-mit.txt'] : []),
+  ].map(file => new URL(file, licenses));
+  if (objects) notices.push(new URL('licenses/migan-weights-MIT.txt', objectTool), new URL('licenses/migan-NOTICE.txt', objectTool));
+  return { models, notices };
 }
 
-async function packageAsset(output, source, name, expectedSha256) {
-  const { bytes, sha256 } = await digest(source);
-  if (bytes === 0 || sha256 !== expectedSha256) {
-    throw new Error('Unexpected source bytes: ' + source);
-  }
-
-  const directory = 'immutable/' + sha256;
-  await mkdir(join(output, directory), { recursive: true });
-  const parts = [];
-  const rebuilt = hash();
-  let rebuiltBytes = 0;
-  const sourceFile = bytes < maxFileBytes ? null : await open(source, 'r');
-  try {
-    const stride = sourceFile ? partBytes : bytes;
-    for (let offset = 0; offset < bytes; offset += stride) {
-      const length = Math.min(stride, bytes - offset);
-      const part = partName(name, sourceFile ? parts.length : undefined);
-      const path = directory + '/' + part;
-      const destination = join(output, path);
-      const temporary = destination + '.' + process.pid + '.tmp';
-      let expected = sha256;
-      if (sourceFile) {
-        const buffer = Buffer.allocUnsafe(length);
-        let filled = 0;
-        while (filled < length) {
-          const { bytesRead } = await sourceFile.read(buffer, filled, length - filled, offset + filled);
-          if (!bytesRead) throw new Error('Short source read: ' + source);
-          filled += bytesRead;
-        }
-        expected = hex(buffer);
-        await writeFile(temporary, buffer);
-      } else {
-        await copyFile(source, temporary);
-      }
-      const actual = await digest(temporary, rebuilt);
-      if (actual.bytes !== length || actual.bytes >= maxFileBytes || actual.sha256 !== expected) {
-        throw new Error('Invalid static asset: ' + path);
-      }
-      await rename(temporary, destination);
-      parts.push({ path, ...actual });
-      rebuiltBytes += actual.bytes;
-    }
-  } finally {
-    await sourceFile?.close();
-  }
-  if (rebuiltBytes !== bytes || rebuilt.digest('hex') !== sha256 || (await stat(source)).size !== bytes) {
-    throw new Error('Reassembly differs from source: ' + source);
-  }
-  return { bytes, sha256, parts };
-}
-
-function partName(name, index) {
-  return index === undefined ? name : name + '.part-' + String(index).padStart(2, '0') + '.bin';
-}
-
-export async function acquireBirefnet() {
-  const { name, sha256, url } = modelSources.birefnet;
-  const path = join(cache, sha256 + '-' + name);
-  const cached = await stat(path).catch(error => {
-    if (error.code !== 'ENOENT') throw error;
-  });
-  if (cached) return path;
-
-  await mkdir(cache, { recursive: true });
-  const temporary = path + '.' + process.pid + '.tmp';
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(180_000) });
-    if (!response.ok || !response.body) throw new Error(`HTTP ${response.status} fetching ${url}`);
-    await pipeline(response.body, createWriteStream(temporary, { flags: 'wx' }));
-    assert.deepEqual(await digest(temporary), {
-      bytes: removalAssetBytes.models.birefnet, sha256,
-    }, 'BiRefNet download differs from its pinned identity');
-    await rename(temporary, path);
-  } finally {
-    await rm(temporary, { force: true });
-  }
-  return path;
+export function acquireBirefnet() {
+  return acquireModel(cache, backgroundModels.birefnet, removalAssetBytes.models.birefnet);
 }
 
 function runtimeFiles(backend) {
@@ -142,17 +59,19 @@ function runtimeFiles(backend) {
   return ['ort.' + backend + '.min.mjs', stem + '.mjs', stem + '.wasm'];
 }
 
-export async function packageRemovalAssets(output, birefnetPath) {
+export async function packageRemovalAssets(output, birefnetPath, objects) {
+  const { models: modelSources, notices } = inventory(Boolean(birefnetPath), objects);
   const { version } = JSON.parse(await readFile(new URL('package.json', ort), 'utf8'));
   assert.equal(version, runtimeVersion, 'Unexpected ONNX Runtime Web version');
   const sources = {
     u2netp: fileURLToPath(new URL('../src/tools/background-remover/models/u2netp.onnx', import.meta.url)),
     birefnet: birefnetPath,
+    migan: fileURLToPath(new URL('models/' + migan.name, objectTool)),
   };
   const models = {};
   for (const [id, { name, sha256 }] of Object.entries(modelSources)) {
     models[id] = await packageAsset(output, sources[id], name, sha256);
-    assert.equal(models[id].bytes, removalAssetBytes.models[id], 'Update the model resource size: ' + id);
+    assert.equal(models[id].bytes, modelSources[id].bytes ?? removalAssetBytes.models[id], 'Update the model resource size: ' + id);
   }
 
   const runtime = {};
@@ -164,17 +83,18 @@ export async function packageRemovalAssets(output, birefnetPath) {
   }
 
   await mkdir(join(output, 'licenses'), { recursive: true });
-  await Promise.all(noticeFiles.map(file => copyFile(new URL(file, licenses), join(output, 'licenses', file))));
+  await Promise.all(notices.map(file => copyFile(file, join(output, 'licenses', basename(file.pathname)))));
   // Publish the manifest only after its content-addressed files pass verification.
   const temporary = join(output, 'manifest.' + process.pid + '.tmp');
   await writeFile(temporary, JSON.stringify({ runtimeVersion, models, runtime }, null, 2) + '\n');
   await rename(temporary, join(output, 'manifest.json'));
   const pieces = [...Object.values(models).flatMap(asset => asset.parts),
     ...Object.values(runtime).flatMap(asset => [asset.module, asset.factory, ...asset.wasm.parts])];
-  console.log(`Verified ${pieces.length} Background Remover assets. Largest file: ${Math.max(...pieces.map(part => part.bytes))} bytes.`);
+  console.log(`Verified ${pieces.length} image model assets. Largest file: ${Math.max(...pieces.map(part => part.bytes))} bytes.`);
 }
 
-export async function verifyRemovalAssets(output) {
+export async function verifyRemovalAssets(output, background, objects) {
+  const { models: modelSources, notices } = inventory(background, objects);
   const manifest = JSON.parse(await readFile(join(output, 'manifest.json'), 'utf8'));
   assert.equal(manifest.runtimeVersion, runtimeVersion);
   assert.deepEqual(Object.keys(manifest.models), Object.keys(modelSources));
@@ -199,7 +119,7 @@ export async function verifyRemovalAssets(output) {
   }
 
   for (const [id, { name, sha256 }] of Object.entries(modelSources)) {
-    await verifyAsset(manifest.models[id], name, sha256, removalAssetBytes.models[id]);
+    await verifyAsset(manifest.models[id], name, sha256, modelSources[id].bytes ?? removalAssetBytes.models[id]);
   }
   for (const [backend, [moduleHash, factoryHash, wasmHash]] of Object.entries(runtimeHashes)) {
     const { module, factory, wasm } = manifest.runtime[backend];
@@ -210,13 +130,13 @@ export async function verifyRemovalAssets(output) {
     }
     await verifyAsset(wasm, wasmName, wasmHash, removalAssetBytes.runtime[backend] - module.bytes - factory.bytes);
   }
-  for (const file of noticeFiles) {
-    const path = 'licenses/' + file;
-    assert.deepEqual(await readFile(join(output, path)), await readFile(new URL(file, licenses)), 'License differs: ' + file);
+  for (const file of notices) {
+    const path = 'licenses/' + basename(file.pathname);
+    assert.deepEqual(await readFile(join(output, path)), await readFile(file), 'License differs: ' + file);
     expected.add(path);
   }
   const entries = await readdir(output, { recursive: true, withFileTypes: true });
   const actual = entries.filter(entry => entry.isFile())
     .map(entry => join(entry.parentPath, entry.name).slice(output.length + 1).replaceAll('\\', '/'));
-  assert.deepEqual(actual.sort(), [...expected].sort(), 'Unexpected Background Remover static files');
+  assert.deepEqual(actual.sort(), [...expected].sort(), 'Unexpected image model static files');
 }

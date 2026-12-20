@@ -1,8 +1,13 @@
+import { audioVideoToTextCopy } from './audio-video-to-text-copy';
 import { avatarCropperCopy } from './avatar-cropper-copy';
 import { discordStickerCopy } from './discord-sticker-copy';
 import { fursonaBadgeWorkshopCopy } from './fursona-badge-workshop-copy';
 import { fursonaColorAdvisorCopy } from './fursona-color-advisor-copy';
+import { imageStitcherCopy } from './image-stitcher-copy';
+import { imageObjectRemoverCopy } from './image-object-remover-copy';
+import { pdfToImagesCopy } from './pdf-to-images-copy';
 import { telegramStickerCopy } from './telegram-sticker-copy';
+import { videoToAudioCopy } from './video-to-audio-copy';
 
 export const localizedToolCopy = {
   'telegram-sticker-maker': telegramStickerCopy,
@@ -10,6 +15,11 @@ export const localizedToolCopy = {
   'avatar-cropper': avatarCropperCopy,
   'fursona-color-advisor': fursonaColorAdvisorCopy,
   'fursona-badge-workshop': fursonaBadgeWorkshopCopy,
+  'image-stitcher': imageStitcherCopy,
+  'image-object-remover': imageObjectRemoverCopy,
+  'pdf-to-images': pdfToImagesCopy,
+  'video-to-audio': videoToAudioCopy,
+  'audio-video-to-text': audioVideoToTextCopy,
   "background-remover": {
     "zh-Hant": {
       title: "背景移除",

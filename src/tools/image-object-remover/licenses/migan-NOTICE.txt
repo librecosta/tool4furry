@@ -1,0 +1,18 @@
+MI-GAN Places2 512 fixed core (FP32)
+Copyright (c) 2024 Picsart AI Research (PAIR)
+MIT weights. See migan-weights-MIT.txt in this directory.
+
+https://github.com/Picsart-AI-Research/MI-GAN/tree/2b793c5ece43f4253e32d4afc257120a5deed6f5
+https://huggingface.co/andraniksargsyan/migan/resolve/406830d0fa60666da0071c342ad2fbc8f30c5c64/migan_pipeline_v2.onnx
+Source, 28,079,181 bytes, SHA-256
+6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b
+
+Tool4Furry extracts only the network from /Concat_23_output_0 to
+/model/synthesis/b512/Add_1_output_0, retaining the required constants
+and weights. Dynamic cropping, scaling, normalization and compositing
+are replaced by application code. No retraining or quantization.
+migan-v2-core512.onnx, 28,042,327 bytes, SHA-256
+a3cb76fc977aa9ce7343a9ebec1abd73745b457f750d4534af594f0401467ea4
+
+ONNX Runtime Web 1.31.1 is distributed separately under the accompanying
+onnxruntime-web-1.31.1-MIT.txt and onnxruntime-web-1.31.1-ThirdPartyNotices.txt.

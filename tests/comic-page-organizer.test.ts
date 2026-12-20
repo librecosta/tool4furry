@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { unzipSync } from 'fflate';
-import { ComicSession, archiveEntries, naturalPages } from '../src/tools/comic-page-organizer/session';
+import { naturalPages } from '../src/tools/image-converter/intake';
+import { ComicSession, archiveEntries } from '../src/tools/comic-page-organizer/session';
 import { inspectComic as acceptImage, comicThumbnail, verifyComic } from '../src/tools/comic-page-organizer/source';
 import { desktopComicBudget } from '../src/tools/comic-page-organizer/limits';
 import { desktopImageLimits as limits, zipOutputBytes } from '../src/tools/image/limits';

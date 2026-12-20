@@ -4,8 +4,10 @@ import Regions from 'wavesurfer.js/dist/plugins/regions.js';
 import Timeline from 'wavesurfer.js/dist/plugins/timeline.js';
 import type { Region } from 'wavesurfer.js/dist/plugins/regions.js';
 import { audioTask } from './task';
-import { displayTime, type AudioInfo, type Mode } from './core';
-import type { Peaks } from './media';
+import { displayTime, type AudioInfo } from '../media/audio-timing';
+import { drawPeaks } from '../media/draw-peaks';
+import type { Mode } from './core';
+import type { Peaks } from '../media/pcm';
 import s from './audio.module.scss';
 
 type Props = {
@@ -22,36 +24,6 @@ type Props = {
   onSelect: (start: number, end: number) => void;
   onError: () => void;
 };
-
-function drawPeaks(ctx: CanvasRenderingContext2D, duration: number, overview: Peaks, detail: Peaks | undefined) {
-  const canvas = ctx.canvas;
-  const dpr = canvas.width / (parseFloat(canvas.style.width) || canvas.width);
-  const left = parseFloat(canvas.style.left);
-  const width = canvas.closest('[part="wrapper"]')?.clientWidth || canvas.width / dpr;
-  if (!width || !dpr) return;
-  const center = canvas.height / 2;
-  const stride = Math.max(2, Math.round(dpr * 3));
-  const scale = duration / width;
-  ctx.beginPath();
-  ctx.lineWidth = Math.max(1, dpr);
-  ctx.strokeStyle = getComputedStyle(canvas).color;
-  for (let x = 0; x < canvas.width; x += stride) {
-    const from = (left + x / dpr) * scale;
-    const to = (left + (x + stride) / dpr) * scale;
-    const peaks = detail && from >= detail.from && to <= detail.to ? detail : overview;
-    const bins = peaks.max.length / (peaks.to - peaks.from);
-    const first = Math.max(0, Math.min(peaks.max.length - 1, Math.floor((from - peaks.from) * bins)));
-    const last = Math.min(peaks.max.length, Math.max(first + 1, Math.ceil((to - peaks.from) * bins)));
-    let min = 0, max = 0;
-    for (let index = first; index < last; index++) {
-      min = Math.min(min, peaks.min[index]);
-      max = Math.max(max, peaks.max[index]);
-    }
-    ctx.moveTo(x + 0.5, center - Math.max(max * center * 0.9, 0.6));
-    ctx.lineTo(x + 0.5, center - Math.min(min * center * 0.9, -0.6));
-  }
-  ctx.stroke();
-}
 
 export function Waveform(props: Props) {
   const { file, info, overview, zoom, start, end, mode, position, label } = props;
@@ -79,7 +51,13 @@ export function Waveform(props: Props) {
     const instance = WaveSurfer.create({
       container, peaks: [overview.max], duration, plugins: [plugin, timeline], height: 152,
       cursorColor: 'var(--t4f-text-primary)', progressColor: progressColor(), cursorWidth: 2, autoScroll: false,
-      renderFunction: (_, ctx) => drawPeaks(ctx, info.frames, overview, detail),
+      renderFunction: (_, ctx) => {
+        const canvas = ctx.canvas;
+        const dpr = canvas.width / (parseFloat(canvas.style.width) || canvas.width);
+        const left = parseFloat(canvas.style.left);
+        const width = canvas.closest('[part="wrapper"]')?.clientWidth || canvas.width / dpr;
+        drawPeaks(ctx, info.frames, overview, width, dpr, left, detail);
+      },
     });
     wave.current = instance;
     function detailWindow(visibleStart: number, visibleEnd: number) {

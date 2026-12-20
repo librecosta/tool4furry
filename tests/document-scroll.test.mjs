@@ -91,6 +91,22 @@ describe('static document dock', () => {
     expect(p.w.scrollTo).toHaveBeenCalledTimes(1);
     p.dom.window.close();
   });
+  it('keeps overlapping editor controls usable and returns when the dock clears the editor', () => {
+    const p = page();
+    const editor = p.w.document.querySelector('main');
+    editor.setAttribute('data-avoid-document-dock', '');
+    p.button.getBoundingClientRect = () => ({ left: 314, right: 370, top: 756, bottom: 812 });
+    editor.getBoundingClientRect = () => ({ left: 12, right: 378, top: 500, bottom: 930 });
+    p.geometry({ y: 400 });
+    expect(p.button.inert).toBe(true);
+    editor.getBoundingClientRect = () => ({ left: 12, right: 378, top: 200, bottom: 630 });
+    p.geometry({ y: 700 });
+    expect(p.button.inert).toBe(false);
+    editor.getBoundingClientRect = () => ({ left: 12, right: 300, top: 500, bottom: 930 });
+    p.geometry({ y: 400 });
+    expect(p.button.inert).toBe(false);
+    p.dom.window.close();
+  });
   it('returns to the top and yields to manual scroll input', () => {
     const p = page();
     p.geometry({ y: 1000 });

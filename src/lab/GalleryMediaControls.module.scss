@@ -4,13 +4,21 @@
   }
 
   .seekDemo {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--t4f-space-12);
   }
 
-  .seekDemo span, .demoTime {
+  .seek { flex: 1 0 6rem; }
+
+  .clock {
+    margin-inline-start: auto;
+    white-space: pre;
+    font-family: var(--t4f-font-mono);
+  }
+
+  .clock, .demoTime {
     font-size: .8125rem;
     font-variant-numeric: tabular-nums;
     color: var(--t4f-text-secondary);

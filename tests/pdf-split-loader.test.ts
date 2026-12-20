@@ -2,9 +2,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { File } from 'node:buffer';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
-import { openPreview } from '../src/tools/pdf-split/preview-engine';
+import { openPdf } from '../src/tools/pdf/open';
 vi.mock('pdfjs-dist', () => ({ getDocument: vi.fn(), GlobalWorkerOptions: {} }));
-vi.mock('../src/tools/pdf-split/preview-assets', () => ({ PdfBinaryData: class {} }));
+vi.mock('../src/tools/pdf/assets', () => ({ PdfBinaryData: class {} }));
 beforeEach(() => vi.clearAllMocks());
 
 it('reads independent bytes for the worker and configures a local Vite worker URL', async () => {
@@ -19,7 +19,7 @@ it('reads independent bytes for the worker and configures a local Vite worker UR
     structuredClone(data, { transfer: [data.buffer] });
     return { promise: Promise.resolve({}), destroy } as unknown as ReturnType<typeof getDocument>;
   });
-  const session = await openPreview(file as unknown as globalThis.File, new AbortController().signal);
+  const session = await openPdf(file as unknown as globalThis.File, new AbortController().signal, 'preview');
   expect(bytes.byteLength).toBe(7); expect((await file.arrayBuffer()).byteLength).toBe(7);
   expect(GlobalWorkerOptions.workerSrc).toContain('pdf.worker.min.mjs');
   expect(GlobalWorkerOptions.workerSrc).not.toMatch(/^https?:/);
@@ -30,14 +30,14 @@ it('destroys a loading document on abort and does not deliver a stale session', 
   let reject!: (error: Error) => void;
   const destroy = vi.fn(async () => { reject(new Error('Loading cancelled')); });
   vi.mocked(getDocument).mockReturnValue({ promise: new Promise((_, no) => { reject = no; }), destroy } as unknown as ReturnType<typeof getDocument>);
-  const output = openPreview(new File(['pdf'], 'f.pdf') as unknown as globalThis.File, controller.signal);
+  const output = openPdf(new File(['pdf'], 'f.pdf') as unknown as globalThis.File, controller.signal, 'preview');
   const rejected = expect(output).rejects.toThrow('Loading cancelled');
   await vi.waitFor(() => expect(getDocument).toHaveBeenCalled());
   controller.abort(); await rejected; expect(destroy).toHaveBeenCalled();
 });
-it('ships complete Apache-2.0, CMap, font and codec notices with the private tool', () => {
+it('ships complete Apache-2.0, CMap, font and codec notices with the shared PDF renderer', () => {
   const text = (path: string) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
-  const notice = text('src/tools/pdf-split/pdfjs.NOTICE.txt');
+  const notice = text('src/tools/pdf/pdfjs.NOTICE.txt');
   const base = 'node_modules/pdfjs-dist/';
   const licenses = ['LICENSE', ...['cmaps','standard_fonts','wasm'].flatMap(dir => readdirSync(base + dir).filter(n => /^LICENSE/.test(n)).map(n => dir + '/' + n))];
   for (const file of licenses) expect(notice).toContain(text(base + file));

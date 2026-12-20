@@ -15,7 +15,7 @@ it('names each Images to PDF download independently without a source prefix or n
   expect(name('images', '', local)).toBe('images-20261104-204712-123-2.pdf');
 });
 it.each([
-  ['document.pdf', 'document'], ['我的文档.PDF', '我的文档'], ['report.final.v2.pdf', 'report.final.v2'],
+  ['document.pdf', 'document'], ['我的文档.PDF', '我的文档'], ['aux.report.pdf', 'document'], ['report.final.v2.pdf', 'report.final.v2'],
   ['插画🐾.pdf', '插画🐾'], ['../a\\b:<c>|?*\u0000\u0085.Pdf', 'abc'], [' .pdf', 'document'], ['...pdf', 'document'],
 ])('sanitizes the source stem %s while preserving reasonable Unicode', (source, stem) => {
   expect(createPdfDownloadNamer()('extracted', source, local)).toBe(`${stem}-extracted-20261104-204712-123.pdf`);
