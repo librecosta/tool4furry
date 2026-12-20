@@ -13,10 +13,10 @@ import { useTemporaryPan } from '../image/use-temporary-pan';
 import { decodeChecked } from '../image/browser-codec';
 import { ImageResources } from '../image/resources';
 import { fullCrop, type CropRect } from '../image-resize-crop/geometry';
-import { cellAt, fitFor, place, rotatedSize, type Plan, type Settings } from './layout';
+import { cellAt, coverFrame, fitFor, place, reframe, rotatedSize, type Plan, type Settings } from './layout';
 import type { History, Material } from './materials';
 import type { Labels } from './messages';
-import type { Edit } from './PhotoEditor';
+import type { Edit, EditChange } from './PhotoEditor';
 import { background, intersects, paint } from './render';
 import { Thumbnail } from './Track';
 import { usePhotoDrag } from './use-photo-drag';
@@ -34,7 +34,7 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
   dropRef: RefObject<GalleryDrop | null>; reorder: (id: string, to: number, swap: boolean) => void;
   t: Labels; plan: Plan; photos: Material[]; index: number; settings: Settings;
   select: (index: number) => void; reveal?: { id: string }; edit?: Edit;
-  begin: (type: Edit['type'], index: number) => void; update: (changes: Material[]) => void;
+  begin: (type: Edit['type'], index: number) => void; update: (changes: EditChange) => void;
   busy: boolean; history: History; step: (direction: 'undo' | 'redo') => void;
 }) {
   const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
@@ -46,6 +46,8 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
   const [box, setBox] = useState<CropRect>();
   const active = plan.items[index];
   const current = photos[index], cropping = edit?.type === 'crop', framing = edit?.type === 'frame';
+  const frame = framing && coverFrame(current, active.cell);
+  const movable = frame && (frame.x > 0 || frame.y > 0);
   const initialPhoto = useRef(current.id);
   const strip = settings.layout === 'vertical' || settings.layout === 'horizontal';
   const vertical = settings.layout === 'vertical';
@@ -57,15 +59,16 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
   const fit = fitScale(art, available), range = zoomRange(fit);
   const fitWidth = available.width / width, fitHeight = available.height / height;
   const tall = fitWidth > fitHeight * 2, wide = fitHeight > fitWidth * 2;
+  // Allow edge cells to sit in the middle of the viewport while framing.
+  const panViewport = framing ? { width: 0, height: 0 } : size;
   const at = (scale: number, point: Point) => constrain({ scale,
-    x: (width / 2 - point.x) * scale, y: (height / 2 - point.y) * scale }, art, size);
-  const focus = (rect: CropRect) => at(Math.min(4, fitScale(rect, available) * .9), middle(rect));
+    x: (width / 2 - point.x) * scale, y: (height / 2 - point.y) * scale }, art, panViewport);
   function seamAt(i: number) {
     const a = plan.items[i].cell, b = plan.items[i + 1].cell;
     return vertical ? (a.y + a.height + b.y) / 2 : (a.x + a.width + b.x) / 2;
   }
   function initial() {
-    if (framing && active.cell.width && active.cell.height) return focus(active.cell);
+    if (framing && active.cell.width && active.cell.height) return at(Math.min(4, fitScale(active.cell, available) * .76), middle(active.cell));
     if (edit?.type === 'seam') {
       const seam = seamAt(edit.index);
       return at(vertical ? fitWidth : fitHeight, vertical ? { x: width / 2, y: seam } : { x: seam, y: height / 2 });
@@ -76,7 +79,7 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
     }
     return { ...origin, scale: fit };
   }
-  const shown = view ? constrain(view, art, size) : initial();
+  const shown = view ? constrain(view, art, panViewport) : initial();
   const { scale } = shown;
   const left = center.x + shown.x - width * scale / 2, top = center.y + shown.y - height * scale / 2;
   const sourceAt = (p: Point) => ({ x: (p.x + center.x - left) / scale, y: (p.y + center.y - top) / scale });
@@ -149,19 +152,36 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
     ctx.scale(scale, scale);
     ctx.fillStyle = background(settings);
     ctx.fillRect(0, 0, width, height);
+    const bitmap = (p: Material) => detail?.photo === p.source && detail.image.width ? detail.image : p.preview;
     const items = cropping ? [place({ ...current, crop: fullCrop(art) }, fullCrop(art), 'natural', 0)] : plan.items;
     items.forEach((item, i) => {
       if (!intersects(item.draw, visible)) return;
       const p = cropping ? current : photos[i];
-      const image = detail?.photo === p.source && detail.image.width ? detail.image : p.preview;
       ctx.globalAlpha = sort.source?.from === i ? .36 : 1;
-      paint(ctx, item, image, p);
+      paint(ctx, item, bitmap(p), p);
       ctx.globalAlpha = 1;
     });
-  }, [current, plan, detail, left, top, scale, size, cropping, settings, sort.source]);
+    if (frame) {
+      const c = active.cell;
+      // Only the viewport gets the dimmed continuation of the current crop.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(visible.x, visible.y, visible.width, visible.height);
+      ctx.roundRect(c.x, c.y, c.width, c.height, active.radius);
+      ctx.clip('evenodd');
+      ctx.fillStyle = 'rgba(12, 14, 28, .58)';
+      ctx.fillRect(visible.x, visible.y, visible.width, visible.height);
+      const { bounds } = frame;
+      ctx.fillStyle = '#151724';
+      ctx.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+      ctx.globalAlpha = .52;
+      paint(ctx, place(current, bounds, 'natural', 0), bitmap(current), current);
+      ctx.restore();
+    }
+  }, [current, plan, detail, left, top, scale, size, cropping, framing, settings, sort.source]);
 
   function move(factor: number, from = origin, to = from) {
-    const next = constrain(zoomAndPan(shown, factor, range, from, to), art, size);
+    const next = constrain(zoomAndPan(shown, factor, range, from, to), art, panViewport);
     if (next.x === shown.x && next.y === shown.y && next.scale === scale) return false;
     setView(next);
     return true;
@@ -174,12 +194,14 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
     host.current?.removeAttribute('data-moving');
   };
   const pan = useTemporaryPan(host, cancelGesture);
-  // Before the first click there may be no focused control to receive Space.
+  // Space over the canvas also works after using a framing button.
   useEffect(() => {
     const node = host.current!;
     function space(e: KeyboardEvent) {
       if (e.key !== ' ' || e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
-      if (e.target !== document.body && e.target !== node.closest('section')) return;
+      const shell = node.closest('section');
+      const frameControl = framing && e.target instanceof HTMLButtonElement && shell?.contains(e.target);
+      if (e.target !== document.body && e.target !== shell && !frameControl) return;
       if (!node.matches(':hover') || node.closest('[inert]') || node.querySelector('button:hover')) return;
       e.preventDefault();
       node.focus({ preventScroll: true });
@@ -187,10 +209,12 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
     }
     document.addEventListener('keydown', space);
     return () => document.removeEventListener('keydown', space);
-  }, [pan.hold]);
+  }, [pan.hold, framing]);
   usePreviewWheel(host, (factor, point, event) => {
-    if (framing && !pan.active.current) {
-      update([{ ...current, focus: { ...current.focus, zoom: clamp(current.focus.zoom * factor, 1, 5) } }]);
+    if (framing) {
+      host.current?.focus({ preventScroll: true });
+      const anchor = sourceAt(point);
+      update(p => reframe(p, active.cell, p.focus.zoom * factor, anchor));
       return true;
     }
     if (!event.ctrlKey && !event.metaKey && !edit && (tall || wide)) {
@@ -198,7 +222,7 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
       return move(1, origin, tall ? { x: 0, y: delta } : { x: delta, y: 0 });
     }
     return move(factor, point);
-  });
+  }, framing);
   function position(e: PointerEvent<HTMLDivElement>) {
     return previewPoint(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY);
   }
@@ -209,7 +233,7 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = position(e);
     points.current.set(e.pointerId, p);
-    const moving = pan.active.current || e.button === 1 || points.current.size > 1;
+    const moving = pan.active.current || e.button === 1 || (points.current.size > 1 && !framing);
     if (moving) { setBox(undefined); sort.cancel(); sort.suppress.current = true; }
     start.current = sourceAt(p);
     const hit = moving || edit ? -1 : cellAt(plan, start.current);
@@ -219,7 +243,7 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
       return;
     }
     action.current = moving ? 'move' : cropping ? 'crop' : framing ? 'frame' : 'move';
-    if (action.current === 'move') e.currentTarget.setAttribute('data-moving', '');
+    if (action.current === 'move' || movable) e.currentTarget.setAttribute('data-moving', '');
   }
   function drag(e: PointerEvent<HTMLDivElement>) {
     if (!points.current.has(e.pointerId)) {
@@ -235,7 +259,8 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
       sort.suppress.current = true;
       e.currentTarget.setAttribute('data-moving', '');
     }
-    if (action.current === 'move') move(from.span && to.span ? to.span / from.span : 1, from, to);
+    const factor = from.span && to.span ? to.span / from.span : 1;
+    if (action.current === 'move') move(factor, from, to);
     if (action.current === 'crop') {
       const a = start.current, b = sourceAt(to);
       const x = clamp(Math.round(Math.min(a.x, b.x)), 0, width - 1), y = clamp(Math.round(Math.min(a.y, b.y)), 0, height - 1);
@@ -243,14 +268,12 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
         height: clamp(Math.round(Math.max(a.y, b.y)) - y, 1, height - y) });
     }
     if (action.current === 'frame') {
-      const { crop, focus } = current;
-      const factor = Math.max(active.draw.width / crop.width, active.draw.height / crop.height) * focus.zoom;
-      const dx = scale * (crop.width * factor - active.draw.width), dy = scale * (crop.height * factor - active.draw.height);
-      update([{ ...current, focus: { zoom: focus.zoom, x: dx > .01 ? clamp(focus.x - (to.x - from.x) / dx, 0, 1) : focus.x,
-        y: dy > .01 ? clamp(focus.y - (to.y - from.y) / dy, 0, 1) : focus.y } }]);
+      const a = sourceAt(from), b = sourceAt(to);
+      update(p => reframe(p, active.cell, p.focus.zoom * factor, a, b));
     }
   }
   function up(e: PointerEvent<HTMLDivElement>) {
+    if (action.current === 'frame' && points.current.has(e.pointerId)) drag(e);
     if (!points.current.delete(e.pointerId) || points.current.size) return;
     if (action.current === 'photo') {
       const clicked = sort.release(e.clientX, e.clientY);
@@ -278,7 +301,7 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
   return <>
     <div ref={host} role="region" aria-label={t.viewport} tabIndex={0} className={s.stage}
       aria-description={cropping ? t.cropHint : framing ? t.frameHint : t.panHint} data-edit={edit?.type}
-      data-sorting={!!sort.source || undefined}
+      data-fixed={framing && !movable ? true : undefined} data-sorting={!!sort.source || undefined}
       onPointerLeave={() => sort.hover()} onContextMenu={e => { if (action.current === 'photo') e.preventDefault(); }}
       onPointerDown={down} onPointerMove={drag} onPointerUp={up}
       onPointerCancel={cancelGesture} onLostPointerCapture={e => { if (points.current.has(e.pointerId)) cancelGesture(); }}
@@ -295,7 +318,7 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
       }}
       onBlur={() => { pan.release(); cancelGesture(); }}
       onKeyDown={e => {
-        if (points.current.size && e.key === 'Escape') {
+        if (!framing && points.current.size && e.key === 'Escape') {
           e.preventDefault();
           cancelGesture();
           return;
@@ -308,7 +331,7 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
       <div className={s.paper} style={{ left, top, width: width * scale, height: height * scale }} />
       <canvas ref={canvas} />
       <div className={s.selection} style={{ left: left + selection.x * scale, top: top + selection.y * scale,
-        width: selection.width * scale, height: selection.height * scale }} />
+        width: selection.width * scale, height: selection.height * scale, borderRadius: framing ? active.radius * scale : undefined }} />
       <div className={s.marker} hidden ref={sort.marker} aria-hidden />
       {sort.source && !sort.source.track && photos[sort.source.from] && createPortal(
         <div className={s.ghost} ref={sort.ghost} aria-hidden><Thumbnail photo={photos[sort.source.from]} /></div>,

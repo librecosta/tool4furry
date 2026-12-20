@@ -20,10 +20,10 @@ import { imageAccept, planIntake } from '../image-converter/intake';
 import { fullCrop } from '../image-resize-crop/geometry';
 import type { ToolMode } from '../processing-state';
 import type { ToolProps } from '../types';
-import { centered, fitFor, layout, rotatedSize, rotatePhoto, type Settings } from './layout';
+import { centered, fitFor, layout, rotatedSize, rotatePhoto, sameFocus, type Settings } from './layout';
 import { History, importPhotos, movePhoto, sorted, type Material } from './materials';
 import { stitchMessages } from './messages';
-import { PhotoEditor, type Edit } from './PhotoEditor';
+import { PhotoEditor, type Edit, type EditChange } from './PhotoEditor';
 import { Preview } from './Preview';
 import { exportStitch } from './render';
 import { SettingsPanel } from './SettingsPanel';
@@ -112,11 +112,21 @@ export default function ImageStitcher({ locale }: ToolProps) {
     setSelected(photos[i].id);
     setEdit({ type, index: i, photos });
   }
-  function update(changes: Material[]) {
-    setEdit(prev => prev && { ...prev, photos: prev.photos.map(p => changes.find(c => c.id === p.id) ?? p) });
+  function update(changes: EditChange) {
+    setEdit(prev => {
+      if (!prev) return prev;
+      if (typeof changes !== 'function') {
+        return { ...prev, photos: prev.photos.map(p => changes.find(c => c.id === p.id) ?? p) };
+      }
+      // Multiple pointer or wheel deltas can arrive before React paints.
+      const p = prev.photos[prev.index], focus = changes(p);
+      if (sameFocus(p.focus, focus)) return prev;
+      return { ...prev, photos: prev.photos.with(prev.index, { ...p, focus }) };
+    });
   }
   function finish(apply: boolean) {
-    if (apply && photos !== doc.photos) commit(photos);
+    const changed = edit?.type === 'frame' ? !sameFocus(photo.focus, doc.photos[index].focus) : photos !== doc.photos;
+    if (apply && changed) commit(photos);
     setEdit(undefined);
     shell.current?.focus({ preventScroll: true });
   }
@@ -264,7 +274,7 @@ export default function ImageStitcher({ locale }: ToolProps) {
             dropRef={preview} reorder={reorder} reveal={reveal} select={i => setSelected(photos[i].id)} edit={edit} begin={begin} update={update}
             history={history} step={step} busy={busy} />
         </div>
-        {edit ? <PhotoEditor edit={edit} t={t} across={settings.layout === 'horizontal'} update={update} finish={finish} />
+        {edit ? <PhotoEditor edit={edit} cell={plan.items[index].cell} t={t} across={settings.layout === 'horizontal'} update={update} finish={finish} />
           : <SettingsPanel t={t} advanced={mode === 'advanced'} doc={doc} plan={plan} limits={limits} webp={webp}
             change={change} finish={history.finish} save={save} failed={issue === 'failed'} />}
       </div>

@@ -105,6 +105,13 @@ export function stitchMessages(locale: Locale) {
     cropHint: t('image-stitcher.cropHint'),
     frameHint: t('image-stitcher.frameHint'),
     zoom: t('image-stitcher.zoom'),
+    position: t('image-stitcher.position'),
+    positions: [
+      t('image-stitcher.topLeft'), t('image-stitcher.topCenter'), t('image-stitcher.topRight'),
+      t('image-stitcher.centerLeft'), t('image-stitcher.center'), t('image-stitcher.centerRight'),
+      t('image-stitcher.bottomLeft'), t('image-stitcher.bottomCenter'), t('image-stitcher.bottomRight'),
+    ],
+    resetFrame: t('image-stitcher.resetFrame'),
     previous: t('image-stitcher.previous'),
     next: t('image-stitcher.next'),
   };

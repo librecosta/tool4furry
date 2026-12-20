@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { desktopImageLimits } from '../src/tools/image/limits';
-import { cellAt, centered, defaults, dropTarget, fitFor, forCount, layout, rotatePhoto, trim, type Photo } from '../src/tools/image-stitcher/layout';
+import { cellAt, centered, coverFrame, defaults, dropTarget, fitFor, forCount, layout, place, reframe, rotatePhoto, trim, type Photo } from '../src/tools/image-stitcher/layout';
 import { History, movePhoto, sorted, type Material } from '../src/tools/image-stitcher/materials';
 import { intersects, suggestedScale } from '../src/tools/image-stitcher/render';
 import { templates } from '../src/tools/image-stitcher/templates';
@@ -95,6 +95,60 @@ describe('stitch geometry', () => {
       { x: 0, y: 0, width: 200, height: 100 }, { x: 210, y: 0, width: 50, height: 100 },
       { x: 105, y: 110, width: 50, height: 100 },
     ]);
+  });
+});
+
+describe('cover framing', () => {
+  const cell = { x: 360, y: 30, width: 360, height: 360 };
+  const origin = { x: 0, y: 0 };
+  const wide = photo('B', 1920, 1080), square = photo('D', 900, 900);
+  const sample = (p: Photo) => place(p, cell, 'cover', 0).sample;
+
+  it('reaches either edge at base zoom and responds immediately to reverse motion', () => {
+    for (const axis of ['x', 'y'] as const) {
+      const p = axis === 'x' ? wide : shots[0];
+      const drag = (p: Photo, pixels: number) => ({
+        ...p, focus: reframe(p, cell, 1, origin, { x: pixels, y: pixels }),
+      });
+      const first = drag(p, 500), last = drag(first, -500);
+      expect(sample(first)).toEqual({ x: 0, y: 0, width: 1080, height: 1080 });
+      expect(sample(last)[axis]).toBe(840);
+      expect(sample(drag(last, 10))[axis]).toBeCloseTo(810);
+    }
+    expect(reframe(square, cell, 1, origin, cell)).toEqual(centered);
+  });
+
+  it('anchors zoom at the pointer, the cell center or a moving pinch midpoint', () => {
+    const anchor = { x: cell.x + 72, y: cell.y + 90 };
+    const zoomed = { ...wide, focus: reframe(wide, cell, 2, anchor) };
+    const before = sample(wide), after = sample(zoomed);
+    expect(after.x + after.width * .2).toBeCloseTo(before.x + before.width * .2);
+    expect(after.y + after.height * .25).toBeCloseTo(before.y + before.height * .25);
+    const pinched = sample({ ...wide, focus: reframe(wide, cell, 2, anchor, { ...anchor, x: anchor.x + 10 }) });
+    expect(pinched.x).toBeCloseTo(after.x - 15);
+    const closer = sample({ ...zoomed, focus: reframe(zoomed, cell, 3) });
+    expect(closer.x + closer.width / 2).toBeCloseTo(after.x + after.width / 2);
+    expect(closer.y + closer.height / 2).toBeCloseTo(after.y + after.height / 2);
+    expect(reframe(zoomed, cell, .1, anchor)).toEqual(centered);
+  });
+
+  it('samples all nine positions at 200% without leaking framing into contain', () => {
+    for (const x of [0, .5, 1]) for (const y of [0, .5, 1]) {
+      const p = { ...square, focus: { x, y, zoom: 2 } };
+      expect(sample(p)).toEqual({ x: 450 * x, y: 450 * y, width: 450, height: 450 });
+      expect(place(p, cell, 'contain', 0).sample).toEqual(square.crop);
+    }
+  });
+
+  it('drags along the rotated crop and preserves the same source through a template switch', () => {
+    const p = rotatePhoto(trim(wide, 'left', 120), 1);
+    const moved = { ...p, focus: reframe(p, cell, 1, origin, { x: 0, y: -240 }) };
+    expect(sample(moved)).toEqual({ x: 840, y: 0, width: 1080, height: 1080 });
+    const collage = layout([moved, square], { ...defaults, layout: 'layouts', width: 900 });
+    const item = collage.items[0];
+    expect(item.sample.x + item.sample.width).toBeCloseTo(1920);
+    expect(coverFrame(moved, item.cell).bounds.height).toBeGreaterThan(item.cell.height);
+    expect(place(moved, cell, 'natural', 0).sample.x).toBe(120);
   });
 });
 
