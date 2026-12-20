@@ -13,8 +13,7 @@ export async function openPdf(file: File, signal: AbortSignal, purpose: 'preview
   signal.throwIfAborted();
   const data = new Uint8Array(await file.arrayBuffer());
   signal.throwIfAborted();
-  // Use a fresh cache key for browsers that cached the worker as octet-stream for a year.
-  GlobalWorkerOptions.workerSrc = import.meta.env.PROD ? `${workerUrl}?module` : workerUrl;
+  GlobalWorkerOptions.workerSrc = workerUrl;
   const task = getDocument({ data, useWorkerFetch: false,
     BinaryDataFactory: PdfBinaryData, stopAtErrors: true, enableXfa: false,
     // Split needs only screen previews. For image export let PDF.js use its

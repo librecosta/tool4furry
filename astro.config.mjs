@@ -152,6 +152,18 @@ export default defineConfig({
       backgroundRemoverDevAssets,
       transcriptionAssets(region),
       {
+        // Keep PDF.js byte-for-byte intact, with a fresh URL that serves as JavaScript on both hosts.
+        name: 'pdf-worker-extension',
+        apply: 'build',
+        outputOptions(options) {
+          const original = options.assetFileNames;
+          options.assetFileNames = asset => {
+            if (asset.names.includes('pdf.worker.min.mjs')) return '_astro/pdf.worker.[hash].js';
+            return typeof original === 'function' ? original(asset) : original;
+          };
+        },
+      },
+      {
         // The shared icon map is imported by the site shell in both builds.
         name: 'exclude-unavailable-tool-icons',
         apply: 'build',
