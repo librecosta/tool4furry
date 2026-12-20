@@ -5,6 +5,7 @@ import { InlineAlert } from '../../ui/InlineAlert';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { SelectField } from '../../ui/SelectField';
 import { SliderField } from '../../ui/SliderField';
+import { Tooltip } from '../../ui/Tooltip';
 import { SwitchField } from '../../ui/SwitchField';
 import type { ImageLimits } from '../image/limits';
 import type { NativeImageFormat } from '../image/types';
@@ -69,9 +70,12 @@ export function SettingsPanel({ doc, plan, t, advanced, webp, limits, change, fi
       items={[named('layout'), named('style'), named('export')]} onValueChange={setTab} />}
     {(!advanced || tab === 'layout') && <>
       <div className={s.kinds} role="group" aria-label={t.layout}>
-        {layouts.map(([value, Icon]) => <button key={value} type="button" disabled={value === 'layouts' && !choices.length}
-          aria-pressed={kind === value} onClick={() => choose(value)}>
-          <Icon size={22} weight={kind === value ? 'duotone' : 'regular'} aria-hidden />{t[value]}</button>)}
+        {layouts.map(([value, Icon]) => {
+          const button = <button key={value} type="button" disabled={value === 'layouts' && !choices.length}
+            aria-pressed={kind === value} onClick={() => choose(value)}>
+            <Icon size={22} weight={kind === value ? 'duotone' : 'regular'} aria-hidden />{t[value]}</button>;
+          return value === 'justified' ? <Tooltip key={value} content={t.justifiedHint}>{button}</Tooltip> : button;
+        })}
       </div>
       {collage && <div className={s.templates} role="group" aria-label={t.template}>
         {choices.map((v, i) => <button type="button" key={v.id} aria-label={`${t.template} ${i + 1}`}

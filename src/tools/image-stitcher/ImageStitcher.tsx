@@ -198,7 +198,7 @@ export default function ImageStitcher({ locale }: ToolProps) {
     if (direction) { e.preventDefault(); step(direction); }
   }
 
-  return <section ref={shell} tabIndex={-1} aria-label={t.workspace} className={s.shell} onKeyDown={shortcut}
+  return <section ref={shell} data-avoid-document-dock="" tabIndex={-1} aria-label={t.workspace} className={s.shell} onKeyDown={shortcut}
     onDragOver={e => { if (photo && e.dataTransfer.types.includes('Files')) e.preventDefault(); }}
     onDrop={e => {
       if (!photo || !e.dataTransfer.files.length) return;

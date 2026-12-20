@@ -18,6 +18,8 @@
 
 ## Metadata and image collections
 
+[Image Stitcher](../src/tools/image-stitcher/) reads images locally. Preview and export share a browser-computed layout, including manual seam trims and per-image framing. The browser generates the download on the device. PNG can stream in strips where compression streams are available. Browser codecs, pixel budgets and device memory limit output dimensions.
+
 [EXIF Metadata](../src/tools/exif-metadata/) supports read-only inspection and an explicit cleaning action. The verified cleaner preserves necessary orientation and supported color descriptors while removing recognized metadata. It reports unsupported/unsafe structures. The Converter's opt-in author/copyright path is explicitly narrower than general metadata preservation. [Metadata delivery tests](../tests/converter-metadata-delivery.test.ts) exercise the relevant encoding and roundtrip cases.
 
 [Comic Page Organizer](../src/tools/comic-page-organizer/) owns stable page order, selection, naming, thumbnail tasks and export snapshots. ZIP/CBZ preserves original bytes by default, which can preserve source metadata. An explicit format choice re-encodes and verifies each page. PDF follows its own embedding/rendering rules. Large archive output can stream with bounded memory, user-selected destination, cancellation and commit checks. Consult its definition and tests for actual limits and formats.

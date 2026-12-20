@@ -46,6 +46,7 @@ export function stitchMessages(locale: Locale) {
     horizontal: t('image-stitcher.horizontal'),
     grid: t('image-stitcher.grid'),
     justified: t('image-stitcher.justified'),
+    justifiedHint: t('image-stitcher.justifiedHint'),
     layouts: t('image-stitcher.layouts'),
     template: t('image-stitcher.template'),
     sizing: t('image-stitcher.sizing'),

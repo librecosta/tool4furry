@@ -284,6 +284,23 @@ const topics = {
 
 type ToolKeywords = readonly [keyof typeof topics, ...string[]] | Localized<string>;
 const tools: Readonly<Partial<Record<string, ToolKeywords>>> = {
+  'image-stitcher': {
+    en: 'image stitcher, combine images, merge images online, photo joiner, stitch screenshots, side by side photos, photo collage maker, photo grid maker, vertical image stitcher',
+    zh: '图片拼接, 在线拼图, 图片合并, 长图拼接, 截图拼接, 照片拼图, 九宫格拼图, 横向拼接, 纵向拼接, 多图合并, 图片拼贴',
+    'zh-Hant': '圖片拼接, 線上拼圖, 合併圖片, 長截圖, 截圖拼接, 並排照片, 九宮格拼圖, 相片拼貼',
+    ja: '画像結合, 画像をつなげる, スクショ結合, 縦長画像, 写真を横に並べる, 写真コラージュ, 写真9枚のグリッド, 画像連結',
+    ko: '이미지 합치기, 사진 이어 붙이기, 스크린샷 합치기, 긴 이미지 만들기, 사진 나란히 배치, 사진 콜라주, 사진 9장 콜라주, 사진 격자',
+    es: 'unir imágenes, juntar fotos online, unir capturas de pantalla, foto al lado de otra, collage de fotos, rejilla de fotos, unir imágenes en vertical',
+    'pt-BR': 'juntar imagens, unir fotos online, juntar prints, captura de tela longa, fotos lado a lado, colagem de fotos, grade de fotos, juntar fotos na vertical',
+    de: 'Bilder zusammenfügen, Fotos online verbinden, Screenshots zusammenfügen, langer Screenshot, Bilder nebeneinander, Fotocollage erstellen, Fotoraster',
+    fr: 'assembler des images, fusionner des photos en ligne, réunir des captures d’écran, photos côte à côte, collage photo, grille de photos, longue capture',
+    ru: 'объединить изображения, склеить фото онлайн, длинный скриншот, соединить скриншоты, два фото рядом, фотоколлаж, сетка из фотографий',
+    it: 'unire immagini, affiancare foto, unire screenshot online, immagine lunga, collage di foto, griglia di foto, unire foto in verticale',
+    nl: 'afbeeldingen samenvoegen, foto’s naast elkaar, screenshots aan elkaar plakken, lange schermafbeelding, fotocollage maken, fotoraster, foto’s onder elkaar',
+    pl: 'łączenie zdjęć, łączenie obrazów online, sklejanie zrzutów ekranu, długi zrzut, zdjęcia obok siebie, kolaż zdjęć, siatka zdjęć',
+    tr: 'görsel birleştirme, fotoğraf birleştirme, uzun ekran görüntüsü, ekran görüntülerini birleştirme, yan yana fotoğraf, kolaj yapma, fotoğraf ızgarası',
+    id: 'gabung gambar, gabungkan foto online, sambung tangkapan layar, screenshot panjang, foto berdampingan, kolase foto, kisi foto, gabung foto vertikal',
+  },
   'image-object-remover': {
     en: 'AI object remover, image object remover, remove unwanted objects, remove people from photos, remove text from image, watermark remover, image inpainting, photo cleanup',
     zh: '图片物体消除, AI消除笔, 图片去杂物, 照片去路人, 图片去文字, 图片去水印, 图片修复, 污点修复, 在线消除笔, AI图片修复',

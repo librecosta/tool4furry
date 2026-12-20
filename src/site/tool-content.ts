@@ -11,6 +11,7 @@ import { imageResizeCropContent } from './image-resize-crop-content';
 import { paletteExtractorContent } from './palette-extractor-content';
 import { imageCompressorContent, comicPageOrganizerContent, imageWatermarkContent, exifMetadataContent } from './image-basics-content';
 import { localizedToolSeo } from './localized/tool-seo';
+import { imageStitcherContent } from './localized/image-stitcher-seo';
 import { imageObjectRemoverContent } from './localized/image-object-remover-seo';
 import { pdfToImagesContent } from './localized/pdf-to-images-seo';
 import { audioVideoToTextContent } from './localized/audio-video-to-text-seo';
@@ -39,6 +40,7 @@ export type ToolContentMap = Readonly<
 const sourceContents: ToolContentMap = {
   ...generalToolboxContent,
   'pdf-to-images': pdfToImagesContent,
+  'image-stitcher': imageStitcherContent,
   'image-object-remover': imageObjectRemoverContent,
   'background-remover': backgroundRemoverContent,
   'telegram-sticker-maker': telegramStickerContent,
@@ -106,6 +108,8 @@ export function assertPublishedContent(
 const relatedToolPriority: Readonly<Record<string, readonly string[]>> = {
   'discord-to-telegram-sticker': ['telegram-sticker-maker'],
   'telegram-sticker-maker': ['discord-to-telegram-sticker'],
+  'image-stitcher': ['image-resize-crop', 'image-converter', 'image-compressor'],
+  'image-resize-crop': ['image-stitcher'],
   'image-object-remover': ['background-remover', 'image-converter', 'image-resize-crop'],
   'background-remover': ['image-object-remover'],
   'pdf-to-images': ['images-to-pdf', 'pdf-split', 'image-converter'],
