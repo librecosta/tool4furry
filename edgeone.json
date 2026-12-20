@@ -20,6 +20,10 @@
       ]
     },
     {
+      "source": "/_astro/*.mjs",
+      "headers": [{ "key": "Content-Type", "value": "text/javascript" }]
+    },
+    {
       "source": "/__background-remover/manifest.json",
       "headers": [{ "key": "Cache-Control", "value": "no-store" }]
     },
