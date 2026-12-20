@@ -67,8 +67,10 @@ const stickerTools = [
 ].filter(([id]) => published.some(tool => tool.id === id));
 const removalModelsAvailable = published.some(tool =>
   ['background-remover', 'telegram-sticker-maker', 'fursona-badge-workshop'].includes(tool.id));
-if (removalModelsAvailable) await verifyRemovalAssets(resolve(root, removalAssetPrefix));
-else assert.deepEqual(removalAssets, [], 'Model assets require a published tool with background removal');
+const objectModelAvailable = published.some(tool => tool.id === 'image-object-remover');
+if (removalModelsAvailable || objectModelAvailable)
+  await verifyRemovalAssets(resolve(root, removalAssetPrefix), removalModelsAvailable, objectModelAvailable);
+else assert.deepEqual(removalAssets, [], 'Model assets require a published image model consumer');
 if (!removalModelsAvailable && !stickerTools.length)
   assert(!files.some(file => /(?:color|inference)\.worker/.test(file)),
     'Shared Workers require a published consumer');

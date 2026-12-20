@@ -1,3 +1,5 @@
+import type { ResourceProgress } from '../image/onnx-assets';
+
 export const models = {
   // The bundled opset-17 export keeps one float32 sigmoid output (1×1×320×320).
   u2netp: { size: 320, input: 'input.1', output: '1959' },
@@ -30,11 +32,7 @@ export type DeviceCapabilities = {
 
 export type WorkPhase = 'preparing-resources' | 'initializing-model' | 'removing-background' | 'preparing-result';
 export type Phase = 'idle' | WorkPhase | 'completed' | 'cancelled' | 'failed';
-export type ResourceProgress = {
-  segments: { value: number; max: number }[];
-  totalBytesRead: number;
-  totalBytes: number;
-};
+
 export type Runtime = {
   status: 'ready';
   backend: Backend;

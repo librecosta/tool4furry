@@ -2,7 +2,7 @@ import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import { adapterInfo, getAdapter } from './device';
 import { createInitialMask, modelProbability, normalizeInput } from './mask';
 import { models, type Failure, type RunRequest, type Runtime, type WorkerMessage, type WorkPhase } from './protocol';
-import { assetUrl, readManifest, readResources } from './static-assets';
+import { assetUrl, readManifest, readResources } from '../image/onnx-assets';
 
 type Ort = typeof import('onnxruntime-web');
 let active: { ort: Ort; session: InferenceSession; runtime: Runtime } | undefined;
