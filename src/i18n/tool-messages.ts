@@ -11,11 +11,11 @@ const scopeResources: Readonly<Record<Scope, ScopeResource>> = resources;
 
 const sharedScopes = {
   general: undefined,
-  'ui-workbench': ['audio-video-to-text', 'pdf-to-images'],
+  'ui-workbench': ['image-object-remover', 'audio-video-to-text', 'pdf-to-images'],
   'pdf-pages': ['pdf-split', 'pdf-to-images'],
-  'image-mask': ['background-remover', 'telegram-sticker-maker'],
+  'image-mask': ['image-object-remover', 'background-remover', 'telegram-sticker-maker'],
   'telegram-sticker-maker': ['discord-to-telegram-sticker'],
-  image: ['image-converter', 'image-resize-crop', 'image-watermark', 'avatar-cropper'],
+  image: ['image-object-remover', 'image-converter', 'image-resize-crop', 'image-watermark', 'avatar-cropper'],
   'ui-creative-assets': ['background-remover', 'code-image-generator', 'fursona-badge-workshop', 'qr-code-generator', 'lab'],
   'ui-date-time': ['timestamp-converter', 'qr-code-generator', 'lab'],
 } satisfies Partial<Record<Scope, readonly string[] | undefined>>;

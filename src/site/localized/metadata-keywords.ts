@@ -1,9 +1,9 @@
 import type { Locale } from '../../i18n/locale';
-import { getLocalized } from '../../i18n/localized';
+import { getLocalized, type Localized } from '../../i18n/localized';
 import type { PageVariant, StaticPageKey } from '../page-variants';
 import { domains, groups } from '../taxonomy';
 
-// Build-only search metadata. Tool names come from the existing localized Registry.
+// Build-only search metadata. Tool keywords default to the localized Registry title and supplements.
 const pages = {
   en: {
     home: 'Tool4Furry, furry tools, online tools, creative tools, browser tools',
@@ -282,7 +282,25 @@ const topics = {
   },
 } satisfies Record<string, Record<Locale, string>>;
 
-const tools: Readonly<Partial<Record<string, readonly [keyof typeof topics, ...string[]]>>> = {
+type ToolKeywords = readonly [keyof typeof topics, ...string[]] | Localized<string>;
+const tools: Readonly<Partial<Record<string, ToolKeywords>>> = {
+  'image-object-remover': {
+    en: 'AI object remover, image object remover, remove unwanted objects, remove people from photos, remove text from image, watermark remover, image inpainting, photo cleanup',
+    zh: '图片物体消除, AI消除笔, 图片去杂物, 照片去路人, 图片去文字, 图片去水印, 图片修复, 污点修复, 在线消除笔, AI图片修复',
+    'zh-Hant': 'AI 物件移除, 照片去路人, 移除雜物, 去除圖片文字, 去浮水印, 去日期, 污點修補, 瀏覽器修圖',
+    ja: 'AI 消しゴム, 写真の不要物を消す, 通行人の消去, 画像の文字を消す, 透かし除去, 日付を消す, 写真のシミ補正, ブラウザーで画像編集',
+    ko: 'AI 지우개, 사진 개체 지우기, 행인 지우기, 이미지 글자 제거, 워터마크 제거, 날짜 지우기, 사진 얼룩 보정, 브라우저 사진 편집',
+    es: 'borrador de objetos con IA, quitar personas de fotos, eliminar texto de imágenes, borrar marcas de agua, quitar fechas, corregir manchas, retocar fotos en el navegador',
+    'pt-BR': 'borracha com IA, remover objetos de fotos, apagar pessoas da foto, tirar texto de imagem, remover marca d’água, apagar data, corrigir manchas, editar fotos no navegador',
+    de: 'KI-Radierer, Objekte aus Fotos entfernen, Passanten entfernen, Text aus Bildern löschen, Wasserzeichen entfernen, Datum entfernen, Flecken retuschieren, Fotos im Browser bearbeiten',
+    fr: 'gomme magique IA, effacer un objet sur une photo, retirer les passants, supprimer du texte, retirer un filigrane, effacer une date, corriger les taches, retouche dans le navigateur',
+    ru: 'ластик с ИИ, убрать лишние объекты с фото, удалить прохожих, убрать текст с картинки, удалить водяной знак, убрать дату, ретушь пятен, обработка фото в браузере',
+    it: 'gomma IA, rimuovere oggetti dalle foto, cancellare passanti, eliminare scritte dalle immagini, togliere filigrane, rimuovere date, correggere macchie, ritocco nel browser',
+    nl: 'AI-gum, objecten uit foto verwijderen, voorbijgangers weghalen, tekst uit afbeelding wissen, watermerk verwijderen, datum wissen, vlekjes retoucheren, fotobewerking in de browser',
+    pl: 'gumka AI, usuwanie obiektów ze zdjęć, usuwanie przechodniów, usuwanie napisów, usuwanie znaku wodnego, usuwanie daty, retusz plam, edycja zdjęć w przeglądarce',
+    tr: 'yapay zekâ ile nesne silme, fotoğraftan insan silme, resimden yazı silme, filigran kaldırma, tarih silme, leke giderme, tarayıcıda fotoğraf düzenleme',
+    id: 'penghapus objek AI, hapus orang dari foto, hapus tulisan di gambar, hilangkan tanda air, hapus tanggal, bersihkan noda foto, edit foto di peramban',
+  },
   'image-converter': ['batch', 'PNG', 'JPEG', 'WebP', 'AVIF'],
   'image-resize-crop': ['dimensions', 'batch', 'PNG', 'JPEG'],
   'palette-extractor': ['colors', 'HEX', 'RGB', 'PNG'],
@@ -323,8 +341,10 @@ function keywordLabel(keyword: string, locale: Locale) {
 
 export function getPageKeywords({ tool, key, locale }: PageVariant): string {
   if (!tool) return pages[locale][key];
+  const keywords = tools[tool.id];
+  if (keywords && 'en' in keywords) return getLocalized(keywords, locale);
   const title = getLocalized(tool.copy, locale).title;
-  const supplements = tools[tool.id]?.map(keyword => keywordLabel(keyword, locale)) ?? [
+  const supplements = keywords?.map(keyword => keywordLabel(keyword, locale)) ?? [
     getLocalized(domains[tool.category], locale),
     getLocalized(groups[tool.group], locale),
   ];

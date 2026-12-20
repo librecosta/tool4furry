@@ -25,6 +25,7 @@ const localeFonts = localeFontDelivery(fontProfiles(isolatedPreview), fontProfil
 const toolDefines = toolBuildDefines(tools, region);
 const removalModelsAvailable = ['background-remover', 'telegram-sticker-maker', 'fursona-badge-workshop']
   .some(id => toolDefines[toolAvailabilityConstant(id)] === 'true');
+const objectModelAvailable = toolDefines[toolAvailabilityConstant('image-object-remover')] === 'true';
 const removalRuntimeAvailable = removalModelsAvailable ||
   toolDefines[toolAvailabilityConstant('discord-to-telegram-sticker')] === 'true';
 assertToolLoaderContract(tools, readFileSync(new URL('./src/tools/loaders.ts', import.meta.url), 'utf8'));
@@ -99,9 +100,9 @@ const deploymentFiles = {
 const backgroundRemoverDelivery = {
   name: 'background-remover-delivery',
   hooks: {
-    'astro:build:start': async () => { birefnetPath = await acquireBirefnet(); },
+    'astro:build:start': async () => { if (removalModelsAvailable) birefnetPath = await acquireBirefnet(); },
     'astro:build:done': ({ dir }) =>
-      packageRemovalAssets(fileURLToPath(new URL(removalAssetPrefix, dir)), birefnetPath),
+      packageRemovalAssets(fileURLToPath(new URL(removalAssetPrefix, dir)), birefnetPath, objectModelAvailable),
   },
 };
 let birefnetPath;
@@ -116,7 +117,7 @@ export default defineConfig({
     react(),
     scopeToolStyles,
     localeFonts.integration,
-    ...(removalModelsAvailable ? [backgroundRemoverDelivery] : []),
+    ...(removalModelsAvailable || objectModelAvailable ? [backgroundRemoverDelivery] : []),
     ...(!selectedLocale ? [deploymentFiles] : []),
   ],
   vite: {

@@ -12,6 +12,10 @@
 
 - [Avatar Cropper](../src/tools/avatar-cropper/) frames a single oriented image against a fixed square. Cover keeps the square inside the transformed source rectangle, including when the source is rotated. Padding allows positioning outside that constraint. The main canvas, seven pixel-size previews, individual file and avatar pack use the same normalized transform and shape renderer. Each size is rendered from the retained bitmap. Platform size presets are conveniences for choosing the output size.
 
+## Image Object Remover
+
+[Image Object Remover](../src/tools/image-object-remover/) changes only selected pixels with nonzero alpha. Both methods preserve decoded alpha and hidden RGB. Drag with the right button to erase a selection, use brackets to resize the brush and hold X to see the original. Local Repair needs no model. AI Erase loads the [fixed MI-GAN core](../src/tools/image-object-remover/licenses/migan-NOTICE.txt) and the shared ONNX Runtime on first use. Run `node scripts/prepare-background-remover.mjs` before [local testing](background-remover.md). Regional builds include the core in the shared model manifest when Image Object Remover is published. The bundled core can be reproduced with `python scripts/extract-migan.py migan_pipeline_v2.onnx migan-v2-core512.onnx` using the versions in the script.
+
 ## Metadata and image collections
 
 [EXIF Metadata](../src/tools/exif-metadata/) supports read-only inspection and an explicit cleaning action. The verified cleaner preserves necessary orientation and supported color descriptors while removing recognized metadata. It reports unsupported/unsafe structures. The Converter's opt-in author/copyright path is explicitly narrower than general metadata preservation. [Metadata delivery tests](../tests/converter-metadata-delivery.test.ts) exercise the relevant encoding and roundtrip cases.

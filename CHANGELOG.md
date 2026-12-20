@@ -5,6 +5,7 @@
 - Added Video to Audio for extracting original tracks, converting audio, selecting tracks, trimming clips and downloading files in batches. All processing runs locally in the browser.
 - Added Audio & Video to Text with multilingual, on-device speech recognition, original audio playback, editable timestamps, and TXT, SRT and VTT exports. No media uploads required.
 - Added PDF to Images — convert PDF pages to PNG, JPEG or WebP with page selection, adjustable resolution and batch ZIP export.
+- Added Image Object Remover with on-device AI object removal and local repair for small marks and scratches.
 
 ## v2026.12.13 — 2026-12-13
 
