@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowArcLeftIcon, ArrowArcRightIcon, ArrowCounterClockwiseIcon, ColumnsIcon, DownloadSimpleIcon,
-  EraserIcon, FolderOpenIcon, HandIcon, PaintBrushIcon, SelectionIcon, TrashIcon } from '@phosphor-icons/react';
+import { ArrowArcLeftIcon, ArrowArcRightIcon, ArrowCounterClockwiseIcon, DownloadSimpleIcon, EyeIcon,
+  EraserIcon, FolderOpenIcon, HandIcon, PaintBrushIcon, SelectionIcon, SelectionSlashIcon, TrashIcon } from '@phosphor-icons/react';
 import { translator, type PlainMessageKey } from '../../i18n/runtime';
-import { Button } from '../../ui/Button';
+import { Button, IconButton } from '../../ui/Button';
 import { FileDropzone } from '../../ui/FileDropzone';
 import { validateFiles } from '../../ui/file-constraints';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { Progress } from '../../ui/Progress';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { SliderField } from '../../ui/SliderField';
+import { Tooltip } from '../../ui/Tooltip';
 import { sourceFilenameStem } from '../file-naming';
 import { saveBlob } from '../general/ui';
 import { detectCapabilities, readImageSource } from '../image/browser-codec';
@@ -37,8 +38,7 @@ const contextLabels = {
   tight: 'image-object-remover.tight', standard: 'image-object-remover.standard', wide: 'image-object-remover.wide',
 } as const;
 const errors = {
-  alpha: 'image-object-remover.alpha', context: 'image-object-remover.context',
-  resources: 'image-object-remover.resources', empty: 'image-object-remover.empty',
+  context: 'image-object-remover.context', resources: 'image-object-remover.resources',
 } as const;
 const accept = '.png,.jpg,.jpeg,.webp,.avif,image/png,image/jpeg,image/webp,image/avif';
 const formats = { png: 'PNG', jpeg: 'JPEG', webp: 'WebP' };
@@ -46,6 +46,7 @@ type Source = { file: File; editor: Editor; key: number };
 
 export default function ImageObjectRemover({ locale }: ToolProps) {
   const t = translator(locale);
+  const stage = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const [limits] = useState(() => resolveImageLimits(typeof window === 'undefined' ? {} : {
     userAgent: navigator.userAgent, coarsePointer: window.matchMedia('(pointer: coarse)').matches,
@@ -56,7 +57,7 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
   const generation = useRef(0);
   const opening = useRef<AbortController>(undefined);
   const [phase, setPhase] = useState<'read' | 'run' | 'save'>();
-  const [error, setError] = useState<PlainMessageKey>();
+  const [error, setError] = useState<{ area: 'file' | 'repair' | 'export'; message: PlainMessageKey }>();
   const [progress, setProgress] = useState<ResourceProgress>();
   const [mode, setMode] = useState<ToolMode>('quick');
   const [engine, setEngine] = useState<Engine>('ai');
@@ -80,6 +81,15 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
     return () => { generation.current++; opening.current?.abort(); client.cancel(); };
   }, [client, limits]);
 
+  useEffect(() => {
+    if (!compare) return;
+    const release = () => setCompare(false);
+    window.addEventListener('blur', release);
+    return () => window.removeEventListener('blur', release);
+  }, [compare]);
+
+  const alert = error && <InlineAlert tone="danger" announce="assertive">{t(error.message)}</InlineAlert>;
+  const fileError = (message: PlainMessageKey) => setError({ area: 'file', message });
   function changed() {
     setError(undefined);
     redraw(n => n + 1);
@@ -100,9 +110,9 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
   }
   async function open(files: File[]) {
     if (!files.length || phase === 'save') return;
-    if (files.length !== 1) return setError('general.selectOneFileAtATime');
+    if (files.length !== 1) return fileError('general.selectOneFileAtATime');
     const { rejected, accepted } = validateFiles(files, constraints);
-    if (rejected.length) return setError(rejected[0].reason === 'size' ? 'general.fileIsTooLarge' : 'image-object-remover.openError');
+    if (rejected.length) return fileError(rejected[0].reason === 'size' ? 'general.fileIsTooLarge' : 'image-object-remover.openError');
     if (phase) cancel();
     const id = ++generation.current;
     const controller = opening.current = new AbortController();
@@ -119,7 +129,7 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
       setCompare(false);
       setTool('brush');
     } catch (e) {
-      if (generation.current === id) setError(e instanceof ImageFailure && e.code === 'dimensions'
+      if (generation.current === id) fileError(e instanceof ImageFailure && e.code === 'dimensions'
         ? 'image-object-remover.dimensions' : 'image-object-remover.openError');
     } finally {
       if (generation.current === id) setPhase(undefined);
@@ -127,8 +137,10 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
   }
 
   async function run() {
-    if (!editor?.selected || busy) return;
-    if (editor.selected === editor.mask.length) return setError('image-object-remover.context');
+    if (!editor?.editable || busy) return;
+    if (editor.selected === editor.mask.length)
+      return setError({ area: 'repair', message: 'image-object-remover.context' });
+    stage.current?.focus({ preventScroll: true });
     const id = ++generation.current;
     setPhase('run');
     setError(undefined);
@@ -141,7 +153,8 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
     } catch (e) {
       if (generation.current !== id) return;
       const reason = e instanceof Error ? e.message : '';
-      setError(Object.hasOwn(errors, reason) ? errors[reason as keyof typeof errors] : 'image-object-remover.failed');
+      setError({ area: 'repair', message: Object.hasOwn(errors, reason)
+        ? errors[reason as keyof typeof errors] : 'image-object-remover.failed' });
     } finally {
       if (generation.current === id) { setPhase(undefined); setProgress(undefined); }
     }
@@ -157,7 +170,7 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
       if (generation.current === id)
         saveBlob(blob, `${sourceFilenameStem(source.file.name, 180)}-retouched.${extension[format]}`);
     } catch {
-      if (generation.current === id) setError('image-object-remover.exportError');
+      if (generation.current === id) setError({ area: 'export', message: 'image-object-remover.exportError' });
     } finally {
       if (generation.current === id) setPhase(undefined);
     }
@@ -172,19 +185,44 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
     setCompare(false);
     changed();
   }
+  function clear() {
+    editor?.clear();
+    setCompare(false);
+    changed();
+  }
   function shortcut(e: KeyboardEvent<HTMLElement>) {
-    if (busy || !editor) return;
-    const direction = historyShortcut(e);
+    if (!editor || e.defaultPrevented) return;
     const key = editShortcut(e);
+
+    if (key === 'ESCAPE') {
+      if (e.repeat) return;
+      if (compare) setCompare(false);
+      else if (phase === 'run' || phase === 'read') cancel();
+      else if (!busy && editor.selected) clear();
+      else return;
+      e.preventDefault();
+      return;
+    }
+    if (busy || compare) return;
+    const direction = historyShortcut(e);
     const match = available.find(([, shortcut]) => shortcut === key);
     if (direction) step(direction);
     else if (match) choose(match[0]);
-    else if (key === editKeys.compare && editor.modified) setCompare(!compare);
-    else return;
+    else if (key === editKeys.compare && (editor.modified || editor.selected) && !e.repeat) setCompare(true);
+    else if (key === '[' || key === ']') {
+      const { min, max } = brushLimits.size;
+      setBrush(size => Math.max(min, Math.min(max, size + (key === '[' ? -1 : 1))));
+    } else if (key === 'ENTER' && e.target === stage.current) {
+      if (!e.repeat) void run();
+    } else return;
     e.preventDefault();
   }
 
-  return <section className={s.shell} onKeyDown={shortcut} aria-label={t('general.toolWorkspace')}
+  const stopCompare = () => setCompare(false);
+  return <section className={s.shell} onKeyDown={shortcut}
+    onKeyUp={e => { if (e.key.toUpperCase() === editKeys.compare) stopCompare(); }}
+    onBlur={e => { if (compare && !e.currentTarget.contains(e.relatedTarget)) stopCompare(); }}
+    aria-label={t('general.toolWorkspace')}
     onDragOver={e => { if (source && e.dataTransfer.types.includes('Files')) e.preventDefault(); }}
     onDrop={e => {
       if (!source || !e.dataTransfer.files.length) return;
@@ -193,11 +231,15 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
     }}>
     {!source && <FileDropzone label={t('image-object-remover.add')} hint="PNG · JPEG · WebP · AVIF"
       accent="lavender" {...constraints} disabled={busy} issueMessages={issues} onFilesReceived={open} />}
-    {phase === 'read' && <Progress density="compact" label={t('image-object-remover.opening')} />}
-    {error && <InlineAlert tone="danger" announce="assertive">{t(error)}</InlineAlert>}
+    {!source && phase === 'read' && <Progress density="compact" label={t('image-object-remover.opening')} />}
+    {!source && error?.area === 'file' && alert}
     {source && editor && <>
       <div className={s.header}>
-        <strong title={source.file.name}>{source.file.name}</strong>
+        <div className={s.file}>
+          <strong title={source.file.name}>{source.file.name}</strong>
+          {phase === 'read' && <Progress density="compact" label={t('image-object-remover.opening')} />}
+          {error?.area === 'file' && alert}
+        </div>
         <input hidden type="file" accept={accept} ref={picker} aria-label={t('image-object-remover.replace')}
           onChange={event => { void open(Array.from(event.target.files ?? [])); event.target.value = ''; }} />
         <CanvasToolButton icon={FolderOpenIcon} label={t('image-object-remover.replace')} disabled={phase === 'save'}
@@ -219,20 +261,42 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
                 disabled={busy || !editor.canUndo} onClick={() => step('undo')} />
               <CanvasToolButton icon={ArrowArcRightIcon} label={t('image-object-remover.redo')} shortcut={historyKeys.redo}
                 disabled={busy || !editor.canRedo} onClick={() => step('redo')} />
-              <CanvasToolButton icon={ColumnsIcon} label={t('image.compare')} shortcut={editKeys.compare}
-                disabled={busy || !editor.modified} pressed={compare} onClick={() => setCompare(!compare)} />
+              <CanvasToolButton icon={SelectionSlashIcon} label={t('image-object-remover.clear')} shortcut="Escape"
+                disabled={busy || !editor.selected} onClick={clear} />
+              <Tooltip content={<>{t('image-object-remover.compare')} · <kbd>{editKeys.compare}</kbd></>}>
+                <IconButton size="compact" variant="ghost" className={s.compare} label={t('image-object-remover.compare')}
+                  disabled={busy || !editor.modified && !editor.selected} aria-pressed={compare}
+                  aria-keyshortcuts={editKeys.compare} onBlur={stopCompare}
+                  onPointerDown={e => {
+                    if (e.button !== 0) return;
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    setCompare(true);
+                  }}
+                  onPointerUp={stopCompare} onPointerCancel={stopCompare} onLostPointerCapture={stopCompare}
+                  onKeyDown={e => {
+                    if (e.key !== ' ' && e.key !== 'Enter') return;
+                    e.preventDefault();
+                    if (!e.repeat) setCompare(true);
+                  }}
+                  onKeyUp={e => { if (e.key === ' ' || e.key === 'Enter') stopCompare(); }}>
+                  <EyeIcon size={18} aria-hidden />
+                </IconButton>
+              </Tooltip>
               <CanvasToolButton icon={ArrowCounterClockwiseIcon} label={t('image-object-remover.reset')}
                 disabled={busy || !editor.modified && !editor.selected} onClick={() => { editor.reset(); changed(); setCompare(false); }} />
             </div>
           </div>
-          <Canvas key={source.key} editor={editor} t={t} tool={tool} brush={brush} compare={compare} disabled={busy} changed={changed} />
+          <Canvas key={source.key} stage={stage} editor={editor} t={t} tool={tool} brush={brush} compare={compare} disabled={busy} changed={changed} />
         </div>
         <div className={s.settings}>
           <div className={s.field}>
             {t('image-object-remover.method')}
             <SegmentedControl<Engine> label={t('image-object-remover.method')} layout="fill" value={engine} disabled={busy}
               onValueChange={value => { setEngine(value); setError(undefined); }}
-              items={[{ value: 'ai', label: t('image-object-remover.ai') }, { value: 'quick', label: t('image-object-remover.quick') }]} />
+              items={[
+                { value: 'ai', label: t('image-object-remover.ai'), tooltip: t('image-object-remover.aiHint') },
+                { value: 'quick', label: t('image-object-remover.quick'), tooltip: t('image-object-remover.localHint') },
+              ]} />
           </div>
           <SliderField label={t('image-mask.brushSize')} {...brushLimits.size} unit="px" value={brush} step={1}
             density="compact" accent="lavender" disabled={busy} onValueChange={setBrush} />
@@ -243,16 +307,15 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
               items={(['tight', 'standard', 'wide'] as const).map(value => ({ value, label: t(contextLabels[value]) }))} />
           </div>}
           {!advanced && engine === 'ai' && context !== 'standard' && <small>{t('image-object-remover.contextLabel')} · {t(contextLabels[context])}</small>}
-          {phase === 'run' ? <>
-            <Progress density="compact" label={t(progress ? 'image-object-remover.loading' : 'image-object-remover.working')}
-              segments={progress?.segments} locale={locale} />
-            <Button onClick={() => cancel()}>{t('ui-workbench.cancel')}</Button>
-          </> : <div className={s.actions}>
-            <Button disabled={!editor.selected || busy} onClick={() => { editor.clear(); setCompare(false); changed(); }}>
-              {t('image-object-remover.clear')}</Button>
-            <Button variant="primary" disabled={!editor.selected || busy} onClick={run}>
-              {t(engine === 'ai' ? 'image-object-remover.apply' : 'image-object-remover.repair')}</Button>
-          </div>}
+          <div className={s.actions}>
+            {phase === 'run' ? <>
+              <Progress density="compact" label={t(progress ? 'image-object-remover.loading' : 'image-object-remover.working')}
+                segments={progress?.segments} locale={locale} />
+              <Button onClick={() => cancel()}>{t('ui-workbench.cancel')}</Button>
+            </> : <Button variant="primary" disabled={!editor.editable || busy} onClick={run} aria-keyshortcuts="Enter">
+              {t(engine === 'ai' ? 'image-object-remover.apply' : 'image-object-remover.repair')}</Button>}
+            {error?.area === 'repair' && alert}
+          </div>
           <div className={s.export}>
             {advanced && <>
               <div className={s.field}>
@@ -269,6 +332,7 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
             </>}
             <Button disabled={busy} loading={phase === 'save'} onClick={download}><DownloadSimpleIcon size={18} aria-hidden />
               {t('image-object-remover.download', { format: formats[format] })}</Button>
+            {error?.area === 'export' && alert}
           </div>
         </div>
       </div>

@@ -76,7 +76,7 @@ async function run({ id, job, cpu }: Request) {
     send({ id, type: 'done', rgb });
   } catch (error) {
     const reason = error instanceof Error ? error.message : '';
-    if (reason === 'empty' || reason === 'alpha' || reason === 'context' || reason === 'resources') {
+    if (reason === 'empty' || reason === 'context' || reason === 'resources') {
       send({ id, type: 'error', reason });
     } else if (job.engine === 'ai' && !cpu) {
       send({ type: 'fallback' });

@@ -19,8 +19,8 @@ export function quickRepair({ rgba, mask, width, height }: Frame) {
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = (y + 4) * stride + x + 4, p = y * width + x;
+      if (!rgba[p * 4 + 3]) continue;
       if (mask[p]) {
-        if (rgba[p * 4 + 3] !== 255) throw new Error('alpha');
         state[i] = hole;
       } else {
         state[i] = known;
@@ -33,8 +33,15 @@ export function quickRepair({ rgba, mask, width, height }: Frame) {
     if (state[i] !== hole) return;
     const u = Math.min(distance[i - 1], distance[i + 1]);
     const v = Math.min(distance[i - stride], distance[i + stride]);
-    const d = Math.abs(u - v) >= 1 ? Math.min(u, v) + 1 : (u + v + Math.sqrt(2 - (u - v) ** 2)) / 2;
-    if (!(d < distance[i])) return;
+    let d = Infinity;
+    // At thin antialiased contours the nearest usable color can be diagonal.
+    if (u === Infinity && v === Infinity) {
+      for (const { offset, dx, dy } of offsets)
+        if (state[i + offset] === known) d = Math.min(d, distance[i + offset] + Math.hypot(dx, dy));
+    } else {
+      d = Math.abs(u - v) >= 1 ? Math.min(u, v) + 1 : (u + v + Math.sqrt(2 - (u - v) ** 2)) / 2;
+    }
+    if (d >= distance[i]) return;
     distance[i] = d;
     let j = heap.length;
     while (j > 0) {
@@ -62,28 +69,26 @@ export function quickRepair({ rgba, mask, width, height }: Frame) {
     return first;
   }
 
-  for (let i = 0; i < length; i++)
-    if (state[i] === hole && directions.some(k => state[i + k] === known)) update(i);
-
-  const offsets = [];
+  const offsets: { dx: number; dy: number; offset: number; weight: number }[] = [];
   for (let dy = -3; dy <= 3; dy++) {
     for (let dx = -3; dx <= 3; dx++) {
       const r2 = dx * dx + dy * dy;
       if (r2 && r2 <= 9) offsets.push({ dx, dy, offset: dy * stride + dx, weight: r2 * Math.sqrt(r2) });
     }
   }
-  function opaque(i: number) {
-    const p = pixel(i);
-    if (rgba[p + 3] !== 255) throw new Error('alpha');
-    return p;
-  }
+  for (let i = 0; i < length; i++)
+    if (state[i] === hole && directions.some(k => state[i + k] !== hole)) update(i);
+
   function gradient(i: number, c: number, step: number) {
     const p = state[i + step] === known ? i + step : i;
     const q = state[i - step] === known ? i - step : i;
-    return (rgba[opaque(p) + c] - rgba[opaque(q) + c]) / (p !== i && q !== i ? 2 : 1);
+    const a = pixel(p), b = pixel(q);
+    const confidence = Math.min(rgba[a + 3], rgba[b + 3]) / 255;
+    return confidence * (rgba[a + c] - rgba[b + c]) / (p !== i && q !== i ? 2 : 1);
   }
 
   const sum = new Float64Array(3), correction = new Float64Array(3);
+  let filled = 0;
   while (heap.length) {
     const { at: i, distance: d } = pop();
     if (state[i] === known) continue;
@@ -95,8 +100,8 @@ export function quickRepair({ rgba, mask, width, height }: Frame) {
     for (const { dx, dy, offset, weight } of offsets) {
       const j = i + offset;
       if (state[j] !== known) continue;
-      const p = opaque(j);
-      const t = (Math.abs(dx * gx + dy * gy) + 0.001) / (weight * (1 + Math.abs(d - distance[j])));
+      const p = pixel(j);
+      const t = (rgba[p + 3] / 255) * (Math.abs(dx * gx + dy * gy) + 0.001) / (weight * (1 + Math.abs(d - distance[j])));
       total += t;
       for (let c = 0; c < 3; c++) {
         sum[c] += t * rgba[p + c];
@@ -107,8 +112,18 @@ export function quickRepair({ rgba, mask, width, height }: Frame) {
     for (let c = 0; c < 3; c++)
       rgba[pixel(i) + c] = Math.round(sum[c] / total + correction[c] / (total + Math.abs(correction[c])));
     state[i] = known;
+    filled++;
     for (const k of directions) update(i + k);
+    // A detached antialiasing fringe may only gain a visible neighbor as
+    // the front advances. Bridge the gap within the same sampling radius.
+    if (directions.some(k => !state[i + k])) {
+      for (const { offset } of offsets) {
+        const j = i + offset;
+        if (state[j] === hole && distance[j] === Infinity && directions.some(k => !state[j + k])) update(j);
+      }
+    }
   }
+  if (filled !== count) throw new Error('context');
   const rgb = new Uint8ClampedArray(count * 3);
   let k = 0;
   for (let i = 0; i < mask.length; i++) {

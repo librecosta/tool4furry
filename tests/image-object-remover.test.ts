@@ -29,7 +29,7 @@ describe('local inpainting', () => {
     expect([x[p], x[p + 2], x[p + 3], x[n + p], x[3 * n + p]]).toEqual([-0.5, -0.5, 0.5, 0, 0]);
     expect(x[n + p + 3]).toBe(1);
     expect(x[3 * n + p + 3]).toBe(-1);
-    expect(x[n]).toBeCloseTo(128 / 127.5 - 1);
+    expect(x[n]).toBe(1);
     const y = new Float32Array(3 * n);
     y[p] = -2;
     y[n + p] = 2;
@@ -57,16 +57,80 @@ describe('local inpainting', () => {
     expect(rgb[3 * 100]).toBe(Math.round(((117.5 / region.scale) - 0.5) / 2));
   });
 
-  it('allows distant transparency but protects the dilation ring and the actual quick fill gradient taps', () => {
-    const e = image(48, 48);
-    e.rgba[3] = 0;
-    e.rectangle({ x: 20, y: 20, width: 1, height: 1 });
-    expect(quickRepair(snapshot(e, 'quick', 'standard'))).toEqual(new Uint8ClampedArray([255, 127, 0]));
-    e.rgba[(20 * 48 + 24) * 4 + 3] = 128;
-    expect(() => quickRepair(snapshot(e, 'quick', 'standard'))).toThrow('alpha');
-    e.rgba[(20 * 48 + 23) * 4 + 3] = 128;
-    expect(() => prepare(snapshot(e, 'ai', 'standard'))).toThrow('alpha');
-    expect(e.selected).toBe(1);
+  it('extends visible color across a transparent contour and restores the full stroke on undo', () => {
+    for (const engine of ['ai', 'quick'] as const) {
+      const data = new Uint8ClampedArray(16 * 16 * 4);
+      for (let i = 0; i < 256; i++) {
+        const x = i % 16;
+        data.set(x < 7 ? [255, 0, 255, 0] : [24, 120, 240, x === 7 ? 80 : 255], 4 * i);
+      }
+      const at = 4 * (7 * 16 + 7);
+      data.set([200, 10, 20, 80, 5, 8, 9, 255], at);
+      const e = new Editor(16, 16, data);
+      e.rectangle({ x: 4, y: 7, width: 5, height: 1 });
+      const stroke = e.mask.slice();
+      const job = snapshot(e, engine, 'tight');
+      expect(e.editable).toBe(2);
+      const expected = data.slice();
+      if (engine === 'ai') {
+        const { x, region } = prepare(job);
+        const n = 512 ** 2;
+        expect(x[0]).toBe(0.5);
+        for (const [k, value] of [24, 120, 240].entries())
+          expect(x[n * (k + 1)]).toBeCloseTo(value / 127.5 - 1);
+        e.clear(prediction(job, region, new Float32Array(n * 3)));
+        expected.set([128, 128, 128, 80, 128, 128, 128, 255], at);
+      } else {
+        e.clear(quickRepair(job));
+        expected.set([24, 120, 240, 80, 24, 120, 240, 255], at);
+      }
+      expect(e.rgba).toEqual(expected);
+      expect(e.selected).toBe(0);
+      e.step('undo');
+      expect(e.mask).toEqual(stroke);
+      expect(e.rgba).toEqual(data);
+      expect(e.selected).toBe(5);
+      expect(e.editable).toBe(2);
+      e.step('redo');
+      expect(e.rgba).toEqual(expected);
+      expect(e.editable).toBe(0);
+    }
+  });
+
+  it('distinguishes a transparent-only selection from an isolated patch with no source color', () => {
+    const data = new Uint8ClampedArray(9 * 9 * 4);
+    data[4 * 40 + 3] = 128;
+    const e = new Editor(9, 9, data);
+    e.rectangle({ x: 0, y: 0, width: 2, height: 1 });
+    expect(e.editable).toBe(0);
+    expect(() => snapshot(e, 'ai', 'standard')).toThrow('empty');
+    e.rectangle({ x: 4, y: 4, width: 1, height: 1 });
+    expect(() => prepare(snapshot(e, 'ai', 'standard'))).toThrow('context');
+    expect(() => quickRepair(snapshot(e, 'quick', 'standard'))).toThrow('context');
+    e.rgba.set([0, 180, 70, 160], 4 * 30);
+    expect(quickRepair(snapshot(e, 'quick', 'standard'))).toEqual(new Uint8ClampedArray([0, 180, 70]));
+  });
+
+  it('reaches detached antialiasing pixels as the local fill advances', () => {
+    const data = new Uint8ClampedArray(12 * 4 * 4);
+    for (let x = 0; x < 12; x++) data.set([35, 80, 140, 255], x * 4);
+    const fringe = (12 * 2 + 5) * 4;
+    data.set([250, 0, 50, 3], fringe);
+    const e = new Editor(12, 4, data);
+    e.rectangle({ x: 2, y: 0, width: 8, height: 4 });
+    e.clear(quickRepair(snapshot(e, 'quick', 'standard')));
+    expect([...e.rgba.slice(fringe, fringe + 4)]).toEqual([35, 80, 140, 3]);
+  });
+
+  it('gives low-alpha neighbors less influence without fading their straight color', () => {
+    const data = new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 0, 128, 0, 0, 255, 51]);
+    const e = new Editor(3, 1, data);
+    e.rectangle({ x: 1, y: 0, width: 1, height: 1 });
+    const [red, green, blue] = quickRepair(snapshot(e, 'quick', 'standard'));
+    expect(red).toBeGreaterThan(210);
+    expect(green).toBe(0);
+    expect(blue).toBeGreaterThan(40);
+    expect(Math.abs(red + blue - 255)).toBeLessThanOrEqual(1);
   });
 
   it('undoes strokes, erasures and separate committed repairs without rerunning inference', () => {

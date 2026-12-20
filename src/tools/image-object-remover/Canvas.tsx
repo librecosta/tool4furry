@@ -1,9 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { CornersOutIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
-import { ComparisonDivider } from '../../ui/ComparisonDivider';
 import { CanvasToolButton } from '../image/CanvasToolButton';
 import { constrain, fitScale, previewPoint, zoomAndPan, zoomRange, type PreviewPoint as Point, type PreviewView } from '../image/preview-geometry';
 import { handleViewShortcut, viewKeys } from '../image/preview-shortcuts';
@@ -30,7 +29,7 @@ function draw(canvas: HTMLCanvasElement, editor: Editor, compare: boolean, rect 
   const { x, y, width, height } = rect;
   if (!width || !height) return;
   const ctx = canvas.getContext('2d')!;
-  const data = new ImageData(editor.rgba, editor.width, editor.height);
+  const data = new ImageData(compare ? editor.original : editor.rgba, editor.width, editor.height);
   ctx.putImageData(data, 0, 0, x, y, width, height);
   if (compare || !editor.selected) return;
   ctx.fillStyle = 'rgba(255, 48, 103, 0.53)';
@@ -45,15 +44,15 @@ function draw(canvas: HTMLCanvasElement, editor: Editor, compare: boolean, rect 
   }
 }
 
-export function Canvas({ editor, t, tool, brush, compare, disabled, changed }: {
+export function Canvas({ stage, editor, t, tool, brush, compare, disabled, changed }: {
+  stage: RefObject<HTMLDivElement | null>;
   editor: Editor; t: Translate; tool: Tool; brush: number; compare: boolean; disabled: boolean; changed: () => void;
 }) {
-  const stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const original = useRef<HTMLCanvasElement>(null), cursor = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null), cursor = useRef<HTMLDivElement>(null);
   const points = useRef(new Map<number, Point>());
   const drawing = useRef<{ id: number; point: Point; tool: Tool; size: number }>(undefined);
   const [box, setBox] = useState<CropRect>();
-  const [split, setSplit] = useState(50);
+  const mouseButton = useRef(0);
   const [size, setSize] = useState({ width: 1, height: 1 });
   const [view, setView] = useState<PreviewView>();
   const { width, height, revision } = editor;
@@ -75,11 +74,7 @@ export function Canvas({ editor, t, tool, brush, compare, disabled, changed }: {
   }, []);
   useLayoutEffect(() => {
     draw(canvas.current!, editor, compare);
-    original.current?.getContext('2d')?.putImageData(new ImageData(editor.original, width, height), 0, 0);
   }, [editor, revision, width, height, compare]);
-  useEffect(() => {
-    if (cursor.current) cursor.current.hidden = true;
-  }, [activeTool]);
 
   function zoom(factor: number, start?: Point, end = start) {
     const next = constrain(zoomAndPan(current, factor, range, start, end), editor, size);
@@ -87,7 +82,7 @@ export function Canvas({ editor, t, tool, brush, compare, disabled, changed }: {
     setView(next);
     return true;
   }
-  usePreviewWheel(stage, (factor, point) => !points.current.size && zoom(factor, point));
+  usePreviewWheel(stage, (factor, point) => !compare && !points.current.size && zoom(factor, point));
   const actual = () => setView({ ...origin, scale: 1 });
   const reset = () => setView(undefined);
   const pointer = (e: PointerEvent<HTMLDivElement>) =>
@@ -107,7 +102,11 @@ export function Canvas({ editor, t, tool, brush, compare, disabled, changed }: {
   }
   function cancel() {
     cancelStroke();
+    for (const id of points.current.keys()) {
+      if (stage.current?.hasPointerCapture(id)) stage.current.releasePointerCapture(id);
+    }
     points.current.clear();
+    stage.current?.removeAttribute('data-secondary');
     if (cursor.current) cursor.current.hidden = true;
     stage.current?.removeAttribute('data-moving');
   }
@@ -128,29 +127,45 @@ export function Canvas({ editor, t, tool, brush, compare, disabled, changed }: {
       if (commit) editor.finish(true);
     }
   }
+  function positionCursor(p: Point, touch: boolean) {
+    const ring = cursor.current!;
+    ring.hidden = !inside(source(p)) || touch && !drawing.current;
+    ring.style.translate = `${p.x + size.width / 2}px ${p.y + size.height / 2}px`;
+  }
+
   function down(e: PointerEvent<HTMLDivElement>) {
     const active = points.current;
-    if (active.size >= 2 || e.button !== 0 && e.button !== 1) return;
+    if (compare || active.size >= 2 || e.button < 0 || e.button > 2) return;
     e.preventDefault();
     e.currentTarget.focus({ preventScroll: true });
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = pointer(e);
     active.set(e.pointerId, p);
+    mouseButton.current = e.button;
+    const action = e.button === 1 || pan.active.current ? 'pan'
+      : e.button === 2 && !disabled ? 'erase' : activeTool;
     if (active.size === 2) cancelStroke();
-    if (active.size > 1 || activeTool === 'pan' || pan.active.current || e.button === 1) {
+    if (active.size > 1 || action === 'pan' || !inside(source(p))) {
       e.currentTarget.toggleAttribute('data-moving', true);
       cursor.current!.hidden = true;
-    } else if (inside(source(p))) {
-      drawing.current = { point: source(p), id: e.pointerId, tool: activeTool, size: brush };
+    } else {
+      e.currentTarget.toggleAttribute('data-secondary', e.button === 2);
+      drawing.current = { point: source(p), id: e.pointerId, tool: action, size: brush };
       paint(p);
+      positionCursor(p, e.pointerType === 'touch');
     }
   }
+
   function move(e: PointerEvent<HTMLDivElement>) {
-    const p = pointer(e), active = points.current, ring = cursor.current!;
-    ring.hidden = activeTool === 'pan' || activeTool === 'rectangle' || pan.active.current ||
-      e.currentTarget.hasAttribute('data-moving') || !inside(source(p)) || e.pointerType === 'touch' && !drawing.current;
-    ring.style.translate = `${p.x + size.width / 2}px ${p.y + size.height / 2}px`;
+    const p = pointer(e), active = points.current;
+    positionCursor(p, e.pointerType === 'touch');
     if (!active.has(e.pointerId)) return;
+    // Chorded mouse buttons report changes through pointermove. Finish the
+    // original gesture when its button lifts, without changing tools mid-stroke.
+    if (e.pointerType === 'mouse' && !(e.buttons & [1, 4, 2][mouseButton.current])) {
+      finish(e, e.button === mouseButton.current);
+      return;
+    }
     const before = gesture(active);
     active.set(e.pointerId, p);
     if (drawing.current) paint(p);
@@ -159,38 +174,49 @@ export function Canvas({ editor, t, tool, brush, compare, disabled, changed }: {
       zoom(before.distance && after.distance ? after.distance / before.distance : 1, before.center, after.center);
     }
   }
-  function up(e: PointerEvent<HTMLDivElement>) {
+
+  function finish(e: PointerEvent<HTMLDivElement>, commit: boolean) {
     if (!points.current.delete(e.pointerId)) return;
     if (drawing.current?.id === e.pointerId) {
-      if (e.type === 'pointerup') {
+      if (commit) {
         paint(pointer(e), true);
         drawing.current = undefined;
         changed();
       } else cancelStroke();
     }
-    if (e.pointerType === 'touch') cursor.current!.hidden = true;
-    if (!points.current.size) e.currentTarget.removeAttribute('data-moving');
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    if (!points.current.size) {
+      e.currentTarget.removeAttribute('data-secondary');
+      e.currentTarget.removeAttribute('data-moving');
+    }
+    if (commit) positionCursor(pointer(e), e.pointerType === 'touch');
+    else cursor.current!.hidden = true;
   }
 
   return <>
     <div ref={stage} className={s.stage} role="region" tabIndex={0} aria-label={t('image.viewer.viewport')}
       aria-description={t('image-object-remover.hint')} data-tool={activeTool}
-      onPointerDown={down} onPointerMove={move} onPointerCancel={up} onPointerUp={up} onLostPointerCapture={up}
+      onContextMenu={e => e.preventDefault()}
+      onPointerDown={down} onPointerMove={move} onPointerUp={e => finish(e, true)}
+      onPointerCancel={e => finish(e, false)} onLostPointerCapture={e => finish(e, false)}
       onPointerLeave={() => { cursor.current!.hidden = true; }}
       onBlur={() => { cancel(); pan.release(); }}
       onKeyDown={e => {
+        if (e.key === 'Escape' && (points.current.size || pan.active.current)) {
+          e.preventDefault();
+          cancel();
+          pan.release();
+          return;
+        }
         if (points.current.size) { e.stopPropagation(); return; }
-        if (pan.keyDown(e)) { cursor.current!.hidden = true; return; }
+        if (compare || pan.keyDown(e)) return;
         handleViewShortcut(e, { zoom, fit: reset, actual, pan: step => zoom(1, origin, step) });
       }} onKeyUp={pan.keyUp}>
       <div className={s.frame} style={frame}>
         <canvas ref={canvas} width={width} height={height} />
-        {compare && <canvas ref={original} width={width} height={height} style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }} />}
         {box && <div className={s.rectangle} style={{ left: box.x * scale, top: box.y * scale,
           width: box.width * scale, height: box.height * scale }} />}
       </div>
-      {compare && <ComparisonDivider label={t('image.compare')} beforeLabel={t('image.original')} afterLabel={t('image.output')}
-        viewport={size} frame={frame} value={split} onChange={setSplit} />}
       <div hidden ref={cursor} className={s.cursor} style={{ width: Math.max(3, brush * scale) }} />
     </div>
     <div className={s.footer}>

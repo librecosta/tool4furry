@@ -14,7 +14,7 @@
 
 ## Image Object Remover
 
-[Image Object Remover](../src/tools/image-object-remover/) applies a local RGB patch to the selection and keeps the decoded alpha. Quick Repair needs no model. AI Erase loads the [fixed MI-GAN core](../src/tools/image-object-remover/licenses/migan-NOTICE.txt) and the shared ONNX Runtime on first use. Run `node scripts/prepare-background-remover.mjs` before [local testing](background-remover.md). Only the DEV manifest includes the core while this tool is Draft. The bundled core can be reproduced with `python scripts/extract-migan.py migan_pipeline_v2.onnx migan-v2-core512.onnx` using the versions in the script.
+[Image Object Remover](../src/tools/image-object-remover/) changes only selected pixels with nonzero alpha. Both methods preserve decoded alpha and hidden RGB. Drag with the right button to erase a selection, use brackets to resize the brush and hold X to see the original. Local Repair needs no model. AI Erase loads the [fixed MI-GAN core](../src/tools/image-object-remover/licenses/migan-NOTICE.txt) and the shared ONNX Runtime on first use. Run `node scripts/prepare-background-remover.mjs` before [local testing](background-remover.md). Only the DEV manifest includes the core while this tool is Draft. The bundled core can be reproduced with `python scripts/extract-migan.py migan_pipeline_v2.onnx migan-v2-core512.onnx` using the versions in the script.
 
 ## Metadata and image collections
 
