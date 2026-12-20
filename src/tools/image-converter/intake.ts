@@ -50,3 +50,11 @@ export function sortedFolderFiles(files: readonly File[]) {
     )
     .map((entry) => entry.file);
 }
+
+const nameOrder = new Intl.Collator('en', {numeric: true, sensitivity: 'base'});
+const path = (file: File) => file.webkitRelativePath || file.name;
+export function naturalPages<T extends {file: File; importIndex?: number}>(pages: readonly T[]): T[] {
+  return pages.map((page, index) => ({page, index})).sort((a, b) =>
+    nameOrder.compare(path(a.page.file), path(b.page.file)) || (a.page.importIndex ?? a.index) - (b.page.importIndex ?? b.index),
+  ).map(item => item.page);
+}

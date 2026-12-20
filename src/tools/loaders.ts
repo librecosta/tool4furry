@@ -9,6 +9,8 @@ export const toolLoaders: Readonly<Partial<Record<string, ToolLoader>>> = {
     ? () => import('./comic-page-organizer/ComicPageOrganizer') : undefined,
   'image-watermark': import.meta.env.DEV || import.meta.env.T4F_TOOL_IMAGE_WATERMARK_AVAILABLE
     ? () => import('./image-watermark/ImageWatermark') : undefined,
+  'image-stitcher': import.meta.env.DEV || import.meta.env.T4F_TOOL_IMAGE_STITCHER_AVAILABLE
+    ? () => import('./image-stitcher/ImageStitcher') : undefined,
   'image-object-remover': import.meta.env.DEV || import.meta.env.T4F_TOOL_IMAGE_OBJECT_REMOVER_AVAILABLE
     ? () => import('./image-object-remover/ImageObjectRemover') : undefined,
   'background-remover': import.meta.env.DEV || import.meta.env.T4F_TOOL_BACKGROUND_REMOVER_AVAILABLE

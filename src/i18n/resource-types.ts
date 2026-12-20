@@ -1,4 +1,5 @@
 import type { en as audioTrimmer } from './resources/audio-trimmer';
+import type { en as imageStitcher } from './resources/image-stitcher';
 import type { en as imageObjectRemover } from './resources/image-object-remover';
 import type { en as backgroundRemover } from './resources/background-remover';
 import type { en as batchFileRenamer } from './resources/batch-file-renamer';
@@ -48,6 +49,7 @@ import type { en as zipManager } from './resources/zip-manager';
 
 export type Source =
   typeof audioTrimmer
+  & typeof imageStitcher
   & typeof imageObjectRemover
   & typeof backgroundRemover
   & typeof batchFileRenamer

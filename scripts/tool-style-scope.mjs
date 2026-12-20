@@ -36,6 +36,7 @@ export const toolStyleOwners = {
   CsvJsonConverter: ['csv-json-converter'],
   CodeImageGenerator: ['code-image-generator'],
   SvgConverter: ['svg-converter'],
+  ImageStitcher: ['image-stitcher'],
   ImageObjectRemover: ['image-object-remover'],
   BackgroundRemover: ['background-remover'],
   TelegramStickerMaker: ['telegram-sticker-maker', 'discord-to-telegram-sticker'],
@@ -49,7 +50,7 @@ export const toolStyleOwners = {
   SegmentedControl: [
     'audio-trimmer', 'avatar-cropper', 'background-remover', 'batch-file-renamer', 'code-image-generator', 'comic-page-organizer',
     'csv-json-converter', 'discord-to-telegram-sticker', 'fursona-color-advisor', 'image-compressor', 'image-converter', 'image-resize-crop',
-    'image-object-remover', 'image-watermark', 'json-formatter', 'pdf-to-images', 'qr-code-generator', 'regex-tester', 'subtitle-tools',
+    'image-object-remover', 'image-stitcher', 'image-watermark', 'json-formatter', 'pdf-to-images', 'qr-code-generator', 'regex-tester', 'subtitle-tools',
     'svg-converter', 'telegram-sticker-maker', 'text-cleaner', 'text-diff', 'timestamp-converter', 'url-base64',
     'uuid-generator', 'video-frame-extractor', 'video-to-audio', 'zip-manager',
   ],

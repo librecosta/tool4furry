@@ -8,7 +8,7 @@ type Point = {clientX: number; clientY: number};
 /** Pointer gestures for mouse/pen; long-press Touch Events for touch. Touch move
  * remains native scrolling until activation, then its non-passive listener owns
  * the gesture. No HTML Drag API and no second copy of the page order. */
-export function useGalleryDrag(host: RefObject<HTMLDivElement | null>, order: readonly string[], move: (id: string, target: number) => void) {
+export function useGalleryDrag(host: RefObject<HTMLDivElement | null>, order: readonly string[], move: (id: string, target: number) => void, axis: 'x' | 'y' = 'y') {
   const [drag, setDrag] = useState<DragView>();
   const current = useRef({order, move}); current.current = {order, move};
   const gesture = useRef<Gesture | undefined>(undefined);
@@ -29,18 +29,23 @@ export function useGalleryDrag(host: RefObject<HTMLDivElement | null>, order: re
     let timer: ReturnType<typeof setTimeout> | undefined, frame = 0;
     const hit = () => {
       const nodes = [...(host.current?.querySelectorAll<HTMLElement>('[data-page-id]') ?? [])];
-      state.insertion = galleryInsertion(nodes.map(node => {
+      const boxes = nodes.map(node => {
         const r = node.getBoundingClientRect(); return {x: r.x, y: r.y, width: r.width, height: r.height};
-      }), state.x, state.y);
+      });
+      state.insertion = galleryInsertion(boxes, state.x, axis === 'x' ? boxes[0]?.y ?? state.y : state.y);
       setDrag({...state});
     };
     const scroll = () => {
       const scroller = host.current;
       if (!scroller || !state.active || gesture.current !== state) return;
-      const r = scroller.getBoundingClientRect(), before = scroller.scrollTop;
-      scroller.scrollTop += galleryScroll(state.y, Math.max(0, r.top), Math.min(window.innerHeight, r.bottom));
-      if (scroller.scrollTop !== before) hit();
-      else {
+      const r = scroller.getBoundingClientRect();
+      const prop = axis === 'x' ? 'scrollLeft' : 'scrollTop';
+      const before = scroller[prop];
+      scroller[prop] += axis === 'x'
+        ? galleryScroll(state.x, Math.max(0, r.left), Math.min(window.innerWidth, r.right))
+        : galleryScroll(state.y, Math.max(0, r.top), Math.min(window.innerHeight, r.bottom));
+      if (scroller[prop] !== before) hit();
+      else if (axis === 'y') {
         const delta = galleryScroll(state.y, 0, window.innerHeight);
         if (delta) { window.scrollBy(0, delta); hit(); }
       }

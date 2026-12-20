@@ -32,6 +32,7 @@ import { imageCompressorDefinition } from './image-compressor/definition';
 import { comicPageOrganizerDefinition } from './comic-page-organizer/definition';
 import { imageWatermarkDefinition } from './image-watermark/definition';
 import { exifMetadataDefinition } from './exif-metadata/definition';
+import { stitcherDefinition } from './image-stitcher/definition';
 import { objectRemoverDefinition } from './image-object-remover/definition';
 import { backgroundRemoverDefinition } from './background-remover/definition';
 import { telegramStickerMakerDefinition } from './telegram-sticker-maker/definition';
@@ -41,7 +42,7 @@ import { fursonaColorAdvisorDefinition } from './fursona-color-advisor/definitio
 import { fursonaBadgeWorkshopDefinition } from './fursona-badge-workshop/definition';
 // Metadata only. Lab demos are intentionally not registered as tools.
 export const tools: readonly ToolDefinition[] = [imageConverterDefinition, imageResizeCropDefinition, paletteExtractorDefinition,
-  imageCompressorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, backgroundRemoverDefinition, objectRemoverDefinition, telegramStickerMakerDefinition, discordStickerDefinition, avatarCropperDefinition,
+  imageCompressorDefinition, comicPageOrganizerDefinition, imageWatermarkDefinition, exifMetadataDefinition, backgroundRemoverDefinition, objectRemoverDefinition, stitcherDefinition, telegramStickerMakerDefinition, discordStickerDefinition, avatarCropperDefinition,
   pdfMergeDefinition, pdfSplitDefinition, pdfToImagesDefinition, imagesToPdfDefinition, zipManagerDefinition, batchFileRenamerDefinition, fileHashDefinition, textCleanerDefinition, textDiffDefinition, subtitleToolsDefinition, jsonFormatterDefinition, urlBase64Definition, timestampConverterDefinition, qrCodeGeneratorDefinition, colorContrastDefinition, audioTrimmerDefinition, videoToAudioDefinition, audioVideoToTextDefinition,
   markdownEditorDefinition, videoFrameExtractorDefinition, csvJsonConverterDefinition, codeImageGeneratorDefinition, svgConverterDefinition, regexTesterDefinition, uuidGeneratorDefinition,
   fursonaColorAdvisorDefinition, fursonaBadgeWorkshopDefinition];
