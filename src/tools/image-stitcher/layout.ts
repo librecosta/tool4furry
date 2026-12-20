@@ -1,6 +1,6 @@
 import { insertionTarget } from '../comic-page-organizer/gallery-layout';
 import { frameFor, mapRect } from '../image/orientation';
-import { clamp } from '../image/preview-geometry';
+import { clamp, type PreviewPoint as Point } from '../image/preview-geometry';
 import type { NativeImageFormat } from '../image/types';
 import { fullCrop, type CropRect, type Size } from '../image-resize-crop/geometry';
 import { templateCells, templates } from './templates';
@@ -194,14 +194,48 @@ function justified(sizes: Size[], s: Settings) {
   return { width, height: y - s.gap, cells };
 }
 
+// Focus is the fraction of the overflow hidden on the left and top in
+// rotated coordinates. Both the preview and the output sample this view.
+export function coverFrame({ crop, focus }: Photo, cell: CropRect) {
+  const scale = Math.max(cell.width / crop.width, cell.height / crop.height) * focus.zoom;
+  const overflow = (pixels: number) => pixels > 1e-8 ? pixels : 0;
+  const x = overflow(crop.width * scale - cell.width), y = overflow(crop.height * scale - cell.height);
+  const width = x ? cell.width / scale : crop.width, height = y ? cell.height / scale : crop.height;
+  return {
+    x, y,
+    view: { x: crop.x + (crop.width - width) * focus.x, y: crop.y + (crop.height - height) * focus.y, width, height },
+    bounds: { x: cell.x - x * focus.x, y: cell.y - y * focus.y, width: cell.width + x, height: cell.height + y },
+  };
+}
+
+// Move the source point under "from" to "to". Both are in output pixels,
+// independent of device pixel ratio and preview zoom.
+export function reframe(photo: Photo, cell: CropRect, zoom: number,
+  from: Point = { x: cell.x + cell.width / 2, y: cell.y + cell.height / 2 }, to = from): Framing {
+  const { focus } = photo;
+  zoom = clamp(zoom, 1, 5);
+  const old = coverFrame(photo, cell);
+  const next = zoom === focus.zoom ? old : coverFrame({ ...photo, focus: { ...focus, zoom } }, cell);
+  const ratio = zoom / focus.zoom;
+  function position(axis: 'x' | 'y') {
+    if (!next[axis]) return old[axis] ? .5 : focus[axis];
+    if (ratio === 1) return clamp(focus[axis] + (from[axis] - to[axis]) / next[axis], 0, 1);
+    const offset = (from[axis] - old.bounds[axis]) * ratio;
+    return clamp((offset + cell[axis] - to[axis]) / next[axis], 0, 1);
+  }
+  return { x: position('x'), y: position('y'), zoom };
+}
+
+export function sameFocus(a: Framing, b: Framing) {
+  return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.zoom - b.zoom)) < 1e-10;
+}
+
 export function place(p: Photo, cell: CropRect, fit: Settings['fit'] | 'natural', radius: number): Placement {
-  const { crop, focus, turns } = p;
+  const { crop, turns } = p;
   let draw = cell, view = crop;
   if (!cell.width || !cell.height) return { id: p.id, turns, cell, draw, sample: crop, radius: 0 };
   if (fit === 'cover') {
-    const factor = Math.max(cell.width / crop.width, cell.height / crop.height) * focus.zoom;
-    const width = cell.width / factor, height = cell.height / factor;
-    view = { x: crop.x + (crop.width - width) * focus.x, y: crop.y + (crop.height - height) * focus.y, width, height };
+    view = coverFrame(p, cell).view;
   } else if (fit === 'contain') {
     const factor = Math.min(cell.width / crop.width, cell.height / crop.height);
     const width = px(crop.width * factor), height = px(crop.height * factor);

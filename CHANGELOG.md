@@ -6,7 +6,7 @@
 - Added Audio & Video to Text with multilingual, on-device speech recognition, original audio playback, editable timestamps, and TXT, SRT and VTT exports. No media uploads required.
 - Added PDF to Images — convert PDF pages to PNG, JPEG or WebP with page selection, adjustable resolution and batch ZIP export.
 - Added Image Object Remover with on-device AI object removal and local repair for small marks and scratches.
-- Added Image Stitcher for combining screenshots, arranging photos in grids and collages, trimming seams, and exporting images locally.
+- Added Image Stitcher for combining screenshots, arranging and framing photos in grids and collages, trimming seams, and exporting images locally.
 
 ## v2026.12.13 — 2026-12-13
 

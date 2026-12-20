@@ -163,6 +163,8 @@
       cursor: crosshair;
       .selection { outline: 2px solid var(--t4f-action); box-shadow: 0 0 0 100vmax #10122188; }
     }
+    &[data-edit='frame'] .selection { outline: 1px solid var(--t4f-action); }
+    &[data-fixed] { cursor: default; }
     &[data-temporary-pan] { cursor: grab; }
     &[data-moving], &[data-sorting] { cursor: grabbing; }
     &[data-sorting] {
@@ -225,6 +227,15 @@
     padding: 4px;
     > span { color: var(--t4f-text-secondary); }
     output { font-size: 16px; font-weight: 600; }
+  }
+  .positions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    width: fit-content;
+    padding: 4px;
+    border-radius: var(--t4f-radius-md);
+    background: var(--t4f-input-surface);
   }
   .kinds, .templates, .pair, .trim {
     display: grid;
