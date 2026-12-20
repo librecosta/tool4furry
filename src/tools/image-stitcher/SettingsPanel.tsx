@@ -8,7 +8,7 @@ import { SliderField } from '../../ui/SliderField';
 import { SwitchField } from '../../ui/SwitchField';
 import type { ImageLimits } from '../image/limits';
 import type { NativeImageFormat } from '../image/types';
-import { layout, type Layout, type Plan, type Settings } from './layout';
+import { fitFor, layout, type Layout, type Plan, type Settings } from './layout';
 import type { Document } from './materials';
 import type { Labels } from './messages';
 import { suggestedScale } from './render';
@@ -45,7 +45,7 @@ export function SettingsPanel({ doc, plan, t, advanced, webp, limits, change, fi
 }) {
   const [tab, setTab] = useState<'layout' | 'style' | 'export'>('layout');
   const { photos, settings: config } = doc;
-  const { layout: kind, fit, columns, sizing, format, background, scale } = config;
+  const { layout: kind, columns, sizing, format, background, scale } = config;
   const grid = kind === 'grid', collage = kind === 'layouts', across = kind === 'horizontal';
   const strip = kind === 'vertical' || across;
   const choices = templates.filter(v => v.cells.length === photos.length);
@@ -63,7 +63,7 @@ export function SettingsPanel({ doc, plan, t, advanced, webp, limits, change, fi
       value={config[key] === 'transparent' ? '#ffffff' : config[key]}
       onChange={e => change({ [key]: e.target.value }, key)} onBlur={finish} />;
   const named = <T extends keyof Labels,>(value: T) => ({ value, label: t[value] });
-  const choose = (value: Layout) => change({ layout: value });
+  const choose = (value: Layout) => { if (kind !== value) change({ layout: value }); };
   return <div className={s.panel}>
     {advanced && <SegmentedControl label={t.mode} value={tab} layout="fill" density="compact"
       items={[named('layout'), named('style'), named('export')]} onValueChange={setTab} />}
@@ -71,14 +71,14 @@ export function SettingsPanel({ doc, plan, t, advanced, webp, limits, change, fi
       <div className={s.kinds} role="group" aria-label={t.layout}>
         {layouts.map(([value, Icon]) => <button key={value} type="button" disabled={value === 'layouts' && !choices.length}
           aria-pressed={kind === value} onClick={() => choose(value)}>
-          <Icon size={21} aria-hidden />{t[value]}</button>)}
+          <Icon size={22} weight={kind === value ? 'duotone' : 'regular'} aria-hidden />{t[value]}</button>)}
       </div>
       {collage && <div className={s.templates} role="group" aria-label={t.template}>
         {choices.map((v, i) => <button type="button" key={v.id} aria-label={`${t.template} ${i + 1}`}
-          aria-pressed={v.id === config.template} onClick={() => change({ template: v.id })}>
+          aria-pressed={v.id === config.template} onClick={() => { if (v.id !== config.template) change({ template: v.id }); }}>
           <svg viewBox="0 0 72 54" aria-hidden>
             {templateCells(v, 72, 54, 3).map((cell, index) => <rect key={index} {...cell} rx="2"
-              fill="currentColor" opacity={index === 0 && v.main ? 1 : .58} />)}
+              fill="currentColor" data-main={index === 0 && v.main || undefined} />)}
           </svg>
         </button>)}
       </div>}
@@ -89,8 +89,9 @@ export function SettingsPanel({ doc, plan, t, advanced, webp, limits, change, fi
         options={[named('smallest'), named('largest'), named('original'), named('limit'), named('target')]} />}
       {strip && (sizing === 'limit' || sizing === 'target') && number('target', across ? t.height : t.width)}
       {(grid || collage) && <div className={s.field}>{t.fit}
-        <SegmentedControl label={t.fit} layout="fill" value={fit} items={[named('contain'), named('cover')]}
-          onValueChange={value => change({ fit: value })} />
+        <SegmentedControl label={t.fit} layout="fill" value={fitFor(config)}
+          items={[{ ...named('contain'), tooltip: t.containHint }, { ...named('cover'), tooltip: t.coverHint }]}
+          onValueChange={value => { if (value !== fitFor(config)) change(collage ? { templateFit: value } : { fit: value }); }} />
       </div>}
       {advanced && <>
         {(grid || collage) && <>

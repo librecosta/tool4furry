@@ -22,9 +22,11 @@ export function sorted(photos: Material[], order: Sort) {
   return order === 'ascending' ? sorted : sorted.reverse();
 }
 
-export function movePhoto(photos: Material[], from: number, to: number) {
+export function movePhoto<T extends Photo>(photos: T[], from: number, to: number, swap = false) {
+  if (from === to || !photos[from] || !photos[to]) return photos;
   const result = photos.slice();
-  result.splice(to, 0, ...result.splice(from, 1));
+  if (swap) [result[from], result[to]] = [result[to], result[from]];
+  else result.splice(to, 0, ...result.splice(from, 1));
   return result;
 }
 

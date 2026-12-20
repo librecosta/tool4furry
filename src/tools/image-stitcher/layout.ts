@@ -1,3 +1,4 @@
+import { insertionTarget } from '../comic-page-organizer/gallery-layout';
 import { frameFor, mapRect } from '../image/orientation';
 import { clamp } from '../image/preview-geometry';
 import type { NativeImageFormat } from '../image/types';
@@ -26,6 +27,7 @@ export type Settings = {
   width: number;
   rowHeight: number;
   fit: 'contain' | 'cover';
+  templateFit: 'contain' | 'cover';
   gap: number;
   padding: number;
   radius: number;
@@ -38,7 +40,7 @@ export type Settings = {
 
 export const defaults: Settings = {
   layout: 'vertical', sizing: 'smallest', target: 1080, align: 'center', columns: 0, template: '',
-  ratio: 'auto', customWidth: 4, customHeight: 3, width: 0, rowHeight: 480, fit: 'contain',
+  ratio: 'auto', customWidth: 4, customHeight: 3, width: 0, rowHeight: 480, fit: 'contain', templateFit: 'cover',
   gap: 0, padding: 0, radius: 0, background: 'transparent', scale: 100, format: 'png', matte: '#ffffff', quality: 92,
 };
 
@@ -84,6 +86,29 @@ export type Placement = {
   radius: number;
 };
 export type Plan = Size & { items: Placement[] };
+export const fitFor = (s: Settings) => s.layout === 'layouts' ? s.templateFit : s.fit;
+
+export function cellAt(plan: Plan, { x, y }: { x: number; y: number }) {
+  return plan.items.findIndex(({ cell: c }) => x >= c.x && x < c.x + c.width && y >= c.y && y < c.y + c.height);
+}
+
+// The target index is in the final order. The marker uses the original
+// cell so the end of a justified row stays distinct from the next row's start.
+export function dropTarget(plan: Plan, kind: Layout, from: number, point: { x: number; y: number }) {
+  const hit = cellAt(plan, point);
+  if (hit < 0 || hit === from || !plan.items[from]) return;
+  const { cell } = plan.items[hit];
+  if (kind === 'grid' || kind === 'layouts') return { to: hit, swap: true, marker: cell };
+  const vertical = kind === 'vertical';
+  const after = vertical ? point.y >= cell.y + cell.height / 2 : point.x >= cell.x + cell.width / 2;
+  const to = insertionTarget(from, hit + Number(after), plan.items.length);
+  if (to === from) return;
+  const marker = vertical
+    ? { ...cell, y: cell.y + (after ? cell.height : 0), height: 0 }
+    : { ...cell, x: cell.x + (after ? cell.width : 0), width: 0 };
+  return { to, swap: false, marker };
+}
+
 const px = (n: number) => Math.max(1, Math.round(n));
 const offset = (space: number, align: Settings['align']) => align === 'start' ? 0 : align === 'end' ? space : Math.floor(space / 2);
 const aspect = (s: Size) => s.width / s.height;
@@ -199,7 +224,7 @@ export function layout(photos: readonly Photo[], settings: Settings): Plan {
   const items = result.cells.map((c, i) => {
     const x = scale(c.x + s.padding), y = scale(c.y + s.padding);
     const cell = { x, y, width: scale(c.x + s.padding + c.width) - x, height: scale(c.y + s.padding + c.height) - y };
-    return place(photos[i], cell, tiles ? s.fit : 'natural', scale(s.radius));
+    return place(photos[i], cell, tiles ? fitFor(s) : 'natural', scale(s.radius));
   });
   return { width, height, items };
 }

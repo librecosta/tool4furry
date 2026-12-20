@@ -75,6 +75,8 @@ export function stitchMessages(locale: Locale) {
     fit: t('image-stitcher.fit'),
     contain: t('image-stitcher.contain'),
     cover: t('image-stitcher.cover'),
+    containHint: t('image-stitcher.containHint'),
+    coverHint: t('image-stitcher.coverHint'),
     gap: t('image-stitcher.gap'),
     padding: t('image-stitcher.padding'),
     radius: t('image-stitcher.radius'),

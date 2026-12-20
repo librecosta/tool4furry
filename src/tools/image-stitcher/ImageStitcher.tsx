@@ -7,19 +7,20 @@ import { FileDropzone } from '../../ui/FileDropzone';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { Progress } from '../../ui/Progress';
 import { SegmentedControl } from '../../ui/SegmentedControl';
+import type { GalleryDrop } from '../comic-page-organizer/use-gallery-drag';
 import { sourceFilenameStem } from '../file-naming';
 import { saveBlob } from '../general/ui';
 import { detectCapabilities } from '../image/browser-codec';
 import { CanvasToolButton } from '../image/CanvasToolButton';
 import { resolveImageLimits } from '../image/limits';
-import { historyShortcut } from '../image/preview-shortcuts';
+import { acceptsEditShortcut, editShortcut, historyShortcut } from '../image/preview-shortcuts';
 import { ImageResources } from '../image/resources';
 import { extension } from '../image/types';
 import { imageAccept, planIntake } from '../image-converter/intake';
 import { fullCrop } from '../image-resize-crop/geometry';
 import type { ToolMode } from '../processing-state';
 import type { ToolProps } from '../types';
-import { centered, layout, rotatedSize, rotatePhoto, type Settings } from './layout';
+import { centered, fitFor, layout, rotatedSize, rotatePhoto, type Settings } from './layout';
 import { History, importPhotos, movePhoto, sorted, type Material } from './materials';
 import { stitchMessages } from './messages';
 import { PhotoEditor, type Edit } from './PhotoEditor';
@@ -47,6 +48,7 @@ export default function ImageStitcher({ locale }: ToolProps) {
   const [progress, setProgress] = useState(0);
   const task = useRef<AbortController>(undefined);
   const counter = useRef(0);
+  const preview = useRef<GalleryDrop>(null);
   const shell = useRef<HTMLElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const replacing = useRef<string>(undefined);
@@ -55,6 +57,9 @@ export default function ImageStitcher({ locale }: ToolProps) {
   const plan = useMemo(() => layout(photos, settings), [photos, settings]);
   const tiled = settings.layout === 'grid' || settings.layout === 'layouts';
   const hasMain = settings.layout === 'layouts' && templates.find(v => v.id === settings.template)?.main;
+  const original = photo && fullCrop(rotatedSize(photo));
+  const canReset = photo && (photo.crop.width !== original.width || photo.crop.height !== original.height ||
+    photo.focus.x !== centered.x || photo.focus.y !== centered.y || photo.focus.zoom !== 1);
   const busy = !!phase;
 
   useEffect(() => {
@@ -92,11 +97,13 @@ export default function ImageStitcher({ locale }: ToolProps) {
     commit(photos.toSpliced(index + 1, 0, copy));
     select(copy.id);
   }
-  function makeMain() {
-    const next = photos.slice();
-    [next[0], next[index]] = [photo, next[0]];
+  function reorder(id: string, to: number, swap: boolean, follow = false) {
+    if (busy || edit) return;
+    const next = movePhoto(photos, photos.findIndex(p => p.id === id), to, swap);
+    if (next === photos) return;
     commit(next);
-    select(photo.id);
+    if (follow) select(id);
+    else setSelected(id);
   }
   function modify(next: Material) {
     commit(photos.with(index, next));
@@ -143,14 +150,17 @@ export default function ImageStitcher({ locale }: ToolProps) {
         if (id) commit(photos.map(p => p.id === id ? { ...added[0], id, importIndex: p.importIndex } : p));
         else {
           commit([...photos, ...added]);
-          if (!photos.length) setSelected(added[0].id);
+          if (!photos.length) {
+            setSelected(added[0].id);
+            shell.current?.focus({ preventScroll: true });
+          }
         }
       }
       if (skipped.length) setIssue('skipped');
     });
   }
   const paste = useEffectEvent((e: ClipboardEvent) => {
-    if (busy || edit || e.defaultPrevented || (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable], [role=dialog]'))) return;
+    if (busy || edit || e.defaultPrevented || (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [role=dialog], [role=menu], [role=slider], [role=combobox]'))) return;
     const files = Array.from(e.clipboardData?.files ?? []).filter(f => f.type.startsWith('image/'));
     if (files.length) { e.preventDefault(); receive(files); }
   });
@@ -178,7 +188,13 @@ export default function ImageStitcher({ locale }: ToolProps) {
       }
       return;
     }
-    const direction = historyShortcut(e);
+    if (!acceptsEditShortcut(e)) return;
+    if (photo && editShortcut(e) === 'DELETE') {
+      e.preventDefault();
+      if (!e.repeat) remove(photo.id);
+      return;
+    }
+    const direction = e.metaKey && !e.shiftKey && e.key.toLowerCase() === 'y' ? 'redo' : historyShortcut(e);
     if (direction) { e.preventDefault(); step(direction); }
   }
 
@@ -217,33 +233,35 @@ export default function ImageStitcher({ locale }: ToolProps) {
       </div>
       <div inert={busy || !!edit}>
         <Track photos={doc.photos} selected={photo.id} t={t} add={() => pick()} select={select} remove={remove}
-          move={(id, target) => {
-            const from = photos.findIndex(p => p.id === id);
-            if (from !== target) commit(movePhoto(photos, from, target));
-            select(id);
-          }} />
+          disabled={busy || !!edit} preview={preview} move={(id, to) => reorder(id, to, false, true)} />
       </div>
       <div className={s.body} inert={busy}>
         <div className={s.workspace}>
           <div className={s.bar}>
             <strong title={photo.file.name}>{index + 1} · {photo.file.name}</strong>
-            {!edit && <div className={s.actions}>
-              <CanvasToolButton icon={FolderOpenIcon} label={t.replace} onClick={() => pick(photo.id)} />
-              <CanvasToolButton icon={CopyIcon} label={t.duplicate} onClick={duplicate} />
-              <CanvasToolButton icon={ArrowCounterClockwiseIcon} label={t.ccw} onClick={() => modify(rotatePhoto(photo, -1))} />
-              <CanvasToolButton icon={ArrowClockwiseIcon} label={t.cw} onClick={() => modify(rotatePhoto(photo, 1))} />
-              <CanvasToolButton icon={CropIcon} label={t.crop} onClick={() => begin('crop', index)} />
-              {tiled && settings.fit === 'cover' && <CanvasToolButton disabled={!plan.items[index].cell.width || !plan.items[index].cell.height} icon={ArrowsOutCardinalIcon} label={t.frame} onClick={() => begin('frame', index)} />}
-              {!tiled && settings.layout !== 'justified' && index + 1 < photos.length &&
-                <CanvasToolButton icon={ScissorsIcon} label={t.seam} onClick={() => begin('seam', index)} />}
-              {hasMain && <CanvasToolButton icon={StarIcon} label={t.main} disabled={!index} onClick={makeMain} />}
-              <CanvasToolButton icon={ArrowUUpLeftIcon} label={t.resetPhoto}
-                onClick={() => modify({ ...photo, crop: fullCrop(rotatedSize(photo)), focus: centered })} />
-              <CanvasToolButton icon={TrashIcon} label={t.remove} onClick={() => remove(photo.id)} />
+            {!edit && <div className={s.tools}>
+              <div className={s.actions}>
+                <CanvasToolButton icon={FolderOpenIcon} label={t.replace} onClick={() => pick(photo.id)} />
+                <CanvasToolButton icon={CopyIcon} label={t.duplicate} onClick={duplicate} />
+              </div>
+              <div className={s.actions}>
+                <CanvasToolButton icon={ArrowCounterClockwiseIcon} label={t.ccw} onClick={() => modify(rotatePhoto(photo, -1))} />
+                <CanvasToolButton icon={ArrowClockwiseIcon} label={t.cw} onClick={() => modify(rotatePhoto(photo, 1))} />
+                <CanvasToolButton icon={CropIcon} label={t.crop} onClick={() => begin('crop', index)} />
+                {tiled && fitFor(settings) === 'cover' && <CanvasToolButton disabled={!plan.items[index].cell.width || !plan.items[index].cell.height} icon={ArrowsOutCardinalIcon} label={t.frame} onClick={() => begin('frame', index)} />}
+                {!tiled && settings.layout !== 'justified' && index + 1 < photos.length &&
+                  <CanvasToolButton icon={ScissorsIcon} label={t.seam} onClick={() => begin('seam', index)} />}
+              </div>
+              <div className={s.actions}>
+                {hasMain && index !== 0 && <CanvasToolButton icon={StarIcon} label={t.main} onClick={() => reorder(photo.id, 0, true, true)} />}
+                <CanvasToolButton icon={ArrowUUpLeftIcon} label={t.resetPhoto} disabled={!canReset}
+                  onClick={() => modify({ ...photo, crop: original, focus: centered })} />
+                <CanvasToolButton icon={TrashIcon} label={t.remove} shortcut="Delete" onClick={() => remove(photo.id)} />
+              </div>
             </div>}
           </div>
           <Preview key={settings.layout + (edit?.type ?? '')} t={t} plan={plan} settings={settings} photos={photos} index={index}
-            reveal={reveal} select={i => setSelected(photos[i].id)} edit={edit} begin={begin} update={update}
+            dropRef={preview} reorder={reorder} reveal={reveal} select={i => setSelected(photos[i].id)} edit={edit} begin={begin} update={update}
             history={history} step={step} busy={busy} />
         </div>
         {edit ? <PhotoEditor edit={edit} t={t} across={settings.layout === 'horizontal'} update={update} finish={finish} />

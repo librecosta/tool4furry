@@ -1,7 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowArcLeftIcon, ArrowArcRightIcon, ArrowsOutLineHorizontalIcon, ArrowsOutLineVerticalIcon,
   CornersOutIcon, MinusIcon, PlusIcon, ScissorsIcon } from '@phosphor-icons/react';
 import { Button } from '../../ui/Button';
+import type { GalleryDrop } from '../comic-page-organizer/use-gallery-drag';
 import { CanvasToolButton } from '../image/CanvasToolButton';
 import { clamp, constrain, fitScale, previewPoint, zoomAndPan, zoomRange,
   type PreviewPoint as Point, type PreviewView } from '../image/preview-geometry';
@@ -11,11 +13,13 @@ import { useTemporaryPan } from '../image/use-temporary-pan';
 import { decodeChecked } from '../image/browser-codec';
 import { ImageResources } from '../image/resources';
 import { fullCrop, type CropRect } from '../image-resize-crop/geometry';
-import { place, rotatedSize, type Plan, type Settings } from './layout';
+import { cellAt, fitFor, place, rotatedSize, type Plan, type Settings } from './layout';
 import type { History, Material } from './materials';
 import type { Labels } from './messages';
 import type { Edit } from './PhotoEditor';
 import { background, intersects, paint } from './render';
+import { Thumbnail } from './Track';
+import { usePhotoDrag } from './use-photo-drag';
 import s from './ImageStitcher.module.scss';
 
 const origin = { x: 0, y: 0 };
@@ -26,7 +30,8 @@ function gesture(points: Map<number, Point>) {
     : { ...a, span: 0 };
 }
 
-export function Preview({ t, plan, photos, index, settings, select, reveal, edit, begin, update, history, step, busy }: {
+export function Preview({ t, plan, photos, index, settings, select, reveal, edit, begin, update, history, step, busy, dropRef, reorder }: {
+  dropRef: RefObject<GalleryDrop | null>; reorder: (id: string, to: number, swap: boolean) => void;
   t: Labels; plan: Plan; photos: Material[]; index: number; settings: Settings;
   select: (index: number) => void; reveal?: { id: string }; edit?: Edit;
   begin: (type: Edit['type'], index: number) => void; update: (changes: Material[]) => void;
@@ -36,7 +41,7 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
   const [size, setSize] = useState({ width: 1, height: 1 });
   const [view, setView] = useState<PreviewView>();
   const points = useRef(new Map<number, Point>());
-  const action = useRef<'move' | 'frame' | 'crop' | null>(null);
+  const action = useRef<'move' | 'photo' | 'frame' | 'crop' | null>(null);
   const start = useRef(origin);
   const [box, setBox] = useState<CropRect>();
   const active = plan.items[index];
@@ -44,7 +49,7 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
   const initialPhoto = useRef(current.id);
   const strip = settings.layout === 'vertical' || settings.layout === 'horizontal';
   const vertical = settings.layout === 'vertical';
-  const canFrame = (settings.layout === 'grid' || settings.layout === 'layouts') && settings.fit === 'cover';
+  const canFrame = (settings.layout === 'grid' || settings.layout === 'layouts') && fitFor(settings) === 'cover';
   const art = cropping ? rotatedSize(current) : plan;
   const { width, height } = art;
   const center = { x: size.width / 2, y: size.height / 2 };
@@ -77,10 +82,19 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
   const sourceAt = (p: Point) => ({ x: (p.x + center.x - left) / scale, y: (p.y + center.y - top) / scale });
   const visible = { x: -left / scale, y: -top / scale, width: size.width / scale, height: size.height / scale };
   const [detail, setDetail] = useState<{ photo: Material['source']; image: ImageBitmap }>();
+  const sort = usePhotoDrag({
+    host, dropRef, plan, kind: settings.layout, disabled: busy || !!edit, sourceAt, scale, left, top,
+    scroll: delta => move(1, origin, delta),
+    commit(id, to, swap) {
+      setView(shown);
+      reorder(id, to, swap);
+    },
+  });
   const visibleIndex = cropping || intersects(active.draw, visible)
     ? index : plan.items.findIndex(item => intersects(item.draw, visible));
   const visiblePhoto = photos[visibleIndex], placement = plan.items[visibleIndex];
-  const detailSource = !busy && visiblePhoto && visiblePhoto.preview.width < visiblePhoto.width &&
+  // Pin the current detail bitmap while edge scrolling across other sources.
+  const detailSource = sort.source ? detail?.photo : !busy && visiblePhoto && visiblePhoto.preview.width < visiblePhoto.width &&
     scale * (cropping ? 1 : placement.draw.width / (placement.turns % 2 ? placement.sample.height : placement.sample.width))
       > visiblePhoto.preview.width / visiblePhoto.width ? visiblePhoto.source : undefined;
 
@@ -140,23 +154,40 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
       if (!intersects(item.draw, visible)) return;
       const p = cropping ? current : photos[i];
       const image = detail?.photo === p.source && detail.image.width ? detail.image : p.preview;
+      ctx.globalAlpha = sort.source?.from === i ? .36 : 1;
       paint(ctx, item, image, p);
+      ctx.globalAlpha = 1;
     });
-  }, [current, plan, detail, left, top, scale, size, cropping, settings]);
+  }, [current, plan, detail, left, top, scale, size, cropping, settings, sort.source]);
 
-  const move = (factor: number, from = origin, to = from) => {
+  function move(factor: number, from = origin, to = from) {
     const next = constrain(zoomAndPan(shown, factor, range, from, to), art, size);
     if (next.x === shown.x && next.y === shown.y && next.scale === scale) return false;
     setView(next);
     return true;
-  };
+  }
   const cancelGesture = () => {
+    sort.cancel();
     points.current.clear();
     action.current = null;
     setBox(undefined);
     host.current?.removeAttribute('data-moving');
   };
   const pan = useTemporaryPan(host, cancelGesture);
+  // Before the first click there may be no focused control to receive Space.
+  useEffect(() => {
+    const node = host.current!;
+    function space(e: KeyboardEvent) {
+      if (e.key !== ' ' || e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      if (e.target !== document.body && e.target !== node.closest('section')) return;
+      if (!node.matches(':hover') || node.closest('[inert]') || node.querySelector('button:hover')) return;
+      e.preventDefault();
+      node.focus({ preventScroll: true });
+      pan.hold();
+    }
+    document.addEventListener('keydown', space);
+    return () => document.removeEventListener('keydown', space);
+  }, [pan.hold]);
   usePreviewWheel(host, (factor, point, event) => {
     if (framing && !pan.active.current) {
       update([{ ...current, focus: { ...current.focus, zoom: clamp(current.focus.zoom * factor, 1, 5) } }]);
@@ -171,10 +202,6 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
   function position(e: PointerEvent<HTMLDivElement>) {
     return previewPoint(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY);
   }
-  function hit(p: Point) {
-    const { x, y } = sourceAt(p);
-    return plan.items.findIndex(({ cell: c }) => x >= c.x && x < c.x + c.width && y >= c.y && y < c.y + c.height);
-  }
   function down(e: PointerEvent<HTMLDivElement>) {
     if (e.button > 1 || points.current.size >= 2 || (e.target as Element).closest('button')) return;
     e.preventDefault();
@@ -183,17 +210,31 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
     const p = position(e);
     points.current.set(e.pointerId, p);
     const moving = pan.active.current || e.button === 1 || points.current.size > 1;
-    if (moving) setBox(undefined);
-    if (!moving && !edit && hit(p) >= 0) select(hit(p));
+    if (moving) { setBox(undefined); sort.cancel(); sort.suppress.current = true; }
+    start.current = sourceAt(p);
+    const hit = moving || edit ? -1 : cellAt(plan, start.current);
+    if (hit >= 0) {
+      action.current = 'photo';
+      sort.arm(hit, e.clientX, e.clientY, e.pointerType === 'touch');
+      return;
+    }
     action.current = moving ? 'move' : cropping ? 'crop' : framing ? 'frame' : 'move';
     if (action.current === 'move') e.currentTarget.setAttribute('data-moving', '');
-    start.current = sourceAt(p);
   }
   function drag(e: PointerEvent<HTMLDivElement>) {
-    if (!points.current.has(e.pointerId)) return;
+    if (!points.current.has(e.pointerId)) {
+      if (!e.buttons && !points.current.size && e.pointerType !== 'touch') sort.hover(position(e));
+      return;
+    }
     const from = gesture(points.current);
     points.current.set(e.pointerId, position(e));
     const to = gesture(points.current);
+    if (action.current === 'photo') {
+      if (sort.move(e.clientX, e.clientY)) return;
+      action.current = 'move';
+      sort.suppress.current = true;
+      e.currentTarget.setAttribute('data-moving', '');
+    }
     if (action.current === 'move') move(from.span && to.span ? to.span / from.span : 1, from, to);
     if (action.current === 'crop') {
       const a = start.current, b = sourceAt(to);
@@ -211,6 +252,13 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
   }
   function up(e: PointerEvent<HTMLDivElement>) {
     if (!points.current.delete(e.pointerId) || points.current.size) return;
+    if (action.current === 'photo') {
+      const clicked = sort.release(e.clientX, e.clientY);
+      if (clicked !== undefined) {
+        sort.suppress.current = false;
+        select(clicked);
+      }
+    }
     if (action.current === 'crop' && box) update([{ ...current, crop: box }]);
     cancelGesture();
   }
@@ -230,16 +278,30 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
   return <>
     <div ref={host} role="region" aria-label={t.viewport} tabIndex={0} className={s.stage}
       aria-description={cropping ? t.cropHint : framing ? t.frameHint : t.panHint} data-edit={edit?.type}
+      data-sorting={!!sort.source || undefined}
+      onPointerLeave={() => sort.hover()} onContextMenu={e => { if (action.current === 'photo') e.preventDefault(); }}
       onPointerDown={down} onPointerMove={drag} onPointerUp={up}
       onPointerCancel={cancelGesture} onLostPointerCapture={e => { if (points.current.has(e.pointerId)) cancelGesture(); }}
+      onClickCapture={e => {
+        if (sort.suppress.current && !(e.target as Element).closest('button')) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
       onDoubleClick={e => {
-        if (!canFrame || edit) return;
-        const i = hit(previewPoint(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY));
+        if (!canFrame || edit || sort.suppress.current || (e.target as Element).closest('button')) return;
+        const i = cellAt(plan, sourceAt(previewPoint(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY)));
         if (i >= 0) begin('frame', i);
       }}
       onBlur={() => { pan.release(); cancelGesture(); }}
       onKeyDown={e => {
+        if (points.current.size && e.key === 'Escape') {
+          e.preventDefault();
+          cancelGesture();
+          return;
+        }
         if (pan.keyDown(e)) return;
+        if (points.current.size) return;
         handleViewShortcut(e, { zoom: factor => move(factor), fit: () => setView({ ...origin, scale: fit }),
           actual: () => setView(at(1, middle(active.cell))), pan: delta => move(1, origin, delta) });
       }} onKeyUp={pan.keyUp}>
@@ -247,6 +309,10 @@ export function Preview({ t, plan, photos, index, settings, select, reveal, edit
       <canvas ref={canvas} />
       <div className={s.selection} style={{ left: left + selection.x * scale, top: top + selection.y * scale,
         width: selection.width * scale, height: selection.height * scale }} />
+      <div className={s.marker} hidden ref={sort.marker} aria-hidden />
+      {sort.source && !sort.source.track && photos[sort.source.from] && createPortal(
+        <div className={s.ghost} ref={sort.ghost} aria-hidden><Thumbnail photo={photos[sort.source.from]} /></div>,
+        document.body)}
       {seamButtons}
     </div>
     <div className={s.bar}>
