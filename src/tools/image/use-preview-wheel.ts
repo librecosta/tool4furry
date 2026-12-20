@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, type RefObject } from 'react';
 import { clamp, previewPoint, type PreviewPoint } from './preview-geometry';
 
 export function usePreviewWheel(viewport: RefObject<HTMLElement | null>,
-  zoom: (factor: number, point: PreviewPoint) => boolean) {
+  zoom: (factor: number, point: PreviewPoint, event: WheelEvent) => boolean) {
   const apply = useEffectEvent(zoom);
   useEffect(() => {
     const element = viewport.current;
@@ -12,7 +12,7 @@ export function usePreviewWheel(viewport: RefObject<HTMLElement | null>,
       const rect = element.getBoundingClientRect();
       const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1);
       const factor = Math.exp(-clamp(pixels, -240, 240) * 0.002);
-      if (!apply(factor, previewPoint(rect, event.clientX, event.clientY))) return;
+      if (!apply(factor, previewPoint(rect, event.clientX, event.clientY), event)) return;
       event.preventDefault();
       event.stopPropagation();
     };

@@ -1,5 +1,6 @@
 import * as imageMask from './resources/image-mask';
 import * as audioTrimmer from './resources/audio-trimmer';
+import * as imageStitcher from './resources/image-stitcher';
 import * as imageObjectRemover from './resources/image-object-remover';
 import * as backgroundRemover from './resources/background-remover';
 import * as batchFileRenamer from './resources/batch-file-renamer';
@@ -48,6 +49,7 @@ import * as zipManager from './resources/zip-manager';
 
 export const resources = {
   "audio-trimmer": audioTrimmer,
+  "image-stitcher": imageStitcher,
   "image-object-remover": imageObjectRemover,
   "background-remover": backgroundRemover,
   "image-mask": imageMask,

@@ -117,9 +117,13 @@ function mountDocumentDock() {
       const label = `${button.dataset.label} ${percent}%`;
       button.setAttribute('aria-label', label);
     }
-    // Yield to footer links and modal surfaces; no collisions or private scroll.
+    // Measure the dock before revealing it so a control underneath keeps its hit area.
+    if (metrics.canShow && button.hidden) button.hidden = false;
+    const editor = metrics.canShow && document.querySelector('[data-avoid-document-dock]')?.getBoundingClientRect();
+    const dock = editor && button.getBoundingClientRect();
     const obstructed = Boolean((footer && footer.getBoundingClientRect().top < innerHeight) ||
-      document.querySelector('[aria-modal="true"]'));
+      document.querySelector('[aria-modal="true"]') ||
+      (editor && editor.left < dock.right && editor.right > dock.left && editor.top < dock.bottom && editor.bottom > dock.top));
     const visible = metrics.canShow && !obstructed;
     if (!visible && document.activeElement === button) {
       const main = document.querySelector('#main-content');
@@ -135,7 +139,6 @@ function mountDocumentDock() {
     if (button.inert === !visible) return;
     if (!visible) particles.stop();
     // Keep the SVG painted through fade-out while removing interaction immediately.
-    if (visible) button.hidden = false;
     button.inert = !visible;
     button.setAttribute('aria-hidden', String(!visible));
   };

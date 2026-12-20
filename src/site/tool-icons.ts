@@ -12,6 +12,8 @@ import watermark32 from '../assets/tool-icons/image-watermark-32.png?url&no-inli
 import watermark128 from '../assets/tool-icons/image-watermark-128.png?url&no-inline';
 import metadata32 from '../assets/tool-icons/exif-metadata-32.png?url&no-inline';
 import metadata128 from '../assets/tool-icons/exif-metadata-128.png?url&no-inline';
+import stitcher32 from '../assets/tool-icons/image-stitcher-32.png?url&no-inline';
+import stitcher128 from '../assets/tool-icons/image-stitcher-128.png?url&no-inline';
 import objectRemoval32 from '../assets/tool-icons/image-object-remover-32.png?url&no-inline';
 import objectRemoval128 from '../assets/tool-icons/image-object-remover-128.png?url&no-inline';
 import removal32 from '../assets/tool-icons/background-remover-32.png?url&no-inline';
@@ -87,6 +89,7 @@ export const toolIcons = {
   'comic-page-organizer': { 32: comic32, 128: comic128 },
   'image-watermark': { 32: watermark32, 128: watermark128 },
   'exif-metadata': { 32: metadata32, 128: metadata128 },
+  'image-stitcher': { 32: stitcher32, 128: stitcher128 },
   'image-object-remover': { 32: objectRemoval32, 128: objectRemoval128 },
   'background-remover': { 32: removal32, 128: removal128 },
   'telegram-sticker-maker': { 32: sticker32, 128: sticker128 },
