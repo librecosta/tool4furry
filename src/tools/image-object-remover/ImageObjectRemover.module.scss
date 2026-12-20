@@ -149,4 +149,8 @@
     .toolbar { padding-inline: var(--t4f-space-4); }
     .toolbar .buttons { gap: 0; --t4f-compact-icon-width: clamp(26px, 8vw, 34px); }
   }
+  @media (max-width: 380px) {
+    .header .file { flex-basis: 100%; }
+    .header > :last-child { margin-inline-start: auto; }
+  }
 }

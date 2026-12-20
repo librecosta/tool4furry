@@ -106,6 +106,8 @@ export function assertPublishedContent(
 const relatedToolPriority: Readonly<Record<string, readonly string[]>> = {
   'discord-to-telegram-sticker': ['telegram-sticker-maker'],
   'telegram-sticker-maker': ['discord-to-telegram-sticker'],
+  'image-object-remover': ['background-remover', 'image-converter', 'image-resize-crop'],
+  'background-remover': ['image-object-remover'],
   'pdf-to-images': ['images-to-pdf', 'pdf-split', 'image-converter'],
   'avatar-cropper': ['image-resize-crop', 'background-remover'],
   'fursona-color-advisor': ['fursona-badge-workshop', 'palette-extractor', 'color-contrast'],
