@@ -1,9 +1,9 @@
 import type { Locale } from '../../i18n/locale';
-import { getLocalized } from '../../i18n/localized';
+import { getLocalized, type Localized } from '../../i18n/localized';
 import type { PageVariant, StaticPageKey } from '../page-variants';
 import { domains, groups } from '../taxonomy';
 
-// Build-only search metadata. Tool names come from the existing localized Registry.
+// Build-only search metadata. Tool keywords default to the localized Registry title and supplements.
 const pages = {
   en: {
     home: 'Tool4Furry, furry tools, online tools, creative tools, browser tools',
@@ -282,7 +282,12 @@ const topics = {
   },
 } satisfies Record<string, Record<Locale, string>>;
 
-const tools: Readonly<Partial<Record<string, readonly [keyof typeof topics, ...string[]]>>> = {
+type ToolKeywords = readonly [keyof typeof topics, ...string[]] | Localized<string>;
+const tools: Readonly<Partial<Record<string, ToolKeywords>>> = {
+  'image-object-remover': {
+    en: 'AI object remover, image object remover, remove unwanted objects, remove people from photos, remove text from image, watermark remover, image inpainting, photo cleanup',
+    zh: '图片物体消除, AI消除笔, 图片去杂物, 照片去路人, 图片去文字, 图片去水印, 图片修复, 污点修复, 在线消除笔, AI图片修复',
+  },
   'image-converter': ['batch', 'PNG', 'JPEG', 'WebP', 'AVIF'],
   'image-resize-crop': ['dimensions', 'batch', 'PNG', 'JPEG'],
   'palette-extractor': ['colors', 'HEX', 'RGB', 'PNG'],
@@ -323,8 +328,10 @@ function keywordLabel(keyword: string, locale: Locale) {
 
 export function getPageKeywords({ tool, key, locale }: PageVariant): string {
   if (!tool) return pages[locale][key];
+  const keywords = tools[tool.id];
+  if (keywords && 'en' in keywords) return getLocalized(keywords, locale);
   const title = getLocalized(tool.copy, locale).title;
-  const supplements = tools[tool.id]?.map(keyword => keywordLabel(keyword, locale)) ?? [
+  const supplements = keywords?.map(keyword => keywordLabel(keyword, locale)) ?? [
     getLocalized(domains[tool.category], locale),
     getLocalized(groups[tool.group], locale),
   ];
