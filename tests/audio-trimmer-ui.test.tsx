@@ -103,3 +103,32 @@ it('invalidates a canceled worker result and disables export for an empty remova
   expect(screen.getByRole('alert').textContent).toContain('至少保留一个样本');
   expect((screen.getByRole('button', { name: '导出音频' }) as HTMLButtonElement).disabled).toBe(true);
 });
+
+it('retains the original file, fades and trim for export after a failed replacement', async () => {
+  await load();
+  fireEvent.click(screen.getByRole('button', { name: 'Set waveform selection' }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'End' }), { target: { value: '3.500' } });
+  fireEvent.change(screen.getByRole('textbox', { name: 'Fade in (s)' }), { target: { value: '0.125' } });
+  task.mockRejectedValueOnce(new Error('invalid'));
+  fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [new File(['bad'], 'bad.mp3')] } });
+  await screen.findByText(/current file was kept/);
+  fireEvent.click(screen.getByRole('button', { name: 'Export audio' }));
+  await screen.findByText('Audio exported.');
+  expect(task.mock.lastCall![0]).toMatchObject({ file, plan: { frames: 120000, fadeIn: 6000 } });
+  expect(save).toHaveBeenCalledWith(exported, 'recording-trimmed.mp3');
+});
+
+it('ignores a superseded analysis even when the old job resolves last', async () => {
+  await load();
+  let finish!: (value: typeof analysis) => void;
+  task.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const replace = (name: string) => fireEvent.change(document.querySelector('input[type="file"]')!,
+    { target: { files: [new File(['bytes'], name)] } });
+  replace('slow.wav');
+  replace('current.wav');
+  await screen.findByText('current.wav');
+  expect(task.mock.calls[1][1].aborted).toBe(true);
+  await act(async () => finish(analysis));
+  expect(screen.queryByText('slow.wav')).toBeNull();
+  expect(screen.getByText('current.wav')).toBeTruthy();
+});

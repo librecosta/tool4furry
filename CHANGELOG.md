@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Keep edited transcripts when a new transcription stops or fails, and choose whether to replace edits when it finishes.
+- Preserve PDF selections and audio edits after failed file replacements, custom page order when selecting thumbnails, and trims when switching audio formats or tracks.
+- Prevent frame extraction at invalid times and keep text cleaning and encoding settings when switching modes.
+
 ## v2026.12.21 — 2026-12-21
 
 - Added five tools to both regional sites, bringing each catalog to 40 tools.

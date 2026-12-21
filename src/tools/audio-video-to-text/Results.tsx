@@ -73,7 +73,7 @@ const Lines = memo(function Lines({ lines, track, busy, active, play, change, se
 
   return <ol className={s.scroll} aria-label={t('audio-video-to-text.segments')} tabIndex={0}>
     {lines.map((line, i) => {
-      const selected = editing?.id === line.id;
+      const selected = !busy && editing?.id === line.id;
       const splitting = selected && editing.split;
       const editLabel = t(selected ? 'audio-video-to-text.finish' : 'audio-video-to-text.edit');
       return <li key={line.id} className={s.segment} aria-current={active === i ? 'time' : undefined}>
@@ -137,14 +137,14 @@ export function EmptyTranscript({ locale, children }: { locale: Locale; children
   </>;
 }
 
-export function Results({ segments, source, advanced, position, children, ...playback }: Playback & {
+export function Results({ segments, edited, onEdit, source, advanced, position, children, ...playback }: Playback & {
+  edited?: Line[]; onEdit: (lines?: Line[]) => void;
   segments: Segment[]; source: string; advanced: boolean; position: number; children: ReactNode;
 }) {
   const { locale, track } = playback;
   const t = translator(locale);
   const { notify } = useToast();
   const [revision, setRevision] = useState(0);
-  const [edited, setEdited] = useState<Line[]>();
   const [error, setError] = useState<string>();
   const lines = useMemo(() => edited ?? originalLines(segments), [edited, segments]);
   const text = useMemo(() => joinText(lines), [lines]);
@@ -170,13 +170,13 @@ export function Results({ segments, source, advanced, position, children, ...pla
 
   const change = useCallback((value?: Line[]) => {
     setError(undefined);
-    setEdited(value);
-  }, []);
+    onEdit(value);
+  }, [onEdit]);
 
   if (!lines.length && !edited) return <EmptyTranscript locale={locale}>{children}</EmptyTranscript>;
   return <>
     <Toolbar locale={locale}>
-      {advanced && edited && <Tooltip content={t('audio-video-to-text.restore')}>
+      {advanced && !playback.busy && edited && <Tooltip content={t('audio-video-to-text.restore')}>
         <IconButton label={t('audio-video-to-text.restore')} size="compact" variant="ghost"
           onClick={() => { change(); setRevision(value => value + 1); }}>
           <ArrowCounterClockwiseIcon size={18} />
@@ -199,7 +199,7 @@ export function Results({ segments, source, advanced, position, children, ...pla
     </Toolbar>
     {children}
     {error && <InlineAlert tone="danger" announce="assertive">{error}</InlineAlert>}
-    {advanced ? <Lines key={revision} {...playback} lines={lines} active={active} change={change} setError={setError} />
+    {advanced ? <Lines key={playback.busy ? "reading" : revision} {...playback} lines={lines} active={active} change={change} setError={setError} />
       : <div className={s.scroll} role="region" aria-label={t('audio-video-to-text.full')} tabIndex={0}>
         <div className={s.reading}>{text}</div>
       </div>}

@@ -1,7 +1,8 @@
 @layer t4f-tools {
   .toolbar {
-    display: grid;
-    justify-items: start;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--t4f-space-16);
     min-width: 0;
   }

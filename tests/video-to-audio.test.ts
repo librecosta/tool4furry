@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { Session, type View } from '../src/tools/video-to-audio/session';
+import { MediaWorker } from '../src/tools/video-to-audio/task';
 import { BlobOutput, OutputLimitError } from '../src/tools/media/audio-output';
 import { extractionWindow, outputName, plan, recommended, samePlan, type Track } from '../src/tools/video-to-audio/core';
 
@@ -8,6 +10,44 @@ const stereo: Track = {
 };
 
 describe('video audio planning and delivery', () => {
+  it('separates conversion clips by source and track and always copies the full original', async () => {
+    const media = { primary: 2, tracks: [stereo, { ...stereo, id: 3, duration: 2 }] };
+    const worker = vi.spyOn(MediaWorker.prototype, 'run')
+      .mockResolvedValueOnce(caps).mockResolvedValueOnce(media).mockResolvedValueOnce(media)
+      .mockResolvedValue({ spec: { original: false, format: 'mp3', codec: 'mp3', rate: 48000, channels: 2, bitrate: 192 },
+        duration: 4, averageKbps: 192, blob: new Blob(['audio']) });
+    let view!: View;
+    const session = new Session(next => { view = next; });
+    try {
+      await session.start();
+      session.add([new File(['a'], 'v.mp4'), new File(['b'], 'v.mp4')]);
+      await vi.waitFor(() => expect(view.tasks.map(t => t.status)).toEqual(['idle', 'idle']));
+      const [a, b] = view.tasks;
+      const clip = { start: 1, end: 2.5 };
+      session.setClip(a.id, 2, clip);
+      session.configure({ ...view.controls.settings, bitrate: 128 });
+      async function extract(id: string) {
+        session.run(id);
+        await vi.waitFor(() => expect(view.running).toBe(false));
+        return worker.mock.lastCall![0];
+      }
+      session.chooseFormat('original');
+      expect(await extract(a.id)).toMatchObject({ trackId: 2, clip: undefined, spec: { original: true } });
+      session.chooseFormat('wav');
+      expect(await extract(b.id)).toMatchObject({ clip: undefined });
+      session.select(a.id, 3);
+      expect(await extract(a.id)).toMatchObject({ trackId: 3, clip: undefined });
+      session.select(a.id, 2);
+      session.chooseFormat('mp3');
+      expect(await extract(a.id)).toMatchObject({ trackId: 2, clip, spec: { bitrate: 128 } });
+      session.setClip(a.id, 2);
+      expect(await extract(a.id)).toMatchObject({ clip: undefined });
+    } finally {
+      session.dispose();
+      worker.mockRestore();
+    }
+  });
+
   it('preserves an undecodable track on copy and never substitutes a transcode for a missing mapping', () => {
     const original = recommended('original').settings;
     const track = { ...stereo, decodable: false, channels: 6 };

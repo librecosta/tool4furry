@@ -88,3 +88,37 @@ it('recommends ZIP only for large sampling plans without assuming every sample i
   fireEvent.click(screen.getByRole('checkbox', { name: 'Export ZIP only' }));
   expect(screen.queryByText('For large batches, use Export ZIP only.')).toBeNull();
 });
+
+it('requires a decoded frame for the latest valid draft without blocking independent sampling', async () => {
+  await open();
+  const input = screen.getByLabelText('Precise time');
+  const extract = screen.getByRole<HTMLButtonElement>('button', { name: 'Extract images' });
+  function seek(value: string) {
+    fireEvent.change(input, { target: { value } });
+    expect(extract.disabled).toBe(true);
+    fireEvent.blur(input);
+  }
+  for (const value of ['12', '-1', '', '1:']) {
+    seek(value);
+    expect(input).toHaveProperty('value', value);
+    fireEvent.click(extract);
+    expect(task).toHaveBeenCalledTimes(1);
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Every Frame' }));
+  expect(extract.disabled).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: 'Single Frame' }));
+  let finish!: () => void;
+  task.mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve({ timestamp: 3.5, image }); }));
+  seek('1.5');
+  expect(extract.disabled).toBe(true);
+  seek('12');
+  await act(async () => finish());
+  expect(extract.disabled).toBe(true);
+  task.mockRejectedValueOnce(new Error('decoder failed'));
+  await act(async () => seek('2'));
+  expect(extract.disabled).toBe(true);
+  await act(async () => seek('0.08'));
+  fireEvent.click(extract);
+  await screen.findByText('1 frames · 1 selected');
+  expect(task.mock.lastCall![0].plan).toEqual({ mode: 'single', timestamp: 2.08 });
+});

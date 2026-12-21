@@ -1,5 +1,5 @@
 import { maxPdfBytes, maxPdfPages } from '../pdf/limits';
-import { PDFDocument } from 'pdf-lib';
+import { EncryptedPDFError, PDFDocument } from 'pdf-lib';
 import { boundedFiles, fail, MiB } from './bounds';
 export const abort = (signal?: AbortSignal) => {
   if (signal?.aborted) throw new Error('Cancelled');
@@ -13,7 +13,10 @@ export async function readPdf(file: File) {
     if (doc.isEncrypted || doc.getPageCount() < 1 || doc.getPageCount() > maxPdfPages)
       throw new Error();
     return doc;
-  } catch {
+  } catch (error) {
+    // The distributed pdf-lib build can lose the Error subclass prototype.
+    if (error instanceof Error && error.message === new EncryptedPDFError().message)
+      fail("general.pdfEncrypted");
     fail("general.pdfIsDamagedEncryptedUnsupportedOrExceeds");
   }
 }

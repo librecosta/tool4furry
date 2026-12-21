@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowsClockwiseIcon, CheckCircleIcon, FileAudioIcon, FileVideoIcon, StopIcon, TrashIcon, WaveformIcon } from '@phosphor-icons/react';
 import type { Locale } from '../../i18n/locale';
 import { translator } from '../../i18n/runtime';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { Button, IconButton } from '../../ui/Button';
 import { validateFiles } from '../../ui/file-constraints';
 import { FileDropzone } from '../../ui/FileDropzone';
@@ -26,6 +27,7 @@ import s from './transcription.module.scss';
 
 const messages = {
   idle: 'audio-video-to-text.ready', reading: 'audio-video-to-text.reading', initializing: 'audio-video-to-text.initializing',
+  silent: 'audio-video-to-text.silent', partial: 'audio-video-to-text.partial',
   done: 'audio-video-to-text.done', canceled: 'audio-video-to-text.canceled',
   unreadable: 'audio-video-to-text.unreadable', noAudio: 'audio-video-to-text.noAudio',
   unsupported: 'audio-video-to-text.unsupported', isolation: 'audio-video-to-text.isolation',
@@ -107,7 +109,6 @@ function Status({ locale, view, names }: { locale: Locale; view: View; names: In
     ? t('audio-video-to-text.loading', { loaded: (loaded! / MiB).toFixed(1), total: (total! / MiB).toFixed(1) })
     : status === 'running' ? t('audio-video-to-text.running', { percent: Math.round(fraction * 100) })
     : status === 'done' && !recognized ? t('audio-video-to-text.silent')
-    : status === 'canceled' && recognized ? t('audio-video-to-text.partial')
     : t(messages[status]);
 
   return <footer className={s.status}>
@@ -139,6 +140,11 @@ export default function AudioVideoToText({ locale }: ToolProps) {
   const pending = busy(view);
 
   return <Frame locale={locale}>
+    <ConfirmDialog open={!!view.replacement}
+      title={t('audio-video-to-text.replaceTranscript')} description={t('audio-video-to-text.replaceWarning')}
+      cancelLabel={t('audio-video-to-text.keepTranscript')} confirmLabel={t('audio-video-to-text.useTranscript')}
+      onConfirm={() => session.resolveReplacement(true)}
+      onOpenChange={open => { if (!open) session.resolveReplacement(false); }} />
     <div className={s.workspace}>
       <section className={form.settingsPanel} aria-label={t('audio-video-to-text.settings')}>
         <SegmentedControl label={t('ui-workbench.mode')} density="compact" layout="fill" className={s.mode}
@@ -166,7 +172,7 @@ export default function AudioVideoToText({ locale }: ToolProps) {
       </section>
       <section className={s.results} aria-label={t('audio-video-to-text.results')} data-empty={!source || undefined}>
         {file && track ? <Recording key={view.sourceId + '-' + track.id} file={file} track={track} locale={locale}
-          segments={segments} advanced={advanced} busy={pending} /> : <EmptyTranscript locale={locale} />}
+          segments={segments} edited={view.edited} onEdit={session.edit} advanced={advanced} busy={pending} /> : <EmptyTranscript locale={locale} />}
         {(source || view.error) && <Status locale={locale} view={view} names={names} />}
       </section>
     </div>

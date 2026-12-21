@@ -102,7 +102,14 @@ it('keeps advanced rules, input identity and exact CRLF exports across modes and
   fireEvent.click(screen.getByRole('button', { name: 'Copy result' }));
   await waitFor(() => expect(clipboard).toHaveBeenLastCalledWith(text));
   fireEvent.click(screen.getByRole('button', { name: 'Quick' }));
-  await waitFor(() => expect(output()).toBe('  a\n\n b\n'));
+  expect(output()).toBe('a\n\n\nb\n');
+  fireEvent.click(screen.getByRole('button', { name: 'Download TXT' }));
+  const bytes = await new Promise<Uint8Array>(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer));
+    reader.readAsArrayBuffer(calls[2][0]);
+  });
+  expect([...bytes]).toEqual([...new TextEncoder().encode('a\r\n\r\n\r\nb\r\n')]);
   expect(editor()).toBe(original);
   fireEvent.click(screen.getByRole('button', { name: 'Advanced' }));
   await waitFor(() => expect(output()).toBe('a\n\n\nb\n'));

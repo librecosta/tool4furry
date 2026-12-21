@@ -52,9 +52,17 @@ export default function UrlBase64({ locale }: ToolProps) {
   const title = useId();
 
   const advanced = mode === 'advanced';
-  const activeUrl = advanced && family === 'url' ? urlVariant : 'component';
-  const activeAlphabet = advanced && family === 'base64' ? alphabet : 'standard';
-  const activePadding = !advanced || family !== 'base64' || direction === 'decode' || padding[activeAlphabet];
+  const activeUrl = family === 'url' ? urlVariant : 'component';
+  const activeAlphabet = family === 'base64' ? alphabet : 'standard';
+  const activePadding = family !== 'base64' || direction === 'decode' || padding[activeAlphabet];
+  const changes = family === 'url'
+    ? urlVariant === 'component' ? '' : t(urlVariant === 'form' ? 'url-base64.formValue' : 'url-base64.fullUrl')
+    : [
+        alphabet === 'url' && 'Base64URL',
+        direction === 'encode' && (alphabet === 'url' || !activePadding) &&
+          t(activePadding ? 'url-base64.padWith' : 'url-base64.omitPadding'),
+      ].filter(Boolean).join(' · ');
+
   const request = useMemo<CodecRequest>(() => ({
     input: input.text,
     options: family === 'url'
@@ -113,7 +121,7 @@ export default function UrlBase64({ locale }: ToolProps) {
     const options = request.options;
     // Decoding accepts either padding style. The sample follows the saved encoder preference.
     const sampleOptions = options.family === 'base64'
-      ? { ...options, padding: !advanced || padding[options.variant] }
+      ? { ...options, padding: padding[options.variant] }
       : options;
     setInput({ text: codecSample(sampleOptions), sample: true });
   };
@@ -153,9 +161,9 @@ export default function UrlBase64({ locale }: ToolProps) {
                   items={[{ value: 'encode', label: t("url-base64.encode") }, { value: 'decode', label: t("url-base64.decode") }]} className={s.segments} buttonFeedback />
               </div>
             </div>
-            {advanced && (
+            {(advanced || changes) && (
               <div className={s.options}>
-                {family === 'url' ? (
+                {!advanced ? <span>{changes}</span> : family === 'url' ? (
                   <SegmentedControl<UrlVariant> label={t("url-base64.urlType")} value={urlVariant} onValueChange={setUrlVariant}
                     items={[
                       { value: 'component', label: t("url-base64.urlComponent") },
@@ -175,6 +183,10 @@ export default function UrlBase64({ locale }: ToolProps) {
                     )}
                   </>
                 )}
+                {changes && <Button variant="ghost" size="sm" onClick={() => {
+                  if (family === 'url') setUrlVariant('component');
+                  else { setAlphabet('standard'); setPadding({ standard: true, url: false }); }
+                }}>{t('general.resetSettings')}</Button>}
               </div>
             )}
           </div>

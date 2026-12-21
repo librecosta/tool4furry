@@ -38,7 +38,7 @@ it('rejects damaged and encrypted PDF containers', async () => {
   await expect(readPdf(new File(['not a PDF'], 'bad.pdf'))).rejects.toThrow(localizedError(/damaged/));
   const doc = await PDFDocument.create(); doc.addPage();
   doc.context.trailerInfo.Encrypt = doc.context.register(doc.context.obj({ Filter: PDFName.of('Standard') }));
-  await expect(readPdf(new File([(await doc.save()) as Uint8Array<ArrayBuffer>], 'encrypted.pdf'))).rejects.toThrow(localizedError(/encrypted/));
+  await expect(readPdf(new File([(await doc.save()) as Uint8Array<ArrayBuffer>], 'encrypted.pdf'))).rejects.toMatchObject({ detail: { key: 'general.pdfEncrypted' } });
 });
 it('rejects file-count, individual-size and aggregate limits before reading files', async () => {
   const file = new File(['x'], 'limit.pdf');

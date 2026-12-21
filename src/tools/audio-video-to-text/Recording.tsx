@@ -8,12 +8,13 @@ import { Tooltip } from '../../ui/Tooltip';
 import { SeekBar } from '../../ui/SeekBar';
 import { playbackTime } from '../media/audio-timing';
 import { Audition } from '../media/audition';
-import { trackBounds } from './captions';
+import { trackBounds, type Line } from './captions';
 import { EmptyTranscript, Results } from './Results';
 import type { Segment, Track } from './transcript';
 import s from './transcription.module.scss';
 
-export function Recording({ file, track, locale, segments, advanced, busy }: {
+export function Recording({ file, track, locale, segments, edited, onEdit, advanced, busy }: {
+  edited?: Line[]; onEdit: (lines?: Line[]) => void;
   file: File; track: Track; locale: Locale; segments: Segment[]; advanced: boolean; busy: boolean;
 }) {
   const t = translator(locale);
@@ -65,6 +66,6 @@ export function Recording({ file, track, locale, segments, advanced, busy }: {
   </>;
 
   if (!segments.length) return <EmptyTranscript locale={locale}>{controls}</EmptyTranscript>;
-  return <Results segments={segments} track={track} source={file.name} locale={locale}
+  return <Results segments={segments} edited={edited} onEdit={onEdit} track={track} source={file.name} locale={locale}
     advanced={advanced} busy={busy} position={position} play={play}>{controls}</Results>;
 }

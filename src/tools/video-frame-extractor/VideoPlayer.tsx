@@ -42,27 +42,39 @@ export function VideoPlayer({ file, info, initial, locale, disabled, onFrame }: 
     setPlaying(false);
   };
 
-  function locate(time: number, step?: Position['step']) {
+  function invalidate() {
     stopNative();
+    task.current?.abort();
+    task.current = undefined;
+    setPending(false);
+    setError(undefined);
+    onFrame(undefined);
+  }
+
+  const timeError = t('video-frame-extractor.enterAValidTimeWithinTheVideo') + ' (00:00 – ' + displayTime(info.duration) + ')';
+
+  function locate(time: number, step?: Position['step']) {
+    invalidate();
     if (!Number.isFinite(time) || time < 0 || time > info.duration + .0000005) {
-      setError(errorText(new VideoError('time'), locale));
+      setError(timeError);
       return;
     }
-    task.current?.abort();
     const controller = new AbortController();
     task.current = controller;
     setRequested(Math.min(time, info.duration));
-    setDraft(undefined); setError(undefined); setPending(true);
-    onFrame(undefined);
+    setDraft(undefined); setPending(true);
     void videoTask({ type: 'preview', file, info, position: {
       requested: time, timestamp: preview.timestamp, step,
     } }, controller.signal).then(frame => {
       if (controller.signal.aborted) return;
+      if (!Number.isFinite(frame.timestamp) || !frame.image.size) throw new VideoError('decode');
       setPreview(frame);
       if (step) setRequested(relativeTime(frame.timestamp, info.origin));
       onFrame(frame.timestamp);
-    }, cause => {
-      if (!controller.signal.aborted) setError(errorText(cause, locale));
+    }).catch(cause => {
+      if (controller.signal.aborted) return;
+      setDraft(displayTime(time, 6));
+      setError(errorText(cause, locale));
     }).finally(() => {
       if (!controller.signal.aborted) { task.current = undefined; setPending(false); }
     });
@@ -106,14 +118,17 @@ export function VideoPlayer({ file, info, initial, locale, disabled, onFrame }: 
     const element = video.current;
     if (!element || !nativeReady || nativeFailure) return;
     if (!element.paused) { element.pause(); return; }
-    task.current?.abort(); task.current = undefined;
-    setPending(false); setError(undefined);
+    task.current?.abort();
+    setError(undefined);
     presented.current = undefined;
     if (element.seekable.length) nativeOffset.current = Math.max(nativeOffset.current, element.seekable.start(0));
     element.currentTime = Math.min(actual + nativeOffset.current, Math.max(0, element.duration - .001));
     setLiveTime(actual);
     onFrame(undefined);
+    const controller = new AbortController();
+    task.current = controller;
     try { await element.play(); } catch {
+      if (controller.signal.aborted) return;
       setNativeFailure(true);
       onFrame(preview.timestamp);
     }
@@ -146,14 +161,14 @@ export function VideoPlayer({ file, info, initial, locale, disabled, onFrame }: 
           currentTarget.volume = volume; currentTarget.muted = muted; setNativeReady(true);
         }}
         onError={() => { setNativeFailure(true); setPlaying(false); if (playing) locate(liveTime); }}
-        onPlay={() => setPlaying(true)}
+        onPlay={event => setPlaying(!event.currentTarget.paused)}
         onTimeUpdate={({ currentTarget }) => {
           if (!currentTarget.paused && presented.current === undefined)
             setLiveTime(Math.max(0, Math.min(info.duration, currentTarget.currentTime - nativeOffset.current)));
         }}
         onPause={({ currentTarget }) => {
           setPlaying(false);
-          if (suppressPause.current) { suppressPause.current = false; return; }
+          if (suppressPause.current || draft !== undefined || scrubbing.current || pending) { suppressPause.current = false; return; }
           const time = presented.current ?? currentTarget.currentTime;
           locate(Math.max(0, Math.min(info.duration, time - nativeOffset.current)));
         }} />
@@ -162,9 +177,8 @@ export function VideoPlayer({ file, info, initial, locale, disabled, onFrame }: 
     </div>
     <Slider.Root value={shown} min={0} max={info.duration} step={Math.min(info.duration, .001)} disabled={disabled}
       onValueChange={(time) => {
-        stopNative(); task.current?.abort(); task.current = undefined;
-        scrubbing.current = true; setPending(false); setRequested(time); onFrame(undefined);
-        setDraft(undefined); setError(undefined);
+        invalidate();
+        scrubbing.current = true; setRequested(time); setDraft(undefined);
       }}
       onValueCommitted={time => { scrubbing.current = false; locate(time); }}>
       <Slider.Control className={s.timeline}>
@@ -180,7 +194,7 @@ export function VideoPlayer({ file, info, initial, locale, disabled, onFrame }: 
         {control(t("video-frame-extractor.firstFrame"), <SkipBackIcon size={17} weight="fill" />, () => locate(0, 'first'), disabled || pending)}
         {control(t("video-frame-extractor.previousFrame"), <CaretLeftIcon size={17} />, () => locate(actual, 'previous'), disabled || pending)}
         <IconButton className={s.play} label={playing ? t("video-frame-extractor.pause") : t("video-frame-extractor.play")} variant="primary" size="sm"
-          disabled={disabled || !nativeReady || nativeFailure} onClick={() => void play()}>
+          disabled={disabled || !nativeReady || nativeFailure || draft !== undefined || pending} onClick={() => void play()}>
           {playing ? <PauseIcon size={17} weight="fill" /> : <PlayIcon size={17} weight="fill" />}
         </IconButton>
         {control(t("video-frame-extractor.nextFrame"), <CaretRightIcon size={17} />, () => locate(actual, 'next'), disabled || pending)}
@@ -189,14 +203,16 @@ export function VideoPlayer({ file, info, initial, locale, disabled, onFrame }: 
       <div className={s.clock}>
         <input className={s.time} aria-label={timeLabel} title={timeLabel} value={draft ?? format(shown)}
           disabled={disabled} spellCheck={false} inputMode="text" onFocus={e => e.currentTarget.select()}
-          onChange={event => setDraft(event.target.value)}
+          aria-invalid={!!error} onChange={event => { invalidate(); setDraft(event.target.value); }}
           onBlur={() => {
             if (draft === undefined) return;
-            try { locate(parseTime(draft)); } catch (cause) { setError(errorText(cause, locale)); }
+            try { locate(parseTime(draft)); } catch { setError(timeError); }
           }}
           onKeyDown={event => {
             if (event.key === 'Enter') event.currentTarget.blur();
-            if (event.key === 'Escape') { setDraft(undefined); setError(undefined); }
+            if (event.key === 'Escape' && draft !== undefined) {
+              setDraft(undefined); setError(undefined); setRequested(actual); onFrame(preview.timestamp);
+            }
           }} />
         <span>/ {format(info.duration)}</span>
       </div>
@@ -210,7 +226,7 @@ export function VideoPlayer({ file, info, initial, locale, disabled, onFrame }: 
           fullscreen || expanded ? <CornersInIcon size={18} /> : <CornersOutIcon size={18} />, () => void fullscreenAction())}
       </div>
     </div>
-    {!playing && (pending || Math.abs(requested - actual) > .0000005) && <p role="status" className={s.note}>
+    {!playing && draft === undefined && (pending || Math.abs(requested - actual) > .0000005) && <p role="status" className={s.note}>
       {pending ? t("video-frame-extractor.locatingFrame") : t("video-frame-extractor.requestedFrame", { value: (displayTime(requested, 6)), value2: (displayTime(actual, 6)) })}
     </p>}
     {nativeFailure && <p className={s.note}>{t("video-frame-extractor.playbackIsUnavailableForThisVideoPrecise")}</p>}

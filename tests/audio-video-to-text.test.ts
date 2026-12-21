@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { exportTranscript, mergeNext, originalLines, splitLine } from '../src/tools/audio-video-to-text/captions';
+import { initial, Session } from '../src/tools/audio-video-to-text/session';
+import type { Update } from '../src/tools/audio-video-to-text/transcript';
 import { enhanceSpeech } from '../src/tools/audio-video-to-text/gain';
 import { parseSubtitles } from '../src/tools/subtitle-tools/core';
 import { rate, resample, speech, windows } from '../src/tools/audio-video-to-text/samples';
@@ -95,6 +97,67 @@ describe('transcript delivery', () => {
   const raw = { start: 0, end: 3, text: 'Hello' };
   const [original] = originalLines([{ start: 3.25, end: 6.25, offset: 52000, raw }]);
   const edit = { ...original, text: '你好 🌿 world' };
+
+  it('stages reruns until success and keeps edits on cancel, failure, silence or a declined replacement', async () => {
+    let view = initial;
+    let send!: (event: Update) => void;
+    vi.stubGlobal('Worker', class {
+      onmessage?: (event: { data: Update }) => void;
+      constructor() { send = data => this.onmessage?.({ data }); }
+      postMessage() {}
+      terminate() {}
+    });
+    const session = new Session(next => { view = next; }, vi.fn());
+    const confirm = (text: string) => send({ type: 'confirmed', segments: [
+      { start: 3.25, end: 6.25, offset: 52000, raw: { ...raw, text } },
+    ] });
+    try {
+      session.open(new File(['audio'], 'track.mov'));
+      send({ type: 'media', media: { tracks: [track], primary: track.id } });
+      session.start();
+      confirm('Hello');
+      send({ type: 'done' });
+      const lines = splitLine(edit, 0, track, 5, '00:00:04.678', -1);
+      session.edit(lines);
+      session.start();
+      confirm('partial');
+      const stale = send;
+      session.cancel();
+      expect(view.edited).toEqual(lines);
+      session.start();
+      stale({ type: 'done' });
+      expect(view.status).toBe('reading');
+      send({ type: 'error', reason: 'decode' });
+      expect(view.edited).toEqual(lines);
+      session.start();
+      confirm('[music]');
+      send({ type: 'done' });
+      expect(view.replacement).toBeUndefined();
+      expect(await exportTranscript('track.mov', view.edited!, track, 'txt').blob.text()).toBe(edit.text);
+      for (const accept of [false, true]) {
+        session.start();
+        confirm('new');
+        send({ type: 'done' });
+        expect(view.replacement?.segments[0].raw.text).toBe('new');
+        expect(view.segments[0].raw.text).toBe('Hello');
+        session.resolveReplacement(accept);
+        expect(view.edited).toEqual(accept ? undefined : lines);
+      }
+      session.edit(originalLines(view.segments));
+      session.start();
+      confirm('last');
+      send({ type: 'done' });
+      expect(view.replacement).toBeUndefined();
+      expect(view.segments[0].raw.text).toBe('last');
+      session.start();
+      session.remove();
+      send({ type: 'done' });
+      expect(view.segments).toEqual([]);
+    } finally {
+      session.dispose();
+      vi.unstubAllGlobals();
+    }
+  });
 
   it('round-trips explicit split points on the playback clock in both formats', async () => {
     const lines = splitLine(edit, 0, track, 5, '00:00:04.678', -1);
