@@ -22,11 +22,16 @@ import {
   type Aspect,
   type CropRect,
 } from './geometry';
+import { avifFits } from '../image/limits';
+import { batchSize, canvasOptions, initialSizing, type Sizing } from './batch';
 import { loadSource, renderCrop, type Output } from './render';
 
 export type ResizeView = Readonly<{
   source?: ImageSource;
   preview?: Blob;
+  thumbnail?: Blob;
+  sizing: Sizing;
+  invalidSize?: boolean;
   crop?: CropRect;
   output: Output;
   aspect: Aspect;
@@ -40,6 +45,7 @@ export type ResizeView = Readonly<{
   downloaded: boolean;
 }>;
 export const initialView = (): ResizeView => ({
+  sizing: initialSizing(),
   output: {
     width: 1,
     height: 1,
@@ -179,6 +185,7 @@ export class ResizeSession {
           this.time = batchTime(new Date());
           this.edit({
             ...loaded,
+            sizing: initialSizing(), invalidSize: false,
             crop: fullCrop(loaded.source),
             output: {
               ...initialView().output,
@@ -215,7 +222,24 @@ export class ResizeSession {
       this.view.customWidth === undefined
         ? crop.height
         : Math.round((width * crop.height) / crop.width);
-    this.edit({ crop, output: { ...this.view.output, width, height } });
+    if (this.view.sizing.rule !== 'manual') this.size({}, crop);
+    else this.edit({ crop, invalidSize: false, output: { ...this.view.output, width, height } });
+  }
+  size(patch: Partial<Sizing>, crop = this.view.crop) {
+    if (!crop || this.view.status === 'loading') return;
+    const sizing = { ...this.view.sizing, ...patch };
+    const output = { ...this.view.output, placement: undefined, solid: sizing.solid };
+    try {
+      const size = sizing.rule === 'manual'
+        ? outputForCrop(crop, this.view.customWidth, this.limits)
+        : batchSize(crop, sizing, this.limits);
+      this.edit({ crop, sizing, invalidSize: false, output: {
+        ...output, ...size, placement: canvasOptions(sizing),
+      } });
+    } catch {
+      // Keep incomplete fields editable. A draft cannot deliver the previous result.
+      this.edit({ crop, sizing, invalidSize: true, output: { ...output, width: crop.width, height: crop.height } });
+    }
   }
   aspect(aspect: Aspect) {
     if (
@@ -255,7 +279,7 @@ export class ResizeSession {
     this.edit({
       crop,
       aspect,
-      customWidth: width,
+      invalidSize: false, customWidth: width,
       output: { ...this.view.output, width, height },
     });
   }
@@ -263,14 +287,14 @@ export class ResizeSession {
     if (!this.view.crop || this.view.status === 'loading') return;
     const size = scaleCrop(this.view.crop, text, this.limits);
     this.edit({
-      customWidth: size.width,
+      invalidSize: false, customWidth: size.width,
       output: { ...this.view.output, ...size },
     });
   }
   natural() {
     if (!this.view.crop || this.view.status === 'loading') return;
     this.edit({
-      customWidth: undefined,
+      invalidSize: false, customWidth: undefined,
       output: {
         ...this.view.output,
         ...outputForCrop(this.view.crop, undefined, this.limits),
@@ -302,7 +326,9 @@ export class ResizeSession {
         this.view.output.height,
         this.limits,
       );
+      const { format, width, height } = this.view.output;
       return (
+        !this.view.invalidSize && (format !== 'avif' || avifFits(width, height, this.limits)) &&
         !!this.view.capabilities?.[this.view.output.format]?.supported &&
         validFilenameLabel(this.view.label)
       );
@@ -384,7 +410,7 @@ export class ResizeSession {
       ...initialView(),
       source: undefined,
       crop: undefined,
-      preview: undefined,
+      preview: undefined, thumbnail: undefined, invalidSize: false,
       result: undefined,
       error: undefined,
       customWidth: undefined,

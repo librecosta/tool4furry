@@ -3,7 +3,8 @@ import { sourceFilenameStem } from '../file-naming';
 import { encodeRenderedImage } from '../image/browser-codec';
 import { AvifEncoder } from '../image/avif-encoder';
 import { avifFits, deviceImageLimits, desktopImageLimits, zipOutputBytes } from '../image/limits';
-import { clamp, type PreviewSize, type PreviewView } from '../image/preview-geometry';
+import { rotatedSize } from '../image/placement';
+import { clamp, fitScale, type PreviewSize, type PreviewView } from '../image/preview-geometry';
 import type { ImageResources } from '../image/resources';
 import { checkDimensions, extension, ImageFailure, type ImageFormat } from '../image/types';
 
@@ -15,8 +16,8 @@ export const previewSizes = [24, 32, 48, 64, 96, 128, 184] as const;
 export const packSizes = { standard: quickSizes, small: [32, 48, 64, 96, 128], large: [512, 1024] } as const;
 export const avatarLimits = desktopImageLimits;
 export const maxAvatarSize = Math.min(avatarLimits.edge, Math.floor(Math.sqrt(avatarLimits.pixels)));
-export type AvatarTransform = PreviewView & { angle: number; flipX: boolean; flipY: boolean };
-export type Framing = AvatarTransform & { composition: 'cover' | 'padding' };
+export type AvatarTransform = PreviewView & { composition: 'cover' | 'padding'; angle: number; flipX: boolean; flipY: boolean };
+export type Framing = AvatarTransform;
 export type AvatarStyle = {
   shape: AvatarShape;
   rounding: number;
@@ -43,33 +44,53 @@ export function coverScale(angle: number) {
   return Math.abs(Math.sin(radians)) + Math.abs(Math.cos(radians));
 }
 
-export function avatarZoomRange({ composition, angle }: Framing) {
-  return { min: composition === 'cover' ? coverScale(angle) : .01, max: 1024 };
+export function avatarZoomRange({ composition }: Framing) {
+  return composition === 'cover' ? { min: 1, max: 1024 } : { min: .01, max: 1 };
+}
+
+export function avatarBase(source: PreviewSize, view: Framing) {
+  return view.composition === 'padding'
+    ? fitScale(rotatedSize(source, view.angle), {width: 1, height: 1})
+    : coverScale(view.angle) / Math.min(source.width, source.height);
+}
+
+// Keep the same point of the source under the center when the image turns or flips.
+export function orientFraming(previous: Framing, next: Framing): Framing {
+  if (previous.angle === next.angle && previous.flipX === next.flipX && previous.flipY === next.flipY) return next;
+  const before = previous.angle * Math.PI / 180, after = next.angle * Math.PI / 180;
+  const u = (previous.x * Math.cos(before) + previous.y * Math.sin(before)) * (previous.flipX === next.flipX ? 1 : -1);
+  const v = (previous.y * Math.cos(before) - previous.x * Math.sin(before)) * (previous.flipY === next.flipY ? 1 : -1);
+  return { ...next, x: u * Math.cos(after) - v * Math.sin(after), y: u * Math.sin(after) + v * Math.cos(after) };
 }
 
 export function constrainFraming(source: PreviewSize, framing: Framing): Framing {
   const { min, max } = avatarZoomRange(framing);
   const scale = clamp(framing.scale, min, max);
-  if (framing.composition === 'padding') return { ...framing, scale };
+  const { width, height } = avatarImageRect(source, { ...framing, scale });
+  if (framing.composition === 'padding') {
+    const bounds = rotatedSize({ width, height }, framing.angle);
+    const dx = Math.max(0, 1 - bounds.width) / 2, dy = Math.max(0, 1 - bounds.height) / 2;
+    return { ...framing, scale, x: clamp(framing.x, -dx, dx), y: clamp(framing.y, -dy, dy) };
+  }
 
   const radians = framing.angle * Math.PI / 180;
   const cos = Math.cos(radians);
   const sin = Math.sin(radians);
-  const { width, height } = avatarImageRect(source, { scale });
+  const projected = coverScale(framing.angle);
   // Project the square onto the image's local axes. Clamping the image center
   // in this rotated rectangle gives the closest center that still covers it.
-  const maxU = (width - min) / 2;
-  const maxV = (height - min) / 2;
+  const maxU = Math.max(0, width - projected) / 2;
+  const maxV = Math.max(0, height - projected) / 2;
   const u = clamp(framing.x * cos + framing.y * sin, -maxU, maxU);
   const v = clamp(-framing.x * sin + framing.y * cos, -maxV, maxV);
   return { ...framing, scale, x: u * cos - v * sin, y: u * sin + v * cos };
 }
 
 /** Positions and scale are relative to the fixed square, independent of output size. */
-export function avatarImageRect(source: PreviewSize, view: Pick<PreviewView, 'scale'>) {
-  const shortEdge = Math.min(source.width, source.height);
-  const width = view.scale * (source.width / shortEdge);
-  const height = view.scale * (source.height / shortEdge);
+export function avatarImageRect(source: PreviewSize, view: Framing) {
+  const factor = view.scale * avatarBase(source, view);
+  const width = source.width * factor;
+  const height = source.height * factor;
   return { x: -width / 2, y: -height / 2, width, height };
 }
 

@@ -1,0 +1,11 @@
+@layer t4f-tools {
+  .positions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    width: fit-content;
+    padding: 4px;
+    border-radius: var(--t4f-radius-md);
+    background: var(--t4f-input-surface);
+  }
+}

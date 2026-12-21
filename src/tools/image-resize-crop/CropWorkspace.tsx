@@ -9,6 +9,7 @@ import {
 import { Button, IconButton } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
 import { clamp, constrain, fitScale, zoomAt, zoomRange, type PreviewPoint, type PreviewSize, type PreviewView } from '../image/preview-geometry';
+import { useTemporaryPan } from '../image/use-temporary-pan';
 import { aspects, fromPercent, toPercent } from './geometry';
 import { CompositionPreview, compositionBitmapSize } from './CompositionPreview';
 import type { ResizeView } from './session';
@@ -52,8 +53,8 @@ export function CropWorkspace({ view, url, t, display, onDisplay, hand, onHand, 
   const [bitmap, setBitmap] = useState<PreviewSize>();
   const [failed, setFailed] = useState(false);
   const viewOnly = hand || display === 'preview';
-  const gestureMode = useRef(viewOnly);
-  gestureMode.current = viewOnly;
+  const gestureMode = useRef(false);
+  const pan = useTemporaryPan(viewport, () => { gestureMode.current = false; });
   const previewSize = compositionBitmapSize(output);
   sizes.current = { crop: bitmap ?? source ?? {width: 1, height: 1}, preview: previewSize };
   const fitView = (mode: CropDisplay): PreviewView => ({ scale: fitScale(sizes.current[mode], available.current), x: 0, y: 0 });
@@ -78,6 +79,7 @@ export function CropWorkspace({ view, url, t, display, onDisplay, hand, onHand, 
       if (element?.hasPointerCapture?.(id)) element.releasePointerCapture(id);
     }
     points.current.clear();
+    gestureMode.current = false;
     blocked.current = false;
   };
   const cancelCrop = () => {
@@ -156,7 +158,7 @@ export function CropWorkspace({ view, url, t, display, onDisplay, hand, onHand, 
   };
   const finish = (event: PointerEvent<HTMLDivElement>) => {
     points.current.delete(event.pointerId);
-    if (!points.current.size) { blocked.current = false; setBlockedCrop(false); }
+    if (!points.current.size) { gestureMode.current = false; blocked.current = false; setBlockedCrop(false); }
   };
   const camera = current();
   const size = sizes.current[display];
@@ -202,13 +204,15 @@ export function CropWorkspace({ view, url, t, display, onDisplay, hand, onHand, 
           tabIndex={0}
           className={[s.canvas, controls.workspaceFocus, focused && s.focusedCanvas, viewOnly && s.hand].filter(Boolean).join(' ')}
           onKeyDownCapture={event => { delete event.currentTarget.dataset.pointerFocus; }}
-          onBlur={event => { delete event.currentTarget.dataset.pointerFocus; }}
+          onBlur={event => { pan.release(); delete event.currentTarget.dataset.pointerFocus; }}
+          onKeyUp={pan.keyUp}
           onPointerDownCapture={event => {
-            if (disabled || event.button !== 0) { event.stopPropagation(); return; }
+            if (disabled || (event.button !== 0 && event.button !== 1)) { event.stopPropagation(); return; }
+            if (!points.current.size) gestureMode.current = viewOnly || event.button === 1 || pan.active.current;
             event.currentTarget.dataset.pointerFocus = '';
             points.current.set(event.pointerId, point(event));
             event.currentTarget.setPointerCapture?.(event.pointerId);
-            if (viewOnly) {
+            if (gestureMode.current) {
               event.preventDefault();
               event.stopPropagation();
               event.currentTarget.focus({preventScroll: true});
@@ -221,7 +225,7 @@ export function CropWorkspace({ view, url, t, display, onDisplay, hand, onHand, 
             }
           }}
           onPointerMoveCapture={event => {
-            if (!viewOnly || !points.current.has(event.pointerId)) return;
+            if (!gestureMode.current || !points.current.has(event.pointerId)) return;
             const before = [...points.current.values()].slice(0, 2);
             const previous = points.current.get(event.pointerId)!;
             const next = point(event);
@@ -238,6 +242,7 @@ export function CropWorkspace({ view, url, t, display, onDisplay, hand, onHand, 
           onLostPointerCapture={finish}
           onKeyDown={event => {
             if (event.target !== event.currentTarget || disabled || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (pan.keyDown(event)) return;
             if (event.key === '+' || event.key === '=') zoom(current().scale * 1.25);
             else if (event.key === '-') zoom(current().scale / 1.25);
             else if (event.key === '0') { if (!points.current.size) fit(); }

@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import motion from '../../styles/motion.module.scss';
 import { XIcon } from '@phosphor-icons/react';
@@ -16,7 +16,8 @@ export function CropEditor({ view, url, t, onCrop, onReset }: {
   onCrop: (crop: NonNullable<ResizeView['crop']>) => void;
   onReset: () => void;
 }) {
-  const [display, setDisplay] = useState<CropDisplay>('crop');
+  const [display, setDisplay] = useState<CropDisplay>(view.output.placement ? 'preview' : 'crop');
+  useEffect(() => setDisplay(view.output.placement ? 'preview' : 'crop'), [view.sizing.rule]);
   const [hand, setHand] = useState(false);
   const [focused, setFocused] = useState(false);
   const focusButtonId = useId();

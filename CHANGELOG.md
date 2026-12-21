@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Crop or pad images to a square, fit a batch to exact dimensions and adjust individual frames. Avatar padding now fits the entire image by default.
+
 - Create multi-size ICO files, extract individual icon images or all sizes, and export 24-bit or transparent 32-bit BMPs.
 - Export 4K AVIF on supported desktops, use AVIF in more editors and download PNGs from Firefox with private canvas data removed.
 

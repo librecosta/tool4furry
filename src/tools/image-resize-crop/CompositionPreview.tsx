@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { drawOutput } from './drawing';
 import type { ResizeView } from './session';
 import type { ResizeMessages } from './ParameterControls';
 import s from './resize.styles.module.scss';
 
-export function compositionBitmapSize(output: ResizeView['output']) {
-  const scale = Math.min(1200 / output.width, 800 / output.height, 1);
+export function compositionBitmapSize(output: ResizeView['output'], width = 1200, height = 800) {
+  const scale = Math.min(width / output.width, height / output.height, 1);
   return {
     width: Math.max(1, Math.round(output.width * scale)),
     height: Math.max(1, Math.round(output.height * scale)),
@@ -12,8 +13,9 @@ export function compositionBitmapSize(output: ResizeView['output']) {
 }
 
 /** Bounded display drawing from the existing oriented preview. Never encodes. */
-export function CompositionPreview({ view, url, t }: {
-  view: ResizeView;
+export function CompositionPreview({ view, url, t, small }: {
+  view: Pick<ResizeView, 'source' | 'crop' | 'output'>;
+  small?: boolean;
   url: string;
   t: ResizeMessages;
 }) {
@@ -23,6 +25,13 @@ export function CompositionPreview({ view, url, t }: {
   const [failed, setFailed] = useState(false);
   const { source, crop, output } = view;
   useEffect(() => setFailed(false), [url]);
+  // Reuse the backing store while dragging and release it when this surface leaves.
+  useEffect(() => {
+    const canvas = preview.current;
+    return () => {
+      if (canvas) { canvas.width = 0; canvas.height = 0; }
+    };
+  }, [failed]);
   useEffect(() => {
     const img = image.current,
       canvas = preview.current;
@@ -30,37 +39,14 @@ export function CompositionPreview({ view, url, t }: {
       !img || !canvas || !img.complete || !img.naturalWidth ||
       !crop || !source || failed
     ) return;
-    const size = compositionBitmapSize(output);
-    canvas.width = size.width;
-    canvas.height = size.height;
+    const size = compositionBitmapSize(output, small ? 128 : 1200, small ? 128 : 800);
+    if (canvas.width !== size.width) canvas.width = size.width;
+    if (canvas.height !== size.height) canvas.height = size.height;
     const context = canvas.getContext('2d');
-    if (!context) {
-      canvas.width = 0;
-      canvas.height = 0;
-      setFailed(true);
-      return;
-    }
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    if (output.format === 'jpeg') {
-      context.fillStyle = output.background;
-      context.fillRect(0, 0, canvas.width, canvas.height);
-    }
-    context.drawImage(
-      img,
-      (crop.x * img.naturalWidth) / source.width,
-      (crop.y * img.naturalHeight) / source.height,
-      (crop.width * img.naturalWidth) / source.width,
-      (crop.height * img.naturalHeight) / source.height,
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    );
-    return () => {
-      canvas.width = 0;
-      canvas.height = 0;
-    };
-  }, [crop, source, output, loaded, url, failed]);
+    if (!context) { setFailed(true); return; }
+    context.clearRect(0, 0, size.width, size.height);
+    drawOutput(context, img, source, crop, output, { width: img.naturalWidth, height: img.naturalHeight }, size);
+  }, [crop, source, output, loaded, url, failed, small]);
   return (
     <div data-composition-preview className={s.compositionStage}>
       <img

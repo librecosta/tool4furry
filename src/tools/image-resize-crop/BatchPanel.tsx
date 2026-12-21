@@ -1,4 +1,9 @@
-import { useId, useState } from 'react';
+import { batchOutput, canvasRule } from './batch';
+import { fullCrop } from './geometry';
+import { CanvasControls, SizingModes } from './SizingControls';
+import { FrameDialog } from './FrameDialog';
+import { CompositionPreview } from './CompositionPreview';
+import { useEffect, useId, useMemo, useState } from 'react';
 import {
   ArrowClockwiseIcon,
   DownloadSimpleIcon,
@@ -53,6 +58,7 @@ export function BatchPanel({
   const [background, setBackground] = useState<string>();
   const [invalid, setInvalid] = useState(false);
   const settings = view.settings;
+  const canvas = canvasRule(settings.rule);
   const delivery = manager.delivery();
   const running = view.files.some((file) =>
     ['waiting', 'processing'].includes(file.batch.status),
@@ -102,6 +108,13 @@ export function BatchPanel({
             t={t}
           />
         </div>
+        <SizingModes t={t} settings={settings} batch change={patch => {
+          setValue(undefined); setInvalid(false); setBackground(undefined);
+          manager.batchSettings({...patch, value: settings.rule === 'percent' ? '1200' : settings.value});
+        }}/>
+        {canvas ? <CanvasControls t={t} settings={settings} batch advanced={advanced}
+          format={settings.format} background={settings.background} change={patch => manager.batchSettings(patch)}
+          setColor={(background, solid) => manager.batchSettings({background, solid})}/> : <>
         <ParameterChoices
           label={t.rule}
           value={settings.rule}
@@ -150,6 +163,7 @@ export function BatchPanel({
           checked={settings.noUpscale}
           onCheckedChange={(noUpscale) => manager.batchSettings({ noUpscale })}
         />
+        </>}
         <FormatChoices
           value={settings.format}
           capabilities={view.capabilities}
@@ -173,7 +187,7 @@ export function BatchPanel({
                 onValueChange={(quality) => manager.batchSettings({ quality })}
               />
             )}
-            {settings.format === 'jpeg' && (
+            {!canvas && settings.format === 'jpeg' && (
               <div className={[imageStyles.backgroundControl, s.colorControl].filter(Boolean).join(' ')}>
                 <TextField
                   label={t.background}
@@ -231,7 +245,7 @@ export function BatchPanel({
             <Button
               variant="primary"
               className={imageStyles.supportAction}
-              disabled={importing || !supported}
+              disabled={importing || !supported || !view.files.some(item => item.batch.target)}
               onClick={() => {
                 if (!commitValue()) return;
                 if (!commitBackground()) {
@@ -327,8 +341,22 @@ function ResizeTaskRow({
     ['waiting', 'validating'].includes(item.intake) ||
     ['waiting', 'processing'].includes(item.batch.status);
   const result = manager.download(item.id);
-  const sourceURL = useOwnedUrl(item.source?.blob, manager.resources);
-  const outputURL = useOwnedUrl(result?.blob, manager.resources);
+  const [framing, setFraming] = useState(false);
+  const [large, setLarge] = useState<Blob>();
+  useEffect(() => {
+    if (!framing) return;
+    const cancel = manager.framePreview(item.id, setLarge);
+    return () => { cancel(); setLarge(undefined); };
+  }, [framing, item.id, manager]);
+  const frameURL = useOwnedUrl(large, manager.resources);
+  const sourceURL = useOwnedUrl(previewOpen ? item.source?.blob : undefined, manager.resources);
+  const thumbnail = useOwnedUrl(item.thumbnail ?? item.source?.blob, manager.resources);
+  const plan = useMemo(() => {
+    if (!item.source || !item.batch.target || !canvasRule(view.settings.rule)) return;
+    return { source: item.source, crop: fullCrop(item.source), output: batchOutput(view.settings, item.batch.target, item.frame) };
+  }, [item.source, item.batch.target, item.frame, view.settings]);
+  const adjustable = plan && plan.output.placement?.fit !== 'stretch';
+  const outputURL = useOwnedUrl(!plan || previewOpen ? result?.blob : undefined, manager.resources);
   const status =
     item.intake !== 'ready'
       ? t.intakeStates[item.intake]
@@ -341,12 +369,14 @@ function ResizeTaskRow({
       className={rows.item}
     >
       <div aria-hidden="true" className={rows.media}>
-        <ImageTaskMedia
-          source={sourceURL}
+        {plan && thumbnail ? <div className={s.thumbnail}>
+          <CompositionPreview view={plan} url={thumbnail} t={t} small/>
+        </div> : <ImageTaskMedia
+          source={thumbnail}
           output={result ? outputURL : undefined}
           checking={active && !item.source}
           labels={t.preview}
-        />
+        />}
       </div>
       <div className={rows.heading}>
         <span id={nameId} title={item.file.name} className={rows.name}>
@@ -371,9 +401,15 @@ function ResizeTaskRow({
             ? `${item.batch.target.width} × ${item.batch.target.height}`
             : '—'}{' '}
           · {view.settings.format.toUpperCase()}
+          {adjustable && <div className={s.actions}>
+            <Button size="sm" disabled={active} aria-label={t.frame + ': ' + item.file.name}
+              onClick={() => setFraming(true)}>{t.frame}</Button>
+            {item.frame && <Button size="sm" variant="ghost" disabled={active}
+              onClick={() => manager.frame(item.id)}>{t.follow}</Button>}
+          </div>}
           {error && (
             <p role="alert" className={s.error}>
-              {t.errors[error as keyof typeof t.errors] ?? t.errors.fallback}
+              {error === 'dimensions' && item.source ? t.sizeError : t.errors[error as keyof typeof t.errors] ?? t.errors.fallback}
             </p>
           )}
         </div>
@@ -453,6 +489,9 @@ function ResizeTaskRow({
           }
         />
       </div>
+      {framing && plan && thumbnail && <FrameDialog {...plan} t={t} url={frameURL ?? thumbnail}
+        naturalPad={view.settings.rule === 'squarePad'} batchDefault={view.settings.focus} followsBatch={!item.frame}
+        close={() => setFraming(false)} commit={focus => manager.frame(item.id, focus)}/>}
       {item.source && (
         <ImageComparisonDialog
           open={previewOpen}
@@ -465,6 +504,8 @@ function ResizeTaskRow({
             format: item.source.info.format,
             onError: () => {},
           }}
+          composition={plan && thumbnail ? {label:t.composition, note:t.compositionNote,
+            content:<CompositionPreview view={plan} url={thumbnail} t={t}/>} : undefined}
           output={result && item.batch.target ? {
             url: outputURL,
             ...item.batch.target,

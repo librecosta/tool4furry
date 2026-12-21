@@ -41,13 +41,13 @@ describe('avatar cropper', () => {
   it('preserves a legal center, or projects it onto the nearest legal edge when switching to Cover', () => {
     const source = { width: 2000, height: 1000 };
     const draft = { ...initialFraming, composition: 'padding' as const, x: .8, y: -.2, scale: .5 };
-    expect(constrainFraming(source, draft)).toEqual(draft);
+    expect(constrainFraming(source, draft)).toEqual({...draft, x: .25});
     expect(constrainFraming(source, { ...draft, composition: 'cover' }))
       .toMatchObject({ scale: 1, x: .5, y: 0 });
     expect(constrainFraming(source, { ...initialFraming, x: .22, y: 0 })).toEqual({ ...initialFraming, x: .22 });
 
     const diagonal = constrainFraming(source, { ...initialFraming, angle: 45, x: 1, y: 0 });
-    expect(diagonal.scale).toBeCloseTo(Math.SQRT2);
+    expect(diagonal.scale).toBe(1);
     expect(diagonal.x).toBeCloseTo(.5);
     expect(diagonal.y).toBeCloseTo(.5);
   });

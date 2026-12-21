@@ -1,9 +1,7 @@
 import { checkDimensions, ImageFailure } from '../image/types';
 import type { ImageLimits } from '../image/limits';
-
-export type Size = Readonly<{ width: number; height: number }>;
-// All persisted geometry is integer, oriented SOURCE pixels, never CSS pixels.
-export type CropRect = Size & Readonly<{ x: number; y: number }>;
+import type { Size, CropRect } from '../image/placement';
+export type { Size, CropRect } from '../image/placement';
 export const aspects = {
   free: undefined,
   '1:1': 1,

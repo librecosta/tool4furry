@@ -1,13 +1,14 @@
+import { containRect, coverFrame, type Framing } from '../image/placement';
 import { insertionTarget } from '../comic-page-organizer/gallery-layout';
 import { frameFor, mapRect } from '../image/orientation';
-import { clamp, type PreviewPoint as Point } from '../image/preview-geometry';
+import { clamp } from '../image/preview-geometry';
 import type { ImageFormat } from '../image/types';
 import { fullCrop, type CropRect, type Size } from '../image-resize-crop/geometry';
 import { templateCells, templates } from './templates';
 
 export type Layout = 'vertical' | 'horizontal' | 'grid' | 'justified' | 'layouts';
 export type Edge = 'left' | 'top' | 'right' | 'bottom';
-export type Framing = { x: number; y: number; zoom: number };
+export type { Framing } from '../image/placement';
 export type Photo = Size & {
   id: string;
   turns: number;
@@ -44,7 +45,7 @@ export const defaults: Settings = {
   gap: 0, padding: 0, radius: 0, background: 'transparent', scale: 100, format: 'png', matte: '#ffffff', quality: 92,
 };
 
-export const centered: Framing = { x: .5, y: .5, zoom: 1 };
+export { centered } from '../image/placement';
 export const rotatedSize = (p: Photo): Size => p.turns % 2 ? { width: p.height, height: p.width } : { width: p.width, height: p.height };
 
 export function rotatePhoto<T extends Photo>(p: T, direction: -1 | 1): T {
@@ -194,37 +195,7 @@ function justified(sizes: Size[], s: Settings) {
   return { width, height: y - s.gap, cells };
 }
 
-// Focus is the fraction of the overflow hidden on the left and top in
-// rotated coordinates. Both the preview and the output sample this view.
-export function coverFrame({ crop, focus }: Photo, cell: CropRect) {
-  const scale = Math.max(cell.width / crop.width, cell.height / crop.height) * focus.zoom;
-  const overflow = (pixels: number) => pixels > 1e-8 ? pixels : 0;
-  const x = overflow(crop.width * scale - cell.width), y = overflow(crop.height * scale - cell.height);
-  const width = x ? cell.width / scale : crop.width, height = y ? cell.height / scale : crop.height;
-  return {
-    x, y,
-    view: { x: crop.x + (crop.width - width) * focus.x, y: crop.y + (crop.height - height) * focus.y, width, height },
-    bounds: { x: cell.x - x * focus.x, y: cell.y - y * focus.y, width: cell.width + x, height: cell.height + y },
-  };
-}
-
-// Move the source point under "from" to "to". Both are in output pixels,
-// independent of device pixel ratio and preview zoom.
-export function reframe(photo: Photo, cell: CropRect, zoom: number,
-  from: Point = { x: cell.x + cell.width / 2, y: cell.y + cell.height / 2 }, to = from): Framing {
-  const { focus } = photo;
-  zoom = clamp(zoom, 1, 5);
-  const old = coverFrame(photo, cell);
-  const next = zoom === focus.zoom ? old : coverFrame({ ...photo, focus: { ...focus, zoom } }, cell);
-  const ratio = zoom / focus.zoom;
-  function position(axis: 'x' | 'y') {
-    if (!next[axis]) return old[axis] ? .5 : focus[axis];
-    if (ratio === 1) return clamp(focus[axis] + (from[axis] - to[axis]) / next[axis], 0, 1);
-    const offset = (from[axis] - old.bounds[axis]) * ratio;
-    return clamp((offset + cell[axis] - to[axis]) / next[axis], 0, 1);
-  }
-  return { x: position('x'), y: position('y'), zoom };
-}
+export { coverFrame, reframe } from '../image/placement';
 
 export function sameFocus(a: Framing, b: Framing) {
   return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.zoom - b.zoom)) < 1e-10;
@@ -237,9 +208,7 @@ export function place(p: Photo, cell: CropRect, fit: Settings['fit'] | 'natural'
   if (fit === 'cover') {
     view = coverFrame(p, cell).view;
   } else if (fit === 'contain') {
-    const factor = Math.min(cell.width / crop.width, cell.height / crop.height);
-    const width = px(crop.width * factor), height = px(crop.height * factor);
-    draw = { x: cell.x + Math.floor((cell.width - width) / 2), y: cell.y + Math.floor((cell.height - height) / 2), width, height };
+    draw = containRect(crop, cell);
   }
   const frame = frameFor({ crop: fullCrop(p), turns, flipX: false, flipY: false });
   return { id: p.id, turns, cell, draw, sample: mapRect(view, frame.sourcePoint),

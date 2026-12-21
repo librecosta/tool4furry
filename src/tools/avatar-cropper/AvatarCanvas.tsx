@@ -10,7 +10,7 @@ import { clamp, previewPoint, zoomAndPan, zoomAt, type PreviewPoint, type Previe
 import { handleViewShortcut, viewKeys } from '../image/preview-shortcuts';
 import { usePreviewWheel } from '../image/use-preview-wheel';
 import {
-  avatarAppearance, avatarZoomRange, coverScale, drawAvatar, initialFraming, normalizedAngle, previewSizes,
+  avatarAppearance, avatarZoomRange, avatarBase, drawAvatar, initialFraming, normalizedAngle, orientFraming, previewSizes,
   type AvatarAppearance, type AvatarStyle, type AvatarTransform, type Framing,
 } from './avatar';
 import s from './AvatarCropper.module.scss';
@@ -24,7 +24,7 @@ const add = (view: PreviewView, movement: PreviewPoint) => ({ x: view.x + moveme
 
 function useAvatarPainting(
   region: RefObject<HTMLElement | null>, source: ImageBitmap,
-  { x, y, scale, angle, flipX, flipY }: AvatarTransform,
+  { x, y, scale, angle, flipX, flipY, composition }: AvatarTransform,
   { radius, borderWidth, borderColor, background, matte }: AvatarAppearance,
   rasterSize?: number,
 ) {
@@ -32,7 +32,7 @@ function useAvatarPainting(
     // Keep only the latest committed transform for the next browser paint.
     const pending = requestAnimationFrame(() => {
       if (!source.width || !region.current) return;
-      const transform = { x, y, scale, angle, flipX, flipY };
+      const transform = { x, y, scale, angle, flipX, flipY, composition };
       const appearance = { radius, borderWidth, borderColor, background, matte };
       for (const canvas of region.current.querySelectorAll('canvas')) {
         const size = rasterSize ?? canvas.width;
@@ -43,7 +43,7 @@ function useAvatarPainting(
       }
     });
     return () => cancelAnimationFrame(pending);
-  }, [region, source, x, y, scale, angle, flipX, flipY, radius, borderWidth, borderColor, background, matte, rasterSize]);
+  }, [region, source, x, y, scale, angle, flipX, flipY, composition, radius, borderWidth, borderColor, background, matte, rasterSize]);
 }
 
 export function AvatarCanvas({ source, framing, update, settings, t }: {
@@ -78,11 +78,11 @@ export function AvatarCanvas({ source, framing, update, settings, t }: {
   const finish = (event: PointerEvent<HTMLDivElement>) => {
     pointers.current.delete(event.pointerId);
   };
-  const rotate = (amount: number) => update(current => ({ ...current, angle: normalizedAngle(current.angle + amount) }));
-  const shortcutFit = () => update(current => ({ ...current, x: 0, y: 0, scale: coverScale(current.angle) }));
+  const rotate = (amount: number) => update(current => orientFraming(current, { ...current, angle: normalizedAngle(current.angle + amount) }));
+  const shortcutFit = () => update(current => ({ ...current, x: 0, y: 0, scale: 1 }));
   const actual = () => update(current => {
     const { min, max } = avatarZoomRange(current);
-    const scale = clamp(edge / Math.min(source.width, source.height), min, max);
+    const scale = clamp(1 / (edge * avatarBase(source, current)), min, max);
     return { ...current, ...zoomAt(current, scale, { x: 0, y: 0 }) };
   });
   const renderSize = Math.max(1, Math.round(edge * Math.min(window.devicePixelRatio || 1, 3)));
@@ -138,9 +138,9 @@ export function AvatarCanvas({ source, framing, update, settings, t }: {
         <CanvasToolButton label={t('avatar-cropper.rotateLeft')} icon={ArrowCounterClockwiseIcon} onClick={() => rotate(-90)} />
         <CanvasToolButton label={t('avatar-cropper.rotateRight')} icon={ArrowClockwiseIcon} onClick={() => rotate(90)} />
         <CanvasToolButton label={t('avatar-cropper.flipX')} icon={FlipHorizontalIcon}
-          onClick={() => update(current => ({ ...current, flipX: !current.flipX }))} pressed={framing.flipX} />
+          onClick={() => update(current => orientFraming(current, { ...current, flipX: !current.flipX }))} pressed={framing.flipX} />
         <CanvasToolButton label={t('avatar-cropper.flipY')} icon={FlipVerticalIcon}
-          onClick={() => update(current => ({ ...current, flipY: !current.flipY }))} pressed={framing.flipY} />
+          onClick={() => update(current => orientFraming(current, { ...current, flipY: !current.flipY }))} pressed={framing.flipY} />
         <CanvasToolButton label={t('avatar-cropper.reset')} icon={CornersOutIcon}
           onClick={() => update(current => ({ ...initialFraming, composition: current.composition }))} />
       </div>

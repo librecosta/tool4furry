@@ -7,7 +7,7 @@ import {
 import { ImageResources } from '../image/resources';
 import { mobileImageLimits, type ImageLimits } from '../image/limits';
 import {
-  failureCode,
+  failureCode, ImageFailure,
   extension,
   type ImageSource,
   type ImageErrorCode,
@@ -15,10 +15,12 @@ import {
 import { SerialJobs } from '../image-converter/serial-jobs';
 import { planIntake, type IntakeSummary } from '../image-converter/intake';
 import { batchTime, taskFilename } from '../file-naming';
+import type { Framing } from '../image/placement';
+import { avifFits } from '../image/limits';
 import { fullCrop, type Size } from './geometry';
 import {
   initialBatch,
-  batchSize,
+  batchSize, batchOutput, canvasRule,
   ruleValue,
   type BatchSettings,
 } from './batch';
@@ -43,6 +45,8 @@ export type ResizeFile = Readonly<{
   sequence: number;
   file: File;
   source?: ImageSource;
+  thumbnail?: Blob;
+  frame?: Framing;
   intake: 'waiting' | 'validating' | 'ready' | 'failed';
   error?: ErrorCode;
   batch: BatchTask;
@@ -223,12 +227,13 @@ export class ResizeCollection {
         this.update(id, { intake: 'validating', error: undefined });
         this.publish();
         try {
-          const initial = this.selectedId === id && this.mode === 'single' && this.services.load
-            ? await this.services.load(item.file, this.resources, this.limits)
+          const active = this.selectedId === id && this.mode === 'single';
+          const initial = this.services.load
+            ? await this.services.load(item.file, this.resources, this.limits, active)
             : undefined;
           const source = initial?.source ?? await this.services.inspect(item.file, this.resources, this.limits);
           if (this.dead || expired || !this.find(id)) return;
-          this.update(id, { source, intake: 'ready', error: undefined });
+          this.update(id, { source, thumbnail: initial?.thumbnail, intake: 'ready', error: undefined });
           const editor = new ResizeSession(
             () => {
               if (!this.find(id) || this.dead) return;
@@ -242,7 +247,7 @@ export class ResizeCollection {
                 return;
               }
               if (source && source !== this.find(id)?.source) {
-                this.update(id, { source, file: source.file });
+                this.update(id, { source, file: source.file, frame: undefined, thumbnail: currentEditor?.snapshot.thumbnail });
                 this.refreshTarget(id);
                 this.changedDelivery();
               }
@@ -269,7 +274,7 @@ export class ResizeCollection {
           this.changedDelivery();
           this.publish();
           if (id === this.selectedId && this.mode === 'single') {
-            if (initial) editor.preview(initial.preview);
+            if (initial && active) editor.preview(initial.preview);
             else this.preparePreview();
           }
           if (retryBatch) this.startBatch([id]);
@@ -391,6 +396,8 @@ export class ResizeCollection {
     if (!item?.source) return;
     try {
       const target = batchSize(item.source, this.settings, this.limits);
+      if (this.settings.format === 'avif' && !avifFits(target.width, target.height, this.limits))
+        throw new ImageFailure('avifBudget');
       this.update(id, { batch: { ...item.batch, target, error: undefined } });
     } catch (error) {
       this.update(id, {
@@ -403,9 +410,34 @@ export class ResizeCollection {
       });
     }
   }
+  framePreview(id: string, receive: (preview: Blob) => void) {
+    const source = this.find(id)?.source;
+    let active = true;
+    const key = 'frame:' + id;
+    if (source && Math.max(source.width, source.height) > 256) {
+      this.jobs.schedule(key, async () => {
+        try {
+          const preview = await this.services.preview(source, this.resources, this.limits);
+          if (active && !this.dead && source === this.find(id)?.source) receive(preview);
+        } catch {
+          // Keep the already validated thumbnail if the larger preview is unavailable.
+        }
+      }, () => { active = false; });
+    }
+    return () => { active = false; this.jobs.cancel(key); };
+  }
+  frame(id: string, frame?: Framing) {
+    const item = this.find(id);
+    if (!item?.source || this.dead) return;
+    this.stopBatch(id);
+    this.update(id, { frame, batch: { status: 'stale', request: item.batch.request + 1 } });
+    this.refreshTarget(id);
+    this.changedDelivery();
+    this.publish();
+  }
   batchSettings(patch: Partial<BatchSettings>) {
     const settings = { ...this.settings, ...patch };
-    ruleValue(settings, this.limits);
+    if (!canvasRule(settings.rule)) ruleValue(settings, this.limits);
     if (
       !['png', 'jpeg', 'webp', 'avif'].includes(settings.format) ||
       !Number.isInteger(settings.quality) ||
@@ -472,7 +504,7 @@ export class ResizeCollection {
       if (!refreshed.batch.target) continue;
       const request = item.batch.request + 1;
       const target = refreshed.batch.target;
-      const output = { ...this.settings, ...target };
+      const output = batchOutput(this.settings, target, item.frame);
       const source = item.source;
       const current = () =>
         !this.dead && this.find(item.id)?.batch.request === request;

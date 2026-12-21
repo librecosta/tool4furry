@@ -11,12 +11,12 @@ export const imageResizeCropContent = {
     steps: [
       '**添加图片：** 选择或拖入图片，可进行单张编辑，也可以一次处理多张图片。',
       '**单张编辑：** 拖动裁剪区域调整构图，选择常用裁剪比例，并设置需要的输出尺寸和格式。',
-      '**批量缩放：** 按宽度、高度、最长边或百分比统一调整多张图片的尺寸，点击开始处理。',
+      '**批量缩放：** 按长短边或百分比缩放，也可指定固定尺寸、裁剪为正方形或补边为正方形。需要时逐张调整构图，再开始处理。',
       '**预览与下载：** 查看原图与处理效果，单张图片可以直接下载；批量结果支持逐张下载或打包为 ZIP。',
     ],
     limitations: [
       '支持 PNG、JPEG、WebP、BMP、GIF 和 8 位 SDR AVIF。HEIC/HEIF 需浏览器支持。可读取的动画仅使用首帧。',
-      '批量缩放会保留每张图片的完整画面和原有比例，不会自动裁剪。需要调整构图时，请使用单张编辑。',
+      '批量处理使用每张原图。固定尺寸下，禁止放大仅限制图片内容，输出画布大小不变。',
       '文件数量、大小及分辨率存在处理限制，具体可在工具内查看。放大图片不会增加原有的画面细节。',
       '默认清理常见的来源隐私元数据，例如拍摄位置和设备信息，但不保证清除所有隐藏信息或保留全部原始色彩信息。',
     ],
@@ -34,7 +34,7 @@ export const imageResizeCropContent = {
       {
         question: '批量缩放会裁掉图片内容吗？',
         answer:
-          '不会。批量模式会保留每张图片的完整画面，并按原有比例调整尺寸。如果需要裁剪某张图片，可以切换到单张编辑。',
+          '完整显示和正方形补边会保留全图。填满裁剪或裁剪为正方形会裁掉超出画框的部分，可以逐张调整位置。',
       },
       {
         question: '“不放大原图”是什么意思？',
@@ -67,12 +67,12 @@ export const imageResizeCropContent = {
     steps: [
       '**Add images:** Choose images from your device or drag them into the tool. Edit images individually or process multiple files in batch mode.',
       '**Crop and resize:** Drag the crop area to adjust the composition, choose an aspect ratio, and set your preferred output dimensions and format.',
-      '**Batch resize:** Resize multiple images by width, height, longest side or percentage, then start processing.',
+      '**Batch resize:** Scale by either edge or a percentage, set a fixed size, or crop or pad to a square. Adjust individual images before processing.',
       '**Preview and download:** Compare original images with their results. Download images individually or save successfully processed files together as a ZIP.',
     ],
     limitations: [
       'PNG, JPEG, WebP, BMP, GIF and 8-bit SDR AVIF. HEIC/HEIF requires browser support. Supported animations use only the first frame.',
-      "Batch resizing preserves each image's full frame and aspect ratio without cropping. Use single-image editing when you need to adjust the composition.",
+      "Batch uses each original. With fixed-size Fit, disabling enlargement limits the image inside the canvas. The canvas keeps the requested size.",
       'Limits apply to file count, file size and resolution. See the tool for details. Enlarging an image does not restore missing detail.',
       'Common source metadata, such as location and camera information, is removed by default. Complete removal of hidden information or exact preservation of original color data cannot be guaranteed.',
     ],
@@ -90,7 +90,7 @@ export const imageResizeCropContent = {
       {
         question: 'Will batch resizing crop my images?',
         answer:
-          'No. Batch mode preserves the entire image and its original aspect ratio. To adjust the composition of a particular image, switch to single-image editing.',
+          'Fit and square padding preserve the whole image. Fill and square cropping cut away anything outside the frame. You can adjust each image separately.',
       },
       {
         question: 'What does "Don\'t upscale images" mean?',

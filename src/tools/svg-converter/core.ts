@@ -1,3 +1,4 @@
+import { containRect } from '../image/placement';
 import { fail, MiB } from '../general/bounds';
 import { validateSvg, svgNamespace, type StaticSvg } from './policy';
 import { batchTime } from '../file-naming';
@@ -67,10 +68,8 @@ async function drawSvg(
     fail("svg-converter.theBrowserCouldNotAllocateThisCanvas");
   const { width, height } = size;
   const original = { width: svg.width ?? viewport?.width ?? width, height: svg.height ?? viewport?.height ?? height };
-  const scale = Math.min(width / original.width, height / original.height);
-  const draw = contain
-    ? { width: Math.max(1, Math.round(original.width * scale)), height: Math.max(1, Math.round(original.height * scale)) }
-    : size;
+  const cell = { x: 0, y: 0, width, height };
+  const draw = contain ? containRect(original, cell) : cell;
   const image = new Image();
   const url = resources.url(sizedSvg(svg, draw, viewport));
   let onAbort: () => void = () => {};
@@ -87,7 +86,7 @@ async function drawSvg(
     if (image.naturalWidth !== draw.width || image.naturalHeight !== draw.height)
       fail("svg-converter.theBrowserCouldNotDecodeTheSvg");
     paintBackground(context, width, height, color);
-    context.drawImage(image, Math.floor((width - draw.width) / 2), Math.floor((height - draw.height) / 2));
+    context.drawImage(image, draw.x, draw.y);
     return context;
   } finally {
     image.onload = image.onerror = null;
