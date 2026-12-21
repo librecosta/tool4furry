@@ -1,3 +1,9 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { imageAccept as accept } from '../image/formats';
+import { readImageSource, decodeChecked } from '../image/browser-codec';
+import { ImageResources } from '../image/resources';
+import { resolveImageLimits } from '../image/limits';
+import { failureCode } from '../image/types';
 import { MaskControls, type ColorSettings } from '../image/MaskControls';
 import { defaultBrush, defaultColorSettings, magicDirection } from '../image/mask-tools';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
@@ -36,7 +42,7 @@ import { useColorEditing } from '../image/use-color-editing';
 import { WorkspaceActions } from './WorkspaceActions';
 import s from './BackgroundRemover.module.scss';
 
-const accept = 'image/*';
+
 const isFileDrag = (event: DragEvent) => event.dataTransfer.types.includes('Files') || event.dataTransfer.files.length > 0;
 const initialExport: ExportSettings = { format: 'png', quality: 92, scale: 100, trim: false };
 const fullSelection: PercentCrop = { unit: '%', x: 0, y: 0, width: 100, height: 100 };
@@ -47,12 +53,15 @@ const previewModes = [
   ['mask', 'background-remover.mask', CircleHalfIcon],
   ['compare', 'background-remover.compare', ColumnsIcon],
 ] as const;
-const isTextInput = (target: EventTarget | null) => target instanceof Element &&
-  !!target.closest('textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"],input:not([type="file"],[type="button"],[type="checkbox"],[type="range"])');
 const sameRect = (a: CropRect, b: CropRect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 
-function decode(file: File) {
-  return createImageBitmap(file, { imageOrientation: 'from-image' });
+async function decode(file: File) {
+  const limits = resolveImageLimits({ userAgent: navigator.userAgent, coarsePointer: matchMedia('(pointer: coarse)').matches });
+  const source = await readImageSource(file, limits);
+  const bitmap = await decodeChecked(source.blob, source.info, new ImageResources(), limits);
+  // Inference must see the same still as the editor, not the animated original.
+  const still = source.info.firstFrame ? new File([source.blob], file.name, {type: source.blob.type}) : file;
+  return { bitmap, still };
 }
 
 export default function BackgroundRemover({ locale }: ToolProps) {
@@ -64,6 +73,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
   const workbench = useRef<HTMLElement>(null);
   const ownsFullscreen = useRef(false);
   const liveSource = useRef<RemovalImage>(undefined);
+  const [firstFrame, setFirstFrame] = useState(false);
   const [source, setSource] = useState<RemovalImage>();
   const [sourceKey, setSourceKey] = useState(0);
   const [revision, setRevision] = useState(0);
@@ -185,7 +195,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     // Historical settings keep the compressed file. Decode only the active background.
     setBackgroundAsset(undefined);
     let current = true;
-    void decode(backgroundFile).then(bitmap => {
+    void decode(backgroundFile).then(({ bitmap }) => {
       if (current) setBackgroundAsset({ file: backgroundFile, bitmap });
       else bitmap.close();
     }, () => { if (current) setError('background-remover.error.background'); });
@@ -201,14 +211,14 @@ export default function BackgroundRemover({ locale }: ToolProps) {
     setOpening(true);
     setError(undefined);
     try {
-      const bitmap = await decode(files[0]);
+      const { bitmap, still } = await decode(files[0]);
       if (request !== intake.current) {
         bitmap.close();
         return;
       }
       let next: RemovalImage;
       try {
-        next = new RemovalImage(files[0], bitmap);
+        next = new RemovalImage(still, bitmap);
       } catch (error) {
         bitmap.close();
         throw error;
@@ -217,6 +227,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       removal.replaceSource();
       releaseMagic();
       liveSource.current = next;
+      setFirstFrame(still !== files[0]);
       setSource(next);
       setSourceKey(request);
       setTool('view');
@@ -232,24 +243,16 @@ export default function BackgroundRemover({ locale }: ToolProps) {
       setLoadingBackground(false);
       setError(undefined);
       setOptions(initialExport);
-    } catch {
-      if (request === intake.current) setError('background-remover.error.image');
+    } catch (error) {
+      const code = failureCode(error);
+      if (request === intake.current) setError(code === 'dimensions' ? 'image.dimensions' : code === 'heif' ? 'image.heif'
+        : code === 'bytes' ? 'general.fileIsTooLarge' : 'background-remover.error.image');
     } finally {
       if (request === intake.current) setOpening(false);
     }
   }, [removal, cancelMagic, releaseMagic]);
 
-  useEffect(() => {
-    const paste = (event: ClipboardEvent) => {
-      if (isTextInput(event.target)) return;
-      const file = Array.from(event.clipboardData?.files ?? []).find(item => item.type.startsWith('image/'));
-      if (!file) return;
-      event.preventDefault();
-      void receive([file]);
-    };
-    document.addEventListener('paste', paste);
-    return () => document.removeEventListener('paste', paste);
-  }, [receive]);
+  useImagePaste(ready ? receive : undefined);
 
   const chooseModel = (model: Model) => removal.select({ ...selection, model });
   const chooseBackend = (backend: Backend) => removal.select({ ...selection, backend });
@@ -402,14 +405,14 @@ export default function BackgroundRemover({ locale }: ToolProps) {
         const blob = await response.blob();
         file = new File([blob], input.image.slice(input.image.lastIndexOf('/') + 1), { type: blob.type });
       }
-      const bitmap = await decode(file);
+      const { bitmap, still } = await decode(file);
       if (request !== backgroundRequest.current || liveSource.current !== source) {
         bitmap.close();
         return;
       }
-      setBackgroundAsset({ file, bitmap });
+      setBackgroundAsset({ file: still, bitmap });
       cancelBackground();
-      commitComposition({ ...source.editor.composition, background: { kind: 'image', file, fit } });
+      commitComposition({ ...source.editor.composition, background: { kind: 'image', file: still, fit } });
     } catch {
       if (request === backgroundRequest.current) setError('background-remover.error.background');
     } finally {
@@ -614,6 +617,7 @@ export default function BackgroundRemover({ locale }: ToolProps) {
         <div className={s.statusRight}>
           {source && <div className={s.sourceInfo} title={source.file.name}>
             <span>{source.file.name}</span>
+            {firstFrame && <small role="status">{t('image.firstFrame')}</small>}
             <span>{source.size.width} × {source.size.height} px</span>
           </div>}
           <span role="status" data-removal-phase={state.phase}>{statusMessage}</span>

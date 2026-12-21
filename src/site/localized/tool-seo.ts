@@ -4073,7 +4073,7 @@ export const localizedToolSeo = {
         "**預覽與下載：** 檢視每張圖片的實際大小和壓縮效果，對比原圖與結果，逐張下載或打包為 ZIP。"
       ],
       "limitations": [
-        "支援 JPEG、PNG、WebP 和部分靜態 AVIF 圖片輸入；輸出支援 PNG、JPEG、WebP，以及符合裝置和尺寸限制的 AVIF。暫不支援動畫圖片和部分特殊格式。",
+        "支援 PNG、JPEG、WebP、BMP、GIF 和 8 位元 SDR AVIF。HEIC/HEIF 需瀏覽器支援。可讀取的動畫僅使用第一幀。",
         "目標大小僅適用於 JPEG/WebP，不保證一定達到。PNG 不提供有損品質設定，部分圖片在重新編碼後也可能變大。",
         "圖片僅在瀏覽器本機處理，不會上傳到伺服器。檔案數量、大小和解析度受裝置限制；輸出預設清理常見來源隱私中繼資料。"
       ],
@@ -4117,7 +4117,7 @@ export const localizedToolSeo = {
         "**プレビューとダウンロード** 実際のファイルサイズを確認し、元のファイルを圧縮した結果と比較し、画像を個別にダウンロードするかZIPとして一緒にダウンロードしてください。"
       ],
       "limitations": [
-        "サポートJPEG、PNG、WebPおよび選択された静的AVIFの入力。PNG、JPEGおよびWebP出力は、AVIF出力は、デバイスと寸法制限に応じて利用可能です。アニメーション画像といくつかの特殊なフォーマットはサポートされていません。",
+        "PNG、JPEG、WebP、BMP、GIF、8 ビット SDR AVIF に対応。HEIC/HEIF は対応ブラウザーが必要です。対応するアニメーションは先頭フレームのみ使用します。",
         "JPEG と WebP では目標ファイルサイズを指定できます。ただし、指定したサイズになるとは限りません。PNG には非可逆圧縮の画質設定がなく、再エンコードによってファイルが大きくなることもあります。",
         "アップロードせずにブラウザで画像が完全に処理されます。 ファイル数、サイズ、解像度の制限はデバイスによって異なります。 一般的なソースプライバシーメタデータはデフォルトで削除されます。"
       ],
@@ -4156,7 +4156,7 @@ export const localizedToolSeo = {
         "**미리보기 및 다운로드:** 실제 파일 크기와 원본·압축본을 비교한 뒤 각각 저장하거나 ZIP으로 묶어 받으세요."
       ],
       "limitations": [
-        "JPEG, PNG, WebP 및 지원되는 정적 AVIF를 불러올 수 있습니다. PNG, JPEG, WebP로 출력할 수 있으며 AVIF 출력은 기기와 크기 한도의 영향을 받습니다. 움직이는 이미지와 일부 특수 형식은 지원하지 않습니다.",
+        "PNG, JPEG, WebP, BMP, GIF 및 8비트 SDR AVIF를 지원합니다. HEIC/HEIF는 브라우저 지원이 필요합니다. 지원되는 애니메이션은 첫 프레임만 사용합니다.",
         "JPEG와 WebP는 목표 파일 크기를 설정할 수 있지만 그 크기를 보장하지는 않습니다. PNG에는 손실 품질 설정이 없으며 다시 인코딩하면 일부 이미지의 크기가 늘어날 수 있습니다.",
         "이미지는 업로드하지 않고 브라우저에서 완전히 처리됩니다. 파일 수, 크기 및 해상도 제한은 장치에 달려 있습니다. 일반적인 소스 개인 정보 보호 메타 데이터는 기본적으로 제거됩니다."
       ],
@@ -4195,7 +4195,7 @@ export const localizedToolSeo = {
         "**Vista previa y descarga** Compruebe los tamaños de archivos reales, compare los originales con resultados comprimidos, y descargar imágenes individualmente o juntos como un ZIP."
       ],
       "limitations": [
-        "Soportes JPEG, PNG, WebP y entradas estáticas seleccionadas AVIF. PNG, JPEG y WebP están disponibles, con AVIF sujetos a límites de dispositivo y dimensión. No se admiten imágenes animadas y algunos formatos especializados.",
+        "PNG, JPEG, WebP, BMP, GIF y AVIF SDR de 8 bits. HEIC/HEIF requiere un navegador compatible. Solo se usa el primer fotograma de las animaciones compatibles.",
         "Puedes indicar un tamaño objetivo para JPEG o WebP, aunque el resultado puede no alcanzarlo. PNG no ofrece un ajuste de calidad con pérdida. Algunas imágenes pueden ocupar más después de volver a codificarlas.",
         "Las imágenes se procesan por completo en su navegador sin ser subidas. Los límites de la cuenta de archivos, tamaño y resolución dependen de su dispositivo."
       ],
@@ -4234,7 +4234,7 @@ export const localizedToolSeo = {
         "**Confira e baixe.** Veja os tamanhos reais dos arquivos, compare as imagens originais com as versões comprimidas e baixe o resultado por imagem ou em um ZIP."
       ],
       "limitations": [
-        "Suporta JPEG, PNG, WebP e selecionadas entradas estáticas AVIF. PNG, JPEG e saídas WebP estão disponíveis, com saída AVIF sujeita a limites de dispositivo e dimensão. Imagens animadas e alguns formatos especializados não são suportados.",
+        "PNG, JPEG, WebP, BMP, GIF e AVIF SDR de 8 bits. HEIC/HEIF requer um navegador compatível. Apenas o primeiro quadro das animações compatíveis é usado.",
         "É possível definir um tamanho-alvo para JPEG e WebP, mas o resultado pode ficar acima ou abaixo dele. PNG não oferece ajuste de qualidade com perdas. Algumas imagens podem ficar maiores após a recodificação.",
         "As imagens são completamente processadas no seu navegador sem serem carregadas. O número de arquivos, tamanho e limites de resolução dependem do seu dispositivo. Os metadados de privacidade de fonte comuns são removidos por padrão."
       ],
@@ -4273,7 +4273,7 @@ export const localizedToolSeo = {
         "**Vergleichen und herunterladen** Prüfe die tatsächlichen Dateigrößen, vergleiche Originale mit Ergebnissen und lade Bilder einzeln oder als ZIP herunter."
       ],
       "limitations": [
-        "Unterstützt JPEG, PNG, WebP und ausgewählte statische AVIF-Dateien. Ausgabe als PNG, JPEG und WebP. AVIF hängt von Gerät und Abmessungen ab. Animationen und manche Sonderformate werden nicht unterstützt.",
+        "PNG, JPEG, WebP, BMP, GIF und 8-Bit-SDR-AVIF. HEIC/HEIF erfordert Browserunterstützung. Bei unterstützten Animationen wird nur das erste Bild verwendet.",
         "Für JPEG und WebP ist eine Zielgröße einstellbar. Ihre Einhaltung ist nicht garantiert. PNG hat keine verlustbehaftete Qualitätseinstellung. Manche Bilder werden beim erneuten Kodieren größer.",
         "Bilder werden direkt im Browser ohne Upload verarbeitet. Anzahl, Dateigröße und Auflösung hängen vom Gerät ab. Gängige private Metadaten der Quelle werden standardmäßig entfernt."
       ],
@@ -4312,7 +4312,7 @@ export const localizedToolSeo = {
         "**Prévisualisation et téléchargement** Vérifiez les tailles réelles des fichiers, comparez les originaux avec les résultats compressés et téléchargez les images individuellement ou ensemble sous forme de ZIP."
       ],
       "limitations": [
-        "Prend en charge les entrées JPEG, PNG, WebP et AVIF statiques sélectionnées. Les sorties PNG, JPEG et WebP sont disponibles, avec des sorties AVIF soumises à des limites de périphériques et de dimensions. Les images animées et certains formats spécialisés ne sont pas pris en charge.",
+        "PNG, JPEG, WebP, BMP, GIF et AVIF SDR 8 bits. HEIC/HEIF nécessite un navigateur compatible. Seule la première image des animations compatibles est utilisée.",
         "Vous pouvez fixer une taille cible pour JPEG et WebP, mais son respect n’est pas garanti. PNG ne propose aucun réglage de qualité avec perte. Le réencodage peut augmenter la taille de certaines images.",
         "Les images sont entièrement traitées dans votre navigateur sans être envoyées à un serveur. Le nombre de fichiers, la taille et les limites de résolution dépendent de votre appareil. Les métadonnées de confidentialité de la source commune sont supprimées par défaut."
       ],
@@ -4351,7 +4351,7 @@ export const localizedToolSeo = {
         "**Preview e download** Controllare le dimensioni dei file effettivi, confrontare le originali con i risultati compressi e scaricare le immagini singolarmente o insieme come un ZIP."
       ],
       "limitations": [
-        "Supporti JPEG, PNG, WebP e statiche selezionate AVIF le entrate. PNG, JPEG e WebP sono disponibili i risultati, con AVIF la produzione è soggetta a limiti di dispositivo e dimensioni. Le immagini animate e alcuni formati specializzati non sono supportati.",
+        "PNG, JPEG, WebP, BMP, GIF e AVIF SDR a 8 bit. HEIC/HEIF richiede un browser compatibile. Per le animazioni supportate si usa solo il primo fotogramma.",
         "Le dimensioni dei file target sono disponibili per JPEG e WebP ma non possono essere garantite. PNG non ha impostazione di qualità di perdita, e la ricodifica di alcune immagini può aumentare le loro dimensioni.",
         "Le immagini vengono completamente elaborate nel tuo browser senza essere caricate. Il numero di file, le dimensioni e i limiti di risoluzione dipendono dal dispositivo. I metadati sulla privacy della fonte comune vengono rimossi per impostazione predefinita."
       ],
@@ -4390,7 +4390,7 @@ export const localizedToolSeo = {
         "**Voorbeeld en download** Controleer de werkelijke bestandsgroottes, vergelijk originele met gecomprimeerde resultaten en download afbeeldingen individueel of samen als een ZIP."
       ],
       "limitations": [
-        "Ondersteuningen JPEG, PNG, WebP en geselecteerde statische AVIF input. PNG, JPEG en WebP uitkomsten beschikbaar zijn, met AVIF de output is onderworpen aan beperkingen van het apparaat en de afmetingen. Geanimeerde beelden en sommige gespecialiseerde formaten worden niet ondersteund.",
+        "PNG, JPEG, WebP, BMP, GIF en 8-bits SDR-AVIF. HEIC/HEIF vereist browserondersteuning. Van ondersteunde animaties wordt alleen het eerste frame gebruikt.",
         "De doelbestandsgroottes zijn beschikbaar voor JPEG en WebP maar kunnen niet worden gegarandeerd. PNG heeft geen instelling voor verliesgevaarlijke kwaliteit, en het opnieuw coderen van sommige afbeeldingen kan de grootte ervan verhogen.",
         "Beelden worden volledig verwerkt in je browser zonder te worden geüpload. Het aantal bestanden, de omvang en de resolutie van de bestanden zijn afhankelijk van uw apparaat. Metadata over de privacy van gemeenschappelijke bronnen worden standaard verwijderd."
       ],
@@ -4429,7 +4429,7 @@ export const localizedToolSeo = {
         "**Önizleme ve indirme.** Gerçek dosya boyutlarını kontrol edin, orijinalleri sıkıştırılmış sonuçlarla karşılaştırın ve resimleri teker teker veya birlikte ZIP olarak indirin."
       ],
       "limitations": [
-        "JPEG, PNG, WebP ve seçilen statik AVIF girişlerini destekliyor. PNG, JPEG ve WebP çıkışları mevcuttur, AVIF çıkışı cihaz ve boyut sınırlarına tabi. Animasyonlu görüntüler ve bazı özel formatlar desteklenmez.",
+        "PNG, JPEG, WebP, BMP, GIF ve 8 bit SDR AVIF desteklenir. HEIC/HEIF için tarayıcı desteği gerekir. Desteklenen animasyonların yalnızca ilk karesi kullanılır.",
         "Hedef dosya boyutları JPEG ve WebP için mevcuttur ancak garanti edilemez. PNG'de kayıp kalitesi ayarları yoktur ve bazı görüntülerin yeniden kodlanması boyutlarını artırabilir.",
         "Resimler yüklenmeden tümüyle tarayıcınızda işlenir. Dosya sayısı, boyut ve çözünürlük sınırları cihazınıza bağlıdır. Ortak kaynak gizlilik metadataları varsayılan olarak siliniyor."
       ],
@@ -4468,7 +4468,7 @@ export const localizedToolSeo = {
         "**Pratinjau dan download.** Periksa ukuran file yang sebenarnya, bandingkan asli dengan hasil kompres, dan unduh gambar secara individual atau bersama-sama sebagai ZIP."
       ],
       "limitations": [
-        "Mendukung JPEG, PNG, WebP dan input AVIF statis yang dipilih. Output PNG, JPEG dan WebP tersedia, dengan output AVIF tunduk pada batas perangkat dan dimensi. Gambar animasi dan beberapa format khusus tidak didukung.",
+        "PNG, JPEG, WebP, BMP, GIF, dan AVIF SDR 8 bit. HEIC/HEIF memerlukan dukungan browser. Hanya bingkai pertama animasi yang didukung yang digunakan.",
         "Ukuran file target tersedia untuk JPEG dan WebP tetapi tidak dapat dijamin. PNG tidak memiliki pengaturan kualitas kehilangan, dan mengenkode ulang beberapa gambar dapat meningkatkan ukuran mereka.",
         "Gambar diproses sepenuhnya di browser Anda tanpa diunggah. Jumlah file, ukuran dan batas resolusi tergantung pada perangkat Anda. Metadata privasi sumber umum dihapus secara default."
       ],
@@ -4507,7 +4507,7 @@ export const localizedToolSeo = {
         "**Просмотр и загрузка** Проверяйте фактические размеры файлов, сравнивайте оригиналы с сжатыми результатами и загружайте изображения отдельно или вместе как ZIP."
       ],
       "limitations": [
-        "Поддерживают JPEG, PNG, WebP и выбранные статические AVIF входы. Выходы PNG, JPEG и WebP доступны, с выходом AVIF в зависимости от ограничений устройства и размера. Анимационные изображения и некоторые специализированные форматы не поддерживаются.",
+        "Поддерживаются PNG, JPEG, WebP, BMP, GIF и 8-битный SDR AVIF. Для HEIC/HEIF нужна поддержка браузера. У поддерживаемых анимаций используется только первый кадр.",
         "Целевые размеры файлов доступны для JPEG и WebP, но не могут быть гарантированы. PNG не имеет настройки качества потерь, и перекодирование некоторых изображений может увеличить их размер.",
         "Изображения полностью обрабатываются в вашем браузере без загрузки. Количество файлов, размер и разрешение ограничений зависят от вашего устройства. По умолчанию метаданные общие источники конфиденциальности удаляются."
       ],
@@ -4546,7 +4546,7 @@ export const localizedToolSeo = {
         "**Przejrzenie i pobieranie** Sprawdź rzeczywiste rozmiary plików, porównuj oryginały z skompresowanymi wynikami i pobierz obrazy indywidualnie lub razem w formie ZIP."
       ],
       "limitations": [
-        "Wsparcie JPEG, PNG, WebP i wybrane wejścia statyczne AVIF. Dostępne są wyjścia PNG, JPEG i WebP, z wyjściem AVIF podlegającym ograniczeniom urządzenia i wymiarów. Obrazy animowane i niektóre specjalistyczne formaty nie są obsługiwane.",
+        "PNG, JPEG, WebP, BMP, GIF i 8-bitowy AVIF SDR. HEIC/HEIF wymaga obsługi przez przeglądarkę. Z obsługiwanych animacji używana jest tylko pierwsza klatka.",
         "Rozmiary plików docelowych są dostępne dla JPEG i WebP ale nie mogą być gwarantowane. PNG nie ma ustawienia jakości utraty, a ponowne kodowanie niektórych obrazów może zwiększyć ich rozmiar.",
         "Obrazy są przetwarzane w całości w przeglądarce bez przesyłania. Liczba plików, rozmiar i ograniczenia rozdzielczości zależą od urządzenia. Metadata dotyczące prywatności z wspólnego źródła są usunięte domyślnie."
       ],
@@ -4583,7 +4583,7 @@ export const localizedToolSeo = {
         "**下載圖片**：可以逐張下載，也可以在批次處理完成後，將成功轉換的圖片打包為 ZIP 下載。"
       ],
       "limitations": [
-        "支援 **PNG、JPEG、WebP、AVIF** 四種靜態圖片格式的雙向轉換。暫不支援 GIF、APNG 等動畫，以及 HEIC、TIFF、SVG 等其他格式。檔案數量、大小和解析度限制請檢視工具內的“支援格式與限制”。",
+        "支援 PNG、JPEG、WebP、BMP、GIF 和 8 位元 SDR AVIF。HEIC/HEIF 需瀏覽器支援。可讀取的動畫僅使用第一幀。",
         "**AVIF 有獨立的處理限制**：輸入僅支援經過驗證的靜態 8-bit SDR 圖片；輸出取決於瀏覽器的編碼支援，最多 4,194,304 像素、單邊 4096px。轉換不會自動縮小圖片。",
         "JPEG 不支援透明背景，轉換時會填充指定顏色，預設為白色。不同格式和品質設定可能影響畫面細節、色彩與檔案大小，轉換後的圖片不一定更小。",
         "預設移除常見的 EXIF、GPS 等來源隱私資訊。進階模式可選擇保留受支援的作者與著作權欄位，目前僅限 JPEG 來源轉換為 JPEG、PNG 或 WebP。必要的方向與色彩資訊可能保留；不保證完整中繼資料、專業色彩或來源憑證的保全。"
@@ -4627,7 +4627,7 @@ export const localizedToolSeo = {
         "**画像のダウンロード** 一括処理が完了したら、画像を個別にダウンロードし、成功した変換された画像を一緒にZIPとしてダウンロードしてください。"
       ],
       "limitations": [
-        "静止画の **PNG、JPEG、WebP、AVIF** を相互に変換できます。GIF、APNG などのアニメーション形式や、HEIC、TIFF、SVG などには現在対応していません。ファイル数、サイズ、解像度の上限はツール内の「対応形式と制限」をご確認ください。",
+        "PNG、JPEG、WebP、BMP、GIF、8 ビット SDR AVIF に対応。HEIC/HEIF は対応ブラウザーが必要です。対応するアニメーションは先頭フレームのみ使用します。",
         "**AVIF には個別の制限があります** 入力は検証済みの静止 8 ビット SDR 画像のみです。AVIF への書き出しはブラウザーの対応状況によります。上限は 4,194,304 ピクセル、各辺 4,096 px です。変換のために画像を自動で縮小することはありません。",
         "JPEG には透明の背景を保存できません。透明部分は選択した背景色で塗りつぶされます。既定の色は白です。形式と品質設定によって細部、色、ファイルサイズが変わり、変換後の画像が小さくなるとは限りません。",
         "EXIF や GPS など、元画像に含まれる一般的なプライバシー情報は既定で削除されます。詳細モードでは、JPEG から JPEG、PNG、WebP に変換する場合に対応する作者・著作権情報を保持できます。向きや色の保持に必要な情報が残る場合があります。完全なメタデータ、厳密な色の再現、来歴を示す情報の保持は保証されません。"
@@ -4671,7 +4671,7 @@ export const localizedToolSeo = {
         "**이미지 다운로드:** 이미지를 개별적으로 받거나 일괄 처리가 끝나면 성공한 결과를 ZIP으로 저장하세요."
       ],
       "limitations": [
-        "정적 이미지는 **PNG, JPEG, WebP, AVIF** 간에 변환할 수 있습니다. GIF, APNG 및 기타 애니메이션 형식과 HEIC, TIFF, SVG 등은 현재 지원하지 않습니다. 파일 수, 크기와 해상도 제한은 도구의 ‘지원 형식 및 제한’을 확인하세요.",
+        "PNG, JPEG, WebP, BMP, GIF 및 8비트 SDR AVIF를 지원합니다. HEIC/HEIF는 브라우저 지원이 필요합니다. 지원되는 애니메이션은 첫 프레임만 사용합니다.",
         "**AVIF에는 별도 처리 한도가 있습니다.** 검증된 정적 8비트 SDR 이미지만 입력할 수 있습니다. 내보내기 지원 여부는 브라우저에 따라 다르며, 최대 4,194,304픽셀, 한 변 4,096px까지 지원합니다. 변환 중에 이미지 크기를 자동으로 바꾸지 않습니다.",
         "JPEG는 투명 배경을 지원하지 않습니다. 투명 영역을 선택한 색상으로 채우며 기본값은 흰색입니다. 형식과 품질에 따라 세부 정보, 색상, 파일 크기가 바뀔 수 있으며 변환 후 더 작아진다고 보장하지 않습니다.",
         "EXIF 및 GPS 데이터 등 원본의 일반적인 개인정보 메타데이터를 기본으로 제거합니다. 고급 모드는 현재 JPEG 원본을 JPEG, PNG, WebP로 바꿀 때 지원되는 작성자 및 저작권 필드를 보존할 수 있습니다. 필요한 방향과 색상 정보는 남을 수 있습니다. 전체 메타데이터, 전문가 수준의 색 재현, 출처 자격 증명 보존은 보장하지 않습니다."
@@ -4715,7 +4715,7 @@ export const localizedToolSeo = {
         "**Descarga las imágenes**: Descarga cada resultado o reúne las imágenes convertidas correctamente en un ZIP cuando termine el lote."
       ],
       "limitations": [
-        "Convierte imágenes estáticas a y desde **PNG, JPEG, WebP y AVIF**. No se admiten GIF, APNG, otros formatos animados, HEIC, TIFF, SVG ni otros formatos. Consulta «Formatos admitidos y límites» en la herramienta para ver el número máximo de archivos, el tamaño y la resolución.",
+        "PNG, JPEG, WebP, BMP, GIF y AVIF SDR de 8 bits. HEIC/HEIF requiere un navegador compatible. Solo se usa el primer fotograma de las animaciones compatibles.",
         "**AVIF tiene límites de procesamiento propios:** Solo se admiten imágenes de entrada estáticas SDR de 8 bits verificadas. La exportación depende de la compatibilidad del navegador y admite hasta 4.194.304 píxeles en total y 4096 px por lado. La conversión no cambia el tamaño automáticamente.",
         "JPEG no admite fondos transparentes. Las zonas transparentes se rellenan con el color elegido, blanco de forma predeterminada. El formato y la calidad pueden afectar al detalle, al color y al tamaño. La imagen convertida puede ocupar más que el original.",
         "Los datos personales habituales de origen, como EXIF y GPS, se eliminan de forma predeterminada. En el modo avanzado pueden conservarse campos compatibles de autoría y derechos al convertir de JPEG a JPEG, PNG o WebP. Puede conservarse la información necesaria de orientación y color. No se garantiza conservar todos los metadatos, las credenciales de procedencia ni la fidelidad de color profesional."
@@ -4759,7 +4759,7 @@ export const localizedToolSeo = {
         "**Baixar imagens** Baixar imagens individualmente ou, uma vez que o processamento de lote seja concluído, baixar as imagens convertidas com sucesso juntas como um ZIP."
       ],
       "limitations": [
-        "Converte imagens estáticas de e para **PNG, JPEG, WebP e AVIF**. O suporte atual exclui GIF, APNG e outros formatos animados, além de HEIC, TIFF, SVG e outros formatos. Consulte “Formatos e limitações” na ferramenta para conferir os limites de quantidade, tamanho e resolução.",
+        "PNG, JPEG, WebP, BMP, GIF e AVIF SDR de 8 bits. HEIC/HEIF requer um navegador compatível. Apenas o primeiro quadro das animações compatíveis é usado.",
         "**O AVIF tem limites de transformação separados** A entrada suporta apenas imagens SDR estáticas de 8 bits verificadas. A exportação depende do suporte do navegador e aceita até 4.194.304 pixels no total, com até 4096 px por lado. As imagens não são redimensionadas automaticamente durante a conversão.",
         "JPEG não suporta fundos transparentes. Áreas transparentes são preenchidas com a cor selecionada, que é branca por padrão. Formatos e configurações de qualidade podem afetar detalhes, cor e tamanho de arquivo; imagens convertidas podem não ser menores.",
         "Informações de privacidade de fontes comuns, como dados EXIF e GPS, são removidas por padrão. O modo avançado pode preservar os campos de autor e direitos autorais suportados, atualmente apenas quando se convertem fontes JPEG para JPEG, PNG ou WebP. A orientação e a informação de cor necessárias podem permanecer; metadados completos, fidelidade profissional à cor e credenciais de origem não são garantidas para ser preservadas."
@@ -4803,7 +4803,7 @@ export const localizedToolSeo = {
         "**Bilder herunterladen** Speichere einzelne Dateien oder nach Abschluss alle erfolgreichen Ergebnisse als ZIP."
       ],
       "limitations": [
-        "Konvertiert statische Bilder in und aus **PNG, JPEG, WebP und AVIF**. GIF, APNG und andere animierte Formate sowie HEIC, TIFF, SVG und weitere Formate werden derzeit nicht unterstützt. Dateianzahl, Dateigröße und Auflösung findest du unter „Unterstützte Formate und Limits“ im Tool.",
+        "PNG, JPEG, WebP, BMP, GIF und 8-Bit-SDR-AVIF. HEIC/HEIF erfordert Browserunterstützung. Bei unterstützten Animationen wird nur das erste Bild verwendet.",
         "**Für AVIF gelten eigene Grenzen** Akzeptiert geprüfte statische 8-Bit-SDR-Bilder. Der Export hängt von der Browserunterstützung ab und ist auf 4.194.304 Pixel insgesamt und 4.096 px pro Seite begrenzt. Bilder werden bei der Konvertierung nicht automatisch skaliert.",
         "JPEG unterstützt keine Transparenz. Durchsichtige Bereiche werden mit der gewählten Farbe gefüllt, standardmäßig Weiß. Format und Qualität können Bilddetails, Farben und Dateigröße verändern. Konvertierte Bilder werden nicht zwangsläufig kleiner.",
         "Gängige private Metadaten wie EXIF- und GPS-Angaben werden standardmäßig entfernt. Erweitert können unterstützte Urheber- und Urheberrechtsfelder von JPEG-Quellen für JPEG, PNG oder WebP erhalten werden. Notwendige Ausrichtungs- und Farbwerte können bleiben. Vollständige Metadaten, professionelle Farbtreue und Herkunftsnachweise sind nicht garantiert."
@@ -4847,7 +4847,7 @@ export const localizedToolSeo = {
         "**Télécharger des images** Téléchargez les images individuellement ou, une fois le traitement par lots terminé, téléchargez les images converties avec succès ensemble sous forme de ZIP."
       ],
       "limitations": [
-        "Convertir des images statiques vers et depuis **PNG, JPEG, WebP et AVIF**. GIF, APNG et autres formats d’animation, ainsi que HEIC, TIFF, SVG et autres formats, ne sont pas actuellement pris en charge. Voir –Formats et limites pris en charge– dans l’outil pour le nombre de fichiers, la taille et les limites de résolution.",
+        "PNG, JPEG, WebP, BMP, GIF et AVIF SDR 8 bits. HEIC/HEIF nécessite un navigateur compatible. Seule la première image des animations compatibles est utilisée.",
         "**Limites propres à l’AVIF :** seules les images d’entrée fixes SDR 8 bits vérifiées sont acceptées. L’exportation dépend de la compatibilité du navigateur et prend en charge jusqu’à 4 194 304 pixels au total et 4 096 px par côté. Les images ne sont pas redimensionnées automatiquement.",
         "Le JPEG ne prend pas en charge les fonds transparents. Les zones transparentes sont remplies de la couleur sélectionnée, qui est blanche par défaut. Les paramètres de format et de qualité peuvent affecter les détails, la couleur et la taille du fichier ; les images converties ne peuvent pas être plus petites.",
         "Les informations de confidentialité des sources communes, telles que les données EXIF et GPS, sont supprimées par défaut. Le mode avancé peut préserver les champs d’auteur et de droits d’auteur pris en charge, actuellement uniquement lors de la conversion des sources JPEG en JPEG, PNG ou WebP. Les informations d’orientation et de couleur nécessaires peuvent rester ; la conservation des métadonnées complètes, de la fidélité des couleurs professionnelles et des informations d’origine ne sont pas garanties."
@@ -4891,7 +4891,7 @@ export const localizedToolSeo = {
         "**Scarica le immagini:** Scaricale singolarmente o raggruppa in un archivio ZIP le immagini convertite dopo che l’elaborazione è terminata."
       ],
       "limitations": [
-        "Converti immagini statiche da e verso i formati **PNG, JPEG, WebP e AVIF**. GIF, APNG e altri formati animati, oltre a HEIC, TIFF, SVG e altri formati, attualmente non sono supportati. Consulta «Formati supportati e limiti» nello strumento per i limiti su numero, dimensioni e risoluzione dei file.",
+        "PNG, JPEG, WebP, BMP, GIF e AVIF SDR a 8 bit. HEIC/HEIF richiede un browser compatibile. Per le animazioni supportate si usa solo il primo fotogramma.",
         "**AVIF ha limiti specifici.** Si possono importare solo immagini statiche SDR a 8 bit verificate. L’esportazione dipende dal supporto del browser e ammette fino a 4.194.304 pixel in totale e 4096 px per lato. La conversione non ridimensiona automaticamente le immagini.",
         "JPEG non sostiene sfondo trasparente. Le aree trasparenti sono riempite con il colore selezionato, che è bianco per impostazione predefinita. Le impostazioni di formato e qualità possono influenzare i dettagli, il colore e la dimensione del file; le immagini convertite non possono essere più piccole.",
         "Le informazioni sulla privacy delle fonti comuni, come EXIF e i dati GPS, vengono rimosse per impostazione predefinita. La modalità avanzata può preservare i campi autore e copyright supportati, attualmente solo quando si convertono le fonti JPEG in JPEG, PNG o WebP. Le informazioni necessarie sull'orientamento e sul colore possono rimanere; non sono garantiti i metadati completi, la fedeltà professionale dei colori e le credenziali di provenienza."
@@ -4935,7 +4935,7 @@ export const localizedToolSeo = {
         "**Download de afbeeldingen:** Download resultaten afzonderlijk of bundel de geslaagde conversies na de verwerking in een ZIP."
       ],
       "limitations": [
-        "Converteer statische afbeeldingen van en naar **PNG, JPEG, WebP en AVIF**. GIF, APNG en andere animatieformaten worden momenteel niet ondersteund. Hetzelfde geldt voor HEIC, TIFF, SVG en andere formaten. Bekijk ‘Ondersteunde formaten en limieten’ in de tool voor de limieten voor bestandsaantal, grootte en resolutie.",
+        "PNG, JPEG, WebP, BMP, GIF en 8-bits SDR-AVIF. HEIC/HEIF vereist browserondersteuning. Van ondersteunde animaties wordt alleen het eerste frame gebruikt.",
         "**Voor AVIF gelden aparte limieten.** Alleen geverifieerde statische 8-bits SDR-afbeeldingen worden geaccepteerd. Exporteren is afhankelijk van browserondersteuning, met maximaal 4.194.304 pixels in totaal en 4096 px per zijde. Afbeeldingen worden bij conversie niet automatisch geschaald.",
         "JPEG ondersteunt geen transparante achtergronden. Doorzichtige gebieden worden gevuld met de geselecteerde kleur, die standaard wit is. Format- en kwaliteitsinstellingen kunnen een invloed hebben op detail, kleur en bestandsgrootte; geconverteerde afbeeldingen mogen niet kleiner zijn.",
         "De algemene bronprivacy-informatie, zoals EXIF en GPS-gegevens, wordt standaard verwijderd. De geavanceerde modus kan de ondersteunde auteurs- en auteursrechtenvelden behouden, momenteel alleen bij het omzetten van JPEG bronnen naar JPEG, PNG of WebP. De noodzakelijke oriëntatie- en kleurinformatie kan blijven bestaan; het behoud van volledige metadata, professionele kleurenvertrouwen en afkomstgegevens zijn niet gegarandeerd."
@@ -4979,7 +4979,7 @@ export const localizedToolSeo = {
         "**Resimleri indir.** Resimleri bireysel olarak indirin veya seri işleme tamamlandıktan sonra, başarılı bir şekilde dönüştürülen resimler ZIP olarak birlikte indirilsin."
       ],
       "limitations": [
-        "Statik görselleri **PNG, JPEG, WebP ve AVIF** biçimleri arasında dönüştürün. GIF, APNG ve diğer animasyonlu biçimler ile HEIC, TIFF, SVG ve diğer biçimler şu anda desteklenmez. Dosya sayısı, boyutu ve çözünürlük sınırları için araçtaki “Desteklenen biçimler ve sınırlar” bölümüne bakın.",
+        "PNG, JPEG, WebP, BMP, GIF ve 8 bit SDR AVIF desteklenir. HEIC/HEIF için tarayıcı desteği gerekir. Desteklenen animasyonların yalnızca ilk karesi kullanılır.",
         "**AVIF’in ayrı işleme sınırları vardır.** Girdi olarak yalnızca doğrulanmış statik 8 bit SDR görseller desteklenir. Dışa aktarma tarayıcı desteğine bağlıdır. Görüntü toplam 4.194.304 pikseli ve kenar başına 4.096 pikseli aşamaz. Dönüştürme sırasında görseller otomatik olarak yeniden boyutlandırılmaz.",
         "JPEG, şeffaf arka planları desteklemiyor. Şeffaf alanlar seçilen renk ile doldurulur, standart olarak beyaz olur. Format ve kalite ayarları detay, renk ve dosya boyutunu etkileyebilir; dönüştürülen görüntüler daha küçük olmayabilir.",
         "EXIF ve GPS verileri gibi yaygın özel üst veriler varsayılan olarak kaldırılır. Gelişmiş modda desteklenen yazar ve telif hakkı alanları yalnızca kaynak JPEG görseli JPEG, PNG veya WebP’ye dönüştürülürken korunabilir. Gerekli yön ve renk bilgileri kalabilir. Üst verilerin tamamının, profesyonel renk doğruluğunun veya kaynak doğrulama bilgilerinin korunması garanti edilmez."
@@ -5023,7 +5023,7 @@ export const localizedToolSeo = {
         "**Unduh gambar.** Unduh gambar secara individual atau, setelah proses batch selesai, unduh gambar yang sukses dikonversi bersama sebagai ZIP."
       ],
       "limitations": [
-        "Konversi gambar statis di antara format **PNG, JPEG, WebP, dan AVIF**. GIF, APNG, dan format animasi lainnya, serta HEIC, TIFF, SVG, dan format lainnya, saat ini tidak didukung. Lihat “Format dan batas yang didukung” di alat untuk batas jumlah, ukuran, dan resolusi file.",
+        "PNG, JPEG, WebP, BMP, GIF, dan AVIF SDR 8 bit. HEIC/HEIF memerlukan dukungan browser. Hanya bingkai pertama animasi yang didukung yang digunakan.",
         "**AVIF memiliki batas pemrosesan tersendiri.** Masukan hanya mendukung gambar SDR statis 8-bit yang terverifikasi. Ekspor bergantung pada dukungan browser, dengan batas 4.194.304 piksel secara keseluruhan dan 4.096 piksel per sisi. Dimensi gambar tidak diubah secara otomatis saat dikonversi.",
         "JPEG tidak mendukung latar belakang transparan. Ruang transparan diisi dengan warna yang dipilih, yang secara default putih. Format dan pengaturan kualitas dapat mempengaruhi detail, warna dan ukuran file; gambar yang dikonversi mungkin tidak lebih kecil.",
         "Metadata pribadi yang umum, seperti EXIF dan GPS, dihapus secara bawaan. Mode Lanjutan dapat mempertahankan kolom penulis dan hak cipta yang didukung, saat ini hanya saat mengonversi JPEG sumber ke JPEG, PNG, atau WebP. Informasi orientasi dan warna yang diperlukan mungkin tetap ada. Metadata lengkap, akurasi warna profesional, dan kredensial asal-usul tidak dijamin tetap terjaga."
@@ -5067,7 +5067,7 @@ export const localizedToolSeo = {
         "**Скачать изображения** Скачать изображения отдельно или, как только партия обработки завершена, скачать успешно конвертированные изображения вместе как ZIP."
       ],
       "limitations": [
-        "Поддерживается преобразование статических изображений из **PNG, JPEG, WebP и AVIF** и в эти форматы. GIF, APNG и другие анимированные форматы, а также HEIC, TIFF, SVG и прочие форматы пока не поддерживаются. Ограничения по количеству файлов, размеру и разрешению указаны в разделе «Поддерживаемые форматы и ограничения» инструмента.",
+        "Поддерживаются PNG, JPEG, WebP, BMP, GIF и 8-битный SDR AVIF. Для HEIC/HEIF нужна поддержка браузера. У поддерживаемых анимаций используется только первый кадр.",
         "**AVIF имеет отдельные пределы переработки** Вход поддерживает только проверенные статические 8 -битные SDR изображения. Экспорт зависит от поддержки браузера. Допустимо до 4 194 304 пикселей и до 4 096 пикселей по каждой стороне. Во время преобразования изображения автоматически не изменяются.",
         "JPEG не поддерживает прозрачные фонды. Прозрачные области заполняются выбранным цветом, который по умолчанию является белым. Настройки формата и качества могут влиять на детали, цвет и размер файла; конвертированные изображения не могут быть меньше.",
         "Информация о конфиденциальности общего источника, такая как данные EXIF и GPS, удаляется по умолчанию. Усовершенствованный режим может сохранить поддерживаемые авторские и авторские права поля, в настоящее время только при конвертации JPEG источники JPEG, PNG или WebP. Необходимая информация о ориентации и цвете может сохраниться; не гарантируется сохранение полных метаданных, профессиональной точности цвета и достоверности происхождения."
@@ -5111,7 +5111,7 @@ export const localizedToolSeo = {
         "**Pobierz zdjęcia** Po zakończeniu procesu zbiorowego pobrać obrazy indywidualnie lub po zakończeniu przetwarzania serii pobrać z powodzeniem przekształcone obrazy razem w formie ZIP."
       ],
       "limitations": [
-        "Konwertuj statyczne obrazy z formatów **PNG, JPEG, WebP i AVIF** i do nich. GIF, APNG i inne formaty animowane oraz HEIC, TIFF, SVG i inne formaty nie są obecnie obsługiwane. Limity liczby plików, rozmiaru i rozdzielczości znajdziesz w sekcji „Wspierane formaty i ograniczenia”.",
+        "PNG, JPEG, WebP, BMP, GIF i 8-bitowy AVIF SDR. HEIC/HEIF wymaga obsługi przez przeglądarkę. Z obsługiwanych animacji używana jest tylko pierwsza klatka.",
         "**AVIF ma oddzielne ograniczenia przetwarzania** Wpływ obsługuje wyłącznie zweryfikowane obrazy statyczne 8 -bit SDR. Eksport zależy od obsługi w przeglądarce. Limit to 4 194 304 piksele łącznie i 4096 px na stronę. Obrazy nie są automatycznie przekształcane podczas konwersji.",
         "JPEG nie wspiera przejrzystych warunków. Obszary przejrzyste są wypełnione wybranym kolorem, który jest domyślnie biały. Ustawienia formatu i jakości mogą mieć wpływ na szczegóły, kolor i rozmiar pliku; konwertowane obrazy nie mogą być mniejsze.",
         "Informacje o ochronie prywatności z wspólnych źródeł, takie jak dane EXIF i GPS, są domyślnie usuwane. W trybie zaawansowanym można zachować obsługiwane pola autorskie i prawa autorskie, obecnie tylko podczas konwersji JPEG źródła JPEG, PNG lub WebP. Istnieje możliwość zachowania niezbędnych informacji dotyczących orientacji i kolorów; nie gwarantowane jest zachowanie kompletnych metadanych, profesjonalnej wiary o kolorze i potwierdzeniach pochodzenia."
@@ -5157,7 +5157,7 @@ export const localizedToolSeo = {
         "**預覽與下載：** 檢視原圖與處理效果，單張圖片可以直接下載；批次結果支援逐張下載或打包為 ZIP。"
       ],
       "limitations": [
-        "支援 PNG、JPEG、WebP 和部分靜態 AVIF 圖片匯入，可匯出 PNG、JPEG 或 WebP。暫不支援動畫圖片，以及部分 HDR、高位深等特殊圖片。",
+        "支援 PNG、JPEG、WebP、BMP、GIF 和 8 位元 SDR AVIF。HEIC/HEIF 需瀏覽器支援。可讀取的動畫僅使用第一幀。",
         "批次縮放會保留每張圖片的完整畫面和原有比例，不會自動裁切。需要調整構圖時，請使用單張編輯。",
         "檔案數量、大小及解析度存在處理限制，具體可在工具內檢視。放大圖片不會增加原有的畫面細節。",
         "預設清理常見的來源隱私中繼資料，例如拍攝位置和裝置資訊，但不保證清除所有隱藏資訊或保留全部原始色彩資訊。"
@@ -5211,7 +5211,7 @@ export const localizedToolSeo = {
         "**プレビューとダウンロード** 元の画像と結果を比較します。 画像を個別にダウンロードするか、成功した処理ファイルをZIPとして保存してください。"
       ],
       "limitations": [
-        "PNG、JPEG、WebP、および対応する静止 AVIF を読み込めます。出力は PNG、JPEG、WebP です。アニメーション画像や、一部の HDR・高ビット深度形式には対応していません。",
+        "PNG、JPEG、WebP、BMP、GIF、8 ビット SDR AVIF に対応。HEIC/HEIF は対応ブラウザーが必要です。対応するアニメーションは先頭フレームのみ使用します。",
         "一括リサイズは画像全体と縦横比を維持します。構図を調整するには、画像ごとの編集で切り抜く範囲を指定してください。",
         "ファイル数、サイズ、解像度に上限があります。詳しくはツール内の説明をご確認ください。拡大しても元画像にない細部は復元されません。",
         "位置情報やカメラ情報などの一般的なメタデータは既定で削除されます。隠れた情報の完全な除去や、元画像の色データの厳密な保持は保証されません。"
@@ -5260,7 +5260,7 @@ export const localizedToolSeo = {
         "**미리보기 및 다운로드:** 원본과 결과를 비교하세요. 개별 이미지나 처리에 성공한 파일을 묶은 ZIP을 다운로드할 수 있습니다."
       ],
       "limitations": [
-        "PNG, JPEG, WebP 및 지원되는 정적 AVIF를 불러오고 PNG, JPEG, WebP로 내보낼 수 있습니다. 움직이는 이미지와 일부 HDR 및 높은 비트 깊이 형식은 지원하지 않습니다.",
+        "PNG, JPEG, WebP, BMP, GIF 및 8비트 SDR AVIF를 지원합니다. HEIC/HEIF는 브라우저 지원이 필요합니다. 지원되는 애니메이션은 첫 프레임만 사용합니다.",
         "일괄 크기 조절은 이미지를 자르지 않고 전체 영역과 종횡비를 유지합니다. 구도를 조정하려면 단일 이미지 편집을 사용하세요.",
         "파일 수와 크기, 해상도에 제한이 있습니다. 자세한 기준은 도구에서 확인하세요. 이미지를 확대해도 없는 세부 정보가 생기지는 않습니다.",
         "위치 및 카메라 정보와 같은 원본의 일반적인 메타데이터는 기본으로 제거합니다. 모든 숨은 정보를 제거하거나 원래 색상 데이터를 정확히 보존할 수 있다고 보장하지 않습니다."
@@ -5309,7 +5309,7 @@ export const localizedToolSeo = {
         "**Vista previa y descarga** Compare las imágenes originales con sus resultados. Descargar imágenes individualmente o guardar archivos procesados con éxito juntos como un ZIP."
       ],
       "limitations": [
-        "Importa PNG, JPEG, WebP y AVIF estáticos compatibles. Exporta a PNG, JPEG o WebP. No se admiten imágenes animadas ni algunos formatos HDR o de alta profundidad de bits.",
+        "PNG, JPEG, WebP, BMP, GIF y AVIF SDR de 8 bits. HEIC/HEIF requiere un navegador compatible. Solo se usa el primer fotograma de las animaciones compatibles.",
         "Al redimensionar por lotes se conserva el encuadre completo y la relación de aspecto de cada imagen. Si quieres cambiar el encuadre, edita cada imagen por separado.",
         "Hay límites de número de archivos, tamaño y resolución. Consulta los detalles en la herramienta. Ampliar una imagen no recupera los detalles que faltan.",
         "Los metadatos habituales del original, como la ubicación y los datos de la cámara, se eliminan de forma predeterminada. No se garantiza la eliminación completa de información oculta ni la conservación exacta de los datos de color originales."
@@ -5358,7 +5358,7 @@ export const localizedToolSeo = {
         "**Confira e baixe.** Compare as imagens originais com o resultado. Baixe cada imagem ou reúna as imagens processadas com sucesso em um ZIP."
       ],
       "limitations": [
-        "Importar PNG, JPEG, WebP e suportadas imagens AVIF estáticas. Exportar para PNG, JPEG ou WebP. Imagens animadas e alguns formatos HDR ou de alta profundidade de bits não são suportados.",
+        "PNG, JPEG, WebP, BMP, GIF e AVIF SDR de 8 bits. HEIC/HEIF requer um navegador compatível. Apenas o primeiro quadro das animações compatíveis é usado.",
         "O redimensionamento em lote preserva todo o enquadramento e as proporções de cada imagem, sem cortes. Para ajustar a composição, use a edição individual.",
         "Há limites de quantidade de arquivos, tamanho e resolução. Consulte os detalhes na ferramenta. Ampliar a imagem não recupera detalhes ausentes.",
         "Metadados comuns da imagem original, como localização e informações da câmera, são removidos por padrão. A remoção de todos os dados ocultos e a preservação exata dos dados de cor originais não são garantidas."
@@ -5407,7 +5407,7 @@ export const localizedToolSeo = {
         "**Prüfen und herunterladen** Vergleiche Originale und Ergebnisse. Lade Bilder einzeln oder erfolgreich verarbeitete Dateien als ZIP herunter."
       ],
       "limitations": [
-        "Importiert PNG, JPEG, WebP und unterstütztes statisches AVIF. Exportiert PNG, JPEG und WebP. Animationen sowie manche HDR-Formate und Formate mit hoher Bittiefe werden nicht unterstützt.",
+        "PNG, JPEG, WebP, BMP, GIF und 8-Bit-SDR-AVIF. HEIC/HEIF erfordert Browserunterstützung. Bei unterstützten Animationen wird nur das erste Bild verwendet.",
         "Beim Stapelskalieren bleiben das gesamte Bild und sein Seitenverhältnis erhalten. Verwende die Einzelbildbearbeitung für einen anderen Bildausschnitt.",
         "Dateianzahl, Dateigröße und Auflösung sind begrenzt. Die geltenden Limits stehen im Tool. Vergrößern erzeugt keine fehlenden Details.",
         "Gängige Quellmetadaten wie Standort- und Kameradaten werden standardmäßig entfernt. Vollständige Entfernung verborgener Informationen und exakte Farbtreue sind nicht garantiert."
@@ -5456,7 +5456,7 @@ export const localizedToolSeo = {
         "**Prévisualisation et téléchargement** Comparez les images originales avec leurs résultats. Télécharger des images individuellement ou enregistrer ensemble des fichiers traités avec succès sous forme de ZIP."
       ],
       "limitations": [
-        "Importer des images PNG, JPEG, WebP et AVIF statiques pris en charge. Exporter à PNG, JPEG ou WebP. Les images animées et certains formats HDR ou à haute profondeur de bits ne sont pas pris en charge.",
+        "PNG, JPEG, WebP, BMP, GIF et AVIF SDR 8 bits. HEIC/HEIF nécessite un navigateur compatible. Seule la première image des animations compatibles est utilisée.",
         "Le redimensionnement de lots préserve le cadre complet et le rapport d’aspect de chaque image sans découpage. Utilisez l’édition d’une seule image lorsque vous devez ajuster la composition.",
         "Les limites s’appliquent au nombre, à la taille et à la résolution des fichiers. Voir l’outil pour plus de détails. L’agrandissement d’une image ne rétablit pas les détails manquants.",
         "Les métadonnées de source communes, telles que les informations sur l’emplacement et la caméra, sont supprimées par défaut. La suppression complète des informations cachées ou la conservation exacte des données de couleur originales ne peuvent être garanties."
@@ -5505,7 +5505,7 @@ export const localizedToolSeo = {
         "**Controlla e scarica:** Confronta gli originali con i risultati. Scarica le immagini singolarmente oppure raggruppa quelle elaborate con successo in un archivio ZIP."
       ],
       "limitations": [
-        "Importazione PNG, JPEG, WebP e supporto di immagini statiche AVIF. Esportazione verso PNG, JPEG o WebP. Le immagini animate e alcuni formati HDR o ad alta profondità di bit non sono supportati.",
+        "PNG, JPEG, WebP, BMP, GIF e AVIF SDR a 8 bit. HEIC/HEIF richiede un browser compatibile. Per le animazioni supportate si usa solo il primo fotogramma.",
         "Il ridimensionamento in serie mantiene tutta l’immagine e le proporzioni di ogni file, senza ritagli. Modifica le singole immagini per regolare la composizione.",
         "I limiti si applicano al numero dei file, alla dimensione dei file e alla risoluzione. Vedi lo strumento per i dettagli. L'ingrandimento di un'immagine non ripristina i dettagli mancanti.",
         "I metadati di fonte comuni, quali le informazioni sulla posizione e la fotocamera, vengono eliminati per impostazione predefinita. Non è possibile garantire la completa rimozione delle informazioni nascoste o la preservazione esatta dei dati di colore originali."
@@ -5554,7 +5554,7 @@ export const localizedToolSeo = {
         "**Bekijk en download:** Vergelijk de originele afbeeldingen met de resultaten. Download ze afzonderlijk of bundel de geslaagde resultaten in een ZIP."
       ],
       "limitations": [
-        "Import PNG, JPEG, WebP en ondersteunde statische beelden AVIF. Uitvoer naar PNG, JPEG of WebP. Geanimeerde afbeeldingen en sommige HDR- of high-bit-diepte-formaten worden niet ondersteund.",
+        "PNG, JPEG, WebP, BMP, GIF en 8-bits SDR-AVIF. HEIC/HEIF vereist browserondersteuning. Van ondersteunde animaties wordt alleen het eerste frame gebruikt.",
         "Schalen in bulk behoudt het volledige beeld en de beeldverhouding, zonder bij te snijden. Bewerk afbeeldingen afzonderlijk om de compositie aan te passen.",
         "Het aantal bestanden, de grootte van het bestand en de resolutie zijn beperkt. Zie het instrument voor details. Het vergroten van een afbeelding herstelt geen ontbrekende details.",
         "Metadata van de gemeenschappelijke bron, zoals locatie- en camera-informatie, worden standaard verwijderd. De volledige verwijdering van verborgen informatie of het exact behoud van de originele kleurgegevens kan niet worden gegarandeerd."
@@ -5603,7 +5603,7 @@ export const localizedToolSeo = {
         "**Önizleyin ve indirin.** Özgün görselleri sonuçlarla karşılaştırın. Görselleri ayrı ayrı indirin veya başarıyla işlenenleri bir ZIP içinde kaydedin."
       ],
       "limitations": [
-        "PNG, JPEG, WebP ve desteklenen statik AVIF görüntülerini ithal edin. PNG, JPEG veya WebP'ye ihraç etmek. Animasyonlu görüntüler ve bazı HDR veya yüksek bit derinliği formatları desteklenmez.",
+        "PNG, JPEG, WebP, BMP, GIF ve 8 bit SDR AVIF desteklenir. HEIC/HEIF için tarayıcı desteği gerekir. Desteklenen animasyonların yalnızca ilk karesi kullanılır.",
         "Toplu boyutlandırma, her görselin tamamını ve en boy oranını korur. Kompozisyonu değiştirmek için tek görsel düzenleme modunu kullanın.",
         "Dosya sayısına, dosya boyutuna ve çözünürlüğüne sınırlar geçerlidir. Ayrıntılar için araçlara bakın. Bir resmin büyütülmesi eksik ayrıntıları geri getirmez.",
         "Ortaklık ve kamera bilgisi gibi ortak kaynak metadataları varsayılan olarak siliniyor. Gizli bilgilerin tamamen kaldırılması veya orijinal renk verilerinin tam olarak korunması garanti edilemez."
@@ -5652,7 +5652,7 @@ export const localizedToolSeo = {
         "**Pratinjau dan unduh.** Bandingkan gambar asli dengan hasilnya. Unduh satu per satu atau simpan semua berkas yang berhasil diproses dalam satu ZIP."
       ],
       "limitations": [
-        "Import PNG, JPEG, WebP dan gambar AVIF statis yang didukung. Mengekspor ke PNG, JPEG atau WebP. Gambar animasi dan beberapa format HDR atau kedalaman bit tinggi tidak didukung.",
+        "PNG, JPEG, WebP, BMP, GIF, dan AVIF SDR 8 bit. HEIC/HEIF memerlukan dukungan browser. Hanya bingkai pertama animasi yang didukung yang digunakan.",
         "Pengubahan ukuran massal mempertahankan seluruh gambar dan rasio aspeknya tanpa pemangkasan. Gunakan mode satu gambar untuk menyesuaikan komposisi.",
         "Batas berlaku untuk jumlah file, ukuran file dan resolusi. Lihat alat untuk rincian. Membesarkan gambar tidak mengembalikan detail yang hilang.",
         "Metadata sumber umum, seperti informasi lokasi dan kamera, dihapus secara default. Penghapusan lengkap informasi tersembunyi atau pemeliharaan data warna asli tidak dapat dijamin."
@@ -5701,7 +5701,7 @@ export const localizedToolSeo = {
         "**Просмотр и загрузка** Сравните оригинальные изображения с результатами. Скачать изображения отдельно или сохранить успешно обработанные файлы вместе как ZIP."
       ],
       "limitations": [
-        "Импорт PNG, JPEG, WebP и поддерживаемые статические изображения AVIF. Экспорт в PNG, JPEG или WebP. Анимационные изображения и некоторые форматы HDR или высокобитной глубины не поддерживаются.",
+        "Поддерживаются PNG, JPEG, WebP, BMP, GIF и 8-битный SDR AVIF. Для HEIC/HEIF нужна поддержка браузера. У поддерживаемых анимаций используется только первый кадр.",
         "Переразмерка каждую картинку сохраняет полный рамок и соотношение сторон без резки. Используйте редактирование одного изображения, когда вам нужно настроить состав.",
         "Ограничения применяются к количеству файлов, размеру файла и разрешению. Посмотрите инструмент для подробностей. Увеличение изображения не восстанавливает отсутствующие детали.",
         "По умолчанию метаданные общих источников, такие как информация о местоположении и фотоаппарате, удаляются. Не может быть гарантировано полное удаление скрытой информации или точное сохранение оригинальных цветовых данных."
@@ -5750,7 +5750,7 @@ export const localizedToolSeo = {
         "**Przejrzenie i pobieranie** Porównaj oryginalne obrazy z wynikami. Pobierz zdjęcia indywidualnie lub zapisz z powodzeniem przetworzone pliki razem jako ZIP."
       ],
       "limitations": [
-        "Import PNG, JPEG, WebP i obsługiwane obrazy statyczne AVIF. Wywóz do PNG, JPEG lub WebP. Obrazy animowane oraz niektóre formaty HDR lub dużej głębokości bitów nie są obsługiwane.",
+        "PNG, JPEG, WebP, BMP, GIF i 8-bitowy AVIF SDR. HEIC/HEIF wymaga obsługi przez przeglądarkę. Z obsługiwanych animacji używana jest tylko pierwsza klatka.",
         "Zmiana rozmiaru partii zachowuje pełną ramę i współczynnik widzenia każdego obrazu bez obcięcia. Korzystaj z edycji pojedynczego obrazu, gdy musisz dostosować kompozycję.",
         "Ograniczenia mają zastosowanie do liczby plików, wielkości plików i rozdzielczości. Szczegóły można znaleźć w narzędziu. Zwiększenie obrazu nie przywraca brakujących szczegółów.",
         "Metadata źródłowe, takie jak informacje o lokalizacji i kamerze, są domyślnie usuwane. Nie można zagwarantować całkowitego usunięcia ukrytych informacji ani dokładnego zachowania oryginalnych danych kolorów."
@@ -5795,7 +5795,7 @@ export const localizedToolSeo = {
         "**預覽與下載：** 即時檢視浮水印效果，選擇輸出格式，批次產生後逐張下載或打包為 ZIP。"
       ],
       "limitations": [
-        "支援文字浮水印和 PNG、JPEG、WebP、部分靜態 AVIF 圖片浮水印，也支援符合安全限制的靜態 SVG Logo。複雜 SVG、動畫和部分特殊格式暫不支援。",
+        "支援 PNG、JPEG、WebP、BMP、GIF 和 8 位元 SDR AVIF。HEIC/HEIF 需瀏覽器支援。可讀取的動畫僅使用第一幀。",
         "輸出支援 PNG、JPEG、WebP，以及符合裝置與尺寸限制的 AVIF。JPEG 不支援透明背景，透明區域將使用設定的背景色填充。",
         "圖片只在瀏覽器本機處理，檔案數量、大小及解析度受裝置限制。輸出預設清理常見來源隱私中繼資料。浮水印可以幫助標識作品，但不能保證阻止複製或移除。"
       ],
@@ -5839,7 +5839,7 @@ export const localizedToolSeo = {
         "**プレビューとダウンロード** 結果のライブを参照してください。, 出力形式を選択し、画像を処理する. 個別にまたは一緒にファイルをダウンロード ZIP ."
       ],
       "limitations": [
-        "PNG、JPEG、WebP、選択された静的AVIFおよび支持された安全な静的SVGのロゴを使用してテキスト透かしとイメージ透かしをサポートします。 複雑なSVGファイル、アニメーション、およびいくつかの特殊なフォーマットはサポートされていません。",
+        "PNG、JPEG、WebP、BMP、GIF、8 ビット SDR AVIF に対応。HEIC/HEIF は対応ブラウザーが必要です。対応するアニメーションは先頭フレームのみ使用します。",
         "出力PNG、JPEG、WebPおよびAVIFは、出力限界内のサポートされているデバイスにエクスポートします。 JPEGは、透明性をサポートしていません。そのため、選択した背景色で透明領域が満たされています。",
         "処理は、デバイスファイルカウント、サイズおよび解像度の制限に応じて、ブラウザにローカルに配置されます。 一般的なソースプライバシーメタデータはデフォルトで削除されます。 透かしはあなたの仕事を識別できますが、コピーや削除に対する保護を保証することはできません。"
       ],
@@ -5878,7 +5878,7 @@ export const localizedToolSeo = {
         "**미리보기 및 다운로드:** 결과를 보며 출력 형식을 정하고 처리하세요. 개별 파일이나 ZIP으로 저장할 수 있습니다."
       ],
       "limitations": [
-        "텍스트 워터마크와 PNG, JPEG, WebP, 지원되는 정적 AVIF 또는 안전한 정적 SVG 로고를 이미지 워터마크로 사용할 수 있습니다. 복잡한 SVG, 애니메이션과 일부 특수 형식은 지원하지 않습니다.",
+        "PNG, JPEG, WebP, BMP, GIF 및 8비트 SDR AVIF를 지원합니다. HEIC/HEIF는 브라우저 지원이 필요합니다. 지원되는 애니메이션은 첫 프레임만 사용합니다.",
         "지원되는 기기에서 출력 한도 내의 PNG, JPEG, WebP, AVIF를 내보낼 수 있습니다. JPEG는 투명도를 지원하지 않으므로 선택한 배경색으로 투명 영역을 채웁니다.",
         "브라우저에서 처리하며 파일 수, 크기, 해상도 한도가 적용됩니다. 원본에 있는 일반적인 개인정보 메타데이터를 기본으로 제거합니다. 워터마크는 작품을 식별하는 데 도움이 되지만 복제나 워터마크 제거를 막는다고 보장할 수는 없습니다."
       ],
@@ -5917,7 +5917,7 @@ export const localizedToolSeo = {
         "**Previsualiza y descarga:** revisa el resultado, elige un formato y procesa las imágenes. Descárgalas de una en una o juntas en un ZIP."
       ],
       "limitations": [
-        "Puedes usar texto o imágenes PNG, JPEG, WebP y ciertos AVIF y SVG estáticos como marca de agua. No se admiten SVG complejos, animaciones ni algunos formatos especializados.",
+        "PNG, JPEG, WebP, BMP, GIF y AVIF SDR de 8 bits. HEIC/HEIF requiere un navegador compatible. Solo se usa el primer fotograma de las animaciones compatibles.",
         "Exportaciones PNG, JPEG, WebP y AVIF en dispositivos compatibles dentro de los límites de salida. JPEG no soporta la transparencia, por lo que las áreas transparentes se llenan con el color de fondo seleccionado.",
         "Todo se procesa en tu navegador. Los límites de cantidad, tamaño y resolución dependen de tu dispositivo. Se eliminan los metadatos privados habituales. La marca de agua identifica la obra, pero no impide que se copie ni que se elimine la marca."
       ],
@@ -5956,7 +5956,7 @@ export const localizedToolSeo = {
         "**Confira e baixe.** Veja o resultado ao vivo, selecione um formato de saída e processe as imagens. Baixe os arquivos separados ou em um ZIP."
       ],
       "limitations": [
-        "Suporta marcas de água de texto e marcas de água de imagem usando PNG, JPEG, WebP, AVIF estático selecionado e logos SVG estáticos seguros suportados. Arquivos SVG complexos, animações e alguns formatos especializados não são suportados.",
+        "PNG, JPEG, WebP, BMP, GIF e AVIF SDR de 8 bits. HEIC/HEIF requer um navegador compatível. Apenas o primeiro quadro das animações compatíveis é usado.",
         "Exporta PNG, JPEG, WebP e AVIF em dispositivos suportados dentro dos limites de saída. JPEG não suporta transparência, por isso áreas transparentes são preenchidas com a cor de fundo selecionada.",
         "O processamento ocorre localmente no seu navegador, sujeito a limites de número de arquivos, tamanho e resolução do dispositivo. Os metadados de privacidade de fonte comum são removidos por padrão. As marcas de água podem identificar o seu trabalho, mas não podem garantir proteção contra cópia ou remoção."
       ],
@@ -5995,7 +5995,7 @@ export const localizedToolSeo = {
         "**Prüfen und herunterladen** Prüfe die Live-Vorschau, wähle ein Ausgabeformat und verarbeite die Bilder. Lade die Dateien einzeln oder als ZIP herunter."
       ],
       "limitations": [
-        "Unterstützt Text und Bilder als Wasserzeichen sowie PNG, JPEG, WebP, ausgewählte statische AVIF-Dateien und sichere statische SVG-Logos. Komplexe SVGs, Animationen und manche Sonderformate werden nicht unterstützt.",
+        "PNG, JPEG, WebP, BMP, GIF und 8-Bit-SDR-AVIF. HEIC/HEIF erfordert Browserunterstützung. Bei unterstützten Animationen wird nur das erste Bild verwendet.",
         "Gibt PNG, JPEG, WebP und je nach Gerät und Abmessungen AVIF aus. JPEG unterstützt keine Transparenz. Transparente Flächen werden mit der gewählten Hintergrundfarbe gefüllt.",
         "Die Verarbeitung läuft lokal im Browser und unterliegt den Gerätelimits für Dateianzahl, Größe und Auflösung. Gängige private Quellmetadaten werden standardmäßig entfernt. Wasserzeichen können Werke kennzeichnen, garantieren aber keinen Schutz vor Kopieren oder Entfernen."
       ],
@@ -6034,7 +6034,7 @@ export const localizedToolSeo = {
         "**Prévisualisation et téléchargement** Voir le résultat en direct, choisir un format de sortie, et traiter vos images. Télécharger des fichiers individuellement ou ensemble sous forme de ZIP."
       ],
       "limitations": [
-        "Prend en charge les filigranes de texte et les filigranes d’image en utilisant PNG, JPEG, WebP, AVIF statique sélectionné et les logos SVG statiques sécurisés pris en charge. Les fichiers SVG complexes, les animations et certains formats spécialisés ne sont pas pris en charge.",
+        "PNG, JPEG, WebP, BMP, GIF et AVIF SDR 8 bits. HEIC/HEIF nécessite un navigateur compatible. Seule la première image des animations compatibles est utilisée.",
         "Exporte PNG, JPEG, WebP et AVIF sur les appareils pris en charge dans les limites de sortie. Le JPEG ne supporte pas la transparence, de sorte que les zones transparentes sont remplies de la couleur de fond sélectionnée.",
         "Le traitement s’effectue dans votre navigateur. Les limites de nombre de fichiers, de taille et de résolution dépendent de votre appareil. Les métadonnées privées courantes sont supprimées par défaut. Un filigrane peut identifier votre œuvre, sans garantir de protection contre la copie ou le retrait du filigrane."
       ],
@@ -6073,7 +6073,7 @@ export const localizedToolSeo = {
         "**Preview e download** Guarda il risultato in diretta, scegli un formato di uscita e elabora le immagini. Scaricare i file singolarmente o insieme come un ZIP."
       ],
       "limitations": [
-        "Supporta segni d'acqua di testo e segni d'acqua di immagine utilizzando loghi PNG, JPEG, WebP, statici selezionati AVIF e statici sicuri SVG supportati. I file complessi SVG non sono supportati, animazioni e alcuni formati specializzati.",
+        "PNG, JPEG, WebP, BMP, GIF e AVIF SDR a 8 bit. HEIC/HEIF richiede un browser compatibile. Per le animazioni supportate si usa solo il primo fotogramma.",
         "Le esportazioni PNG, JPEG, WebP e AVIF sui dispositivi supportati entro i limiti di uscita. JPEG non supporta la trasparenza, quindi le aree trasparenti sono riempite con il colore di sfondo selezionato.",
         "L'elaborazione avviene localmente nel tuo browser, soggetta al numero di file del dispositivo, alle dimensioni e ai limiti di risoluzione. I metadati sulla privacy della fonte comune vengono rimossi per impostazione predefinita. I segni d'acqua possono identificare il lavoro, ma non possono garantire la protezione contro la copia o la rimozione."
       ],
@@ -6112,7 +6112,7 @@ export const localizedToolSeo = {
         "**Voorbeeld en download** Bekijk het resultaat live, kies een uitvoerformaat en verwerk je afbeeldingen. Download bestanden afzonderlijk of samen als een ZIP."
       ],
       "limitations": [
-        "Ondersteunt tekstwatermerken en beeldwatermerken met behulp van PNG, JPEG, WebP, geselecteerde statische AVIF en ondersteunde veilige statische SVG logos. Complexe SVG bestanden, animaties en sommige gespecialiseerde formaten worden niet ondersteund.",
+        "PNG, JPEG, WebP, BMP, GIF en 8-bits SDR-AVIF. HEIC/HEIF vereist browserondersteuning. Van ondersteunde animaties wordt alleen het eerste frame gebruikt.",
         "Exporten PNG, JPEG, WebP en AVIF op ondersteunde apparaten binnen de uitgangslimieten. JPEG ondersteunt geen transparantie, zodat transparante gebieden worden gevuld met de geselecteerde achtergrondkleur.",
         "De verwerking vindt plaats lokaal in uw browser, afhankelijk van de bestandsgroep van het apparaat, de omvang en de resolutie. Metadata over de privacy van gemeenschappelijke bronnen worden standaard verwijderd. Watermerken kunnen uw werk identificeren, maar kunnen geen bescherming garanderen tegen kopiëren of verwijderen."
       ],
@@ -6151,7 +6151,7 @@ export const localizedToolSeo = {
         "**Önizleme ve indirme.** Sonuçları canlı olarak izleyin, çıkış biçimini seçin ve resimlerinizi işleyin. Dosyaları teker teker veya birlikte ZIP olarak indir."
       ],
       "limitations": [
-        "PNG, JPEG, WebP, seçilen statik AVIF ve güvenli statik SVG logolarını kullanan metin su işaretlerini ve görüntü su işaretlerini destekliyor. Karmaşık SVG dosyaları, animasyonlar ve bazı özel formatlar desteklenmez.",
+        "PNG, JPEG, WebP, BMP, GIF ve 8 bit SDR AVIF desteklenir. HEIC/HEIF için tarayıcı desteği gerekir. Desteklenen animasyonların yalnızca ilk karesi kullanılır.",
         "Desteklenen cihazlarda PNG, JPEG, WebP ve AVIF çıkış sınırları içinde ihraç edilir. JPEG şeffaflığı desteklemiyor, bu nedenle şeffaf alanlar seçilen arka plan rengiyle doldurulur.",
         "İşlem, cihaz dosya sayısına, boyut ve çözünürlük sınırlarına bağlı olarak tarayıcınızda yerel olarak gerçekleştirilir. Ortak kaynak gizlilik metadataları varsayılan olarak siliniyor. Su işaretleri eserinizi tanımlayabilir, ancak kopyalama veya kaldırılmaktan korunmayı garanti edemez."
       ],
@@ -6190,7 +6190,7 @@ export const localizedToolSeo = {
         "**Pratinjau dan download.** Lihat hasil langsung, pilih format output, dan proses gambar Anda. Unduh file secara individual atau bersama sebagai ZIP."
       ],
       "limitations": [
-        "Mendukung tanda air teks dan tanda air gambar menggunakan PNG, JPEG, WebP, AVIF statis yang dipilih dan mendukung logo SVG statis aman. File SVG yang kompleks, animasi dan beberapa format khusus tidak didukung.",
+        "PNG, JPEG, WebP, BMP, GIF, dan AVIF SDR 8 bit. HEIC/HEIF memerlukan dukungan browser. Hanya bingkai pertama animasi yang didukung yang digunakan.",
         "Mengekspor PNG, JPEG, WebP dan AVIF pada perangkat yang didukung dalam batas output. JPEG tidak mendukung transparansi, sehingga area transparan diisi dengan warna latar belakang yang dipilih.",
         "Pengolahan dilakukan secara lokal di browser Anda, tergantung pada jumlah file perangkat, ukuran dan resolusi batas. Metadata privasi sumber umum dihapus secara default. Tanda air dapat mengidentifikasi karya Anda tetapi tidak dapat menjamin perlindungan dari penyalinan atau penghapusan."
       ],
@@ -6229,7 +6229,7 @@ export const localizedToolSeo = {
         "**Просмотр и загрузка** Посмотрите на результат в прямом эфире, выберите формат выхода и обработайте изображения. Загрузить файлы отдельно или вместе как ZIP."
       ],
       "limitations": [
-        "Поддерживает текстовые водные знаки и водные знаки изображения с использованием PNG, JPEG, WebP, отобранных статических AVIF и безопасных статических SVG логотипов. Комплексные SVG файлы, анимации и некоторые специализированные форматы не поддерживаются.",
+        "Поддерживаются PNG, JPEG, WebP, BMP, GIF и 8-битный SDR AVIF. Для HEIC/HEIF нужна поддержка браузера. У поддерживаемых анимаций используется только первый кадр.",
         "Экспорт PNG, JPEG, WebP и AVIF на поддерживаемых устройствах в пределах выпускных пределов. JPEG не поддерживает прозрачность, поэтому прозрачные зоны заполняются выбранным цветом фона.",
         "Обработка происходит локально в вашем браузере, в зависимости от количества файлов устройства, размеров и разрешения. По умолчанию метаданные общие источники конфиденциальности удаляются. Водяные знаки могут идентифицировать вашу работу, но не гарантируют защиты от копирования или удаления."
       ],
@@ -6268,7 +6268,7 @@ export const localizedToolSeo = {
         "**Przejrzenie i pobieranie** Zobacz wynik na żywo, wybierz format wyjścia i przetwórz obrazy. Pobierz pliki indywidualnie lub razem w formie ZIP."
       ],
       "limitations": [
-        "Wspiera znaki wodne tekstowe i znaki wodne obrazu za pomocą logo PNG, JPEG, WebP, wybranej statyki AVIF oraz bezpiecznej statyki SVG. Kompleksowe SVG pliki, animacje i niektóre specjalizowane formaty nie są obsługiwane.",
+        "PNG, JPEG, WebP, BMP, GIF i 8-bitowy AVIF SDR. HEIC/HEIF wymaga obsługi przez przeglądarkę. Z obsługiwanych animacji używana jest tylko pierwsza klatka.",
         "Wywóz PNG, JPEG, WebP i AVIF na urządzeniach obsługiwanych w granicach wyjściowych. JPEG nie wspiera przejrzystości, więc powierzchnie przejrzyste są wypełniane wybranym kolorem tła.",
         "Przetwarzanie odbywa się lokalnie w przeglądarce, z zastrzeżeniem ograniczeń liczby plików urządzenia, wielkości i rozdzielczości. Metadata dotyczące prywatności z wspólnego źródła są usunięte domyślnie. Znaki wodne mogą zidentyfikować twoje prace, ale nie gwarantują ochrony przed kopiowaniem lub usunięciem."
       ],
@@ -6305,7 +6305,7 @@ export const localizedToolSeo = {
         "**下載檔案：** 產生完成後按一下「下載 PDF」，儲存至本機裝置。"
       ],
       "limitations": [
-        "支援靜態 PNG、JPG/JPEG 圖片，一張圖片對應 PDF 中的一頁。",
+        "支援 PNG、JPEG、WebP、BMP、GIF 和 8 位元 SDR AVIF。HEIC/HEIF 需瀏覽器支援。可讀取的動畫僅使用第一幀。",
         "圖片按圖庫順序產生 PDF，保留原始寬高比例，並處理受支援的圖片方向與透明度。",
         "對尺寸特別大的圖片，可能按比例調整 PDF 頁面座標以適配文件格式，不因此自動降低原始圖片像素精度。",
         "不設定固定的圖片張數或累計體積配額；實際可處理規模取決於瀏覽器解碼能力、裝置記憶體及 PDF 庫能力。",
@@ -6343,7 +6343,7 @@ export const localizedToolSeo = {
         "**ダウンロード** 処理が完了したら、ダウンロードを選択して保存しますPDF。"
       ],
       "limitations": [
-        "静的 PNG と JPEG イメージをサポートします。 各画像は 1 つ PDF ページになります。",
+        "PNG、JPEG、WebP、BMP、GIF、8 ビット SDR AVIF に対応。HEIC/HEIF は対応ブラウザーが必要です。対応するアニメーションは先頭フレームのみ使用します。",
         "各画像のアスペクト比とともに、ギャラリー順にイメージを合わせます。各イメージのアスペクト比と共に、透明性と透明性を保ちます。",
         "非常に大きなページでは、元画像の画素を間引かずに、PDF 上のページ寸法を縦横比を保ったまま縮小することがあります。",
         "固定イメージカウントや、ファイルサイズ合計のクォータは対象外です。 実用的な容量は、ブラウザのデコード、利用可能なメモリに依存し、 PDF ライブラリ機能。",
@@ -6381,7 +6381,7 @@ export const localizedToolSeo = {
         "**다운로드:** 처리가 끝나면 PDF를 저장하세요."
       ],
       "limitations": [
-        "정적 지원 PNG 및 JPEG 이미지. 각 이미지는 하나가됩니다 PDF 페이지.",
+        "PNG, JPEG, WebP, BMP, GIF 및 8비트 SDR AVIF를 지원합니다. HEIC/HEIF는 브라우저 지원이 필요합니다. 지원되는 애니메이션은 첫 프레임만 사용합니다.",
         "이미지는 갤러리 순서를 따릅니다. 지원되는 오리엔테이션 및 투명성은 각 이미지의 종횡비와 함께 보존됩니다.",
         "매우 큰 페이지는 소스 이미지 픽셀을 다운 샘플링하지 않고 그들의 PDF 좌표 치수를 잽니다.",
         "고정 이미지 계정 또는 전체 파일 크기 할당량은 부과됩니다. 실제 용량은 브라우저 디코딩, 사용 가능한 메모리 및 PDF 라이브러리 기능에 따라 다릅니다.",
@@ -6419,7 +6419,7 @@ export const localizedToolSeo = {
         "**Descargar** Al terminar el procesamiento, seleccione Descargar para guardar su PDF."
       ],
       "limitations": [
-        "Admite imágenes estáticas PNG y JPEG. Cada imagen se convierte en una página PDF.",
+        "PNG, JPEG, WebP, BMP, GIF y AVIF SDR de 8 bits. HEIC/HEIF requiere un navegador compatible. Solo se usa el primer fotograma de las animaciones compatibles.",
         "Las imágenes siguen el orden de la galería. Se conserva la orientación y la transparencia compatibles, junto con la relación de aspecto de cada imagen.",
         "Las páginas muy grandes pueden tener sus PDF dimensiones coordinadas escaladas proporcionalmente sin minimizar los píxeles de imagen fuente.",
         "No se impone una cuota fija de imagen o tamaño total. La capacidad práctica depende de la decodificación del navegador, la memoria disponible y PDF las capacidades de biblioteca.",
@@ -6457,7 +6457,7 @@ export const localizedToolSeo = {
         "**Baixar** Quando o processamento terminar, selecione Baixar para salvar o PDF."
       ],
       "limitations": [
-        "Suporta imagens estáticas PNG e JPEG. Cada imagem se torna uma página PDF.",
+        "PNG, JPEG, WebP, BMP, GIF e AVIF SDR de 8 bits. HEIC/HEIF requer um navegador compatível. Apenas o primeiro quadro das animações compatíveis é usado.",
         "As imagens seguem a ordem da galeria. A orientação e a transparência suportadas são preservadas, juntamente com a relação de aspecto de cada imagem.",
         "Páginas muito grandes podem ter as suas dimensões de coordenadas PDF dimensionadas proporcionalmente sem diminuir a amostragem dos pixels da imagem fonte.",
         "Não é imposta uma quantidade fixa de imagens ou uma quota de tamanho total de arquivo. A capacidade prática depende da decodificação do navegador, da memória disponível e das capacidades da biblioteca PDF.",
@@ -6495,7 +6495,7 @@ export const localizedToolSeo = {
         "**Herunterladen** Sobald die Verarbeitung fertig ist, kannst du dein PDF speichern."
       ],
       "limitations": [
-        "Unterstützt statische PNG- und JPEG-Bilder. Jedes Bild ergibt eine PDF-Seite.",
+        "PNG, JPEG, WebP, BMP, GIF und 8-Bit-SDR-AVIF. HEIC/HEIF erfordert Browserunterstützung. Bei unterstützten Animationen wird nur das erste Bild verwendet.",
         "Die Reihenfolge der Galerie bestimmt die Seitenfolge. Unterstützte Ausrichtung und Transparenz sowie das Seitenverhältnis jedes Bildes bleiben erhalten.",
         "Bei sehr großen Seiten kann das Tool die PDF-Seitenkoordinaten proportional verkleinern. Die Pixelauflösung der Quellbilder bleibt erhalten.",
         "Es gibt keine feste Quote für Bildanzahl oder Gesamtgröße. Die Kapazität hängt von der Dekodierung im Browser, dem freien Speicher und der PDF-Bibliothek ab.",
@@ -6533,7 +6533,7 @@ export const localizedToolSeo = {
         "**Télécharger** Lorsque le traitement est terminé, sélectionnez Télécharger pour enregistrer votre PDF."
       ],
       "limitations": [
-        "Prend en charge les images PNG et JPEG statiques. Chaque image devient une page PDF.",
+        "PNG, JPEG, WebP, BMP, GIF et AVIF SDR 8 bits. HEIC/HEIF nécessite un navigateur compatible. Seule la première image des animations compatibles est utilisée.",
         "Les images suivent l’ordre de la galerie. L’orientation et la transparence soutenues sont préservées, ainsi que le rapport d’aspect de chaque image.",
         "Les pages très grandes peuvent avoir leurs dimensions de coordonnées PDF dimensionnées proportionnellement sans réduire les pixels d’image source.",
         "Il n’y a pas de quota fixe pour le nombre d’images ou la taille totale des fichiers. La capacité pratique dépend du décodage du navigateur, de la mémoire disponible et des capacités de la bibliothèque PDF.",
@@ -6571,7 +6571,7 @@ export const localizedToolSeo = {
         "**Scarica** Quando il trattamento è finito, selezionare Scaricare per salvare il tuo PDF."
       ],
       "limitations": [
-        "Supporta immagini statiche PNG e JPEG. Ogni immagine diventa una pagina PDF.",
+        "PNG, JPEG, WebP, BMP, GIF e AVIF SDR a 8 bit. HEIC/HEIF richiede un browser compatibile. Per le animazioni supportate si usa solo il primo fotogramma.",
         "Le immagini seguono l'ordine della galleria. L'orientamento e la trasparenza supportati sono conservati, insieme al rapporto di aspetto di ciascuna immagine.",
         "Le pagine molto grandi possono avere le loro dimensioni di coordinate PDF scalate proporzionalmente senza abbassare il campionamento dei pixel dell'immagine sorgente.",
         "Non è imposta alcuna quota fissa per il numero di immagini o la dimensione totale dei file. La capacità pratica dipende dalla decodifica del browser, dalla memoria disponibile e dalle funzionalità della biblioteca PDF.",
@@ -6609,7 +6609,7 @@ export const localizedToolSeo = {
         "**Download** Wanneer de verwerking af is, selecteer Download om uw PDF te bewaren."
       ],
       "limitations": [
-        "Ondersteunt statische beelden PNG en JPEG. Elke afbeelding wordt één pagina PDF.",
+        "PNG, JPEG, WebP, BMP, GIF en 8-bits SDR-AVIF. HEIC/HEIF vereist browserondersteuning. Van ondersteunde animaties wordt alleen het eerste frame gebruikt.",
         "De beelden volgen de volgorde van de galerie. De ondersteunde oriëntatie en transparantie worden bewaard, samen met de aspect ratio van elk beeld.",
         "Zeer grote pagina's kunnen hun PDF coördinaten afmetingen evenredig laten schalen zonder de bronbeeldpixels te downsampelen.",
         "Er wordt geen vast aantal afbeeldingen of een quota voor de totale bestandsgrootte opgelegd. De praktische capaciteit is afhankelijk van de decodering van de browser, het beschikbare geheugen en de mogelijkheden van de bibliotheek PDF.",
@@ -6647,7 +6647,7 @@ export const localizedToolSeo = {
         "**İndir.** İşleme tamamlandığında, PDF'inizi kaydetmek için İndir seçeneğini seçin."
       ],
       "limitations": [
-        "Statik PNG ve JPEG görüntülerini destekliyor. Her resim bir PDF sayfasına dönüşür.",
+        "PNG, JPEG, WebP, BMP, GIF ve 8 bit SDR AVIF desteklenir. HEIC/HEIF için tarayıcı desteği gerekir. Desteklenen animasyonların yalnızca ilk karesi kullanılır.",
         "Resimler galerinin sırasını izler. Desteklenen yönelim ve şeffaflık, her resmin boyut oranı ile birlikte korunmaktadır.",
         "Çok büyük sayfaların PDF koordinat boyutları, kaynak görüntü piksellerini azaltmadan orantılı olarak ölçeklendirilebilir.",
         "Belirli görüntü sayısı veya toplam dosya boyutları kvotaları uygulanmaz. Pratik kapasite, tarayıcı dekodlamasına, mevcut belleğe ve PDF kütüphanesi yeteneklerine bağlıdır.",
@@ -6685,7 +6685,7 @@ export const localizedToolSeo = {
         "**Unduh.** Saat proses selesai, pilih Unduh untuk menyimpan PDF Anda."
       ],
       "limitations": [
-        "Mendukung gambar PNG dan JPEG statis. Setiap gambar menjadi satu halaman PDF.",
+        "PNG, JPEG, WebP, BMP, GIF, dan AVIF SDR 8 bit. HEIC/HEIF memerlukan dukungan browser. Hanya bingkai pertama animasi yang didukung yang digunakan.",
         "Gambar mengikuti urutan galeri. Orientasi dan transparansi yang didukung dipertahankan, bersama dengan rasio aspek setiap gambar.",
         "Halaman yang sangat besar dapat memiliki dimensi koordinat PDF mereka berskala proporsional tanpa mengurangi sampel piksel gambar sumber.",
         "Tidak ada jumlah gambar tetap atau kuota ukuran file total yang dikenakan. Kapasitas praktis tergantung pada dekoding browser, memori yang tersedia dan kemampuan perpustakaan PDF.",
@@ -6723,7 +6723,7 @@ export const localizedToolSeo = {
         "**Скачать** При завершении обработки выберите загрузку, чтобы сохранить свой PDF."
       ],
       "limitations": [
-        "Поддерживает статические изображения PNG и JPEG. Каждое изображение становится одной страницей PDF.",
+        "Поддерживаются PNG, JPEG, WebP, BMP, GIF и 8-битный SDR AVIF. Для HEIC/HEIF нужна поддержка браузера. У поддерживаемых анимаций используется только первый кадр.",
         "Изображения следуют заказу галереи. Поддержанная ориентация и прозрачность сохраняются вместе с соотношением сторон каждого изображения.",
         "Очень большие страницы могут иметь пропорционально масштабированные размеры координат PDF без уменьшения выборки пикселей исходного изображения.",
         "Никакая фиксированная численность изображений или квота общего размера файла не устанавливается. Практическая способность зависит от декодирования браузера, доступной памяти и возможностей библиотеки PDF.",
@@ -6761,7 +6761,7 @@ export const localizedToolSeo = {
         "**Pobierz** Po zakończeniu przetwarzania wybierz pozycję pobranie, aby zapisać PDF."
       ],
       "limitations": [
-        "Wspiera obrazy statyczne PNG i JPEG. Każdy obraz staje się jedną PDF stroną.",
+        "PNG, JPEG, WebP, BMP, GIF i 8-bitowy AVIF SDR. HEIC/HEIF wymaga obsługi przez przeglądarkę. Z obsługiwanych animacji używana jest tylko pierwsza klatka.",
         "Zdjęcia są w porządku galerii. Utrzymuje się wspieraną orientację i przejrzystość, a także współczynnik widoków każdego obrazu.",
         "Bardzo duże strony mogą mieć wymiary współrzędnych PDF proporcjonalnie skalowane bez obniżenia próbki źródłowych pikseli obrazu.",
         "Nie ma ustalonej liczby obrazów ani kwoty całkowitej wielkości plików. Praktyczna zdolność zależy od dekodowania przeglądarki, dostępnej pamięci i możliwości biblioteki PDF.",
@@ -7793,7 +7793,7 @@ export const localizedToolSeo = {
         "**下載與分享：** 下載基礎色卡，或將作品與色帶組合成分享圖。選擇排列方向、輸出比例和展示顏色數，最後下載 PNG。"
       ],
       "limitations": [
-        "支援 PNG、JPEG、WebP 和部分靜態 AVIF 圖片。一次處理一張，暫不支援動畫及部分特殊圖片格式。",
+        "支援 PNG、JPEG、WebP、BMP、GIF 和 8 位元 SDR AVIF。HEIC/HEIF 需瀏覽器支援。可讀取的動畫僅使用第一幀。",
         "檔案大小和解析度存在裝置相關的處理限制，具體可在工具內檢視。",
         "完全透明的圖片無法提取顏色。自動提取會忽略透明區域，並儘量減少相近顏色的重複。提取結果適合創作參考，不保證專業級色彩精度。",
         "所有處理均在瀏覽器本機完成，編輯內容不會持久儲存。分享圖用於展示作品配色，不代替原始圖片；固定輸出比例可能裁切部分畫面。"
@@ -7843,7 +7843,7 @@ export const localizedToolSeo = {
         "**パレットをダウンロード** シンプルなパレットカードを保存したり、アートワークをカラーストリップと組み合わせることもできます。レイアウト、出力比、色数を選択し、PNGをダウンロードします。"
       ],
       "limitations": [
-        "サポートPNG、JPEG、WebP、および選択された静的AVIF画像。 1つの画像を一度に。 アニメーションといくつかの特殊な画像フォーマットはサポートされていません。",
+        "PNG、JPEG、WebP、BMP、GIF、8 ビット SDR AVIF に対応。HEIC/HEIF は対応ブラウザーが必要です。対応するアニメーションは先頭フレームのみ使用します。",
         "ファイルサイズと解像度の制限はデバイスによって異なります。該当する制限のツールを確認してください。",
         "全画素が透明な画像は解析できません。透明部分は集計せず、近い色はまとめることがあります。抽出色はデザインの参考に使えます。厳密な色合わせには向きません。",
         "すべての処理は、永続ストレージなしで、ブラウザにローカルで行われます。 共有カードは、元のイメージを置き換えない、アートワークとパレットを提示するために意図されています。 固定出力比は、アートワークの部分をクロップすることができます。"
@@ -7888,7 +7888,7 @@ export const localizedToolSeo = {
         "**팔레트 다운로드:** 기본 팔레트 카드 또는 이미지가 포함된 카드를 만드세요. 배치, 출력 비율과 색상 수를 고른 뒤 PNG로 저장합니다."
       ],
       "limitations": [
-        "PNG, JPEG, WebP 및 지원되는 정적 AVIF 이미지 하나를 분석할 수 있습니다. 움직이는 이미지와 일부 특수 이미지 형식은 지원하지 않습니다.",
+        "PNG, JPEG, WebP, BMP, GIF 및 8비트 SDR AVIF를 지원합니다. HEIC/HEIF는 브라우저 지원이 필요합니다. 지원되는 애니메이션은 첫 프레임만 사용합니다.",
         "파일 크기 및 해상도 제한은 장치에 따라 다릅니다. 해당 제한에 대한 도구를 확인하십시오.",
         "완전히 투명한 이미지는 분석할 수 없습니다. 투명 영역은 무시하고 비슷한 색은 합칠 수 있습니다. 추출한 색은 정확한 색 일치가 필요한 작업보다는 창작 참고용입니다.",
         "모든 처리는 브라우저에서 이루어지며 영구 저장하지 않습니다. 공유 카드는 원본 이미지를 대신하는 것이 아니라 작품과 팔레트를 함께 보여 주기 위한 것입니다. 고정 출력 비율을 사용하면 작품 일부가 잘릴 수 있습니다."
@@ -7933,7 +7933,7 @@ export const localizedToolSeo = {
         "**Descarga la paleta:** guarda una tarjeta sencilla o añade una franja de colores a tu imagen. Elige la disposición, la proporción y el número de colores, y descárgala en PNG."
       ],
       "limitations": [
-        "Soportes PNG, JPEG, WebP y imágenes estáticas seleccionadas AVIF. Una imagen a la vez. Animaciones y algunos formatos de imagen especializados no son compatibles.",
+        "PNG, JPEG, WebP, BMP, GIF y AVIF SDR de 8 bits. HEIC/HEIF requiere un navegador compatible. Solo se usa el primer fotograma de las animaciones compatibles.",
         "El tamaño de archivo y los límites de resolución dependen de su dispositivo. Compruebe la herramienta para los límites aplicables.",
         "No se pueden analizar imágenes totalmente transparentes. Se ignoran las áreas transparentes y se pueden combinar colores similares. Los colores extractados están destinados a referencia creativa en lugar de trabajo crítico con colores.",
         "El procesamiento se realiza en tu navegador y no hay almacenamiento permanente. Las tarjetas sirven para mostrar la imagen y su paleta. Si eliges una proporción fija, puede que se recorte parte de la imagen."
@@ -7978,7 +7978,7 @@ export const localizedToolSeo = {
         "**Baixe a sua paleta** Salve um cartão de paleta simples, ou junte a sua obra de arte com uma faixa de cores. Escolha o layout, a relação de saída e o número de cores, e depois baixe uma PNG."
       ],
       "limitations": [
-        "Suporta PNG, JPEG, WebP e imagens AVIF estáticas selecionadas. Uma imagem por vez. Animações e alguns formatos de imagem especializados não são suportados.",
+        "PNG, JPEG, WebP, BMP, GIF e AVIF SDR de 8 bits. HEIC/HEIF requer um navegador compatível. Apenas o primeiro quadro das animações compatíveis é usado.",
         "O tamanho do arquivo e os limites de resolução dependem do seu dispositivo. Verifique na ferramenta os limites aplicáveis.",
         "Imagens totalmente transparentes não podem ser analisadas. A ferramenta ignora regiões transparentes e pode agrupar cores semelhantes. As cores extraídas servem como referência criativa e não são adequadas a trabalhos que exigem alta precisão cromática.",
         "O processamento ocorre no navegador, sem armazenamento persistente. Os cartões apresentam a obra com sua paleta de cores. Proporções fixas podem recortar partes da imagem."
@@ -8023,7 +8023,7 @@ export const localizedToolSeo = {
         "**Palette herunterladen** Speichere eine einfache Palettenkarte oder ergänze das Bild um eine Farbleiste. Wähle Anordnung, Seitenverhältnis und Farbanzahl und speichere die PNG-Datei."
       ],
       "limitations": [
-        "Unterstützt PNG, JPEG, WebP und ausgewählte statische AVIF-Bilder, jeweils ein Bild zurzeit. Animationen und manche Sonderformate sind nicht möglich.",
+        "PNG, JPEG, WebP, BMP, GIF und 8-Bit-SDR-AVIF. HEIC/HEIF erfordert Browserunterstützung. Bei unterstützten Animationen wird nur das erste Bild verwendet.",
         "Die Grenzen für Dateigröße und Auflösung hängen vom Gerät ab. Die geltenden Limits stehen im Tool.",
         "Vollständig transparente Bilder lassen sich nicht analysieren. Transparente Bereiche werden ignoriert und ähnliche Farben können zusammengefasst werden. Die Ergebnisse dienen als Gestaltungshilfe und sind nicht für farbkritische Aufgaben gedacht.",
         "Die Verarbeitung läuft lokal im Browser ohne dauerhafte Speicherung. Palettenkarten präsentieren das Bild mit seiner Palette. Sie ersetzen die Originaldatei nicht. Feste Seitenverhältnisse können Ausschnitte abschneiden."
@@ -8068,7 +8068,7 @@ export const localizedToolSeo = {
         "**Téléchargez votre palette** Conservez une simple carte de palette, ou combinez vos œuvres avec une bande de couleurs. Choisissez la mise en page, le rapport de sortie et le nombre de couleurs, puis téléchargez un PNG."
       ],
       "limitations": [
-        "Prend en charge les images PNG, JPEG, WebP et AVIF statiques sélectionnées. Une image à la fois. Les animations et certains formats d’images spécialisés ne sont pas pris en charge.",
+        "PNG, JPEG, WebP, BMP, GIF et AVIF SDR 8 bits. HEIC/HEIF nécessite un navigateur compatible. Seule la première image des animations compatibles est utilisée.",
         "La taille des fichiers et les limites de résolution dépendent de votre appareil. Vérifiez dans l’outil les limites applicables.",
         "Les images entièrement transparentes ne peuvent pas être analysées. Les zones transparentes sont ignorées et des couleurs similaires peuvent être combinées. Les couleurs extraites sont destinées à une référence créative plutôt qu’à un travail critique des couleurs.",
         "Tout le traitement s’effectue dans votre navigateur, sans stockage permanent. La carte associe l’image et sa palette pour les partager. Un format de sortie à proportions fixes peut rogner l’image."
@@ -8113,7 +8113,7 @@ export const localizedToolSeo = {
         "**Scaricare la palette** Salva una semplice scheda di palette, o unisci il tuo lavoro con una striscia a colori. Scegli il layout, il rapporto di uscita e il numero di colori, quindi scarica un PNG."
       ],
       "limitations": [
-        "Supporta PNG, JPEG, WebP e immagini statiche selezionate AVIF. Una immagine alla volta. Le animazioni e alcuni formati di immagini specializzati non sono supportati.",
+        "PNG, JPEG, WebP, BMP, GIF e AVIF SDR a 8 bit. HEIC/HEIF richiede un browser compatibile. Per le animazioni supportate si usa solo il primo fotogramma.",
         "Le dimensioni dei file e i limiti di risoluzione dipendono dal dispositivo. Controllare gli strumenti per i limiti applicabili.",
         "Le immagini completamente trasparenti non possono essere analizzate. Le aree trasparenti vengono ignorate e colori simili possono essere combinati. I colori estratti sono destinati a un riferimento creativo piuttosto che a lavori critici.",
         "Tutte le elaborazioni si svolgono localmente nel tuo browser, senza archivio persistente. Le schede di condivisione sono destinate a presentare l'opera d'arte e la sua palette, non a sostituire l'immagine originale. I rapporti di produzione fissi possono coltivare parti dell'opera."
@@ -8158,7 +8158,7 @@ export const localizedToolSeo = {
         "**Download je palet** Bewaar een eenvoudige paletkaart, of combineer je kunstwerk met een kleurstreep. Kies de lay-out, de output ratio en het aantal kleuren, en download een PNG."
       ],
       "limitations": [
-        "Ondersteunt PNG, JPEG, WebP en geselecteerde statische beelden AVIF. Eén afbeelding tegelijk. Animaties en sommige gespecialiseerde beeldformaten worden niet ondersteund.",
+        "PNG, JPEG, WebP, BMP, GIF en 8-bits SDR-AVIF. HEIC/HEIF vereist browserondersteuning. Van ondersteunde animaties wordt alleen het eerste frame gebruikt.",
         "De bestandsgrootte en resolutiegrens hangen af van uw apparaat. Controleer het instrument voor de toepasselijke limieten.",
         "Volledig transparante beelden kunnen niet worden geanalyseerd. Doorzichtige gebieden worden genegeerd en vergelijkbare kleuren kunnen worden gecombineerd. De gekleurde kleuren zijn bedoeld voor creatieve referenties in plaats van voor kleurcritisch werk.",
         "Alle verwerking vindt plaats lokaal in uw browser, zonder vaste opslag. De deelkaarten zijn bedoeld om kunstwerken en de palet ervan te presenteren, niet om het originele beeld te vervangen. Bepaalde productieverhoudingen kunnen delen van het kunstwerk afbreken."
@@ -8203,7 +8203,7 @@ export const localizedToolSeo = {
         "**Paletini indir.** Basit bir palette kartı kaydet ya da sanat eserlerinizi renkli bir çizgi ile birleştirin. Düzenlemeyi, çıkış oranını ve renk sayısını seçin, sonra bir PNG indirin."
       ],
       "limitations": [
-        "PNG, JPEG, WebP ve seçilen statik AVIF görüntülerini destekliyor. Bir seferde bir resim. Animasyonlar ve bazı özel görüntü biçimleri desteklenmez.",
+        "PNG, JPEG, WebP, BMP, GIF ve 8 bit SDR AVIF desteklenir. HEIC/HEIF için tarayıcı desteği gerekir. Desteklenen animasyonların yalnızca ilk karesi kullanılır.",
         "Dosya boyutu ve çözünürlük sınırları cihazınıza bağlıdır. Uygulanabilir sınırlar için araçtan kontrol edin.",
         "Tamamen şeffaf görüntüler analiz edilemez. Şeffaf alanlar göz ardı edilir ve benzer renkler bir araya gelebilir. Çıkarılan renkler renk kritik çalışması yerine yaratıcı referans için tasarlanmıştır.",
         "Tüm işleme, sürekli depolama olmadan tarayıcınızda yerel olarak gerçekleşir. Paylaşım kartları, orijinal görüntüyü değiştirmek yerine sanat eserlerini ve paletlerini sunmak için tasarlanmıştır. Düzenli çıkış oranları, sanat eserinin parçalarını biçebilmektedir."
@@ -8248,7 +8248,7 @@ export const localizedToolSeo = {
         "**Unduh palet Anda.** Simpan kartu palet sederhana, atau menggabungkan karya seni Anda dengan strip warna. Pilih tata letak, rasio output dan jumlah warna, lalu unduh PNG."
       ],
       "limitations": [
-        "Mendukung PNG, JPEG, WebP dan gambar AVIF statis yang dipilih. Satu gambar pada satu waktu. Animasi dan beberapa format gambar khusus tidak didukung.",
+        "PNG, JPEG, WebP, BMP, GIF, dan AVIF SDR 8 bit. HEIC/HEIF memerlukan dukungan browser. Hanya bingkai pertama animasi yang didukung yang digunakan.",
         "Ukuran file dan batas resolusi tergantung pada perangkat Anda. Periksa alat untuk batas yang berlaku.",
         "Gambar yang sangat transparan tidak dapat dianalisis. Daerah transparan diabaikan, dan warna yang sama mungkin dikombinasikan. Warna-warna yang diekstrak dimaksudkan untuk referensi kreatif bukan untuk karya kritikal warna.",
         "Semua pemrosesan terjadi secara lokal di browser Anda, tanpa penyimpanan yang berkelanjutan. Kartu berbagi dimaksudkan untuk menampilkan karya seni dan paletnya, bukan menggantikan gambar asli. Rasio output yang tetap dapat memotong bagian-bagian karya seni."
@@ -8293,7 +8293,7 @@ export const localizedToolSeo = {
         "**Загрузите палитру** Сохраняйте простую карту палитра, или соедините свои произведения с цветовой полосой. Выберите макет, соотношение выхода и количество цветов, затем загрузите PNG."
       ],
       "limitations": [
-        "Поддерживает PNG, JPEG, WebP и выбранные статические изображения AVIF. Один изображение за раз. Анимации и некоторые специальные форматы изображений не поддерживаются.",
+        "Поддерживаются PNG, JPEG, WebP, BMP, GIF и 8-битный SDR AVIF. Для HEIC/HEIF нужна поддержка браузера. У поддерживаемых анимаций используется только первый кадр.",
         "Размеры файлов и ограничения разрешения зависят от устройства. Проверьте инструмент для установления применимых пределов.",
         "Нельзя анализировать полностью прозрачные изображения. Прозрачные области игнорируются, и могут быть сочетаны похожие цвета. Извлеченные цвета предназначены для творческой ориентации, а не для критической работы.",
         "Вся обработка происходит локально в вашем браузере, без постоянного хранения. Карты для обмена предназначены для представления произведения искусства и его палитра, а не для замены оригинального изображения. Фиксированные соотношения выпуска могут уменьшить часть произведения."
@@ -8338,7 +8338,7 @@ export const localizedToolSeo = {
         "**Pobierz paletę** Zachowaj prostą kartę palety lub połącz swoje dzieła z paską kolorową. Wybierz układ, współczynnik wyjścia i liczbę kolorów, a następnie pobrać PNG."
       ],
       "limitations": [
-        "Wsparcia PNG, JPEG, WebP i wybrana statyczna AVIF obrazy. Jeden obraz na raz. Animacje i niektóre specjalistyczne formaty obrazu nie są obsługiwane.",
+        "PNG, JPEG, WebP, BMP, GIF i 8-bitowy AVIF SDR. HEIC/HEIF wymaga obsługi przez przeglądarkę. Z obsługiwanych animacji używana jest tylko pierwsza klatka.",
         "Wielkość plików i ograniczenia rozdzielczości zależą od urządzenia. Sprawdź w narzędziu obowiązujące ograniczenia.",
         "Pełnie przejrzyste obrazy nie mogą być analizowane. Obszary przejrzyste są ignorowane, a podobne kolory mogą być połączone. Wyciągnięte kolory są przeznaczone do twórczej referencji, a nie do pracy krytycznej kolorów.",
         "Wszystkie przetwarzania odbywają się lokalnie w przeglądarce, bez trwałego przechowywania. Karty udostępniane mają na celu przedstawienie dzieła sztuki i palety, a nie zastąpienie oryginalnego obrazu. Stałe stosunki wydajności mogą obniżyć części dzieła sztuki."

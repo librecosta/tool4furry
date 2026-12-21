@@ -1,4 +1,4 @@
-import { acceptImage, toBlob } from '../image/browser-codec';
+import { readImageSource, toBlob } from '../image/browser-codec';
 import { ImageResources } from '../image/resources';
 import { avifOutputLimits, resolveImageLimits, type ImageLimits } from '../image/limits';
 import { AvifEncoder, supportsAvifEncoding } from '../image/avif-encoder';
@@ -51,6 +51,7 @@ export class WatermarkSession {
   }
   private retainedFiles(includeAsset = true) {
     return new Set([...this.state.tasks.map(task => task.file), ...this.activeFiles,
+      ...(this.state.watermark && this.state.assetBusy ? [this.state.watermark.source.file] : []),
       ...(includeAsset && this.assetFile ? [this.assetFile] : [])]);
   }
   private async holding(files: readonly File[], run: () => Promise<void>) {
@@ -60,15 +61,18 @@ export class WatermarkSession {
   }
   private async bounded(source: WatermarkSource, edge: number) {
     const bitmap = await decodeWatermark(source, this.resources, this.limits);
+    try { return this.scaled(bitmap.image, source, edge); }
+    finally { bitmap.close(); }
+  }
+  private scaled(image: CanvasImageSource, source: WatermarkSource, edge: number) {
     let canvas: HTMLCanvasElement | undefined;
     try {
       const scale = Math.min(1, edge / Math.max(source.width, source.height));
       canvas = this.resources.canvas(Math.max(1, Math.round(source.width * scale)), Math.max(1, Math.round(source.height * scale)));
       const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('draw');
-      ctx.drawImage(bitmap.image, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
       return canvas;
     } catch (error) { if (canvas) this.resources.release(canvas); throw error; }
-    finally { bitmap.close(); }
   }
   add(files: readonly File[]) {
     if (this.disposed) return;
@@ -83,18 +87,31 @@ export class WatermarkSession {
     }
     this.emit({tasks: [...this.state.tasks, ...added], error: rejected ? 'budget' : undefined});
     for (const task of added) this.jobs.schedule(`intake:${task.id}`, () => this.holding([task.file], async () => {
-      let thumb: HTMLCanvasElement | undefined;
+      let thumb: HTMLCanvasElement | undefined, preview: HTMLCanvasElement | undefined;
       try {
-        const source = await acceptImage(task.file, this.resources, this.limits);
+        const source = await readImageSource(task.file, this.limits);
         if (!this.active(task.id, task.request)) return;
-        thumb = await this.bounded(source, 96);
+        const bitmap = await decodeWatermark(source, this.resources, this.limits);
+        try {
+          if (!this.active(task.id, task.request)) return;
+          thumb = this.scaled(bitmap.image, source, 96);
+          if (!this.state.selected) preview = this.scaled(bitmap.image, source, 1200);
+        } finally { bitmap.close(); }
         const blob = await toBlob(thumb, 'image/png');
         if (!this.active(task.id, task.request)) return;
         const thumbnail = this.resources.url(blob);
         this.patch(task.id, {source, thumbnail, status: 'idle'});
-        if (!this.state.selected) this.select(task.id);
-      } catch { if (this.active(task.id, task.request)) this.patch(task.id, {status: 'error', error: 'input'}); }
-      finally { if (thumb) this.resources.release(thumb); }
+        if (!this.state.selected && preview) {
+          this.emit({ selected: task.id, preview });
+          preview = undefined;
+        } else if (!this.state.selected) this.select(task.id);
+      } catch (error) {
+        if (this.active(task.id, task.request)) this.patch(task.id, {status: 'error',
+          error: error instanceof ImageFailure ? error.code : 'input'});
+      } finally {
+        if (thumb) this.resources.release(thumb);
+        if (preview) this.resources.release(preview);
+      }
     }), () => { this.patch(task.id, {request: task.request + 1, status: 'error', error: 'timeout'}); });
   }
   select(id: string) {
@@ -133,18 +150,18 @@ export class WatermarkSession {
     if (!file.size || file.size > this.limits.bytes || sourceBytes > this.limits.totalBytes) { this.emit({error: 'budget'}); return; }
     const ticket = ++this.assetTicket;
     this.assetFile = file;
-    if (this.state.watermark) this.resources.release(this.state.watermark.preview);
-    this.invalidate({watermark: undefined, assetBusy: true, settings: {...this.state.settings, kind: 'image'}, error: undefined});
+    this.emit({assetBusy: true, error: undefined});
     this.jobs.schedule('asset', () => this.holding([file], async () => {
       let preview: HTMLCanvasElement | undefined;
       try {
-        const source = await acceptWatermark(file, this.resources, this.limits);
+        const source = await acceptWatermark(file, this.limits);
         if (this.disposed || ticket !== this.assetTicket) return;
         preview = await this.bounded(source, 1024);
         if (this.disposed || ticket !== this.assetTicket) { this.resources.release(preview); return; }
-        this.emit({watermark: {source, preview}, assetBusy: false});
-      } catch (error) { if (ticket === this.assetTicket) { this.assetFile = undefined; this.emit({assetBusy: false, error: error instanceof ImageFailure && ['dimensions','bytes'].includes(error.code) ? 'budget' : error instanceof Error && error.message === 'svg' ? 'svg' : 'watermark'}); } }
-    }), () => { if (ticket === this.assetTicket) { this.assetTicket++; this.assetFile = undefined; this.emit({assetBusy: false, error: 'timeout'}); } });
+        if (this.state.watermark) this.resources.release(this.state.watermark.preview);
+        this.invalidate({watermark: {source, preview}, assetBusy: false, settings: {...this.state.settings, kind: 'image'}});
+      } catch (error) { if (ticket === this.assetTicket) { this.assetFile = this.state.watermark?.source.file; this.emit({assetBusy: false, error: error instanceof ImageFailure ? error.code : error instanceof Error && error.message === 'svg' ? 'svg' : 'watermark'}); } }
+    }), () => { if (ticket === this.assetTicket) { this.assetTicket++; this.assetFile = this.state.watermark?.source.file; this.emit({assetBusy: false, error: 'timeout'}); } });
   }
   removeWatermark() {
     this.assetFile = undefined;

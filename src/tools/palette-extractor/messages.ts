@@ -71,7 +71,7 @@ export function getPaletteMessages(locale: Locale) {
     exportError: t('palette-extractor.exportError'),
     copyError: t('palette-extractor.copyError'),
     empty: t('palette-extractor.empty'),
-    limits: t('palette-extractor.limits'),
+    limits: t('image.intake'),
     fileDetails: t('palette-extractor.fileDetails'),
   };
 }

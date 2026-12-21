@@ -1,3 +1,5 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { stickerAccept as accept } from '../image/formats';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { ArrowCounterClockwiseIcon, ArrowRightIcon, ArrowsLeftRightIcon, ArrowUDownLeftIcon, ArrowUDownRightIcon,
@@ -26,7 +28,6 @@ import s from './TelegramStickerMaker.module.scss';
 const targets = { sticker: 'telegram-sticker-maker.sticker', emoji: 'telegram-sticker-maker.emoji', icon: 'telegram-sticker-maker.icon' } as const;
 const workflows = { photo: 'telegram-sticker-maker.photo', artwork: 'telegram-sticker-maker.artwork',
   animation: 'telegram-sticker-maker.animation' } as const;
-const accept = 'image/*,.apng,.avif,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm';
 
 export default function TelegramStickerMaker({ locale }: ToolProps) {
   const t = translator(locale);
@@ -104,17 +105,7 @@ export default function TelegramStickerMaker({ locale }: ToolProps) {
   };
 
   useEffect(() => () => session.dispose(), [session]);
-  useEffect(() => {
-    const paste = (event: ClipboardEvent) => {
-      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable]')) return;
-      const files = Array.from(event.clipboardData?.files ?? []).filter(file => /^(image|video)\//.test(file.type));
-      if (!files.length) return;
-      event.preventDefault();
-      session.add(files);
-    };
-    window.addEventListener('paste', paste);
-    return () => window.removeEventListener('paste', paste);
-  }, [session]);
+  useImagePaste(files => session.add(files), accept);
   const toggleCrop = () => {
     session.commitGesture();
     setCropOpen(value => !value);

@@ -1,13 +1,14 @@
-import { inspectImage } from '../image/inspect-image';
-import { decodeChecked, orientedSize, toBlob } from '../image/browser-codec';
-import { mime, type ImageSource } from '../image/types';
-import type { ImageResources } from '../image/resources';
+import { decodeChecked, readImageSource, toBlob } from '../image/browser-codec';
+import type { ImageSource } from '../image/types';
+import { ImageResources } from '../image/resources';
 import type { ImageLimits } from '../image/limits';
 
-/** Bounded container scan only at intake; no full bitmap for hundreds of pages. */
+/** Defer ordinary still decodes until a thumbnail or delivery is requested. */
 export async function inspectComic(file: File, limits: ImageLimits): Promise<ImageSource> {
-  const info = await inspectImage(file, limits.bytes, limits);
-  return {file, blob: file.slice(0, file.size, mime[info.format]), info, ...orientedSize(info)};
+  const source = await readImageSource(file, limits);
+  // A HEIF container alone doesn't establish native support on this device.
+  if (source.info.format === 'heif') await verifyComic(source, new ImageResources(), limits);
+  return source;
 }
 /** Complete decode before delivery, one page at a time. Never changes the File. */
 export async function verifyComic(source: ImageSource, resources: ImageResources, limits: ImageLimits) {

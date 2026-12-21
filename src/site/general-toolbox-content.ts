@@ -110,17 +110,17 @@ export const generalToolboxContent = {
   'images-to-pdf': {
     zh: {
       title: '图片转 PDF 在线工具 - 拖拽排序与本地生成 | Tool4Furry',
-      description: '将多张 PNG、JPG 或 JPEG 图片合成为一份 PDF。支持图片预览、拖拽排序、放大查看和继续添加，保留图片原始比例，所有处理均在浏览器本地完成，无需上传文件。',
+      description: '将多张 PNG、JPEG、WebP、AVIF 等图片合成为一份 PDF。支持图片预览、拖拽排序、放大查看和继续添加，保留图片原始比例，所有处理均在浏览器本地完成，无需上传文件。',
       h1: '图片转 PDF',
       intro: '把图片排成想要的顺序，再合成一份 PDF。预览、调整页序，然后生成下载。',
       steps: [
-        '**添加图片：** 选择或拖入 PNG、JPEG 图片，可以一次添加多张，也可以继续追加。',
+        '**添加图片：** 选择或拖入图片，可以一次添加多张，也可以继续追加。',
         '**整理顺序：** 在图片画廊中拖动调整页序，点击预览查看细节，移除不需要的图片。',
         '**生成 PDF：** 点击「生成 PDF」，浏览器会按照当前图片顺序创建多页文档。',
         '**下载文件：** 生成完成后点击「下载 PDF」，保存到本地设备。',
       ],
       limitations: [
-        '支持静态 PNG、JPG/JPEG 图片，一张图片对应 PDF 中的一页。',
+        '支持 PNG、JPEG、WebP、BMP、GIF 和 8 位 SDR AVIF。HEIC/HEIF 需浏览器支持。可读取的动画仅使用首帧。一张图片对应 PDF 中的一页。',
         '图片按画廊顺序生成 PDF，保留原始宽高比例，并处理受支持的图片方向与透明度。',
         '对尺寸特别大的图片，可能按比例调整 PDF 页面坐标以适配文档格式，不因此自动降低原始图片像素精度。',
         '不设置固定的图片张数或累计体积配额；实际可处理规模取决于浏览器解码能力、设备内存及 PDF 库能力。',
@@ -136,17 +136,17 @@ export const generalToolboxContent = {
     },
     en: {
       title: 'Convert Images to PDF - Preview & Reorder | Tool4Furry',
-      description: 'Combine PNG and JPEG images into one PDF. Preview images, drag to reorder pages, and download the result locally in your browser. No file uploads required.',
+      description: 'Combine PNG, JPEG, WebP, AVIF and other images into one PDF. Preview images, drag to reorder pages, and download the result locally in your browser. No file uploads required.',
       h1: 'Images to PDF',
       intro: 'Arrange your images in the order you want, preview them, and turn them into a single PDF in your browser.',
       steps: [
-        '**Add images:** Choose or drop PNG or JPEG images. Add multiple files at once or append more later.',
+        '**Add images:** Choose or drop images. Add multiple files at once or append more later.',
         '**Arrange pages:** Drag images to reorder them, open a larger preview, or remove unwanted images.',
         '**Create a PDF:** Select Create PDF to combine the images in their current order.',
         '**Download:** When processing finishes, select Download to save your PDF.',
       ],
       limitations: [
-        'Supports static PNG and JPEG images. Each image becomes one PDF page.',
+        'PNG, JPEG, WebP, BMP, GIF and 8-bit SDR AVIF. HEIC/HEIF requires browser support. Supported animations use only the first frame. Each image becomes one PDF page.',
         "Images follow the gallery order. Supported orientation and transparency are preserved, along with each image's aspect ratio.",
         'Very large pages may have their PDF coordinate dimensions scaled proportionally without downsampling the source image pixels.',
         'No fixed image-count or total-file-size quota is imposed. Practical capacity depends on browser decoding, available memory and PDF library capabilities.',

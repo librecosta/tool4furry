@@ -22,10 +22,11 @@ import type {
 } from '../src/tools/palette-extractor/session';
 import { setViewport } from './fixtures/viewport';
 import './fixtures/react-cleanup';
+import * as imageMessages from '../src/i18n/resources/image';
 import * as paletteExtractorMessages from '../src/i18n/resources/palette-extractor';
 import { installTestMessages } from './fixtures/messages';
 
-installTestMessages([paletteExtractorMessages]);
+installTestMessages([imageMessages, paletteExtractorMessages]);
 
 const paletteLabels = getPaletteMessages('en');
 
@@ -340,7 +341,7 @@ it('collapses format and device limits by default and removes file-manager/techn
   const mount = render(<UiProvider labels={getSiteMessages('en')}><PaletteExtractor region="global" locale="en"/></UiProvider>);
   const summary = screen.getByText('Supported formats & limits');
   expect(summary.closest('details')?.open).toBe(false);
-  expect(summary.closest('details')?.textContent).toContain('One image at a time');
+  expect(summary.closest('details')?.textContent).toContain('HEIC/HEIF');
   expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
   expect(mount.container.textContent).not.toContain('Sampling uses the oriented preview');
 });

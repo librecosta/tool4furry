@@ -1,3 +1,6 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { FirstFrame, intakeError } from '../image/IntakeNotice';
+import { imageHint } from '../image/formats';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import WorkbenchShell from '../../workbench/WorkbenchShell';
 import { FileDropzone } from '../../ui/FileDropzone';
@@ -84,7 +87,7 @@ export default function ImageCompressor({locale}: ToolProps) {
     media: <ImageTaskMedia source={task.sourceUrl} output={!draftDirty ? task.result?.url : undefined} checking={task.status === 'validating'} labels={t}/>,
     metadata: <span className={s.fileDetails}><span>{bytesLabel(task.file.size)}{task.source ? ` · ${task.source.width}×${task.source.height}` : ''}</span>
       {task.result && <span className={s.output}>→ {task.result.format.toUpperCase()} · {task.result.width}×{task.result.height} · {bytesLabel(task.result.blob.size)} · {Math.abs(task.result.saved / task.file.size * 100).toFixed(1)}% {task.result.saved > 0 ? t.saved : t.increase}</span>}</span>,
-    error: task.error ? errorMessage(task.error) : undefined,
+    error: task.error ? intakeError(locale, task.error) ?? errorMessage(task.error) : undefined,
     actions: [
       ...(task.source ? [{kind: 'preview' as const, label: t.preview, id: `compressor-preview-${task.id}`, onClick: () => setPreviewId(task.id)}] : []),
       ...(task.result ? [{kind: 'download' as const, label: t.download, disabled: draftDirty, onClick: () => session?.download(task.id)}] : []),
@@ -93,10 +96,12 @@ export default function ImageCompressor({locale}: ToolProps) {
     ],
   }));
   const preview = view.tasks.find(task => task.id === previewId);
+  useImagePaste(session ? files => session.add(files) : undefined);
   return <WorkbenchShell mode="form" formWidth="wide" labels={{parameters: t.settings, main: t.title, toolbar: t.tasks, close: t.close, showParameters: t.settings, hideParameters: t.settings, showTools: t.import, hideTools: t.import}}>
     <div data-image-compressor className={s.stack}>
       <div className={[hasFiles ? s.intake : s.emptyIntake].filter(Boolean).join(' ')}>
-        <FileDropzone id="compressor-source" label={hasFiles ? t.append : t.import} hint={hasFiles ? undefined : 'PNG / JPEG / WebP / AVIF'} disabled={!session} multiple accept={imageAccept} appearance={hasFiles ? 'compact' : 'expanded'} issueMessages={{count: t.failed, size: t.failed, type: t.failed}} onFilesReceived={files => session?.add(files)}/>
+        <FirstFrame locale={locale} active={view.tasks.some(item => !!item.source?.info.firstFrame)} />
+        <FileDropzone id="compressor-source" label={hasFiles ? t.append : t.import} hint={hasFiles ? undefined : imageHint} disabled={!session} multiple accept={imageAccept} appearance={hasFiles ? 'compact' : 'expanded'} issueMessages={{count: t.failed, size: t.failed, type: t.failed}} onFilesReceived={files => session?.add(files)}/>
         <input type="file" hidden multiple ref={node => {folderInput.current = node; node?.setAttribute('webkitdirectory', '');}} aria-label={t.folder} onChange={event => {const input = event.currentTarget; try {if (input.files) session?.add(sortedFolderFiles(Array.from(input.files)));} finally {input.value = '';}}}/>
         <Button variant="ghost" className={s.action} disabled={!session || folderSupported === false} onClick={() => folderInput.current?.click()}>{t.folder}</Button>
         {hasFiles && <Button variant="ghost" className={s.action} onClick={() => {session?.clear(); setPreviewId(undefined);}}>{t.clear}</Button>}

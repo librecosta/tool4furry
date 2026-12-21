@@ -156,7 +156,7 @@ describe('collection admission, drafts and lazy previews', () => {
     });
     const { session } = setup({ inspect });
     session.add([
-      new File(['x'], 'bad.txt'),
+      Object.assign(new File(['x'], 'bad.txt'), { webkitRelativePath: 'folder/bad.txt' }),
       file('bad.png'),
       file('good.png'),
     ]);

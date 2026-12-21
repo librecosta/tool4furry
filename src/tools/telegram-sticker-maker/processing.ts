@@ -2,7 +2,7 @@ import { detectRemovalDevice } from '../background-remover/device';
 import { BackgroundRemoval, type InferenceState } from '../background-remover/inference-client';
 import type { Backend, Model, Probability, RemovalResult } from '../background-remover/protocol';
 import { decodeChecked } from '../image/browser-codec';
-import { inspectImage } from '../image/inspect-image';
+import { rasterFormats } from '../image/formats';
 import { ImageResources } from '../image/resources';
 import { mime, type ImageInfo } from '../image/types';
 import type { MaskTile } from '../image/mask-edits';
@@ -65,21 +65,11 @@ export class StickerProcessor {
         const { format } = intake;
         return { status: 'non-static', reason: format === 'gif' || format === 'video' ? format : 'animated' };
       }
-      let input = blob;
-      let info: ImageInfo;
-      if (intake.kind === 'singleGif') {
-        // A verified single-frame GIF enters the normal static image pipeline as PNG.
-        const bitmap = await this.resources.bitmap(blob.slice(0, blob.size, 'image/gif'));
-        try {
-          const canvas = new OffscreenCanvas(intake.width, intake.height);
-          canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
-          try { input = await canvas.convertToBlob({ type: 'image/png' }); }
-          finally { canvas.width = canvas.height = 0; }
-        } finally { this.resources.close(bitmap); }
-        info = await inspectImage(input);
-      } else info = intake.info;
+      const info: ImageInfo = intake.kind === 'singleGif'
+        ? { format: 'gif', width: intake.width, height: intake.height, orientation: 1 }
+        : intake.info;
       signal.throwIfAborted();
-      const normalized = input.slice(0, input.size, mime[info.format]);
+      const normalized = blob.slice(0, blob.size, mime[info.format]);
       const bitmap = await decodeChecked(normalized, info, this.resources);
       try {
         signal.throwIfAborted();
@@ -208,7 +198,7 @@ export class StickerProcessor {
   }
 
   private async hasTransparency(source: StickerSource, signal: AbortSignal) {
-    if (source.info.format === 'jpeg') return false;
+    if (!rasterFormats[source.info.format].alpha) return false;
     const known = this.transparency.get(source.input);
     if (known !== undefined) return known;
     const response = await this.pixel(source, { kind: 'transparency' }, signal);

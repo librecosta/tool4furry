@@ -75,9 +75,8 @@ export class MetadataSession {
       if (!current()) return;
       this.activeFile = {id, file: task.file}; this.patch(id, {status: 'processing'});
       try {
-        const source = await acceptImage(task.file, this.resources, this.limits);
+        const source = await acceptImage(task.file, this.resources, this.limits, 'metadata');
         if (!current()) return;
-        if (source.info.format === 'avif') throw new Error('unsupported');
         const before = await readMetadata(source.blob, this.limits);
         if (current()) this.patch(id, {source, before, status: 'stale'});
       } catch { if (current()) this.patch(id, {status: 'error', error: 'input'}); }

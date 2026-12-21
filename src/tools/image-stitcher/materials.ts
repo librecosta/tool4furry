@@ -1,7 +1,7 @@
 import { decodeChecked, readImageSource } from '../image/browser-codec';
 import type { ImageLimits } from '../image/limits';
 import { ImageResources } from '../image/resources';
-import type { ImageSource } from '../image/types';
+import { failureCode, type ImageErrorCode, type ImageSource } from '../image/types';
 import { fullCrop } from '../image-resize-crop/geometry';
 import { naturalPages, planIntake } from '../image-converter/intake';
 import { centered, defaults, forCount, type Photo, type Settings } from './layout';
@@ -56,17 +56,18 @@ export async function importPhotos(files: File[], existing: Material[], limits: 
   nextIndex: () => number, progress: (value: number) => void) {
   const added: Material[] = [];
   const skipped: string[] = [];
+  let reason: ImageErrorCode | undefined;
   try {
     for (const [i, file] of files.entries()) {
       signal.throwIfAborted();
       if (planIntake([file], [...existing, ...added], limits).accepted.length) {
         try { added.push(await load(file, nextIndex(), limits, signal)); }
-        catch { signal.throwIfAborted(); skipped.push(file.name); }
+        catch (error) { signal.throwIfAborted(); reason ??= failureCode(error); skipped.push(file.name); }
       } else skipped.push(file.name);
       progress((i + 1) / files.length);
     }
     signal.throwIfAborted();
-    return { added, skipped };
+    return { added, skipped, reason };
   } catch (error) {
     for (const photo of added) photo.preview.width = 0;
     throw error;

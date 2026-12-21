@@ -6,7 +6,8 @@ import {inspectComic, comicThumbnail} from '../src/tools/comic-page-organizer/so
 import {desktopComicBudget as budget} from '../src/tools/comic-page-organizer/limits';
 import {ImageResources} from '../src/tools/image/resources';
 import {decodeChecked} from '../src/tools/image/browser-codec';
-vi.mock('../src/tools/image/browser-codec', () => ({orientedSize: (info: {width: number; height: number; orientation: number}) => info.orientation >= 5 ? {width: info.height, height: info.width} : {width: info.width, height: info.height}, decodeChecked: vi.fn(async (_blob, info) => ({width: info.orientation >= 5 ? info.height : info.width, height: info.orientation >= 5 ? info.width : info.height})), toBlob: vi.fn()}));
+vi.mock('../src/tools/image/browser-codec', async importOriginal => ({
+  ...await importOriginal<typeof import('../src/tools/image/browser-codec')>(), decodeChecked: vi.fn(async (_blob, info) => ({width: info.orientation >= 5 ? info.height : info.width, height: info.orientation >= 5 ? info.width : info.height})), toBlob: vi.fn()}));
 const load = (name: string) => inspectComic(new File([readFileSync(`tests/fixtures/images/${name}`)], name), budget.input);
 it('does not decode on container intake and rejects malformed files', async () => {
   vi.mocked(decodeChecked).mockClear(); await load('static.jpg'); expect(decodeChecked).not.toHaveBeenCalled();

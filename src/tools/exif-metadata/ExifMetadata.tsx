@@ -1,3 +1,5 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { imagePicker } from '../image/formats';
 import { useEffect, useRef, useState } from 'react';
 import WorkbenchShell from '../../workbench/WorkbenchShell';
 import { Button } from '../../ui/Button';
@@ -12,6 +14,7 @@ import { SourcePreview } from './SourcePreview';
 import type { ToolProps } from '../types';
 import notice from './exifr.NOTICE.txt?url';
 
+const metadataAccept = imagePicker(['png', 'jpeg', 'webp']);
 const bytes = (value: number) => value < 1024 ** 2 ? `${(value / 1024).toFixed(1)} KB` : `${(value / 1024 ** 2).toFixed(2)} MB`;
 export default function ExifMetadata({locale}: ToolProps) {
   const t = getMetadataMessages(locale), [owner, setOwner] = useState<MetadataSession>(), [view, setView] = useState<MetadataState>(emptyMetadataState);
@@ -43,11 +46,12 @@ export default function ExifMetadata({locale}: ToolProps) {
     ...selected.before?.fields.map(field => ({key: field.key, label: t.fields[field.key], before: field.value,
       after: selected.output?.after.fields.find(item => item.key === field.key)?.value ?? t.removed, private: field.private})) ?? [],
   ] : [];
+  useImagePaste(owner ? files => mutate(() => owner.add(files)) : undefined, metadataAccept);
   return <WorkbenchShell mode="form" formWidth="wide" labels={{parameters: t.details, main: t.title, toolbar: t.tasks, close: t.clear, showParameters: t.details, hideParameters: t.details, showTools: t.tasks, hideTools: t.tasks}}>
     <link rel="license" href={notice}/>
     <div data-exif-metadata className={s.stack}>
       <div className={[hasFiles ? s.intake : s.emptyIntake].filter(Boolean).join(' ')}>
-        <FileDropzone id="metadata-source" label={hasFiles ? t.append : t.pick} hint={hasFiles ? undefined : 'JPEG / PNG / WebP'} disabled={!owner} multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" appearance={hasFiles ? 'compact' : 'expanded'} issueMessages={{type: t.inputError, count: t.inputError, size: t.inputError}} onFilesReceived={files => mutate(() => owner?.add(files))}/>
+        <FileDropzone id="metadata-source" label={hasFiles ? t.append : t.pick} hint={hasFiles ? undefined : 'JPEG / PNG / WebP'} disabled={!owner} multiple accept={metadataAccept} appearance={hasFiles ? 'compact' : 'expanded'} issueMessages={{type: t.inputError, count: t.inputError, size: t.inputError}} onFilesReceived={files => mutate(() => owner?.add(files))}/>
         <input type="file" hidden multiple ref={node => {folderInput.current = node; node?.setAttribute('webkitdirectory', '');}} aria-label={t.folder} onChange={event => {const input = event.currentTarget; try {const files = Array.from(input.files ?? []); mutate(() => owner?.add(sortedFolderFiles(files)));} finally {input.value = '';}}}/>
         <Button variant="ghost" className={s.action} disabled={!owner || folderSupported === false} onClick={() => folderInput.current?.click()}>{t.folder}</Button>
         {hasFiles && <Button variant="ghost" className={s.action} onClick={() => mutate(() => owner?.clear())}>{t.clear}</Button>}

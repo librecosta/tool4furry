@@ -436,7 +436,7 @@ it('validates and regenerates the seed for randomized artwork', () => {
   expect(field('Seed').value).not.toBe('1024');
 });
 
-it('keeps the halftone source on cancel and applies an imported image without discarding adjustments', async () => {
+it('keeps the halftone source on cancel and a failed import without discarding adjustments', async () => {
   renderStudio();
   fireEvent.click(button('Image halftone'));
   const actions = within(screen.getByRole('group', { name: 'Halftone actions' }));
@@ -465,17 +465,12 @@ it('keeps the halftone source on cancel and applies an imported image without di
     fireEvent.change(picker().getByLabelText('Local image file'), { target: { files: [file] } });
   });
   expect(screen.queryByRole('dialog', { name: 'Choose an image asset' })).toBeNull();
-  expect(mountains.disabled).toBe(false);
+  expect(mountains.disabled).toBe(true);
 
   fireEvent.click(settings);
   expect(card().getByText('The selected image is empty.')).toBeTruthy();
-  expect(card().getByRole<HTMLButtonElement>('combobox', { name: 'Image fit' }).disabled).toBe(false);
-  expect(brightness().getAttribute('aria-valuenow')).toBe(adjusted);
-  fireEvent.click(settings);
-  fireEvent.click(mountains);
-  fireEvent.click(settings);
-  expect(mountains.disabled).toBe(true);
   expect(card().getByRole<HTMLButtonElement>('combobox', { name: 'Image fit' }).disabled).toBe(true);
+  expect(brightness().getAttribute('aria-valuenow')).toBe(adjusted);
 });
 
 it('keeps a customized background when changing styles and restores it on reset', () => {

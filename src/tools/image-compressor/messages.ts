@@ -11,7 +11,7 @@ export function getCompressorMessages(locale: Locale) {
     append: t('image-compressor.append'),
     limits: t('image-compressor.limits'),
     perFile: t('image-compressor.perFile'),
-    limitText: t('image-compressor.limitText'),
+    limitText: t('image.intake'),
     settings: t('image-compressor.settings'),
     parameterModes: t('image-compressor.parameterModes'),
     quick: t('image-compressor.quick'),

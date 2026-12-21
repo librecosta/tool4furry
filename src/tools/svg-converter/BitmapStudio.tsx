@@ -1,3 +1,5 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { FirstFrame } from '../image/IntakeNotice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CopyIcon, DownloadSimpleIcon, FileArrowUpIcon, ImageIcon } from '@phosphor-icons/react';
 import { SegmentedControl } from '../../ui/SegmentedControl';
@@ -129,7 +131,9 @@ export default function BitmapStudio({ embed, locale, t, limits, nameOutput }: {
     });
   };
 
+  useImagePaste(imported.busy ? undefined : ([file]) => load(file));
   return <div className={s.stack} data-svg-bitmap={embed ? 'embed' : 'vectorize'}>
+    <FirstFrame locale={locale} active={!!source?.info.firstFrame} />
     {!input ? <div className={s.drop}>
       <Picker locale={locale} accept={imageAccept} multiple={false} disabled={imported.busy} onFiles={files => load(files[0])}/>
       {imported.busy && <p role="status">{t("svg-converter.validatingAndDecodingImage")}</p>}

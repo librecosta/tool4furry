@@ -18,6 +18,17 @@ beforeEach(() => {vi.mocked(acceptImage).mockImplementation(async f => {if (f.na
 afterEach(() => {sessions.splice(0).forEach(session => session.dispose()); vi.useRealTimers();});
 
 describe('comic page ownership and ordering', () => {
+  it('does not report a large archive when all candidates failed validation', async () => {
+    const session = create();
+    session.add([file('broken.png')]);
+    await flush();
+    expect(session.archiveBytes()).toBe(0);
+    session.add([file('valid.png')]);
+    await flush();
+    expect(session.archiveBytes()).toBeGreaterThan(0);
+    expect(session.archiveBytes()).toBeLessThan(zipOutputBytes);
+  });
+
   it('naturally sorts filenames and folder paths with stable duplicate ties', () => {
     const a = file('page2.png'), b = file('page2.png');
     expect(naturalPages([file('page10.png'), b, file('page1.png'), a].map(file => ({file}))).map(item => item.file)).toEqual([expect.objectContaining({name: 'page1.png'}), b, a, expect.objectContaining({name: 'page10.png'})]);
@@ -57,7 +68,7 @@ describe('comic page ownership and ordering', () => {
   });
   it('rejects unsupported/over-budget inputs while valid files and later validation continue', async () => {
     const session = create({...limits, files: 2, bytes: 20, totalBytes: 30});
-    session.add([new File(['bad'], 'bad.txt', {type: 'text/plain'}), file('large.png', 'x'.repeat(21)), file('broken.png', 'x'), file('valid.png', 'x'), file('extra.png', 'x')]); await flush();
+    session.add([Object.assign(new File(['bad'], 'bad.txt', {type: 'text/plain'}), {webkitRelativePath: 'folder/bad.txt'}), file('large.png', 'x'.repeat(21)), file('broken.png', 'x'), file('valid.png', 'x'), file('extra.png', 'x')]); await flush();
     expect(session.snapshot().intake).toMatchObject({accepted: 2, rejected: {type: 1, size: 1, count: 1}});
     expect(session.snapshot().pages.map(page => page.status)).toEqual(['error', 'ready']);
     const result = await session.pack('zip'); expect(result).toBeDefined();

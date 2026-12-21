@@ -13,7 +13,7 @@ import {
 } from './types';
 import { avifOutputLimits, type ImageLimits } from './limits';
 import { cleanImageMetadata } from './metadata';
-import { inspectAvif, qualifyCanvasAvif } from './inspect-avif';
+import { inspectBmff, qualifyCanvasAvif } from './inspect-avif';
 import { supportsAvifEncoding, type AvifEncoder } from './avif-encoder';
 import { sourceAuthorship, attachAuthorship, verifyAuthorshipOutput, type Authorship } from './authorship';
 
@@ -37,7 +37,7 @@ export async function decodeChecked(
   try {
     bitmap = await resources.bitmap(blob);
   } catch {
-    throw new ImageFailure('decode');
+    throw new ImageFailure(info.format === 'heif' ? 'heif' : 'decode');
   }
   const size = orientedSize(info);
   if (bitmap.width !== size.width || bitmap.height !== size.height) {
@@ -50,16 +50,33 @@ export async function readImageSource(
   file: File,
   limits: ImageLimits = imageBudget,
 ): Promise<ImageSource> {
-  const info = await inspectImage(file, limits.bytes, limits);
-  const blob = file.slice(0, file.size, mime[info.format]);
-  return { file, info, blob, ...orientedSize(info) };
+  return { file, ...await readStill(file, limits) };
 }
+
+export async function readStill(file: Blob, limits: ImageLimits) {
+  const info = await inspectImage(file, limits.bytes, limits, undefined, true);
+  const type = info.format === 'heif' && file instanceof File && file.name.toLowerCase().endsWith('.heic') ? 'image/heic' : mime[info.format];
+  const blob = file.slice(0, file.size, type);
+  if (!info.firstFrame) return { info, blob, ...orientedSize(info) };
+  // Freeze once so <img>, workers, previews and same-format delivery agree.
+  const { firstFrame } = await import('./first-frame');
+  const frame = await firstFrame(blob, info, limits);
+  return { info: { ...info, format: 'png' as const }, blob: frame, ...orientedSize(info) };
+}
+// Lossless metadata operations must inspect the original, never a flattened animation.
+async function metadataSource(file: File, limits: ImageLimits): Promise<ImageSource> {
+  const info = await inspectImage(file, limits.bytes, limits);
+  if (!['png', 'jpeg', 'webp'].includes(info.format)) throw new ImageFailure('unsupported');
+  return { file, info, blob: file.slice(0, file.size, mime[info.format]), ...orientedSize(info) };
+}
+
 export async function acceptImage(
   file: File,
   resources: ImageResources,
   limits: ImageLimits = imageBudget,
+  mode: 'still' | 'metadata' = 'still',
 ): Promise<ImageSource> {
-  const source = await readImageSource(file, limits);
+  const source = mode === 'metadata' ? await metadataSource(file, limits) : await readImageSource(file, limits);
   const bitmap = await decodeChecked(source.blob, source.info, resources, limits);
   resources.close(bitmap);
   return source;
@@ -115,7 +132,7 @@ export async function validateOutput(
     // Source byte guard is not an output size promise: a JPEG can become a larger PNG.
     const cleaned = format === 'avif' ? {
       blob,
-      info: await inspectAvif(blob, { ...limits, ...avifOutputLimits }, true),
+      info: await inspectBmff(blob, { ...limits, ...avifOutputLimits }, true),
     } : authorship ? await verifyAuthorshipOutput(blob, format, authorship, limits) : await cleanImageMetadata(
       blob,
       limits.pixels * 5 + 1024 * 1024,

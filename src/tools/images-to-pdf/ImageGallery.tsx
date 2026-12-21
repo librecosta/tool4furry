@@ -1,3 +1,5 @@
+import { intakeError } from '../image/IntakeNotice';
+import { failureCode } from '../image/types';
 import { translate } from '../../i18n/runtime';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -16,7 +18,7 @@ function Thumbnail({page, locale}: {page: ImagePage; locale: Locale}) {
   const available = page.url && failed !== page.url;
   return <>
     {(!available || loaded !== page.url) && <div className={s.placeholder}><FileImageIcon size={24} aria-hidden /><span>
-      {page.status === 'error' ? errorText(page.error, locale) : page.thumbnailError || failed === page.url && !!page.url ? translate(locale, "images-to-pdf.thumbnailUnavailableYouCanStillTryThe") : translate(locale, "images-to-pdf.loadingImage")}
+      {page.status === 'error' ? intakeError(locale, failureCode(page.error)) ?? errorText(page.error, locale) : page.thumbnailError || failed === page.url && !!page.url ? translate(locale, "images-to-pdf.thumbnailUnavailableYouCanStillTryThe") : translate(locale, "images-to-pdf.loadingImage")}
     </span></div>}
     {available && <img src={page.url} alt={page.file.name} loading="lazy" decoding="async" draggable={false} className={s.image} data-loading={loaded !== page.url || undefined} onLoad={() => setLoaded(page.url)} onError={() => setFailed(page.url)} />}
   </>;

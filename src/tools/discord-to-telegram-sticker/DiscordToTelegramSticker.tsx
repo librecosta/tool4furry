@@ -1,3 +1,5 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { stickerAccept as accept } from '../image/formats';
 import { useEffect, useReducer, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { ArrowRightIcon, FolderOpenIcon, TrashIcon } from '@phosphor-icons/react';
 import { localizedPath, type Locale } from '../../i18n/locale';
@@ -25,7 +27,6 @@ import { DiscordStickerSession, type DiscordEntry } from './session';
 import s from './DiscordToTelegramSticker.module.scss';
 
 const targets = ['sticker', 'emoji', 'icon'] as const;
-const accept = 'image/*,.apng,.avif,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm';
 const example = '<a:wave:661970504755970058>\nhttps://cdn.discordapp.com/stickers/883486529794748497.png';
 const noSelection = new Set<number>();
 const laneLabels = { static: 'discord-to-telegram-sticker.static', animation: 'discord-to-telegram-sticker.animation' } as const;
@@ -126,6 +127,7 @@ export default function DiscordToTelegramSticker({ region, locale }: ToolProps) 
     converter.addResources(parsed.resources);
   };
 
+  useImagePaste(files => converter.addFiles(files), accept);
   return <section className={shared.shell} aria-labelledby="tool-heading" data-discord-sticker>
     {animation.view.items.length > 0 && <><link rel="license" href={mediaNotice} /><link rel="license" href={animationNotice} /></>}
     <form className={s.intake} onSubmit={event => { event.preventDefault(); convert(); }}>

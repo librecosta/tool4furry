@@ -1,3 +1,6 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { FirstFrame } from '../image/IntakeNotice';
+import { imageHint } from '../image/formats';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ToolProps } from '../types';
 import WorkbenchShell from '../../workbench/WorkbenchShell';
@@ -143,6 +146,7 @@ export default function ImageConverter({ locale }: ToolProps) {
     main: t.settings,
     toolbar: '',
   };
+  useImagePaste(session ? files => session.add(files) : undefined);
   return (
     <WorkbenchShell mode="form" formWidth="wide" labels={labels}>
       <div
@@ -156,11 +160,12 @@ export default function ImageConverter({ locale }: ToolProps) {
           className={[form.fileWorkspace, hasTasks && form.leading].filter(Boolean).join(' ')}
         >
           <div className={[form.fileIntake, hasTasks && form.compactIntake].filter(Boolean).join(' ')}>
+            <FirstFrame locale={locale} active={view.tasks.some(item => !!item.source?.info.firstFrame)} />
             <FileDropzone
               id="converter-source"
               appearance={hasTasks ? 'compact' : 'expanded'}
               label={hasTasks ? t.addImages : t.pick}
-              hint={!hasTasks ? `PNG / JPEG / WebP / AVIF · ${t.local}` : undefined}
+              hint={!hasTasks ? `${imageHint} · ${t.local}` : undefined}
               multiple
               accept={imageAccept}
               disabled={!session}

@@ -6,7 +6,7 @@ import { avifOutputLimits, desktopImageLimits, type ImageLimits } from '../image
 import type { AvifEncoder } from '../image/avif-encoder';
 import { qualifyCanvasAvif } from '../image/inspect-avif';
 import { ImageResources } from '../image/resources';
-import { mime, type ImageFormat, type ImageSource } from '../image/types';
+import { failureCode, mime, type ImageFormat, type ImageSource } from '../image/types';
 
 export interface Size { width: number; height: number }
 export type RasterFormat = ImageFormat | 'ico';
@@ -15,7 +15,7 @@ export const outputByteLimit = 256 * MiB;
 export const icoSizes = [16, 32, 48, 64, 128, 256] as const;
 export type IconSize = (typeof icoSizes)[number];
 const icoMime = 'image/x-icon';
-export const imageAccept = '.png,.jpg,.jpeg,.webp,.avif,image/png,image/jpeg,image/webp,image/avif';
+export { imageAccept } from '../image/formats';
 export const svgMime = 'image/svg+xml';
 
 export function outputSize(width: number, height: number, pixelLimit = rasterLimits.pixels, edge = rasterLimits.edge): Size {
@@ -178,7 +178,13 @@ export async function renderIco(svg: StaticSvg, sizes: IconSize[], signal: Abort
 
 export async function readBitmap(file: File, limits: ImageLimits) {
   try { return await acceptImage(file, new ImageResources(), limits); }
-  catch { return fail("svg-converter.couldNotImportTheImageChooseA"); }
+  catch (error) {
+    const code = failureCode(error);
+    if (code === 'heif') return fail('image.heif');
+    if (code === 'dimensions') return fail('image.dimensions');
+    if (code === 'animated') return fail('image.animated');
+    return fail("svg-converter.couldNotImportTheImageChooseA");
+  }
 }
 
 export function dataUrl(blob: Blob) {

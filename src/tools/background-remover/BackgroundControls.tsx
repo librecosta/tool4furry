@@ -1,3 +1,4 @@
+import { imageAccept } from '../image/formats';
 import { lazy, Suspense, useId, useRef, useState } from 'react';
 import { CaretRightIcon, CheckerboardIcon, EyedropperIcon, ImagesIcon } from '@phosphor-icons/react';
 import type { CreativeAsset } from '../../assets/creative';
@@ -103,9 +104,9 @@ export function BackgroundControls({ t, locale, background, draft, invalidHex, o
       min={1} max={80} unit=" px" disabled={disabled} accent="lavender" onValueChange={radius => onDraft({ kind: 'blur', radius })} />}
     {kind === 'image' && <>
       <FileDropzone label={t(photo ? 'background-remover.replace' : 'background-remover.openBackground')}
-        appearance="condensed" accent="lavender" accept="image/*" disabled={disabled}
+        appearance="condensed" accent="lavender" accept={imageAccept} disabled={disabled}
         issueMessages={{ type: t('general.unsupportedFileType'), size: t('general.fileIsTooLarge'), count: t('general.tooManyFiles') }}
-        onFilesSelected={([file]) => onImage(file, fit)} />
+        onFilesReceived={([file]) => { if (file) onImage(file, fit); }} />
       {photo && <span className={s.backgroundFile} title={photo.file.name}>{photo.file.name}</span>}
       <Button ref={assetButton} variant="ghost" size="sm" className={s.assetButton} aria-haspopup="dialog"
         disabled={disabled} onClick={() => setAssetsOpen(true)}>
@@ -117,7 +118,7 @@ export function BackgroundControls({ t, locale, background, draft, invalidHex, o
         onValueChange={value => { if (photo) onFit(value); else setNewImageFit(value); }} />
       {assetsOpen !== undefined && <Suspense fallback={null}>
         <CreativeAssetPicker open={assetsOpen} onOpenChange={setAssetsOpen} locale={locale} target="canvas"
-          accept="image/*" finalFocus={() => assetButton.current}
+          accept={imageAccept} finalFocus={() => assetButton.current}
           onSelect={asset => onImage(asset, fit)} onImport={file => onImage(file, fit)} />
       </Suspense>}
     </>}

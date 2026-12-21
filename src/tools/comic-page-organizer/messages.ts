@@ -10,7 +10,7 @@ export function getComicMessages(locale: Locale) {
     folder: t('comic-page-organizer.folder'),
     folderUnavailable: t('comic-page-organizer.folderUnavailable'),
     details: t('comic-page-organizer.details'),
-    limits: t('comic-page-organizer.limits'),
+    limits: t('image.intake'),
     original: t('comic-page-organizer.original'),
     pages: t('comic-page-organizer.pages'),
     select: t('comic-page-organizer.select'),

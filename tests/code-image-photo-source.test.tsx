@@ -30,7 +30,7 @@ it('uses one decoder, preserves the old photo on failure, and closes replaced bi
   const fetchAsset = vi.fn().mockResolvedValueOnce(new Response('Unavailable', { status: 503 }))
     .mockResolvedValueOnce(new Response('AVIF', { headers: { 'content-type': 'image/avif' } }));
   vi.stubGlobal('fetch', fetchAsset);
-  decode.mockResolvedValueOnce(local).mockResolvedValueOnce(builtIn);
+  decode.mockResolvedValueOnce({ bitmap: local, firstFrame: false }).mockResolvedValueOnce({ bitmap: builtIn, firstFrame: false });
   const loaded = vi.fn();
   const { result, unmount } = renderHook(() => useLocalPhoto('en', loaded));
   await act(() => result.current.load({ file }));
@@ -56,8 +56,8 @@ it('aborts superseded requests and discards late decodes after a switch or reset
   let finishFetch!: (response: Response) => void;
   const fetchAsset = vi.fn(() => new Promise<Response>(resolve => { finishFetch = resolve; }));
   vi.stubGlobal('fetch', fetchAsset);
-  decode.mockImplementationOnce(() => new Promise(resolve => { finishDecode = resolve; }))
-    .mockResolvedValueOnce(latest);
+  decode.mockImplementationOnce(() => new Promise(resolve => { finishDecode = bitmap => resolve({ bitmap, firstFrame: false }); }))
+    .mockResolvedValueOnce({ bitmap: latest, firstFrame: false });
   const loaded = vi.fn();
   const { result } = renderHook(() => useLocalPhoto('en', loaded));
   let first!: Promise<void>, inFlight!: Promise<void>;
@@ -76,7 +76,7 @@ it('aborts superseded requests and discards late decodes after a switch or reset
   expect(loaded).toHaveBeenCalledTimes(1);
   let afterReset!: Promise<void>;
   const resetLate = bitmap(11, 17);
-  decode.mockImplementationOnce(() => new Promise(resolve => { finishDecode = resolve; }));
+  decode.mockImplementationOnce(() => new Promise(resolve => { finishDecode = bitmap => resolve({ bitmap, firstFrame: false }); }));
   act(() => { afterReset = result.current.load({ file }); });
   act(() => result.current.clear());
   await act(async () => { finishDecode(resetLate); await afterReset; });

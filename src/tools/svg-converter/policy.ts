@@ -1,6 +1,6 @@
 import { parse, generate, walk, type CssNode, type Declaration } from 'css-tree';
 import { inspectImage } from '../image/inspect-image';
-import { mime } from '../image/types';
+import { formats, mime } from '../image/types';
 import { fail, MiB } from '../general/bounds';
 
 export const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -225,7 +225,7 @@ async function validateResources(ctx: Context, signal?: AbortSignal) {
     fail("svg-converter.svgCannotBeProcessedTooManyEmbedded");
   for (const url of ctx.images) {
     signal?.throwIfAborted();
-    const format = (Object.keys(mime) as (keyof typeof mime)[]).find(key => url.startsWith('data:' + mime[key] + ';base64,'));
+    const format = formats.find(key => url.startsWith('data:' + mime[key] + ';base64,'));
     if (!format || url.length > embeddedImageLimit * 4 / 3 + 32)
       return fail("svg-converter.svgCannotBeProcessedOnlyBoundedEmbedded");
     const data = dataBytes(url, mime[format]);

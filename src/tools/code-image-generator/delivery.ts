@@ -1,6 +1,8 @@
 import { batchTime } from '../file-naming';
 import { fail, MiB } from '../general/bounds';
-import { inspectImage } from '../image/inspect-image';
+import { readStill, decodeChecked } from '../image/browser-codec';
+import { ImageResources } from '../image/resources';
+import { ImageFailure } from '../image/types';
 import { languageForFile, type OutputFormat } from './settings';
 
 export const maxSourceBytes = 12 * MiB;
@@ -43,14 +45,12 @@ export async function readCode(file: File) {
 
 export async function readBackground(file: Blob) {
   try {
-    const info = await inspectImage(file, backgroundLimits.bytes, backgroundLimits);
-    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    const width = info.orientation >= 5 ? info.height : info.width;
-    const height = info.orientation >= 5 ? info.width : info.height;
-    if (bitmap.width === width && bitmap.height === height && (info.format !== 'webp' || info.orientation === 1)) return bitmap;
-    bitmap.close();
-  } catch {
-    // Report one actionable message for unsupported formats, decoding and limits.
+    const { info, blob } = await readStill(file, backgroundLimits);
+    const bitmap = await decodeChecked(blob, info, new ImageResources(), backgroundLimits);
+    return { bitmap, firstFrame: !!info.firstFrame };
+  } catch (error) {
+    if (error instanceof ImageFailure && error.code === 'heif') fail('image.heif');
+    if (error instanceof ImageFailure && error.code === 'dimensions') fail('image.dimensions');
+    fail("code-image-generator.couldNotReadTheBackgroundUseA");
   }
-  fail("code-image-generator.couldNotReadTheBackgroundUseA");
 }

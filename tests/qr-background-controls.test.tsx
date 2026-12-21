@@ -15,6 +15,7 @@ installTestMessages([qrCodeGeneratorMessages, uiCreativeAssetsMessages]);
 
 const emptyBackground: QrBackground = { base: 'solid', photo: null };
 const source: ReturnType<typeof useQrBackground> = {
+  firstFrame: undefined,
   status: 'idle', error: undefined, photo: undefined, selectLocal: vi.fn(), clearLocal: vi.fn(), retry: undefined,
 };
 

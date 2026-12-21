@@ -1,5 +1,5 @@
 import {
-  acceptImage,
+  readImageSource,
   decodeChecked,
   encodeRenderedImage,
   toBlob,
@@ -22,7 +22,7 @@ export async function loadSource(
   resources: ImageResources,
   limits: ImageLimits,
 ) {
-  const source = await acceptImage(file, resources, limits);
+  const source = await readImageSource(file, limits);
   return { source, preview: await previewSource(source, resources, limits) };
 }
 export async function previewSource(

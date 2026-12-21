@@ -46,11 +46,11 @@ export function QrImageActions({ locale, body, source, onBody, container }: Prop
   }
 
   function selectLocal(file: File) {
-    source.setLocalFile(file);
-    onBody({ ...body, source: { kind: 'local' } });
+    source.setLocalFile(file, () => onBody({ ...body, source: { kind: 'local' } }));
   }
 
   return <>
+    {source.firstFrame && <small role="status">{t("image.firstFrame")}</small>}
     <IconButton size="compact" label={mountainsLabel} title={mountainsLabel} variant="ghost"
       disabled={body.source.kind === 'mountains'} onClick={useMountains}>
       <MountainsIcon size={20} aria-hidden />
@@ -81,7 +81,7 @@ export function QrImageSettings({ locale, body, source, onBody }: Props) {
   ] as const;
 
   return <div className={styles.controls}>
-    {source.status === 'error' && <div className={styles.sourceError}>
+    {source.error && <div className={styles.sourceError}>
       <ErrorText error={source.error} />
       {source.retry && <Button size="sm" variant="ghost" onClick={source.retry}>{t("qr-code-generator.retry")}</Button>}
     </div>}

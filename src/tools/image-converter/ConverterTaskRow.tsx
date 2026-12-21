@@ -1,3 +1,4 @@
+import { rasterFormats } from '../image/formats';
 import { useEffect, useState } from 'react';
 import { FileTaskRow, type FileTaskItem } from '../../ui/FileTaskList';
 import { ImageTaskMedia } from '../image/ImageTaskMedia';
@@ -57,7 +58,7 @@ export function ConverterTaskRow({
       <ImageTaskMedia source={sourceUrl} output={output ? resultUrl : undefined} checking={task.status === 'validating'} labels={t} />
     ),
     metadata: source
-      ? `${source.info.format.toUpperCase()} · ${source.width}×${source.height} · ${formatBytes(task.file.size)}`
+      ? `${rasterFormats[source.info.firstFrame ?? source.info.format].name} · ${source.width}×${source.height} · ${formatBytes(task.file.size)}`
       : formatBytes(task.file.size),
     output: output
       ? `${output.mime.replace('image/', '').toUpperCase()} · ${output.width}×${output.height} · ${formatBytes(output.bytes)} (${output.bytes - task.file.size >= 0 ? '+' : ''}${formatBytes(output.bytes - task.file.size)})`

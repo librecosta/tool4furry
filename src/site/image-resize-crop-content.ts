@@ -15,7 +15,7 @@ export const imageResizeCropContent = {
       '**预览与下载：** 查看原图与处理效果，单张图片可以直接下载；批量结果支持逐张下载或打包为 ZIP。',
     ],
     limitations: [
-      '支持 PNG、JPEG、WebP 和部分静态 AVIF 图片导入，可导出 PNG、JPEG 或 WebP。暂不支持动画图片，以及部分 HDR、高位深等特殊图片。',
+      '支持 PNG、JPEG、WebP、BMP、GIF 和 8 位 SDR AVIF。HEIC/HEIF 需浏览器支持。可读取的动画仅使用首帧。',
       '批量缩放会保留每张图片的完整画面和原有比例，不会自动裁剪。需要调整构图时，请使用单张编辑。',
       '文件数量、大小及分辨率存在处理限制，具体可在工具内查看。放大图片不会增加原有的画面细节。',
       '默认清理常见的来源隐私元数据，例如拍摄位置和设备信息，但不保证清除所有隐藏信息或保留全部原始色彩信息。',
@@ -71,7 +71,7 @@ export const imageResizeCropContent = {
       '**Preview and download:** Compare original images with their results. Download images individually or save successfully processed files together as a ZIP.',
     ],
     limitations: [
-      'Import PNG, JPEG, WebP and supported static AVIF images. Export to PNG, JPEG or WebP. Animated images and some HDR or high-bit-depth formats are not supported.',
+      'PNG, JPEG, WebP, BMP, GIF and 8-bit SDR AVIF. HEIC/HEIF requires browser support. Supported animations use only the first frame.',
       "Batch resizing preserves each image's full frame and aspect ratio without cropping. Use single-image editing when you need to adjust the composition.",
       'Limits apply to file count, file size and resolution. See the tool for details. Enlarging an image does not restore missing detail.',
       'Common source metadata, such as location and camera information, is removed by default. Complete removal of hidden information or exact preservation of original color data cannot be guaranteed.',

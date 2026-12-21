@@ -46,7 +46,7 @@ describe('bounded static image inspection', () => {
     ['animated.webp', 'animated'],
     ['truncated.png', 'corrupt'],
     ['empty.png', 'empty'],
-    ['unsupported.gif', 'unsupported'],
+    ['unsupported.gif', 'corrupt'],
     ['over-edge.png', 'dimensions'],
     ['over-pixels.png', 'dimensions'],
   ])('rejects %s before decode', async (name, code) => {

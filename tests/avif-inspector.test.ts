@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { inspectImage } from '../src/tools/image/inspect-image';
-import { inspectAvif, qualifyCanvasAvif } from '../src/tools/image/inspect-avif';
+import { inspectBmff, qualifyCanvasAvif } from '../src/tools/image/inspect-avif';
 import { desktopImageLimits, mobileImageLimits } from '../src/tools/image/limits';
 
 const fixture = async (name: string) => new Blob([await readFile(new URL(`./fixtures/images/avif/${name}.avif`, import.meta.url))]);
@@ -9,24 +9,25 @@ const modify = async (blob: Blob, fn: (a: Buffer) => void) => { const a = Buffer
 describe('restricted static SDR AVIF containers + real reduced-still AV1 sequence', () => {
   it.each(['encoder-sdr', 'encoder-alpha'])('qualifies known Canvas sRGB %s without encoding or changing AV1 bytes', async name => {
     const raw = await fixture(name);
-    await expect(inspectImage(raw)).rejects.toMatchObject({ code: 'avifVariant' });
+    await expect(inspectImage(raw)).resolves.toMatchObject({ format: 'avif' });
+    await expect(inspectBmff(raw, desktopImageLimits, true)).rejects.toMatchObject({ code: 'avifVariant' });
     const blob = await qualifyCanvasAvif(raw, desktopImageLimits);
     const info = await inspectImage(blob, desktopImageLimits.bytes, desktopImageLimits);
     expect(info.format).toBe('avif'); expect(info.orientation).toBe(1);
     expect((await blob.arrayBuffer()).byteLength).toBe(raw.size);
     const a = Buffer.from(await raw.arrayBuffer()), b = Buffer.from(await blob.arrayBuffer());
     expect(a.subarray(a.indexOf('mdat') + 4)).toEqual(b.subarray(b.indexOf('mdat') + 4));
-    await expect(inspectAvif(blob, desktopImageLimits, true)).resolves.toEqual(info);
+    await expect(inspectBmff(blob, desktopImageLimits, true)).resolves.toEqual(info);
   });
   it('accepts bounded EXIF/XMP source items; rejects them as an output privacy proof', async () => {
     const b = await fixture('private');
     expect(await inspectImage(b)).toMatchObject({ format: 'avif', width: 256, height: 160, orientation: 1 });
-    await expect(inspectAvif(b, desktopImageLimits, true)).rejects.toMatchObject({ code: 'avifVariant' });
+    await expect(inspectBmff(b, desktopImageLimits, true)).rejects.toMatchObject({ code: 'avifVariant' });
   });
   it('reads container rotation exactly once and refuses output transforms', async () => {
     const b = await fixture('rotated');
     expect(await inspectImage(b)).toMatchObject({ width: 256, height: 160, orientation: 6 });
-    await expect(inspectAvif(b, desktopImageLimits, true)).rejects.toBeDefined();
+    await expect(inspectBmff(b, desktopImageLimits, true)).rejects.toBeDefined();
   });
   it('refuses real multi-frame AVIF instead of decoding only its first frame', async () => {
     await expect(inspectImage(await fixture('animated'))).rejects.toMatchObject({ code: 'animated' });
@@ -46,7 +47,9 @@ describe('restricted static SDR AVIF containers + real reduced-still AV1 sequenc
         if (kind === 'unknown-obu') a[a.indexOf('mdat') + 4] = 0x2a;
         if (kind === 'bad-extent') a.writeUInt32BE(1, a.indexOf('iloc') + 18);
       });
-      await expect(inspectImage(bad)).rejects.toBeDefined();
+      await expect(inspectBmff(bad, desktopImageLimits, true)).rejects.toBeDefined();
+      if (kind !== 'no-still-sequence' && kind !== 'unknown-obu')
+        await expect(inspectImage(bad)).rejects.toBeDefined();
     },
   );
   it('uses the caller budget before decoding or allocating RGBA', async () => {

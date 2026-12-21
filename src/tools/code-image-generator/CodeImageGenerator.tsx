@@ -1,3 +1,4 @@
+import { imageAccept } from '../image/formats';
 import { translator } from '../../i18n/runtime';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { EditorState } from '@codemirror/state';
@@ -422,7 +423,7 @@ export default function CodeImageGenerator({ locale }: ToolProps) {
           onOpenChange={open => setPicker(previous => previous && { ...previous, open })}
           onSelect={asset => applyCreativeAsset(picker.target, asset)}
           onImport={file => { void (picker.target === 'canvas' ? canvasInput : windowInput).load({ file }); }}
-          accept="image/png,image/jpeg,image/webp,image/avif" container={fullscreen ? root.current : undefined}
+          accept={imageAccept} container={fullscreen ? root.current : undefined}
           finalFocus={() => pickerOpener.current?.isConnected ? pickerOpener.current :
             root.current?.querySelector<HTMLElement>('[data-code-stage]') ?? null} />
       </Suspense>}

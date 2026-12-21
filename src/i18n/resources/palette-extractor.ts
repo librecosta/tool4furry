@@ -66,7 +66,6 @@ export const en = {
   "palette-extractor.exportError": "The image could not be drawn or verified. Check that fonts have loaded and try again.",
   "palette-extractor.copyError": "Clipboard access is unavailable. Select and copy the HEX text instead.",
   "palette-extractor.empty": "Add an image to discover its colors.",
-  "palette-extractor.limits": "Static PNG, JPEG, WebP and supported AVIF. One image at a time.",
   "palette-extractor.fileDetails": "Supported formats & limits"
 } as const;
 
@@ -138,7 +137,6 @@ const zh = {
   "palette-extractor.exportError": "无法绘制或验证图片，请确认字体已加载后重试。",
   "palette-extractor.copyError": "无法访问剪贴板，请选中色值文字后复制。",
   "palette-extractor.empty": "添加图片，发现作品中的配色。",
-  "palette-extractor.limits": "静态 PNG、JPEG、WebP 及受支持的 AVIF，一次处理一张图片。",
   "palette-extractor.fileDetails": "支持格式与限制"
 } as const;
 
@@ -210,7 +208,6 @@ const zhHant = {
   "palette-extractor.exportError": "無法繪製或驗證圖片，請確認字型已載入後重試。",
   "palette-extractor.copyError": "無法存取剪貼簿，請選取色值文字後複製。",
   "palette-extractor.empty": "新增圖片，發現作品中的配色。",
-  "palette-extractor.limits": "靜態 PNG、JPEG、WebP 及受支援的 AVIF，一次處理一張圖片。",
   "palette-extractor.fileDetails": "支援格式與限制",
 } as const;
 
@@ -282,7 +279,6 @@ const ja = {
   "palette-extractor.exportError": "画像を描画または検証できませんでした。フォントの読み込みを確認し、再試行してください。",
   "palette-extractor.copyError": "クリップボードを利用できません。HEX のテキストを選択してコピーしてください。",
   "palette-extractor.empty": "画像を追加して色を抽出できます。",
-  "palette-extractor.limits": "静止画の PNG、JPEG、WebP と対応する AVIF を 1 枚ずつ処理できます。",
   "palette-extractor.fileDetails": "対応形式と上限",
 } as const;
 
@@ -354,7 +350,6 @@ const ko = {
   "palette-extractor.exportError": "이미지는 도출되거나 검증되지 않았습니다. 글꼴이 로드되었는지 확인하고 다시 시도해 주세요.",
   "palette-extractor.copyError": "클립보드 접속이 불가능합니다. 대신 HEX 텍스트를 선택하고 복사합니다.",
   "palette-extractor.empty": "색을 발견하기 위해 이미지를 추가해 주세요.",
-  "palette-extractor.limits": "정적 PNG, JPEG, WebP 및 지원 AVIF. 한 번에 한 이미지.",
   "palette-extractor.fileDetails": "지원 형식 및 제한",
 } as const;
 
@@ -426,7 +421,6 @@ const es = {
   "palette-extractor.exportError": "La imagen no puede ser dibujada o verificada. Compruebe que las fuentes se han cargado y probar de nuevo.",
   "palette-extractor.copyError": "No se puede acceder al portapapeles. Selecciona y copia el código HEX.",
   "palette-extractor.empty": "Añadir una imagen para descubrir sus colores.",
-  "palette-extractor.limits": "Estatica PNG, JPEG, WebP y soportada AVIF. Una imagen a la vez.",
   "palette-extractor.fileDetails": "Formatos compatibles y límites",
 } as const;
 
@@ -498,7 +492,6 @@ const ptBR = {
   "palette-extractor.exportError": "A imagem não pôde ser desenhada ou verificada. Verifique se as fontes foram carregadas e tente novamente.",
   "palette-extractor.copyError": "A área de transferência está indisponível. Selecione e copie o código HEX.",
   "palette-extractor.empty": "Adicione uma imagem para descobrir as suas cores.",
-  "palette-extractor.limits": "PNG estático, JPEG, WebP e AVIF suportado. Uma imagem por vez.",
   "palette-extractor.fileDetails": "Formatos e limites",
 } as const;
 
@@ -570,7 +563,6 @@ const de = {
   "palette-extractor.exportError": "Das Bild konnte nicht gezeichnet oder geprüft werden. Prüfe, ob die Schriftarten geladen wurden, und versuche es erneut.",
   "palette-extractor.copyError": "Die Zwischenablage ist nicht verfügbar. Markiere und kopiere stattdessen den HEX-Text.",
   "palette-extractor.empty": "Füge ein Bild hinzu, um seine Farben zu entdecken.",
-  "palette-extractor.limits": "Statische PNG-, JPEG-, WebP- und unterstützte AVIF-Bilder. Jeweils ein Bild.",
   "palette-extractor.fileDetails": "Unterstützte Formate und Limits",
 } as const;
 
@@ -641,7 +633,6 @@ const fr = {
   "palette-extractor.exportError": "L’image n’a pas pu être dessinée ou vérifiée. Vérifiez que les polices ont été chargées et réessayez.",
   "palette-extractor.copyError": "Le presse-papiers est indisponible. Sélectionnez et copiez le code HEX.",
   "palette-extractor.empty": "Ajoutez une image pour découvrir ses couleurs.",
-  "palette-extractor.limits": "Images statiques PNG, JPEG, WebP ou AVIF compatibles. Une image à la fois.",
   "palette-extractor.fileDetails": "Formats et limites pris en charge",
   "palette-extractor.pan": "Déplacer l’image",
 } as const;
@@ -714,7 +705,6 @@ const it = {
   "palette-extractor.exportError": "L'immagine non poteva essere disegnata o verificata. Controlla se i font sono caricati e prova di nuovo.",
   "palette-extractor.copyError": "L'accesso alla clipboard non è disponibile. Selezionare e copiare invece il testo HEX.",
   "palette-extractor.empty": "Aggiungi un'immagine per scoprire i suoi colori.",
-  "palette-extractor.limits": "Statici PNG, JPEG, WebP e supportati AVIF. Una immagine alla volta.",
   "palette-extractor.fileDetails": "Formati e limiti supportati",
 } as const;
 
@@ -786,7 +776,6 @@ const nl = {
   "palette-extractor.exportError": "Het beeld kon niet worden getekend of geverifieerd. Controleer of de lettertypen zijn geladen en probeer het opnieuw.",
   "palette-extractor.copyError": "Toegang tot de clipboard is niet beschikbaar. Selecteer en kopieer de HEX-tekst in plaats daarvan.",
   "palette-extractor.empty": "Voeg een beeld toe om de kleuren te ontdekken.",
-  "palette-extractor.limits": "Statisch PNG, JPEG, WebP en ondersteund AVIF. Eén afbeelding tegelijk.",
   "palette-extractor.fileDetails": "Ondersteunde formaten en beperkingen",
 } as const;
 
@@ -858,7 +847,6 @@ const tr = {
   "palette-extractor.exportError": "Resim çizilmedi veya doğrulanamadı. Yazı tiplerinin yüklendiğini kontrol et ve tekrar dene.",
   "palette-extractor.copyError": "Klipboard erişimi mevcut değil. Bunun yerine HEX metnini seçin ve kopyalayın.",
   "palette-extractor.empty": "Renklerini keşfetmek için bir resim ekleyin.",
-  "palette-extractor.limits": "Statik PNG, JPEG, WebP ve desteklenen AVIF. Bir seferde bir resim.",
   "palette-extractor.fileDetails": "Desteklenen biçimler ve sınırlar",
 } as const;
 
@@ -930,7 +918,6 @@ const id = {
   "palette-extractor.exportError": "Gambar itu tidak bisa digambar atau diverifikasi. Periksa apakah font sudah dimuat dan coba lagi.",
   "palette-extractor.copyError": "Akses ke papan klip tidak tersedia. Pilih dan salin teks HEX.",
   "palette-extractor.empty": "Tambahkan gambar untuk menemukan warnanya.",
-  "palette-extractor.limits": "PNG statis, JPEG, WebP dan AVIF yang didukung. Satu gambar pada satu waktu.",
   "palette-extractor.fileDetails": "Format dan batas yang didukung",
 } as const;
 
@@ -1002,7 +989,6 @@ const ru = {
   "palette-extractor.exportError": "Изображение не могло быть нарисовано или проверено. Проверьте, загружен ли шрифт и попробуйте еще раз.",
   "palette-extractor.copyError": "Доступ к клипбору недоступен. Вместо этого выберите и скопируйте текст HEX.",
   "palette-extractor.empty": "Добавьте изображение, чтобы узнать его цвета.",
-  "palette-extractor.limits": "Статические PNG, JPEG, WebP и поддерживаемые AVIF. Один изображение за раз.",
   "palette-extractor.fileDetails": "Поддерживаемые форматы и ограничения",
 } as const;
 
@@ -1074,7 +1060,6 @@ const pl = {
   "palette-extractor.exportError": "Obraz nie mógł być wykonany ani zweryfikowany. Sprawdź, czy czcionki są załadowane i spróbuj jeszcze raz.",
   "palette-extractor.copyError": "Dostęp do płyty nagrywającej nie jest dostępny. Zamiast tego wybierz i skopiować tekst HEX.",
   "palette-extractor.empty": "Dodaj obraz, aby odkryć jego kolory.",
-  "palette-extractor.limits": "Statyczne PNG, JPEG, WebP i wspierane AVIF. Jeden obraz na raz.",
   "palette-extractor.fileDetails": "Wspierane formaty i ograniczenia",
 } as const;
 

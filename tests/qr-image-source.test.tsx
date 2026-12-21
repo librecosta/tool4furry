@@ -27,8 +27,8 @@ it('ignores a replaced image and reuses the active bitmap when adjustment contro
   const oldClose = vi.fn();
   const newClose = vi.fn();
   const decode = vi.mocked(decodeQrImage);
-  decode.mockImplementationOnce(() => new Promise(resolve => { resolvePrevious = resolve; }));
-  decode.mockResolvedValueOnce({ close: newClose } as unknown as ImageBitmap);
+  decode.mockImplementationOnce(() => new Promise(resolve => { resolvePrevious = bitmap => resolve({ bitmap, firstFrame: false }); }));
+  decode.mockResolvedValueOnce({ bitmap: { close: newClose } as unknown as ImageBitmap, firstFrame: false });
   const { result, rerender, unmount } = renderHook(
     ({ body }: { body: HalftoneBody }) => useQrImageSource(body, undefined, 'en'),
     { initialProps: { body: local } },
@@ -45,6 +45,13 @@ it('ignores a replaced image and reuses the active bitmap when adjustment contro
   expect(result.current.name).toBe(nextFile.name);
   rerender({ body: { ...local, brightness: 0.5, contrast: -0.25, fit: 'contain', zoom: 2 } });
   expect(decode).toHaveBeenCalledTimes(2);
+  decode.mockRejectedValueOnce(new Error('decode'));
+  const commit = vi.fn();
+  await act(async () => result.current.setLocalFile(initialFile, commit));
+  expect(commit).not.toHaveBeenCalled();
+  expect(result.current.name).toBe(nextFile.name);
+  expect(result.current.status).toBe('ready');
+  expect(newClose).not.toHaveBeenCalled();
   unmount();
   expect(newClose).toHaveBeenCalledOnce();
 });

@@ -12,7 +12,8 @@ import * as imagesToPdfMessages from '../src/i18n/resources/images-to-pdf';
 import { installTestMessages } from './fixtures/messages';
 
 installTestMessages([imagesToPdfMessages]);
-vi.mock('../src/tools/image/browser-codec', () => ({orientedSize: (i: {width:number;height:number;orientation:number}) => i.orientation >= 5 ? {width:i.height,height:i.width} : {width:i.width,height:i.height}, decodeChecked: vi.fn(async () => ({close: vi.fn()})), toBlob: vi.fn()}));
+vi.mock('../src/tools/image/browser-codec', async importOriginal => ({
+  ...await importOriginal<typeof import('../src/tools/image/browser-codec')>(), decodeChecked: vi.fn(async () => ({close: vi.fn()})), toBlob: vi.fn()}));
 const load = (name: string) => inspectComic(new File([readFileSync(`tests/fixtures/images/${name}`)], name), imagesPdfLimits);
 it('creates more than 40 real pages in order, preserving JPEG bytes, EXIF orientation and PNG alpha', async () => {
   const jpg = await load('orientation-6.jpg'), png = await load('transparent.png');

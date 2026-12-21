@@ -5,7 +5,8 @@ import {
   type ImageInfo,
 } from './types';
 import type { ImageLimits } from './limits';
-import { inspectAvif } from './inspect-avif';
+import { inspectGif, isGif } from './gif';
+import { inspectBmff } from './inspect-avif';
 
 const bad = (): never => {
   throw new ImageFailure('corrupt');
@@ -120,7 +121,7 @@ export function exifOrientation(bytes: Uint8Array): number {
   return found ?? 1;
 }
 
-async function png(r: Reader, limits: ImageLimits, visit?: Visitor): Promise<ImageInfo> {
+async function png(r: Reader, limits: ImageLimits, visit?: Visitor, still = false): Promise<ImageInfo> {
   let p = 8,
     count = 0,
     width = 0,
@@ -165,7 +166,9 @@ async function png(r: Reader, limits: ImageLimits, visit?: Visitor): Promise<Ima
       checkDimensions(width, height, limits);
     } else if (type === 'acTL') {
       if (data || length !== 8 || u32(await r.read(p + 8, 8)) === 0) bad();
-      throw new ImageFailure('animated');
+      if (!still) throw new ImageFailure('animated');
+      // An IDAT before fcTL is a poster, not frame zero. Never silently use it.
+      return { format: 'png', width, height, orientation, firstFrame: 'png' };
     } else if (type === 'fcTL' || type === 'fdAT') {
       // Animation chunks without a valid preceding acTL are not a static image.
       bad();
@@ -271,7 +274,7 @@ async function jpeg(r: Reader, limits: ImageLimits, visit?: Visitor): Promise<Im
   return bad();
 }
 
-async function webp(r: Reader, limits: ImageLimits, visit?: Visitor): Promise<ImageInfo> {
+async function webp(r: Reader, limits: ImageLimits, visit?: Visitor, still = false): Promise<ImageInfo> {
   if (u32(await r.read(4, 4), 0, true) + 8 !== r.blob.size) bad();
   let p = 12,
     count = 0,
@@ -295,12 +298,13 @@ async function webp(r: Reader, limits: ImageLimits, visit?: Visitor): Promise<Im
     if (type === 'VP8X') {
       if (count !== 1 || length !== 10) bad();
       const a = await r.read(p + 8, 10);
-      if (a[0] & 0x02) throw new ImageFailure('animated');
+      if (a[0] & 0x02 && !still) throw new ImageFailure('animated');
       if (a[0] & 0xc1 || a[1] || a[2] || a[3]) bad();
       extended = true;
       cw = u24(a, 4) + 1;
       ch = u24(a, 7) + 1;
       checkDimensions(cw, ch, limits);
+      if (a[0] & 0x02) return { format: 'webp', width: cw, height: ch, orientation, firstFrame: 'webp' };
     } else if (type === 'ANIM' || type === 'ANMF') {
       throw new ImageFailure('animated');
     } else if (type === 'ALPH') {
@@ -337,24 +341,45 @@ export async function inspectImage(
   maxBytes: number = imageBudget.bytes,
   limits: ImageLimits = imageBudget,
   visit?: Visitor,
+  still = false,
 ): Promise<ImageInfo> {
   if (!blob.size) throw new ImageFailure('empty');
   if (blob.size > maxBytes) throw new ImageFailure('bytes');
   const r = new Reader(blob),
     header = await r.read(0, Math.min(blob.size, 12));
+  if (isGif(text(header))) {
+    const { width, height, animated } = await inspectGif(blob, limits);
+    if (animated && !still) throw new ImageFailure('animated');
+    return { format: 'gif', width, height, orientation: 1, ...(animated && { firstFrame: 'gif' as const }) };
+  }
+  if (text(header, 0, 2) === 'BM') {
+    const h = view(await r.read(0, 30));
+    const dib = h.getUint32(14, true), offset = h.getUint32(10, true);
+    if (![40, 52, 56, 108, 124].includes(dib)) throw new ImageFailure('unsupported');
+    const width = h.getInt32(18, true), height = Math.abs(h.getInt32(22, true));
+    checkDimensions(width, height, limits);
+    const bits = h.getUint16(28, true), method = view(await r.read(30, 4)).getUint32(0, true);
+    if (![1, 4, 8, 16, 24, 32].includes(bits) || !(method === 0 || method === 3 && [16, 32].includes(bits)))
+      throw new ImageFailure('unsupported');
+    const stride = Math.ceil(width * bits / 32) * 4;
+    if (h.getUint16(26, true) !== 1 || offset < 14 + (method === 3 ? Math.max(52, dib) : dib) || height > Math.floor((blob.size - offset) / stride)) bad();
+    return { format: 'bmp', width, height, orientation: 1 };
+  }
+  if (header.length >= 6 && u32(header) === 256 && u16(header, 4, true) > 0)
+    throw new ImageFailure('unsupported', 'ico');
   if (header.length >= 8 && text(header, 4, 4) === 'ftyp')
-    return inspectAvif(blob, limits);
+    return inspectBmff(blob, limits);
   if (
     header.length >= 8 &&
     [137, 80, 78, 71, 13, 10, 26, 10].every((b, i) => header[i] === b)
   )
-    return png(r, limits, visit);
+    return png(r, limits, visit, still);
   if (header[0] === 255 && header[1] === 216) return jpeg(r, limits, visit);
   if (
     header.length === 12 &&
     text(header, 0, 4) === 'RIFF' &&
     text(header, 8, 4) === 'WEBP'
   )
-    return webp(r, limits, visit);
+    return webp(r, limits, visit, still);
   throw new ImageFailure('unsupported');
 }

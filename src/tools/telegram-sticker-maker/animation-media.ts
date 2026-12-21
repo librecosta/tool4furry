@@ -2,7 +2,8 @@ import type { VideoSample } from 'mediabunny';
 import { inspectImage } from '../image/inspect-image';
 import { checkDimensions, imageBudget, ImageFailure } from '../image/types';
 import { surface } from './alpha-effects';
-import { inspectGif, isGif, looksLikeVideo } from './gif';
+import { inspectGif, isGif } from '../image/gif';
+import { looksLikeVideo } from './gif';
 import type { MediaSource } from './animation-spec';
 import type { ImageSequence } from './animation-images';
 
