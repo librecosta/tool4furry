@@ -1,9 +1,9 @@
 name: CI
 on:
   push:
-    branches: [develop, pre-master, master]
+    branches: [develop, master]
   pull_request:
-    branches: [develop, pre-master, master]
+    branches: [develop, master]
   workflow_dispatch:
 
 concurrency:

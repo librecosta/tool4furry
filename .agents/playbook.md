@@ -43,6 +43,24 @@ Use ignored `.local/` for temporary reports, screenshots, plans and raw experime
 
 ## Delivery and releases
 
-The integration flow is `develop` → PR → `pre-master` → PR → `master`. CI runs on pushes to these branches, pull requests targeting them, and manual dispatch. Normally complete changed tasks with a local commit unless the maintainer requests a working-tree review. Push only when requested. Local work or integration does not by itself authorize a tag, release or production deployment. Report checks performed and any consequential unresolved issues.
+Use two long-lived branches. `develop` integrates and validates the next release. `master` holds production code and stable releases. [CI](../.github/workflows/ci.yml) checks pushes to either branch and pull requests targeting either branch. It also supports manual dispatch.
 
-Keep a concise English `CHANGELOG.md`. Routine development does not require entries. At release preparation, review Git history since the last real release (or the current published scope for the first release) and relevant diffs, summarize the meaningful changes, and retain real release history. Set version, tag and deployment details during release preparation.
+### Standard development
+
+Create a short-lived branch from the latest `develop`. Use a purpose-specific prefix such as `feat/`, `fix/`, `refactor/`, `perf/`, `chore/` or `docs/`. Open a PR to `develop`. Prefer squash merging for a single task. Preserve separate commits when they have independent value. Delete temporary branches after successful integration when no longer needed.
+
+### Production releases
+
+Prepare and verify the release on `develop`. Keep `CHANGELOG.md` concise and in English. Routine development does not require entries. Review history and diffs since the last release or publication baseline, summarize user-visible changes and retain previous entries.
+
+Open a PR from `develop` to `master` and use a merge commit to preserve ancestry. Never squash a long-lived branch, rebase shared history or force-push either branch. After the hosting platforms build from `master`, [verify both regional deployments](../docs/deployment.md#host-verification-and-alternates). Submit changed URLs through the [manual IndexNow CLI](../docs/deployment.md#indexnow) only when requested.
+
+### Emergency fixes and synchronization
+
+Start `hotfix/` branches at the latest `master` and open a dedicated PR to `master`. A squash merge is fine for a self-contained fix. Bring production fixes back into `develop` without losing pending work.
+
+After a normal release, check ancestry, file differences and the next PR comparison. Merge `master` back into `develop` when production changes or missing ancestry require it. Preserve both histories with a merge commit, or fast-forward where possible and permitted. The tips can differ.
+
+### Delivery authorization
+
+Normally complete changes with a local commit unless the maintainer requests a working-tree review. Push only when requested. Production deployment, tagging and publication require explicit authorization. The maintainer creates tags and GitHub Releases on `master` unless explicitly delegated. Report verification and any consequential unresolved issues.
