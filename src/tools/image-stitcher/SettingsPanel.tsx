@@ -8,7 +8,7 @@ import { SliderField } from '../../ui/SliderField';
 import { Tooltip } from '../../ui/Tooltip';
 import { SwitchField } from '../../ui/SwitchField';
 import type { ImageLimits } from '../image/limits';
-import type { NativeImageFormat } from '../image/types';
+import type { ImageFormat } from '../image/types';
 import { fitFor, layout, type Layout, type Plan, type Settings } from './layout';
 import type { Document } from './materials';
 import type { Labels } from './messages';
@@ -23,7 +23,7 @@ const layouts = [
 ] as const;
 const presets = ['auto', '1:1', '4:3', '3:4', '16:9', '9:16', 'custom'];
 const colors = { transparent: 'transparent', white: '#ffffff', black: '#000000' };
-const formatNames = { png: 'PNG', jpeg: 'JPEG', webp: 'WebP' };
+const formatNames = { png: 'PNG', jpeg: 'JPEG', webp: 'WebP', avif: 'AVIF' };
 
 export function Amount({ label, value, min = 1, max, change, finish, step = 1 }: {
   label: string; value: number; min?: number; max: number; change: (value: number) => void; finish?: () => void; step?: number;
@@ -40,8 +40,8 @@ export function Amount({ label, value, min = 1, max, change, finish, step = 1 }:
   </label>;
 }
 
-export function SettingsPanel({ doc, plan, t, advanced, webp, limits, change, finish, save, failed }: {
-  doc: Document; plan: Plan; t: Labels; advanced: boolean; webp: boolean; limits: ImageLimits;
+export function SettingsPanel({ doc, plan, t, advanced, webp, avif, limits, change, finish, save, failed }: {
+  doc: Document; plan: Plan; t: Labels; advanced: boolean; webp: boolean; avif: boolean; limits: ImageLimits;
   change: (patch: Partial<Settings>, group?: string) => void; finish: () => void; save: () => void; failed: boolean;
 }) {
   const [tab, setTab] = useState<'layout' | 'style' | 'export'>('layout');
@@ -142,9 +142,9 @@ export function SettingsPanel({ doc, plan, t, advanced, webp, limits, change, fi
           change={value => change({ scale: value }, 'scale')} finish={finish} />
       </>}
       <div className={s.field}>{t.format}
-        <SegmentedControl<NativeImageFormat> label={t.format} value={format} layout="fill" density="compact"
+        <SegmentedControl<ImageFormat> label={t.format} value={format} layout="fill" density="compact"
           onValueChange={value => change({ format: value })}
-          items={(['png', 'jpeg', 'webp'] as const).filter(f => webp || f !== 'webp').map(value => ({ value, label: formatNames[value] }))} />
+          items={(['png', 'jpeg', 'webp', 'avif'] as const).filter(f => f === 'webp' ? webp : f !== 'avif' || avif).map(value => ({ value, label: formatNames[value] }))} />
       </div>
       {advanced && format !== 'png' && slider('quality', 100)}
       {format === 'jpeg' && background === 'transparent' && <label className={s.row}>{t.matte}{color('matte')}</label>}

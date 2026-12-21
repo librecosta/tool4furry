@@ -1,8 +1,8 @@
-import { toBlob, validateOutput } from '../image/browser-codec';
-import type { ImageLimits } from '../image/limits';
+import { encodeRenderedImage, validateOutput } from '../image/browser-codec';
+import { avifFits, type ImageLimits } from '../image/limits';
 import { pngChunk } from '../image/metadata';
 import { ImageResources } from '../image/resources';
-import { mime, type NativeImageFormat } from '../image/types';
+import { ImageFailure, mime, type ImageFormat } from '../image/types';
 import type { Editor } from './editor';
 
 // Canvas premultiplication can change hidden and translucent RGB. Stream
@@ -33,8 +33,9 @@ async function transparentPng({ width, height, rgba }: Editor) {
   return new Blob([...parts, pngChunk('IEND', new Uint8Array())], { type: mime.png });
 }
 
-export async function exportImage(editor: Editor, format: NativeImageFormat, quality: number, matte: string, limits: ImageLimits) {
+export async function exportImage(editor: Editor, format: ImageFormat, quality: number, matte: string, limits: ImageLimits, signal?: AbortSignal) {
   const { width, height, rgba } = editor;
+  if (format === 'avif' && !avifFits(width, height, limits)) throw new ImageFailure('avifBudget');
   const resources = new ImageResources();
   let blob: Blob;
   if (editor.transparent && format === 'png') {
@@ -50,9 +51,9 @@ export async function exportImage(editor: Editor, format: NativeImageFormat, qua
         ctx.fillStyle = matte;
         ctx.fillRect(0, 0, width, height);
       }
-      blob = await toBlob(canvas, mime[format], format === 'png' ? undefined : quality / 100);
+      return await encodeRenderedImage(canvas, { width, height, format, quality }, resources, limits, { signal });
     } finally {
-      resources.release(canvas);
+      if (canvas.width) resources.release(canvas);
     }
   }
   return validateOutput(blob, format, width, height, resources, limits);

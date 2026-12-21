@@ -1,3 +1,4 @@
+import { useAvifSupport } from '../image/use-avif-support';
 import { useImagePaste } from '../image/use-image-paste';
 import { FirstFrame, intakeError } from '../image/IntakeNotice';
 import { imageHint } from '../image/formats';
@@ -24,6 +25,7 @@ import s from './styles.module.scss';
 
 export const bytesLabel = (bytes: number) => Math.abs(bytes) < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 ** 2).toFixed(2)} MB`;
 export default function ImageCompressor({locale}: ToolProps) {
+  const avifSupported = useAvifSupport();
   const t = getCompressorMessages(locale);
   const [session, setSession] = useState<CompressorSession>();
   const [view, setView] = useState<CompressionView>({tasks: [], settings: {...recommendedSettings}, issues: [], version: 0});
@@ -123,8 +125,8 @@ export default function ImageCompressor({locale}: ToolProps) {
               ]}
               onValueChange={switchMode}/>
           </div>
-          <SelectField appearance="quiet" label={t.format} value={settings.format} onValueChange={value => changeFormat(value as ImageOutputFormat)} options={['webp', 'jpeg', 'png', 'avif'].map(value => ({value, label: value.toUpperCase(), disabled: value === 'avif' && !session?.avifSupported}))}/>
-          {!session?.avifSupported && <p className={imageStyles.status}>{t.avifDevice}</p>}
+          <SelectField appearance="quiet" label={t.format} value={settings.format} onValueChange={value => changeFormat(value as ImageOutputFormat)} options={['webp', 'jpeg', 'png', 'avif'].map(value => ({value, label: value.toUpperCase(), disabled: value === 'avif' && !avifSupported}))}/>
+          {avifSupported === false && <p className={imageStyles.status}>{t.avifDevice}</p>}
           {!advanced && settings.format !== 'png' && <fieldset className={imageStyles.group}><legend className={imageStyles.legend}>{t.strength}</legend>
             <SegmentedControl label={t.strength} value={strength} className={`${s.strengths} ${imageStyles.inlineSegments}`} itemClassName={s.strength}
               items={(['light', 'balanced', 'strong'] as const).map(value => ({ value, label: t[value] }))}

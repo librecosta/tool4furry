@@ -87,7 +87,7 @@ describe('bounded compression and original-aspect geometry', () => {
     const settings = quickSettings('avif', 'balanced');
     await expect(compressImage(source, settings, resources, limits, () => true)).rejects.toMatchObject({code: 'avifDevice'});
     vi.stubGlobal('Worker', class {});
-    for (const size of [{width: 4097, height: 1}, {width: 2048, height: 2049}])
+    for (const size of [{width: 4097, height: 1}, {width: 4032, height: 3025}])
       await expect(compressImage({...source, ...size}, settings, resources, limits, () => true)).rejects.toMatchObject({code: 'avifBudget'});
     expect(decodeChecked).not.toHaveBeenCalled();
   });

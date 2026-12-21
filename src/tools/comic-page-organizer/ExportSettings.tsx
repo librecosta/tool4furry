@@ -1,3 +1,4 @@
+import { useAvifSupport } from '../image/use-avif-support';
 import { useState } from 'react';
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import { IconButton } from '../../ui/Button';
@@ -17,6 +18,7 @@ export function ComicExportSettings({settings, configure, pdf, avifIssue, cbz, t
   avifIssue?: 'avifDevice' | 'avifBudget'; t: ComicLabels;
 }) {
   const [advanced, setAdvanced] = useState(false);
+  const avif = useAvifSupport();
   if (pdf) return <h2 className={form.settingsTitle}>{t.exportSettings}</h2>;
   const lossy = isLossy(settings.format) ? settings.format : undefined;
   const quality = lossy ? settings.qualities[lossy] : undefined;
@@ -34,7 +36,7 @@ export function ComicExportSettings({settings, configure, pdf, avifIssue, cbz, t
     <div className={s.exportFields}>
       <TextField label={t.prefix} value={settings.prefix} onChange={prefix => configure({prefix})} error={validPagePrefix(settings.prefix) ? undefined : t.prefixError} spellCheck={false}/>
       <SelectField appearance="quiet" label={t.imageFormat} value={settings.format} onValueChange={format => configure({format: format as ComicImageFormat})}
-        options={(['original','jpeg','png','webp','avif'] as const).map(value => ({value, label: value === 'original' ? t.keepOriginal : value.toUpperCase(), disabled: value === 'avif' && !!avifIssue}))}/>
+        options={(['original','jpeg','png','webp','avif'] as const).map(value => ({value, label: value === 'original' ? t.keepOriginal : value.toUpperCase(), disabled: value === 'avif' && (!avif || !!avifIssue)}))}/>
     </div>
     {lossy && (!advanced ? <fieldset className={imageStyles.group}><legend className={imageStyles.legend}>{t.strength} · {quality}%</legend>
       <SegmentedControl label={t.strength} value={settings.qualities[lossy]} className={`${s.row} ${imageStyles.inlineSegments}`}

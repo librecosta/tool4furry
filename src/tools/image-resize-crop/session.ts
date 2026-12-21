@@ -1,3 +1,4 @@
+import { AvifEncoder } from '../image/avif-encoder';
 import { detectCapabilities, type Capabilities } from '../image/browser-codec';
 import { ImageResources } from '../image/resources';
 import { mobileImageLimits, type ImageLimits } from '../image/limits';
@@ -63,6 +64,7 @@ const defaults: ResizeServices = {
   capabilities: detectCapabilities,
 };
 type SharedLane = {
+  avif: AvifEncoder;
   resources: ImageResources;
   jobs: SerialJobs;
   key: string;
@@ -76,6 +78,8 @@ export class ResizeSession {
   readonly jobs: SerialJobs;
   private view = initialView();
   private revision = 0;
+  private avif: AvifEncoder;
+  private exportJob?: AbortController;
   private sourceRequest = 0;
   private dead = false;
   private time = batchTime(new Date());
@@ -88,6 +92,7 @@ export class ResizeSession {
     this.resources = shared?.resources ?? new ImageResources();
     this.jobs = shared?.jobs ?? new SerialJobs();
     this.shared = shared;
+    this.avif = shared?.avif ?? new AvifEncoder();
   }
   private shared?: SharedLane;
   private key(kind: string) {
@@ -128,6 +133,7 @@ export class ResizeSession {
   }
   private edit(patch: Partial<ResizeView>) {
     this.revision++;
+    this.exportJob?.abort();
     this.jobs.cancel(this.key('export'));
     this.patch({
       result: undefined,
@@ -322,6 +328,8 @@ export class ResizeSession {
       error: undefined,
       status: 'exporting',
     });
+    this.exportJob?.abort();
+    const controller = this.exportJob = new AbortController();
     this.jobs.schedule(
       this.key('export'),
       async () => {
@@ -332,6 +340,7 @@ export class ResizeSession {
             output,
             this.resources,
             this.limits,
+            { avif: this.avif, signal: controller.signal },
           );
           if (current())
             this.patch(
@@ -346,6 +355,7 @@ export class ResizeSession {
       },
       () => {
         if (current()) {
+          controller.abort();
           this.revision++;
           this.patch({ status: 'failed', error: 'timeout' });
         }
@@ -368,6 +378,7 @@ export class ResizeSession {
     this.sourceRequest++;
     this.revision++;
     this.jobs.cancel(this.key('load'));
+    this.exportJob?.abort();
     this.jobs.cancel(this.key('export'));
     this.patch({
       ...initialView(),
@@ -385,8 +396,11 @@ export class ResizeSession {
     this.sourceRequest++;
     this.revision++;
     this.view = initialView();
-    if (!this.shared) this.jobs.dispose();
-    else {
+    this.exportJob?.abort();
+    if (!this.shared) {
+      this.jobs.dispose();
+      this.avif.dispose();
+    } else {
       this.jobs.cancel(this.key('load'));
       this.jobs.cancel(this.key('export'));
     }

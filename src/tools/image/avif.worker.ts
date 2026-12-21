@@ -26,6 +26,15 @@ scope.onmessage = async ({ data }) => {
   try {
     const { id, rgba, width, height, quality, avif444 } = data;
     if (!(rgba instanceof ArrayBuffer) || !Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > avifOutputLimits.edge || height > avifOutputLimits.edge || width * height > avifOutputLimits.pixels || rgba.byteLength !== width * height * 4 || !Number.isInteger(quality) || quality < 1 || quality > 100 || typeof avif444 !== 'boolean') throw new Error('invalid request');
+    if (width * height > avifOutputLimits.alphaPixels) {
+      const pixels = new Uint8Array(rgba);
+      for (let i = 3; i < pixels.length; i += 4) {
+        if (avif444 || pixels[i] !== 255) {
+          scope.postMessage({ id, error: 'avifBudget' });
+          return;
+        }
+      }
+    }
     const module = await initialize(); loaded = true;
     const out = module.encode(new Uint8Array(rgba), width, height, {
       ...defaultOptions, quality, speed: 6, subsample: avif444 ? 3 : 1, qualityAlpha: 100, bitDepth: 8,

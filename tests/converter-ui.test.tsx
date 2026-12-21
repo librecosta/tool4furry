@@ -23,7 +23,8 @@ import * as imageConverterMessages from '../src/i18n/resources/image-converter';
 import * as imageMessages from '../src/i18n/resources/image';
 import { installTestMessages } from './fixtures/messages';
 
-installTestMessages([imageConverterMessages, imageMessages], ['en', 'zh']);
+import * as generalMessages from '../src/i18n/resources/general';
+installTestMessages([imageConverterMessages, imageMessages, generalMessages], ['en', 'zh']);
 const render = (ui: ReactElement) =>
   renderUi(<UiProvider labels={getSiteMessages('en')}>{ui}</UiProvider>);
 const { encode, capabilities, quick } = vi.hoisted(() => ({
@@ -68,13 +69,13 @@ beforeEach(() => {
   );
 });
 describe('real workspace interaction contract (codec mocked; not browser evidence)', () => {
-  it('shows four formats and keeps AVIF-only chroma and quality preferences across modes', async () => {
+  it('keeps AVIF-only chroma and quality preferences across modes', async () => {
     capabilities.mockResolvedValue({ webp: { supported: true }, jpeg: { supported: true }, png: { supported: true }, avif: { supported: true } });
     const user = userEvent.setup();
     render(<ImageConverter region="global" locale="en" />);
     const avif = screen.getByRole('radio', { name: /AVIF/ });
     await waitFor(() => expect(avif.hasAttribute('disabled')).toBe(false));
-    expect(screen.getAllByRole('radio')).toHaveLength(4);
+    expect(screen.getByRole('radio', { name: 'ICO' })).toHaveProperty('disabled', false);
     await user.click(avif);
     expect(screen.queryByRole('checkbox', { name: 'Preserve colored edges' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Advanced' }));

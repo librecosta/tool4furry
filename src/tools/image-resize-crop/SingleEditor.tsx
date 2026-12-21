@@ -380,9 +380,6 @@ export function SingleEditor({
                 {t.unsupported}
               </p>
             )}
-          {source.info.format === 'avif' && (
-            <p className={imageStyles.note}>{t.avif}</p>
-          )}
           {advanced && (
             <>
               {output.format !== 'png' && (

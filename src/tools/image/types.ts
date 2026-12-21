@@ -11,7 +11,7 @@ export const mime = {
   gif: 'image/gif', bmp: 'image/bmp', heif: 'image/heif', ico: 'image/vnd.microsoft.icon',
 } as const;
 export type ImageInputFormat = Exclude<keyof typeof mime, 'ico'>;
-export const extension = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif', gif: 'gif', bmp: 'bmp', heif: 'heif' } as const;
+export const extension = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif', gif: 'gif', bmp: 'bmp', ico: 'ico', heif: 'heif' } as const;
 // Conservative default for isolated callers; Converter passes its fixed workspace limits.
 export const imageBudget = mobileImageLimits;
 export type ImageErrorCode =

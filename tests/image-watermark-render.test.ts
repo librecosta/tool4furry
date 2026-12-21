@@ -88,7 +88,7 @@ it('rejects unavailable AVIF and oversized source/logo allocations before decodi
   const resources=new ImageResources();
   await expect(renderWatermark(source,{...defaults,format:'avif'},undefined,resources,desktopImageLimits)).rejects.toThrow('avifDevice');
   vi.stubGlobal('Worker', function(){});
-  await expect(renderWatermark({...source,width:3000,height:2000},{...defaults,format:'avif'},undefined,resources,desktopImageLimits)).rejects.toThrow('avifBudget');
+  await expect(renderWatermark({...source,width:4000,height:4000},{...defaults,format:'avif'},undefined,resources,desktopImageLimits)).rejects.toThrow('avifBudget');
   await expect(renderWatermark({...source,width:4000,height:4000},{...defaults,kind:'image'},{...source,width:4000,height:4000},resources,mobileImageLimits)).rejects.toThrow('budget');
   expect(decodeChecked).not.toHaveBeenCalled();
 });

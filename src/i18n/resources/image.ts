@@ -1,4 +1,8 @@
 export const en = {
+  "image.avifBudget": "The image exceeds AVIF export limits and will not be resized. Explicitly choose another output format.",
+  "image.avifDevice": "AVIF export is unavailable in this browser. Choose another format.",
+  "image.avifLoad": "The AVIF encoder could not load. Check your connection and retry. Files are still processed locally.",
+  "image.avifTimeout": "AVIF encoding timed out. The encoder was stopped and released. Retry or explicitly choose another format.",
   "image.intake": "PNG, JPEG, WebP, BMP, GIF and 8-bit SDR AVIF. HEIC/HEIF requires browser support. Supported animations use only the first frame.",
   "image.firstFrame": "Using the first animation frame.",
   "image.heif": "This browser cannot decode this HEIC/HEIF image.",
@@ -26,6 +30,10 @@ export const en = {
 } as const;
 
 const zh = {
+  "image.avifBudget": "图片超过 AVIF 输出上限，不会自动缩小；请主动选择其他输出格式。",
+  "image.avifDevice": "当前浏览器无法导出 AVIF，请选择其他格式。",
+  "image.avifLoad": "AVIF 编码器加载失败，请检查网络后重试。文件仍只在本地处理。",
+  "image.avifTimeout": "AVIF 编码超时，已停止处理并释放编码器。可重试或主动选择其他格式。",
   "image.intake": "支持 PNG、JPEG、WebP、BMP、GIF 和 8 位 SDR AVIF。HEIC/HEIF 需浏览器支持。可读取的动画仅使用首帧。",
   "image.firstFrame": "已使用动画首帧。",
   "image.heif": "当前浏览器无法解码此 HEIC/HEIF 图片。",
@@ -53,6 +61,10 @@ const zh = {
 } as const;
 
 const zhHant = {
+  "image.avifBudget": "圖片超過 AVIF 輸出上限，不會自動縮小；請主動選擇其他輸出格式。",
+  "image.avifDevice": "目前的瀏覽器無法匯出 AVIF，請選擇其他格式。",
+  "image.avifLoad": "AVIF 編碼器載入失敗，請檢查網路後重試。檔案仍只在本機處理。",
+  "image.avifTimeout": "AVIF 編碼超時，已停止處理並釋放編碼器。可重試或主動選擇其他格式。",
   "image.intake": "支援 PNG、JPEG、WebP、BMP、GIF 和 8 位元 SDR AVIF。HEIC/HEIF 需瀏覽器支援。可讀取的動畫僅使用第一幀。",
   "image.firstFrame": "已使用動畫第一幀。",
   "image.heif": "目前的瀏覽器無法解碼這張 HEIC/HEIF 圖片。",
@@ -80,6 +92,10 @@ const zhHant = {
 } as const;
 
 const ja = {
+  "image.avifBudget": "画像が AVIF の出力上限を超えています。自動でリサイズは行いません。別の出力形式を選んでください。",
+  "image.avifDevice": "このブラウザーでは AVIF に書き出せません。別の形式を選んでください。",
+  "image.avifLoad": "AVIF エンコーダーを読み込めませんでした。接続を確認して再試行してください。画像は端末内で処理されます。",
+  "image.avifTimeout": "AVIF のエンコードが時間切れになり、エンコーダーを停止して解放しました。再試行するか、別の形式を選んでください。",
   "image.intake": "PNG、JPEG、WebP、BMP、GIF、8 ビット SDR AVIF に対応。HEIC/HEIF は対応ブラウザーが必要です。対応するアニメーションは先頭フレームのみ使用します。",
   "image.firstFrame": "アニメーションの最初のフレームを使用しました。",
   "image.heif": "このブラウザーではこの HEIC/HEIF 画像を読み込めません。",
@@ -107,6 +123,10 @@ const ja = {
 } as const;
 
 const ko = {
+  "image.avifBudget": "이 이미지가 AVIF 내보내기 한도를 초과했습니다. 크기는 변경되지 않았습니다. 다른 출력 형식을 직접 선택하세요.",
+  "image.avifDevice": "이 브라우저에서는 AVIF로 내보낼 수 없습니다. 다른 형식을 선택하세요.",
+  "image.avifLoad": "AVIF 에코더가 로드되지 못했어요 연결을 확인하고 다시 시도해 보세요. 파일들은 여전히 로컬로 처리됩니다.",
+  "image.avifTimeout": "AVIF 코딩이 종료되었습니다. 코더가 중지되어 방출되었습니다. 다시 시도하거나 명시적으로 다른 형식을 선택해 주세요.",
   "image.intake": "PNG, JPEG, WebP, BMP, GIF 및 8비트 SDR AVIF를 지원합니다. HEIC/HEIF는 브라우저 지원이 필요합니다. 지원되는 애니메이션은 첫 프레임만 사용합니다.",
   "image.firstFrame": "애니메이션의 첫 프레임을 사용했습니다.",
   "image.heif": "이 브라우저에서는 이 HEIC/HEIF 이미지를 읽을 수 없습니다.",
@@ -134,6 +154,10 @@ const ko = {
 } as const;
 
 const es = {
+  "image.avifBudget": "La imagen supera los límites de exportación AVIF y conservará su tamaño. Elige otro formato de salida.",
+  "image.avifDevice": "Este navegador no puede exportar en AVIF. Elige otro formato.",
+  "image.avifLoad": "No se pudo cargar el codificador AVIF. Comprueba tu conexión e inténtalo de nuevo. Tus archivos siguen procesándose en el navegador.",
+  "image.avifTimeout": "La codificación AVIF superó el tiempo disponible. El codificador se detuvo y se liberaron sus recursos. Inténtalo de nuevo o elige otro formato.",
   "image.intake": "PNG, JPEG, WebP, BMP, GIF y AVIF SDR de 8 bits. HEIC/HEIF requiere un navegador compatible. Solo se usa el primer fotograma de las animaciones compatibles.",
   "image.firstFrame": "Se usa el primer fotograma de la animación.",
   "image.heif": "El navegador no puede decodificar esta imagen HEIC/HEIF.",
@@ -161,6 +185,10 @@ const es = {
 } as const;
 
 const ptBR = {
+  "image.avifBudget": "A imagem excede o limite de exportação AVIF e não será redimensionada. Selecione outro formato de saída.",
+  "image.avifDevice": "Este navegador não pode exportar em AVIF. Escolha outro formato.",
+  "image.avifLoad": "O codificador AVIF não conseguiu carregar, verifique a sua conexão e tente novamente.",
+  "image.avifTimeout": "A codificação AVIF excedeu o tempo limite. O codificador foi interrompido e seus recursos foram liberados. Tente novamente ou escolha outro formato.",
   "image.intake": "PNG, JPEG, WebP, BMP, GIF e AVIF SDR de 8 bits. HEIC/HEIF requer um navegador compatível. Apenas o primeiro quadro das animações compatíveis é usado.",
   "image.firstFrame": "Usando o primeiro quadro da animação.",
   "image.heif": "O navegador não consegue decodificar esta imagem HEIC/HEIF.",
@@ -188,6 +216,10 @@ const ptBR = {
 } as const;
 
 const de = {
+  "image.avifBudget": "Das Bild überschreitet die Grenzen für den AVIF-Export und wird nicht skaliert. Wähle ein anderes Ausgabeformat.",
+  "image.avifDevice": "Dieser Browser kann nicht als AVIF exportieren. Wähle ein anderes Format.",
+  "image.avifLoad": "Der AVIF-Kodierer konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut. Die Dateien werden weiterhin lokal verarbeitet.",
+  "image.avifTimeout": "Das AVIF-Zeitlimit wurde überschritten. Der Kodierer wurde beendet und seine Ressourcen wurden freigegeben. Versuche es erneut oder wähle ein anderes Format.",
   "image.intake": "PNG, JPEG, WebP, BMP, GIF und 8-Bit-SDR-AVIF. HEIC/HEIF erfordert Browserunterstützung. Bei unterstützten Animationen wird nur das erste Bild verwendet.",
   "image.firstFrame": "Das erste Bild der Animation wird verwendet.",
   "image.heif": "Dieser Browser kann dieses HEIC/HEIF-Bild nicht lesen.",
@@ -215,6 +247,10 @@ const de = {
 } as const;
 
 const fr = {
+  "image.avifBudget": "L’image dépasse les limites de sortie AVIF. Elle conserve ses dimensions d’origine. Choisissez un autre format de sortie.",
+  "image.avifDevice": "Ce navigateur ne peut pas exporter en AVIF. Choisissez un autre format.",
+  "image.avifLoad": "Impossible de charger l’encodeur AVIF. Vérifiez votre connexion et réessayez. Le traitement des fichiers reste local.",
+  "image.avifTimeout": "Le délai d’encodage AVIF est dépassé. L’encodeur a été arrêté et ses ressources ont été libérées. Réessayez ou choisissez un autre format.",
   "image.intake": "PNG, JPEG, WebP, BMP, GIF et AVIF SDR 8 bits. HEIC/HEIF nécessite un navigateur compatible. Seule la première image des animations compatibles est utilisée.",
   "image.firstFrame": "La première image de l’animation est utilisée.",
   "image.heif": "Ce navigateur ne peut pas décoder cette image HEIC/HEIF.",
@@ -242,6 +278,10 @@ const fr = {
 } as const;
 
 const it = {
+  "image.avifBudget": "L'immagine supera i limiti di esportazione AVIF e non sarà ridimensionata. Scegliere esplicitamente un altro formato di uscita.",
+  "image.avifDevice": "Questo browser non può esportare in AVIF. Scegli un altro formato.",
+  "image.avifLoad": "Il codificatore AVIF non si è caricato. Controlla la tua connessione e prova di nuovo. I file vengono ancora elaborati localmente.",
+  "image.avifTimeout": "AVIF codifica temporizzata. L'encoder è stato fermato e rilasciato. Riprova o scegli esplicitamente un altro formato.",
   "image.intake": "PNG, JPEG, WebP, BMP, GIF e AVIF SDR a 8 bit. HEIC/HEIF richiede un browser compatibile. Per le animazioni supportate si usa solo il primo fotogramma.",
   "image.firstFrame": "Viene usato il primo fotogramma dell’animazione.",
   "image.heif": "Il browser non riesce a decodificare questa immagine HEIC/HEIF.",
@@ -269,6 +309,10 @@ const it = {
 } as const;
 
 const nl = {
+  "image.avifBudget": "De afbeelding overschrijdt de exportlimieten AVIF en zal niet worden vergroot. Kies expliciet een ander outputformaat.",
+  "image.avifDevice": "Deze browser kan niet exporteren naar AVIF. Kies een andere indeling.",
+  "image.avifLoad": "De AVIF encoder kon niet worden geladen. Controleer je verbinding en probeer het opnieuw. De bestanden worden nog steeds lokaal verwerkt.",
+  "image.avifTimeout": "AVIF codering uit de tijd. De encoder werd gestopt en vrijgegeven. Probeer het opnieuw of kies een ander formaat.",
   "image.intake": "PNG, JPEG, WebP, BMP, GIF en 8-bits SDR-AVIF. HEIC/HEIF vereist browserondersteuning. Van ondersteunde animaties wordt alleen het eerste frame gebruikt.",
   "image.firstFrame": "Het eerste frame van de animatie wordt gebruikt.",
   "image.heif": "Deze browser kan deze HEIC/HEIF-afbeelding niet decoderen.",
@@ -296,6 +340,10 @@ const nl = {
 } as const;
 
 const tr = {
+  "image.avifBudget": "Görsel AVIF dışa aktarma sınırlarını aşıyor ve yeniden boyutlandırılmayacak. Başka bir çıktı biçimi seçin.",
+  "image.avifDevice": "Bu tarayıcı AVIF olarak dışa aktaramıyor. Başka bir biçim seçin.",
+  "image.avifLoad": "AVIF kodleyicisi yüklenemedi. Bağlantınızı kontrol edin ve tekrar deneyin. Dosyalar hala yerel olarak işlenir.",
+  "image.avifTimeout": "AVIF kodlama zamanı sona erdi. Kodlayıcı durduruldu ve serbest bırakıldı. Tekrar deneyin veya açıkça başka bir format seçin.",
   "image.intake": "PNG, JPEG, WebP, BMP, GIF ve 8 bit SDR AVIF desteklenir. HEIC/HEIF için tarayıcı desteği gerekir. Desteklenen animasyonların yalnızca ilk karesi kullanılır.",
   "image.firstFrame": "Animasyonun ilk karesi kullanılıyor.",
   "image.heif": "Bu tarayıcı bu HEIC/HEIF görüntüsünü açamıyor.",
@@ -323,6 +371,10 @@ const tr = {
 } as const;
 
 const id = {
+  "image.avifBudget": "Gambar melampaui batas ekspor AVIF dan ukurannya tidak akan diubah. Pilih format keluaran lain.",
+  "image.avifDevice": "Browser ini tidak dapat mengekspor ke AVIF. Pilih format lain.",
+  "image.avifLoad": "Encoder AVIF tidak bisa dimuat. Periksa koneksi dan coba lagi. File masih diproses secara lokal.",
+  "image.avifTimeout": "Pengkodean AVIF tertimpa. Encodernya dihentikan dan dilepaskan. Coba lagi atau secara eksplisit pilih format lain.",
   "image.intake": "PNG, JPEG, WebP, BMP, GIF, dan AVIF SDR 8 bit. HEIC/HEIF memerlukan dukungan browser. Hanya bingkai pertama animasi yang didukung yang digunakan.",
   "image.firstFrame": "Bingkai pertama animasi digunakan.",
   "image.heif": "Browser ini tidak dapat membaca gambar HEIC/HEIF ini.",
@@ -350,6 +402,10 @@ const id = {
 } as const;
 
 const ru = {
+  "image.avifBudget": "Изображение превышает экспортные пределы AVIF и не будет изменено. Явно выберите другой формат выхода.",
+  "image.avifDevice": "Этот браузер не может экспортировать в AVIF. Выберите другой формат.",
+  "image.avifLoad": "Кодировщик AVIF не мог загрузиться. Проверь связь и попробуй еще раз. Файлы до сих пор обрабатываются локально.",
+  "image.avifTimeout": "Время кодирования AVIF истекло. Кодировщик остановлен, его ресурсы освобождены. Повторите попытку или выберите другой формат.",
   "image.intake": "Поддерживаются PNG, JPEG, WebP, BMP, GIF и 8-битный SDR AVIF. Для HEIC/HEIF нужна поддержка браузера. У поддерживаемых анимаций используется только первый кадр.",
   "image.firstFrame": "Используется первый кадр анимации.",
   "image.heif": "Этот браузер не может прочитать изображение HEIC/HEIF.",
@@ -377,6 +433,10 @@ const ru = {
 } as const;
 
 const pl = {
+  "image.avifBudget": "Obraz przekracza limity eksportowe AVIF i nie zostanie zmieniony w rozmiarze. Wybierz wyraźnie inny format wyjścia.",
+  "image.avifDevice": "Ta przeglądarka nie może eksportować do AVIF. Wybierz inny format.",
+  "image.avifLoad": "Koder AVIF nie mógł się ładować. Sprawdź połączenie i spróbuj ponownie. Pliki są nadal przetwarzane lokalnie.",
+  "image.avifTimeout": "Przekroczono limit czasu kodowania AVIF. Zatrzymano koder i zwolniono jego zasoby. Spróbuj ponownie lub wybierz inny format.",
   "image.intake": "PNG, JPEG, WebP, BMP, GIF i 8-bitowy AVIF SDR. HEIC/HEIF wymaga obsługi przez przeglądarkę. Z obsługiwanych animacji używana jest tylko pierwsza klatka.",
   "image.firstFrame": "Użyto pierwszej klatki animacji.",
   "image.heif": "Ta przeglądarka nie może odczytać tego obrazu HEIC/HEIF.",

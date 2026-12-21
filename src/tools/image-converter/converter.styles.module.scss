@@ -1,6 +1,11 @@
 @use '../../styles/workbench-recipes' as workbench;
 
 @layer t4f-tools {
+  .options {
+    @include workbench.toolbar;
+    flex-wrap: wrap;
+  }
+
   .listActions {
     @include workbench.toolbar;
     justify-content: space-between;

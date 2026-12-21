@@ -1,3 +1,4 @@
+import { failureCode } from '../image/types';
 import { useImagePaste } from '../image/use-image-paste';
 import { FirstFrame, intakeError } from '../image/IntakeNotice';
 import { imageHint } from '../image/formats';
@@ -45,6 +46,7 @@ export default function ImageStitcher({ locale }: ToolProps) {
   const [selected, setSelected] = useState('');
   const [reveal, setReveal] = useState<{ id: string }>();
   const [edit, setEdit] = useState<Edit>();
+  const [avif, setAvif] = useState(false);
   const [webp, setWebp] = useState(false);
   const [issue, setIssue] = useState<'capacity' | 'skipped' | 'failed' | { message: string }>();
   const [phase, setPhase] = useState<'reading' | 'rendering'>();
@@ -66,7 +68,7 @@ export default function ImageStitcher({ locale }: ToolProps) {
   const busy = !!phase;
 
   useEffect(() => {
-    void detectCapabilities(new ImageResources(), limits).then(caps => setWebp(caps.webp.supported));
+    void detectCapabilities(new ImageResources(), limits).then(caps => { setWebp(caps.webp.supported); setAvif(caps.avif.supported); });
     return () => { task.current?.abort(); history.dispose(); };
   }, [history, limits]);
 
@@ -146,8 +148,11 @@ export default function ImageStitcher({ locale }: ToolProps) {
     setIssue(undefined);
     setProgress(0);
     try { await work(controller.signal); }
-    catch {
-      if (!controller.signal.aborted) setIssue(kind === 'reading' ? 'skipped' : 'failed');
+    catch (error) {
+      if (controller.signal.aborted) return;
+      const code = failureCode(error);
+      if (code === 'avifBudget' || code === 'avifLoad' || code === 'avifTimeout') setIssue({ message: t[code] });
+      else setIssue(kind === 'reading' ? 'skipped' : 'failed');
     } finally {
       task.current = undefined;
       setPhase(undefined);
@@ -274,7 +279,7 @@ export default function ImageStitcher({ locale }: ToolProps) {
             history={history} step={step} busy={busy} />
         </div>
         {edit ? <PhotoEditor edit={edit} cell={plan.items[index].cell} t={t} across={settings.layout === 'horizontal'} update={update} finish={finish} />
-          : <SettingsPanel t={t} advanced={mode === 'advanced'} doc={doc} plan={plan} limits={limits} webp={webp}
+          : <SettingsPanel t={t} advanced={mode === 'advanced'} doc={doc} plan={plan} limits={limits} webp={webp} avif={avif}
             change={change} finish={history.finish} save={save} failed={issue === 'failed'} />}
       </div>
     </>}

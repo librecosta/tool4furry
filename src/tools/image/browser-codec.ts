@@ -9,12 +9,12 @@ import {
   type ImageInfo,
   type ImageSource,
   type ImageFormat,
-  type NativeImageFormat,
 } from './types';
-import { avifOutputLimits, type ImageLimits } from './limits';
+import { avifFits, type ImageLimits } from './limits';
 import { cleanImageMetadata } from './metadata';
-import { inspectBmff, qualifyCanvasAvif } from './inspect-avif';
-import { supportsAvifEncoding, type AvifEncoder } from './avif-encoder';
+import { inspectBmff } from './inspect-avif';
+import { encodeAvifPixels } from './avif-output';
+import { verifyAvifSupport, AvifEncoder } from './avif-encoder';
 import { sourceAuthorship, attachAuthorship, verifyAuthorshipOutput, type Authorship } from './authorship';
 
 export function orientedSize(info: ImageInfo) {
@@ -103,15 +103,29 @@ export function toBlob(
 /** Read back a rendered canvas after releasing its working pixels. */
 export async function encodeRenderedImage(
   canvas: HTMLCanvasElement,
-  { width, height, format, quality }: { width: number; height: number; format: NativeImageFormat; quality: number },
+  { width, height, format, quality }: { width: number; height: number; format: ImageFormat; quality: number },
   resources: ImageResources,
   limits: ImageLimits,
+  operation?: { signal?: AbortSignal; avif?: AvifEncoder },
 ) {
   let blob: Blob;
-  try {
-    blob = await toBlob(canvas, mime[format], format === 'png' ? undefined : quality / 100);
-  } finally {
-    resources.release(canvas);
+  if (format === 'avif') {
+    let pixels: ImageData;
+    try {
+      if (!avifFits(width, height, limits)) throw new ImageFailure('avifBudget');
+      if (operation?.signal?.aborted) throw new ImageFailure('cancelled');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new ImageFailure('encode');
+      pixels = ctx.getImageData(0, 0, width, height);
+    } finally { resources.release(canvas); }
+    const avif = operation?.avif ?? new AvifEncoder();
+    try {
+      blob = await encodeAvifPixels(pixels, width, height, quality, limits, { avif, signal: operation?.signal });
+    } finally { if (!operation?.avif) avif.dispose(); }
+  } else {
+    try {
+      blob = await toBlob(canvas, mime[format], format === 'png' ? undefined : quality / 100);
+    } finally { resources.release(canvas); }
   }
   return validateOutput(blob, format, width, height, resources, limits);
 }
@@ -132,7 +146,7 @@ export async function validateOutput(
     // Source byte guard is not an output size promise: a JPEG can become a larger PNG.
     const cleaned = format === 'avif' ? {
       blob,
-      info: await inspectBmff(blob, { ...limits, ...avifOutputLimits }, true),
+      info: await inspectBmff(blob, limits, true),
     } : authorship ? await verifyAuthorshipOutput(blob, format, authorship, limits) : await cleanImageMetadata(
       blob,
       limits.pixels * 5 + 1024 * 1024,
@@ -192,7 +206,7 @@ export async function encodeImage(
     throw new ImageFailure('metadataSource');
   const authorship = settings.preserveAuthorship ? await sourceAuthorship(source.blob, limits) : undefined;
   if (format === 'avif') {
-    if (source.width > avifOutputLimits.edge || source.height > avifOutputLimits.edge || source.width * source.height > avifOutputLimits.pixels)
+    if (!avifFits(source.width, source.height, limits, settings.avif444))
       throw new ImageFailure('avifBudget');
     if (!Number.isInteger(quality) || quality! < 1 || quality! > 100) throw new ImageFailure('encode');
     if (!operation) throw new ImageFailure('avifLoad');
@@ -207,9 +221,7 @@ export async function encodeImage(
       context.drawImage(bitmap, 0, 0);
       pixels = context.getImageData(0, 0, source.width, source.height);
     } finally { resources.close(bitmap); if (canvas) resources.release(canvas); }
-    const buffer = await operation.avif.encode(pixels.data.buffer as ArrayBuffer, source.width, source.height, quality!, !!settings.avif444, operation.signal);
-    if (operation.signal?.aborted) throw new ImageFailure('cancelled');
-    const blob = await qualifyCanvasAvif(new Blob([buffer], { type: mime.avif }), limits);
+    const blob = await encodeAvifPixels(pixels, source.width, source.height, quality!, limits, operation, settings.avif444);
     return validateOutput(blob, 'avif', source.width, source.height, resources, limits);
   }
   if (
@@ -269,7 +281,7 @@ export async function encodeImage(
 export type Capabilities = Record<
   ImageFormat,
   { supported: boolean; reason?: string }
->;
+> & { bmp?: { supported: boolean } };
 export async function detectCapabilities(
   resources: ImageResources,
   limits: ImageLimits = imageBudget,
@@ -280,6 +292,8 @@ export async function detectCapabilities(
     try {
       const context = canvas.getContext('2d');
       if (!context) throw new ImageFailure('encode');
+      // BMP writes raw pixels independently of Canvas serialization support.
+      if (format === 'png') result.bmp = { supported: typeof createImageBitmap === 'function' && typeof context.getImageData === 'function' };
       context.fillStyle = '#A6532C';
       context.fillRect(0, 0, 1, 2);
       const blob = await toBlob(canvas, mime[format], 0.85);
@@ -296,6 +310,6 @@ export async function detectCapabilities(
   }
   // Canvas serialization cannot express fixed S6/420/444/Alpha100 semantics, so
   // an unverified native AVIF encoder never silently substitutes for this preset.
-  result.avif = { supported: supportsAvifEncoding(), reason: 'avifDevice' };
+  result.avif = { supported: await verifyAvifSupport(), reason: 'avifDevice' };
   return result;
 }

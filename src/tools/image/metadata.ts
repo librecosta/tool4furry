@@ -143,6 +143,14 @@ async function plan(blob: Blob, maxBytes: number, limits: ImageLimits) {
     const t = type as string;
     if (p.format === 'png') {
       if (['tEXt', 'zTXt', 'iTXt', 'tIME', 'caBX'].includes(t)) { remove(p); return; }
+      // Firefox Canvas can append a private ancillary marker after IDAT.
+      // inspectImage has checked the CRC. Discard only the known shape.
+      if (t === 'deBG') {
+        once(t);
+        assert(image && length === 16 && /^[0-9a-f]{16}$/i.test(text(await r.read(data, length))));
+        remove(p);
+        return;
+      }
       if (t === 'eXIf') {
         const orientation = exifOrientation(await r.read(data, length));
         if (orientation === 1) remove(p);

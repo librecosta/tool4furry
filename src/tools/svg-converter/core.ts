@@ -2,9 +2,9 @@ import { fail, MiB } from '../general/bounds';
 import { validateSvg, svgNamespace, type StaticSvg } from './policy';
 import { batchTime } from '../file-naming';
 import { acceptImage, decodeChecked, prepareQuickOutput, toBlob, validateOutput } from '../image/browser-codec';
-import { avifOutputLimits, desktopImageLimits, type ImageLimits } from '../image/limits';
+import { avifOutputLimits, avifPixelLimit, desktopImageLimits, type ImageLimits } from '../image/limits';
 import type { AvifEncoder } from '../image/avif-encoder';
-import { qualifyCanvasAvif } from '../image/inspect-avif';
+import { encodeAvifPixels } from '../image/avif-output';
 import { ImageResources } from '../image/resources';
 import { failureCode, mime, type ImageFormat, type ImageSource } from '../image/types';
 
@@ -12,9 +12,8 @@ export interface Size { width: number; height: number }
 export type RasterFormat = ImageFormat | 'ico';
 export const rasterLimits = { ...desktopImageLimits, edge: 16_384 };
 export const outputByteLimit = 256 * MiB;
-export const icoSizes = [16, 32, 48, 64, 128, 256] as const;
-export type IconSize = (typeof icoSizes)[number];
-const icoMime = 'image/x-icon';
+export { icoSizes, packIco, type IconSize } from '../image/ico';
+import { packIco, type IconSize, type IconImage } from '../image/ico';
 export { imageAccept } from '../image/formats';
 export const svgMime = 'image/svg+xml';
 
@@ -106,8 +105,9 @@ export async function renderRaster(
   background: string | undefined,
   signal: AbortSignal,
   avif?: AvifEncoder,
+  limits = rasterLimits,
 ) {
-  size = outputSize(size.width, size.height, format === 'avif' ? avifOutputLimits.pixels : undefined,
+  size = outputSize(size.width, size.height, format === 'avif' ? avifPixelLimit(limits) : undefined,
     format === 'avif' ? avifOutputLimits.edge : undefined);
   if (svg.hasEffects && size.width * size.height > 16_000_000)
     fail("svg-converter.svgsWithFiltersMasksOrPatternsCan");
@@ -118,46 +118,23 @@ export async function renderRaster(
     const ctx = await drawSvg(svg, size, canvas, resources, signal, background ?? (format === 'jpeg' ? '#ffffff' : undefined));
     if (format === 'avif') {
       if (!avif) fail("svg-converter.avifEncodingIsUnavailableOnThisDevice");
-      const rgba = ctx.getImageData(0, 0, size.width, size.height).data.buffer as ArrayBuffer;
-      const data = await avif.encode(rgba, size.width, size.height, quality, false, signal);
-      blob = await qualifyCanvasAvif(new Blob([data], { type: mime.avif }), rasterLimits);
+      const pixels = ctx.getImageData(0, 0, size.width, size.height);
+      resources.release(canvas);
+      try {
+        blob = await encodeAvifPixels(pixels, size.width, size.height, quality, limits, { avif, signal });
+      } catch (error) {
+        const code = failureCode(error);
+        if (code === 'avifBudget' || code === 'avifLoad' || code === 'avifTimeout') fail(`image.${code}`);
+        throw error;
+      }
     } else {
       blob = await toBlob(canvas, mime[format], quality / 100);
     }
-  } finally { resources.release(canvas); }
+  } finally { if (canvas.width) resources.release(canvas); }
   signal.throwIfAborted();
   if (blob.size > outputByteLimit)
     fail("svg-converter.outputExceeds256MibReduceTheResolution");
   return validateOutput(blob, format, size.width, size.height, resources, rasterLimits);
-}
-
-export interface IconImage { size: IconSize; png: Uint8Array<ArrayBuffer> }
-export function packIco(images: IconImage[]) {
-  const allowed = new Set<number>(icoSizes);
-  if (!images.length || images.length > icoSizes.length || new Set(images.map(image => image.size)).size !== images.length)
-    fail("svg-converter.chooseDistinctIconSizes");
-  const head = 6 + 16 * images.length;
-  let offset = head;
-  const bytes = new Uint8Array(head + images.reduce((sum, image) => sum + image.png.length, 0));
-  const header = new DataView(bytes.buffer);
-  header.setUint16(2, 1, true);
-  header.setUint16(4, images.length, true);
-  images.forEach(({ size, png }, index) => {
-    const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
-    if (!allowed.has(size) || png.length < 33 || view.getUint32(0) !== 0x89504e47 ||
-      view.getUint32(4) !== 0x0d0a1a0a || view.getUint32(12) !== 0x49484452 ||
-      view.getUint32(16) !== size || view.getUint32(20) !== size)
-      fail("svg-converter.anIcoFrameHasAnInvalidPng");
-    const entry = 6 + index * 16;
-    bytes[entry] = bytes[entry + 1] = size & 255;
-    header.setUint16(entry + 4, 1, true);
-    header.setUint16(entry + 6, 32, true);
-    header.setUint32(entry + 8, png.length, true);
-    header.setUint32(entry + 12, offset, true);
-    bytes.set(png, offset);
-    offset += png.length;
-  });
-  return new Blob([bytes], { type: icoMime });
 }
 
 export async function renderIco(svg: StaticSvg, sizes: IconSize[], signal: AbortSignal, viewport?: Size) {

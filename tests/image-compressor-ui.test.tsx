@@ -21,6 +21,7 @@ vi.mock('../src/tools/image-converter/zip', () => ({packZip: vi.fn(async () => n
 beforeEach(() => {
   setViewport(false);
   vi.stubGlobal('Worker', class {});
+  vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 2, height: 2, close() {} })));
   vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome');
   Object.defineProperty(HTMLInputElement.prototype, 'webkitdirectory', {configurable: true, value: false});
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} unobserve() {} });
@@ -143,7 +144,7 @@ it('hides PNG quality and explicitly disables AVIF target search', async () => {
   expect(screen.getByRole('slider', {name: 'Image quality'})).toBeTruthy();
   expect(screen.getByText(/AVIF supports quality adjustment/)).toBeTruthy();
 });
-it('allows AVIF on conservative mobile profiles with Worker and WASM support', async () => {
+it('allows AVIF on conservative mobile profiles with Worker, WASM and readback support', async () => {
   vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 Android Mobile');
   const {user} = await mount();
   await format(user, 'AVIF');

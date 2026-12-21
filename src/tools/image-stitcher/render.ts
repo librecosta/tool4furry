@@ -1,6 +1,6 @@
 import { decodeChecked, encodeRenderedImage } from '../image/browser-codec';
 import { inspectImage } from '../image/inspect-image';
-import type { ImageLimits } from '../image/limits';
+import { avifOutputLimits, avifPixelLimit, type ImageLimits } from '../image/limits';
 import { pngChunk } from '../image/metadata';
 import { ImageResources } from '../image/resources';
 import { ImageFailure, mime } from '../image/types';
@@ -34,6 +34,7 @@ function canStream(s: Settings) {
 }
 
 export function outputBudget(s: Settings, limits: ImageLimits) {
+  if (s.format === 'avif') return { ...limits, edge: avifOutputLimits.edge, pixels: avifPixelLimit(limits) };
   const streamed = canStream(s);
   // Strips bound working memory independently of the combined image. Keep
   // total processing and even one very wide scanline within a device budget.
@@ -170,7 +171,7 @@ export async function exportStitch(photos: Material[], plan: Plan, s: Settings, 
     if (bitmap) resources.close(bitmap);
     bitmap = undefined;
     return await encodeRenderedImage(canvas, { width: plan.width, height: plan.height, format: s.format, quality: s.quality },
-      resources, outputBudget(s, limits));
+      resources, s.format === 'avif' ? limits : outputBudget(s, limits), { signal });
   } finally {
     if (bitmap) resources.close(bitmap);
   }

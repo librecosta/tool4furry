@@ -9,14 +9,16 @@ import {
   ImageFailure,
   mime,
   type ImageSource,
-  type NativeImageFormat,
+  type ImageFormat,
 } from '../image/types';
 import type { ImageResources } from '../image/resources';
 import type { ImageLimits } from '../image/limits';
+import type { EncodeOperation } from '../image/avif-output';
+import { avifFits } from '../image/limits';
 import { assertCrop, type CropRect, type Size } from './geometry';
 
 export type Output = Size &
-  Readonly<{ format: NativeImageFormat; quality: number; background: string }>;
+  Readonly<{ format: ImageFormat; quality: number; background: string }>;
 export async function loadSource(
   file: File,
   resources: ImageResources,
@@ -59,11 +61,13 @@ export async function renderCrop(
   output: Output,
   resources: ImageResources,
   limits: ImageLimits,
+  operation?: EncodeOperation,
 ) {
   assertCrop(crop, source);
   checkDimensions(output.width, output.height, limits);
+  if (output.format === 'avif' && !avifFits(output.width, output.height, limits)) throw new ImageFailure('avifBudget');
   if (
-    !['png', 'jpeg', 'webp'].includes(output.format) ||
+    !['png', 'jpeg', 'webp', 'avif'].includes(output.format) ||
     !Number.isInteger(output.quality) ||
     output.quality < 1 ||
     output.quality > 100 ||
@@ -114,5 +118,5 @@ export async function renderCrop(
   } finally {
     resources.close(bitmap);
   }
-  return encodeRenderedImage(canvas, output, resources, limits);
+  return encodeRenderedImage(canvas, output, resources, limits, operation);
 }

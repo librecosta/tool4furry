@@ -1,11 +1,9 @@
 export const en = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "An ICO frame has an invalid PNG signature or size.",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "AVIF encoding is unavailable on this device.",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF up to 4.19 MP / 4096 px per edge",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "Black and white",
   "svg-converter.cancelTracing": "Cancel tracing",
   "svg-converter.checkerboard": "Checkerboard",
-  "svg-converter.chooseDistinctIconSizes": "Choose distinct icon sizes.",
   "svg-converter.clipboardUnavailable": "Clipboard unavailable",
   "svg-converter.color": "Color",
   "svg-converter.colorMode": "Color mode",
@@ -184,13 +182,11 @@ export const en = {
 } as const;
 
 const zh = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "ICO 内部 PNG 尺寸或签名无效。",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "此设备的 AVIF 编码不可用。",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF 最多 4.19 MP / 单边 4096 px",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "黑白",
   "svg-converter.cancelTracing": "取消任务",
   "svg-converter.checkerboard": "透明网格",
-  "svg-converter.chooseDistinctIconSizes": "请选择不同的图标尺寸。",
   "svg-converter.clipboardUnavailable": "无法访问剪贴板",
   "svg-converter.color": "彩色",
   "svg-converter.colorMode": "颜色模式",
@@ -369,13 +365,11 @@ const zh = {
 } as const;
 
 const zhHant = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "ICO 內部 PNG 尺寸或簽名無效。",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "此裝置的 AVIF 編碼不可用。",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF 最多 4.19 MP / 單邊 4096 px",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "黑白",
   "svg-converter.cancelTracing": "取消任務",
   "svg-converter.checkerboard": "透明網格",
-  "svg-converter.chooseDistinctIconSizes": "請選擇不同的圖示尺寸。",
   "svg-converter.clipboardUnavailable": "無法存取剪貼簿",
   "svg-converter.color": "彩色",
   "svg-converter.colorMode": "顏色模式",
@@ -554,13 +548,11 @@ const zhHant = {
 } as const;
 
 const ja = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "ICO フレームの PNG シグネチャまたはサイズが無効です。",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "この端末では AVIF にエンコードできません。",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF は 419 万画素、一辺 4,096 px まで",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "白黒",
   "svg-converter.cancelTracing": "トレースを中止",
   "svg-converter.checkerboard": "市松模様",
-  "svg-converter.chooseDistinctIconSizes": "異なるアイコンサイズを選んでください。",
   "svg-converter.clipboardUnavailable": "クリップボードを利用できません",
   "svg-converter.color": "色",
   "svg-converter.colorMode": "カラーモード",
@@ -739,13 +731,11 @@ const ja = {
 } as const;
 
 const ko = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "ICO 프레임에는 유효하지 않은 PNG 서명 또는 크기가 있습니다.",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "이 기기는 AVIF 인코딩을 지원하지 않습니다.",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF 최대 4.19 MP, 한 변당 4,096 px",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "흑백",
   "svg-converter.cancelTracing": "트레이싱 취소",
   "svg-converter.checkerboard": "체커보드",
-  "svg-converter.chooseDistinctIconSizes": "서로 다른 아이콘 크기를 선택하세요.",
   "svg-converter.clipboardUnavailable": "클립보드를 사용할 수 없음",
   "svg-converter.color": "색상",
   "svg-converter.colorMode": "색상 모드",
@@ -924,13 +914,11 @@ const ko = {
 } as const;
 
 const es = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "Una imagen del ICO tiene una firma PNG o un tamaño no válidos.",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "AVIF codificación no está disponible en este dispositivo.",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF hasta 4.19 MP / 4096 px por borde",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "Blanco y negro",
   "svg-converter.cancelTracing": "Cancelar vectorización",
   "svg-converter.checkerboard": "Cuadrícula de transparencia",
-  "svg-converter.chooseDistinctIconSizes": "Elija distintos tamaños de icono.",
   "svg-converter.clipboardUnavailable": "Portapapeles no disponible",
   "svg-converter.color": "Color",
   "svg-converter.colorMode": "Modo de color",
@@ -1109,13 +1097,11 @@ const es = {
 } as const;
 
 const ptBR = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "Um quadro ICO tem uma assinatura ou tamanho PNG inválido.",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "A codificação AVIF não está disponível neste dispositivo.",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF até 4,19 MP / 4096 px por borda",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "Negro e branco",
   "svg-converter.cancelTracing": "Cancelar vetorização",
   "svg-converter.checkerboard": "Grade quadriculada",
-  "svg-converter.chooseDistinctIconSizes": "Escolha tamanhos distintos de ícones.",
   "svg-converter.clipboardUnavailable": "Área de transferência indisponível",
   "svg-converter.color": "Cor",
   "svg-converter.colorMode": "Modo de cor",
@@ -1294,13 +1280,11 @@ const ptBR = {
 } as const;
 
 const de = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "Ein ICO-Einzelbild hat eine ungültige PNG-Signatur oder -Größe.",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "Auf diesem Gerät steht keine AVIF-Kodierung zur Verfügung.",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF bis 4,19 MP und 4.096 px pro Seite",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "Schwarz-Weiß",
   "svg-converter.cancelTracing": "Vektorisierung abbrechen",
   "svg-converter.checkerboard": "Schachbrettmuster",
-  "svg-converter.chooseDistinctIconSizes": "Wähle unterschiedliche Symbolgrößen.",
   "svg-converter.clipboardUnavailable": "Zwischenablage nicht verfügbar",
   "svg-converter.color": "Farbe",
   "svg-converter.colorMode": "Farbmodus",
@@ -1479,13 +1463,11 @@ const de = {
 } as const;
 
 const fr = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "Un cadre ICO a une signature ou une taille PNG invalide.",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "Le codage AVIF n’est pas disponible sur cet appareil.",
-  "svg-converter.avifUpTo419Mp4096": "· AVIF jusqu' à 4,19 MP / 4096 px par bord",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "Noir et blanc",
   "svg-converter.cancelTracing": "Annuler la vectorisation",
   "svg-converter.checkerboard": "Damier",
-  "svg-converter.chooseDistinctIconSizes": "Choisissez différentes tailles d’icône.",
   "svg-converter.clipboardUnavailable": "Presse-papiers indisponible",
   "svg-converter.color": "Couleur",
   "svg-converter.colorMode": "Mode de couleur",
@@ -1664,13 +1646,11 @@ const fr = {
 } as const;
 
 const it = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "Un quadro ICO ha una firma o dimensione invalida PNG.",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "La codifica AVIF non è disponibile su questo dispositivo.",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF fino a 4.19 MP / 4096 px per bordo",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "Bianco e nero",
   "svg-converter.cancelTracing": "Cancellare il tracciamento",
   "svg-converter.checkerboard": "Scatoli d' scacchi",
-  "svg-converter.chooseDistinctIconSizes": "Scegli le dimensioni delle icone.",
   "svg-converter.clipboardUnavailable": "Appunti non disponibili",
   "svg-converter.color": "Colore",
   "svg-converter.colorMode": "Modalità di colore",
@@ -1849,13 +1829,11 @@ const it = {
 } as const;
 
 const nl = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "Een ICO-raam heeft een ongeldige handtekening of grootte PNG.",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "AVIF is niet beschikbaar op dit apparaat.",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF tot 4.19 MP / 4096 px per rand",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "Zwart en wit",
   "svg-converter.cancelTracing": "Tracering annuleren",
   "svg-converter.checkerboard": "Schakerplaten",
-  "svg-converter.chooseDistinctIconSizes": "Kies verschillende icoongroottes.",
   "svg-converter.clipboardUnavailable": "Klembord niet beschikbaar",
   "svg-converter.color": "Kleur",
   "svg-converter.colorMode": "Kleurmodus",
@@ -2034,13 +2012,11 @@ const nl = {
 } as const;
 
 const tr = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "Bir ICO çerçevesinde geçersiz bir PNG imzası veya boyutu vardır.",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "AVIF kodlaması bu cihazda kullanılamıyor.",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF ila 4.19 MP / 4096 px per edge",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "Siyah ve beyaz",
   "svg-converter.cancelTracing": "İzlemeyi iptal et",
   "svg-converter.checkerboard": "Satranç tahtası",
-  "svg-converter.chooseDistinctIconSizes": "Farklı simge boyutlarını seçin.",
   "svg-converter.clipboardUnavailable": "Klipboard kullanılamıyor",
   "svg-converter.color": "Renk",
   "svg-converter.colorMode": "Renk modu",
@@ -2219,13 +2195,11 @@ const tr = {
 } as const;
 
 const id = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "Kerangka ICO memiliki tanda tangan atau ukuran PNG yang tidak valid.",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "Kode AVIF tidak tersedia pada perangkat ini.",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF hingga 4.19 MP / 4096 px per tepi",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "Hitam dan putih",
   "svg-converter.cancelTracing": "Batalkan pelacakan",
   "svg-converter.checkerboard": "Papan catur",
-  "svg-converter.chooseDistinctIconSizes": "Pilih ukuran ikon yang berbeda.",
   "svg-converter.clipboardUnavailable": "Clipboard tidak tersedia",
   "svg-converter.color": "Warna",
   "svg-converter.colorMode": "Mode warna",
@@ -2404,13 +2378,11 @@ const id = {
 } as const;
 
 const ru = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "Фрейм ICO имеет недействительную подпись или размер PNG.",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "Кодирование AVIF не доступно на этом устройстве.",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF до 4.19 MP / 4096 px на краю",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "Чёрный и белый",
   "svg-converter.cancelTracing": "Отменить отслеживание",
   "svg-converter.checkerboard": "Шахтовая доска",
-  "svg-converter.chooseDistinctIconSizes": "Выберите разные размеры икон.",
   "svg-converter.clipboardUnavailable": "Клипборд недоступен",
   "svg-converter.color": "Цвет",
   "svg-converter.colorMode": "Цветный режим",
@@ -2589,13 +2561,11 @@ const ru = {
 } as const;
 
 const pl = {
-  "svg-converter.anIcoFrameHasAnInvalidPng": "Okres ICO ma nieważny podpis lub rozmiar PNG.",
   "svg-converter.avifEncodingIsUnavailableOnThisDevice": "Kod AVIF nie jest dostępny w tym urządzeniu.",
-  "svg-converter.avifUpTo419Mp4096": " · AVIF do 4.19 MP / 4096 px na krawędzi",
+  "svg-converter.avifLimit": " · AVIF ≤ {pixels} MP / 4096 px",
   "svg-converter.blackAndWhite": "Czarno-białe",
   "svg-converter.cancelTracing": "Odwołanie śledzenia",
   "svg-converter.checkerboard": "Płyta szachowa",
-  "svg-converter.chooseDistinctIconSizes": "Wybierz różne rozmiary ikony.",
   "svg-converter.clipboardUnavailable": "Płyta nie jest dostępna",
   "svg-converter.color": "Kolor",
   "svg-converter.colorMode": "Tryb kolorowy",

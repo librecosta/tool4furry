@@ -17,11 +17,13 @@ import { FileTaskList } from '../../ui/FileTaskList';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { ConverterTaskRow } from './ConverterTaskRow';
 import { BatchDownload } from './BatchDownload';
-import { imageAccept, sortedFolderFiles } from './intake';
+import { converterAccept, sortedFolderFiles } from './intake';
 import { mobileImageLimits, resolveImageLimits } from '../image/limits';
-import { formats, type ImageResult } from '../image/types';
+import { IconSettings } from './IconControls';
+import { conversionFormats as formats, outputs, outputAvailable } from '../image/output';
+import { type ImageResult } from '../image/types';
 import { createProcessingState, isCustomSettings } from '../processing-state';
-import { recommendations, sameSettings, type EncodeSettings } from './presets';
+import { needsBackground, recommendations, sameSettings, type EncodeSettings } from './presets';
 import { ConverterSession, type ConverterView } from './session';
 import { getConverterMessages } from './messages';
 import imageStyles from '../image/image-workbench.module.scss';
@@ -83,6 +85,9 @@ export default function ImageConverter({ locale }: ToolProps) {
   }, []);
   const state = view.controls,
     settings = state.settings;
+  const windows = settings.format === 'bmp' || settings.format === 'ico';
+  const matte = needsBackground(settings);
+  const update = (patch: Partial<EncodeSettings>) => session?.settings({ ...settings, ...patch });
   const hasTasks = view.tasks.length > 0;
   const name = session?.filename() ?? { name: '', error: false };
   useEffect(() => {
@@ -100,29 +105,29 @@ export default function ImageConverter({ locale }: ToolProps) {
   }, [view.tasks, previewId, hasTasks]);
   const qualityText = qualityDraft ?? String(settings.quality ?? '');
   const qualityInvalid =
-    settings.format !== 'png' &&
+    outputs[settings.format].quality &&
     (!/^\d+$/.test(qualityText) ||
       !Number.isInteger(Number(qualityText)) ||
       Number(qualityText) < 1 ||
       Number(qualityText) > 100);
   const backgroundInvalid =
-    settings.format === 'jpeg' &&
+    matte &&
     !/^#[0-9a-f]{6}$/i.test(settings.jpegBackground);
   useEffect(() => {
     if (
-      settings.format === 'jpeg' &&
+      matte &&
       /^#[0-9a-f]{6}$/i.test(settings.jpegBackground)
     )
       setLastValidBackground(settings.jpegBackground);
-  }, [settings.format, settings.jpegBackground]);
+  }, [matte, settings.jpegBackground]);
   const backgroundField = {
-    label: t.background,
+    label: windows ? t.matte : t.background,
     error: backgroundInvalid ? t.backgroundError : undefined,
   };
   const backgroundIds = useField(backgroundField);
   const canProcess =
     !view.checkingCapabilities &&
-    !!view.capabilities?.[settings.format].supported &&
+    outputAvailable(view.capabilities, settings.format) &&
     !qualityInvalid &&
     state.validSettings;
   const pending = view.tasks.some((task) =>
@@ -146,7 +151,7 @@ export default function ImageConverter({ locale }: ToolProps) {
     main: t.settings,
     toolbar: '',
   };
-  useImagePaste(session ? files => session.add(files) : undefined);
+  useImagePaste(session ? files => session.add(files) : undefined, converterAccept);
   return (
     <WorkbenchShell mode="form" formWidth="wide" labels={labels}>
       <div
@@ -165,9 +170,9 @@ export default function ImageConverter({ locale }: ToolProps) {
               id="converter-source"
               appearance={hasTasks ? 'compact' : 'expanded'}
               label={hasTasks ? t.addImages : t.pick}
-              hint={!hasTasks ? `${imageHint} · ${t.local}` : undefined}
+              hint={!hasTasks ? `${imageHint} / ICO · ${t.local}` : undefined}
               multiple
-              accept={imageAccept}
+              accept={converterAccept}
               disabled={!session}
               issueMessages={{
                 type: t.disabledType,
@@ -287,7 +292,7 @@ export default function ImageConverter({ locale }: ToolProps) {
               {formats.map((format) => {
                 const disabled =
                   view.checkingCapabilities ||
-                  !view.capabilities?.[format].supported;
+                  !outputAvailable(view.capabilities, format);
                 return (
                   <label
                     key={format}
@@ -330,7 +335,7 @@ export default function ImageConverter({ locale }: ToolProps) {
           {!view.checkingCapabilities &&
             (view.capabilityError ||
               !formats.some(
-                (format) => view.capabilities?.[format].supported,
+                (format) => outputAvailable(view.capabilities, format),
               )) && (
               <>
                 <p role="alert" className={imageStyles.error}>
@@ -345,7 +350,7 @@ export default function ImageConverter({ locale }: ToolProps) {
             )}
           {state.mode === 'advanced' && (
             <>
-              {settings.format !== 'png' && (
+              {outputs[settings.format].quality && (
                 <div>
                   <SliderField
                     id={qualityId}
@@ -407,7 +412,17 @@ export default function ImageConverter({ locale }: ToolProps) {
                   onCheckedChange={(avif444) => session?.settings({ ...settings, avif444 })}
                 />
               )}
-              {settings.format === 'jpeg' && (
+              {settings.format === 'ico' && <IconSettings settings={settings} t={t} update={update} />}
+              {windows && <CheckboxField
+                label={settings.format === 'ico' ? t.transparent : '32-bit BGRA · ' + t.transparent}
+                checked={!!settings.transparent}
+                onCheckedChange={transparent => update({ transparent })}
+              />}
+              {windows && matte && <div className={s.options}>
+                <Button size="sm" onClick={() => update({ jpegBackground: '#FFFFFF' })}>{t.white}</Button>
+                <Button size="sm" onClick={() => update({ jpegBackground: '#000000' })}>{t.black}</Button>
+              </div>}
+              {matte && (
                 <FieldFrame {...backgroundField} ids={backgroundIds}>
                   <div className={imageStyles.backgroundControl}>
                     <input
@@ -428,7 +443,7 @@ export default function ImageConverter({ locale }: ToolProps) {
                     <input
                       type="color"
                       disabled={view.checkingCapabilities}
-                      aria-label={t.pickBackground}
+                      aria-label={windows ? t.matte : t.pickBackground}
                       value={
                         backgroundInvalid
                           ? lastValidBackground
@@ -445,13 +460,13 @@ export default function ImageConverter({ locale }: ToolProps) {
                   </div>
                 </FieldFrame>
               )}
-              <CheckboxField
+              {!windows && <CheckboxField
                 label={t.preserveAuthorship}
                 hint={settings.format === 'avif' ? t.authorshipUnavailable : t.authorshipHint}
                 checked={!!settings.preserveAuthorship}
                 disabled={view.checkingCapabilities || settings.format === 'avif'}
                 onCheckedChange={(preserveAuthorship) => session?.settings({ ...settings, preserveAuthorship })}
-              />
+              />}
               <TextField
                 label={t.filename}
                 value={view.label}

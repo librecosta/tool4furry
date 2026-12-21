@@ -449,9 +449,10 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test-1');
     unmount();
   });
-  it('exposes keyboard handles, keeps state on responsive signals and explains AVIF output choices', async () => {
+  it('exposes keyboard handles, keeps state on responsive signals and separates AVIF input from unavailable export', async () => {
     const { user, container } = await mount('source.avif');
-    expect(screen.getByText('Save AVIF as PNG, JPEG or WebP.')).toBeDefined();
+    expect(screen.getByRole('radio', { name: 'AVIF' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('radio', { name: 'PNG' })).toHaveProperty('disabled', false);
     expect(
       screen.getByRole('button', { name: 'Bottom-right handle' }),
     ).toBeDefined();

@@ -1,3 +1,4 @@
+import { AvifEncoder } from '../image/avif-encoder';
 import {
   acceptImage,
   detectCapabilities,
@@ -88,6 +89,12 @@ const defaults: CollectionServices = {
 export class ResizeCollection {
   readonly resources = new ImageResources();
   readonly jobs = new SerialJobs();
+  private avif = new AvifEncoder();
+  private running?: { id: string; controller: AbortController };
+  private stopBatch(id: string) {
+    this.jobs.cancel(`batch:${id}`);
+    if (this.running?.id === id) this.running.controller.abort();
+  }
   private view = initialCollection();
   private files: readonly ResizeFile[] = [];
   private editors = new Map<string, ResizeSession>();
@@ -246,6 +253,7 @@ export class ResizeCollection {
             {
               resources: this.resources,
               jobs: this.jobs,
+              avif: this.avif,
               key: id,
               acceptResult: (blob) => this.fitsResults(blob),
               loadSettled: (file) => {
@@ -359,7 +367,7 @@ export class ResizeCollection {
     this.replacements.set(item.id, file);
     this.previewRequest++;
     this.jobs.cancel('preview');
-    this.jobs.cancel(`batch:${item.id}`);
+    this.stopBatch(item.id);
     this.update(item.id, {
       batch: { status: 'stale', request: item.batch.request + 1 },
     });
@@ -399,7 +407,7 @@ export class ResizeCollection {
     const settings = { ...this.settings, ...patch };
     ruleValue(settings, this.limits);
     if (
-      !['png', 'jpeg', 'webp'].includes(settings.format) ||
+      !['png', 'jpeg', 'webp', 'avif'].includes(settings.format) ||
       !Number.isInteger(settings.quality) ||
       settings.quality < 1 ||
       settings.quality > 100 ||
@@ -424,7 +432,7 @@ export class ResizeCollection {
   }
   cancelBatch() {
     this.files = this.files.map((item) => {
-      this.jobs.cancel(`batch:${item.id}`);
+      this.stopBatch(item.id);
       return ['waiting', 'processing'].includes(item.batch.status)
         ? {
             ...item,
@@ -480,6 +488,8 @@ export class ResizeCollection {
           });
           this.changedDelivery();
           this.publish();
+          const controller = new AbortController();
+          this.running = { id: item.id, controller };
           try {
             const result = await this.services.render(
               source,
@@ -487,6 +497,7 @@ export class ResizeCollection {
               output,
               this.resources,
               this.limits,
+              { avif: this.avif, signal: controller.signal },
             );
             if (current()) {
               this.update(item.id, {
@@ -515,10 +526,13 @@ export class ResizeCollection {
               this.changedDelivery();
               this.publish();
             }
+          } finally {
+            this.running = undefined;
           }
         },
         () => {
           if (current()) {
+            this.stopBatch(item.id);
             this.update(item.id, {
               batch: {
                 status: 'failed',
@@ -611,7 +625,7 @@ export class ResizeCollection {
     const index = this.files.findIndex((item) => item.id === id);
     if (index < 0 || this.dead) return;
     this.jobs.cancel(`intake:${id}`);
-    this.jobs.cancel(`batch:${id}`);
+    this.stopBatch(id);
     this.editors.get(id)?.dispose();
     this.editors.delete(id);
     this.replacements.delete(id);
@@ -632,7 +646,7 @@ export class ResizeCollection {
   clear() {
     for (const item of this.files) {
       this.jobs.cancel(`intake:${item.id}`);
-      this.jobs.cancel(`batch:${item.id}`);
+      this.stopBatch(item.id);
     }
     this.previewRequest++;
     this.jobs.cancel('preview');
@@ -649,6 +663,7 @@ export class ResizeCollection {
     this.dead = true;
     this.clear();
     this.jobs.dispose();
+    this.avif.dispose();
     this.view = initialCollection();
   }
 }

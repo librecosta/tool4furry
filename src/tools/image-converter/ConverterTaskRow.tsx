@@ -1,3 +1,4 @@
+import { IconEntries } from './IconControls';
 import { rasterFormats } from '../image/formats';
 import { useEffect, useState } from 'react';
 import { FileTaskRow, type FileTaskItem } from '../../ui/FileTaskList';
@@ -57,11 +58,14 @@ export function ConverterTaskRow({
     media: (
       <ImageTaskMedia source={sourceUrl} output={output ? resultUrl : undefined} checking={task.status === 'validating'} labels={t} />
     ),
+    details: source?.icons && task.processing.mode === 'advanced' && (
+      <IconEntries source={source} select={index => session.selectIcon(task.id, index)} t={t} />
+    ),
     metadata: source
-      ? `${rasterFormats[source.info.firstFrame ?? source.info.format].name} · ${source.width}×${source.height} · ${formatBytes(task.file.size)}`
+      ? `${source.icons ? 'ICO' : rasterFormats[source.info.firstFrame ?? source.info.format].name} · ${source.width}×${source.height} · ${formatBytes(task.file.size)}`
       : formatBytes(task.file.size),
     output: output
-      ? `${output.mime.replace('image/', '').toUpperCase()} · ${output.width}×${output.height} · ${formatBytes(output.bytes)} (${output.bytes - task.file.size >= 0 ? '+' : ''}${formatBytes(output.bytes - task.file.size)})`
+      ? `${task.processing.settings.format.toUpperCase()} · ${output.width}×${output.height} · ${formatBytes(output.bytes)} (${output.bytes - task.file.size >= 0 ? '+' : ''}${formatBytes(output.bytes - task.file.size)})`
       : undefined,
     status: state,
     statusLabel: t.taskStatus[state],

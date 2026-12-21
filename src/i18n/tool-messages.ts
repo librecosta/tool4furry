@@ -15,7 +15,7 @@ const sharedScopes = {
   'pdf-pages': ['pdf-split', 'pdf-to-images'],
   'image-mask': ['image-object-remover', 'background-remover', 'telegram-sticker-maker'],
   'telegram-sticker-maker': ['discord-to-telegram-sticker'],
-  image: ['telegram-sticker-maker', 'discord-to-telegram-sticker', 'image-compressor', 'images-to-pdf', 'palette-extractor', 'comic-page-organizer', 'background-remover',
+  image: ['pdf-to-images', 'telegram-sticker-maker', 'discord-to-telegram-sticker', 'image-compressor', 'images-to-pdf', 'palette-extractor', 'comic-page-organizer', 'background-remover',
     'svg-converter', 'fursona-badge-workshop', 'qr-code-generator', 'code-image-generator', 'image-stitcher', 'image-object-remover', 'image-converter', 'image-resize-crop', 'image-watermark', 'avatar-cropper'],
   'ui-creative-assets': ['background-remover', 'code-image-generator', 'fursona-badge-workshop', 'qr-code-generator', 'lab'],
   'ui-date-time': ['timestamp-converter', 'qr-code-generator', 'lab'],

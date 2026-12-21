@@ -59,6 +59,9 @@ describe('one lazy AVIF worker within the existing FIFO', () => {
     vi.spyOn(resources, 'canvas').mockImplementation(() => ({ getContext: () => null }) as unknown as HTMLCanvasElement);
 
     vi.stubGlobal('Worker', class {});
+    vi.stubGlobal('createImageBitmap', vi.fn().mockRejectedValueOnce(new Error('no AVIF readback'))
+      .mockResolvedValue({ width: 2, height: 2, close() {} }));
+    expect((await detectCapabilities(resources, desktopImageLimits)).avif.supported).toBe(false);
     expect((await detectCapabilities(resources, mobileImageLimits)).avif.supported).toBe(true);
 
     vi.stubGlobal('Worker', undefined);

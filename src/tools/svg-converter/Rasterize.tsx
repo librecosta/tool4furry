@@ -15,7 +15,7 @@ import { CheckboxField } from '../../ui/CheckboxField';
 import { useJob } from '../general/use-job';
 import { ErrorText, errorText, saveBlob, useBlobUrl } from '../general/ui';
 import { detectCapabilities, type Capabilities } from '../image/browser-codec';
-import { type ImageLimits, avifOutputLimits } from '../image/limits';
+import { type ImageLimits, avifOutputLimits, avifPixelLimit } from '../image/limits';
 import { ImageResources } from '../image/resources';
 import type { AvifEncoder } from '../image/avif-encoder';
 import type { Locale } from '../../i18n/locale';
@@ -95,7 +95,7 @@ export function Rasterize({ locale, t, imageLimits, nameOutput }: {
   const scaled = raw?.width && raw.height && /^\d+(?:\.\d+)?$/.test(scale) && +scale > 0 && +scale <= 128;
   const width = custom.width || (scaled ? String(Math.max(1, Math.round(raw!.width! * +scale))) : '');
   const height = custom.height || (scaled ? String(Math.max(1, Math.round(raw!.height! * +scale))) : '');
-  const cap = format === 'avif' ? avifOutputLimits : undefined;
+  const cap = format === 'avif' ? { pixels: avifPixelLimit(imageLimits, transparent), edge: avifOutputLimits.edge } : undefined;
   let size: Size | undefined;
   if (format !== 'ico') {
     try { size = outputSize(Number(width), Number(height), cap?.pixels, cap?.edge); }
@@ -179,7 +179,7 @@ export function Rasterize({ locale, t, imageLimits, nameOutput }: {
       }
       const blob = format === 'ico'
         ? await renderIco(raw, icoSizes.filter(icon => icons.includes(icon)), signal, preview?.dims)
-        : await renderRaster(raw, size!, format, quality, matte, signal, avif.current ?? undefined);
+        : await renderRaster(raw, size!, format, quality, matte, signal, avif.current ?? undefined, imageLimits);
       if (!signal.aborted) saveBlob(blob, nameOutput(source.name, format));
     });
   };
@@ -248,7 +248,7 @@ export function Rasterize({ locale, t, imageLimits, nameOutput }: {
       <div className={s.setting}>
         <label>{t("svg-converter.outputFormat")}</label>
         <SegmentedControl unstyled buttonFeedback className={s.choice} value={format} label={t("svg-converter.outputFormat")} onValueChange={updateFormat}
-          items={formatLabels.map(value => ({ value, label: value.toUpperCase(), disabled: value !== 'png' && value !== 'ico' && !capabilities?.[value].supported }))}/>
+          items={formatLabels.map(value => ({ value, label: value.toUpperCase(), disabled: !capabilities?.[value === 'ico' ? 'png' : value]?.supported }))}/>
       </div>
       {format === 'ico' ? <>
         <div className={s.setting}>
@@ -299,7 +299,7 @@ export function Rasterize({ locale, t, imageLimits, nameOutput }: {
       {format === 'ico' ? icons.length + t("svg-converter.iconSizesTransparent")
         : size ? size.width + ' × ' + size.height + ' · ' + (size.width * size.height / 1e6).toFixed(2) + ' MP'
         : t("svg-converter.enterWholePixelDimensionsWithinTheOutput")}
-      {format === 'avif' && t("svg-converter.avifUpTo419Mp4096")}
+      {format === 'avif' && t("svg-converter.avifLimit", { pixels: (avifPixelLimit(imageLimits, transparent) / 1e6).toFixed(2) })}
       {feedback && ' · ' + feedback}
       {editorLimit && ' · ' + t("svg-converter.sourceEditorLimitIs512KiCode")}
     </div>

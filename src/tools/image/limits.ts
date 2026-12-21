@@ -21,7 +21,25 @@ export const desktopImageLimits: ImageLimits = Object.freeze({
   totalBytes: 100 * 1024 ** 2,
 });
 export const zipOutputBytes = 128 * 1024 ** 2;
-export const avifOutputLimits = Object.freeze({ pixels: 2048 ** 2, edge: 4096, timeout: 30000 });
+// Large transparent images allocate a second AV1 plane. Bound that cost separately.
+export const avifOutputLimits = Object.freeze({ pixels: 4032 * 3024, alphaPixels: 3840 * 2160, edge: 4096, timeout: 30000 });
+export function avifPixelLimit(limits: ImageLimits, alphaOr444 = false) {
+  const { pixels, alphaPixels } = avifOutputLimits;
+  return limits.pixels <= mobileImageLimits.pixels ? 2048 ** 2 : alphaOr444 ? alphaPixels : pixels;
+}
+
+export function avifFits(width: number, height: number, limits: ImageLimits, fullChroma = false) {
+  return width <= avifOutputLimits.edge && height <= avifOutputLimits.edge && width * height <= avifPixelLimit(limits, fullChroma);
+}
+
+export function deviceImageLimits() {
+  if (typeof window === 'undefined') return mobileImageLimits;
+  return resolveImageLimits({
+    mobile: (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile,
+    userAgent: navigator.userAgent,
+    coarsePointer: window.matchMedia('(pointer: coarse)').matches,
+  });
+}
 
 /** Mobile and ambiguous clients use the conservative profile; viewport changes do nothing. */
 export function resolveImageLimits(

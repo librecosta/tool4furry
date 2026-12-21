@@ -16,12 +16,13 @@ import {
   type ToolMode,
 } from '../processing-state';
 import {
-  acceptImage,
-  encodeImage,
   detectCapabilities,
   prepareQuickOutput,
   type Capabilities,
 } from '../image/browser-codec';
+import { outputAvailable, outputs, type ConversionFormat } from '../image/output';
+import { acceptConversion, encodeConversion } from './conversion';
+import type { IconSource } from '../image/ico-reader';
 import { ImageResources } from '../image/resources';
 import { avifOutputLimits, mobileImageLimits, type ImageLimits } from '../image/limits';
 import {
@@ -29,8 +30,6 @@ import {
   ImageFailure,
   mime,
   extension,
-  type ImageFormat,
-  type ImageSource,
   type ImageResult,
   type ImageErrorCode,
 } from '../image/types';
@@ -47,8 +46,8 @@ import { planIntake, type IntakeSummary } from './intake';
 import { AvifEncoder } from '../image/avif-encoder';
 
 export type ConverterServices = {
-  accept: typeof acceptImage;
-  encode: typeof encodeImage;
+  accept: typeof acceptConversion;
+  encode: typeof encodeConversion;
   capabilities: typeof detectCapabilities;
   quick: typeof prepareQuickOutput;
 };
@@ -58,7 +57,7 @@ export type ConverterTask = Readonly<{
   sequence: number;
   file: File;
   relativePath?: string;
-  source?: ImageSource;
+  source?: IconSource;
   status: 'validating' | 'queued' | 'processing' | 'ready' | 'stale' | 'error';
   processing: ImageState;
   validationRevision: number;
@@ -72,7 +71,7 @@ export type ConverterView = Readonly<{
   intake?: IntakeSummary;
   // Single-import UI projection. The batch remains the authoritative task owner.
   processing: ImageState;
-  source?: ImageSource;
+  source?: IconSource;
   candidate?: string;
   inputError?: ImageErrorCode;
   errorDetail?: string;
@@ -82,8 +81,8 @@ export type ConverterView = Readonly<{
   label: string;
 }>;
 const defaults: ConverterServices = {
-  accept: acceptImage,
-  encode: encodeImage,
+  accept: acceptConversion,
+  encode: encodeConversion,
   capabilities: detectCapabilities,
   quick: prepareQuickOutput,
 };
@@ -107,6 +106,8 @@ export class ConverterSession {
     jpeg: recommendations.jpeg.settings,
     png: recommendations.png.settings,
     avif: recommendations.avif.settings,
+    ico: recommendations.ico.settings,
+    bmp: recommendations.bmp.settings,
   };
   private labelPreference = '';
   private view: ConverterView;
@@ -178,7 +179,7 @@ export class ConverterSession {
           );
           if (!this.live || token !== this.capabilityRevision) return;
           if (
-            !this.explicitFormat && !capabilities[this.shared.settings.format].supported &&
+            !this.explicitFormat && !outputAvailable(capabilities, this.shared.settings.format) &&
             capabilities.png.supported
           )
             this.applyControls(
@@ -351,7 +352,7 @@ export class ConverterSession {
       return;
     if (
       this.shared.mode !== 'quick' ||
-      !this.view.capabilities[this.shared.settings.format].supported
+      !outputAvailable(this.view.capabilities, this.shared.settings.format)
     )
       return;
     const pending = [...this.auto];
@@ -421,21 +422,35 @@ export class ConverterSession {
         ),
       });
     }
-    if (mode === 'quick' && changed) {
-      this.view.tasks.filter(task => task.source && ['queued', 'stale', 'error'].includes(task.status))
+    if (mode === 'quick') {
+      this.view.tasks.filter(task => task.source && (task.status === 'queued' || task.status === 'stale' || (changed && task.status === 'error')))
         .forEach(task => this.auto.add(task.id));
       this.consumeAuto();
     }
   }
-  format(format: ImageFormat) {
+  selectIcon(id: string, index: number) {
+    const source = this.task(id)?.source;
+    const entry = source?.icons?.find(item => item.index === index);
+    if (!source || !entry || entry.blob === source.blob) return;
+    this.operations.get(id)?.abort();
+    this.jobs.cancel(`encode:${id}`);
+    const { width, height, blob } = entry;
+    this.update(id, task => ({
+      ...task,
+      source: { ...source, width, height, blob, info: { ...source.info, width, height } },
+      status: 'queued', error: undefined, errorDetail: undefined,
+      processing: replaceSource(task.processing),
+    }));
+  }
+  format(format: ConversionFormat) {
     if (
       this.view.checkingCapabilities ||
-      !this.view.capabilities?.[format].supported
+      !outputAvailable(this.view.capabilities, format)
     )
       return;
     this.explicitFormat = true;
     const settings =
-      this.shared.mode === 'quick'
+      this.shared.mode === 'quick' && format !== 'ico' && format !== 'bmp'
         ? recommendations[format].settings
         : this.preferences[format];
     this.applyControls(
@@ -524,7 +539,7 @@ export class ConverterSession {
       !source ||
       this.view.candidate ||
       this.view.checkingCapabilities ||
-      !this.view.capabilities?.[before.settings.format].supported ||
+      !outputAvailable(this.view.capabilities, before.settings.format) ||
       !validSettings(before.settings) ||
       ['processing', 'validating'].includes(task.status) ||
       before.active
@@ -534,7 +549,7 @@ export class ConverterSession {
       snapshot = processing.active!;
     const passthrough =
       before.mode === 'quick' &&
-      snapshot.settings.format !== 'avif' &&
+      outputs[snapshot.settings.format].encoder === 'canvas' &&
       source.info.format === snapshot.settings.format;
     this.update(task.id, (current) => ({
       ...current,
@@ -574,13 +589,14 @@ export class ConverterSession {
                 { signal: controller.signal, avif: this.avif },
               );
           if (!this.current(task.id, snapshot)) return;
+          const iconSize = snapshot.settings.format === 'ico' ? Math.max(...snapshot.settings.sizes!) : undefined;
           const result: ImageResult = {
-            kind: quick?.kind ?? 'encoded',
+            kind: source.icons ? 'encoded' : quick?.kind ?? 'encoded',
             metadataPolicy: quick?.metadataPolicy ?? settingsMetadataPolicy(snapshot.settings),
             blob,
             mime: mime[snapshot.settings.format],
-            width: source.width,
-            height: source.height,
+            width: iconSize ?? source.width,
+            height: iconSize ?? source.height,
             bytes: blob.size,
             suggestedFilename: taskFilename({
               time: this.view.batch.time,

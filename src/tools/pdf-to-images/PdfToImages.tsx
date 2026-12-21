@@ -1,3 +1,4 @@
+import { AvifEncoder } from '../image/avif-encoder';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowsClockwiseIcon, DownloadSimpleIcon, FilePdfIcon, TrashIcon } from '@phosphor-icons/react';
 import { translator } from '../../i18n/runtime';
@@ -51,6 +52,7 @@ export default function PdfToImages({ locale }: ToolProps) {
   const [selectedOnly, setSelectedOnly] = useState(false);
   const [images, setImages] = useState(new Map<number, PageImage>());
   const [limits, setLimits] = useState(mobileImageLimits);
+  const [avif, setAvif] = useState(false);
   const [webp, setWebp] = useState(false);
   const [mode, setMode] = useState<ToolMode>('quick');
   const [settings, setSettings] = useState(defaults);
@@ -66,7 +68,7 @@ export default function PdfToImages({ locale }: ToolProps) {
       coarsePointer: window.matchMedia('(pointer: coarse)').matches,
     });
     setLimits(profile);
-    void detectCapabilities(new ImageResources(), profile).then(result => setWebp(result.webp.supported));
+    void detectCapabilities(new ImageResources(), profile).then(result => { setWebp(result.webp.supported); setAvif(!!result.avif?.supported); });
   }, []);
 
   useEffect(() => () => { void source?.session.destroy().catch(() => {}); }, [source]);
@@ -120,19 +122,22 @@ export default function PdfToImages({ locale }: ToolProps) {
       const entries: PageImage[] = [];
       let retained = 0;
       for (const image of images.values()) retained += image.blob.size;
-      for (const index of indices) {
-        let image = images.get(index);
-        if (!image) {
-          setProgress({ phase: 'convert', completed: entries.length, total: indices.length });
-          image = await renderImage(source.session, source.file.name, index + 1, output, limits, signal);
-          signal.throwIfAborted();
-          retained += image.blob.size;
-          if (retained > limits.totalBytes) fail('pdf-to-images.full', { page: index + 1 });
-          const completed = image;
-          setImages(previous => new Map(previous).set(index, completed));
+      const encoder = output.format === 'avif' ? new AvifEncoder() : undefined;
+      try {
+        for (const index of indices) {
+          let image = images.get(index);
+          if (!image) {
+            setProgress({ phase: 'convert', completed: entries.length, total: indices.length });
+            image = await renderImage(source.session, source.file.name, index + 1, output, limits, signal, encoder);
+            signal.throwIfAborted();
+            retained += image.blob.size;
+            if (retained > limits.totalBytes) fail('pdf-to-images.full', { page: index + 1 });
+            const completed = image;
+            setImages(previous => new Map(previous).set(index, completed));
+          }
+          entries.push(image);
         }
-        entries.push(image);
-      }
+      } finally { encoder?.dispose(); }
       if (entries.length === 1) {
         saveBlob(entries[0].blob, entries[0].name);
         return;
@@ -190,7 +195,7 @@ export default function PdfToImages({ locale }: ToolProps) {
         <PageGallery locale={locale} file={source.file} session={source.session} pages={pages} selectedOnly={selectedOnly}
           busy={job.busy} images={images} onDownload={output.dpi ? index => download([index]) : undefined}
           onToggle={index => select(pages.includes(index) ? pages.filter(n => n !== index) : [...pages, index].sort((a, b) => a - b))} />
-        <OutputSettings t={t} settings={settings} mode={mode} webp={webp} busy={job.busy} onChange={configure}
+        <OutputSettings t={t} settings={settings} mode={mode} webp={webp} avif={avif} busy={job.busy} onChange={configure}
           estimate={estimate === null ? <ErrorText error={t('pdf-pages.pagePreviewUnavailable')} />
             : estimate && pages.length > 0 && <span className={s.note}>
               {t('pdf-to-images.estimate', { page: pages[0] + 1, ...estimate })}

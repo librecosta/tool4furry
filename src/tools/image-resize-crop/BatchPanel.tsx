@@ -161,9 +161,6 @@ export function BatchPanel({
             {t.unsupported}
           </p>
         )}
-        {view.files.some((item) => item.source?.info.format === 'avif') && (
-          <p className={imageStyles.note}>{t.avif}</p>
-        )}
         {advanced && (
           <>
             {settings.format !== 'png' && (
