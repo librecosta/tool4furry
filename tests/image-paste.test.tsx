@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { useImagePaste } from '../src/tools/image/use-image-paste';
+import { pastedImages, useImagePaste } from '../src/tools/image/use-image-paste';
 
 it('only consumes file pastes outside editing controls and does not re-read alternate representations', () => {
   const receive = vi.fn();
@@ -20,6 +20,16 @@ it('only consumes file pastes outside editing controls and does not re-read alte
     expect(paste(holder.querySelector('b') ?? holder.firstElementChild!, [image])).toBe(false);
     holder.remove();
   }
+  const dialog = document.createElement('div');
+  dialog.setAttribute('role', 'dialog');
+  const slot = dialog.appendChild(document.createElement('button'));
+  document.body.append(dialog);
+  expect(paste(slot, [image])).toBe(false);
+  slot.addEventListener('paste', event => {
+    if (pastedImages(event).length) event.preventDefault();
+  });
+  expect(paste(slot, [image])).toBe(true);
+  dialog.remove();
   expect(paste(document.body, [])).toBe(false);
   expect(paste(document.body, [new File(['a'], 'file.txt')])).toBe(false);
   expect(receive).not.toHaveBeenCalled();

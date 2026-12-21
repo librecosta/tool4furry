@@ -99,8 +99,8 @@ export function BadgeImageImport({ target, reference: source, images, asCharacte
       </div>}
       {status === 'reading' && <p className={s.dimensions} role="status">{t('fursona-badge-workshop.reading')}</p>}
       {status === 'image.firstFrame' && <small role="status">{t(status)}</small>}
-    {status && status !== 'reading' && status !== 'image.firstFrame' && status !== 'imageError' && <InlineAlert tone="danger" announce="polite">{t(status)}</InlineAlert>}
-    {status === 'imageError' && <InlineAlert tone="danger" announce="polite">
+      {status && status !== 'reading' && status !== 'image.firstFrame' && status !== 'imageError' && <InlineAlert tone="danger" announce="polite">{t(status)}</InlineAlert>}
+      {status === 'imageError' && <InlineAlert tone="danger" announce="polite">
         {t('fursona-badge-workshop.imageError')}
       </InlineAlert>}
     </div>
