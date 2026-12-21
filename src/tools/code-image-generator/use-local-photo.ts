@@ -6,7 +6,7 @@ import type { Locale } from '../../i18n/locale';
 import { errorText } from '../general/ui';
 import { readBackground } from './delivery';
 
-type Photo = { bitmap: ImageBitmap; name: string; assetId?: string };
+type Photo = { firstFrame: boolean; bitmap: ImageBitmap; name: string; assetId?: string };
 export type PhotoInputState = { photo?: Photo; pending?: boolean; error?: string };
 
 export function useLocalPhoto(locale: Locale, onLoaded: () => void) {
@@ -48,14 +48,14 @@ export function useLocalPhoto(locale: Locale, onLoaded: () => void) {
         name = source.file.name;
       }
       if (controller.signal.aborted) return;
-      const bitmap = await readBackground(blob);
+      const { bitmap, firstFrame } = await readBackground(blob);
       if (controller.signal.aborted) { bitmap.close(); return; }
       if ('asset' in source && (bitmap.width !== source.asset.width || bitmap.height !== source.asset.height)) {
         bitmap.close();
         throw new Error('Creative asset dimensions do not match the catalog');
       }
       owned.current.add(bitmap);
-      setState({ photo: { bitmap, name, assetId } });
+      setState({ photo: { bitmap, name, assetId, firstFrame } });
       onLoaded();
     } catch (error) {
       if (controller.signal.aborted) return;

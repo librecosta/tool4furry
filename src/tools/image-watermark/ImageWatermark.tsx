@@ -1,3 +1,6 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { FirstFrame, intakeError } from '../image/IntakeNotice';
+import { imageAccept as accept } from '../image/formats';
 import { useEffect, useId, useState } from 'react';
 import { EyeIcon, TrashIcon, DownloadSimpleIcon } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
@@ -24,7 +27,6 @@ import { getWatermarkMessages } from './messages';
 import s from './styles.module.scss';
 import { ColorField } from './ColorField';
 
-const accept = 'image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.jpeg,.webp,.avif';
 export default function ImageWatermark({locale}: ToolProps) {
   const t = getWatermarkMessages(locale), [session, setSession] = useState<WatermarkSession>();
   const [view, setView] = useState<View>({tasks: [], settings: defaults, assetBusy: false, version: 0});
@@ -55,12 +57,17 @@ export default function ImageWatermark({locale}: ToolProps) {
   const hasDraftError = settings.kind === 'text' && (text !== settings.text || color !== settings.color || invalid === 'text' || invalid === 'color')
     || settings.format === 'jpeg' && (background !== settings.background || invalid === 'background');
   const issue = {type: t.errors.input, count: t.errors.budget, size: t.errors.budget};
-  const errorMessage = (error?: string) => error && t.errors[error as keyof typeof t.errors] || t.errors.output;
+  const errorMessage = (error?: string) => intakeError(locale, error) || (error && t.errors[error as keyof typeof t.errors]) || t.errors.input;
   const positionName = `${buttonPrefix}-positions`;
   const customized = settings.layout !== defaults.layout || settings.angle !== defaults.angle || settings.density !== defaults.density || settings.fontSize !== defaults.fontSize || settings.imagePercent !== defaults.imagePercent || settings.margin !== defaults.margin || settings.background !== defaults.background || settings.format !== 'png' && settings.quality !== recommendations[settings.format].settings.quality;
+  useImagePaste(session ? (files, target) => {
+    if (target instanceof Element && target.closest('#watermark-asset-button')) session.setWatermark(files[0]);
+    else session.add(files);
+  } : undefined);
   return <WorkbenchShell mode="form" formWidth="wide" labels={{parameters: t.settings, close: t.close, showParameters: t.settings, hideParameters: t.settings, showTools: t.addMore, hideTools: t.addMore, main: t.title, toolbar: t.title}}>
     <link rel="license" href={pickerNotice}/>
     <div data-image-watermark className={s.stack}>
+      <FirstFrame locale={locale} active={view.tasks.some(item => !!item.source?.info.firstFrame) || !!(view.watermark && 'info' in view.watermark.source && view.watermark.source.info.firstFrame)} />
       <FileDropzone label={view.tasks.length ? t.addMore : t.add} accept={accept} multiple appearance={view.tasks.length ? 'compact' : 'expanded'} disabled={!session} issueMessages={issue} onFilesReceived={files => session?.add(files)}/>
       <details className={imageStyles.status}><summary>{t.limits}</summary><p>{t.limitCopy}</p>{session && <p>{`≤ ${session.limits.files} · ${session.limits.bytes / 1024 ** 2} MiB/file · ${session.limits.totalBytes / 1024 ** 2} MiB · ${session.limits.pixels / 1e6} MP · ${session.limits.edge}px`}</p>}</details>
       {view.error && <p role="alert" className={imageStyles.statusError}>{errorMessage(view.error)}</p>}
@@ -106,7 +113,7 @@ export default function ImageWatermark({locale}: ToolProps) {
             <TextField label={t.content} value={text} maxLength={160} onChange={value => {setText(value); setInvalid(undefined); if (validSettings({...settings, text: value})) update({text: value});}} onBlur={() => commit('text', text)} onKeyDown={event => {if (event.key === 'Enter') commit('text', text);}} error={invalid === 'text' ? t.errors.invalid : undefined}/>
             <ColorField label={t.color} value={settings.color} draft={color} onDraft={value => {setColor(value); setInvalid(undefined); if (/^#[a-f\d]{6}$/i.test(value)) update({color: value});}} onCommit={value => commit('color', value)} error={invalid === 'color' ? t.errors.invalid : undefined} invalid={t.errors.invalid} apply={t.apply} cancel={t.dismiss}/>
           </> : <>
-            <FileDropzone label={t.uploadMark} accept={`${accept},image/svg+xml,.svg`} appearance="compact" disabled={!session} issueMessages={issue} onFilesReceived={files => {if(files[0]) session?.setWatermark(files[0]);}}/>
+            <FileDropzone id="watermark-asset" label={t.uploadMark} accept={`${accept},image/svg+xml,.svg`} appearance="compact" disabled={!session} issueMessages={issue} onFilesReceived={files => {if(files[0]) session?.setWatermark(files[0]);}}/>
             {view.watermark && <div className={s.actions}><span className={imageStyles.status}>{view.watermark.source.file.name}</span><Button variant="ghost" size="sm" onClick={() => session?.removeWatermark()}>{t.removeMark}</Button></div>}
           </>}
           <SliderField label={t.opacity} value={settings.opacity} min={0} max={100} unit="%" accent="lavender" onValueChange={value => update({opacity: value})}/>

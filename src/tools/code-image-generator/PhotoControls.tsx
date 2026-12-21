@@ -41,6 +41,7 @@ export function PhotoControls({ t, controls, numberLocale, outer = false, childr
     {error && <span role="alert" className={s.photoError}>{error}</span>}
     {photo && <>
       <div className={s.photoInfo}>
+        {photo.firstFrame && <small role="status">{t("image.firstFrame")}</small>}
         <span className={s.imageName} title={photo.name}>{photo.name}</span>
         <span>{photo.bitmap.width} × {photo.bitmap.height}</span>
       </div>

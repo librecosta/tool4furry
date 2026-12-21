@@ -10,7 +10,7 @@ import {
   type StickerField, type StickerFields, type StickerGeometry, type StickerScope,
 } from './settings';
 
-type Issue = 'animated' | 'staticOnly' | 'mediaDecode' | 'rangeLong' | 'rangeShort' | 'videoEncode' |
+type Issue = 'heif' | 'animated' | 'staticOnly' | 'mediaDecode' | 'rangeLong' | 'rangeShort' | 'videoEncode' |
   'tooLarge' | 'decodeError' | 'foreground' | 'compositionError' | 'inferenceError' | 'encodeError' | 'cancelled';
 type State = 'queued' | 'processing' | 'ready' | 'adjustment' | 'failed' | 'cancelled';
 type Workspace = { workflow: StickerWorkflow; target: StickerTarget; global: StickerFields };
@@ -70,6 +70,7 @@ const workspaceDefaults = (workflow = defaultStickerWorkflow): Workspace => ({
 });
 
 function issueFor(error: unknown, phase?: StickerProgress['phase']): Issue {
+  if (error instanceof ImageFailure && error.code === 'heif') return 'heif';
   if (error instanceof StickerFailure) {
     if (error.code === 'empty-foreground') return 'foreground';
     return error.code === 'inference' ? 'inferenceError' : 'compositionError';

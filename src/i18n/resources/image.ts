@@ -1,4 +1,10 @@
 export const en = {
+  "image.intake": "PNG, JPEG, WebP, BMP, GIF and 8-bit SDR AVIF. HEIC/HEIF requires browser support. Supported animations use only the first frame.",
+  "image.firstFrame": "Using the first animation frame.",
+  "image.heif": "This browser cannot decode this HEIC/HEIF image.",
+  "image.dimensions": "The image resolution is too high for this operation.",
+  "image.decode": "This browser could not decode the image.",
+  "image.animated": "This animation cannot be imported as a still image.",
   "image.preview": "Image preview",
   "image.original": "Original",
   "image.output": "Output",
@@ -20,6 +26,12 @@ export const en = {
 } as const;
 
 const zh = {
+  "image.intake": "支持 PNG、JPEG、WebP、BMP、GIF 和 8 位 SDR AVIF。HEIC/HEIF 需浏览器支持。可读取的动画仅使用首帧。",
+  "image.firstFrame": "已使用动画首帧。",
+  "image.heif": "当前浏览器无法解码此 HEIC/HEIF 图片。",
+  "image.dimensions": "图片分辨率过高，无法完成当前操作。",
+  "image.decode": "当前浏览器无法解码这张图片。",
+  "image.animated": "无法将此动画作为静态图片导入。",
   "image.preview": "图片预览",
   "image.original": "原图",
   "image.output": "结果",
@@ -41,6 +53,12 @@ const zh = {
 } as const;
 
 const zhHant = {
+  "image.intake": "支援 PNG、JPEG、WebP、BMP、GIF 和 8 位元 SDR AVIF。HEIC/HEIF 需瀏覽器支援。可讀取的動畫僅使用第一幀。",
+  "image.firstFrame": "已使用動畫第一幀。",
+  "image.heif": "目前的瀏覽器無法解碼這張 HEIC/HEIF 圖片。",
+  "image.dimensions": "圖片解析度過高，無法完成此操作。",
+  "image.decode": "目前的瀏覽器無法解碼這張圖片。",
+  "image.animated": "無法將這段動畫匯入為靜態圖片。",
   "image.preview": "圖片預覽",
   "image.original": "原圖",
   "image.output": "結果",
@@ -62,6 +80,12 @@ const zhHant = {
 } as const;
 
 const ja = {
+  "image.intake": "PNG、JPEG、WebP、BMP、GIF、8 ビット SDR AVIF に対応。HEIC/HEIF は対応ブラウザーが必要です。対応するアニメーションは先頭フレームのみ使用します。",
+  "image.firstFrame": "アニメーションの最初のフレームを使用しました。",
+  "image.heif": "このブラウザーではこの HEIC/HEIF 画像を読み込めません。",
+  "image.dimensions": "この操作には画像の解像度が高すぎます。",
+  "image.decode": "このブラウザーでは画像を読み込めません。",
+  "image.animated": "このアニメーションは静止画として読み込めません。",
   "image.preview": "画像プレビュー",
   "image.original": "元画像",
   "image.output": "出力",
@@ -83,6 +107,12 @@ const ja = {
 } as const;
 
 const ko = {
+  "image.intake": "PNG, JPEG, WebP, BMP, GIF 및 8비트 SDR AVIF를 지원합니다. HEIC/HEIF는 브라우저 지원이 필요합니다. 지원되는 애니메이션은 첫 프레임만 사용합니다.",
+  "image.firstFrame": "애니메이션의 첫 프레임을 사용했습니다.",
+  "image.heif": "이 브라우저에서는 이 HEIC/HEIF 이미지를 읽을 수 없습니다.",
+  "image.dimensions": "이 작업을 수행하기에는 이미지 해상도가 너무 높습니다.",
+  "image.decode": "이 브라우저에서는 이미지를 읽을 수 없습니다.",
+  "image.animated": "이 애니메이션을 정지 이미지로 가져올 수 없습니다.",
   "image.preview": "이미지 미리보기",
   "image.original": "원본",
   "image.output": "출력",
@@ -104,6 +134,12 @@ const ko = {
 } as const;
 
 const es = {
+  "image.intake": "PNG, JPEG, WebP, BMP, GIF y AVIF SDR de 8 bits. HEIC/HEIF requiere un navegador compatible. Solo se usa el primer fotograma de las animaciones compatibles.",
+  "image.firstFrame": "Se usa el primer fotograma de la animación.",
+  "image.heif": "El navegador no puede decodificar esta imagen HEIC/HEIF.",
+  "image.dimensions": "La resolución es demasiado alta para esta operación.",
+  "image.decode": "El navegador no pudo decodificar la imagen.",
+  "image.animated": "No se puede importar esta animación como imagen fija.",
   "image.preview": "Vista previa de la imagen",
   "image.original": "Original",
   "image.output": "Salida",
@@ -125,6 +161,12 @@ const es = {
 } as const;
 
 const ptBR = {
+  "image.intake": "PNG, JPEG, WebP, BMP, GIF e AVIF SDR de 8 bits. HEIC/HEIF requer um navegador compatível. Apenas o primeiro quadro das animações compatíveis é usado.",
+  "image.firstFrame": "Usando o primeiro quadro da animação.",
+  "image.heif": "O navegador não consegue decodificar esta imagem HEIC/HEIF.",
+  "image.dimensions": "A resolução é alta demais para esta operação.",
+  "image.decode": "O navegador não conseguiu decodificar a imagem.",
+  "image.animated": "Não foi possível importar esta animação como imagem estática.",
   "image.preview": "Prévia da imagem",
   "image.original": "Original",
   "image.output": "Saída",
@@ -146,6 +188,12 @@ const ptBR = {
 } as const;
 
 const de = {
+  "image.intake": "PNG, JPEG, WebP, BMP, GIF und 8-Bit-SDR-AVIF. HEIC/HEIF erfordert Browserunterstützung. Bei unterstützten Animationen wird nur das erste Bild verwendet.",
+  "image.firstFrame": "Das erste Bild der Animation wird verwendet.",
+  "image.heif": "Dieser Browser kann dieses HEIC/HEIF-Bild nicht lesen.",
+  "image.dimensions": "Die Auflösung ist für diesen Vorgang zu hoch.",
+  "image.decode": "Dieser Browser konnte das Bild nicht dekodieren.",
+  "image.animated": "Diese Animation lässt sich nicht als Standbild importieren.",
   "image.preview": "Bildvorschau",
   "image.original": "Original",
   "image.output": "Ausgabe",
@@ -167,6 +215,12 @@ const de = {
 } as const;
 
 const fr = {
+  "image.intake": "PNG, JPEG, WebP, BMP, GIF et AVIF SDR 8 bits. HEIC/HEIF nécessite un navigateur compatible. Seule la première image des animations compatibles est utilisée.",
+  "image.firstFrame": "La première image de l’animation est utilisée.",
+  "image.heif": "Ce navigateur ne peut pas décoder cette image HEIC/HEIF.",
+  "image.dimensions": "La résolution est trop élevée pour cette opération.",
+  "image.decode": "Ce navigateur n’a pas pu décoder l’image.",
+  "image.animated": "Impossible d’importer cette animation comme image fixe.",
   "image.preview": "Prévisualisation de l’image",
   "image.original": "Original",
   "image.output": "Sortie",
@@ -188,6 +242,12 @@ const fr = {
 } as const;
 
 const it = {
+  "image.intake": "PNG, JPEG, WebP, BMP, GIF e AVIF SDR a 8 bit. HEIC/HEIF richiede un browser compatibile. Per le animazioni supportate si usa solo il primo fotogramma.",
+  "image.firstFrame": "Viene usato il primo fotogramma dell’animazione.",
+  "image.heif": "Il browser non riesce a decodificare questa immagine HEIC/HEIF.",
+  "image.dimensions": "La risoluzione è troppo alta per questa operazione.",
+  "image.decode": "Il browser non è riuscito a decodificare l’immagine.",
+  "image.animated": "Impossibile importare questa animazione come immagine fissa.",
   "image.preview": "Anteprima immagine",
   "image.original": "Originale",
   "image.output": "Risultato",
@@ -209,6 +269,12 @@ const it = {
 } as const;
 
 const nl = {
+  "image.intake": "PNG, JPEG, WebP, BMP, GIF en 8-bits SDR-AVIF. HEIC/HEIF vereist browserondersteuning. Van ondersteunde animaties wordt alleen het eerste frame gebruikt.",
+  "image.firstFrame": "Het eerste frame van de animatie wordt gebruikt.",
+  "image.heif": "Deze browser kan deze HEIC/HEIF-afbeelding niet decoderen.",
+  "image.dimensions": "De resolutie is te hoog voor deze bewerking.",
+  "image.decode": "De browser kon de afbeelding niet decoderen.",
+  "image.animated": "Deze animatie kan niet als stilstaand beeld worden geïmporteerd.",
   "image.preview": "Afbeeldingsvoorbeeld",
   "image.original": "Oorspronkelijk",
   "image.output": "Uitvoer",
@@ -230,6 +296,12 @@ const nl = {
 } as const;
 
 const tr = {
+  "image.intake": "PNG, JPEG, WebP, BMP, GIF ve 8 bit SDR AVIF desteklenir. HEIC/HEIF için tarayıcı desteği gerekir. Desteklenen animasyonların yalnızca ilk karesi kullanılır.",
+  "image.firstFrame": "Animasyonun ilk karesi kullanılıyor.",
+  "image.heif": "Bu tarayıcı bu HEIC/HEIF görüntüsünü açamıyor.",
+  "image.dimensions": "Bu işlem için görüntü çözünürlüğü çok yüksek.",
+  "image.decode": "Tarayıcı görüntüyü çözemedi.",
+  "image.animated": "Bu animasyon sabit görüntü olarak içe aktarılamıyor.",
   "image.preview": "Resim önizleme",
   "image.original": "Orijinal",
   "image.output": "Çıktı",
@@ -251,6 +323,12 @@ const tr = {
 } as const;
 
 const id = {
+  "image.intake": "PNG, JPEG, WebP, BMP, GIF, dan AVIF SDR 8 bit. HEIC/HEIF memerlukan dukungan browser. Hanya bingkai pertama animasi yang didukung yang digunakan.",
+  "image.firstFrame": "Bingkai pertama animasi digunakan.",
+  "image.heif": "Browser ini tidak dapat membaca gambar HEIC/HEIF ini.",
+  "image.dimensions": "Resolusi gambar terlalu tinggi untuk operasi ini.",
+  "image.decode": "Browser tidak dapat membaca gambar ini.",
+  "image.animated": "Animasi ini tidak dapat diimpor sebagai gambar diam.",
   "image.preview": "Pratinjau gambar",
   "image.original": "Asli",
   "image.output": "Keluaran",
@@ -272,6 +350,12 @@ const id = {
 } as const;
 
 const ru = {
+  "image.intake": "Поддерживаются PNG, JPEG, WebP, BMP, GIF и 8-битный SDR AVIF. Для HEIC/HEIF нужна поддержка браузера. У поддерживаемых анимаций используется только первый кадр.",
+  "image.firstFrame": "Используется первый кадр анимации.",
+  "image.heif": "Этот браузер не может прочитать изображение HEIC/HEIF.",
+  "image.dimensions": "Разрешение изображения слишком велико для этой операции.",
+  "image.decode": "Браузер не смог декодировать изображение.",
+  "image.animated": "Не удалось импортировать анимацию как статичное изображение.",
   "image.preview": "Просмотр изображения",
   "image.original": "Оригинальное",
   "image.output": "Результат",
@@ -293,6 +377,12 @@ const ru = {
 } as const;
 
 const pl = {
+  "image.intake": "PNG, JPEG, WebP, BMP, GIF i 8-bitowy AVIF SDR. HEIC/HEIF wymaga obsługi przez przeglądarkę. Z obsługiwanych animacji używana jest tylko pierwsza klatka.",
+  "image.firstFrame": "Użyto pierwszej klatki animacji.",
+  "image.heif": "Ta przeglądarka nie może odczytać tego obrazu HEIC/HEIF.",
+  "image.dimensions": "Rozdzielczość obrazu jest zbyt wysoka dla tej operacji.",
+  "image.decode": "Przeglądarka nie mogła odczytać obrazu.",
+  "image.animated": "Nie można zaimportować tej animacji jako nieruchomego obrazu.",
   "image.preview": "Przegląd obrazu",
   "image.original": "Oryginalne",
   "image.output": "Wynik",

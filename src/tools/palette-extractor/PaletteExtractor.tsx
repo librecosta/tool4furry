@@ -1,3 +1,6 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { FirstFrame, intakeError } from '../image/IntakeNotice';
+import { imageAccept } from '../image/formats';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { HexColorPicker } from '../../ui/color-picker/HexColorPicker';
@@ -191,17 +194,19 @@ export default function PaletteExtractor({ locale }: ToolProps) {
     main: t.palette,
     toolbar: t.palette,
   };
+  useImagePaste(session ? ([file]) => session.import(file) : undefined);
   return (
     <WorkbenchShell mode="form" formWidth="wide" labels={labels}>
       <link rel="license" href={notice} />
       <link rel="license" href={pickerNotice} />
       <div data-palette-extractor className={s.layout}>
         <div className={s.stack}>
+          <FirstFrame locale={locale} active={!!view.source?.firstFrame} />
           <FileDropzone
             label={t.import}
             appearance={view.source ? 'compact' : 'expanded'}
             disabled={!session}
-            accept="image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.jpeg,.webp,.avif"
+            accept={imageAccept}
             maxFiles={1}
             maxSizeBytes={session?.limits.bytes}
             issueMessages={{ type: t.error, count: t.error, size: t.error }}
@@ -223,7 +228,7 @@ export default function PaletteExtractor({ locale }: ToolProps) {
                 ? t.transparent
                 : view.error === 'timeout'
                   ? t.timeout
-                  : t.error}
+                  : intakeError(locale, view.error) ?? t.error}
             </p>
           )}
           {view.source ? (

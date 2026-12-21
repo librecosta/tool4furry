@@ -2,7 +2,7 @@ import { Blob } from 'node:buffer';
 import { describe, expect, it } from 'vitest';
 import { canEncodeRange, frameSchedule, videoBitrates, videoBudgets } from '../src/tools/telegram-sticker-maker/animation-spec';
 import { beforeEnd, compareSample, toOutputTime, toSourceTime } from '../src/tools/telegram-sticker-maker/animation-time';
-import { inspectGif } from '../src/tools/telegram-sticker-maker/gif';
+import { inspectGif } from '../src/tools/image/gif';
 import { unionBounds } from '../src/tools/telegram-sticker-maker/render';
 import { stickerLayout } from '../src/tools/telegram-sticker-maker/geometry';
 import { stickerDefaults } from '../src/tools/telegram-sticker-maker/spec';

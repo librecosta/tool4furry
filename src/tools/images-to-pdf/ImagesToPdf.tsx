@@ -1,3 +1,6 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { FirstFrame } from '../image/IntakeNotice';
+import { imageAccept } from '../image/formats';
 import { translate } from '../../i18n/runtime';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ToolProps } from '../types';
@@ -29,11 +32,13 @@ export default function ImagesToPdf({locale}: ToolProps) {
     viewport: translate(locale, "images-to-pdf.imagePreview"), instructions: translate(locale, "images-to-pdf.scrollOrPinchToZoomAndDrag"),
     loading: translate(locale, "images-to-pdf.loadingImage"), error: translate(locale, "images-to-pdf.theImageCouldNotBeDecodedOr"),
   };
+  useImagePaste(job.busy ? undefined : files => change(() => collection.add(files)));
   return <Frame locale={locale}>
     <span hidden data-pdf-license={notice} />
     <div className={s.toolbar}><p className={s.note} role="status">{translate(locale, "images-to-pdf.images", { length: (view.pages.length) })}</p></div>
-    <FileDropzone label={view.pages.length ? translate(locale, "images-to-pdf.addMoreImages") : translate(locale, "images-to-pdf.chooseImagesOrDropThemHere")} appearance={view.pages.length ? 'compact' : 'expanded'} multiple accept="image/png,image/jpeg,.png,.jpg,.jpeg" disabled={job.busy}
-      issueMessages={{type: translate(locale, "images-to-pdf.pngJpegOnly"), size: '', count: ''}} onFilesReceived={files => change(() => collection.add(files))} />
+    <FirstFrame locale={locale} active={view.pages.some(page => !!page.source?.info.firstFrame)} />
+    <FileDropzone label={view.pages.length ? translate(locale, "images-to-pdf.addMoreImages") : translate(locale, "images-to-pdf.chooseImagesOrDropThemHere")} appearance={view.pages.length ? 'compact' : 'expanded'} multiple accept={imageAccept} disabled={job.busy}
+      issueMessages={{type: translate(locale, "general.unsupportedFileType"), size: '', count: ''}} onFilesReceived={files => change(() => collection.add(files))} />
     {!!view.pages.length && <ImageGallery pages={view.pages} locale={locale} disabled={job.busy}
       onMove={(id, target) => change(() => collection.move(id, target))} onRemove={id => change(() => collection.remove(id))}
       onVisible={collection.setVisible} onPreview={(id, element) => {trigger.current = element; collection.openPreview(id);}} />}

@@ -6,7 +6,7 @@ export const imageCompressorContent = {
     title: '在线图片压缩工具 - 批量压缩与大小调整 | Tool4Furry', description: '在线批量压缩 JPEG、PNG、WebP 和受支持的静态 AVIF 图片。快速调整压缩强度，或设置质量、目标大小与最长边，预览压缩效果并下载图片或 ZIP。全部在浏览器本地处理。',
     h1: '图片压缩', intro: '压缩单张或多张图片，比较画质与文件大小，满意后再下载。',
     steps: ['**添加图片：** 选择图片或文件夹，一次可以处理多张图片。', '**设置压缩：** 在快速模式中选择输出格式和压缩强度，或使用高级模式调整画质、目标大小与最长边。', '**预览与下载：** 查看每张图片的实际大小和压缩效果，对比原图与结果，逐张下载或打包为 ZIP。'],
-    limitations: ['支持 JPEG、PNG、WebP 和部分静态 AVIF 图片输入；输出支持 PNG、JPEG、WebP，以及符合设备和尺寸限制的 AVIF。暂不支持动画图片和部分特殊格式。', '目标大小仅适用于 JPEG/WebP，不保证一定达到。PNG 不提供有损质量设置，部分图片在重新编码后也可能变大。', '图片仅在浏览器本地处理，不会上传到服务器。文件数量、大小和分辨率受设备限制；输出默认清理常见来源隐私元数据。'],
+    limitations: ['支持 PNG、JPEG、WebP、BMP、GIF 和 8 位 SDR AVIF。HEIC/HEIF 需浏览器支持。可读取的动画仅使用首帧。', '目标大小仅适用于 JPEG/WebP，不保证一定达到。PNG 不提供有损质量设置，部分图片在重新编码后也可能变大。', '图片仅在浏览器本地处理，不会上传到服务器。文件数量、大小和分辨率受设备限制；输出默认清理常见来源隐私元数据。'],
     faq: [
       {question: '可以将图片压缩到指定的 KB 吗？', answer: '可以在高级模式中为 JPEG 或 WebP 设置目标大小。工具会尝试生成接近目标的文件，但不能保证一定达到。最终会显示实际大小和压缩结果。'},
       {question: 'PNG 可以压缩吗？', answer: '可以尝试重新编码 PNG，但不一定会得到更小的文件。如果可以接受有损压缩，可主动选择 WebP 或 JPEG。需要保留透明背景时，不建议选择 JPEG。'},
@@ -18,7 +18,7 @@ export const imageCompressorContent = {
     title: 'Online Image Compressor – Batch Image Compression | Tool4Furry', description: 'Compress images in your browser. Set quality, dimensions or a target size, compare results and download JPEG, PNG, WebP or supported AVIF files.',
     h1: 'Image Compressor', intro: 'Compress one image or a whole batch, compare quality and file size, and download the results you like.', headings: englishHeadings,
     steps: ['**Add images:** Choose images or a folder to process multiple files at once.', '**Adjust compression:** Choose an output format and compression strength in Quick mode, or fine-tune quality, target size and longest side in Advanced mode.', '**Preview and download:** Check actual file sizes, compare originals with compressed results, and download images individually or together as a ZIP.'],
-    limitations: ['Supports JPEG, PNG, WebP and selected static AVIF inputs. PNG, JPEG and WebP outputs are available, with AVIF output subject to device and dimension limits. Animated images and some specialized formats are not supported.', 'Target file sizes are available for JPEG and WebP but cannot be guaranteed. PNG has no lossy quality setting, and re-encoding some images may increase their size.', 'Images are processed entirely in your browser without being uploaded. File count, size and resolution limits depend on your device. Common source privacy metadata is removed by default.'],
+    limitations: ['PNG, JPEG, WebP, BMP, GIF and 8-bit SDR AVIF. HEIC/HEIF requires browser support. Supported animations use only the first frame.', 'Target file sizes are available for JPEG and WebP but cannot be guaranteed. PNG has no lossy quality setting, and re-encoding some images may increase their size.', 'Images are processed entirely in your browser without being uploaded. File count, size and resolution limits depend on your device. Common source privacy metadata is removed by default.'],
     faq: [
       {question: 'Can I compress an image to a specific file size?', answer: 'You can set a target size for JPEG or WebP in Advanced mode. The tool attempts to get close to that size, but the result is not guaranteed. The actual output size is always shown.'},
       {question: 'Can PNG images be compressed?', answer: 'PNG images can be re-encoded, although the result may not be smaller. If lossy compression is acceptable, you can choose WebP or JPEG. Avoid JPEG when you need to preserve transparency.'},
@@ -83,7 +83,7 @@ export const imageWatermarkContent = {
       '**预览与下载：** 实时查看水印效果，选择输出格式，批量生成后逐张下载或打包为 ZIP。',
     ],
     limitations: [
-      '支持文字水印和 PNG、JPEG、WebP、部分静态 AVIF 图片水印，也支持符合安全限制的静态 SVG Logo。复杂 SVG、动画和部分特殊格式暂不支持。',
+      '支持 PNG、JPEG、WebP、BMP、GIF 和 8 位 SDR AVIF。HEIC/HEIF 需浏览器支持。可读取的动画仅使用首帧。水印也可使用安全的静态 SVG。',
       '输出支持 PNG、JPEG、WebP，以及符合设备与尺寸限制的 AVIF。JPEG 不支持透明背景，透明区域将使用设置的背景色填充。',
       '图片只在浏览器本地处理，文件数量、大小及分辨率受设备限制。输出默认清理常见来源隐私元数据。水印可以帮助标识作品，但不能保证阻止复制或移除。',
     ],
@@ -118,7 +118,7 @@ export const imageWatermarkContent = {
       '**Preview and download:** See the result live, choose an output format, and process your images. Download files individually or together as a ZIP.',
     ],
     limitations: [
-      'Supports text watermarks and image watermarks using PNG, JPEG, WebP, selected static AVIF and supported safe static SVG logos. Complex SVG files, animations and some specialized formats are not supported.',
+      'PNG, JPEG, WebP, BMP, GIF and 8-bit SDR AVIF. HEIC/HEIF requires browser support. Supported animations use only the first frame. Static SVG logos are also supported.',
       'Exports PNG, JPEG, WebP and AVIF on supported devices within output limits. JPEG does not support transparency, so transparent areas are filled with the selected background color.',
       'Processing takes place locally in your browser, subject to device file-count, size and resolution limits. Common source privacy metadata is removed by default. Watermarks can identify your work but cannot guarantee protection against copying or removal.',
     ],

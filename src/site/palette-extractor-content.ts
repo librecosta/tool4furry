@@ -14,7 +14,7 @@ export const paletteExtractorContent: Record<'zh' | 'en', ToolPageContent> = {
       '**下载与分享：** 下载基础色卡，或将作品与色带组合成分享图。选择排列方向、输出比例和展示颜色数，最后下载 PNG。',
     ],
     limitations: [
-      '支持 PNG、JPEG、WebP 和部分静态 AVIF 图片。一次处理一张，暂不支持动画及部分特殊图片格式。',
+      '支持 PNG、JPEG、WebP、BMP、GIF 和 8 位 SDR AVIF。HEIC/HEIF 需浏览器支持。可读取的动画仅使用首帧。',
       '文件大小和分辨率存在设备相关的处理限制，具体可在工具内查看。',
       '完全透明的图片无法提取颜色。自动提取会忽略透明区域，并尽量减少相近颜色的重复。提取结果适合创作参考，不保证专业级色彩精度。',
       '所有处理均在浏览器本地完成，编辑内容不会持久保存。分享图用于展示作品配色，不代替原始图片；固定输出比例可能裁剪部分画面。',
@@ -66,7 +66,7 @@ export const paletteExtractorContent: Record<'zh' | 'en', ToolPageContent> = {
       '**Download your palette:** Save a simple palette card, or combine your artwork with a color strip. Choose the layout, output ratio and number of colors, then download a PNG.',
     ],
     limitations: [
-      'Supports PNG, JPEG, WebP and selected static AVIF images. One image at a time. Animations and some specialized image formats are not supported.',
+      'PNG, JPEG, WebP, BMP, GIF and 8-bit SDR AVIF. HEIC/HEIF requires browser support. Supported animations use only the first frame.',
       'File size and resolution limits depend on your device. Check the tool for the applicable limits.',
       'Fully transparent images cannot be analyzed. Transparent areas are ignored, and similar colors may be combined. Extracted colors are intended for creative reference rather than color-critical work.',
       'All processing happens locally in your browser, without persistent storage. Share cards are intended to present artwork and its palette, not replace the original image. Fixed output ratios may crop parts of the artwork.',

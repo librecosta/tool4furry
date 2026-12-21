@@ -1,4 +1,7 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useImagePaste } from '../image/use-image-paste';
+import { FirstFrame } from '../image/IntakeNotice';
+import { imageAccept as accept } from '../image/formats';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowsLeftRightIcon, TrashIcon } from '@phosphor-icons/react';
 import { translator } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
@@ -26,9 +29,8 @@ import {
 import s from './AvatarCropper.module.scss';
 
 type Loaded = ImageSource & { bitmap: ImageBitmap };
-const errors = { readError: 'avatar-cropper.readError', singleSource: 'avatar-cropper.singleSource',
+const errors = { heif: 'image.heif', readError: 'avatar-cropper.readError', singleSource: 'avatar-cropper.singleSource',
   animated: 'avatar-cropper.animated', sourceLimit: 'avatar-cropper.sourceLimit' } as const;
-const accept = 'image/png,image/jpeg,image/webp,image/avif,.png,.jpeg,.jpg,.webp,.avif';
 
 export default function AvatarCropper({ locale }: ToolProps) {
   const t = translator(locale);
@@ -66,27 +68,15 @@ export default function AvatarCropper({ locale }: ToolProps) {
     } catch (failure) {
       if (request !== load.request) return;
       const code = failureCode(failure);
-      setError(code === 'animated' ? 'animated' : code === 'bytes' || code === 'dimensions' ? 'sourceLimit' : 'readError');
+      setError(code === 'heif' ? 'heif' : code === 'animated' ? 'animated' : code === 'bytes' || code === 'dimensions' ? 'sourceLimit' : 'readError');
     } finally {
       if (request === load.request) setLoading(false);
     }
   };
 
-  const paste = useEffectEvent((event: ClipboardEvent) => {
-    if (event.defaultPrevented || (event.target instanceof HTMLElement &&
-      event.target.closest('input,textarea,[contenteditable="true"]'))) return;
-    const files = Array.from(event.clipboardData?.files ?? []).filter(file => file.type.startsWith('image/'));
-    if (!files.length) return;
-    event.preventDefault();
-    void selectFiles(files);
-  });
-
   useEffect(() => {
     const load = owner.current;
-    const onPaste = (event: ClipboardEvent) => paste(event);
-    window.addEventListener('paste', onPaste);
     return () => {
-      window.removeEventListener('paste', onPaste);
       load.request++;
       if (load.image) resources.close(load.image.bitmap);
       load.image = undefined;
@@ -147,6 +137,7 @@ export default function AvatarCropper({ locale }: ToolProps) {
     });
   };
 
+  useImagePaste(job.busy ? undefined : selectFiles);
   return <section className={s.shell} data-avatar-cropper aria-labelledby="tool-heading"
     onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); }}
     onDrop={event => {
@@ -174,6 +165,7 @@ export default function AvatarCropper({ locale }: ToolProps) {
         ]} onValueChange={setMode} />
     </header>
     {loading && <p className={s.loading} role="status">{t('avatar-cropper.loading')}</p>}
+    <FirstFrame locale={locale} active={!!source?.info.firstFrame} />
     {error && <InlineAlert tone="danger" announce="polite">{t(errors[error])}</InlineAlert>}
     {source ? <div className={s.content}>
       <AvatarCanvas source={source.bitmap} framing={framing} update={updateFraming} settings={style} t={t} />

@@ -1,3 +1,6 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { FirstFrame } from '../image/IntakeNotice';
+import { imageHint } from '../image/formats';
 import { useEffect, useRef, useState } from 'react';
 import { CropIcon, StackIcon } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
@@ -95,6 +98,7 @@ export default function ImageResizeCrop({ locale }: ToolProps) {
     main: t.editor,
     toolbar: t.editor,
   };
+  useImagePaste(manager ? files => manager.add(files) : undefined);
   return (
     <>
       {/* Non-visual license metadata retains the notice in this Draft-only asset graph. */}
@@ -135,10 +139,11 @@ export default function ImageResizeCrop({ locale }: ToolProps) {
             )}
             <div className={[hasFiles && s.addFiles].filter(Boolean).join(' ')}>
               <div className={[form.fileIntake, hasFiles && form.compactIntake].filter(Boolean).join(' ')}>
+                <FirstFrame locale={locale} active={view.files.some(item => !!item.source?.info.firstFrame)} />
                 <FileDropzone
                   id="resize-source"
                   label={hasFiles ? t.append : t.pick}
-                  hint={hasFiles ? undefined : 'PNG / JPEG / WebP / AVIF'}
+                  hint={hasFiles ? undefined : imageHint}
                   accept={imageAccept}
                   multiple
                   appearance={hasFiles ? 'compact' : 'expanded'}
@@ -208,7 +213,6 @@ export default function ImageResizeCrop({ locale }: ToolProps) {
           )}
           <details className={imageStyles.help}>
             <summary>{t.fileDetails}</summary>
-            <p className={imageStyles.note}>{t.input}</p>
             <p className={imageStyles.note}>
               {t.limitPerFile} {limits.bytes / 1024 ** 2} MiB · {t.limitFiles}{' '}
               {limits.files} · {t.limitTotal} {limits.totalBytes / 1024 ** 2}{' '}

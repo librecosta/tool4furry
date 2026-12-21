@@ -1,4 +1,4 @@
-import { acceptImage, decodeChecked, toBlob } from '../image/browser-codec';
+import { readImageSource, decodeChecked, toBlob } from '../image/browser-codec';
 import { ImageResources } from '../image/resources';
 import { resolveImageLimits, type ImageLimits } from '../image/limits';
 import { batchTime, taskFilename } from '../file-naming';
@@ -19,6 +19,7 @@ type Source = {
   canvas: HTMLCanvasElement;
   pixels: ImageData;
   url: string;
+  firstFrame?: boolean;
   name: string;
   candidates: Candidate[];
   markerPixels?: number[];
@@ -97,9 +98,9 @@ export class PaletteSession {
     });
   }
   import(file: File) {
-    this.clear();
-    const generation = this.generation;
-    this.update({ busy: true });
+    const generation = ++this.generation;
+    this.jobs.cancel('source');
+    this.update({ busy: true, error: undefined });
     this.jobs.schedule(
       'source',
       async () => {
@@ -107,7 +108,7 @@ export class PaletteSession {
         let preview: HTMLCanvasElement | undefined,
           analysis: HTMLCanvasElement | undefined;
         try {
-          const source = await acceptImage(file, this.resources, this.limits);
+          const source = await readImageSource(file, this.limits);
           if (this.disposed || generation !== this.generation) return;
           const bitmap = await decodeChecked(
             source.blob,
@@ -163,12 +164,14 @@ export class PaletteSession {
             canvas: preview,
             pixels,
             url: this.resources.url(blob),
+            firstFrame: !!source.info.firstFrame,
             name: file.name,
             candidates: pool,
             markerPixels: markerPixels(pixels),
           };
           preview = undefined;
-          this.update({ source: ready, busy: false });
+          this.release();
+          this.update({ source: ready, busy: false, dirty: false, error: undefined });
           this.extract(this.view.mode, this.view.count);
         } catch (error) {
           if (generation === this.generation)

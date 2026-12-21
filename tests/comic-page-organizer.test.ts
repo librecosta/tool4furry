@@ -57,7 +57,7 @@ describe('comic page ownership and ordering', () => {
   });
   it('rejects unsupported/over-budget inputs while valid files and later validation continue', async () => {
     const session = create({...limits, files: 2, bytes: 20, totalBytes: 30});
-    session.add([new File(['bad'], 'bad.txt', {type: 'text/plain'}), file('large.png', 'x'.repeat(21)), file('broken.png', 'x'), file('valid.png', 'x'), file('extra.png', 'x')]); await flush();
+    session.add([Object.assign(new File(['bad'], 'bad.txt', {type: 'text/plain'}), {webkitRelativePath: 'folder/bad.txt'}), file('large.png', 'x'.repeat(21)), file('broken.png', 'x'), file('valid.png', 'x'), file('extra.png', 'x')]); await flush();
     expect(session.snapshot().intake).toMatchObject({accepted: 2, rejected: {type: 1, size: 1, count: 1}});
     expect(session.snapshot().pages.map(page => page.status)).toEqual(['error', 'ready']);
     const result = await session.pack('zip'); expect(result).toBeDefined();

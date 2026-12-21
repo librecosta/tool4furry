@@ -3,12 +3,12 @@ import type { Message } from '../translator';
 
 export const en = {
   "avatar-cropper.choose": "Choose an image",
-  "avatar-cropper.intake": "Drop or paste one PNG, JPEG, WebP or AVIF image.",
+  "avatar-cropper.intake": "Drop or paste one PNG, JPEG, BMP / GIF / WebP or AVIF image.",
   "avatar-cropper.singleSource": "Choose one image at a time.",
   "avatar-cropper.replace": "Replace image",
   "avatar-cropper.remove": "Remove image",
   "avatar-cropper.loading": "Opening image…",
-  "avatar-cropper.readError": "This image could not be opened. Try a still PNG, JPEG, WebP or AVIF file.",
+  "avatar-cropper.readError": "This image could not be opened. Try a still PNG, JPEG, BMP / GIF / WebP or AVIF file.",
   "avatar-cropper.animated": "Choose a still image for your avatar.",
   "avatar-cropper.sourceLimit": "This image exceeds the supported file size or dimensions.",
   "avatar-cropper.mode": "Editing mode",
@@ -95,12 +95,12 @@ export const en = {
 
 const zh = {
   "avatar-cropper.choose": "选择图片",
-  "avatar-cropper.intake": "拖入或粘贴一张 PNG、JPEG、WebP 或 AVIF 图片。",
+  "avatar-cropper.intake": "拖入或粘贴一张 PNG、JPEG、BMP / GIF / WebP 或 AVIF 图片。",
   "avatar-cropper.singleSource": "请一次选择一张图片。",
   "avatar-cropper.replace": "替换图片",
   "avatar-cropper.remove": "移除图片",
   "avatar-cropper.loading": "正在读取图片…",
-  "avatar-cropper.readError": "无法打开图片，请尝试静态 PNG、JPEG、WebP 或 AVIF。",
+  "avatar-cropper.readError": "无法打开图片，请尝试静态 PNG、JPEG、BMP / GIF / WebP 或 AVIF。",
   "avatar-cropper.animated": "请选择静态图片作为头像素材。",
   "avatar-cropper.sourceLimit": "图片超出支持的文件大小或像素尺寸。",
   "avatar-cropper.mode": "编辑模式",
@@ -207,12 +207,12 @@ const platformNames = {
 
 const zhHant = {
   "avatar-cropper.choose": "選擇圖片",
-  "avatar-cropper.intake": "拖入或貼上一張 PNG、JPEG、WebP 或 AVIF 圖片。",
+  "avatar-cropper.intake": "拖入或貼上一張 PNG、JPEG、BMP / GIF / WebP 或 AVIF 圖片。",
   "avatar-cropper.singleSource": "請一次選擇一張圖片。",
   "avatar-cropper.replace": "替換圖片",
   "avatar-cropper.remove": "移除圖片",
   "avatar-cropper.loading": "正在開啟圖片…",
-  "avatar-cropper.readError": "無法開啟圖片，請改用靜態 PNG、JPEG、WebP 或 AVIF 檔案。",
+  "avatar-cropper.readError": "無法開啟圖片，請改用靜態 PNG、JPEG、BMP / GIF / WebP 或 AVIF 檔案。",
   "avatar-cropper.animated": "請選擇靜態圖片製作頭像。",
   "avatar-cropper.sourceLimit": "圖片超出支援的檔案大小或像素尺寸。",
   "avatar-cropper.mode": "編輯模式",
@@ -288,12 +288,12 @@ const zhHant = {
 
 const ja = {
   "avatar-cropper.choose": "画像を選択",
-  "avatar-cropper.intake": "PNG、JPEG、WebP、AVIF 画像を1枚ドロップまたは貼り付け",
+  "avatar-cropper.intake": "PNG、JPEG、BMP / GIF / WebP、AVIF 画像を1枚ドロップまたは貼り付け",
   "avatar-cropper.singleSource": "画像は一度に1枚選んでください。",
   "avatar-cropper.replace": "画像を置き換え",
   "avatar-cropper.remove": "画像を削除",
   "avatar-cropper.loading": "画像を読み込み中…",
-  "avatar-cropper.readError": "画像を開けませんでした。静止 PNG、JPEG、WebP、AVIF ファイルをお試しください。",
+  "avatar-cropper.readError": "画像を開けませんでした。静止 PNG、JPEG、BMP / GIF / WebP、AVIF ファイルをお試しください。",
   "avatar-cropper.animated": "アバターに使う静止画像を選んでください。",
   "avatar-cropper.sourceLimit": "ファイルサイズまたは画像の寸法が上限を超えています。",
   "avatar-cropper.mode": "編集モード",
@@ -366,12 +366,12 @@ const ja = {
 
 const ko = {
   "avatar-cropper.choose": "이미지 선택",
-  "avatar-cropper.intake": "PNG, JPEG, WebP 또는 AVIF 이미지 한 장을 끌어놓거나 붙여넣으세요.",
+  "avatar-cropper.intake": "PNG, JPEG, BMP / GIF / WebP 또는 AVIF 이미지 한 장을 끌어놓거나 붙여넣으세요.",
   "avatar-cropper.singleSource": "한 번에 이미지 한 장을 선택하세요.",
   "avatar-cropper.replace": "이미지 교체",
   "avatar-cropper.remove": "이미지 제거",
   "avatar-cropper.loading": "이미지를 여는 중…",
-  "avatar-cropper.readError": "이미지를 열 수 없습니다. 정적 PNG, JPEG, WebP 또는 AVIF 파일을 사용해 보세요.",
+  "avatar-cropper.readError": "이미지를 열 수 없습니다. 정적 PNG, JPEG, BMP / GIF / WebP 또는 AVIF 파일을 사용해 보세요.",
   "avatar-cropper.animated": "아바타용 정적 이미지를 선택하세요.",
   "avatar-cropper.sourceLimit": "지원하는 파일 크기 또는 이미지 치수를 초과했습니다.",
   "avatar-cropper.mode": "편집 모드",
@@ -445,12 +445,12 @@ const ko = {
 
 const es = {
   "avatar-cropper.choose": "Elegir una imagen",
-  "avatar-cropper.intake": "Arrastra o pega una imagen PNG, JPEG, WebP o AVIF.",
+  "avatar-cropper.intake": "Arrastra o pega una imagen PNG, JPEG, BMP / GIF / WebP o AVIF.",
   "avatar-cropper.singleSource": "Elige una imagen cada vez.",
   "avatar-cropper.replace": "Reemplazar imagen",
   "avatar-cropper.remove": "Quitar imagen",
   "avatar-cropper.loading": "Abriendo imagen…",
-  "avatar-cropper.readError": "No se pudo abrir la imagen. Prueba con un archivo estático PNG, JPEG, WebP o AVIF.",
+  "avatar-cropper.readError": "No se pudo abrir la imagen. Prueba con un archivo estático PNG, JPEG, BMP / GIF / WebP o AVIF.",
   "avatar-cropper.animated": "Elige una imagen estática para tu avatar.",
   "avatar-cropper.sourceLimit": "La imagen supera el tamaño de archivo o las dimensiones admitidas.",
   "avatar-cropper.mode": "Modo de edición",
@@ -521,12 +521,12 @@ const es = {
 
 const ptBR = {
   "avatar-cropper.choose": "Selecionar imagem",
-  "avatar-cropper.intake": "Arraste ou cole uma imagem PNG, JPEG, WebP ou AVIF.",
+  "avatar-cropper.intake": "Arraste ou cole uma imagem PNG, JPEG, BMP / GIF / WebP ou AVIF.",
   "avatar-cropper.singleSource": "Selecione uma imagem por vez.",
   "avatar-cropper.replace": "Substituir imagem",
   "avatar-cropper.remove": "Remover imagem",
   "avatar-cropper.loading": "Abrindo a imagem…",
-  "avatar-cropper.readError": "Não foi possível abrir a imagem. Tente um arquivo estático PNG, JPEG, WebP ou AVIF.",
+  "avatar-cropper.readError": "Não foi possível abrir a imagem. Tente um arquivo estático PNG, JPEG, BMP / GIF / WebP ou AVIF.",
   "avatar-cropper.animated": "Selecione uma imagem estática para o avatar.",
   "avatar-cropper.sourceLimit": "A imagem excede o tamanho de arquivo ou as dimensões aceitas.",
   "avatar-cropper.mode": "Modo de edição",
@@ -597,12 +597,12 @@ const ptBR = {
 
 const de = {
   "avatar-cropper.choose": "Bild auswählen",
-  "avatar-cropper.intake": "Ziehe ein PNG-, JPEG-, WebP- oder AVIF-Bild hierher oder füge es ein.",
+  "avatar-cropper.intake": "Ziehe ein PNG-, JPEG-, BMP / GIF / WebP- oder AVIF-Bild hierher oder füge es ein.",
   "avatar-cropper.singleSource": "Wähle jeweils ein Bild aus.",
   "avatar-cropper.replace": "Bild ersetzen",
   "avatar-cropper.remove": "Bild entfernen",
   "avatar-cropper.loading": "Bild wird geöffnet…",
-  "avatar-cropper.readError": "Das Bild konnte nicht geöffnet werden. Versuche es mit einer statischen PNG-, JPEG-, WebP- oder AVIF-Datei.",
+  "avatar-cropper.readError": "Das Bild konnte nicht geöffnet werden. Versuche es mit einer statischen PNG-, JPEG-, BMP / GIF / WebP- oder AVIF-Datei.",
   "avatar-cropper.animated": "Wähle ein statisches Bild für deinen Avatar.",
   "avatar-cropper.sourceLimit": "Das Bild überschreitet die zulässige Dateigröße oder die zulässigen Abmessungen.",
   "avatar-cropper.mode": "Bearbeitungsmodus",
@@ -673,12 +673,12 @@ const de = {
 
 const fr = {
   "avatar-cropper.choose": "Choisir une image",
-  "avatar-cropper.intake": "Déposez ou collez une image PNG, JPEG, WebP ou AVIF.",
+  "avatar-cropper.intake": "Déposez ou collez une image PNG, JPEG, BMP / GIF / WebP ou AVIF.",
   "avatar-cropper.singleSource": "Sélectionnez une seule image à la fois.",
   "avatar-cropper.replace": "Remplacer l’image",
   "avatar-cropper.remove": "Retirer l’image",
   "avatar-cropper.loading": "Ouverture de l’image…",
-  "avatar-cropper.readError": "Impossible d’ouvrir cette image. Essayez un fichier fixe PNG, JPEG, WebP ou AVIF.",
+  "avatar-cropper.readError": "Impossible d’ouvrir cette image. Essayez un fichier fixe PNG, JPEG, BMP / GIF / WebP ou AVIF.",
   "avatar-cropper.animated": "Choisissez une image fixe pour votre avatar.",
   "avatar-cropper.sourceLimit": "Le fichier est trop volumineux ou les dimensions de l’image dépassent la limite.",
   "avatar-cropper.mode": "Mode d’édition",
@@ -749,12 +749,12 @@ const fr = {
 
 const ru = {
   "avatar-cropper.choose": "Выбрать изображение",
-  "avatar-cropper.intake": "Перетащите или вставьте одно изображение PNG, JPEG, WebP или AVIF.",
+  "avatar-cropper.intake": "Перетащите или вставьте одно изображение PNG, JPEG, BMP / GIF / WebP или AVIF.",
   "avatar-cropper.singleSource": "Выбирайте по одному изображению.",
   "avatar-cropper.replace": "Заменить изображение",
   "avatar-cropper.remove": "Удалить изображение",
   "avatar-cropper.loading": "Открываем изображение…",
-  "avatar-cropper.readError": "Не удалось открыть изображение. Попробуйте статичный файл PNG, JPEG, WebP или AVIF.",
+  "avatar-cropper.readError": "Не удалось открыть изображение. Попробуйте статичный файл PNG, JPEG, BMP / GIF / WebP или AVIF.",
   "avatar-cropper.animated": "Выберите статичное изображение для аватара.",
   "avatar-cropper.sourceLimit": "Превышен допустимый размер файла или изображения.",
   "avatar-cropper.mode": "Режим редактирования",
@@ -825,12 +825,12 @@ const ru = {
 
 const it = {
   "avatar-cropper.choose": "Scegli un’immagine",
-  "avatar-cropper.intake": "Trascina o incolla un’immagine PNG, JPEG, WebP o AVIF.",
+  "avatar-cropper.intake": "Trascina o incolla un’immagine PNG, JPEG, BMP / GIF / WebP o AVIF.",
   "avatar-cropper.singleSource": "Scegli un’immagine alla volta.",
   "avatar-cropper.replace": "Sostituisci immagine",
   "avatar-cropper.remove": "Rimuovi immagine",
   "avatar-cropper.loading": "Apertura immagine…",
-  "avatar-cropper.readError": "Impossibile aprire l’immagine. Prova un file statico PNG, JPEG, WebP o AVIF.",
+  "avatar-cropper.readError": "Impossibile aprire l’immagine. Prova un file statico PNG, JPEG, BMP / GIF / WebP o AVIF.",
   "avatar-cropper.animated": "Scegli un’immagine statica per l’avatar.",
   "avatar-cropper.sourceLimit": "Il file o le dimensioni dell’immagine superano il limite consentito.",
   "avatar-cropper.mode": "Modalità di modifica",
@@ -901,12 +901,12 @@ const it = {
 
 const nl = {
   "avatar-cropper.choose": "Afbeelding kiezen",
-  "avatar-cropper.intake": "Sleep of plak één PNG-, JPEG-, WebP- of AVIF-afbeelding.",
+  "avatar-cropper.intake": "Sleep of plak één PNG-, JPEG-, BMP / GIF / WebP- of AVIF-afbeelding.",
   "avatar-cropper.singleSource": "Kies één afbeelding tegelijk.",
   "avatar-cropper.replace": "Afbeelding vervangen",
   "avatar-cropper.remove": "Afbeelding verwijderen",
   "avatar-cropper.loading": "Afbeelding openen…",
-  "avatar-cropper.readError": "Deze afbeelding kan niet worden geopend. Probeer een statisch PNG-, JPEG-, WebP- of AVIF-bestand.",
+  "avatar-cropper.readError": "Deze afbeelding kan niet worden geopend. Probeer een statisch PNG-, JPEG-, BMP / GIF / WebP- of AVIF-bestand.",
   "avatar-cropper.animated": "Kies een statische afbeelding voor je avatar.",
   "avatar-cropper.sourceLimit": "Het bestand is te groot of de afmetingen overschrijden de limiet.",
   "avatar-cropper.mode": "Bewerkingsmodus",
@@ -977,12 +977,12 @@ const nl = {
 
 const pl = {
   "avatar-cropper.choose": "Wybierz obraz",
-  "avatar-cropper.intake": "Przeciągnij lub wklej jeden obraz PNG, JPEG, WebP lub AVIF.",
+  "avatar-cropper.intake": "Przeciągnij lub wklej jeden obraz PNG, JPEG, BMP / GIF / WebP lub AVIF.",
   "avatar-cropper.singleSource": "Wybierz jeden obraz naraz.",
   "avatar-cropper.replace": "Zastąp obraz",
   "avatar-cropper.remove": "Usuń obraz",
   "avatar-cropper.loading": "Otwieranie obrazu…",
-  "avatar-cropper.readError": "Nie można otworzyć obrazu. Wypróbuj statyczny plik PNG, JPEG, WebP lub AVIF.",
+  "avatar-cropper.readError": "Nie można otworzyć obrazu. Wypróbuj statyczny plik PNG, JPEG, BMP / GIF / WebP lub AVIF.",
   "avatar-cropper.animated": "Wybierz statyczny obraz na awatar.",
   "avatar-cropper.sourceLimit": "Obraz przekracza dopuszczalny rozmiar pliku lub wymiary.",
   "avatar-cropper.mode": "Tryb edycji",
@@ -1053,12 +1053,12 @@ const pl = {
 
 const tr = {
   "avatar-cropper.choose": "Görsel seçin",
-  "avatar-cropper.intake": "Bir PNG, JPEG, WebP veya AVIF görselini bırakın ya da yapıştırın.",
+  "avatar-cropper.intake": "Bir PNG, JPEG, BMP / GIF / WebP veya AVIF görselini bırakın ya da yapıştırın.",
   "avatar-cropper.singleSource": "Bir seferde tek görsel seçin.",
   "avatar-cropper.replace": "Görseli değiştir",
   "avatar-cropper.remove": "Görseli kaldır",
   "avatar-cropper.loading": "Görsel açılıyor…",
-  "avatar-cropper.readError": "Görsel açılamadı. Durağan bir PNG, JPEG, WebP veya AVIF dosyası deneyin.",
+  "avatar-cropper.readError": "Görsel açılamadı. Durağan bir PNG, JPEG, BMP / GIF / WebP veya AVIF dosyası deneyin.",
   "avatar-cropper.animated": "Avatar için durağan bir görsel seçin.",
   "avatar-cropper.sourceLimit": "Görsel, desteklenen dosya boyutunu veya piksel ölçülerini aşıyor.",
   "avatar-cropper.mode": "Düzenleme modu",
@@ -1129,12 +1129,12 @@ const tr = {
 
 const id = {
   "avatar-cropper.choose": "Pilih gambar",
-  "avatar-cropper.intake": "Lepas atau tempel satu gambar PNG, JPEG, WebP, atau AVIF.",
+  "avatar-cropper.intake": "Lepas atau tempel satu gambar PNG, JPEG, BMP / GIF / WebP, atau AVIF.",
   "avatar-cropper.singleSource": "Pilih satu gambar dalam satu waktu.",
   "avatar-cropper.replace": "Ganti gambar",
   "avatar-cropper.remove": "Hapus gambar",
   "avatar-cropper.loading": "Membuka gambar…",
-  "avatar-cropper.readError": "Gambar tidak dapat dibuka. Coba berkas PNG, JPEG, WebP, atau AVIF statis.",
+  "avatar-cropper.readError": "Gambar tidak dapat dibuka. Coba berkas PNG, JPEG, BMP / GIF / WebP, atau AVIF statis.",
   "avatar-cropper.animated": "Pilih gambar statis untuk avatar.",
   "avatar-cropper.sourceLimit": "Ukuran berkas atau dimensi gambar melampaui batas yang didukung.",
   "avatar-cropper.mode": "Mode edit",

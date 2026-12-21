@@ -17,10 +17,10 @@ const file = (name = 'image.png', size = 1, path = '') => {
   return value;
 };
 describe('bounded image intake (metadata only)', () => {
-  it('accepts the four intended formats without admitting additional image types', () => {
-    const result = planIntake(['a.png', 'b.jpg', 'c.webp', 'd.avif', 'e.gif', 'f.bmp', 'g.heic', 'h.svg'].map(name => file(name)), []);
-    expect(result.accepted.map(value => value.name)).toEqual(['a.png', 'b.jpg', 'c.webp', 'd.avif']);
-    expect(result.summary.rejected.type).toBe(4);
+  it('leaves ambiguous names for bounded content inspection and rejects folder sidecars', () => {
+    const result = planIntake(['a.png', 'b.jpg', 'c.webp', 'd.avif', 'e.gif', 'f.bmp', 'g.heic', 'h.svg'].map(name => file(name)).concat(file('notes.txt', 1, 'album/notes.txt')), []);
+    expect(result.accepted.map(value => value.name)).toEqual(['a.png', 'b.jpg', 'c.webp', 'd.avif', 'e.gif', 'f.bmp', 'g.heic', 'h.svg']);
+    expect(result.summary.rejected.type).toBe(1);
   });
   it.each([desktopImageLimits, mobileImageLimits])(
     'partially accepts at the $files-file boundary, counting existing tasks',
@@ -29,7 +29,7 @@ describe('bounded image intake (metadata only)', () => {
         file: file(),
       }));
       const result = planIntake(
-        [file('a.png'), file('b.png'), file('skip.txt')],
+        [file('a.png'), file('b.png'), file('skip.txt', 1, 'album/skip.txt')],
         existing,
         limits,
       );
@@ -70,7 +70,7 @@ describe('bounded image intake (metadata only)', () => {
     'skips unsupported/oversize files without reserving capacity ($files)',
     (limits) => {
       const files = [
-        file('skip.gif'),
+        file('notes.txt', 1, 'album/notes.txt'),
         file('big.webp', limits.bytes + 1),
         file('exact.jpg', limits.bytes),
       ];

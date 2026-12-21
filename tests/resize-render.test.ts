@@ -139,7 +139,7 @@ describe('single-pass crop rendering with real output inspection, mocked native 
     await expect(
       loadSource(source.file, resources, limits),
     ).rejects.toMatchObject({ code: 'encode' });
-    expect(close).toHaveBeenCalledTimes(2);
+    expect(close).toHaveBeenCalledTimes(1);
     expect([canvas.width, canvas.height]).toEqual([0, 0]);
   });
   it('rejects crop/target budget violations before allocating a decode', async () => {

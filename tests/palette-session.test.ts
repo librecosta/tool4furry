@@ -3,14 +3,14 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { PaletteSession } from '../src/tools/palette-extractor/session';
 import { mobileImageLimits } from '../src/tools/image/limits';
 import {
-  acceptImage,
+  readImageSource,
   decodeChecked,
   toBlob,
 } from '../src/tools/image/browser-codec';
 import { renderPalette } from '../src/tools/palette-extractor/render';
 
 vi.mock('../src/tools/image/browser-codec', () => ({
-  acceptImage: vi.fn(),
+  readImageSource: vi.fn(),
   decodeChecked: vi.fn(),
   toBlob: vi.fn(),
 }));
@@ -35,7 +35,7 @@ const deferred = <T>() => {
   return { promise, resolve };
 };
 beforeEach(() => {
-  vi.mocked(acceptImage).mockResolvedValue({
+  vi.mocked(readImageSource).mockResolvedValue({
     width: 20,
     height: 10,
     info: { format: 'png', width: 20, height: 10, orientation: 1 },
@@ -154,16 +154,16 @@ it('uses one session sequence and the shared safe filename policy for every PNG 
   session.dispose();
 });
 it('discards late imports, serializes replacement and closes temporary resources', async () => {
-  const first = deferred<Awaited<ReturnType<typeof acceptImage>>>();
-  const ready = await acceptImage(
+  const first = deferred<Awaited<ReturnType<typeof readImageSource>>>();
+  const ready = await readImageSource(
     new File(['x'], 'x.png'),
-    new PaletteSession(mobileImageLimits).resources,
+    mobileImageLimits,
   );
-  vi.mocked(acceptImage).mockReturnValueOnce(first.promise);
+  vi.mocked(readImageSource).mockReturnValueOnce(first.promise);
   const session = new PaletteSession(mobileImageLimits);
   session.import(new File(['old'], 'old.png'));
   session.import(new File(['new'], 'new.png'));
-  expect(acceptImage).toHaveBeenCalledTimes(2); // Explicit setup call + active old import; replacement is queued.
+  expect(readImageSource).toHaveBeenCalledTimes(2); // Explicit setup call + active old import; replacement is queued.
   first.resolve(ready);
   await tick();
   expect(session.snapshot().source?.name).toBe('new.png');
@@ -190,4 +190,19 @@ it('invalidates exports on edit and settles queued promises on clear/unmount', a
   await tick();
   expect(session.snapshot().source).toBeUndefined();
   session.dispose();
+});
+
+it('keeps the decoded preview and user swatches if a replacement fails', async () => {
+  const session = await loaded();
+  session.add('#abcdef');
+  const { source, colors } = session.snapshot();
+  vi.mocked(decodeChecked).mockRejectedValueOnce(new Error('decode'));
+  session.import(new File(['broken'], 'bad.png'));
+  await tick();
+  expect(session.snapshot().source).toBe(source);
+  expect(session.snapshot().colors).toBe(colors);
+  expect(session.snapshot().dirty).toBe(true);
+  expect(session.snapshot().error).toBeTruthy();
+  session.dispose();
+  expect(session.resources.canvasesCreated).toBe(session.resources.canvasesReleased);
 });

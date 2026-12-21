@@ -21,7 +21,7 @@ import {
   ruleValue,
   type BatchSettings,
 } from './batch';
-import { previewSource, renderCrop } from './render';
+import { loadSource, previewSource, renderCrop } from './render';
 import {
   ResizeSession,
   initialView,
@@ -65,6 +65,7 @@ export const initialCollection = (): CollectionView => ({
   zipStatus: 'idle',
 });
 export type CollectionServices = {
+  load?: typeof loadSource;
   inspect: typeof acceptImage;
   preview: typeof previewSource;
   render: typeof renderCrop;
@@ -76,6 +77,7 @@ export type CollectionServices = {
   ) => Promise<Blob>;
 };
 const defaults: CollectionServices = {
+  load: loadSource,
   inspect: acceptImage,
   preview: previewSource,
   render: renderCrop,
@@ -214,11 +216,10 @@ export class ResizeCollection {
         this.update(id, { intake: 'validating', error: undefined });
         this.publish();
         try {
-          const source = await this.services.inspect(
-            item.file,
-            this.resources,
-            this.limits,
-          );
+          const initial = this.selectedId === id && this.mode === 'single' && this.services.load
+            ? await this.services.load(item.file, this.resources, this.limits)
+            : undefined;
+          const source = initial?.source ?? await this.services.inspect(item.file, this.resources, this.limits);
           if (this.dead || expired || !this.find(id)) return;
           this.update(id, { source, intake: 'ready', error: undefined });
           const editor = new ResizeSession(
@@ -259,8 +260,10 @@ export class ResizeCollection {
           if (this.find()?.intake === 'failed') this.selectedId = id;
           this.changedDelivery();
           this.publish();
-          if (id === this.selectedId && this.mode === 'single')
-            this.preparePreview();
+          if (id === this.selectedId && this.mode === 'single') {
+            if (initial) editor.preview(initial.preview);
+            else this.preparePreview();
+          }
           if (retryBatch) this.startBatch([id]);
         } catch (error) {
           if (!expired && this.find(id)) {

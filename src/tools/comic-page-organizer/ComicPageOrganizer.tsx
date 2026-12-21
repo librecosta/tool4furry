@@ -1,3 +1,6 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { FirstFrame, intakeError } from '../image/IntakeNotice';
+import { imageHint } from '../image/formats';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon } from '@phosphor-icons/react';
 import WorkbenchShell from '../../workbench/WorkbenchShell';
@@ -59,10 +62,12 @@ export default function ComicPageOrganizer({locale}: ToolProps) {
     const result = await session.pack(format, target);
     if (result) session?.download(result);
   };
+  useImagePaste(session ? files => session.add(files) : undefined);
   return <WorkbenchShell mode="form" formWidth="wide" labels={{parameters: t.workspace, close: t.close, showParameters: t.workspace, hideParameters: t.workspace, showTools: t.import, hideTools: t.import, main: t.workspace, toolbar: t.workspace}}>
     <div data-comic-page-organizer inert={view.committing} className={s.stack}>
       <link rel="license" href={pdfNotice}/>
-      <FileDropzone label={view.pages.length ? t.add : t.import} hint="PNG / JPEG / WebP / AVIF" disabled={!session} multiple accept={imageAccept} appearance={view.pages.length ? 'compact' : 'expanded'} issueMessages={{type: t.skipped, size: t.skipped, count: t.skipped}} onFilesReceived={files => session?.add(files)}/>
+      <FirstFrame locale={locale} active={view.pages.some(item => !!item.source?.info.firstFrame)} />
+      <FileDropzone label={view.pages.length ? t.add : t.import} hint={imageHint} disabled={!session} multiple accept={imageAccept} appearance={view.pages.length ? 'compact' : 'expanded'} issueMessages={{type: t.skipped, size: t.skipped, count: t.skipped}} onFilesReceived={files => session?.add(files)}/>
       <input type="file" hidden multiple ref={node => {folder.current = node; node?.setAttribute('webkitdirectory', '');}} aria-label={t.folder} onChange={event => {const input = event.currentTarget; try {if (input.files) session?.add(Array.from(input.files));} finally {input.value = '';}}}/>
       <Button className={s.action} disabled={!session || folderSupported === false} onClick={() => folder.current?.click()}>{t.folder}</Button>
       {folderSupported === false && <p className={imageStyles.note}>{t.folderUnavailable}</p>}
@@ -79,7 +84,7 @@ export default function ComicPageOrganizer({locale}: ToolProps) {
           onVisible={ids => session?.showThumbnails(ids)}
           onSelect={(id, selected) => session?.select(id, selected)} onRemove={id => session?.remove([id])}
           onRead={(id, trigger) => {previewTrigger.current = trigger; setReading(id);}}/>
-        {errors > 0 && <p role="status" className={[imageStyles.note, s.error].filter(Boolean).join(' ')}>{errors} · {t.failedExcluded}</p>}
+        {errors > 0 && <p role="status" className={[imageStyles.note, s.error].filter(Boolean).join(' ')}>{errors} · {t.failedExcluded} {intakeError(locale, view.pages.find(page => page.error)?.error)}</p>}
         <section aria-label={t.exportSettings} data-comic-export-panel className={[form.settingsPanel, s.exportPanel].filter(Boolean).join(' ')}>
           <ComicExportSettings settings={settings} configure={patch => session?.configure(patch)} pdf={format === 'pdf'} cbz={format === 'cbz'} avifIssue={avifIssue} t={t}/>
           <div data-comic-export-actions className={s.row}>

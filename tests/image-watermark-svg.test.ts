@@ -43,7 +43,7 @@ it('only loads sanitized bytes into a detached image and revokes its URL on clos
     static createObjectURL = vi.fn(() => 'blob:validated-svg');
     static revokeObjectURL = vi.fn();
   });
-  const source=await acceptWatermark(file,resources,desktopImageLimits);
+  const source=await acceptWatermark(file,desktopImageLimits);
   expect(source.blob).not.toBe(file); expect(source.blob.type).toBe('image/svg+xml');
   const loaded=await decodeWatermark(source,resources,desktopImageLimits);
   expect(loaded).toMatchObject({width:120,height:60}); expect(URL.createObjectURL).toHaveBeenCalledWith(source.blob);
@@ -51,6 +51,6 @@ it('only loads sanitized bytes into a detached image and revokes its URL on clos
   width=121;
   await expect(decodeWatermark(source,resources,desktopImageLimits)).rejects.toThrow('watermark');
   expect(resources.urlsCreated).toBe(resources.urlsRevoked);
-  await expect(acceptWatermark(new File([wrap('<script/>')],'unsafe.svg'),resources,desktopImageLimits)).rejects.toThrow('svg');
+  await expect(acceptWatermark(new File([wrap('<script/>')],'unsafe.svg'),desktopImageLimits)).rejects.toThrow('svg');
   expect(decode).toHaveBeenCalledTimes(2);
 });

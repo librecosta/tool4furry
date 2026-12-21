@@ -1,4 +1,4 @@
-import { acceptImage, decodeChecked } from '../image/browser-codec';
+import { readImageSource, decodeChecked } from '../image/browser-codec';
 import { checkDimensions, type ImageSource } from '../image/types';
 import type { ImageLimits } from '../image/limits';
 import type { ImageResources } from '../image/resources';
@@ -7,8 +7,8 @@ import { sanitizeSvg, svgLimits } from './svg';
 export type SvgWatermark = Readonly<{kind: 'svg'; file: File; blob: Blob; width: number; height: number}>;
 export type WatermarkSource = ImageSource | SvgWatermark;
 export type DecodedWatermark = {image: CanvasImageSource; width: number; height: number; close: () => void};
-export async function acceptWatermark(file: File, resources: ImageResources, limits: ImageLimits): Promise<WatermarkSource> {
-  if (file.type !== 'image/svg+xml' && !/\.svg$/i.test(file.name)) return acceptImage(file, resources, limits);
+export async function acceptWatermark(file: File, limits: ImageLimits): Promise<WatermarkSource> {
+  if (file.type !== 'image/svg+xml' && !/\.svg$/i.test(file.name)) return readImageSource(file, limits);
   if (!file.size || file.size > Math.min(svgLimits.bytes, limits.bytes)) throw new Error('svg');
   const {xml, width, height} = sanitizeSvg(await file.text(), limits);
   return {kind: 'svg', file, blob: new Blob([xml], {type: 'image/svg+xml'}), width, height};

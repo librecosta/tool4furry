@@ -13,7 +13,7 @@ import './fixtures/react-cleanup';
 installTestMessages([image, stitcher, workbench]);
 vi.mock('../src/tools/image/browser-codec', () => ({
   detectCapabilities: async () => ({ webp: { supported: false } }),
-  readImageSource: async (file: File) => ({ file, blob: file, width: file.name === 'wide.png' ? 400 : 200, height: 200 }),
+  readImageSource: async (file: File) => ({ file, blob: file, info: { format: 'png' }, width: file.name === 'wide.png' ? 400 : 200, height: 200 }),
   decodeChecked: async () => ({ close() {} }),
 }));
 

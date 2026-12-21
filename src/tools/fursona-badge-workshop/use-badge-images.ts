@@ -3,14 +3,14 @@ import type { CreativeAsset } from '../../assets/creative';
 import type { Locale } from '../../i18n/locale';
 import { decodeChecked, readImageSource } from '../image/browser-codec';
 import { ImageResources } from '../image/resources';
-import { mime } from '../image/types';
+import { failureCode } from '../image/types';
 import { defaultBadgeBackground, defaultBadgeCharacter, isDefaultBadgeImage, type BadgeImageTarget, type BadgeSide,
   type ImageReference, type ImageSlot, type LanyardSide } from './badge-document';
 import { referencedBadgeImages, type BadgeHistory } from './badge-history';
 
-export const badgeImageAccept = `${Object.values(mime).join(',')},.png,.jpg,.jpeg,.webp,.avif`;
+export { imageAccept as badgeImageAccept } from '../image/formats';
 
-type ImageStatus = 'reading' | 'imageError';
+type ImageStatus = 'reading' | 'imageError' | 'image.dimensions' | 'image.firstFrame' | 'image.heif' | 'general.fileIsTooLarge';
 type SlotKey = `${BadgeSide}:${ImageSlot}` | `${LanyardSide}:pattern`;
 type ImageAsset = { bitmap: ImageBitmap; blob?: Blob };
 
@@ -117,11 +117,13 @@ export function useBadgeImages(history: BadgeHistory, latest: RefObject<BadgeHis
       requests.current.delete(key);
       onImageChange(target, reference, asCharacter);
       releaseUnused();
-      updateStatus(key);
-    } catch {
+      updateStatus(key, source.info.firstFrame ? 'image.firstFrame' : undefined);
+    } catch (error) {
       if (requests.current.get(key) === request) {
         requests.current.delete(key);
-        updateStatus(key, 'imageError');
+        const code = failureCode(error);
+        updateStatus(key, code === 'dimensions' ? 'image.dimensions' : code === 'bytes' ? 'general.fileIsTooLarge'
+          : code === 'heif' ? 'image.heif' : 'imageError');
       }
     }
   }

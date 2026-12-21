@@ -2,17 +2,17 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { WatermarkSession } from '../src/tools/image-watermark/session';
 import { defaults, renderWatermark } from '../src/tools/image-watermark/render';
-import { acceptImage, decodeChecked, toBlob } from '../src/tools/image/browser-codec';
+import { readImageSource, decodeChecked, toBlob } from '../src/tools/image/browser-codec';
 import { desktopImageLimits, mobileImageLimits, avifOutputLimits } from '../src/tools/image/limits';
 import { packZip } from '../src/tools/image-converter/zip';
-vi.mock('../src/tools/image/browser-codec', () => ({acceptImage:vi.fn(),decodeChecked:vi.fn(),toBlob:vi.fn()}));
+vi.mock('../src/tools/image/browser-codec', () => ({readImageSource:vi.fn(),decodeChecked:vi.fn(),toBlob:vi.fn()}));
 vi.mock('../src/tools/image-watermark/render', async original => ({...(await original<typeof import('../src/tools/image-watermark/render')>()),renderWatermark:vi.fn()}));
 vi.mock('../src/tools/image-converter/zip', () => ({packZip:vi.fn()}));
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
 function deferred<T>() { let resolve!:(value:T)=>void; const promise=new Promise<T>(r=>{resolve=r;}); return {promise,resolve}; }
 const file=(name='a.png')=>new File(['source'],name,{type:'image/png'});
 beforeEach(()=>{
-  vi.mocked(acceptImage).mockImplementation(async f=>{if(f.name==='bad.png')throw Error('corrupt');return {file:f,blob:f,info:{format:'png',width:600,height:400,orientation:1},width:600,height:400};});
+  vi.mocked(readImageSource).mockImplementation(async f=>{if(f.name==='bad.png')throw Error('corrupt');return {file:f,blob:f,info:{format:'png',width:600,height:400,orientation:1},width:600,height:400};});
   vi.mocked(decodeChecked).mockImplementation(async()=>({width:600,height:400,close:vi.fn()}) as unknown as ImageBitmap);
   vi.mocked(toBlob).mockResolvedValue(new Blob(['thumb'],{type:'image/png'}));
   vi.mocked(renderWatermark).mockResolvedValue(new Blob(['output'],{type:'image/png'}));
@@ -66,8 +66,8 @@ it('invalidates a ZIP snapshot on edits, preserves valid successes after other f
   session.dispose();
 });
 it('discards a deleted source, a replaced watermark and all late work after unmount',async()=>{
-  const session=await loaded(['a.png']),waiting=deferred<Awaited<ReturnType<typeof acceptImage>>>();
-  vi.mocked(acceptImage).mockReturnValueOnce(waiting.promise);session.setWatermark(file('mark.png'));session.removeWatermark();session.clear();session.dispose();
+  const session=await loaded(['a.png']),waiting=deferred<Awaited<ReturnType<typeof readImageSource>>>();
+  vi.mocked(readImageSource).mockReturnValueOnce(waiting.promise);session.setWatermark(file('mark.png'));session.removeWatermark();session.clear();session.dispose();
   waiting.resolve({file:file('mark.png'),blob:new Blob(['mark']),info:{format:'png',width:600,height:400,orientation:1},width:600,height:400});await tick();
   expect(session.snapshot.watermark).toBeUndefined();expect(session.snapshot.tasks).toHaveLength(0);
   expect(session.resources.canvasesCreated).toBe(session.resources.canvasesReleased);
@@ -75,11 +75,11 @@ it('discards a deleted source, a replaced watermark and all late work after unmo
 it.each(['intake', 'preview', 'output'] as const)('reserves a removed File during active %s work without counting its visible task twice', async stage => {
   const session = new WatermarkSession({...mobileImageLimits, totalBytes: 12});
   const first = file('first.png'), second = file('second.png'), third = file('third.png');
-  const waiting = deferred<Awaited<ReturnType<typeof acceptImage>> | ImageBitmap | Blob>();
+  const waiting = deferred<Awaited<ReturnType<typeof readImageSource>> | ImageBitmap | Blob>();
   const bitmap = {width: 600, height: 400, close: vi.fn()} as unknown as ImageBitmap;
   const source = {file: first, blob: first, info: {format: 'png' as const, width: 600, height: 400, orientation: 1}, width: 600, height: 400};
-  if (stage === 'intake') vi.mocked(acceptImage).mockReturnValueOnce(waiting.promise as ReturnType<typeof acceptImage>);
-  if (stage === 'preview') vi.mocked(decodeChecked).mockResolvedValueOnce(bitmap).mockReturnValueOnce(waiting.promise as ReturnType<typeof decodeChecked>);
+  if (stage === 'intake') vi.mocked(readImageSource).mockReturnValueOnce(waiting.promise as ReturnType<typeof readImageSource>);
+  if (stage === 'preview') vi.mocked(decodeChecked).mockReturnValueOnce(waiting.promise as ReturnType<typeof decodeChecked>);
   session.add([first]); await tick(); await tick();
   if (stage === 'output') { vi.mocked(renderWatermark).mockReturnValueOnce(waiting.promise as Promise<Blob>); session.start(); await tick(); }
   session.add([second]);
@@ -96,8 +96,8 @@ it('reserves removed or replaced watermark Files until active asset and export o
   const session = new WatermarkSession({...mobileImageLimits, totalBytes: 12});
   const sourceFile = file('source.png'), oldMark = file('old-mark.png'), replacement = file('new-mark.png');
   session.add([sourceFile]); await tick(); await tick();
-  const asset = deferred<Awaited<ReturnType<typeof acceptImage>>>();
-  vi.mocked(acceptImage).mockReturnValueOnce(asset.promise);
+  const asset = deferred<Awaited<ReturnType<typeof readImageSource>>>();
+  vi.mocked(readImageSource).mockReturnValueOnce(asset.promise);
   session.setWatermark(oldMark); session.removeWatermark();
   session.setWatermark(replacement); expect(session.snapshot.error).toBe('budget');
   asset.resolve({file: oldMark, blob: oldMark, info: {format: 'png', width: 600, height: 400, orientation: 1}, width: 600, height: 400});
@@ -113,9 +113,9 @@ it('reserves removed or replaced watermark Files until active asset and export o
 });
 it('accepts high-resolution logos under the existing device profile and keeps only a bounded preview', async () => {
   const session=new WatermarkSession(desktopImageLimits), logo=file('large-logo.png');
-  vi.mocked(acceptImage).mockResolvedValueOnce({file:logo,blob:logo,width:5000,height:2000,info:{format:'png',width:5000,height:2000,orientation:1}});
+  vi.mocked(readImageSource).mockResolvedValueOnce({file:logo,blob:logo,width:5000,height:2000,info:{format:'png',width:5000,height:2000,orientation:1}});
   session.setWatermark(logo); await tick(); await tick();
-  expect(acceptImage).toHaveBeenCalledWith(logo,session.resources,desktopImageLimits);
+  expect(readImageSource).toHaveBeenCalledWith(logo,desktopImageLimits);
   expect(session.snapshot.watermark?.source.width).toBe(5000); expect(session.snapshot.watermark?.preview.width).toBe(1024);
   session.removeWatermark(); session.dispose(); expect(session.resources.canvasesCreated).toBe(session.resources.canvasesReleased);
 });

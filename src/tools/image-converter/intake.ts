@@ -1,8 +1,8 @@
-import { validateFiles } from '../../ui/file-constraints';
+import { matchesAccept, validateFiles } from '../../ui/file-constraints';
 import { mobileImageLimits, type ImageLimits } from '../image/limits';
 
-export const imageAccept =
-  '.png,.jpg,.jpeg,.webp,.avif,image/png,image/jpeg,image/webp,image/avif';
+import { imageAccept } from '../image/formats';
+export { imageAccept };
 export type IntakeReason = 'type' | 'size' | 'count' | 'total';
 export type IntakeSummary = Readonly<{
   accepted: number;
@@ -15,12 +15,15 @@ export function planIntake(
   existing: readonly { file: Pick<File, 'size'> }[],
   limits: ImageLimits = mobileImageLimits,
 ) {
-  const checked = validateFiles(files, {
-    accept: imageAccept,
+  // Keep folder sidecars out of the queue. Explicitly supplied files are
+  // always decided by their contents, even with no usable name or MIME.
+  const candidates = files.filter(f => !f.webkitRelativePath || matchesAccept(f, imageAccept) ||
+    !/\.(?:txt|md|json|db|ini|xmp|xml|html|pdf)$/i.test(f.name));
+  const checked = validateFiles(candidates, {
     multiple: true,
     maxSizeBytes: limits.bytes,
   });
-  const rejected = { type: 0, size: 0, count: 0, total: 0 };
+  const rejected = { type: files.length - candidates.length, size: 0, count: 0, total: 0 };
   checked.rejected.forEach((issue) => rejected[issue.reason]++);
   let bytes = existing.reduce((total, task) => total + task.file.size, 0);
   const accepted: File[] = [];

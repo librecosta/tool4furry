@@ -1,9 +1,9 @@
+import { pastedImages } from '../image/use-image-paste';
 import { ArrowsLeftRightIcon, TrashIcon } from '@phosphor-icons/react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import type { PlainMessageKey, Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import { FileDropzone } from '../../ui/FileDropzone';
-import { validateFiles } from '../../ui/file-constraints';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { CanvasToolButton } from '../image/CanvasToolButton';
 import { defaultBadgeCharacter, type BadgeSide, type BadgeQrField, type ImageReference, type LanyardSide } from './badge-document';
@@ -52,7 +52,6 @@ export function BadgeImageImport({ target, reference: source, images, asCharacte
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const focusAfterRemoval = useRef(false);
-  const [rejectedName, setRejectedName] = useState<string>();
   const status = images.status[imageTargetKey(target)];
   const slot = target[1];
   const labels = importLabels[slot === 'pattern' || slot === 'logo' ? slot : 'image'];
@@ -60,7 +59,6 @@ export function BadgeImageImport({ target, reference: source, images, asCharacte
   const name = reference?.id === defaultBadgeCharacter.id ? t('fursona-badge-workshop.sampleTiger') : reference?.name;
   const remove = () => {
     focusAfterRemoval.current = true;
-    setRejectedName(undefined);
     images.remove(target);
   };
   useEffect(() => {
@@ -70,7 +68,10 @@ export function BadgeImageImport({ target, reference: source, images, asCharacte
   }, [id, reference]);
 
   return (
-    <div className={s.imageImport}>
+    <div className={s.imageImport} onPaste={event => {
+      const [file] = pastedImages(event.nativeEvent);
+      if (file) { event.preventDefault(); void images.load(target, file, asCharacter); }
+    }}>
       {compact && reference ? <div className={`${s.filename} ${s.compactAsset}`}>
         <ImageThumbnail bitmap={images.bitmap(reference)} />
         <span title={name}>{name}</span>
@@ -80,11 +81,6 @@ export function BadgeImageImport({ target, reference: source, images, asCharacte
             const file = field.files?.[0];
             field.value = '';
             if (!file) return;
-            if (!validateFiles([file], { accept: badgeImageAccept }).accepted.length) {
-              setRejectedName(file.name);
-              return;
-            }
-            setRejectedName(undefined);
             void images.load(target, file, asCharacter);
           }} />
         <CanvasToolButton label={t(labels.replace)} icon={ArrowsLeftRightIcon} onClick={() => input.current?.click()} />
@@ -94,18 +90,17 @@ export function BadgeImageImport({ target, reference: source, images, asCharacte
         issueMessages={{
           type: t('general.unsupportedFileType'), count: t('general.tooManyFiles'), size: t('general.fileIsTooLarge'),
         }}
-        onFilesSelected={([file]) => { if (file) void images.load(target, file, asCharacter); }} />}
+        onFilesReceived={([file]) => { if (file) void images.load(target, file, asCharacter); }} />}
       {!compact && reference && <div className={s.filename}>
         <span title={name}>{name}</span>
         <Button size="compact" variant="ghost" onClick={remove}>
           {t(labels.remove)}
         </Button>
       </div>}
-      {compact && reference && rejectedName && <InlineAlert tone="danger" announce="polite">
-        {rejectedName}: {t('general.unsupportedFileType')}
-      </InlineAlert>}
       {status === 'reading' && <p className={s.dimensions} role="status">{t('fursona-badge-workshop.reading')}</p>}
-      {status === 'imageError' && <InlineAlert tone="danger" announce="polite">
+      {status === 'image.firstFrame' && <small role="status">{t(status)}</small>}
+    {status && status !== 'reading' && status !== 'image.firstFrame' && status !== 'imageError' && <InlineAlert tone="danger" announce="polite">{t(status)}</InlineAlert>}
+    {status === 'imageError' && <InlineAlert tone="danger" announce="polite">
         {t('fursona-badge-workshop.imageError')}
       </InlineAlert>}
     </div>

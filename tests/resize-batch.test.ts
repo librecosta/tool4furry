@@ -50,7 +50,7 @@ describe('batch dimensions from each oriented original', () => {
       ),
     ).toEqual({ width: 1, height: 1 });
   });
-  it.each(['0', '-1', '1.5', 'abc', '10001', '99999999999999999999'])(
+  it.each(['0', '-1', '1.5', 'abc', '16384', '99999999999999999999'])(
     'rejects invalid pixel request %s rather than capping to budget',
     (value) => {
       expect(() =>

@@ -11,6 +11,7 @@ const workLabels = {
   decoding: 'telegram-sticker-maker.decoding', composing: 'telegram-sticker-maker.composing', encoding: 'telegram-sticker-maker.encodingStatus', validating: 'telegram-sticker-maker.validating',
 } as const;
 const issueLabels = {
+  heif: 'image.heif',
   animated: 'telegram-sticker-maker.animated',
   staticOnly: 'telegram-sticker-maker.staticOnly',
   mediaDecode: 'telegram-sticker-maker.mediaDecode',

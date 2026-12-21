@@ -1,3 +1,4 @@
+import { useLocalImage } from '../../use-local-image';
 import { useEffect, useMemo, useState } from 'react';
 import { getAssetTitle, creativeImageUrl, getCreativeAsset, type CreativeAsset } from '../../../../assets/creative';
 import { translate } from '../../../../i18n/runtime';
@@ -8,56 +9,54 @@ import { decodeQrImage, qrImageErrorLabel, qrImageLimits } from '../../qr-image'
 import type { HalftoneBody } from './index';
 import { sampleImageField } from './image-field';
 
-type SelectedImage = Readonly<{ kind: 'asset'; asset: CreativeAsset } | { kind: 'local'; file: File }>;
+type SelectedImage = CreativeAsset;
 type LoadedImage = Readonly<{
   input: SelectedImage;
   attempt: number;
   signal: AbortSignal;
-} & ({ bitmap: ImageBitmap } | { error: unknown })>;
+} & ({ bitmap: ImageBitmap; firstFrame: boolean } | { error: unknown })>;
 
 async function loadImage(input: SelectedImage, resources: ImageResources, signal: AbortSignal) {
-  if (input.kind === 'local') return decodeQrImage(input.file, resources, signal);
-  const url = await creativeImageUrl(input.asset);
+  const url = await creativeImageUrl(input);
   signal.throwIfAborted();
   if (!url) throw new ImageFailure('decode');
   const response = await fetch(url, { signal, credentials: 'same-origin' });
   if (!response.ok) throw new ImageFailure('decode');
   if (Number(response.headers.get('Content-Length')) > qrImageLimits.bytes) throw new ImageFailure('bytes');
-  const bitmap = await decodeQrImage(await response.blob(), resources, signal);
-  if (bitmap.width !== input.asset.width || bitmap.height !== input.asset.height) {
+  const result = await decodeQrImage(await response.blob(), resources, signal);
+  const { bitmap } = result;
+  if (bitmap.width !== input.width || bitmap.height !== input.height) {
     resources.close(bitmap);
     throw new ImageFailure('decode');
   }
-  return bitmap;
+  return result;
 }
 
 export function useQrImageSource(body: HalftoneBody | undefined, size: number | undefined, locale: Locale) {
   const [resources] = useState(() => new ImageResources());
-  const [localFile, setLocalFile] = useState<File>();
+  const local = useLocalImage(locale, (file, signal) => decodeQrImage(file, resources, signal),
+    result => resources.close(result.bitmap));
+  const localFile = local.ready?.file;
   const [loaded, setLoaded] = useState<LoadedImage>();
   const [attempt, setAttempt] = useState(0);
   const source = body?.source;
   const asset = source?.kind === 'asset' ? getCreativeAsset(source.id) : undefined;
   const matchingAsset = source?.kind === 'asset' && asset?.revision === source.revision ? asset : undefined;
   const selectedFile = source?.kind === 'local' ? localFile : undefined;
-  const selected = useMemo<SelectedImage | undefined>(() => {
-    if (matchingAsset) return { kind: 'asset', asset: matchingAsset };
-    if (selectedFile) return { kind: 'local', file: selectedFile };
-  }, [matchingAsset, selectedFile]);
-
+  const selected = matchingAsset;
   useEffect(() => {
     if (!selected) return;
     const controller = new AbortController();
     const { signal } = controller;
     let owned: ImageBitmap | undefined;
-    void loadImage(selected, resources, signal).then(bitmap => {
+    void loadImage(selected, resources, signal).then(({ bitmap, firstFrame }) => {
       // The decode may finish after this source loses ownership.
       if (signal.aborted) {
         resources.close(bitmap);
         return;
       }
       owned = bitmap;
-      setLoaded({ input: selected, attempt, signal, bitmap });
+      setLoaded({ input: selected, attempt, signal, bitmap, firstFrame });
     }, error => {
       if (!signal.aborted) setLoaded({ input: selected, attempt, signal, error });
     });
@@ -67,7 +66,7 @@ export function useQrImageSource(body: HalftoneBody | undefined, size: number | 
     };
   }, [selected, attempt, resources]);
 
-  const current = loaded && loaded.input === selected && loaded.attempt === attempt && !loaded.signal.aborted ? loaded : undefined;
+  const current = selectedFile ? local.ready?.value : loaded && loaded.input === selected && loaded.attempt === attempt && !loaded.signal.aborted ? loaded : undefined;
   const bitmap = current && 'bitmap' in current ? current.bitmap : undefined;
   const { fit, zoom, x, y } = body ?? {};
   const sampled = useMemo(() => {
@@ -82,7 +81,9 @@ export function useQrImageSource(body: HalftoneBody | undefined, size: number | 
   let status: 'ready' | 'pending' | 'error' = 'ready';
   let error: string | undefined;
   if (source && source.kind !== 'mountains') {
-    if (!selected) {
+    if (source.kind === 'local' && local.pending) {
+      status = 'pending';
+    } else if (!selected && !selectedFile) {
       status = 'error';
       error = source.kind === 'local'
         ? translate(locale, 'qr-code-generator.selectTheLocalImageAgain')
@@ -95,7 +96,8 @@ export function useQrImageSource(body: HalftoneBody | undefined, size: number | 
     }
   }
   return {
-    field: sampled.field, status, error, asset: matchingAsset, localFile, setLocalFile,
+    firstFrame: current && 'firstFrame' in current && current.firstFrame,
+    field: sampled.field, status, error: local.error ?? error, asset: matchingAsset, localFile, setLocalFile: local.select,
     name: matchingAsset ? getAssetTitle(matchingAsset, locale) : selectedFile?.name,
     retry: selected ? () => setAttempt(previous => previous + 1) : undefined,
   };

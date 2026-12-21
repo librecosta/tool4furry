@@ -1,5 +1,5 @@
 import { ImageResources } from '../image/resources';
-import { extension, ImageFailure, type ImageSource } from '../image/types';
+import { extension, ImageFailure, failureCode, type ImageErrorCode, type ImageSource } from '../image/types';
 import { encodeImage } from '../image/browser-codec';
 import { AvifEncoder, supportsAvifEncoding } from '../image/avif-encoder';
 import { avifOutputLimits } from '../image/limits';
@@ -14,7 +14,7 @@ import { defaultExportSettings, validExportSettings, validPagePrefix, type Expor
 
 export type ComicPage = Readonly<{
   id: string; importIndex: number; file: File; status: 'queued' | 'checking' | 'ready' | 'error';
-  source?: ImageSource; url?: string; thumbnailError?: boolean;
+  source?: ImageSource; error?: ImageErrorCode; url?: string; thumbnailError?: boolean;
 }>;
 export type ComicFormat = 'zip' | 'cbz' | 'pdf';
 export type ComicView = Readonly<{
@@ -29,7 +29,7 @@ export function archiveEntries(pages: readonly ComicPage[], prefix = 'page', for
   const width = Math.max(3, String(pages.length).length);
   return pages.map((page, i) => {
     if (page.status !== 'ready' || !page.source) throw new Error('unverified');
-    return {name: `${prefix}-${String(i + 1).padStart(width, '0')}.${extension[format === 'original' ? page.source.info.format : format]}`, blob: page.file};
+    return {name: `${prefix}-${String(i + 1).padStart(width, '0')}.${extension[format === 'original' ? page.source.info.firstFrame ?? page.source.info.format : format]}`, blob: page.file};
   });
 }
 type Archive = {blob: Blob; filename: string; current: () => boolean};
@@ -99,7 +99,7 @@ export class ComicSession {
         if (!live()) return;
         this.patchPage(page.id, {status: 'ready', source});
         if (this.visible.has(page.id)) this.thumbnail(page.id);
-      } catch {if (live()) this.patchPage(page.id, {status: 'error'});}
+      } catch (error) {if (live()) this.patchPage(page.id, {status: 'error', error: failureCode(error)});}
       finally {this.activePage = undefined;}
     }, () => {if (live()) this.patchPage(page.id, {status: 'error'});});
   }

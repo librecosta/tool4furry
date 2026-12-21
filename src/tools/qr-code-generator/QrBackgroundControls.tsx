@@ -101,8 +101,9 @@ export function QrBackgroundControls({ locale, color, onColor, background, onBac
           </Button>
         </div>
       </div>
+      {source.firstFrame && <small role="status">{t("image.firstFrame")}</small>}
       {source.status === 'loading' && <p className={styles.pending} role="status">{t("qr-code-generator.loadingBackgroundImage")}</p>}
-      {source.status === 'error' && <div className={styles.photoHeading}>
+      {source.error && <div className={styles.photoHeading}>
         <ErrorText error={source.error} />
         {source.retry && <Button variant="ghost" size="sm" onClick={source.retry}>{t("qr-code-generator.retry")}</Button>}
       </div>}
@@ -126,8 +127,7 @@ export function QrBackgroundControls({ locale, color, onColor, background, onBac
         <CreativeAssetPicker open={pickerOpen} onOpenChange={setPickerOpen} locale={locale} target="canvas"
           container={container?.current} currentId={photo?.source.kind === 'asset' ? photo.source.id : undefined}
           onSelect={selectAsset} onImport={file => {
-            source.selectLocal(file);
-            usePhoto({ kind: 'local' });
+            source.selectLocal(file, () => usePhoto({ kind: 'local' }));
           }} accept={qrImageAccept} finalFocus={() => pickerButton.current} />
       </Suspense>}
     </div>

@@ -4,7 +4,7 @@ Browser-local tools process and preview user files without uploading or persisti
 
 ## Input and output integrity
 
-Treat extension and MIME as hints. Apply bounded container, dimension, frame, orientation and budget checks and genuine decode. Reject malformed structures, unsupported variants and animation where unsupported. Apply orientation once. Preview, decoded dimensions and delivered orientation must agree. Passthrough can retain a valid orientation tag. Honor alpha and JPEG matte settings. Output must match its selected format, dimensions, byte/container checks and actual decodability. Surface failure instead of silently changing format, reducing dimensions to bypass a limit, or returning an incomplete image. A valid result can be larger than its source.
+Treat extension and MIME as hints. Apply bounded container, dimension, frame, orientation and budget checks and genuine decode. Reject malformed structures and unsupported variants. For a supported animation in a static editor, identify the first complete frame explicitly and use it consistently for preview and delivery. Keep original-byte archives, lossless metadata and animation-aware workflows distinct. Apply orientation once. Preview, decoded dimensions and delivered orientation must agree. Passthrough can retain a valid orientation tag. Honor alpha and JPEG matte settings. Output must match its selected format, dimensions, byte/container checks and actual decodability. Surface failure instead of silently changing format, reducing dimensions to bypass a limit, or returning an incomplete image. A valid result can be larger than its source.
 
 ## Metadata and privacy
 

@@ -2,6 +2,16 @@
 
 [Image Core](../src/tools/image/) provides bounded container inspection, actual decode, orientation, metadata decisions, encoding and output checks. Inspect before decoding, apply orientation once, and verify format, dimensions, alpha policy and decodability before marking a result ready. [Image processing contract](../contracts/image-processing.md) covers resource and privacy commitments. [Codec research](research/browser-image-codecs.md) describes the distinction between browser claims and verified encode capability.
 
+## Raster intake
+
+Use [picker hints](../src/tools/image/formats.ts) for discovery and [inspection](../src/tools/image/inspect-image.ts) for actual file content. Ordinary stills include PNG, JPEG/JFIF, WebP, common BMP, GIF and supported 8-bit SDR AVIF. HEIC/HEIF requires a readable primary image and native decoding. SVG stays in its dedicated pipeline. Icon directories are recognized but require a dedicated reader.
+
+Use `readImageSource` followed by `decodeChecked` when building a preview immediately. Close that bitmap after drawing bounded previews. Use `acceptImage` for a verified source when no immediate pixel work follows. Input AVIF inspection allows variable item offsets and unspecified SDR color fields. Only output validation checks the pinned encoder layout and AV1 sequence.
+
+Static editors freeze supported animated GIF, WebP and APNG inputs once, then label that choice. APNG requires an actual animation track to avoid exporting a poster. Sticker animation, original-byte archives and lossless metadata operations have their own policies. Keep paste scoped to the active image target and preserve text editing.
+
+Desktop intake allows long edges up to 16,383 pixels under the same 40 MP ceiling. Mobile and tool-specific budgets still apply. Never use the AVIF encoder budget to decide whether a source can be decoded.
+
 ## Conversion and geometry
 
 - [Telegram Sticker Maker](telegram-sticker-maker.md) defines browser-local static sticker composition, encoding and validation, with optional segmentation from Background Remover.

@@ -1,6 +1,7 @@
 import { inspectImage } from '../image/inspect-image';
 import { ImageFailure, type ImageInfo } from '../image/types';
-import { inspectGif, isGif, looksLikeVideo } from './gif';
+import { inspectGif, isGif } from '../image/gif';
+import { looksLikeVideo } from './gif';
 
 export type StickerInput =
   | { kind: 'static'; info: ImageInfo }

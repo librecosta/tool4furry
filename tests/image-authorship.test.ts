@@ -96,7 +96,7 @@ describe('bounded author-rights-v1 (fresh IFD0, never copy source EXIF)', () => 
   });
   it.each(['metadata/alpha-lossy.webp', 'metadata/alpha-lossless.webp', 'metadata/palette.png'])('preserves Alpha/palette/color chunks and validates flags/CRC: %s', async name => {
     const base = (await cleanImageMetadata(await sample(name))).blob, info = await inspectImage(base);
-    if (info.format === 'avif') throw Error('native fixture');
+    if (info.format !== 'webp' && info.format !== 'png') throw Error('native fixture');
     const expected = { artist: 'Artist', copyright: 'Photographer\0Editor' };
     const out = await attachAuthorship(base, info.format, expected, info.width, info.height);
     expect(await payloads(out)).toEqual(await payloads(base));

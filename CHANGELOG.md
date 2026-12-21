@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Import more AVIF photos, common BMPs and GIFs, paste images into more tools and use the first frame of supported animations in still-image editors.
+- Combine WebP, AVIF, BMP and GIF images with JPEG and PNG in a PDF.
+
 - Keep edited transcripts when a new transcription stops or fails, and choose whether to replace edits when it finishes.
 - Preserve PDF selections and audio edits after failed file replacements, custom page order when selecting thumbnails, and trims when switching audio formats or tracks.
 - Prevent frame extraction at invalid times and keep text cleaning and encoding settings when switching modes.

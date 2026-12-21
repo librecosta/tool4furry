@@ -4,16 +4,14 @@ export const nativeFormats = ['webp', 'jpeg', 'png'] as const;
 export type NativeImageFormat = (typeof nativeFormats)[number];
 export const formats = [...nativeFormats, 'avif'] as const;
 export type ImageOutputFormat = (typeof formats)[number];
-export type ImageInputFormat = NativeImageFormat | 'avif';
-// Compatibility alias for existing output controls; input metadata uses its own type.
+// Input-only formats never become encoder choices.
 export type ImageFormat = ImageOutputFormat;
 export const mime = {
-  png: 'image/png',
-  jpeg: 'image/jpeg',
-  webp: 'image/webp',
-  avif: 'image/avif',
+  png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif',
+  gif: 'image/gif', bmp: 'image/bmp', heif: 'image/heif', ico: 'image/vnd.microsoft.icon',
 } as const;
-export const extension = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif' } as const;
+export type ImageInputFormat = Exclude<keyof typeof mime, 'ico'>;
+export const extension = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif', gif: 'gif', bmp: 'bmp', heif: 'heif' } as const;
 // Conservative default for isolated callers; Converter passes its fixed workspace limits.
 export const imageBudget = mobileImageLimits;
 export type ImageErrorCode =
@@ -23,6 +21,7 @@ export type ImageErrorCode =
   | 'unsupported'
   | 'corrupt'
   | 'animated'
+  | 'heif'
   | 'decode'
   | 'encode'
   | 'output'
@@ -52,6 +51,7 @@ export type ImageInfo = Readonly<{
   width: number;
   height: number;
   orientation: number;
+  firstFrame?: 'gif' | 'png' | 'webp';
 }>;
 export type ImageSource = Readonly<{
   file: File;

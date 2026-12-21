@@ -1,3 +1,6 @@
+import { useImagePaste } from '../image/use-image-paste';
+import { FirstFrame } from '../image/IntakeNotice';
+import { imageHint, imageAccept as accept } from '../image/formats';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowArcLeftIcon, ArrowArcRightIcon, ArrowCounterClockwiseIcon, DownloadSimpleIcon, EyeIcon,
   EraserIcon, FolderOpenIcon, HandIcon, PaintBrushIcon, SelectionIcon, SelectionSlashIcon, TrashIcon } from '@phosphor-icons/react';
@@ -40,9 +43,8 @@ const contextLabels = {
 const errors = {
   context: 'image-object-remover.context', resources: 'image-object-remover.resources',
 } as const;
-const accept = '.png,.jpg,.jpeg,.webp,.avif,image/png,image/jpeg,image/webp,image/avif';
 const formats = { png: 'PNG', jpeg: 'JPEG', webp: 'WebP' };
-type Source = { file: File; editor: Editor; key: number };
+type Source = { firstFrame: boolean; file: File; editor: Editor; key: number };
 
 export default function ImageObjectRemover({ locale }: ToolProps) {
   const t = translator(locale);
@@ -111,7 +113,7 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
   async function open(files: File[]) {
     if (!files.length || phase === 'save') return;
     if (files.length !== 1) return fileError('general.selectOneFileAtATime');
-    const { rejected, accepted } = validateFiles(files, constraints);
+    const { rejected, accepted } = validateFiles(files, { maxSizeBytes: limits.bytes });
     if (rejected.length) return fileError(rejected[0].reason === 'size' ? 'general.fileIsTooLarge' : 'image-object-remover.openError');
     if (phase) cancel();
     const id = ++generation.current;
@@ -125,11 +127,11 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
       const pixels = await pixelData(image, image, controller.signal, true);
       if (generation.current !== id) return;
       const next = new Editor(image.width, image.height, pixels.data);
-      setSource({ file, editor: next, key: id });
+      setSource({ firstFrame: !!image.info.firstFrame, file, editor: next, key: id });
       setCompare(false);
       setTool('brush');
     } catch (e) {
-      if (generation.current === id) fileError(e instanceof ImageFailure && e.code === 'dimensions'
+      if (generation.current === id) fileError(e instanceof ImageFailure && e.code === 'heif' ? 'image.heif' : e instanceof ImageFailure && e.code === 'dimensions'
         ? 'image-object-remover.dimensions' : 'image-object-remover.openError');
     } finally {
       if (generation.current === id) setPhase(undefined);
@@ -219,6 +221,7 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
   }
 
   const stopCompare = () => setCompare(false);
+  useImagePaste(busy ? undefined : open);
   return <section className={s.shell} onKeyDown={shortcut}
     onKeyUp={e => { if (e.key.toUpperCase() === editKeys.compare) stopCompare(); }}
     onBlur={e => { if (compare && !e.currentTarget.contains(e.relatedTarget)) stopCompare(); }}
@@ -229,7 +232,8 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
       e.preventDefault();
       void open(Array.from(e.dataTransfer.files));
     }}>
-    {!source && <FileDropzone label={t('image-object-remover.add')} hint="PNG · JPEG · WebP · AVIF"
+    <FirstFrame locale={locale} active={!!source?.firstFrame} />
+    {!source && <FileDropzone label={t('image-object-remover.add')} hint={imageHint}
       accent="lavender" {...constraints} disabled={busy} issueMessages={issues} onFilesReceived={open} />}
     {!source && phase === 'read' && <Progress density="compact" label={t('image-object-remover.opening')} />}
     {!source && error?.area === 'file' && alert}

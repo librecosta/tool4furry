@@ -4,7 +4,6 @@ import type { Locale } from '../../i18n/locale';
 import type { Translate } from '../../i18n/runtime';
 import { Button } from '../../ui/Button';
 import controls from '../../ui/controls.module.scss';
-import { validateFiles } from '../../ui/file-constraints';
 import { InlineAlert } from '../../ui/InlineAlert';
 import { SliderField } from '../../ui/SliderField';
 import { Tooltip } from '../../ui/Tooltip';
@@ -21,7 +20,6 @@ export function BadgeBackgroundSettings({ side, reference: source, opacity, imag
   changeOpacity: (value: number) => void; commitOpacity: () => void; locale: Locale; t: Translate;
 }) {
   const [open, setOpen] = useState(false);
-  const [unsupported, setUnsupported] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const target = [side, 'backgroundImage'] as const;
   const status = images.status[`${side}:backgroundImage`];
@@ -43,14 +41,15 @@ export function BadgeBackgroundSettings({ side, reference: source, opacity, imag
         </Button>
       </Tooltip>
       {reference && <CanvasToolButton icon={TrashIcon} label={t('fursona-badge-workshop.removeBackground')} onClick={() => {
-        setUnsupported(false);
         images.remove(target);
         trigger.current?.focus();
       }} />}
     </div>
     {status === 'reading' && <p className={s.dimensions} role="status">{t('fursona-badge-workshop.reading')}</p>}
-    {(unsupported || status === 'imageError') && <InlineAlert tone="danger" announce="polite">
-      {t(unsupported ? 'general.unsupportedFileType' : 'fursona-badge-workshop.imageError')}
+    {status === 'image.firstFrame' && <small role="status">{t(status)}</small>}
+    {status && status !== 'reading' && status !== 'image.firstFrame' && status !== 'imageError' && <InlineAlert tone="danger" announce="polite">{t(status)}</InlineAlert>}
+    {status === 'imageError' && <InlineAlert tone="danger" announce="polite">
+      {t('fursona-badge-workshop.imageError')}
     </InlineAlert>}
     {reference && <SliderField label={t('fursona-badge-workshop.backgroundOpacity')} unit="%"
       value={opacity} onValueChange={changeOpacity} onValueCommitted={commitOpacity} />}
@@ -58,15 +57,9 @@ export function BadgeBackgroundSettings({ side, reference: source, opacity, imag
       <CreativeAssetPicker open={open} onOpenChange={setOpen} locale={locale} target="canvas"
         currentId={reference?.creativeId} accept={badgeImageAccept} finalFocus={() => trigger.current}
         onSelect={asset => {
-          setUnsupported(false);
           if (asset.id !== reference?.creativeId || status) void images.loadCreativeBackground(side, asset, locale);
         }}
         onImport={file => {
-          if (!validateFiles([file], { accept: badgeImageAccept }).accepted.length) {
-            setUnsupported(true);
-            return;
-          }
-          setUnsupported(false);
           void images.load(target, file);
         }} />
     </Suspense>}

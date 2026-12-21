@@ -1,3 +1,4 @@
+import { useLocalImage } from './use-local-image';
 import { translate } from '../../i18n/runtime';
 import { useEffect, useState } from 'react';
 import { creativeImageUrl, getCreativeAsset, type CreativeAsset } from '../../assets/creative';
@@ -10,7 +11,7 @@ import { decodeQrImage, qrImageErrorLabel, qrImageLimits } from './qr-image';
 
 type SelectedPhoto = CreativeAsset | File;
 type LoadedPhoto = Readonly<{ input: SelectedPhoto; attempt: number; signal: AbortSignal } &
-  ({ photo: QrPhotoResource } | { error: unknown })>;
+  ({ photo: QrPhotoResource; firstFrame: boolean } | { error: unknown })>;
 
 async function fetchAsset(asset: CreativeAsset, signal: AbortSignal) {
   const url = await creativeImageUrl(asset);
@@ -39,11 +40,11 @@ function readPngHref(blob: Blob, signal: AbortSignal): Promise<QrPhotoResource['
   });
 }
 
-async function loadPhoto(input: SelectedPhoto, signal: AbortSignal): Promise<QrPhotoResource> {
+async function loadPhoto(input: SelectedPhoto, signal: AbortSignal): Promise<{ photo: QrPhotoResource; firstFrame: boolean }> {
   const resources = new ImageResources();
   const asset = input instanceof File ? undefined : input;
   const blob = input instanceof File ? input : await fetchAsset(input, signal);
-  const bitmap = await decodeQrImage(blob, resources, signal);
+  const { bitmap, firstFrame } = await decodeQrImage(blob, resources, signal);
   const scale = Math.min(1, qrPhotoMaxEdge / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
   const height = Math.max(1, Math.round(bitmap.height * scale));
@@ -66,23 +67,23 @@ async function loadPhoto(input: SelectedPhoto, signal: AbortSignal): Promise<QrP
     if (canvas) resources.release(canvas);
   }
   if (png.type !== mime.png || png.size > qrPhotoMaxBytes) throw new ImageFailure('encode');
-  return { href: await readPngHref(png, signal), width, height };
+  return { photo: { href: await readPngHref(png, signal), width, height }, firstFrame };
 }
 
 export function useQrBackground(background: QrBackground, locale: Locale) {
-  const [localFile, setLocalFile] = useState<File>();
+  const local = useLocalImage(locale, loadPhoto);
   const [loaded, setLoaded] = useState<LoadedPhoto>();
   const [attempt, setAttempt] = useState(0);
   const source = background.photo?.source;
   const asset = source?.kind === 'asset' ? getCreativeAsset(source.id) : undefined;
-  const input = source?.kind === 'local' ? localFile : source?.kind === 'asset' && asset?.revision === source.revision ? asset : undefined;
+  const input = source?.kind === 'asset' && asset?.revision === source.revision ? asset : undefined;
 
   useEffect(() => {
     if (!input) return;
     const controller = new AbortController();
     const { signal } = controller;
-    void loadPhoto(input, signal).then(photo => {
-      if (!signal.aborted) setLoaded({ input, attempt, signal, photo });
+    void loadPhoto(input, signal).then(result => {
+      if (!signal.aborted) setLoaded({ input, attempt, signal, ...result });
     }, error => {
       if (!signal.aborted) setLoaded({ input, attempt, signal, error });
     });
@@ -91,17 +92,17 @@ export function useQrBackground(background: QrBackground, locale: Locale) {
 
   useEffect(() => {
     if (!source) {
-      setLocalFile(undefined);
+      local.select();
       setLoaded(undefined);
     }
   }, [source?.kind]);
 
-  const current = loaded && loaded.input === input && loaded.attempt === attempt && !loaded.signal.aborted ? loaded : undefined;
+  const current = source?.kind === 'local' ? local.ready?.value : loaded && loaded.input === input && loaded.attempt === attempt && !loaded.signal.aborted ? loaded : undefined;
   let status: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
   let error: string | undefined;
   if (source) {
     status = 'loading';
-    if (!input) {
+    if (!input && !current) {
       status = 'error';
       if (source.kind === 'local') error = translate(locale, "qr-code-generator.selectTheLocalImageAgain");
       else error = translate(locale, "qr-code-generator.thisAssetRevisionIsUnavailableChooseAnother");
@@ -112,17 +113,11 @@ export function useQrBackground(background: QrBackground, locale: Locale) {
   }
 
   return {
+    firstFrame: current && 'firstFrame' in current && current.firstFrame,
     photo: current && 'photo' in current ? current.photo : undefined,
-    status, error,
-    selectLocal(file: File) {
-      if (file === localFile) return;
-      setLoaded(undefined);
-      setLocalFile(file);
-    },
-    clearLocal() {
-      setLoaded(undefined);
-      setLocalFile(undefined);
-    },
+    status, error: local.error ?? error,
+    selectLocal: local.select,
+    clearLocal: () => local.select(),
     retry: input ? () => setAttempt(previous => previous + 1) : undefined,
   };
 }

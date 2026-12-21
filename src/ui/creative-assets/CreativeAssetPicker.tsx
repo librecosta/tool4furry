@@ -8,6 +8,7 @@ import { creativeCategories, creativeThumbnailUrl, getAssetCategoryLabel, getAss
   type CreativeAsset, type CreativeCategory } from '../../assets/creative';
 import type { Locale } from '../../i18n/locale';
 import motion from '../../styles/motion.module.scss';
+import { matchesAccept } from '../file-constraints';
 import { Button, IconButton } from '../Button';
 import { Tooltip } from '../Tooltip';
 import s from './CreativeAssetPicker.module.scss';
@@ -31,7 +32,16 @@ export default function CreativeAssetPicker({ open, onOpenChange, container, fin
     <Dialog.Root open={open} onOpenChange={next => onOpenChange(next)}>
       <Dialog.Portal container={container}>
         <Dialog.Backdrop className={`${s.backdrop} ${motion.backdrop}`} />
-        <Dialog.Popup className={`${s.popup} ${motion.dialog}`} finalFocus={finalFocus} data-creative-asset-picker>
+        <Dialog.Popup className={`${s.popup} ${motion.dialog}`} finalFocus={finalFocus} data-creative-asset-picker
+          onPaste={event => {
+            if (!gallery.accept || event.defaultPrevented || (event.target instanceof Element &&
+              event.target.closest('input,textarea,[contenteditable],[role=textbox]'))) return;
+            const file = Array.from(event.clipboardData.files).find(file => matchesAccept(file, gallery.accept));
+            if (!file) return;
+            event.preventDefault();
+            gallery.onImport(file);
+            onOpenChange(false);
+          }}>
           <Gallery key={gallery.target} {...gallery} close={() => onOpenChange(false)} />
         </Dialog.Popup>
       </Dialog.Portal>

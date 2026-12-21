@@ -76,7 +76,7 @@ describe('single-source resize draft lifecycle', () => {
   });
   it.each([
     ['0', '800'],
-    ['10001', '800'],
+    ['16384', '800'],
     ['9000', '9000'],
     ['abc', '800'],
     ['1', '0'],

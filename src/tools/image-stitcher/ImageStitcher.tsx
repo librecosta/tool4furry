@@ -1,4 +1,7 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useImagePaste } from '../image/use-image-paste';
+import { FirstFrame, intakeError } from '../image/IntakeNotice';
+import { imageHint } from '../image/formats';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowArcLeftIcon, ArrowArcRightIcon, ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowsOutCardinalIcon,
   ArrowUUpLeftIcon, CopyIcon, CropIcon, FolderOpenIcon, ImagesIcon, PlusIcon, ScissorsIcon, SortAscendingIcon, StarIcon, TrashIcon } from '@phosphor-icons/react';
 import { DropdownMenu, MenuItem } from '../../ui/ActionMenu';
@@ -43,7 +46,7 @@ export default function ImageStitcher({ locale }: ToolProps) {
   const [reveal, setReveal] = useState<{ id: string }>();
   const [edit, setEdit] = useState<Edit>();
   const [webp, setWebp] = useState(false);
-  const [issue, setIssue] = useState<'capacity' | 'skipped' | 'failed'>();
+  const [issue, setIssue] = useState<'capacity' | 'skipped' | 'failed' | { message: string }>();
   const [phase, setPhase] = useState<'reading' | 'rendering'>();
   const [progress, setProgress] = useState(0);
   const task = useRef<AbortController>(undefined);
@@ -154,7 +157,7 @@ export default function ImageStitcher({ locale }: ToolProps) {
     if (!files.length) return;
     void run('reading', async signal => {
       const existing = id ? photos.filter(p => p.id !== id) : photos;
-      const { added, skipped } = await importPhotos(id ? files.slice(0, 1) : files, existing, limits, signal,
+      const { added, skipped, reason } = await importPhotos(id ? files.slice(0, 1) : files, existing, limits, signal,
         () => ++counter.current, setProgress);
       if (added.length) {
         if (id) commit(photos.map(p => p.id === id ? { ...added[0], id, importIndex: p.importIndex } : p));
@@ -166,18 +169,12 @@ export default function ImageStitcher({ locale }: ToolProps) {
           }
         }
       }
-      if (skipped.length) setIssue('skipped');
+      if (skipped.length) {
+        const message = intakeError(locale, reason) ?? t.skipped;
+        setIssue({ message: skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '… · ' : ' · ') + message });
+      }
     });
   }
-  const paste = useEffectEvent((e: ClipboardEvent) => {
-    if (busy || edit || e.defaultPrevented || (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [role=dialog], [role=menu], [role=slider], [role=combobox]'))) return;
-    const files = Array.from(e.clipboardData?.files ?? []).filter(f => f.type.startsWith('image/'));
-    if (files.length) { e.preventDefault(); receive(files); }
-  });
-  useEffect(() => {
-    document.addEventListener('paste', paste);
-    return () => document.removeEventListener('paste', paste);
-  }, []);
   function save() {
     void run('rendering', async signal => {
       const blob = await exportStitch(photos, plan, settings, limits, signal, setProgress);
@@ -208,6 +205,7 @@ export default function ImageStitcher({ locale }: ToolProps) {
     if (direction) { e.preventDefault(); step(direction); }
   }
 
+  useImagePaste(busy || edit ? undefined : files => receive(files));
   return <section ref={shell} data-avoid-document-dock="" tabIndex={-1} aria-label={t.workspace} className={s.shell} onKeyDown={shortcut}
     onDragOver={e => { if (photo && e.dataTransfer.types.includes('Files')) e.preventDefault(); }}
     onDrop={e => {
@@ -215,9 +213,10 @@ export default function ImageStitcher({ locale }: ToolProps) {
       e.preventDefault();
       receive(Array.from(e.dataTransfer.files));
     }}>
-    {issue && issue !== 'failed' && <InlineAlert tone="warning" announce="polite">{t[issue]}</InlineAlert>}
+    {issue && issue !== 'failed' && <InlineAlert tone="warning" announce="polite">{typeof issue === 'string' ? t[issue] : issue.message}</InlineAlert>}
+    <FirstFrame locale={locale} active={photos.some(p => !!p.source.info.firstFrame)} />
     {!photo ? <>
-      <FileDropzone accent="lavender" label={t.choose} hint="PNG · JPEG · WebP · AVIF" accept={imageAccept}
+      <FileDropzone accent="lavender" label={t.choose} hint={imageHint} accept={imageAccept}
         disabled={busy} multiple issueMessages={{ type: t.skipped, size: t.skipped, count: t.skipped }} onFilesReceived={receive} />
       {(history.canUndo || history.canRedo) && <div className={s.actions} inert={busy}>
         <CanvasToolButton label={t.undo} icon={ArrowArcLeftIcon} disabled={!history.canUndo} onClick={() => step('undo')} />
