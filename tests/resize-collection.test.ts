@@ -61,6 +61,38 @@ afterEach(() => {
 });
 
 describe('collection admission, drafts and lazy previews', () => {
+  it('keeps batch adjustments with file identity and invalidates only the changed result', async () => {
+    const { session, services } = setup();
+    session.add([file(),file(),file('portrait.jpg')]);
+    await flush();
+    const [first, second] = session.snapshot.files;
+    const focus = { x: 1, y: 0, zoom: 2 };
+    session.batchSettings({rule:'fixed',fit:'fill'});
+    session.frame(second.id, focus);
+    session.batchSettings({widthText:'777', focus:{x:0,y:1,zoom:1}});
+    session.setMode('single');
+    session.select(second.id);
+    session.setMode('batch');
+    session.startBatch();
+    await flush();
+    const calls = vi.mocked(services.render).mock.calls;
+    expect(calls.map(call => call[2].placement?.focus)).toEqual([session.snapshot.settings.focus,focus,session.snapshot.settings.focus]);
+    expect(calls[1][2].width).toBe(777);
+    expect(session.delivery().allowed).toBe(true);
+    session.frame(second.id);
+    expect(session.download(first.id)).toBeDefined();
+    expect(session.download(second.id)).toBeUndefined();
+    expect(session.delivery().allowed).toBe(false);
+    session.startBatch();
+    await flush();
+    expect(calls[3][2].placement?.focus).toEqual(session.snapshot.settings.focus);
+    session.frame(first.id,focus);
+    session.remove(first.id);
+    session.add([file()]);
+    await flush();
+    expect(session.snapshot.files.every(item => !item.frame)).toBe(true);
+  });
+
   it('reserves replacement bytes while later imports are admitted', async () => {
     const replacement = deferred<{ source: ImageSource; preview: Blob }>();
     const { session } = setup(

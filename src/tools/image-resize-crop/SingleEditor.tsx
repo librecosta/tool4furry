@@ -1,3 +1,7 @@
+import { avifFits } from '../image/limits';
+import { CanvasControls, SizingModes } from './SizingControls';
+import { FrameDialog } from './FrameDialog';
+import { canvasRule, type Sizing } from './batch';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../ui/Button';
 import { TextField } from '../../ui/TextField';
@@ -43,6 +47,13 @@ export function SingleEditor({
   const session = manager.editor;
   const editor = view.editor;
   const { source, crop, output } = editor;
+  const [framing, setFraming] = useState(false);
+  const sizing = editor.sizing;
+  const canvas = canvasRule(sizing.rule);
+  const change = (patch: Partial<Sizing>) => {
+    resetInputs();
+    session?.size(patch);
+  };
   const [previewOpen, setPreviewOpen] = useState(false);
   const previewButtonId = useId();
   const actual = session?.download();
@@ -159,7 +170,8 @@ export function SingleEditor({
     };
     session.export();
   };
-  let dimensionsInvalid = false;
+  const avifInvalid = output.format === 'avif' && !avifFits(output.width, output.height, manager.limits);
+  let dimensionsInvalid = !!editor.invalidSize;
   try {
     checkDimensions(output.width, output.height, manager.limits);
   } catch {
@@ -207,6 +219,16 @@ export function SingleEditor({
             finalFocus={() => document.getElementById(previewButtonId) ?? document.getElementById('resize-source-button')}
           />
         )}
+        {source && crop && <SizingModes settings={sizing} t={t} change={change} disabled={busy}/>}
+        {source && crop && url && output.placement && output.placement.fit !== 'stretch' && <>
+          <div className={s.actions}>
+            <Button disabled={busy} onClick={() => setFraming(true)}>{t.frame}</Button>
+            <span className={s.outputSize}>{output.width} × {output.height} px</span>
+          </div>
+          {framing && <FrameDialog source={source} crop={crop} output={output} url={url} t={t}
+            naturalPad={sizing.rule === 'squarePad'} close={() => setFraming(false)}
+            commit={focus => { if (focus) change({focus}); }}/>}
+        </>}
         {source && crop && url && (
           <CropEditor
             view={editor}
@@ -234,6 +256,9 @@ export function SingleEditor({
               t={t}
             />
           </div>
+          {canvas ? <CanvasControls t={t} settings={sizing} change={change} advanced={advanced}
+            format={output.format} background={output.background}
+            setColor={(background, solid) => { session?.output({background}); change({solid}); }}/> : <>
           <ParameterChoices
             label={t.aspect}
             value={editor.aspect}
@@ -251,6 +276,10 @@ export function SingleEditor({
               }
             }}
           />
+          {(advanced || sizing.rule !== 'manual') && <ParameterChoices label={t.rule} value={sizing.rule}
+            options={[{value:'manual' as const, label:t.resize}, ...Object.entries(t.rules).map(([value,label]) => ({value:value as keyof typeof t.rules,label}))]}
+            onValueChange={rule => change({rule, value: rule === 'percent' ? '100' : '1200'})}/>}
+          {sizing.rule === 'manual' ? <>
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -359,9 +388,17 @@ export function SingleEditor({
               </Button>
             </>
           )}
+          </> : <>
+            <TextField label={sizing.rule === 'percent' ? t.percentValue : t.pixelValue}
+              value={sizing.value} inputMode={sizing.rule === 'percent' ? 'decimal' : 'numeric'}
+              onChange={value => change({value})}/>
+            <CheckboxField label={t.noUpscale} checked={sizing.noUpscale} onCheckedChange={noUpscale => change({noUpscale})}/>
+          </>}
+          </>}
+          {avifInvalid && !dimensionsInvalid && <p role="alert" className={imageStyles.error}>{t.errors.avifBudget}</p>}
           {dimensionsInvalid && (
             <p role="alert" className={imageStyles.error}>
-              {t.dimensionsError}
+              {canvas ? t.sizeError : t.dimensionsError}
             </p>
           )}
           <FormatChoices
@@ -396,7 +433,7 @@ export function SingleEditor({
                   }}
                 />
               )}
-              {output.format === 'jpeg' && (
+              {!canvas && output.format === 'jpeg' && (
                 <div className={[imageStyles.backgroundControl, s.colorControl].filter(Boolean).join(' ')}>
                   <TextField
                     label={t.background}
@@ -465,13 +502,13 @@ export function SingleEditor({
               </p>
             )}
           <div className={s.download}>
-            <span className={s.outputSize}>
+            {!dimensionsInvalid && <span className={s.outputSize}>
               {output.width} × {output.height}
               <span className={imageStyles.note}>
                 {' '}
                 px · {output.format.toUpperCase()}
               </span>
-            </span>
+            </span>}
             <Button
               variant="primary"
               className={imageStyles.supportAction}

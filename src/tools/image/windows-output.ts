@@ -1,4 +1,5 @@
 import { decodeChecked, encodeRenderedImage } from './browser-codec';
+import { placement, centered } from './placement';
 import { encodeBmp } from './bmp';
 import { packIco, type IconImage, type IconSize } from './ico';
 import { inspectImage } from './inspect-image';
@@ -38,10 +39,10 @@ export async function encodeWindowsImage(
           ctx.drawImage(bitmap, 0, 0);
           bmp = encodeBmp(ctx, w, h, !!settings.transparent);
         } else {
-          const scale = (settings.cover ? Math.max : Math.min)(w / width, h / height);
-          const dw = width * scale, dh = height * scale;
+          const { source: s, destination: d } = placement({ x: 0, y: 0, width, height }, { width: w, height: h },
+            { fit: settings.cover ? 'fill' : 'fit', focus: centered, noUpscale: false, padding: 0 });
           ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(bitmap, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          ctx.drawImage(bitmap, s.x, s.y, s.width, s.height, d.x, d.y, d.width, d.height);
           const png = await encodeRenderedImage(canvas, { width: w, height: h, format: 'png', quality: 100 }, resources, limits);
           frames.push({ size, png: new Uint8Array(await png.arrayBuffer()) });
         }

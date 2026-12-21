@@ -1,8 +1,7 @@
-import { ArrowCounterClockwiseIcon, ArrowDownIcon, ArrowDownLeftIcon, ArrowDownRightIcon, ArrowLeftIcon,
-  ArrowRightIcon, ArrowUpIcon, ArrowUpLeftIcon, ArrowUpRightIcon, CheckIcon, CrosshairSimpleIcon } from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon, CheckIcon } from '@phosphor-icons/react';
 import { Button } from '../../ui/Button';
 import { SliderField } from '../../ui/SliderField';
-import { CanvasToolButton } from '../image/CanvasToolButton';
+import { PositionGrid } from '../image/PositionGrid';
 import { fullCrop, type CropRect } from '../image-resize-crop/geometry';
 import { centered, coverFrame, reframe, rotatedSize, trim, trims, type Edge, type Framing } from './layout';
 import type { Material } from './materials';
@@ -13,12 +12,6 @@ import s from './ImageStitcher.module.scss';
 export type Edit = { type: 'frame' | 'crop' | 'seam'; index: number; photos: Material[] };
 
 export type EditChange = Material[] | ((photo: Material) => Framing);
-
-const arrows = [
-  ArrowUpLeftIcon, ArrowUpIcon, ArrowUpRightIcon,
-  ArrowLeftIcon, CrosshairSimpleIcon, ArrowRightIcon,
-  ArrowDownLeftIcon, ArrowDownIcon, ArrowDownRightIcon,
-];
 
 export function PhotoEditor({ edit, cell, across, t, update, finish }: {
   edit: Edit; cell: CropRect; across: boolean; t: Labels; update: (changes: EditChange) => void; finish: (commit: boolean) => void;
@@ -42,17 +35,8 @@ export function PhotoEditor({ edit, cell, across, t, update, finish }: {
         onValueChange={v => update(p => reframe(p, cell, v / 100))} />
       <div className={s.field}>
         <span>{t.position}</span>
-        <div role="group" aria-label={t.position} className={s.positions}>
-          {arrows.map((icon, i) => {
-            const x = i % 3 / 2, y = Math.floor(i / 3) / 2;
-            const disabled = (!frame.x && x !== .5) || (!frame.y && y !== .5) || (!frame.x && !frame.y);
-            const pressed = !disabled && (!frame.x || photo.focus.x === x) && (!frame.y || photo.focus.y === y);
-            return <CanvasToolButton key={i} label={t.positions[i]} icon={icon} size="sm" disabled={disabled}
-              pressed={pressed} onClick={() => update(({ focus }) => ({
-                ...focus, x: frame.x ? x : focus.x, y: frame.y ? y : focus.y,
-              }))} />;
-          })}
-        </div>
+        <PositionGrid labels={t} range={frame} focus={photo.focus}
+          onChange={point => update(({focus}) => ({ ...focus, ...point }))} />
       </div>
     </> : <>
       {type === 'crop' && <span>{t.cropHint}</span>}

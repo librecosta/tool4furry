@@ -1,5 +1,5 @@
 import type { PreviewPoint } from './preview-geometry';
-import type { CropRect } from '../image-resize-crop/geometry';
+import type { CropRect } from './placement';
 
 export type Orientation = { crop: CropRect; turns: number; flipX: boolean; flipY: boolean };
 

@@ -426,6 +426,25 @@ describe('single image UI wiring (mocked codecs; not layout/browser evidence)', 
       height: 400,
     });
   });
+  it('previews square intent without losing the selection and blocks an invalid inner canvas', async () => {
+    const { user } = await mount();
+    await user.click(screen.getByRole('button', {name:'Crop to square'}));
+    await user.click(screen.getByRole('button', {name:'Download image'}));
+    await screen.findByText('Downloaded');
+    expect(encode.mock.calls[0]?.[1]).toEqual({x:0,y:0,width:1200,height:800});
+    expect(encode.mock.calls[0]?.[2]).toMatchObject({width:800,height:800,placement:{fit:'fill'}});
+    await user.click(screen.getByRole('button', {name:'Pad to square'}));
+    await user.click(screen.getByRole('button', {name:'Download image'}));
+    await screen.findByText('Downloaded');
+    expect(encode.mock.calls[1]?.[2]).toMatchObject({width:1200,height:1200,placement:{fit:'fit'}});
+    await user.click(screen.getByRole('button', {name:'Fixed size'}));
+    const margin = screen.getByRole('textbox', {name:'Padding (px)'});
+    fireEvent.change(margin,{target:{value:'256'}});
+    expect(screen.getByRole('button',{name:'Download image'})).toHaveProperty('disabled',true);
+    fireEvent.change(margin,{target:{value:'64'}});
+    expect(screen.getByRole('button',{name:'Download image'})).toHaveProperty('disabled',false);
+  });
+
   it('protects the active draft on replacement cancellation and releases preview URLs on clear/unmount', async () => {
     const { user, unmount } = await mount();
     await user.click(screen.getByRole('button', { name: 'Replace image' }));

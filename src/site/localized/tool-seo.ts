@@ -5166,12 +5166,12 @@ export const localizedToolSeo = {
       "steps": [
         "**新增圖片：** 選擇或拖入圖片，可進行單張編輯，也可以一次處理多張圖片。",
         "**單張編輯：** 拖曳裁切區域調整構圖，選擇常用裁切比例，並設定需要的輸出尺寸和格式。",
-        "**批次縮放：** 按寬度、高度、最長邊或百分比統一調整多張圖片的尺寸，按一下開始處理。",
+        "**批次縮放：** 選擇固定尺寸或正方形，按需要逐張調整構圖。",
         "**預覽與下載：** 檢視原圖與處理效果，單張圖片可以直接下載；批次結果支援逐張下載或打包為 ZIP。"
       ],
       "limitations": [
         "支援 PNG、JPEG、WebP、BMP、GIF 和 8 位元 SDR AVIF。HEIC/HEIF 需瀏覽器支援。可讀取的動畫僅使用第一幀。",
-        "批次縮放會保留每張圖片的完整畫面和原有比例，不會自動裁切。需要調整構圖時，請使用單張編輯。",
+        "固定尺寸下，禁止放大只會限制圖片內容，畫布大小不變。",
         "檔案數量、大小及解析度存在處理限制，具體可在工具內檢視。放大圖片不會增加原有的畫面細節。",
         "預設清理常見的來源隱私中繼資料，例如拍攝位置和裝置資訊，但不保證清除所有隱藏資訊或保留全部原始色彩資訊。"
       ],
@@ -5186,7 +5186,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "批次縮放會裁掉圖片內容嗎？",
-          "answer": "不會。批次模式會保留每張圖片的完整畫面，並按原有比例調整尺寸。如果需要裁切某張圖片，可以切換到單張編輯。"
+          "answer": "完整顯示和正方形補邊會保留全圖。填滿裁剪或裁剪為正方形會裁掉超出範圍的部分。"
         },
         {
           "question": "“不放大原圖”是什麼意思？",
@@ -5220,12 +5220,12 @@ export const localizedToolSeo = {
       "steps": [
         "**画像の追加** デバイスから画像を選択するか、ツールにドラッグします。画像を個別に編集するか、複数のファイルをバッチモードで処理します。",
         "**トリミングとサイズ変更** 作物領域をドラッグして組成を調整し、アスペクト比を選択し、好みの出力寸法と形式を設定します。",
-        "**バッチリサイズ** 幅、高さ、最長の側面またはパーセンテージで複数の画像をサイズ変更し、処理を開始します。",
+        "**バッチリサイズ** 固定サイズや正方形を選び、画像ごとに位置を調整します。",
         "**プレビューとダウンロード** 元の画像と結果を比較します。 画像を個別にダウンロードするか、成功した処理ファイルをZIPとして保存してください。"
       ],
       "limitations": [
         "PNG、JPEG、WebP、BMP、GIF、8 ビット SDR AVIF に対応。HEIC/HEIF は対応ブラウザーが必要です。対応するアニメーションは先頭フレームのみ使用します。",
-        "一括リサイズは画像全体と縦横比を維持します。構図を調整するには、画像ごとの編集で切り抜く範囲を指定してください。",
+        "固定サイズでは拡大を無効にしても出力の大きさは変わりません。",
         "ファイル数、サイズ、解像度に上限があります。詳しくはツール内の説明をご確認ください。拡大しても元画像にない細部は復元されません。",
         "位置情報やカメラ情報などの一般的なメタデータは既定で削除されます。隠れた情報の完全な除去や、元画像の色データの厳密な保持は保証されません。"
       ],
@@ -5240,7 +5240,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "一括リサイズで画像が切り抜かれますか？",
-          "answer": "一括リサイズは、画像全体と元の縦横比を維持します。画像ごとに構図を調整したい場合は、1 枚ずつ編集してください。"
+          "answer": "全体表示や余白付きの正方形では画像全体を残します。枠いっぱいに表示する場合や正方形に切り抜く場合は枠外が切り取られます。"
         },
         {
           "question": "「元画像を拡大しない」とはどういう設定ですか？",
@@ -5269,12 +5269,12 @@ export const localizedToolSeo = {
       "steps": [
         "**이미지 추가:** 기기에서 사진을 선택하거나 끌어 놓으세요. 한 장씩 편집하거나 여러 장을 일괄 처리할 수 있습니다.",
         "**자르기 및 크기 조절:** 자르기 영역을 드래그해 구도를 정하고 비율, 해상도와 파일 형식을 선택하세요.",
-        "**일괄 크기 조절:** 너비, 높이, 긴 변 또는 백분율로 여러 이미지의 크기를 지정하고 처리를 시작하세요.",
+        "**일괄 크기 조절:** 고정 크기나 정사각형을 선택하고 이미지별로 위치를 조정하세요.",
         "**미리보기 및 다운로드:** 원본과 결과를 비교하세요. 개별 이미지나 처리에 성공한 파일을 묶은 ZIP을 다운로드할 수 있습니다."
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF 및 8비트 SDR AVIF를 지원합니다. HEIC/HEIF는 브라우저 지원이 필요합니다. 지원되는 애니메이션은 첫 프레임만 사용합니다.",
-        "일괄 크기 조절은 이미지를 자르지 않고 전체 영역과 종횡비를 유지합니다. 구도를 조정하려면 단일 이미지 편집을 사용하세요.",
+        "고정 크기에서 확대를 꺼도 캔버스 크기는 유지됩니다.",
         "파일 수와 크기, 해상도에 제한이 있습니다. 자세한 기준은 도구에서 확인하세요. 이미지를 확대해도 없는 세부 정보가 생기지는 않습니다.",
         "위치 및 카메라 정보와 같은 원본의 일반적인 메타데이터는 기본으로 제거합니다. 모든 숨은 정보를 제거하거나 원래 색상 데이터를 정확히 보존할 수 있다고 보장하지 않습니다."
       ],
@@ -5289,7 +5289,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "일괄 크기 조절을 하면 이미지가 잘리나요?",
-          "answer": "No. Batch 모드는 전체 이미지와 원래의 측면 비율을 보존합니다. 특정 이미지의 구성을 조정하려면 단일 이미지 편집으로 전환하십시오."
+          "answer": "전체 표시와 정사각형 여백은 이미지 전체를 유지합니다. 채우기와 정사각형 자르기는 틀 밖의 부분을 자릅니다."
         },
         {
           "question": "‘이미지를 확대하지 않기’는 어떤 설정인가요?",
@@ -5318,12 +5318,12 @@ export const localizedToolSeo = {
       "steps": [
         "**Agregar imágenes** Elija imágenes de su dispositivo o arrástrelas en la herramienta. Edite imágenes individualmente o procese múltiples archivos en modo de lote.",
         "**Cultivos y tamaño** Arrastre el área de cultivo para ajustar la composición, elija una relación de aspecto, y establezca sus dimensiones de salida y formato preferidos.",
-        "**Redimensionado de lotes** Redimensione múltiples imágenes por ancho, altura, lado más largo o porcentaje, luego comience el procesamiento.",
+        "**Redimensionado de lotes** Elige un tamaño fijo o cuadrado y ajusta el encuadre de cada imagen.",
         "**Vista previa y descarga** Compare las imágenes originales con sus resultados. Descargar imágenes individualmente o guardar archivos procesados con éxito juntos como un ZIP."
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF y AVIF SDR de 8 bits. HEIC/HEIF requiere un navegador compatible. Solo se usa el primer fotograma de las animaciones compatibles.",
-        "Al redimensionar por lotes se conserva el encuadre completo y la relación de aspecto de cada imagen. Si quieres cambiar el encuadre, edita cada imagen por separado.",
+        "Con tamaño fijo, impedir la ampliación conserva el tamaño del lienzo.",
         "Hay límites de número de archivos, tamaño y resolución. Consulta los detalles en la herramienta. Ampliar una imagen no recupera los detalles que faltan.",
         "Los metadatos habituales del original, como la ubicación y los datos de la cámara, se eliminan de forma predeterminada. No se garantiza la eliminación completa de información oculta ni la conservación exacta de los datos de color originales."
       ],
@@ -5338,7 +5338,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "¿Me recortarán mis imágenes?",
-          "answer": "No. El modo Batch preserva toda la imagen y su relación de aspecto original. Para ajustar la composición de una imagen en particular, cambie a la edición de una imagen única."
+          "answer": "Ajustar y añadir márgenes conservan la imagen completa. Rellenar o recortar a cuadrado elimina lo que queda fuera del marco."
         },
         {
           "question": "¿Qué significa \"no imágenes a escala\"?",
@@ -5367,12 +5367,12 @@ export const localizedToolSeo = {
       "steps": [
         "**Adicionar imagens** Escolha imagens do seu dispositivo ou arrastre-as para a ferramenta. Edite imagens individualmente ou processar vários arquivos em modo batch.",
         "**Crop e redimensionamento** Arraste a área da colheita para ajustar a composição, escolha uma proporção de aspecto e defina as dimensões e o formato de saída preferidos.",
-        "**Dimensão de lote** Redimensionar múltiplas imagens por largura, altura, lado mais longo ou porcentagem, em seguida, começar o processamento.",
+        "**Dimensão de lote** Escolha um tamanho fixo ou quadrado e ajuste o enquadramento de cada imagem.",
         "**Confira e baixe.** Compare as imagens originais com o resultado. Baixe cada imagem ou reúna as imagens processadas com sucesso em um ZIP."
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF e AVIF SDR de 8 bits. HEIC/HEIF requer um navegador compatível. Apenas o primeiro quadro das animações compatíveis é usado.",
-        "O redimensionamento em lote preserva todo o enquadramento e as proporções de cada imagem, sem cortes. Para ajustar a composição, use a edição individual.",
+        "Com tamanho fixo, desativar a ampliação mantém as dimensões da tela.",
         "Há limites de quantidade de arquivos, tamanho e resolução. Consulte os detalhes na ferramenta. Ampliar a imagem não recupera detalhes ausentes.",
         "Metadados comuns da imagem original, como localização e informações da câmera, são removidos por padrão. A remoção de todos os dados ocultos e a preservação exata dos dados de cor originais não são garantidas."
       ],
@@ -5387,7 +5387,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "A mudança de tamanho de lote irá cortar as minhas imagens?",
-          "answer": "Não. O modo batch preserva toda a imagem e sua relação de aspecto original. Para ajustar a composição de uma imagem particular, mude para a edição de imagem única."
+          "answer": "Ajustar ou adicionar margens mantém a imagem inteira. Preencher ou cortar em quadrado remove o que fica fora do quadro."
         },
         {
           "question": "O que significa \"Não exalte imagens\"?",
@@ -5416,12 +5416,12 @@ export const localizedToolSeo = {
       "steps": [
         "**Bilder hinzufügen** Wähle Bilder oder ziehe sie in den Arbeitsbereich. Bearbeite einzelne Bilder oder mehrere Dateien im Stapel.",
         "**Zuschneiden und skalieren** Ziehe den Zuschnittbereich an die gewünschte Stelle, wähle ein Seitenverhältnis und lege Größe und Format fest.",
-        "**Stapel skalieren** Skaliere mehrere Bilder nach Breite, Höhe, längster Seite oder Prozent und starte die Verarbeitung.",
+        "**Stapel skalieren** Wähle eine feste Größe oder ein Quadrat und passe den Ausschnitt pro Bild an.",
         "**Prüfen und herunterladen** Vergleiche Originale und Ergebnisse. Lade Bilder einzeln oder erfolgreich verarbeitete Dateien als ZIP herunter."
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF und 8-Bit-SDR-AVIF. HEIC/HEIF erfordert Browserunterstützung. Bei unterstützten Animationen wird nur das erste Bild verwendet.",
-        "Beim Stapelskalieren bleiben das gesamte Bild und sein Seitenverhältnis erhalten. Verwende die Einzelbildbearbeitung für einen anderen Bildausschnitt.",
+        "Bei fester Größe bleibt die Arbeitsfläche auch ohne Vergrößerung gleich groß.",
         "Dateianzahl, Dateigröße und Auflösung sind begrenzt. Die geltenden Limits stehen im Tool. Vergrößern erzeugt keine fehlenden Details.",
         "Gängige Quellmetadaten wie Standort- und Kameradaten werden standardmäßig entfernt. Vollständige Entfernung verborgener Informationen und exakte Farbtreue sind nicht garantiert."
       ],
@@ -5436,7 +5436,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Werden Bilder beim Skalieren im Stapel zugeschnitten?",
-          "answer": "Nein. Der Stapelmodus erhält das vollständige Bild und sein Seitenverhältnis. Wechsle zur Einzelbildbearbeitung, wenn du den Ausschnitt ändern willst."
+          "answer": "Einpassen und quadratisches Auffüllen erhalten das ganze Bild. Beim füllenden oder quadratischen Zuschnitt entfallen die Bereiche außerhalb des Rahmens."
         },
         {
           "question": "Was bedeutet „Bilder nicht vergrößern“?",
@@ -5465,12 +5465,12 @@ export const localizedToolSeo = {
       "steps": [
         "**Ajouter des images** Choisissez des images de votre appareil ou faites-les glisser dans l’outil. Modifiez les images individuellement ou traitez plusieurs fichiers en mode lot.",
         "**Récolte et taille** Faites glisser la surface de la culture pour ajuster la composition, choisissez un rapport d’aspect et définissez vos dimensions et format de sortie préférés.",
-        "**Taille du lot** Rédimensionnez plusieurs images en fonction de la largeur, de la hauteur, du côté le plus long ou du pourcentage, puis commencez le traitement.",
+        "**Taille du lot** Choisissez une taille fixe ou un carré et ajustez le cadrage de chaque image.",
         "**Prévisualisation et téléchargement** Comparez les images originales avec leurs résultats. Télécharger des images individuellement ou enregistrer ensemble des fichiers traités avec succès sous forme de ZIP."
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF et AVIF SDR 8 bits. HEIC/HEIF nécessite un navigateur compatible. Seule la première image des animations compatibles est utilisée.",
-        "Le redimensionnement de lots préserve le cadre complet et le rapport d’aspect de chaque image sans découpage. Utilisez l’édition d’une seule image lorsque vous devez ajuster la composition.",
+        "À taille fixe, désactiver l’agrandissement conserve les dimensions du canevas.",
         "Les limites s’appliquent au nombre, à la taille et à la résolution des fichiers. Voir l’outil pour plus de détails. L’agrandissement d’une image ne rétablit pas les détails manquants.",
         "Les métadonnées de source communes, telles que les informations sur l’emplacement et la caméra, sont supprimées par défaut. La suppression complète des informations cachées ou la conservation exacte des données de couleur originales ne peuvent être garanties."
       ],
@@ -5485,7 +5485,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Le changement de taille des lots va-t-il couper mes images ?",
-          "answer": "Le mode lot préserve l’ensemble de l’image et son rapport d’aspect original. Pour ajuster la composition d’une image particulière, passez à l’édition d’une seule image."
+          "answer": "Ajuster ou ajouter des marges conserve toute l’image. Le remplissage et le recadrage en carré coupent ce qui dépasse du cadre."
         },
         {
           "question": "Qu’est-ce que cela signifie ?",
@@ -5514,12 +5514,12 @@ export const localizedToolSeo = {
       "steps": [
         "**Aggiungi immagini:** Sceglile dal dispositivo o trascinale nello strumento. Modifica un’immagine alla volta o elabora più file insieme.",
         "**Ritaglia e ridimensiona:** Trascina l’area di ritaglio per regolare la composizione, scegli le proporzioni e imposta le dimensioni e il formato di esportazione.",
-        "**Ridimensiona più immagini insieme:** Imposta larghezza, altezza, lato lungo o percentuale, poi avvia l’elaborazione.",
+        "**Ridimensiona più immagini insieme:** Scegli dimensioni fisse o un quadrato e regola l’inquadratura di ogni immagine.",
         "**Controlla e scarica:** Confronta gli originali con i risultati. Scarica le immagini singolarmente oppure raggruppa quelle elaborate con successo in un archivio ZIP."
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF e AVIF SDR a 8 bit. HEIC/HEIF richiede un browser compatibile. Per le animazioni supportate si usa solo il primo fotogramma.",
-        "Il ridimensionamento in serie mantiene tutta l’immagine e le proporzioni di ogni file, senza ritagli. Modifica le singole immagini per regolare la composizione.",
+        "Con dimensioni fisse, disattivare l’ingrandimento mantiene le dimensioni della tela.",
         "I limiti si applicano al numero dei file, alla dimensione dei file e alla risoluzione. Vedi lo strumento per i dettagli. L'ingrandimento di un'immagine non ripristina i dettagli mancanti.",
         "I metadati di fonte comuni, quali le informazioni sulla posizione e la fotocamera, vengono eliminati per impostazione predefinita. Non è possibile garantire la completa rimozione delle informazioni nascoste o la preservazione esatta dei dati di colore originali."
       ],
@@ -5534,7 +5534,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Il batch di ridimensionamento corterà le mie immagini?",
-          "answer": "- No, no, no, no. La modalità batch conserva l'intera immagine e il suo rapporto di aspetto originale. Per regolare la composizione di un'immagine particolare, passare all'editing a immagine singola."
+          "answer": "Adattare o aggiungere margini conserva l’intera immagine. Riempire o ritagliare in quadrato elimina le parti fuori dalla cornice."
         },
         {
           "question": "Cosa vuol dire \"Non fare immagini di alto livello\"?",
@@ -5563,12 +5563,12 @@ export const localizedToolSeo = {
       "steps": [
         "**Voeg afbeeldingen toe:** Kies afbeeldingen op je apparaat of sleep ze naar de tool. Bewerk ze afzonderlijk of verwerk meerdere bestanden tegelijk.",
         "**Snijd bij en schaal:** Sleep het bijsnijdgebied om de compositie aan te passen, kies de beeldverhouding en stel de gewenste afmetingen en het uitvoerformaat in.",
-        "**Schaal meerdere afbeeldingen tegelijk:** Kies breedte, hoogte, langste zijde of percentage en start de verwerking.",
+        "**Schaal meerdere afbeeldingen tegelijk:** Kies een vaste grootte of een vierkant en pas de uitsnede per afbeelding aan.",
         "**Bekijk en download:** Vergelijk de originele afbeeldingen met de resultaten. Download ze afzonderlijk of bundel de geslaagde resultaten in een ZIP."
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF en 8-bits SDR-AVIF. HEIC/HEIF vereist browserondersteuning. Van ondersteunde animaties wordt alleen het eerste frame gebruikt.",
-        "Schalen in bulk behoudt het volledige beeld en de beeldverhouding, zonder bij te snijden. Bewerk afbeeldingen afzonderlijk om de compositie aan te passen.",
+        "Bij een vaste grootte blijft het canvas even groot als je vergroten uitschakelt.",
         "Het aantal bestanden, de grootte van het bestand en de resolutie zijn beperkt. Zie het instrument voor details. Het vergroten van een afbeelding herstelt geen ontbrekende details.",
         "Metadata van de gemeenschappelijke bron, zoals locatie- en camera-informatie, worden standaard verwijderd. De volledige verwijdering van verborgen informatie of het exact behoud van de originele kleurgegevens kan niet worden gegarandeerd."
       ],
@@ -5583,7 +5583,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Zal het vergroten van de batches mijn beelden afbreken?",
-          "answer": "- Nee, dat is niet zo. De batch-modus behoudt de gehele afbeelding en de oorspronkelijke aspect ratio. Om de samenstelling van een bepaalde afbeelding aan te passen, moet je overstappen naar één afbeelding bewerken."
+          "answer": "Passend maken en marges toevoegen behouden de hele afbeelding. Bij vullen of vierkant bijsnijden verdwijnen de delen buiten het kader."
         },
         {
           "question": "Wat betekent 'maakt geen uitstekende beelden'?",
@@ -5612,12 +5612,12 @@ export const localizedToolSeo = {
       "steps": [
         "**Resim ekle.** Cihazınızdan görüntüler seçin veya araç içine sürükleyin. Resimleri bireysel olarak düzenleyin veya çoklu dosyaları seri modunda işlemeyin.",
         "**Kırpın ve boyutlandırın.** Görselin kompozisyonunu ayarlamak için kırpma alanını sürükleyin, bir en boy oranı seçin ve istediğiniz çıktı boyutlarıyla biçimini ayarlayın.",
-        "**Satır boyutunu değiştir.** Genişliği, yüksekliği, en uzun tarafı veya yüzdesi ile birden fazla görüntü yeniden boyutlandırın, sonra işlemeyi başlatın.",
+        "**Satır boyutunu değiştir.** Sabit boyut veya kare seçin ve her görselin kadrajını ayarlayın.",
         "**Önizleyin ve indirin.** Özgün görselleri sonuçlarla karşılaştırın. Görselleri ayrı ayrı indirin veya başarıyla işlenenleri bir ZIP içinde kaydedin."
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF ve 8 bit SDR AVIF desteklenir. HEIC/HEIF için tarayıcı desteği gerekir. Desteklenen animasyonların yalnızca ilk karesi kullanılır.",
-        "Toplu boyutlandırma, her görselin tamamını ve en boy oranını korur. Kompozisyonu değiştirmek için tek görsel düzenleme modunu kullanın.",
+        "Sabit boyutta büyütmeyi kapatmak tuval boyutunu değiştirmez.",
         "Dosya sayısına, dosya boyutuna ve çözünürlüğüne sınırlar geçerlidir. Ayrıntılar için araçlara bakın. Bir resmin büyütülmesi eksik ayrıntıları geri getirmez.",
         "Ortaklık ve kamera bilgisi gibi ortak kaynak metadataları varsayılan olarak siliniyor. Gizli bilgilerin tamamen kaldırılması veya orijinal renk verilerinin tam olarak korunması garanti edilemez."
       ],
@@ -5632,7 +5632,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Toplama boyutlarını değiştirmek resimlerimi biçer mi?",
-          "answer": "Hayır. Toplu modda görselin tamamı ve özgün en boy oranı korunur. Belirli bir görselin kompozisyonunu değiştirmek için tek görsel moduna geçin."
+          "answer": "Sığdırma ve boşluk ekleme görselin tamamını korur. Doldurma ve kare kırpma çerçevenin dışında kalan bölümleri keser."
         },
         {
           "question": "\"Önemli görüntüleri yükseltme\" ne anlama geliyor?",
@@ -5661,12 +5661,12 @@ export const localizedToolSeo = {
       "steps": [
         "**Tambahkan gambar.** Pilih gambar dari perangkat Anda atau seret ke alat. Mengedit gambar secara individual atau memproses beberapa file dalam mode batch.",
         "**Pangkas dan ubah ukuran.** Seret area potong untuk mengatur komposisi, pilih rasio aspek, lalu atur dimensi dan format keluaran.",
-        "**Mengubah ukuran batch.** Mengubah ukuran beberapa gambar dengan lebar, tinggi, sisi terpanjang atau persentase, kemudian mulai memproses.",
+        "**Mengubah ukuran batch.** Pilih ukuran tetap atau persegi lalu atur posisi tiap gambar.",
         "**Pratinjau dan unduh.** Bandingkan gambar asli dengan hasilnya. Unduh satu per satu atau simpan semua berkas yang berhasil diproses dalam satu ZIP."
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF, dan AVIF SDR 8 bit. HEIC/HEIF memerlukan dukungan browser. Hanya bingkai pertama animasi yang didukung yang digunakan.",
-        "Pengubahan ukuran massal mempertahankan seluruh gambar dan rasio aspeknya tanpa pemangkasan. Gunakan mode satu gambar untuk menyesuaikan komposisi.",
+        "Pada ukuran tetap, menonaktifkan pembesaran tidak mengubah ukuran kanvas.",
         "Batas berlaku untuk jumlah file, ukuran file dan resolusi. Lihat alat untuk rincian. Membesarkan gambar tidak mengembalikan detail yang hilang.",
         "Metadata sumber umum, seperti informasi lokasi dan kamera, dihapus secara default. Penghapusan lengkap informasi tersembunyi atau pemeliharaan data warna asli tidak dapat dijamin."
       ],
@@ -5681,7 +5681,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Apakah batch resizing akan memotong gambar saya?",
-          "answer": "Tidak. Mode massal mempertahankan keseluruhan gambar dan rasio aspeknya. Untuk mengatur komposisi gambar tertentu, gunakan mode satu gambar."
+          "answer": "Paskan dan tambahkan tepi untuk mempertahankan seluruh gambar. Mode isi dan pangkas persegi memotong bagian di luar bingkai."
         },
         {
           "question": "Apa artinya \"Jangan memperbesar gambar\"?",
@@ -5710,12 +5710,12 @@ export const localizedToolSeo = {
       "steps": [
         "**Добавить изображения** Выберите изображения с вашего устройства или перетащите их в инструмент. Редактировать изображения отдельно или обрабатывать несколько файлов в режиме партии.",
         "**Урожай и изменение размера** Сдвините площадь урожая, чтобы настроить состав, выбрать соотношение сторон и установить предпочтительные размеры и формат выпуска.",
-        "**Размер партии** Переоценить несколько изображений по ширине, высоте, самой длинной стороне или проценту, а затем начать обработку.",
+        "**Размер партии** Выберите фиксированный размер или квадрат и настройте кадр для каждого изображения.",
         "**Просмотр и загрузка** Сравните оригинальные изображения с результатами. Скачать изображения отдельно или сохранить успешно обработанные файлы вместе как ZIP."
       ],
       "limitations": [
         "Поддерживаются PNG, JPEG, WebP, BMP, GIF и 8-битный SDR AVIF. Для HEIC/HEIF нужна поддержка браузера. У поддерживаемых анимаций используется только первый кадр.",
-        "Переразмерка каждую картинку сохраняет полный рамок и соотношение сторон без резки. Используйте редактирование одного изображения, когда вам нужно настроить состав.",
+        "При фиксированном размере запрет увеличения не меняет размер холста.",
         "Ограничения применяются к количеству файлов, размеру файла и разрешению. Посмотрите инструмент для подробностей. Увеличение изображения не восстанавливает отсутствующие детали.",
         "По умолчанию метаданные общих источников, такие как информация о местоположении и фотоаппарате, удаляются. Не может быть гарантировано полное удаление скрытой информации или точное сохранение оригинальных цветовых данных."
       ],
@@ -5730,7 +5730,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Будет ли изменение размера отряда убрать мои изображения?",
-          "answer": "- Нет, нет. Режим партии сохраняет весь изображение и его оригинальное соотношение сторон. Чтобы настроить состав конкретного изображения, перейдите на редактирование одного изображения."
+          "answer": "Вписывание и добавление полей сохраняют всё изображение. При заполнении и обрезке до квадрата части за рамкой удаляются."
         },
         {
           "question": "Что значит \"не поднимать высокие изображения\"?",
@@ -5759,12 +5759,12 @@ export const localizedToolSeo = {
       "steps": [
         "**Dodaj zdjęcia** Wybierz obrazy z urządzenia lub przeciągnij je do narzędzia. Edytuj obrazy indywidualnie lub przetwarzaj wiele plików w trybie partii.",
         "**Wyroby i zmiany rozmiaru** Przeciągnij powierzchnię uprawy, aby dostosować skład, wybrać współczynnik widków i ustawić preferowane wymiary i format wyjścia.",
-        "**Zmiana rozmiaru partii** Zmieniaj wielkość wielu obrazów według szerokości, wysokości, najdłuższej strony lub procentowej, a następnie rozpocznij przetwarzanie.",
+        "**Zmiana rozmiaru partii** Wybierz stały rozmiar lub kwadrat i dopasuj kadr każdego obrazu.",
         "**Przejrzenie i pobieranie** Porównaj oryginalne obrazy z wynikami. Pobierz zdjęcia indywidualnie lub zapisz z powodzeniem przetworzone pliki razem jako ZIP."
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF i 8-bitowy AVIF SDR. HEIC/HEIF wymaga obsługi przez przeglądarkę. Z obsługiwanych animacji używana jest tylko pierwsza klatka.",
-        "Zmiana rozmiaru partii zachowuje pełną ramę i współczynnik widzenia każdego obrazu bez obcięcia. Korzystaj z edycji pojedynczego obrazu, gdy musisz dostosować kompozycję.",
+        "Przy stałym rozmiarze wyłączenie powiększania nie zmienia rozmiaru płótna.",
         "Ograniczenia mają zastosowanie do liczby plików, wielkości plików i rozdzielczości. Szczegóły można znaleźć w narzędziu. Zwiększenie obrazu nie przywraca brakujących szczegółów.",
         "Metadata źródłowe, takie jak informacje o lokalizacji i kamerze, są domyślnie usuwane. Nie można zagwarantować całkowitego usunięcia ukrytych informacji ani dokładnego zachowania oryginalnych danych kolorów."
       ],
@@ -5779,7 +5779,7 @@ export const localizedToolSeo = {
         },
         {
           "question": "Czy zmiany rozmiaru zbiorów będą miały wpływ na moje obrazy?",
-          "answer": "- Nie, nie, nie. W trybie partii zachowuje się cały obraz i jego oryginalny stosunek widoków. Aby dostosować skład danego obrazu, przejdź na edycję pojedynczego obrazu."
+          "answer": "Dopasowanie i dodanie marginesów zachowują cały obraz. Wypełnienie i przycięcie do kwadratu usuwają części poza ramką."
         },
         {
           "question": "Co to znaczy \"nie rozwijaj zdjęć\"?",
