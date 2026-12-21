@@ -2,7 +2,7 @@ import { ImageResources } from '../image/resources';
 import { extension, ImageFailure, failureCode, type ImageErrorCode, type ImageSource } from '../image/types';
 import { encodeImage } from '../image/browser-codec';
 import { AvifEncoder, supportsAvifEncoding } from '../image/avif-encoder';
-import { avifOutputLimits } from '../image/limits';
+import { avifFits } from '../image/limits';
 import { SerialJobs } from '../image-converter/serial-jobs';
 import { naturalPages, planIntake, type IntakeSummary } from '../image-converter/intake';
 import { batchTime } from '../file-naming';
@@ -75,7 +75,7 @@ export class ComicSession {
   }
   avifIssue(): 'avifDevice' | 'avifBudget' | undefined {
     if (!supportsAvifEncoding()) return 'avifDevice';
-    if (this.view.pages.some(p => p.status === 'ready' && p.source && (p.source.width > avifOutputLimits.edge || p.source.height > avifOutputLimits.edge || p.source.width * p.source.height > avifOutputLimits.pixels))) return 'avifBudget';
+    if (this.view.pages.some(p => p.status === 'ready' && p.source && !avifFits(p.source.width, p.source.height, this.limits))) return 'avifBudget';
   }
   add(files: readonly File[]) {
     if (this.disposed || this.view.committing) return;

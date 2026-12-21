@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Create multi-size ICO files, extract individual icon images or all sizes, and export 24-bit or transparent 32-bit BMPs.
+- Export 4K AVIF on supported desktops, use AVIF in more editors and download PNGs from Firefox with private canvas data removed.
+
 - Import more AVIF photos, common BMPs and GIFs, paste images into more tools and use the first frame of supported animations in still-image editors.
 - Combine WebP, AVIF, BMP and GIF images with JPEG and PNG in a PDF.
 

@@ -121,6 +121,16 @@ describe('privacy-v1 lossless containers', () => {
     await expect(cleanImageMetadata(new Blob([b.slice(0, p.start), jpegSegment(0xe2, data), b.slice(p.end)]))).rejects.toMatchObject({ code: 'metadata' });
     await expect(cleanImageMetadata(b.slice(0, b.size - 1))).rejects.toBeDefined();
   });
+  it('removes only a verified trailing Firefox marker without changing PNG pixels or color chunks', async () => {
+    const b = await sample('metadata/palette.png');
+    const marker = pngChunk('deBG', Buffer.from('1234567890ABCDEF'));
+    const normalized = await cleanImageMetadata(await insert(b, b.size - 12, marker));
+    expect(normalized.changed).toBe(true);
+    expect(await normalized.blob.arrayBuffer()).toEqual(await (await cleanImageMetadata(b)).blob.arrayBuffer());
+    await expect(cleanImageMetadata(await insert(b, 33, marker))).rejects.toMatchObject({ code: 'metadata' });
+    marker[10] ^= 1;
+    await expect(cleanImageMetadata(await insert(b, b.size - 12, marker))).rejects.toMatchObject({ code: 'corrupt' });
+  });
   it('keeps PNG palette/transparency and rejects bad CRC, duplicate color chunks, unknown chunks and inflate bombs', async () => {
     const b = await sample('transparent.png'), damaged = new Uint8Array(await b.arrayBuffer()); damaged[29] ^= 1;
     await expect(cleanImageMetadata(new Blob([damaged]))).rejects.toMatchObject({ code: 'corrupt' });

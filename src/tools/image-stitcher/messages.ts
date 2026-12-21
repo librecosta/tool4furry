@@ -4,6 +4,9 @@ import { translator } from '../../i18n/runtime';
 export function stitchMessages(locale: Locale) {
   const t = translator(locale);
   return {
+    avifBudget: t('image.avifBudget'),
+    avifLoad: t('image.avifLoad'),
+    avifTimeout: t('image.avifTimeout'),
     quick: t('ui-workbench.quick'),
     advanced: t('ui-workbench.advanced'),
     mode: t('ui-workbench.mode'),

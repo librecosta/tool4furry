@@ -116,9 +116,11 @@ export default function AvatarCropper({ locale }: ToolProps) {
     if (!source || invalidSize || (advanced && !validName)) return;
     void job.run(async signal => {
       try {
-        const blob = await encodeAvatar(source.bitmap, framing, style, size, resources);
+        const blob = await encodeAvatar(source.bitmap, framing, style, size, resources, signal);
         if (!signal.aborted) saveBlob(blob, downloadName);
-      } catch {
+      } catch (error) {
+        const code = failureCode(error);
+        if (code === 'avifBudget' || code === 'avifLoad' || code === 'avifTimeout') throw new LocalError(`image.${code}`);
         throw new LocalError('avatar-cropper.exportError');
       }
     });
@@ -131,7 +133,9 @@ export default function AvatarCropper({ locale }: ToolProps) {
           source: source.bitmap, sourceName: source.file.name, framing, style, selectedShapes, sizes, resources, signal,
         });
         if (!signal.aborted) saveBlob(result.blob, result.name);
-      } catch {
+      } catch (error) {
+        const code = failureCode(error);
+        if (code === 'avifBudget' || code === 'avifLoad' || code === 'avifTimeout') throw new LocalError(`image.${code}`);
         throw new LocalError('avatar-cropper.packError');
       }
     });

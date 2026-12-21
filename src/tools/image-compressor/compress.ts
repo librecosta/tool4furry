@@ -1,7 +1,7 @@
 import { decodeChecked, toBlob, validateOutput } from '../image/browser-codec';
 import { checkDimensions, ImageFailure, mime, type ImageSource, type ImageOutputFormat } from '../image/types';
-import { avifOutputLimits } from '../image/limits';
-import { qualifyCanvasAvif } from '../image/inspect-avif';
+import { avifFits } from '../image/limits';
+import { encodeAvifPixels } from '../image/avif-output';
 import { supportsAvifEncoding, type AvifEncoder } from '../image/avif-encoder';
 import { recommendations } from '../image-converter/presets';
 import type { ImageResources } from '../image/resources';
@@ -56,7 +56,7 @@ export async function compressImage(source: ImageSource, settings: CompressionSe
   checkDimensions(size.width, size.height, limits);
   if (settings.format === 'avif') {
     if (!supportsAvifEncoding()) throw new ImageFailure('avifDevice');
-    if (size.width > avifOutputLimits.edge || size.height > avifOutputLimits.edge || size.width * size.height > avifOutputLimits.pixels) throw new ImageFailure('avifBudget');
+    if (!avifFits(size.width, size.height, limits)) throw new ImageFailure('avifBudget');
     if (!operation) throw new ImageFailure('avifLoad');
   }
   const live = () => current() && !operation?.signal.aborted;
@@ -80,9 +80,7 @@ export async function compressImage(source: ImageSource, settings: CompressionSe
       const ctx = canvas!.getContext('2d')!;
       const pixels = ctx.getImageData(0, 0, size.width, size.height);
       resources.release(canvas!); canvas = undefined;
-      const buffer = await operation!.avif.encode(pixels.data.buffer as ArrayBuffer, size.width, size.height, settings.quality, false, operation!.signal);
-      if (!live()) throw new ImageFailure('cancelled');
-      const qualified = await qualifyCanvasAvif(new Blob([buffer], {type: mime.avif}), {...limits, ...avifOutputLimits});
+      const qualified = await encodeAvifPixels(pixels, size.width, size.height, settings.quality, limits, operation!);
       const blob = await validateOutput(qualified, 'avif', size.width, size.height, resources, limits);
       if (!live()) throw new ImageFailure('cancelled');
       return {blob, ...size, format: settings.format, quality: settings.quality, attempts: 1, targetMet: true, saved: source.file.size - blob.size};

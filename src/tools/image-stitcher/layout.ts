@@ -1,7 +1,7 @@
 import { insertionTarget } from '../comic-page-organizer/gallery-layout';
 import { frameFor, mapRect } from '../image/orientation';
 import { clamp, type PreviewPoint as Point } from '../image/preview-geometry';
-import type { NativeImageFormat } from '../image/types';
+import type { ImageFormat } from '../image/types';
 import { fullCrop, type CropRect, type Size } from '../image-resize-crop/geometry';
 import { templateCells, templates } from './templates';
 
@@ -33,7 +33,7 @@ export type Settings = {
   radius: number;
   background: string;
   scale: number;
-  format: NativeImageFormat;
+  format: ImageFormat;
   matte: string;
   quality: number;
 };

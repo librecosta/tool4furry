@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it, vi } from 'vitest';
 import { unzipSync } from 'fflate';
 import { ConverterSession } from '../src/tools/image-converter/session';
-import { acceptImage, encodeImage, prepareQuickOutput, orientedSize } from '../src/tools/image/browser-codec';
+import { encodeConversion } from '../src/tools/image-converter/conversion';
+import { acceptImage, prepareQuickOutput, orientedSize } from '../src/tools/image/browser-codec';
 import { inspectImage } from '../src/tools/image/inspect-image';
 import { deliverySnapshot, deliveryState } from '../src/tools/image-converter/delivery';
 import { packZip } from '../src/tools/image-converter/zip';
@@ -12,7 +13,7 @@ describe('privacy-qualified Session delivery (real containers; decoding boundary
     vi.stubGlobal('createImageBitmap', vi.fn(async (blob: Blob) => ({ ...orientedSize(await inspectImage(blob)), close() {} })));
     const source = await readFile(new URL('./fixtures/images/metadata/private.png', import.meta.url));
     const session = new ConverterSession(() => {}, {
-      accept: acceptImage, encode: encodeImage, quick: prepareQuickOutput,
+      accept: acceptImage, encode: encodeConversion, quick: prepareQuickOutput,
       capabilities: async () => ({ png: { supported: true }, jpeg: { supported: true }, webp: { supported: true }, avif: { supported: false } }),
     });
     session.start(); await vi.waitFor(() => expect(session.snapshot.checkingCapabilities).toBe(false));

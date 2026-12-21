@@ -2,8 +2,8 @@ import type { ImageOutputFormat, ImageSource } from '../image/types';
 import { ImageFailure, mime } from '../image/types';
 import { decodeChecked, toBlob, validateOutput } from '../image/browser-codec';
 import type { ImageResources } from '../image/resources';
-import { avifOutputLimits, type ImageLimits } from '../image/limits';
-import { qualifyCanvasAvif } from '../image/inspect-avif';
+import { avifFits, type ImageLimits } from '../image/limits';
+import { encodeAvifPixels } from '../image/avif-output';
 import { supportsAvifEncoding, type AvifEncoder } from '../image/avif-encoder';
 import { decodeWatermark, type DecodedWatermark, type WatermarkSource } from './asset';
 
@@ -102,7 +102,7 @@ export async function renderWatermark(source: ImageSource, settings: WatermarkSe
   if (settings.kind === 'image' && mark && source.width * source.height * 2 + mark.width * mark.height > limits.pixels * 2) throw new Error('budget');
   if (settings.format === 'avif') {
     if (!supportsAvifEncoding()) throw new ImageFailure('avifDevice');
-    if (source.width > avifOutputLimits.edge || source.height > avifOutputLimits.edge || source.width * source.height > avifOutputLimits.pixels) throw new ImageFailure('avifBudget');
+    if (!avifFits(source.width, source.height, limits)) throw new ImageFailure('avifBudget');
     if (!operation) throw new ImageFailure('avifLoad');
   }
   const current = () => { if (operation?.signal.aborted) throw new ImageFailure('cancelled'); };
@@ -126,11 +126,8 @@ export async function renderWatermark(source: ImageSource, settings: WatermarkSe
     if (settings.format === 'avif') {
       const pixels = ctx.getImageData(0, 0, source.width, source.height);
       resources.release(canvas); canvas = undefined;
-      const buffer = await operation!.avif.encode(pixels.data.buffer as ArrayBuffer, source.width, source.height, settings.quality, false, operation!.signal);
-      current();
-      const blob = await qualifyCanvasAvif(new Blob([buffer], {type: mime.avif}), {...limits, ...avifOutputLimits});
-      current();
-      const result = await validateOutput(blob, 'avif', source.width, source.height, resources, limits);
+      const qualified = await encodeAvifPixels(pixels, source.width, source.height, settings.quality, limits, operation!);
+      const result = await validateOutput(qualified, 'avif', source.width, source.height, resources, limits);
       current(); return result;
     }
     const blob = await toBlob(canvas, mime[settings.format], settings.format === 'png' ? undefined : settings.quality / 100);

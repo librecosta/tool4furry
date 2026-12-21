@@ -1,3 +1,4 @@
+import { useAvifSupport } from '../image/use-avif-support';
 import { useImagePaste } from '../image/use-image-paste';
 import { FirstFrame, intakeError } from '../image/IntakeNotice';
 import { imageAccept as accept } from '../image/formats';
@@ -28,6 +29,7 @@ import s from './styles.module.scss';
 import { ColorField } from './ColorField';
 
 export default function ImageWatermark({locale}: ToolProps) {
+  const avifSupported = useAvifSupport();
   const t = getWatermarkMessages(locale), [session, setSession] = useState<WatermarkSession>();
   const [view, setView] = useState<View>({tasks: [], settings: defaults, assetBusy: false, version: 0});
   const [previewId, setPreviewId] = useState<string>(), [packing, setPacking] = useState(false), [deliveryError, setDeliveryError] = useState(false);
@@ -127,7 +129,7 @@ export default function ImageWatermark({locale}: ToolProps) {
             <fieldset className={s.group}><legend className={s.legend}>{t.position}</legend><div className={s.positions}>{t.positions.map((label, index) => <label key={label} className={[s.choice, index === settings.position && s.chosen].filter(Boolean).join(' ')}><input type="radio" name={positionName} value={index} checked={settings.position === index} onChange={() => update({position: index})} className={s.radio}/>{label}</label>)}</div></fieldset>
             {advanced && <SliderField label={t.margin} value={settings.margin} min={0} max={1000} unit="px" accent="lavender" onValueChange={value => update({margin: value})}/>}
           </>}
-          <SelectField appearance="quiet" label={t.format} value={settings.format} onValueChange={value => update({format: value as ImageOutputFormat, quality: recommendations[value as ImageOutputFormat].settings.quality ?? 90})} options={['png','jpeg','webp','avif'].map(value => ({value,label:value.toUpperCase(),disabled:value === 'avif' && !session?.avifSupported}))}/>
+          <SelectField appearance="quiet" label={t.format} value={settings.format} onValueChange={value => update({format: value as ImageOutputFormat, quality: recommendations[value as ImageOutputFormat].settings.quality ?? 90})} options={['png','jpeg','webp','avif'].map(value => ({value,label:value.toUpperCase(),disabled:value === 'avif' && !avifSupported}))}/>
           {advanced && settings.format !== 'png' && <SliderField label={t.quality} value={settings.quality} min={1} max={100} unit="%" accent="lavender" onValueChange={value => update({quality: value})}/>}
           {advanced && settings.format === 'jpeg' && <TextField label={t.background} value={background} maxLength={7} onChange={value => {setBackground(value); setInvalid(undefined); if (/^#[a-f\d]{6}$/i.test(value)) update({background: value});}} onBlur={() => commit('background', background)} onKeyDown={event => {if(event.key === 'Enter') commit('background', background);}} error={invalid === 'background' ? t.errors.invalid : undefined}/>}
           {advanced && <Button variant="ghost" className={s.secondary} onClick={reset}>{t.reset}</Button>}

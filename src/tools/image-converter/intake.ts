@@ -3,6 +3,7 @@ import { mobileImageLimits, type ImageLimits } from '../image/limits';
 
 import { imageAccept } from '../image/formats';
 export { imageAccept };
+export const converterAccept = imageAccept + ',.ico,image/x-icon,image/vnd.microsoft.icon';
 export type IntakeReason = 'type' | 'size' | 'count' | 'total';
 export type IntakeSummary = Readonly<{
   accepted: number;

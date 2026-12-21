@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import motion from '../../styles/motion.module.scss';
 import type { Capabilities } from '../image/browser-codec';
-import type { NativeImageFormat } from '../image/types';
+import type { ImageFormat } from '../image/types';
 import imageStyles from '../image/image-workbench.module.scss';
 import s from './resize.styles.module.scss';
 import type { ResizeMessages } from './messages';
@@ -72,8 +72,8 @@ export function FormatChoices({
   disabled,
   t,
 }: {
-  value: NativeImageFormat;
-  onChange: (format: NativeImageFormat) => void;
+  value: ImageFormat;
+  onChange: (format: ImageFormat) => void;
   capabilities?: Capabilities;
   disabled?: boolean;
   t: ResizeMessages;
@@ -83,7 +83,7 @@ export function FormatChoices({
     <fieldset className={imageStyles.group}>
       <legend className={imageStyles.legend}>{t.format}</legend>
       <div className={[imageStyles.choices, s.formats].filter(Boolean).join(' ')}>
-        {(['png', 'jpeg', 'webp'] as const).map((format) => {
+        {(['png', 'jpeg', 'webp', 'avif'] as const).map((format) => {
           const unavailable = disabled || !capabilities?.[format]?.supported;
           return (
             <label

@@ -49,7 +49,7 @@ export const imageResizeCropContent = {
       {
         question: '图片的透明背景会保留吗？',
         answer:
-          'PNG 和 WebP 支持透明背景，实际保留情况取决于来源图片与输出格式。JPEG 不支持透明背景，转换为 JPEG 时会使用背景颜色填充透明区域，默认是白色。',
+          'PNG、WebP 和 AVIF 支持透明背景，实际保留情况取决于来源图片与输出格式。JPEG 不支持透明背景，转换为 JPEG 时会使用背景颜色填充透明区域，默认是白色。',
       },
     ],
   },
@@ -105,7 +105,7 @@ export const imageResizeCropContent = {
       {
         question: 'Will my image keep its transparent background?',
         answer:
-          'PNG and WebP support transparency, depending on the source image and selected output format. JPEG does not support transparency, so transparent areas are filled with a background color, which is white by default.',
+          'PNG, WebP and AVIF support transparency, depending on the source image and selected output format. JPEG does not support transparency, so transparent areas are filled with a background color, which is white by default.',
       },
     ],
   },

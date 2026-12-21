@@ -4575,7 +4575,7 @@ export const localizedToolSeo = {
       "title": "線上圖片格式轉換器 - PNG、JPEG、WebP 和 AVIF 互轉 | Tool4Furry",
       "h1": "圖片格式轉換器",
       "description": "在瀏覽器本機批次轉換 PNG、JPG、WebP 和 AVIF 圖片，無需上傳。支援常見格式互轉、編碼品質調整、圖片預覽和 ZIP 打包下載，預設清理常見隱私中繼資料。",
-      "intro": "輕鬆轉換 PNG、JPEG、WebP 和 AVIF 圖片，全部在瀏覽器本機完成。",
+      "intro": "輕鬆轉換 PNG、JPEG、BMP、ICO、WebP 和 AVIF 圖片，全部在瀏覽器本機完成。",
       "steps": [
         "**新增圖片**：選擇或拖入 PNG、JPEG、WebP、AVIF 圖片，也可以直接新增資料夾。支援批次處理，後續新增的圖片會繼續加入列表。",
         "**選擇輸出格式**：快速模式使用推薦設定自動轉換；進階模式可以調整編碼品質、JPEG 背景色和 AVIF 彩色邊緣保真等選項。",
@@ -4584,7 +4584,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "支援 PNG、JPEG、WebP、BMP、GIF 和 8 位元 SDR AVIF。HEIC/HEIF 需瀏覽器支援。可讀取的動畫僅使用第一幀。",
-        "**AVIF 有獨立的處理限制**：輸入僅支援經過驗證的靜態 8-bit SDR 圖片；輸出取決於瀏覽器的編碼支援，最多 4,194,304 像素、單邊 4096px。轉換不會自動縮小圖片。",
+        "桌面版 AVIF 輸出上限約 1220 萬像素，透明圖與 4:4:4 約 829 萬像素，行動裝置約 419 萬像素。單邊最多 4096 px，不會自動縮小。",
+        "ICO 可包含多種尺寸。進階模式可選擇圖示或擷取全部 PNG。BMP 預設為白底 24 位元，也可選擇保留透明度的 32 位元。",
         "JPEG 不支援透明背景，轉換時會填充指定顏色，預設為白色。不同格式和品質設定可能影響畫面細節、色彩與檔案大小，轉換後的圖片不一定更小。",
         "預設移除常見的 EXIF、GPS 等來源隱私資訊。進階模式可選擇保留受支援的作者與著作權欄位，目前僅限 JPEG 來源轉換為 JPEG、PNG 或 WebP。必要的方向與色彩資訊可能保留；不保證完整中繼資料、專業色彩或來源憑證的保全。"
       ],
@@ -4619,7 +4620,7 @@ export const localizedToolSeo = {
       "title": "オンライン画像形式変換 - PNG・JPEG・WebP・AVIF | Tool4Furry",
       "h1": "画像形式変換",
       "description": "PNG、JPEG、WebP、AVIF をアップロードせずに一括変換します。品質を調整してプレビューし、個別ファイルや ZIP を保存できます。一般的なプライベートメタデータは既定で削除されます。",
-      "intro": "PNG、JPEG、WebP、AVIF の画像をブラウザー内で変換できます。",
+      "intro": "PNG、JPEG、BMP、ICO、WebP、AVIF の画像をブラウザー内で変換できます。",
       "steps": [
         "**画像の追加** PNG、JPEG、WebP、またはAVIF画像で選択またはドラッグするか、フォルダを追加します。 バッチ処理がサポートされています。 追加された画像はリストに追加されます。",
         "**出力形式を選択します。** クイックモードは、推奨設定を使用して自動的に変換されます。アドバンストモードでは、エンコーディングの品質、JPEGの背景色やオプションAVIFなどのカラーエッジ保存を調整できます。",
@@ -4628,7 +4629,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "PNG、JPEG、WebP、BMP、GIF、8 ビット SDR AVIF に対応。HEIC/HEIF は対応ブラウザーが必要です。対応するアニメーションは先頭フレームのみ使用します。",
-        "**AVIF には個別の制限があります** 入力は検証済みの静止 8 ビット SDR 画像のみです。AVIF への書き出しはブラウザーの対応状況によります。上限は 4,194,304 ピクセル、各辺 4,096 px です。変換のために画像を自動で縮小することはありません。",
+        "AVIF の出力上限は PC で 12.19 MP、透過画像や 4:4:4 では 8.29 MP、モバイルでは 4.19 MP です。各辺は最大 4096 px で、自動縮小は行いません。",
+        "ICO は複数サイズに対応します。詳細設定で個別の画像を選択するか、すべて PNG として抽出できます。BMP は標準で白背景の 24 ビット、透過には 32 ビットを選べます。",
         "JPEG には透明の背景を保存できません。透明部分は選択した背景色で塗りつぶされます。既定の色は白です。形式と品質設定によって細部、色、ファイルサイズが変わり、変換後の画像が小さくなるとは限りません。",
         "EXIF や GPS など、元画像に含まれる一般的なプライバシー情報は既定で削除されます。詳細モードでは、JPEG から JPEG、PNG、WebP に変換する場合に対応する作者・著作権情報を保持できます。向きや色の保持に必要な情報が残る場合があります。完全なメタデータ、厳密な色の再現、来歴を示す情報の保持は保証されません。"
       ],
@@ -4663,7 +4665,7 @@ export const localizedToolSeo = {
       "title": "온라인 이미지 형식 변환 · PNG, JPEG, WebP, AVIF | Tool4Furry",
       "h1": "이미지 형식 변환",
       "description": "PNG, JPEG, WebP 및 AVIF를 업로드 없이 일괄 변환합니다. 품질을 조정하고 결과를 미리 본 뒤 ZIP으로 저장하세요. 일반적인 개인정보 메타데이터는 기본적으로 제거합니다.",
-      "intro": "PNG, JPEG, WebP, AVIF 이미지를 브라우저에서 바로 변환하세요.",
+      "intro": "PNG, JPEG, BMP, ICO, WebP, AVIF 이미지를 브라우저에서 바로 변환하세요.",
       "steps": [
         "**이미지 추가:** PNG, JPEG, WebP, AVIF 파일 또는 폴더를 선택하거나 끌어 놓으세요. 일괄 처리 중에 추가한 파일도 목록에 포함됩니다.",
         "**출력 형식 선택:** 빠른 모드는 권장 설정으로 변환합니다. 고급 모드에서는 품질, JPEG 배경색 및 AVIF 색상 경계 보존 등을 조정할 수 있습니다.",
@@ -4672,7 +4674,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF 및 8비트 SDR AVIF를 지원합니다. HEIC/HEIF는 브라우저 지원이 필요합니다. 지원되는 애니메이션은 첫 프레임만 사용합니다.",
-        "**AVIF에는 별도 처리 한도가 있습니다.** 검증된 정적 8비트 SDR 이미지만 입력할 수 있습니다. 내보내기 지원 여부는 브라우저에 따라 다르며, 최대 4,194,304픽셀, 한 변 4,096px까지 지원합니다. 변환 중에 이미지 크기를 자동으로 바꾸지 않습니다.",
+        "AVIF 출력 한도는 PC에서 12.19 MP, 투명 이미지와 4:4:4에서 8.29 MP, 모바일에서 4.19 MP입니다. 한 변은 최대 4096 px이며 자동으로 축소하지 않습니다.",
+        "ICO는 여러 크기를 담을 수 있습니다. 고급 모드에서 개별 아이콘을 선택하거나 모두 PNG로 추출하세요. BMP는 기본적으로 흰 배경의 24비트이며 투명한 32비트도 선택할 수 있습니다.",
         "JPEG는 투명 배경을 지원하지 않습니다. 투명 영역을 선택한 색상으로 채우며 기본값은 흰색입니다. 형식과 품질에 따라 세부 정보, 색상, 파일 크기가 바뀔 수 있으며 변환 후 더 작아진다고 보장하지 않습니다.",
         "EXIF 및 GPS 데이터 등 원본의 일반적인 개인정보 메타데이터를 기본으로 제거합니다. 고급 모드는 현재 JPEG 원본을 JPEG, PNG, WebP로 바꿀 때 지원되는 작성자 및 저작권 필드를 보존할 수 있습니다. 필요한 방향과 색상 정보는 남을 수 있습니다. 전체 메타데이터, 전문가 수준의 색 재현, 출처 자격 증명 보존은 보장하지 않습니다."
       ],
@@ -4707,7 +4710,7 @@ export const localizedToolSeo = {
       "title": "Conversor de imágenes en línea – PNG, JPEG, WebP y AVIF | Tool4Furry",
       "h1": "Conversor de imágenes",
       "description": "Convierte PNG, JPEG, WebP y AVIF por lotes en tu navegador. Ajusta la calidad, previsualiza y descarga archivos o ZIP. Se eliminan los metadatos privados habituales.",
-      "intro": "Convierte imágenes PNG, JPEG, WebP y AVIF directamente en el navegador.",
+      "intro": "Convierte imágenes PNG, JPEG, BMP, ICO, WebP y AVIF directamente en el navegador.",
       "steps": [
         "**Añade imágenes**: Selecciona o arrastra imágenes PNG, JPEG, WebP o AVIF, o añade una carpeta. Puedes convertir varias imágenes juntas. Las que añadas después se incorporan a la lista.",
         "**Elige el formato de salida**: El modo rápido convierte las imágenes con los ajustes recomendados. El avanzado permite ajustar la calidad, el fondo JPEG y opciones como la conservación de bordes de color en AVIF.",
@@ -4716,7 +4719,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF y AVIF SDR de 8 bits. HEIC/HEIF requiere un navegador compatible. Solo se usa el primer fotograma de las animaciones compatibles.",
-        "**AVIF tiene límites de procesamiento propios:** Solo se admiten imágenes de entrada estáticas SDR de 8 bits verificadas. La exportación depende de la compatibilidad del navegador y admite hasta 4.194.304 píxeles en total y 4096 px por lado. La conversión no cambia el tamaño automáticamente.",
+        "El límite de AVIF en ordenador es de 12,19 MP, 8,29 MP con transparencia o 4:4:4 y 4,19 MP en móvil. Hasta 4096 px por lado, sin reducción automática.",
+        "ICO admite varios tamaños. En el modo avanzado elige una imagen o extrae todas como PNG. BMP usa 24 bits y fondo blanco por defecto y permite 32 bits con transparencia.",
         "JPEG no admite fondos transparentes. Las zonas transparentes se rellenan con el color elegido, blanco de forma predeterminada. El formato y la calidad pueden afectar al detalle, al color y al tamaño. La imagen convertida puede ocupar más que el original.",
         "Los datos personales habituales de origen, como EXIF y GPS, se eliminan de forma predeterminada. En el modo avanzado pueden conservarse campos compatibles de autoría y derechos al convertir de JPEG a JPEG, PNG o WebP. Puede conservarse la información necesaria de orientación y color. No se garantiza conservar todos los metadatos, las credenciales de procedencia ni la fidelidad de color profesional."
       ],
@@ -4751,7 +4755,7 @@ export const localizedToolSeo = {
       "title": "Converter imagens PNG, JPG, WebP e AVIF online | Tool4Furry",
       "h1": "Conversor de imagens",
       "description": "Converta PNG, JPG, WebP e AVIF em lote no navegador, sem enviar arquivos. Ajuste a qualidade, confira prévias e baixe ZIP. Metadados privados comuns são removidos por padrão.",
-      "intro": "Converta PNG, JPEG, WebP e AVIF no próprio navegador.",
+      "intro": "Converta PNG, JPEG, BMP, ICO, WebP e AVIF no próprio navegador.",
       "steps": [
         "**Adicionar imagens** Selecione ou arrastre imagens PNG, JPEG, WebP ou AVIF, ou adicione uma pasta. O processamento em lote é suportado, e quaisquer imagens adicionadas posteriormente são anexadas à lista.",
         "**Escolha um formato de saída** O modo rápido converte automaticamente usando as configurações recomendadas. O modo avançado permite ajustar a qualidade de codificação, a cor de fundo JPEG e opções como preservação de borda de cor AVIF.",
@@ -4760,7 +4764,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF e AVIF SDR de 8 bits. HEIC/HEIF requer um navegador compatível. Apenas o primeiro quadro das animações compatíveis é usado.",
-        "**O AVIF tem limites de transformação separados** A entrada suporta apenas imagens SDR estáticas de 8 bits verificadas. A exportação depende do suporte do navegador e aceita até 4.194.304 pixels no total, com até 4096 px por lado. As imagens não são redimensionadas automaticamente durante a conversão.",
+        "O limite de AVIF no computador é de 12,19 MP, 8,29 MP com transparência ou 4:4:4 e 4,19 MP no celular. Até 4096 px por lado, sem redução automática.",
+        "ICO aceita vários tamanhos. No modo avançado, escolha uma imagem ou extraia todas como PNG. BMP usa 24 bits e fundo branco por padrão e aceita 32 bits com transparência.",
         "JPEG não suporta fundos transparentes. Áreas transparentes são preenchidas com a cor selecionada, que é branca por padrão. Formatos e configurações de qualidade podem afetar detalhes, cor e tamanho de arquivo; imagens convertidas podem não ser menores.",
         "Informações de privacidade de fontes comuns, como dados EXIF e GPS, são removidas por padrão. O modo avançado pode preservar os campos de autor e direitos autorais suportados, atualmente apenas quando se convertem fontes JPEG para JPEG, PNG ou WebP. A orientação e a informação de cor necessárias podem permanecer; metadados completos, fidelidade profissional à cor e credenciais de origem não são garantidas para ser preservadas."
       ],
@@ -4795,7 +4800,7 @@ export const localizedToolSeo = {
       "title": "Bilder online konvertieren – PNG, JPG, WebP und AVIF | Tool4Furry",
       "h1": "Bildkonverter",
       "description": "Konvertiere PNG, JPEG, WebP und AVIF stapelweise im Browser. Passe die Qualität an, prüfe die Vorschau und lade Bilder einzeln oder als ZIP herunter.",
-      "intro": "Wandle PNG-, JPEG-, WebP- und AVIF-Bilder direkt im Browser um.",
+      "intro": "Wandle PNG-, JPEG-, BMP-, ICO-, WebP- und AVIF-Bilder direkt im Browser um.",
       "steps": [
         "**Bilder hinzufügen** Wähle PNG-, JPEG-, WebP- oder AVIF-Dateien aus, ziehe sie in den Arbeitsbereich oder füge einen Ordner hinzu. Du kannst mehrere Bilder verarbeiten und die Liste später erweitern.",
         "**Ausgabeformat wählen** Der Schnellmodus konvertiert automatisch mit empfohlenen Einstellungen. Im erweiterten Modus kannst du Kodierqualität, JPEG-Hintergrund und Optionen wie „Farbige Kanten erhalten“ für AVIF einstellen.",
@@ -4804,7 +4809,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF und 8-Bit-SDR-AVIF. HEIC/HEIF erfordert Browserunterstützung. Bei unterstützten Animationen wird nur das erste Bild verwendet.",
-        "**Für AVIF gelten eigene Grenzen** Akzeptiert geprüfte statische 8-Bit-SDR-Bilder. Der Export hängt von der Browserunterstützung ab und ist auf 4.194.304 Pixel insgesamt und 4.096 px pro Seite begrenzt. Bilder werden bei der Konvertierung nicht automatisch skaliert.",
+        "Für AVIF gelten am Desktop maximal 12,19 MP, mit Transparenz oder 4:4:4 maximal 8,29 MP und mobil 4,19 MP. Jede Seite darf bis zu 4096 px lang sein. Es gibt keine automatische Verkleinerung.",
+        "ICO kann mehrere Größen enthalten. Im erweiterten Modus ein Bild wählen oder alle als PNG extrahieren. BMP verwendet standardmäßig 24 Bit auf Weiß, optional 32 Bit mit Transparenz.",
         "JPEG unterstützt keine Transparenz. Durchsichtige Bereiche werden mit der gewählten Farbe gefüllt, standardmäßig Weiß. Format und Qualität können Bilddetails, Farben und Dateigröße verändern. Konvertierte Bilder werden nicht zwangsläufig kleiner.",
         "Gängige private Metadaten wie EXIF- und GPS-Angaben werden standardmäßig entfernt. Erweitert können unterstützte Urheber- und Urheberrechtsfelder von JPEG-Quellen für JPEG, PNG oder WebP erhalten werden. Notwendige Ausrichtungs- und Farbwerte können bleiben. Vollständige Metadaten, professionelle Farbtreue und Herkunftsnachweise sind nicht garantiert."
       ],
@@ -4839,7 +4845,7 @@ export const localizedToolSeo = {
       "title": "Convertir des images PNG, JPG, WebP et AVIF en ligne | Tool4Furry",
       "h1": "Convertisseur d’images",
       "description": "Convertissez par lots des images PNG, JPEG, WebP ou AVIF dans votre navigateur. Réglez la qualité, vérifiez l’aperçu et téléchargez les résultats.",
-      "intro": "Convertissez des images PNG, JPEG, WebP et AVIF directement dans votre navigateur.",
+      "intro": "Convertissez des images PNG, JPEG, BMP, ICO, WebP et AVIF directement dans votre navigateur.",
       "steps": [
         "**Ajouter des images** Sélectionnez ou faites glisser des images PNG, JPEG, WebP ou AVIF, ou ajoutez un dossier. Le traitement par lots est pris en charge et les images ajoutées ultérieurement sont ajoutées à la liste.",
         "**Choisissez un format de sortie** Le mode rapide se convertit automatiquement en utilisant les paramètres recommandés. Le mode avancé vous permet d’ajuster la qualité du codage, la couleur d’arrière-plan JPEG et des options telles que la conservation des bords de couleur AVIF.",
@@ -4848,7 +4854,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF et AVIF SDR 8 bits. HEIC/HEIF nécessite un navigateur compatible. Seule la première image des animations compatibles est utilisée.",
-        "**Limites propres à l’AVIF :** seules les images d’entrée fixes SDR 8 bits vérifiées sont acceptées. L’exportation dépend de la compatibilité du navigateur et prend en charge jusqu’à 4 194 304 pixels au total et 4 096 px par côté. Les images ne sont pas redimensionnées automatiquement.",
+        "La limite AVIF sur ordinateur est de 12,19 Mpx, ou 8,29 Mpx avec transparence ou 4:4:4. Sur mobile, elle est de 4,19 Mpx. Chaque côté est limité à 4096 px, sans réduction automatique.",
+        "ICO accepte plusieurs tailles. En mode avancé, sélectionnez une image ou extrayez toutes les images en PNG. BMP utilise par défaut 24 bits sur fond blanc, avec une option 32 bits transparente.",
         "Le JPEG ne prend pas en charge les fonds transparents. Les zones transparentes sont remplies de la couleur sélectionnée, qui est blanche par défaut. Les paramètres de format et de qualité peuvent affecter les détails, la couleur et la taille du fichier ; les images converties ne peuvent pas être plus petites.",
         "Les informations de confidentialité des sources communes, telles que les données EXIF et GPS, sont supprimées par défaut. Le mode avancé peut préserver les champs d’auteur et de droits d’auteur pris en charge, actuellement uniquement lors de la conversion des sources JPEG en JPEG, PNG ou WebP. Les informations d’orientation et de couleur nécessaires peuvent rester ; la conservation des métadonnées complètes, de la fidélité des couleurs professionnelles et des informations d’origine ne sont pas garanties."
       ],
@@ -4883,7 +4890,7 @@ export const localizedToolSeo = {
       "title": "Converti immagini online - PNG, JPG, WebP e AVIF | Tool4Furry",
       "h1": "Convertitore di immagini",
       "description": "Converti più immagini PNG, JPEG, WebP e AVIF nel browser. Regola la qualità, controlla l’anteprima e scarica i risultati singoli o in ZIP.",
-      "intro": "Converti immagini PNG, JPEG, WebP e AVIF direttamente nel browser.",
+      "intro": "Converti immagini PNG, JPEG, BMP, ICO, WebP e AVIF direttamente nel browser.",
       "steps": [
         "**Aggiungi immagini:** Seleziona o trascina immagini PNG, JPEG, WebP o AVIF, oppure aggiungi una cartella. Puoi elaborare più immagini e aggiungerne altre all’elenco in qualsiasi momento.",
         "**Scegli il formato di esportazione:** La modalità rapida converte le immagini con le impostazioni consigliate. In modalità avanzata puoi regolare la qualità di codifica, il colore di sfondo JPEG e opzioni come la conservazione dei bordi colorati in AVIF.",
@@ -4892,7 +4899,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF e AVIF SDR a 8 bit. HEIC/HEIF richiede un browser compatibile. Per le animazioni supportate si usa solo il primo fotogramma.",
-        "**AVIF ha limiti specifici.** Si possono importare solo immagini statiche SDR a 8 bit verificate. L’esportazione dipende dal supporto del browser e ammette fino a 4.194.304 pixel in totale e 4096 px per lato. La conversione non ridimensiona automaticamente le immagini.",
+        "Il limite AVIF su computer è 12,19 MP, oppure 8,29 MP con trasparenza o 4:4:4. Su mobile è 4,19 MP. Ogni lato può avere fino a 4096 px, senza ridimensionamento automatico.",
+        "ICO supporta più dimensioni. In modalità avanzata scegli una singola immagine o estrai tutte le immagini in PNG. BMP usa 24 bit su sfondo bianco o, a scelta, 32 bit con trasparenza.",
         "JPEG non sostiene sfondo trasparente. Le aree trasparenti sono riempite con il colore selezionato, che è bianco per impostazione predefinita. Le impostazioni di formato e qualità possono influenzare i dettagli, il colore e la dimensione del file; le immagini convertite non possono essere più piccole.",
         "Le informazioni sulla privacy delle fonti comuni, come EXIF e i dati GPS, vengono rimosse per impostazione predefinita. La modalità avanzata può preservare i campi autore e copyright supportati, attualmente solo quando si convertono le fonti JPEG in JPEG, PNG o WebP. Le informazioni necessarie sull'orientamento e sul colore possono rimanere; non sono garantiti i metadati completi, la fedeltà professionale dei colori e le credenziali di provenienza."
       ],
@@ -4927,7 +4935,7 @@ export const localizedToolSeo = {
       "title": "Afbeeldingen online converteren - PNG, JPG, WebP en AVIF | Tool4Furry",
       "h1": "Afbeeldingsconverter",
       "description": "Converteer PNG, JPEG, WebP en AVIF in bulk in je browser. Stel de kwaliteit in, bekijk het resultaat en download de afbeeldingen los of als ZIP.",
-      "intro": "Converteer PNG-, JPEG-, WebP- en AVIF-afbeeldingen rechtstreeks in je browser.",
+      "intro": "Converteer PNG-, JPEG-, BMP-, ICO-, WebP- en AVIF-afbeeldingen rechtstreeks in je browser.",
       "steps": [
         "**Voeg afbeeldingen toe:** Selecteer of sleep PNG-, JPEG-, WebP- of AVIF-afbeeldingen of voeg een map toe. Je kunt meerdere afbeeldingen tegelijk verwerken en later meer bestanden aan de lijst toevoegen.",
         "**Kies een uitvoerformaat:** De snelle modus converteert met de aanbevolen instellingen. In de geavanceerde modus kun je de coderingskwaliteit, JPEG-achtergrondkleur en opties zoals behoud van kleurranden in AVIF aanpassen.",
@@ -4936,7 +4944,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF en 8-bits SDR-AVIF. HEIC/HEIF vereist browserondersteuning. Van ondersteunde animaties wordt alleen het eerste frame gebruikt.",
-        "**Voor AVIF gelden aparte limieten.** Alleen geverifieerde statische 8-bits SDR-afbeeldingen worden geaccepteerd. Exporteren is afhankelijk van browserondersteuning, met maximaal 4.194.304 pixels in totaal en 4096 px per zijde. Afbeeldingen worden bij conversie niet automatisch geschaald.",
+        "De AVIF-limiet is 12,19 MP op desktop, 8,29 MP met transparantie of 4:4:4 en 4,19 MP op mobiel. Elke zijde mag maximaal 4096 px zijn. Er wordt niet automatisch verkleind.",
+        "ICO kan meerdere formaten bevatten. Kies in de geavanceerde modus één afbeelding of pak ze allemaal uit als PNG. BMP gebruikt standaard 24 bits op wit, optioneel 32 bits met transparantie.",
         "JPEG ondersteunt geen transparante achtergronden. Doorzichtige gebieden worden gevuld met de geselecteerde kleur, die standaard wit is. Format- en kwaliteitsinstellingen kunnen een invloed hebben op detail, kleur en bestandsgrootte; geconverteerde afbeeldingen mogen niet kleiner zijn.",
         "De algemene bronprivacy-informatie, zoals EXIF en GPS-gegevens, wordt standaard verwijderd. De geavanceerde modus kan de ondersteunde auteurs- en auteursrechtenvelden behouden, momenteel alleen bij het omzetten van JPEG bronnen naar JPEG, PNG of WebP. De noodzakelijke oriëntatie- en kleurinformatie kan blijven bestaan; het behoud van volledige metadata, professionele kleurenvertrouwen en afkomstgegevens zijn niet gegarandeerd."
       ],
@@ -4971,7 +4980,7 @@ export const localizedToolSeo = {
       "title": "Çevrimiçi Görsel Dönüştürücü – PNG, JPG, WebP ve AVIF | Tool4Furry",
       "h1": "Görsel Dönüştürücü",
       "description": "PNG, JPEG, WebP ve AVIF görsellerini topluca dönüştürün. Kaliteyi ayarlayın, sonucu önizleyin ve tek tek ya da ZIP olarak indirin.",
-      "intro": "PNG, JPEG, WebP ve AVIF resimlerini tarayıcınızda dönüştürün.",
+      "intro": "PNG, JPEG, BMP, ICO, WebP ve AVIF resimlerini tarayıcınızda dönüştürün.",
       "steps": [
         "**Resim ekle.** PNG, JPEG, WebP veya AVIF görüntülerini seçin veya sürükleyin veya bir klasör ekleyin. Toplu işleme desteklenir ve daha sonra eklenen tüm görüntüler listeye eklenir.",
         "**Çıktı biçimini seçin.** Hızlı mod, önerilen ayarları kullanarak otomatik dönüştürür. Gelişmiş modda kodlama kalitesini, JPEG zemin rengini ve AVIF renkli kenarlarını koruma gibi seçenekleri ayarlayabilirsiniz.",
@@ -4980,7 +4989,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF ve 8 bit SDR AVIF desteklenir. HEIC/HEIF için tarayıcı desteği gerekir. Desteklenen animasyonların yalnızca ilk karesi kullanılır.",
-        "**AVIF’in ayrı işleme sınırları vardır.** Girdi olarak yalnızca doğrulanmış statik 8 bit SDR görseller desteklenir. Dışa aktarma tarayıcı desteğine bağlıdır. Görüntü toplam 4.194.304 pikseli ve kenar başına 4.096 pikseli aşamaz. Dönüştürme sırasında görseller otomatik olarak yeniden boyutlandırılmaz.",
+        "AVIF sınırı masaüstünde 12,19 MP, saydamlık veya 4:4:4 ile 8,29 MP, mobilde 4,19 MP’dir. Her kenar en çok 4096 px olabilir. Otomatik küçültme yapılmaz.",
+        "ICO birden fazla boyut içerebilir. Gelişmiş modda bir görüntü seçin veya tümünü PNG olarak çıkarın. BMP varsayılan olarak beyaz zeminde 24 bittir, saydamlık için 32 bit seçilebilir.",
         "JPEG, şeffaf arka planları desteklemiyor. Şeffaf alanlar seçilen renk ile doldurulur, standart olarak beyaz olur. Format ve kalite ayarları detay, renk ve dosya boyutunu etkileyebilir; dönüştürülen görüntüler daha küçük olmayabilir.",
         "EXIF ve GPS verileri gibi yaygın özel üst veriler varsayılan olarak kaldırılır. Gelişmiş modda desteklenen yazar ve telif hakkı alanları yalnızca kaynak JPEG görseli JPEG, PNG veya WebP’ye dönüştürülürken korunabilir. Gerekli yön ve renk bilgileri kalabilir. Üst verilerin tamamının, profesyonel renk doğruluğunun veya kaynak doğrulama bilgilerinin korunması garanti edilmez."
       ],
@@ -5015,7 +5025,7 @@ export const localizedToolSeo = {
       "title": "Konverter Gambar Online – PNG, JPG, WebP, dan AVIF | Tool4Furry",
       "h1": "Konverter Gambar",
       "description": "Konversi banyak gambar PNG, JPEG, WebP, dan AVIF di browser. Atur kualitas, lihat pratinjau, lalu unduh satu per satu atau sebagai ZIP.",
-      "intro": "Konversi gambar PNG, JPEG, WebP dan AVIF langsung di browser Anda.",
+      "intro": "Konversi gambar PNG, JPEG, BMP, ICO, WebP dan AVIF langsung di browser Anda.",
       "steps": [
         "**Tambahkan gambar.** Pilih atau seret gambar PNG, JPEG, WebP atau AVIF, atau tambahkan folder. Pengolahan batch didukung, dan setiap gambar yang ditambahkan kemudian ditambahkan ke daftar.",
         "**Pilih format keluaran.** Mode Cepat mengonversi secara otomatis dengan pengaturan yang disarankan. Mode Lanjutan memungkinkan Anda mengatur kualitas pengodean, warna latar JPEG, dan opsi seperti mempertahankan tepi berwarna pada AVIF.",
@@ -5024,7 +5034,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF, dan AVIF SDR 8 bit. HEIC/HEIF memerlukan dukungan browser. Hanya bingkai pertama animasi yang didukung yang digunakan.",
-        "**AVIF memiliki batas pemrosesan tersendiri.** Masukan hanya mendukung gambar SDR statis 8-bit yang terverifikasi. Ekspor bergantung pada dukungan browser, dengan batas 4.194.304 piksel secara keseluruhan dan 4.096 piksel per sisi. Dimensi gambar tidak diubah secara otomatis saat dikonversi.",
+        "Batas AVIF di desktop adalah 12,19 MP, atau 8,29 MP untuk transparansi atau 4:4:4. Batas di perangkat seluler adalah 4,19 MP. Maksimum 4096 px per sisi tanpa pengecilan otomatis.",
+        "ICO mendukung beberapa ukuran. Dalam mode lanjutan, pilih gambar atau ekstrak semua sebagai PNG. BMP memakai 24 bit berlatar putih secara default, dengan opsi 32 bit transparan.",
         "JPEG tidak mendukung latar belakang transparan. Ruang transparan diisi dengan warna yang dipilih, yang secara default putih. Format dan pengaturan kualitas dapat mempengaruhi detail, warna dan ukuran file; gambar yang dikonversi mungkin tidak lebih kecil.",
         "Metadata pribadi yang umum, seperti EXIF dan GPS, dihapus secara bawaan. Mode Lanjutan dapat mempertahankan kolom penulis dan hak cipta yang didukung, saat ini hanya saat mengonversi JPEG sumber ke JPEG, PNG, atau WebP. Informasi orientasi dan warna yang diperlukan mungkin tetap ada. Metadata lengkap, akurasi warna profesional, dan kredensial asal-usul tidak dijamin tetap terjaga."
       ],
@@ -5059,7 +5070,7 @@ export const localizedToolSeo = {
       "title": "Конвертер изображений онлайн: PNG, JPG, WebP и AVIF | Tool4Furry",
       "h1": "Онлайн-конвертер изображений",
       "description": "Конвертируйте PNG, JPEG, WebP и AVIF пакетами в браузере. Настройте качество, проверьте результат и скачайте изображения или ZIP.",
-      "intro": "Преобразуйте изображения PNG, JPEG, WebP и AVIF прямо в браузере.",
+      "intro": "Преобразуйте изображения PNG, JPEG, BMP, ICO, WebP и AVIF прямо в браузере.",
       "steps": [
         "**Добавить изображения** Выберите или перетащите изображения PNG, JPEG, WebP или AVIF, или добавьте папку. Поддерживается партия обработки, и любые изображения, добавленные позже, приложены к списку.",
         "**Выберите выходный формат** Быстрый режим автоматически конвертируется с использованием рекомендуемых настроек. Усовершенствованный режим позволяет настроить качество кодирования, цвет фона JPEG и варианты, такие как сохранение краев цвета AVIF.",
@@ -5068,7 +5079,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "Поддерживаются PNG, JPEG, WebP, BMP, GIF и 8-битный SDR AVIF. Для HEIC/HEIF нужна поддержка браузера. У поддерживаемых анимаций используется только первый кадр.",
-        "**AVIF имеет отдельные пределы переработки** Вход поддерживает только проверенные статические 8 -битные SDR изображения. Экспорт зависит от поддержки браузера. Допустимо до 4 194 304 пикселей и до 4 096 пикселей по каждой стороне. Во время преобразования изображения автоматически не изменяются.",
+        "Для AVIF на компьютере доступно до 12,19 Мп, с прозрачностью или 4:4:4 до 8,29 Мп, на мобильном устройстве до 4,19 Мп. Сторона не может превышать 4096 пикселей. Автоматического уменьшения нет.",
+        "ICO может содержать несколько размеров. В расширенном режиме выберите изображение или извлеките все в PNG. Для BMP по умолчанию используются 24 бита и белый фон, доступны 32 бита с прозрачностью.",
         "JPEG не поддерживает прозрачные фонды. Прозрачные области заполняются выбранным цветом, который по умолчанию является белым. Настройки формата и качества могут влиять на детали, цвет и размер файла; конвертированные изображения не могут быть меньше.",
         "Информация о конфиденциальности общего источника, такая как данные EXIF и GPS, удаляется по умолчанию. Усовершенствованный режим может сохранить поддерживаемые авторские и авторские права поля, в настоящее время только при конвертации JPEG источники JPEG, PNG или WebP. Необходимая информация о ориентации и цвете может сохраниться; не гарантируется сохранение полных метаданных, профессиональной точности цвета и достоверности происхождения."
       ],
@@ -5103,7 +5115,7 @@ export const localizedToolSeo = {
       "title": "Konwerter obrazów online: PNG, JPG, WebP i AVIF | Tool4Furry",
       "h1": "Konwerter obrazów online",
       "description": "Konwertuj wsadowo pliki PNG, JPEG, WebP i AVIF. Ustaw jakość, zobacz podgląd i pobierz obrazy pojedynczo lub jako ZIP.",
-      "intro": "Konwertuj zdjęcia PNG, JPEG, WebP i AVIF w przeglądarce.",
+      "intro": "Konwertuj zdjęcia PNG, JPEG, BMP, ICO, WebP i AVIF w przeglądarce.",
       "steps": [
         "**Dodaj zdjęcia** Wybierz lub przeciągnij obrazy PNG, JPEG, WebP lub AVIF lub dodaj folder. Przetwarzanie partii jest obsługiwane, a wszelkie później dodawane obrazy są dołączone do listy.",
         "**Wybierz format wyjściowy** Szybki tryb automatycznie konwertuje za pomocą zalecanego ustawienia. W trybie zaawansowanym można dostosować jakość kodowania, kolor tła JPEG oraz opcje takie jak zachowanie kolorowego krawędzi AVIF.",
@@ -5112,7 +5124,8 @@ export const localizedToolSeo = {
       ],
       "limitations": [
         "PNG, JPEG, WebP, BMP, GIF i 8-bitowy AVIF SDR. HEIC/HEIF wymaga obsługi przez przeglądarkę. Z obsługiwanych animacji używana jest tylko pierwsza klatka.",
-        "**AVIF ma oddzielne ograniczenia przetwarzania** Wpływ obsługuje wyłącznie zweryfikowane obrazy statyczne 8 -bit SDR. Eksport zależy od obsługi w przeglądarce. Limit to 4 194 304 piksele łącznie i 4096 px na stronę. Obrazy nie są automatycznie przekształcane podczas konwersji.",
+        "Limit AVIF na komputerze wynosi 12,19 Mpx, z przezroczystością lub 4:4:4 wynosi 8,29 Mpx, a na urządzeniach mobilnych 4,19 Mpx. Maksymalnie 4096 px na bok, bez automatycznego zmniejszania.",
+        "ICO obsługuje wiele rozmiarów. W trybie zaawansowanym wybierz obraz lub wyodrębnij wszystkie jako PNG. BMP domyślnie używa 24 bitów i białego tła, opcjonalnie 32 bitów z przezroczystością.",
         "JPEG nie wspiera przejrzystych warunków. Obszary przejrzyste są wypełnione wybranym kolorem, który jest domyślnie biały. Ustawienia formatu i jakości mogą mieć wpływ na szczegóły, kolor i rozmiar pliku; konwertowane obrazy nie mogą być mniejsze.",
         "Informacje o ochronie prywatności z wspólnych źródeł, takie jak dane EXIF i GPS, są domyślnie usuwane. W trybie zaawansowanym można zachować obsługiwane pola autorskie i prawa autorskie, obecnie tylko podczas konwersji JPEG źródła JPEG, PNG lub WebP. Istnieje możliwość zachowania niezbędnych informacji dotyczących orientacji i kolorów; nie gwarantowane jest zachowanie kompletnych metadanych, profesjonalnej wiary o kolorze i potwierdzeniach pochodzenia."
       ],

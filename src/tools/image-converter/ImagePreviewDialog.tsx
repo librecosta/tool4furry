@@ -38,7 +38,7 @@ export function ImagePreviewDialog({
         onError: () => onError(source.blob), onLoad: () => onLoad(source.blob),
       }}
       output={output ? {
-        url: outputUrl, width: output.width, height: output.height, format: output.mime.replace('image/', ''),
+        url: outputUrl, width: output.width, height: output.height, format: output.mime === 'image/vnd.microsoft.icon' ? 'ico' : output.mime.replace('image/', ''),
         onError: () => onError(output.blob), onLoad: () => onLoad(output.blob),
       } : undefined}
     />

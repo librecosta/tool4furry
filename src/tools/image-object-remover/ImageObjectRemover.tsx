@@ -23,7 +23,7 @@ import type { ResourceProgress } from '../image/onnx-assets';
 import { pixelData } from '../image/pixel-data';
 import { editKeys, editShortcut, historyKeys, historyShortcut } from '../image/preview-shortcuts';
 import { ImageResources } from '../image/resources';
-import { extension, ImageFailure, type NativeImageFormat } from '../image/types';
+import { extension, ImageFailure, type ImageFormat } from '../image/types';
 import type { ToolMode } from '../processing-state';
 import type { ToolProps } from '../types';
 import { Canvas, type Tool } from './Canvas';
@@ -43,7 +43,7 @@ const contextLabels = {
 const errors = {
   context: 'image-object-remover.context', resources: 'image-object-remover.resources',
 } as const;
-const formats = { png: 'PNG', jpeg: 'JPEG', webp: 'WebP' };
+const formats = { png: 'PNG', jpeg: 'JPEG', webp: 'WebP', avif: 'AVIF' };
 type Source = { firstFrame: boolean; file: File; editor: Editor; key: number };
 
 export default function ImageObjectRemover({ locale }: ToolProps) {
@@ -57,6 +57,7 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
   const [source, setSource] = useState<Source>();
   const editor = source?.editor;
   const generation = useRef(0);
+  const saving = useRef<AbortController>(undefined);
   const opening = useRef<AbortController>(undefined);
   const [phase, setPhase] = useState<'read' | 'run' | 'save'>();
   const [error, setError] = useState<{ area: 'file' | 'repair' | 'export'; message: PlainMessageKey }>();
@@ -67,7 +68,8 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
   const [tool, setTool] = useState<Tool>('brush');
   const [brush, setBrush] = useState(defaultBrush.size);
   const [compare, setCompare] = useState(false);
-  const [format, setFormat] = useState<NativeImageFormat>('png');
+  const [format, setFormat] = useState<ImageFormat>('png');
+  const [avif, setAvif] = useState(false);
   const [webp, setWebp] = useState(false);
   const [quality, setQuality] = useState(92);
   const [matte, setMatte] = useState('#ffffff');
@@ -79,8 +81,8 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
   const issues = { type: t('image-object-remover.openError'), count: t('general.selectOneFileAtATime'), size: t('general.fileIsTooLarge') };
 
   useEffect(() => {
-    void detectCapabilities(new ImageResources(), limits).then(caps => setWebp(caps.webp.supported));
-    return () => { generation.current++; opening.current?.abort(); client.cancel(); };
+    void detectCapabilities(new ImageResources(), limits).then(caps => { setWebp(caps.webp.supported); setAvif(!!caps.avif?.supported); });
+    return () => { generation.current++; opening.current?.abort(); saving.current?.abort(); client.cancel(); };
   }, [client, limits]);
 
   useEffect(() => {
@@ -165,15 +167,19 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
   async function download() {
     if (!source || busy) return;
     const id = ++generation.current;
+    saving.current = new AbortController();
     setPhase('save');
     setError(undefined);
     try {
-      const blob = await exportImage(source.editor, format, quality, matte, limits);
+      const blob = await exportImage(source.editor, format, quality, matte, limits, saving.current.signal);
       if (generation.current === id)
         saveBlob(blob, `${sourceFilenameStem(source.file.name, 180)}-retouched.${extension[format]}`);
-    } catch {
-      if (generation.current === id) setError({ area: 'export', message: 'image-object-remover.exportError' });
+    } catch (error) {
+      const code = error instanceof ImageFailure ? error.code : undefined;
+      if (generation.current === id) setError({ area: 'export', message:
+        code === 'avifBudget' || code === 'avifLoad' || code === 'avifTimeout' ? `image.${code}` : 'image-object-remover.exportError' });
     } finally {
+      saving.current = undefined;
       if (generation.current === id) setPhase(undefined);
     }
   }
@@ -324,9 +330,9 @@ export default function ImageObjectRemover({ locale }: ToolProps) {
             {advanced && <>
               <div className={s.field}>
                 {t('image-object-remover.format')}
-                <SegmentedControl<NativeImageFormat> label={t('image-object-remover.format')} value={format} onValueChange={setFormat}
-                  layout="fill" density="compact" disabled={busy} items={(['png', 'jpeg', 'webp'] as const)
-                    .filter(value => value !== 'webp' || webp).map(value => ({ value, label: formats[value] }))} />
+                <SegmentedControl<ImageFormat> label={t('image-object-remover.format')} value={format} onValueChange={setFormat}
+                  layout="fill" density="compact" disabled={busy} items={(['png', 'jpeg', 'webp', 'avif'] as const)
+                    .filter(value => value === 'webp' ? webp : value !== 'avif' || avif).map(value => ({ value, label: formats[value] }))} />
               </div>
               {format !== 'png' && <SliderField label={t('image-object-remover.quality')} unit="%" min={1} max={100}
                 value={quality} onValueChange={setQuality} step={1} accent="lavender" density="compact" disabled={busy} />}

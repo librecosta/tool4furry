@@ -34,9 +34,9 @@ export function outputSettings({ format, resolution, quality, color, transparent
   };
 }
 
-export function OutputSettings({ t, mode, settings, onChange, webp, busy, estimate, children }: {
+export function OutputSettings({ t, mode, settings, onChange, webp, avif, busy, estimate, children }: {
   t: Translate; mode: ToolMode; settings: Settings; onChange: (settings: Settings) => void;
-  webp: boolean; busy: boolean; estimate: ReactNode; children: ReactNode;
+  webp: boolean; avif?: boolean; busy: boolean; estimate: ReactNode; children: ReactNode;
 }) {
   const { format, resolution, color, transparent } = settings;
   const { dpi, quality, background } = outputSettings(settings);
@@ -58,6 +58,7 @@ export function OutputSettings({ t, mode, settings, onChange, webp, busy, estima
         disabled={busy} value={format} onValueChange={value => onChange({ ...settings, format: value })}
         items={[
           { value: 'png', label: 'PNG' }, { value: 'jpeg', label: 'JPEG' },
+          ...(avif && (advanced || format === 'avif') ? [{ value: 'avif' as const, label: 'AVIF' }] : []),
           ...(webp ? [{ value: 'webp' as const, label: 'WebP' }] : []),
         ]} />
     </div>

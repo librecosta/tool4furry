@@ -120,6 +120,40 @@ describe('converter state and scheduling', () => {
     expect(session.download()).toBe(state.result?.value);
     session.dispose();
   });
+  it('retires the previous icon download and exports the selected entry after changing modes', async () => {
+    const icons = [64, 16].map((width, index) => ({
+      width, height: width, index, payload: 'PNG', blob: new Blob([String(width)], { type: 'image/png' }),
+    }));
+    const { session } = setup({
+      accept: async file => ({
+        file, icons, blob: icons[0].blob, width: 64, height: 64,
+        info: { format: 'png', width: 64, height: 64, orientation: 1 },
+      }),
+    });
+    await tick();
+    session.format('png');
+    session.add([new File(['icon'], 'multi.ico')]);
+    await tick();
+    expect(session.download()?.blob).toBe(icons[0].blob);
+    session.mode('advanced');
+    session.selectIcon(session.snapshot.tasks[0].id, 1);
+    expect(session.download()).toBeUndefined();
+    session.mode('quick');
+    await tick();
+    expect(session.download()).toMatchObject({ width: 16, height: 16, kind: 'encoded' });
+    expect(session.download()?.blob).toBe(icons[1].blob);
+    expect(session.filename().name).toMatch(/multi\.png$/);
+    session.mode('advanced');
+    session.format('ico');
+    session.settings({ ...session.snapshot.controls.settings, sizes: [16, 48] });
+    session.format('webp');
+    session.format('ico');
+    session.mode('quick');
+    await tick();
+    expect(session.download()?.width).toBe(48);
+    expect(session.filename().name).toMatch(/multi\.ico$/);
+    session.dispose();
+  });
   it('remembers per-format preferences and restores the CURRENT format', async () => {
     const { session } = await ready();
     session.mode('advanced');

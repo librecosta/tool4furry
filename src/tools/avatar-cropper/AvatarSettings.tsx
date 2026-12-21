@@ -1,3 +1,4 @@
+import { useAvifSupport } from '../image/use-avif-support';
 import { useState } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import type { Translate } from '../../i18n/runtime';
@@ -16,8 +17,8 @@ import {
 import { platformSizes, type AvatarPlatform } from './platform-sizes';
 import s from './AvatarCropper.module.scss';
 
-export const formatNames = { png: 'PNG', webp: 'WebP', jpeg: 'JPEG' } as const;
-const formats = ['png', 'webp', 'jpeg'] as const;
+export const formatNames = { png: 'PNG', webp: 'WebP', jpeg: 'JPEG', avif: 'AVIF' } as const;
+const formats = ['png', 'webp', 'jpeg', 'avif'] as const;
 export const avatarShapeLabels = { square: 'avatar-cropper.square', rounded: 'avatar-cropper.rounded', circle: 'avatar-cropper.circle' } as const;
 
 function AvatarColor({ label, color, onChange }: { label: string; color: string; onChange: (color: string) => void }) {
@@ -65,6 +66,7 @@ export function AvatarSettings({
   chooseSize: (value: number, platform?: AvatarPlatform) => void;
   editSize: (value: string) => void; filename: string; setFilename: (value: string) => void; t: Translate;
 }) {
+  const avif = useAvifSupport();
   const sizes = advanced ? avatarSizes : quickSizes;
   return <>
     <section className={s.section} aria-label={t('avatar-cropper.shape')}>
@@ -128,7 +130,7 @@ export function AvatarSettings({
       <section className={s.section} aria-label={t('avatar-cropper.format')}>
         <h2>{t('avatar-cropper.format')}</h2>
         <SegmentedControl label={t('avatar-cropper.format')} value={style.format} density="compact" layout="fill"
-          items={formats.map(value => ({ value, label: formatNames[value] }))} onValueChange={format => changeStyle({ format })} />
+          items={formats.filter(value => value !== 'avif' || avif).map(value => ({ value, label: formatNames[value] }))} onValueChange={format => changeStyle({ format })} />
         {style.format !== 'png' && <SliderField label={t('avatar-cropper.quality')} unit="%" min={1} max={100} density="compact"
           value={style.quality} onValueChange={quality => changeStyle({ quality })} />}
         <TextField label={t('avatar-cropper.filename')} placeholder="avatar" value={filename} onChange={setFilename}

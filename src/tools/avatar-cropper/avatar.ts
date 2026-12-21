@@ -1,10 +1,11 @@
 import { zipBlob } from '../archive/stream-zip';
 import { sourceFilenameStem } from '../file-naming';
 import { encodeRenderedImage } from '../image/browser-codec';
-import { desktopImageLimits, zipOutputBytes } from '../image/limits';
+import { AvifEncoder } from '../image/avif-encoder';
+import { avifFits, deviceImageLimits, desktopImageLimits, zipOutputBytes } from '../image/limits';
 import { clamp, type PreviewSize, type PreviewView } from '../image/preview-geometry';
 import type { ImageResources } from '../image/resources';
-import { checkDimensions, extension, ImageFailure, type NativeImageFormat } from '../image/types';
+import { checkDimensions, extension, ImageFailure, type ImageFormat } from '../image/types';
 
 export const shapes = ['square', 'rounded', 'circle'] as const;
 export type AvatarShape = typeof shapes[number];
@@ -24,7 +25,7 @@ export type AvatarStyle = {
   borderColor: string;
   solid: boolean;
   background: string;
-  format: NativeImageFormat;
+  format: ImageFormat;
   quality: number;
 };
 export const initialFraming: Framing = { composition: 'cover', x: 0, y: 0, scale: 1, angle: 0, flipX: false, flipY: false };
@@ -128,8 +129,10 @@ export function drawAvatar(
 }
 
 export async function encodeAvatar(source: ImageBitmap, framing: Framing, style: AvatarStyle,
-  size: number, resources: ImageResources) {
+  size: number, resources: ImageResources, signal?: AbortSignal, avif?: AvifEncoder) {
   checkDimensions(size, size, avatarLimits);
+  const limits = style.format === 'avif' ? deviceImageLimits() : avatarLimits;
+  if (style.format === 'avif' && !avifFits(size, size, limits)) throw new ImageFailure('avifBudget');
   const canvas = resources.canvas(size, size);
   try {
     const context = canvas.getContext('2d');
@@ -139,10 +142,10 @@ export async function encodeAvatar(source: ImageBitmap, framing: Framing, style:
     resources.release(canvas);
     throw error;
   }
-  return encodeRenderedImage(canvas, { width: size, height: size, format: style.format, quality: style.quality }, resources, avatarLimits);
+  return encodeRenderedImage(canvas, { width: size, height: size, format: style.format, quality: style.quality }, resources, limits, { avif, signal });
 }
 
-export function avatarFilename(stem: string, shape: AvatarShape, size: number, format: NativeImageFormat) {
+export function avatarFilename(stem: string, shape: AvatarShape, size: number, format: ImageFormat) {
   return `${stem}-${shape}-${size}.${extension[format]}`;
 }
 
@@ -152,17 +155,20 @@ export async function exportAvatarPack({ source, sourceName, framing, style, sel
   resources: ImageResources; signal: AbortSignal;
 }) {
   const stem = sourceFilenameStem(sourceName, 120);
-  const entries = shapes.filter(shape => selectedShapes.includes(shape)).flatMap(shape =>
-    [...new Set(sizes)].sort((a, b) => a - b).map(size => ({
-      shape,
-      name: avatarFilename(stem, shape, size, style.format),
-      blob: () => encodeAvatar(source, framing, { ...style, shape }, size, resources),
-    })),
-  );
-  if (entries.length === 1) return { name: entries[0].name, blob: await entries[0].blob() };
-  return {
-    name: `${stem}-avatars.zip`,
-    blob: await zipBlob(entries.map(entry => ({ name: `${entry.shape}/${entry.name}`, blob: entry.blob })),
-      { signal, maxBytes: zipOutputBytes, allowDirectories: true }),
-  };
+  const avif = style.format === 'avif' ? new AvifEncoder() : undefined;
+  try {
+    const entries = shapes.filter(shape => selectedShapes.includes(shape)).flatMap(shape =>
+      [...new Set(sizes)].sort((a, b) => a - b).map(size => ({
+        shape,
+        name: avatarFilename(stem, shape, size, style.format),
+        blob: () => encodeAvatar(source, framing, { ...style, shape }, size, resources, signal, avif),
+      })),
+    );
+    if (entries.length === 1) return { name: entries[0].name, blob: await entries[0].blob() };
+    return {
+      name: `${stem}-avatars.zip`,
+      blob: await zipBlob(entries.map(entry => ({ name: `${entry.shape}/${entry.name}`, blob: entry.blob })),
+        { signal, maxBytes: zipOutputBytes, allowDirectories: true }),
+    };
+  } finally { avif?.dispose(); }
 }

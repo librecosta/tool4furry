@@ -4,7 +4,7 @@
 
 ## Raster intake
 
-Use [picker hints](../src/tools/image/formats.ts) for discovery and [inspection](../src/tools/image/inspect-image.ts) for actual file content. Ordinary stills include PNG, JPEG/JFIF, WebP, common BMP, GIF and supported 8-bit SDR AVIF. HEIC/HEIF requires a readable primary image and native decoding. SVG stays in its dedicated pipeline. Icon directories are recognized but require a dedicated reader.
+Use [picker hints](../src/tools/image/formats.ts) for discovery and [inspection](../src/tools/image/inspect-image.ts) for actual file content. Ordinary stills include PNG, JPEG/JFIF, WebP, common BMP, GIF and supported 8-bit SDR AVIF. HEIC/HEIF requires a readable primary image and native decoding. SVG stays in its dedicated pipeline. Only Image Converter opens ICO directories. Its [bounded reader](../src/tools/image/ico-reader.ts) verifies each PNG or uncompressed Windows DIB separately, normalizes valid entries to clean PNGs and defaults to the largest valid entry.
 
 Use `readImageSource` followed by `decodeChecked` when building a preview immediately. Close that bitmap after drawing bounded previews. Use `acceptImage` for a verified source when no immediate pixel work follows. Input AVIF inspection allows variable item offsets and unspecified SDR color fields. Only output validation checks the pinned encoder layout and AV1 sequence.
 
@@ -13,6 +13,10 @@ Static editors freeze supported animated GIF, WebP and APNG inputs once, then la
 Desktop intake allows long edges up to 16,383 pixels under the same 40 MP ceiling. Mobile and tool-specific budgets still apply. Never use the AVIF encoder budget to decide whether a source can be decoded.
 
 ## Conversion and geometry
+
+[Output choices](../src/tools/image/output.ts) are independent of intake. Image Converter and SVG share a [PNG-in-ICO writer](../src/tools/image/ico.ts). Each size is rendered from the original. BMP defaults to opaque BGR24 with a matte. Transparent BMP uses explicit V5 BGRA masks. Both BMP modes are re-encoded even when the source is BMP.
+
+AVIF requires both the single-thread Worker and successful native readback. [Encoding limits](../src/tools/image/limits.ts) apply to the rendered size. Mobile and ambiguous devices keep the conservative limit. Desktop supports 4K including transparency, with extra headroom for opaque 4:2:0 photos. The worker checks actual alpha before initializing the encoder. PNG cleanup checks chunk CRCs before removing the recognized trailing Firefox marker and validates the remaining stream.
 
 - [Telegram Sticker Maker](telegram-sticker-maker.md) defines browser-local static sticker composition, encoding and validation, with optional segmentation from Background Remover.
 
