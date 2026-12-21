@@ -1,6 +1,6 @@
 # Deployment
 
-CN and Global are independent Astro static builds from the `librecosta/tool4furry` repository root. Follow the [integration flow in the Playbook](../.agents/playbook.md#delivery-and-releases). GitHub Actions verifies the two regional artifacts in separate Node.js 24 matrix entries. The canonical origins are [tool4furry.cn](https://tool4furry.cn/) on EdgeOne Makers and [tool4furry.com](https://tool4furry.com/) on Cloudflare Workers Static Assets.
+CN and Global are independent Astro static builds from the `librecosta/tool4furry` repository root. Follow the [integration flow in the Playbook](../.agents/playbook.md#delivery-and-releases). GitHub Actions runs CI checks and verifies both regional artifacts in separate Node.js 24 matrix entries. Updates to `master` trigger production builds on the hosting platforms below. The canonical origins are [tool4furry.cn](https://tool4furry.cn/) on EdgeOne Makers and [tool4furry.com](https://tool4furry.com/) on Cloudflare Workers Static Assets.
 
 | Setting | Global · Cloudflare Workers Builds | CN · EdgeOne Makers |
 | --- | --- | --- |
@@ -13,11 +13,13 @@ CN and Global are independent Astro static builds from the `librecosta/tool4furr
 | Deploy | `pnpm exec wrangler deploy` | Publish the static build through EdgeOne |
 | Output / custom domain | `dist/global` / `tool4furry.com` | `dist/cn` / `tool4furry.cn` |
 
-Keep build-time dependencies installed and `SITE_LOCALE_PREVIEW` unset. Set `SKIP_DEPENDENCY_INSTALL=1` in Workers Builds so the build command owns the frozen install. EdgeOne uses [edgeone.json](../edgeone.json) and `pre-master` as its integration preview branch. [Workers build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/), [EdgeOne build guide](https://pages.edgeone.ai/zh/document/build-guide), [EdgeOne build limits](https://pages.edgeone.ai/zh/document/troubleshooting).
+Keep build-time dependencies installed and `SITE_LOCALE_PREVIEW` unset. Set `SKIP_DEPENDENCY_INSTALL=1` in Workers Builds so the build command owns the frozen install. EdgeOne uses [edgeone.json](../edgeone.json). [Workers build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/), [EdgeOne build guide](https://pages.edgeone.ai/zh/document/build-guide), [EdgeOne build limits](https://pages.edgeone.ai/zh/document/troubleshooting).
+
+Use `develop` for integration and release checks. Use it for previews where enabled. Preview availability for `develop` and short-lived branches depends on each host’s branch filters and environment settings. Only `master` may publish to the production domains. The maintainer handles GitHub Releases manually under the [Playbook’s delivery rules](../.agents/playbook.md#delivery-authorization).
 
 ## Cloudflare Workers Static Assets
 
-Point Workers Builds at the repository and production branch for the existing `tool4furry` Worker. [Wrangler configuration](../wrangler.jsonc) defines the custom domain, disables `workers.dev` and preview URLs, and serves `dist/global` as static assets. GitHub Actions handles integration checks. Keep production deployment tied to `master`. [Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/), [custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+Point Workers Builds at the repository and production branch for the existing `tool4furry` Worker. [Wrangler configuration](../wrangler.jsonc) defines the custom domain, disables `workers.dev` and preview URLs, and serves `dist/global` as static assets. The production build trigger includes only `master`. [Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/), [custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 
 Check `index.html`, `404.html` and `_headers` in the Global artifact. Wrangler enforces trailing slashes on known HTML routes and serves the English `404.html` with HTTP 404 at the original missing URL. For a local check, stop the repository's DEV services as described in the [Playbook](../.agents/playbook.md#local-services), then run `pnpm exec wrangler dev --local --ip 127.0.0.1 --port 4322` against the built artifact. [Custom 404 routing](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/).
 
@@ -25,7 +27,7 @@ Astro copies [Global headers](../deploy/cloudflare/_headers) into the Global art
 
 ## EdgeOne Makers
 
-Select a preinstalled Node.js LTS version in Makers project settings that satisfies the project's `engines.node` range. [Project engines](../package.json), [Makers build environment](https://pages.edgeone.ai/document/build-guide).
+Check branch assignments and automatic deployment in [Project Settings → Environments](https://pages.edgeone.ai/zh/document/project-management). Select a preinstalled Node.js LTS version in Makers project settings that satisfies the project's `engines.node` range. [Project engines](../package.json), [Makers build environment](https://pages.edgeone.ai/document/build-guide).
 
 Import as a static site and select the appropriate China service area. Serve built paths directly, with the region's `404.html` and no SPA rewrite. Bind the production domain with the console's verification and DNS records, including root-domain support from the DNS provider, then verify the certificate. The CN footer uses [compliance configuration](../src/config/compliance.ts), with the existing ICP record and public security registration only when its actual data is provided. [Static 404](https://pages.edgeone.ai/zh/document/custom-404-page), [custom domains](https://pages.edgeone.ai/zh/document/custom-domain), [project configuration](https://pages.edgeone.ai/zh/document/edgeone-json).
 
@@ -57,7 +59,7 @@ EdgeOne uses the native `$wwwhost` → `$host` redirect in [edgeone.json](../edg
 
 Keep two independent 32-character hexadecimal keys in the Git-ignored `.local/indexnow.env`, one `NAME=value` per line. Set the production **build** variable `INDEXNOW_KEY` in Cloudflare Workers Builds to the value of `INDEXNOW_GLOBAL_KEY` and in EdgeOne Makers to the value of `INDEXNOW_CN_KEY`. Each build publishes its own `/<key>.txt` at the site root. Builds without the variable omit the file.
 
-After deployment, list only new, materially updated or deleted URLs in UTF-8 files, one absolute HTTPS URL per line. Avoid resubmitting unchanged pages. Append `--dry-run` to check the region and unique URL count offline.
+When a manual submission is requested after deployment, list only new, materially updated or deleted URLs in UTF-8 files, one absolute HTTPS URL per line. Avoid resubmitting unchanged pages. Append `--dry-run` to check the region and unique URL count offline.
 
 ```sh
 pnpm indexnow global global-new-urls.txt
