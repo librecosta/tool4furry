@@ -18,6 +18,17 @@ beforeEach(() => {vi.mocked(acceptImage).mockImplementation(async f => {if (f.na
 afterEach(() => {sessions.splice(0).forEach(session => session.dispose()); vi.useRealTimers();});
 
 describe('comic page ownership and ordering', () => {
+  it('does not report a large archive when all candidates failed validation', async () => {
+    const session = create();
+    session.add([file('broken.png')]);
+    await flush();
+    expect(session.archiveBytes()).toBe(0);
+    session.add([file('valid.png')]);
+    await flush();
+    expect(session.archiveBytes()).toBeGreaterThan(0);
+    expect(session.archiveBytes()).toBeLessThan(zipOutputBytes);
+  });
+
   it('naturally sorts filenames and folder paths with stable duplicate ties', () => {
     const a = file('page2.png'), b = file('page2.png');
     expect(naturalPages([file('page10.png'), b, file('page1.png'), a].map(file => ({file}))).map(item => item.file)).toEqual([expect.objectContaining({name: 'page1.png'}), b, a, expect.objectContaining({name: 'page10.png'})]);

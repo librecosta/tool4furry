@@ -166,7 +166,12 @@ export class ComicSession {
     this.invalidate(); this.publish({pages});
   }
   filename(format: ComicFormat) {return `t4f-${this.time}-comic.${format}`;}
-  archiveBytes() {try {return archiveSize(archiveEntries(this.view.pages.filter(p => p.status === 'ready'), this.view.settings.prefix));} catch {return Infinity;}}
+  archiveBytes() {
+    const ready = this.view.pages.filter(page => page.status === 'ready');
+    if (!ready.length) return 0;
+    try { return archiveSize(archiveEntries(ready, this.view.settings.prefix)); }
+    catch { return Infinity; }
+  }
   cancelExport() {if (!this.view.committing) this.archive?.controller.abort('cancelled');}
   pack(format: ComicFormat, destination?: Promise<SaveHandle>): Promise<Archive | undefined> {
     if (this.disposed || this.archive || !this.view.pages.some(p => p.status === 'ready') || this.view.pages.some(p => ['queued', 'checking'].includes(p.status))) return Promise.resolve(undefined);
