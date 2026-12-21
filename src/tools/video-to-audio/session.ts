@@ -10,8 +10,12 @@ import { MediaWorker } from './task';
 
 export type Task = {
   id: string; file: File; media?: Media; track?: Track; status: FileTaskStatus;
-  clip?: Clip; stage?: Stage; saveAs?: string; canceled?: boolean; progress?: number; error?: Issue; result?: Result;
+  clips?: Partial<Record<number, Clip>>; stage?: Stage; saveAs?: string; canceled?: boolean; progress?: number; error?: Issue; result?: Result;
 };
+export function activeClip(task: Task, format: Choice) {
+  return task.track && format !== 'original' ? task.clips?.[task.track.id] : undefined;
+}
+
 const initial = createProcessingState<Settings, never>(recommended('mp3'));
 export type View = {
   tasks: Task[];
@@ -28,6 +32,7 @@ const reset = (task: Task): Task => ({
 
 export class Session {
   private readonly worker = new MediaWorker();
+  private readonly formats = new Map<Choice, Settings>();
   private sequence = 0;
   private active?: { id: string; controller: AbortController };
   private disposed = false;
@@ -72,6 +77,17 @@ export class Session {
     this.update({ controls: setToolMode(this.view.controls, mode) });
   }
 
+  chooseFormat(format: Choice) {
+    const saved = this.formats.get(format);
+    if (saved) this.configure(saved);
+    else this.preset(format);
+  }
+
+  restoreSettings() {
+    this.formats.clear();
+    this.preset(this.view.caps?.wasm ? 'mp3' : 'wav');
+  }
+
   preset(format: Choice, high = false) {
     const { settings } = recommended(format, high);
     const rates = bitrates(format, this.view.caps!);
@@ -82,11 +98,12 @@ export class Session {
   configure(settings: Settings) {
     const { controls, tasks, caps } = this.view;
     if (!caps || sameSettings(settings, controls.settings)) return;
+    this.formats.set(settings.format, settings);
     const next = updateSettings(setRecommendedPreset(controls, recommended(settings.format)), settings, sameSettings);
     this.update({ controls: next, tasks: tasks.map(task => {
       if (!task.track || samePlan(plan(task.track, settings, caps), plan(task.track, controls.settings, caps))) return task;
       if (this.active?.id === task.id) this.active.controller.abort();
-      return { ...reset(task), clip: settings.format === 'original' ? undefined : task.clip };
+      return reset(task);
     }) });
   }
 
@@ -95,15 +112,16 @@ export class Session {
     const track = task?.media?.tracks.find(t => t.id === trackId);
     if (!task || !track || trackId === task.track?.id) return;
     if (this.active?.id === id) this.active.controller.abort();
-    this.patch(id, { ...reset(task), track, clip: undefined });
+    this.patch(id, { ...reset(task), track });
   }
 
   setClip(id: string, trackId: number, clip?: Clip) {
     const task = this.view.tasks.find(t => t.id === id);
     if (!task || task.track?.id !== trackId || this.view.controls.settings.format === 'original') return;
-    if (task.clip?.start === clip?.start && task.clip?.end === clip?.end) return;
+    const previous = task.clips?.[trackId];
+    if (previous?.start === clip?.start && previous?.end === clip?.end) return;
     if (this.active?.id === id) this.active.controller.abort();
-    this.patch(id, { ...reset(task), clip });
+    this.patch(id, { ...reset(task), clips: { ...task.clips, [trackId]: clip } });
   }
 
   run(id?: string, saveAs?: string) {
@@ -161,10 +179,11 @@ export class Session {
               throw 'write';
             }
           }
+          if (signal.aborted) continue;
           const result = await this.worker.run({ type: 'extract', file, trackId: track.id, spec, budget,
-            clip: task.clip, handle }, signal, {
-            progress: progress => this.patch(id, { progress }),
-            stage: stage => this.patch(id, { stage }),
+            clip: activeClip(task, controls.settings.format), handle }, signal, {
+            progress: progress => { if (!signal.aborted) this.patch(id, { progress }); },
+            stage: stage => { if (!signal.aborted) this.patch(id, { stage }); },
           });
           if (!signal.aborted) this.patch(id, { status: 'ready', result, stage: undefined, saveAs: undefined, progress: 1 });
         }

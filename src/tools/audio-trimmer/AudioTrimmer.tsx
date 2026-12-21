@@ -50,6 +50,7 @@ export default function AudioTrimmer({ locale }: ToolProps) {
   const [exporting, setExporting] = useState(false);
   const [progress, setProgress] = useState(0);
   const [noticeText, setNoticeText] = useState('');
+  const [readError, setReadError] = useState<string>();
   const [error, setError] = useState<AudioError>();
   const [mode, setMode] = useState<Mode>('keep');
   const [startText, setStart] = useState(''), [endText, setEnd] = useState('');
@@ -116,25 +117,32 @@ export default function AudioTrimmer({ locale }: ToolProps) {
     cancelExport();
     setError(undefined);
     setNoticeText('');
+    setReadError(undefined);
     update();
   }
 
   async function load(file: File) {
     edit(() => {});
     loadingJob.current?.abort();
+    loadingJob.current = undefined;
+    function reject(code: AudioError) {
+      const reason = t(errors[code]);
+      setReadError(audio ? t('general.replacementFailed', { reason }) : reason);
+    }
     if (!file.size || file.size > inputBudget) {
       setLoading(undefined);
-      setError('inputSize');
+      reject('inputSize');
       return;
     }
-    player.dispose();
-    setAudio(undefined);
     setLoading(file.name);
     setProgress(0);
     const job = loadingJob.current = new AbortController();
     try {
-      const result = await audioTask({ type: 'analyze', file }, job.signal, { progress: setProgress });
+      const result = await audioTask({ type: 'analyze', file }, job.signal, {
+        progress: value => { if (!job.signal.aborted) setProgress(value); },
+      });
       if (job.signal.aborted) return;
+      player.dispose();
       setAudio({ file, ...result });
       const seconds = result.info.frames / result.info.sampleRate;
       selection.current = { start: 0, end: seconds };
@@ -148,7 +156,7 @@ export default function AudioTrimmer({ locale }: ToolProps) {
       setFormat(result.capabilities.mp3 ? 'mp3' : 'wav');
       setQuality(result.capabilities.mp3 ? 192 : 0);
     } catch (failure) {
-      if (!job.signal.aborted) setError(failure instanceof AudioTaskError ? failure.code : 'inputFormat');
+      if (!job.signal.aborted) reject(failure instanceof AudioTaskError ? failure.code : 'inputFormat');
     } finally {
       if (loadingJob.current === job) {
         loadingJob.current = undefined;
@@ -158,7 +166,7 @@ export default function AudioTrimmer({ locale }: ToolProps) {
   }
 
   function play(at = positionRef.current, looping = loop) {
-    if (!audio || !info || !plan) return;
+    if (loadingJob.current || !audio || !info || !plan) return;
     const offset = outputAt(plan, Math.round(at * info.sampleRate));
     const from = offset === plan.frames ? 0 : offset;
     move(sourceAt(plan, from) / info.sampleRate);
@@ -176,7 +184,8 @@ export default function AudioTrimmer({ locale }: ToolProps) {
   }
 
   async function deliver() {
-    if (!audio || !info || !plan || !encoding || (large && !directSave)) return;
+    if (loadingJob.current || !audio || !info || !plan || !encoding || (large && !directSave)) return;
+    setReadError(undefined);
     const name = filenameFor(audio.file.name, format);
     cancelExport();
     setError(undefined);
@@ -240,7 +249,8 @@ export default function AudioTrimmer({ locale }: ToolProps) {
           }} />
           <Button size="sm" className={s.replace} onClick={() => replace.current?.click()}>{t("audio-trimmer.replaceFile")}</Button>
         </div>
-        <section className={s.timeline} aria-label={t("audio-trimmer.audioTimeline")}>
+        <ErrorText error={readError} />
+        <section inert={!!loading} className={s.timeline} aria-label={t("audio-trimmer.audioTimeline")}>
           <div className={s.timelineHead}>
             <SegmentedControl label={t("audio-trimmer.trimMode")} value={mode}
               items={[{ value: 'keep', label: t("audio-trimmer.keepSelection") },
@@ -290,7 +300,7 @@ export default function AudioTrimmer({ locale }: ToolProps) {
             </div>
           </div>
         </section>
-        <div className={s.settings}>
+        <div inert={!!loading} className={s.settings}>
           <section className={s.panel} aria-labelledby="audio-cut-title">
             <h2 id="audio-cut-title">{t("audio-trimmer.trimSettings")}</h2>
             <div className={s.fields}>
@@ -334,7 +344,7 @@ export default function AudioTrimmer({ locale }: ToolProps) {
           </section>
         </div>
       </>}
-      <ErrorText error={error ? t(errors[error]) : undefined} />
+      <ErrorText error={error ? t(errors[error]) : !audio ? readError : undefined} />
       {noticeText && <p className={s.estimate} role="status">{noticeText}</p>}
       <div className={s.legal}>
         <a className={s.license} href={notice} target="_blank" rel="noreferrer">{t("audio-trimmer.audioComponentLicenses")}</a>

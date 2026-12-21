@@ -1,4 +1,8 @@
 export const en = {
+  "audio-video-to-text.replaceTranscript": "Replace the current transcript?",
+  "audio-video-to-text.replaceWarning": "A new transcript is ready. Replacing the current one will discard your manual edits.",
+  "audio-video-to-text.keepTranscript": "Keep current transcript",
+  "audio-video-to-text.useTranscript": "Use new transcript",
   "audio-video-to-text.remove": "Remove file",
   "audio-video-to-text.results": "Transcript",
   "audio-video-to-text.empty": "Your transcript will appear here",
@@ -64,6 +68,10 @@ export const en = {
 } as const;
 
 const zh = {
+  "audio-video-to-text.replaceTranscript": "替换当前转录结果？",
+  "audio-video-to-text.replaceWarning": "新的转录结果已生成。替换后，当前的手动修改将丢失。",
+  "audio-video-to-text.keepTranscript": "保留当前结果",
+  "audio-video-to-text.useTranscript": "使用新结果",
   "audio-video-to-text.remove": "移除文件",
   "audio-video-to-text.results": "转录结果",
   "audio-video-to-text.empty": "转录内容将在这里显示",
@@ -129,6 +137,10 @@ const zh = {
 } as const;
 
 const zhHant = {
+  "audio-video-to-text.replaceTranscript": "要取代目前的轉錄結果嗎？",
+  "audio-video-to-text.replaceWarning": "新的轉錄結果已完成。取代後，目前手動修改的內容將會遺失。",
+  "audio-video-to-text.keepTranscript": "保留目前結果",
+  "audio-video-to-text.useTranscript": "使用新結果",
   "audio-video-to-text.remove": "移除檔案",
   "audio-video-to-text.results": "轉錄結果",
   "audio-video-to-text.empty": "逐字稿會顯示在這裡",
@@ -194,6 +206,10 @@ const zhHant = {
 } as const;
 
 const ja = {
+  "audio-video-to-text.replaceTranscript": "現在の文字起こしを置き換えますか？",
+  "audio-video-to-text.replaceWarning": "新しい文字起こしが完了しました。置き換えると手動での編集内容が失われます。",
+  "audio-video-to-text.keepTranscript": "現在の結果を残す",
+  "audio-video-to-text.useTranscript": "新しい結果を使う",
   "audio-video-to-text.remove": "ファイルを削除",
   "audio-video-to-text.results": "文字起こし結果",
   "audio-video-to-text.empty": "ここに文字起こし結果が表示されます",
@@ -259,6 +275,10 @@ const ja = {
 } as const;
 
 const ko = {
+  "audio-video-to-text.replaceTranscript": "현재 전사 결과를 바꿀까요?",
+  "audio-video-to-text.replaceWarning": "새 전사가 완료되었습니다. 바꾸면 직접 수정한 내용이 사라집니다.",
+  "audio-video-to-text.keepTranscript": "현재 결과 유지",
+  "audio-video-to-text.useTranscript": "새 결과 사용",
   "audio-video-to-text.remove": "파일 제거",
   "audio-video-to-text.results": "받아쓰기 결과",
   "audio-video-to-text.empty": "여기에 받아쓴 내용이 표시됩니다",
@@ -324,6 +344,10 @@ const ko = {
 } as const;
 
 const es = {
+  "audio-video-to-text.replaceTranscript": "¿Reemplazar la transcripción actual?",
+  "audio-video-to-text.replaceWarning": "La nueva transcripción está lista. Si reemplazas la actual, perderás los cambios manuales.",
+  "audio-video-to-text.keepTranscript": "Conservar la actual",
+  "audio-video-to-text.useTranscript": "Usar la nueva",
   "audio-video-to-text.remove": "Quitar archivo",
   "audio-video-to-text.results": "Transcripción",
   "audio-video-to-text.empty": "Aquí aparecerá la transcripción",
@@ -389,6 +413,10 @@ const es = {
 } as const;
 
 const ptBR = {
+  "audio-video-to-text.replaceTranscript": "Substituir a transcrição atual?",
+  "audio-video-to-text.replaceWarning": "A nova transcrição está pronta. Ao substituir a atual, você perderá as edições manuais.",
+  "audio-video-to-text.keepTranscript": "Manter a atual",
+  "audio-video-to-text.useTranscript": "Usar a nova",
   "audio-video-to-text.remove": "Remover arquivo",
   "audio-video-to-text.results": "Transcrição",
   "audio-video-to-text.empty": "A transcrição aparecerá aqui",
@@ -454,6 +482,10 @@ const ptBR = {
 } as const;
 
 const de = {
+  "audio-video-to-text.replaceTranscript": "Aktuelles Transkript ersetzen?",
+  "audio-video-to-text.replaceWarning": "Das neue Transkript ist fertig. Beim Ersetzen gehen deine manuellen Änderungen verloren.",
+  "audio-video-to-text.keepTranscript": "Aktuelles behalten",
+  "audio-video-to-text.useTranscript": "Neues verwenden",
   "audio-video-to-text.remove": "Datei entfernen",
   "audio-video-to-text.results": "Transkript",
   "audio-video-to-text.empty": "Hier erscheint das Transkript",
@@ -519,6 +551,10 @@ const de = {
 } as const;
 
 const fr = {
+  "audio-video-to-text.replaceTranscript": "Remplacer la transcription actuelle ?",
+  "audio-video-to-text.replaceWarning": "La nouvelle transcription est prête. Si vous remplacez la version actuelle, vos modifications manuelles seront perdues.",
+  "audio-video-to-text.keepTranscript": "Garder la version actuelle",
+  "audio-video-to-text.useTranscript": "Utiliser la nouvelle",
   "audio-video-to-text.remove": "Retirer le fichier",
   "audio-video-to-text.results": "Transcription",
   "audio-video-to-text.empty": "Votre transcription apparaîtra ici",
@@ -584,6 +620,10 @@ const fr = {
 } as const;
 
 const ru = {
+  "audio-video-to-text.replaceTranscript": "Заменить текущую расшифровку?",
+  "audio-video-to-text.replaceWarning": "Новая расшифровка готова. При замене вы потеряете все правки, внесённые вручную.",
+  "audio-video-to-text.keepTranscript": "Оставить текущую",
+  "audio-video-to-text.useTranscript": "Использовать новую",
   "audio-video-to-text.remove": "Удалить файл",
   "audio-video-to-text.results": "Расшифровка",
   "audio-video-to-text.empty": "Здесь появится расшифровка",
@@ -649,6 +689,10 @@ const ru = {
 } as const;
 
 const it = {
+  "audio-video-to-text.replaceTranscript": "Sostituire la trascrizione attuale?",
+  "audio-video-to-text.replaceWarning": "La nuova trascrizione è pronta. Se sostituisci quella attuale, perderai le modifiche manuali.",
+  "audio-video-to-text.keepTranscript": "Mantieni quella attuale",
+  "audio-video-to-text.useTranscript": "Usa quella nuova",
   "audio-video-to-text.remove": "Rimuovi file",
   "audio-video-to-text.results": "Trascrizione",
   "audio-video-to-text.empty": "La trascrizione apparirà qui",
@@ -714,6 +758,10 @@ const it = {
 } as const;
 
 const nl = {
+  "audio-video-to-text.replaceTranscript": "Huidige transcriptie vervangen?",
+  "audio-video-to-text.replaceWarning": "De nieuwe transcriptie is klaar. Bij vervanging gaan je handmatige wijzigingen verloren.",
+  "audio-video-to-text.keepTranscript": "Huidige behouden",
+  "audio-video-to-text.useTranscript": "Nieuwe gebruiken",
   "audio-video-to-text.remove": "Bestand verwijderen",
   "audio-video-to-text.results": "Transcriptie",
   "audio-video-to-text.empty": "Hier verschijnt je transcriptie",
@@ -779,6 +827,10 @@ const nl = {
 } as const;
 
 const pl = {
+  "audio-video-to-text.replaceTranscript": "Zastąpić bieżącą transkrypcję?",
+  "audio-video-to-text.replaceWarning": "Nowa transkrypcja jest gotowa. Po zastąpieniu bieżącej utracisz ręczne poprawki.",
+  "audio-video-to-text.keepTranscript": "Zachowaj bieżącą",
+  "audio-video-to-text.useTranscript": "Użyj nowej",
   "audio-video-to-text.remove": "Usuń plik",
   "audio-video-to-text.results": "Transkrypcja",
   "audio-video-to-text.empty": "Tutaj pojawi się transkrypcja",
@@ -844,6 +896,10 @@ const pl = {
 } as const;
 
 const tr = {
+  "audio-video-to-text.replaceTranscript": "Geçerli döküm değiştirilsin mi?",
+  "audio-video-to-text.replaceWarning": "Yeni döküm hazır. Geçerli dökümü değiştirirseniz elle yaptığınız düzenlemeler kaybolur.",
+  "audio-video-to-text.keepTranscript": "Geçerli dökümü koru",
+  "audio-video-to-text.useTranscript": "Yeni dökümü kullan",
   "audio-video-to-text.remove": "Dosyayı kaldır",
   "audio-video-to-text.results": "Döküm",
   "audio-video-to-text.empty": "Metin burada görünecek",
@@ -909,6 +965,10 @@ const tr = {
 } as const;
 
 const id = {
+  "audio-video-to-text.replaceTranscript": "Ganti transkrip saat ini?",
+  "audio-video-to-text.replaceWarning": "Transkrip baru sudah siap. Jika Anda mengganti transkrip saat ini, suntingan manual Anda akan hilang.",
+  "audio-video-to-text.keepTranscript": "Pertahankan yang sekarang",
+  "audio-video-to-text.useTranscript": "Gunakan yang baru",
   "audio-video-to-text.remove": "Hapus berkas",
   "audio-video-to-text.results": "Transkrip",
   "audio-video-to-text.empty": "Transkrip akan muncul di sini",

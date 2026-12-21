@@ -1,5 +1,5 @@
 import { translate } from '../../i18n/runtime';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PDFDocument } from 'pdf-lib';
 import type { ToolProps } from '../types';
 import { Button } from '../../ui/Button';
@@ -7,7 +7,7 @@ import { openPdf } from '../pdf/open';
 import type { PdfSession } from '../pdf/session';
 import { Frame, ErrorText, errorText, saveBlob } from '../general/ui';
 import { useJob } from '../general/use-job';
-import { readPdf, abort } from '../general/pdf';
+import { readPdf } from '../general/pdf';
 import { pdfDownloadName } from '../general/pdf-download-name';
 import { allPages, pageRange, togglePage } from '../pdf/selection';
 import { createOutput, outputIssue, type OutputKind } from './output';
@@ -38,9 +38,13 @@ function useSplitPreview(file: File | undefined, locale: ToolProps['locale']) {
 }
 
 export default function PdfSplit({ locale }: ToolProps) {
-  const intake = useJob<{ file: File; doc: PDFDocument }>(locale);
+  const [source, setSource] = useState<{ file: File; doc: PDFDocument }>();
+  const [readError, setReadError] = useState<string>();
+  const [reading, setReading] = useState(false);
+  const parsing = useRef(false);
+  const pending = useRef<File | undefined>(undefined);
   const job = useJob<{ blob: Blob; kind: OutputKind }>(locale);
-  const source = intake.result;
+  useEffect(() => () => { pending.current = undefined; }, []);
   const preview = useSplitPreview(source?.file, locale);
   const count = source?.doc.getPageCount() ?? 0;
   const [range, setRange] = useState('');
@@ -50,20 +54,40 @@ export default function PdfSplit({ locale }: ToolProps) {
     try { pages = pageRange(range, count); } catch (e) { rangeError = errorText(e, locale); }
     if (!rangeError) try { outputIssue(pages.length, kind); } catch (e) { limitError = errorText(e, locale); }
   }
-  const changeRange = (value: string) => { job.invalidate(); setRange(value); };
-  const reset = () => { job.invalidate(); intake.invalidate(); setRange(''); setKind('pdf'); };
+  // pdf-lib parsing cannot be interrupted. Keep only the latest waiting file.
+  async function load(file: File) {
+    setReadError(undefined);
+    pending.current = file;
+    setReading(true);
+    if (parsing.current) return;
+    parsing.current = true;
+    while (pending.current) {
+      const candidate: File = pending.current;
+      try {
+        const doc = await readPdf(candidate);
+        if (pending.current !== candidate) continue;
+        job.invalidate();
+        setSource({ file: candidate, doc });
+        setRange(allPages(doc.getPageCount()));
+      } catch (error) {
+        if (pending.current !== candidate) continue;
+        setReadError(errorText(error, locale));
+      }
+      pending.current = undefined;
+      setReading(false);
+    }
+    parsing.current = false;
+  }
+  const changeRange = (value: string) => { job.invalidate(); setReadError(undefined); setRange(value); };
+  const reset = () => {
+    pending.current = undefined;
+    job.invalidate(); setSource(undefined); setReadError(undefined); setReading(false); setRange(''); setKind('pdf');
+  };
+  const replacementError = source && readError
+    ? translate(locale, 'general.replacementFailed', { reason: readError }) : readError;
   return <Frame locale={locale}>
     <span hidden data-zip-license={zipNotice} data-pdf-license={notice} data-pdf-preview-license={previewNotice} />
-    <PdfInput locale={locale} replace={!!source} disabled={intake.busy || job.busy}
-      onFile={file => {
-        job.invalidate(); setRange('');
-        void intake.run(async signal => {
-          const doc = await readPdf(file);
-          abort(signal);
-          setRange(allPages(doc.getPageCount()));
-          return { file, doc };
-        });
-      }} />
+    <PdfInput locale={locale} replace={!!source} disabled={job.busy} onFile={load} />
     {source && <>
       <div className={s.summary}><strong className={s.filename}>{source.file.name}</strong><span className={s.note}>{translate(locale, "pdf-pages.pages", { count })} · {(source.file.size / 1024).toFixed(1)} KB</span></div>
       <PdfRange locale={locale} count={count} value={range} onChange={changeRange} error={rangeError} />
@@ -76,14 +100,15 @@ export default function PdfSplit({ locale }: ToolProps) {
         <p className={s.note} role="status">{kind === 'pdf' ? translate(locale, "pdf-split.extractPagesIntoOnePdf", { length: (pages.length) }) : translate(locale, "pdf-split.zipWithIndividualPdfs", { length: (pages.length) })}</p>
       </div>
     </>}
-    <ErrorText error={intake.error || job.error || limitError} />
+    <ErrorText error={replacementError || job.error || limitError} />
     <div className={split.actions} data-pdf-split-actions>
-      <Button variant="primary" className={split.action} loading={job.busy || intake.busy} disabled={!source || !!rangeError || !!limitError} onClick={() => {
-        if (!source || rangeError || limitError) return;
+      <Button variant="primary" className={split.action} loading={job.busy || reading} disabled={reading || !source || !!rangeError || !!limitError} onClick={() => {
+        if (pending.current || !source || rangeError || limitError) return;
+        setReadError(undefined);
         const indices = [...pages];
         void job.run(async signal => ({ blob: await createOutput(source.doc, indices, kind, signal), kind }));
       }}>{kind === 'pdf' ? translate(locale, "pdf-split.extract") : translate(locale, "pdf-split.createZip")}</Button>
-      <Button className={split.action} disabled={job.busy || intake.busy || !job.result} onClick={() => { if (source && job.result && !job.busy && !intake.busy) saveBlob(job.result.blob, pdfDownloadName(job.result.kind === 'pdf' ? 'extracted' : 'pages', source.file.name)); }}>{translate(locale, "pdf-split.download")}</Button>
+      <Button className={split.action} disabled={job.busy || reading || !job.result} onClick={() => { if (source && job.result && !job.busy && !reading) saveBlob(job.result.blob, pdfDownloadName(job.result.kind === 'pdf' ? 'extracted' : 'pages', source.file.name)); }}>{translate(locale, "pdf-split.download")}</Button>
       <Button className={split.action} onClick={reset}>{translate(locale, "pdf-split.clear")}</Button>
     </div>
   </Frame>;

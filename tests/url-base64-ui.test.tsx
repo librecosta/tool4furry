@@ -83,7 +83,7 @@ it('encodes edited Unicode, keeps the input across modes and loads a decode samp
   expect(editor()).toBe(inputEditor);
 });
 
-it('restores the saved form encoding rule when returning from Quick', async () => {
+it('keeps form encoding active in Quick until reset', async () => {
   setup();
   press('Advanced');
   edit('a b+c&d=e');
@@ -91,7 +91,7 @@ it('restores the saved form encoding rule when returning from Quick', async () =
   await output('a+b%2Bc%26d%3De');
   press('Quick');
   expect(value()).toBe('a b+c&d=e');
-  await output('a%20b%2Bc%26d%3De');
+  await output('a+b%2Bc%26d%3De');
   press('Advanced');
   selected('Form value');
   await output('a+b%2Bc%26d%3De');
@@ -107,7 +107,7 @@ it('restores per-alphabet padding preferences and uses Base64URL for reverse con
   press('Pad with =');
   await output('9I-_vw==');
   press('Quick');
-  await output('9I+/vw==');
+  await output('9I-_vw==');
   press('Advanced');
   selected('Base64URL');
   await output('9I-_vw==');
@@ -214,4 +214,19 @@ it('localizes the workspace and sample actions while keeping text editable', asy
   await screen.findByText('URL 转义无效，请检查 % 后的两位十六进制字符。');
   expect(screen.getByText('用户输入 · UTF-8')).toBeTruthy();
   expect(button('反向查看')).toHaveProperty('disabled', true);
+});
+
+it('delivers the same unpadded UTF-8 Base64URL bytes in Quick and resets explicitly', async () => {
+  setup();
+  press('Base64');
+  press('Advanced');
+  press('Base64URL');
+  edit('🐱');
+  await output('8J-QsQ');
+  press('Quick');
+  press('Download TXT');
+  const bytes = await readBytes(vi.mocked(saveBlob).mock.lastCall![0]);
+  expect([...bytes]).toEqual([...new TextEncoder().encode('8J-QsQ')]);
+  press('Reset settings');
+  await output('8J+QsQ==');
 });

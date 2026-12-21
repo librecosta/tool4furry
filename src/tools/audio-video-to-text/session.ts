@@ -1,7 +1,10 @@
+import { originalLines, type Line } from './captions';
+import { visible } from './transcript';
 import type { Failure, Media, Request, Segment, Update } from './transcript';
 
-type Status = 'idle' | 'reading' | 'loading' | 'initializing' | 'running' | 'done' | 'canceled' | 'error';
-export type View = {
+type Status = 'idle' | 'reading' | 'loading' | 'initializing' | 'running' | 'done' | 'silent' | 'partial' | 'canceled' | 'error';
+type Transcript = { segments: Segment[]; detected?: string };
+export type View = Transcript & {
   sourceId: number;
   file?: File;
   inspecting?: File;
@@ -9,21 +12,23 @@ export type View = {
   trackId?: number;
   language: string;
   enhance: boolean;
-  detected?: string;
   status: Status;
   error?: Failure;
   loaded?: number;
   total?: number;
   fraction: number;
-  segments: Segment[];
+  edited?: Line[];
+  replacement?: Transcript;
 };
 
-const empty = { inspecting: undefined, status: 'idle' as const, fraction: 0, error: undefined, detected: undefined, segments: [] };
+const empty = { inspecting: undefined, status: 'idle' as const, fraction: 0, error: undefined, detected: undefined, segments: [], edited: undefined, replacement: undefined };
 export const initial: View = { ...empty, sourceId: 0, language: 'auto', enhance: false };
 
 export class Session {
   private view = initial;
   private worker?: Worker;
+  // Only reruns need staging. First runs still expose confirmed segments as they arrive.
+  private rerun?: Transcript;
   constructor(private render: (next: View) => void, private rejectFile: (file: File, error: Failure) => void) {}
 
   private update(change: Partial<View>) {
@@ -48,7 +53,29 @@ export class Session {
     this.update({ ...empty, trackId: id });
   }
 
-  // Language and gain apply to the next run. Keep existing edits until it starts.
+  edit = (edited?: Line[]) => {
+    if (!busy(this.view)) this.update({ edited });
+  };
+
+  private hasEdits() {
+    const { edited, segments } = this.view;
+    if (!edited) return false;
+    const original = originalLines(segments);
+    return edited.length !== original.length || edited.some((line, i) => {
+      const base = original[i];
+      return line.start !== base.start || line.end !== base.end || line.text !== base.text || line.joinBefore !== base.joinBefore;
+    });
+  }
+
+  resolveReplacement(useNew: boolean) {
+    const { replacement } = this.view;
+    if (!replacement) return;
+    this.update(useNew
+      ? { ...replacement, edited: undefined, replacement: undefined }
+      : { replacement: undefined });
+  }
+
+  // Language and gain apply to the next run.
   configure(settings: Partial<Pick<View, 'language' | 'enhance'>>) {
     if (!busy(this.view)) this.update(settings);
   }
@@ -56,8 +83,9 @@ export class Session {
   start() {
     const { file, media, language, trackId, enhance } = this.view;
     const track = media?.tracks.find(t => t.id === trackId);
-    if (!file || !track || busy(this.view)) return;
-    this.update({ ...empty, status: 'reading' });
+    if (!file || !track || busy(this.view) || this.view.replacement) return;
+    if (this.view.segments.some(segment => visible(segment.raw.text))) this.rerun = { segments: [] };
+    this.update({ ...(this.rerun ? {} : empty), status: 'reading', error: undefined, fraction: 0 });
     this.send({ type: 'run', file, track, language, enhance });
   }
 
@@ -69,7 +97,7 @@ export class Session {
           if (this.worker === worker && busy(this.view)) this.receive(data);
         };
         worker.onerror = () => {
-          if (this.worker === worker) this.fail('inference');
+          if (this.worker === worker && busy(this.view)) this.fail('inference');
         };
       }
       this.worker.postMessage(message);
@@ -88,9 +116,21 @@ export class Session {
       case 'progress':
         return this.update({ status: 'running', fraction: message.fraction });
       case 'confirmed':
+        if (this.rerun) {
+          this.rerun.segments.push(...message.segments);
+          this.rerun.detected = message.language;
+          return;
+        }
         return this.update({ segments: this.view.segments.concat(message.segments), detected: message.language });
-      case 'done':
-        return this.update({ status: 'done', fraction: 1 });
+      case 'done': {
+        const result = this.rerun;
+        this.rerun = undefined;
+        if (!result) return this.update({ status: 'done', fraction: 1 });
+        if (!result.segments.some(segment => visible(segment.raw.text)))
+          return this.update({ status: 'silent', fraction: 1 });
+        return this.update({ status: 'done', fraction: 1,
+          ...(this.hasEdits() ? { replacement: result } : { ...result, edited: undefined }) });
+      }
       case 'error':
         // An unreadable file does not invalidate a previously loaded model.
         if (this.view.inspecting) {
@@ -107,13 +147,16 @@ export class Session {
   }
 
   private stop() {
+    this.rerun = undefined;
     this.worker?.terminate();
     this.worker = undefined;
   }
 
   cancel() {
+    if (!busy(this.view)) return;
+    const partial = !this.rerun && this.view.segments.some(segment => visible(segment.raw.text));
     this.stop();
-    this.update(this.view.inspecting ? { inspecting: undefined } : { status: 'canceled' });
+    this.update(this.view.inspecting ? { inspecting: undefined } : { status: partial ? 'partial' : 'canceled' });
   }
 
   dispose() {

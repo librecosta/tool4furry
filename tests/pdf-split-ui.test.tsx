@@ -114,3 +114,45 @@ it('does not publish a stale preview load after replacing the file; reports prev
   await screen.findByText('Unable to load the preview. You can still extract pages from the original PDF.');
   expect(screen.getByRole('button', { name: 'Extract' })).toHaveProperty('disabled', false);
 });
+
+it('keeps custom order through thumbnail edits and a rejected replacement, including the download', async () => {
+  setup();
+  await upload();
+  const range = screen.getByLabelText('Page range');
+  fireEvent.change(range, { target: { value: '5,2' } });
+  for (const [page, expected] of [[4, '5,2,4'], [2, '5,4'], [2, '5,4,2']]) {
+    fireEvent.click(screen.getByRole('button', { name: 'Select page ' + page }));
+    expect(range).toHaveProperty('value', expected);
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Extract' }));
+  await waitFor(() => expect(download().disabled).toBe(false));
+  expect(vi.mocked(createOutput).mock.calls[0][1]).toEqual([4, 3, 1]);
+  vi.mocked(readPdf).mockRejectedValueOnce(new Error('bad input'));
+  fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [new File(['bad'], 'bad.pdf', { type: 'application/pdf' })] } });
+  await screen.findByText(/current file was kept/);
+  expect(range).toHaveProperty('value', '5,4,2');
+  expect(sessions[0].destroy).not.toHaveBeenCalled();
+  fireEvent.click(download());
+  expect(vi.mocked(saveBlob).mock.lastCall![0]).toBe(await vi.mocked(createOutput).mock.results[0].value);
+});
+
+it('discards outdated parses after another choice or clear', async () => {
+  setup();
+  await upload();
+  const choose = (name: string) => fireEvent.change(document.querySelector('input[type="file"]')!,
+    { target: { files: [new File(['pdf'], name, { type: 'application/pdf' })] } });
+  const doc = await vi.mocked(readPdf).mock.results[0].value;
+  let finish!: () => void;
+  const delay = () => vi.mocked(readPdf).mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve(doc); }));
+  delay();
+  choose('old.pdf');
+  choose('new.pdf');
+  await act(async () => finish());
+  await screen.findByText('new.pdf');
+  expect(sessions).toHaveLength(2);
+  delay();
+  choose('stale.pdf');
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+  await act(async () => finish());
+  expect(screen.queryByLabelText('Page range')).toBeNull();
+});

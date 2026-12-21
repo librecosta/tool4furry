@@ -19,7 +19,7 @@ import { mp3Source, notice } from '../media/audio-licenses';
 import type { ToolProps } from '../types';
 import { outputName, plan, type Issue, type Spec, type Track } from './core';
 import { channelText, rateText, SettingsPanel } from './Settings';
-import { Session, type View } from './session';
+import { activeClip, Session, type View } from './session';
 import s from './video.module.scss';
 
 const accept = '.mp4,.m4v,.mov,.mkv,.webm,.ts,.mts,.m2ts,video/mp4,video/quicktime,video/webm,video/x-matroska,video/mp2t';
@@ -55,7 +55,8 @@ function list(view: View, session: Session, suffix: string, t: Translate, open: 
   const entries: { name: string; blob: Blob }[] = [];
   let pending = false;
   const items = view.tasks.map((task): FileTaskItem => {
-    const { file, result, track, media, id, status, progress, clip, stage } = task;
+    const { file, result, track, media, id, status, progress, stage } = task;
+    const clip = activeClip(task, view.controls.settings.format);
     const working = status === 'processing' || status === 'queued';
     const target = track && plan(track, view.controls.settings, view.caps!);
     const issue = task.error ?? (typeof target === 'string' ? target : undefined);
@@ -213,9 +214,9 @@ export default function VideoToAudio({ locale }: ToolProps) {
         </>}
         {view?.caps && session && <SettingsPanel t={t} view={view} session={session} suffix={suffix} setSuffix={setSuffix} />}
         {view?.controls.mode === 'advanced' && session ? <div className={form.actions}>
-          <Tooltip content={t('video-to-audio.restore')}>
-            <IconButton label={t('video-to-audio.restore')} className={form.action}
-              onClick={() => { setSuffix(''); session.preset(view.caps?.wasm ? 'mp3' : 'wav'); }}>
+          <Tooltip content={t('general.resetSettings')}>
+            <IconButton label={t('general.resetSettings')} className={form.action}
+              onClick={() => { setSuffix(''); session.restoreSettings(); }}>
               <ArrowCounterClockwiseIcon size={20} />
             </IconButton>
           </Tooltip>
@@ -235,7 +236,7 @@ export default function VideoToAudio({ locale }: ToolProps) {
       </section>
     </div>
     {preview && focused && session && view && <AudioPreview key={preview.id} current={preview} file={focused.file}
-      cache={cache} track={preview.track} clip={focused.clip} t={t} close={() => open(undefined)}
+      cache={cache} track={preview.track} clip={activeClip(focused, view.controls.settings.format)} t={t} close={() => open(undefined)}
       editable={view.controls.settings.format !== 'original'}
       apply={clip => { session.setClip(preview.id, preview.track.id, clip); open(undefined); }} />}
   </WorkbenchShell>;

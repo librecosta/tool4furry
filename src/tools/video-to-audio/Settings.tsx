@@ -47,7 +47,7 @@ export function SettingsPanel({ t, view, session, suffix, setSuffix }: {
       <div className={s.formats}>
         {choices.map(f => <Button key={f} variant="field" aria-pressed={format === f}
           disabled={f === 'flac' ? !caps.wasm : lossy(f) && !bitrates(f, caps).length}
-          onClick={() => { if (format !== f) session.preset(f); }}>
+          onClick={() => { if (format !== f) session.chooseFormat(f); }}>
           {formatText(t, f)}
         </Button>)}
       </div>

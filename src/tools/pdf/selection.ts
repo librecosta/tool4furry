@@ -26,7 +26,7 @@ export function pageRange(input: string, count: number, order: 'input' | 'docume
 
 export const allPages = (count: number) => count === 1 ? '1' : '1-' + count;
 
-/** Zero-based ordered pages; only thumbnail interactions normalize to ascending. */
+/** Compress only adjacent ascending runs, preserving the requested output order. */
 export function formatPages(pages: readonly number[]) {
   const parts: string[] = [];
   for (let i = 0; i < pages.length; i++) {
@@ -44,5 +44,5 @@ export function togglePage(range: string, count: number, index: number) {
   const selected = new Set(pages);
   if (selected.has(index)) selected.delete(index);
   else selected.add(index);
-  return formatPages([...selected].sort((a, b) => a - b));
+  return formatPages([...selected]);
 }

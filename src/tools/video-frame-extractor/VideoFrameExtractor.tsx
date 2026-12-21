@@ -95,7 +95,8 @@ export default function VideoFrameExtractor({ locale }: ToolProps) {
   }
 
   function extract(plan: FramePlan, settings: ImageSettings, zip: boolean) {
-    if (!source) return;
+    if (!source || source.key !== version.current) return;
+    if (plan.mode === 'single' && (timestamp === undefined || plan.timestamp !== timestamp)) return;
     const { file, info } = source;
     void run(async signal => {
       const staged: GalleryFrame[] = [];
@@ -197,7 +198,11 @@ export default function VideoFrameExtractor({ locale }: ToolProps) {
       {source && <div className={s.body} key={source.key}>
         <div className={s.columns}>
           <VideoPlayer file={source.file} info={source.info} initial={source.preview} locale={locale}
-            disabled={loading || working} onFrame={setTimestamp} />
+            disabled={loading || working} onFrame={value => {
+              if (source.key !== version.current) return;
+              setTimestamp(value);
+              if (value === undefined) setResult(undefined);
+            }} />
           <ExtractionSettings info={source.info} timestamp={timestamp} locale={locale} disabled={loading || working} onExtract={extract} />
         </div>
         {working && <div className={s.status}>

@@ -1,4 +1,7 @@
 export const en = {
+  "general.replacementFailed": "{reason} The current file was kept.",
+  "general.pdfEncrypted": "This PDF is encrypted. Choose an unprotected PDF.",
+  "general.resetSettings": "Reset settings",
   "general.addFolder": "Add folder",
   "general.chooseFilesOrDropThemHere": "Choose files or drop them here",
   "general.close": "Close",
@@ -24,6 +27,9 @@ export const en = {
 } as const;
 
 const zh = {
+  "general.replacementFailed": "{reason}已保留当前文件。",
+  "general.pdfEncrypted": "此 PDF 已加密，请选择未加密的 PDF。",
+  "general.resetSettings": "恢复默认设置",
   "general.addFolder": "添加文件夹",
   "general.chooseFilesOrDropThemHere": "选择文件或拖放到这里",
   "general.close": "关闭",
@@ -49,6 +55,9 @@ const zh = {
 } as const;
 
 const zhHant = {
+  "general.replacementFailed": "{reason}已保留目前的檔案。",
+  "general.pdfEncrypted": "此 PDF 已加密，請選擇未加密的 PDF。",
+  "general.resetSettings": "還原預設設定",
   "general.addFolder": "新增資料夾",
   "general.chooseFilesOrDropThemHere": "選擇檔案或拖放到這裡",
   "general.close": "關閉",
@@ -74,6 +83,9 @@ const zhHant = {
 } as const;
 
 const ja = {
+  "general.replacementFailed": "{reason}現在のファイルは保持されました。",
+  "general.pdfEncrypted": "この PDF は暗号化されています。暗号化されていない PDF を選択してください。",
+  "general.resetSettings": "初期設定に戻す",
   "general.addFolder": "フォルダーを追加",
   "general.chooseFilesOrDropThemHere": "ファイルを選択、またはここにドロップ",
   "general.close": "閉じる",
@@ -99,6 +111,9 @@ const ja = {
 } as const;
 
 const ko = {
+  "general.replacementFailed": "{reason} 기존 파일을 유지했습니다.",
+  "general.pdfEncrypted": "암호화된 PDF입니다. 암호화되지 않은 PDF를 선택하세요.",
+  "general.resetSettings": "기본값으로 재설정",
   "general.addFolder": "폴더 추가",
   "general.chooseFilesOrDropThemHere": "파일을 선택하거나 여기로 끌어다 놓으세요",
   "general.close": "닫기",
@@ -124,6 +139,9 @@ const ko = {
 } as const;
 
 const es = {
+  "general.replacementFailed": "{reason} Se conservó el archivo actual.",
+  "general.pdfEncrypted": "El PDF está cifrado. Elige uno sin cifrar.",
+  "general.resetSettings": "Restablecer ajustes",
   "general.addFolder": "Agregar carpeta",
   "general.chooseFilesOrDropThemHere": "Elige archivos o arrástralos aquí",
   "general.close": "Cerrar",
@@ -149,6 +167,9 @@ const es = {
 } as const;
 
 const ptBR = {
+  "general.replacementFailed": "{reason} O arquivo atual foi mantido.",
+  "general.pdfEncrypted": "Este PDF está criptografado. Escolha um PDF sem criptografia.",
+  "general.resetSettings": "Restaurar padrões",
   "general.addFolder": "Adicionar pasta",
   "general.chooseFilesOrDropThemHere": "Escolha arquivos ou arraste para cá",
   "general.close": "Fechar",
@@ -174,6 +195,9 @@ const ptBR = {
 } as const;
 
 const de = {
+  "general.replacementFailed": "{reason} Die aktuelle Datei wurde beibehalten.",
+  "general.pdfEncrypted": "Dieses PDF ist verschlüsselt. Wähle ein unverschlüsseltes PDF.",
+  "general.resetSettings": "Zurücksetzen",
   "general.addFolder": "Ordner hinzufügen",
   "general.chooseFilesOrDropThemHere": "Dateien auswählen oder hier ablegen",
   "general.close": "Schließen",
@@ -199,6 +223,9 @@ const de = {
 } as const;
 
 const fr = {
+  "general.replacementFailed": "{reason} Le fichier actuel a été conservé.",
+  "general.pdfEncrypted": "Ce PDF est chiffré. Choisissez un PDF non chiffré.",
+  "general.resetSettings": "Réinitialiser les réglages",
   "general.addFolder": "Ajouter le dossier",
   "general.chooseFilesOrDropThemHere": "Choisissez des fichiers ou déposez-les ici",
   "general.close": "Fermer",
@@ -224,6 +251,9 @@ const fr = {
 } as const;
 
 const it = {
+  "general.replacementFailed": "{reason} È stato mantenuto il file attuale.",
+  "general.pdfEncrypted": "Il PDF è cifrato. Scegli un PDF senza cifratura.",
+  "general.resetSettings": "Ripristina impostazioni",
   "general.addFolder": "Aggiungi cartella",
   "general.chooseFilesOrDropThemHere": "Scegli i file o trascinali qui",
   "general.close": "Chiudi",
@@ -249,6 +279,9 @@ const it = {
 } as const;
 
 const nl = {
+  "general.replacementFailed": "{reason} Het huidige bestand is behouden.",
+  "general.pdfEncrypted": "Deze PDF is versleuteld. Kies een onversleutelde PDF.",
+  "general.resetSettings": "Standaardinstellingen herstellen",
   "general.addFolder": "Map toevoegen",
   "general.chooseFilesOrDropThemHere": "Kies bestanden of sleep ze hierheen",
   "general.close": "Sluiten",
@@ -274,6 +307,9 @@ const nl = {
 } as const;
 
 const tr = {
+  "general.replacementFailed": "{reason} Geçerli dosya korundu.",
+  "general.pdfEncrypted": "Bu PDF şifreli. Şifrelenmemiş bir PDF seçin.",
+  "general.resetSettings": "Varsayılanlara dön",
   "general.addFolder": "Dizin Ekle",
   "general.chooseFilesOrDropThemHere": "Dosyaları seçin veya buraya bırakın.",
   "general.close": "Kapat",
@@ -299,6 +335,9 @@ const tr = {
 } as const;
 
 const id = {
+  "general.replacementFailed": "{reason} File saat ini tetap digunakan.",
+  "general.pdfEncrypted": "PDF ini terenkripsi. Pilih PDF yang tidak terenkripsi.",
+  "general.resetSettings": "Pulihkan pengaturan awal",
   "general.addFolder": "Tambahkan folder",
   "general.chooseFilesOrDropThemHere": "Pilih file atau tinggalkan di sini",
   "general.close": "Tutup",
@@ -324,6 +363,9 @@ const id = {
 } as const;
 
 const ru = {
+  "general.replacementFailed": "{reason} Текущий файл сохранён без изменений.",
+  "general.pdfEncrypted": "PDF зашифрован. Выберите файл без шифрования.",
+  "general.resetSettings": "Сбросить настройки",
   "general.addFolder": "Добавить папку",
   "general.chooseFilesOrDropThemHere": "Выберите файлы или перетащите их сюда",
   "general.close": "Закрыть",
@@ -349,6 +391,9 @@ const ru = {
 } as const;
 
 const pl = {
+  "general.replacementFailed": "{reason} Zachowano bieżący plik.",
+  "general.pdfEncrypted": "Ten PDF jest zaszyfrowany. Wybierz niezaszyfrowany plik.",
+  "general.resetSettings": "Przywróć ustawienia domyślne",
   "general.addFolder": "Dodaj folder",
   "general.chooseFilesOrDropThemHere": "Wybierz pliki lub przeciągnij je tutaj",
   "general.close": "Zamknij",

@@ -1,4 +1,5 @@
 export const en = {
+  "text-cleaner.keepTrailing": "Keep trailing whitespace",
   "text-cleaner.advanced": "Advanced",
   "text-cleaner.blankLines": "Blank lines",
   "text-cleaner.charactersLines": "{value} characters · {value2} lines",
@@ -24,6 +25,7 @@ export const en = {
 } as const;
 
 const zh = {
+  "text-cleaner.keepTrailing": "保留行尾空白",
   "text-cleaner.advanced": "高级",
   "text-cleaner.blankLines": "空行处理",
   "text-cleaner.charactersLines": "{value} 字符 · {value2} 行",
@@ -49,6 +51,7 @@ const zh = {
 } as const;
 
 const zhHant = {
+  "text-cleaner.keepTrailing": "保留行尾空白",
   "text-cleaner.advanced": "進階",
   "text-cleaner.blankLines": "空行處理",
   "text-cleaner.charactersLines": "{value} 字元 · {value2} 行",
@@ -74,6 +77,7 @@ const zhHant = {
 } as const;
 
 const ja = {
+  "text-cleaner.keepTrailing": "行末の空白を残す",
   "text-cleaner.advanced": "詳細",
   "text-cleaner.blankLines": "空行",
   "text-cleaner.charactersLines": "{value} 文字 · {value2} 行",
@@ -99,6 +103,7 @@ const ja = {
 } as const;
 
 const ko = {
+  "text-cleaner.keepTrailing": "줄 끝 공백 유지",
   "text-cleaner.advanced": "고급",
   "text-cleaner.blankLines": "빈 줄",
   "text-cleaner.charactersLines": "문자 {value}개 · {value2}줄",
@@ -124,6 +129,7 @@ const ko = {
 } as const;
 
 const es = {
+  "text-cleaner.keepTrailing": "Conservar espacios finales",
   "text-cleaner.advanced": "Avanzado",
   "text-cleaner.blankLines": "Líneas en blanco",
   "text-cleaner.charactersLines": "{value} caracteres · {value2} líneas",
@@ -149,6 +155,7 @@ const es = {
 } as const;
 
 const ptBR = {
+  "text-cleaner.keepTrailing": "Manter espaços no fim das linhas",
   "text-cleaner.advanced": "Avançado",
   "text-cleaner.blankLines": "Linhas em branco",
   "text-cleaner.charactersLines": "{value} caracteres · {value2} linhas",
@@ -174,6 +181,7 @@ const ptBR = {
 } as const;
 
 const de = {
+  "text-cleaner.keepTrailing": "Leerzeichen am Zeilenende behalten",
   "text-cleaner.advanced": "Erweitert",
   "text-cleaner.blankLines": "Leere Zeilen",
   "text-cleaner.charactersLines": "{value} Zeichen · {value2} Zeilen",
@@ -199,6 +207,7 @@ const de = {
 } as const;
 
 const fr = {
+  "text-cleaner.keepTrailing": "Garder les espaces en fin de ligne",
   "text-cleaner.advanced": "Avancé",
   "text-cleaner.blankLines": "Lignes vides",
   "text-cleaner.charactersLines": "{value} caractères · {value2} lignes",
@@ -224,6 +233,7 @@ const fr = {
 } as const;
 
 const it = {
+  "text-cleaner.keepTrailing": "Mantieni gli spazi a fine riga",
   "text-cleaner.advanced": "Avanzato",
   "text-cleaner.blankLines": "Linee vuote",
   "text-cleaner.charactersLines": "{value} caratteri · {value2} linee",
@@ -249,6 +259,7 @@ const it = {
 } as const;
 
 const nl = {
+  "text-cleaner.keepTrailing": "Spaties aan het regeleinde behouden",
   "text-cleaner.advanced": "Geavanceerd",
   "text-cleaner.blankLines": "Vluchtige lijnen",
   "text-cleaner.charactersLines": "{value} tekens · {value2} lijnen",
@@ -274,6 +285,7 @@ const nl = {
 } as const;
 
 const tr = {
+  "text-cleaner.keepTrailing": "Satır sonu boşluklarını koru",
   "text-cleaner.advanced": "Gelişmiş",
   "text-cleaner.blankLines": "Boş çizgiler",
   "text-cleaner.charactersLines": "{value} karakterler · {value2} satırlar",
@@ -299,6 +311,7 @@ const tr = {
 } as const;
 
 const id = {
+  "text-cleaner.keepTrailing": "Pertahankan spasi di akhir baris",
   "text-cleaner.advanced": "Meningkatkan",
   "text-cleaner.blankLines": "Garis kosong",
   "text-cleaner.charactersLines": "{value} karakter · {value2} baris",
@@ -324,6 +337,7 @@ const id = {
 } as const;
 
 const ru = {
+  "text-cleaner.keepTrailing": "Оставлять пробелы в конце строк",
   "text-cleaner.advanced": "Расширенный",
   "text-cleaner.blankLines": "Пустые линии",
   "text-cleaner.charactersLines": "{value} символы · {value2} строки",
@@ -349,6 +363,7 @@ const ru = {
 } as const;
 
 const pl = {
+  "text-cleaner.keepTrailing": "Zachowaj spacje na końcu wiersza",
   "text-cleaner.advanced": "Zaawansowane",
   "text-cleaner.blankLines": "Puste linie",
   "text-cleaner.charactersLines": "{value} znaków · {value2} linii",

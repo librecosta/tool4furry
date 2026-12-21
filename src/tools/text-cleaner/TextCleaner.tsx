@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CopyIcon, DownloadSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import type { ToolProps } from '../types';
 import { CheckboxField } from '../../ui/CheckboxField';
-import { IconButton } from '../../ui/Button';
+import { Button, IconButton } from '../../ui/Button';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Tooltip } from '../../ui/Tooltip';
 import { TextEditor } from '../../ui/text-editor/TextEditor';
@@ -30,8 +30,14 @@ type Result = {
 export default function TextCleaner({ locale }: ToolProps) {
   const [input, setInput] = useState(''),
     [advanced, setAdvanced] = useState(false);
-  const [options, setOptions] = useState<CleanOptions>({ ...defaults });
-  const active = advanced ? options : defaults;
+  const [options, setOptions] = useState<CleanOptions>(defaults);
+  const changes = [
+    options.trimStart && translate(locale, 'text-cleaner.trimLeadingWhitespace'),
+    !options.trimEnd && translate(locale, 'text-cleaner.keepTrailing'),
+    options.blankLines !== defaults.blankLines && translate(locale, 'text-cleaner.blankLines') + ' – ' +
+      translate(locale, options.blankLines === 'keep' ? 'text-cleaner.keep' : 'text-cleaner.remove'),
+    options.lineEnding === 'crlf' && 'CRLF',
+  ].filter(Boolean).join(' · ');
   const [result, setResult] = useState<Result>(() => ({
     input: '',
     options: defaults,
@@ -41,7 +47,7 @@ export default function TextCleaner({ locale }: ToolProps) {
   }));
   const [message, setMessage] = useState('');
   const feedback = useRef(0);
-  const current = result.input === input && result.options === active;
+  const current = result.input === input && result.options === options;
   const enabled = current && !!result.output && !result.error;
   useEffect(() => {
     feedback.current++;
@@ -49,10 +55,10 @@ export default function TextCleaner({ locale }: ToolProps) {
     const timer = setTimeout(
       () => {
         try {
-          const output = cleanText(input, active);
+          const output = cleanText(input, options);
           setResult({
             input,
-            options: active,
+            options,
             output,
             before: textStats(input),
             after: textStats(output),
@@ -60,7 +66,7 @@ export default function TextCleaner({ locale }: ToolProps) {
         } catch (error) {
           setResult({
             input,
-            options: active,
+            options,
             output: '',
             before: textStats(''),
             after: textStats(''),
@@ -74,7 +80,7 @@ export default function TextCleaner({ locale }: ToolProps) {
       clearTimeout(timer);
       feedback.current++;
     };
-  }, [input, active, locale]);
+  }, [input, options, locale]);
   const update = <K extends keyof CleanOptions>(
     key: K,
     value: CleanOptions[K],
@@ -132,6 +138,12 @@ export default function TextCleaner({ locale }: ToolProps) {
                 onValueChange={setAdvanced}
                 buttonFeedback
               />
+              {!advanced && changes && <span>{changes}</span>}
+              {changes && (
+                <Button variant="ghost" size="sm" onClick={() => setOptions(defaults)}>
+                  {translate(locale, 'general.resetSettings')}
+                </Button>
+              )}
               {advanced && (
                 <div className={s.rules}>
                   <fieldset className={s.group}>
