@@ -2,6 +2,8 @@
 
 CN and Global are independent Astro static builds from the `librecosta/tool4furry` repository root. Follow the [integration flow in the Playbook](../.agents/playbook.md#delivery-and-releases). GitHub Actions runs CI checks and verifies both regional artifacts in separate Node.js 24 matrix entries. Updates to `master` trigger production builds on the hosting platforms below. The canonical origins are [tool4furry.cn](https://tool4furry.cn/) on EdgeOne Makers and [tool4furry.com](https://tool4furry.com/) on Cloudflare Workers Static Assets.
 
+For a manual Cloudflare publication, restrict the GitHub `production` environment to `master` and set `CLOUDFLARE_ACCOUNT_ID` and a scoped `CLOUDFLARE_API_TOKEN` there. Run [Manual Publish](../.github/workflows/manual-publish.yml) on `master`. It builds the selected commit without CI prerequisites and verifies the active Worker version. For CN, select the intended production `master` commit in EdgeOne Makers → Deployments → Redeploy. Confirm the deployed SHA and production domain.
+
 | Setting | Global · Cloudflare Workers Builds | CN · EdgeOne Makers |
 | --- | --- | --- |
 | Production branch | `master` | `master` |

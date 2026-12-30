@@ -1,8 +1,10 @@
 name: CI
 on:
   push:
-    branches: [develop, master]
+    paths-ignore: ['*.md', 'docs/**/*.md', '.agents/**/*.md']
+    branches: [develop]
   pull_request:
+    paths-ignore: ['*.md', 'docs/**/*.md', '.agents/**/*.md']
     branches: [develop, master]
   workflow_dispatch:
 
